@@ -30,11 +30,15 @@ export async function POST(req:Request) {
     // Collaborators receive a free profile only for Auth; they do not receive Stripe billing or company seats.
     const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{data:{full_name:name},redirectTo:new URL('/login',process.env.NEXT_PUBLIC_APP_URL!).toString()});
     if(inviteError||!invited?.user)return Response.json({error:'INVITE_FAILED'},{status:409});
-    const {error:grantError}=await admin.rpc('owner_grant_user_access',{p_actor:user.id,p_target:invited.user.id,p_name:name,p_plan:'free'});
-    if(grantError)return Response.json({error:'PROFILE_PENDING_STAFF_NOT_GRANTED'},{status:500});
-    const {error:staffError}=await admin.from('platform_staff').insert({user_id:invited.user.id,role_key:role,active:true,created_by:user.id});
-    if(staffError)return Response.json({error:'STAFF_GRANT_PENDING'},{status:500});
-    await admin.from('admin_audit_log').insert({actor_user_id:user.id,action:'staff_invited',target_type:'platform_staff',target_id:invited.user.id,metadata:{role_key:role}});
+    // One PostgreSQL transaction: profile grant, staff role and both audit events.
+    // Auth invitation happens first (external service), so compensate if the DB fails.
+    const {error:staffError}=await admin.rpc('platform_complete_staff_invitation',{
+      p_actor:user.id,p_target:invited.user.id,p_name:name,p_role:role
+    });
+    if(staffError){
+      const {error:cleanupError}=await admin.auth.admin.deleteUser(invited.user.id);
+      return Response.json({error:cleanupError?'INVITATION_RECOVERY_REQUIRED':'INVITATION_NOT_COMPLETED'},{status:500});
+    }
     return Response.redirect(new URL('/internal/team?updated=1',req.url),303);
   }
   const target=String(form.get('user_id')??'');
