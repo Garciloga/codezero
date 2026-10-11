@@ -14,10 +14,11 @@ export default async function InternalTeam(){
  academic:t.academicRole,engineering:t.engineeringRole,security:t.securityRole
  };
  const db=createAdminSupabase();
- const [{data:staff},{data:users},{data:overrides}]=await Promise.all([
+ const [{data:staff},{data:users},{data:overrides},{data:extraRoles}]=await Promise.all([
  db.from('platform_staff').select('user_id,role_key,active').limit(200),
  db.from('profiles').select('id,full_name,email,role').is('deleted_at',null).limit(200),
- db.from('platform_permission_overrides').select('user_id,permission_key,effect').limit(500)
+ db.from('platform_permission_overrides').select('user_id,permission_key,effect').limit(500),
+ db.from('platform_staff_role_grants').select('user_id,role_key').limit(500)
  ]);
  const names=new Map((users??[]).map(p=>[p.id,p.email]));
  return <main className="wrap">
@@ -31,6 +32,16 @@ export default async function InternalTeam(){
  <form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="role"/><input type="hidden" name="user_id" value={s.user_id}/><select name="role_key" defaultValue={s.role_key}>{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select><button className="btn secondary">{t.saveReactivate}</button></form>
  {s.active&&<form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="user_id" value={s.user_id}/><button className="btn secondary">{t.revoke}</button></form>}
  </article>)}{!staff?.length&&<p>{t.noStaff}</p>}</section>
+ <section className="card"><h2>{t.extraRoles}</h2><p>{t.roleExplain}</p>
+ <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}>
+ <input type="hidden" name="action" value="grant_role"/>
+ <label>{t.user}<select name="user_id">{(staff??[]).filter(m=>m.active).map(m=><option key={m.user_id} value={m.user_id}>{names.get(m.user_id)||m.user_id}</option>)}</select></label>
+ <label>{t.role}<select name="role_key">{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select></label>
+ <button className="btn">{t.addRole}</button></form>
+ {(extraRoles??[]).map(g=><form key={g.user_id+g.role_key} method="post" action="/api/internal/staff" style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+ <input type="hidden" name="action" value="revoke_role"/><input type="hidden" name="user_id" value={g.user_id}/><input type="hidden" name="role_key" value={g.role_key}/>
+ <span>{names.get(g.user_id)||g.user_id} · {roleNames[g.role_key as keyof typeof INTERNAL_ROLES]||g.role_key}</span><button className="btn secondary">{t.removeRole}</button></form>)}
+ </section>
  <section className="card"><h2>{t.overrideTitle}</h2><p>{t.overrideIntro}</p>
  <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}><input type="hidden" name="action" value="permission"/>
  <label>{t.user}<select name="user_id">{(users??[]).filter(p=>p.role!=='owner').map(p=><option value={p.id} key={p.id}>{p.email}</option>)}</select></label>
