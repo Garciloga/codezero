@@ -337,5 +337,9 @@
   "Tipos de avisos que deseas recibir": "Tipos de avisos que deseja receber",
   "Estas preferencias controlan los avisos dentro de Garciloga; no activan notificaciones push ni correos electrónicos.": "Estas preferências controlam os avisos dentro do Garciloga; não ativam notificações push nem e-mails.",
   "Preferencias de avisos guardadas.": "Preferências de avisos salvas.",
-  "No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.": "Não foi possível salvar as preferências de avisos. Tente novamente."
+  "No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.": "Não foi possível salvar as preferências de avisos. Tente novamente.",
+  "Se alcanzó el límite de correos de Supabase. Espera antes de reenviar; no pulses repetidamente.": "O limite de envio de e-mails do Supabase foi atingido. Aguarde antes de tentar novamente; não clique repetidamente para reenviar.",
+  "Se alcanzó el límite de correos de invitación. No reintentes enviar por ahora. Si necesitas crear una cuenta nueva, desmarca «Enviar invitación por correo» para generar un enlace privado; no crees otra cuenta si el usuario ya existe.": "O limite de convites por e-mail foi atingido. Não tente reenviar por enquanto. Se precisar criar uma nova conta, desmarque 'Enviar convite por e-mail' para gerar um link privado; não crie outra conta se o usuário já existir.",
+  "El proveedor no pudo enviar la invitación. Revisa la configuración de correo y el estado de la cuenta antes de reintentar. También puedes crear una cuenta nueva sin enviar correo.": "O provedor não conseguiu enviar o convite. Verifique a configuração de e-mail e o estado da conta antes de tentar novamente. Você também pode criar uma nova conta sem enviar e-mail.",
+  "Si el usuario ya figura en la tabla, revisa su estado y acceso; no lo vuelvas a crear. El envío de invitaciones depende del límite y configuración de correo de Supabase.": "Se o usuário já constar na tabela, verifique o estado e o acesso; não crie a conta novamente. Os convites dependem do limite de envio e da configuração de e-mail do Supabase."
 }
