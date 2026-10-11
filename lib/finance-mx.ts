@@ -24,7 +24,7 @@ export const MX_TAX_RULES_2026={
 const money=(v:number)=>Math.round((v+Number.EPSILON)*100)/100;
 export function computeEntry(input:Pick<FinanceEntry,'operation_date'|'kind'|'description'|'amount_net'|'iva_rate'|'iva_creditable'|'retention_code'>):FinanceEntry {
   const {amount_net:net,iva_rate:rate,kind,retention_code:ret}=input;
-  if(!Number.isFinite(net)||net<=0||net>1_000_000_000||!Number.isInteger(Math.round(net*100))||!(rate===0||rate===0.16)||!['income','expense'].includes(kind)||!['none','professional_general','professional_resico'].includes(ret))throw new Error('INVALID_AMOUNT');
+  if(!Number.isFinite(net)||net<=0||net>1_000_000_000||Math.abs(Math.round(net*100)-net*100)>1e-6||!(rate===0||rate===0.16)||!['income','expense'].includes(kind)||!['none','professional_general','professional_resico'].includes(ret))throw new Error('INVALID_AMOUNT');
   if(kind==='income'&&(ret!=='none'||input.iva_creditable))throw new Error('INVALID_RETENTION');
   if(ret!=='none'&&kind!=='expense')throw new Error('INVALID_RETENTION');
   const iva=money(net*rate);
