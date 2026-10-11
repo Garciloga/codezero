@@ -1,0 +1,104 @@
+/* Android notice layout fix, deliberately scoped to the toolbar. Existing
+   theme palettes, card backgrounds and accessibility colors remain unchanged. */
+.vivo-toolbar { position:relative; align-items:center; gap:12px; min-width:0; }
+.vivo-toolbar .notification-bell { position:relative; flex:0 0 auto; min-width:0; z-index:10; }
+.vivo-toolbar .notification-popover {
+  position:absolute !important;
+  inset-block-start:calc(100% + 12px);
+  inset-inline-end:0;
+  z-index:120;
+  display:block;
+  width:min(360px,calc(100vw - 32px));
+  max-width:calc(100vw - 32px);
+  min-width:0;
+  max-height:min(60dvh,470px);
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overflow-wrap:break-word;
+  word-break:normal;
+  overscroll-behavior:contain;
+  padding:18px !important;
+  border-radius:18px;
+  border:1px solid var(--vivo-border,var(--vivo-soft));
+  background:var(--vivo-surface);
+  color:var(--vivo-text);
+  box-shadow:0 20px 55px -28px color-mix(in srgb,var(--vivo-text) 48%,transparent);
+}
+.vivo-toolbar .notification-popover :where(p,a) {
+  max-width:100%;
+  overflow-wrap:break-word;
+  word-break:normal;
+  line-height:1.55;
+}
+.vivo-toolbar .notification-popover .btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:100%;
+  min-height:44px;
+  text-align:center;
+  white-space:normal;
+}
+.vivo-toolbar .language-selector {min-width:0;max-width:100%;}
+.vivo-toolbar .language-selector select {min-width:0;max-width:100%;}
+.vivo-toolbar :is(.notification-bell > summary,.language-selector select):focus-visible {
+  outline:3px solid var(--vivo-primary);outline-offset:2px;
+}
+@media(max-width:900px) {
+  .vivo-toolbar {
+    display:grid;
+    grid-template-columns:minmax(90px,max-content) minmax(0,1fr);
+    gap:12px;
+    width:100%;
+    max-width:100%;
+    padding:14px 16px 8px;
+  }
+  .vivo-toolbar .notification-popover {
+    inset-inline-start:0;
+    inset-inline-end:auto;
+    max-width:calc(100vw - 32px);
+  }
+  .vivo-toolbar .language-selector {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    justify-items:stretch;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    gap:4px;
+    margin:0;
+    padding:0;
+  }
+  .vivo-toolbar .language-selector label {font-size:12px;min-width:0;}
+  .vivo-toolbar .language-selector select {
+    width:100%;
+    min-height:44px;
+    min-width:0;
+    font-size:clamp(14px,3.8vw,16px);
+  }
+}
+@media(max-width:380px) {
+  .vivo-toolbar {grid-template-columns:minmax(76px,96px) minmax(0,1fr);gap:8px;}
+  .vivo-toolbar .notification-popover {max-width:calc(100vw - 24px);}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes garciloga-notice-enter {
+    from {opacity:0;transform:translateY(-8px);}
+    to {opacity:1;transform:translateY(0);}
+  }
+  .vivo-toolbar .notification-bell[open] .notification-popover {
+    animation:garciloga-notice-enter .18s ease-out both;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vivo-toolbar .notification-bell[open] .notification-popover {animation:none !important;}
+}
+@media print {.vivo-toolbar .notification-popover{display:none !important;}}
+/* The existing global .card position:relative rule must not force the
+   notification popover back into flex/grid layout. */
+html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover {
+  position:absolute !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
