@@ -9,7 +9,7 @@ html[data-design="vivo"] {
 html[data-design="vivo"] :is(.public-home .public-hero,.vivo-content .nav) { isolation:isolate; }
 html[data-design="vivo"] .public-home .public-hero { background-image:radial-gradient(ellipse at 82% 15%,var(--garci-accent-halo),transparent 42%),linear-gradient(142deg,color-mix(in srgb,var(--vivo-sidebar) 95%,var(--vivo-accent)),var(--vivo-sidebar) 55%,color-mix(in srgb,var(--vivo-sidebar) 91%,var(--vivo-primary))); }
 html[data-design="vivo"] .public-home .public-hero::after { content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.095;background-image:repeating-linear-gradient(110deg,transparent 0 12px,color-mix(in srgb,white 18%,transparent) 12px 13px,transparent 13px 26px); }
-html[data-design="vivo"] :is(.public-home .garciloga-3d-card,.public-value-section .card,.program-catalog-grid .card,.public-stats,.vivo-content .card,.garciloga-mobile-next,.garciloga-mobile-shortcuts a) {
+html[data-design="vivo"] :is(.public-home .garciloga-3d-card,.public-value-section .card,.program-catalog-grid .card,.vivo-content .card,.garciloga-mobile-next,.garciloga-mobile-shortcuts a) {
  box-shadow:var(--garci-elevation-low);
  border-color:color-mix(in srgb,var(--vivo-text) 13%,var(--vivo-surface));
  background-image:linear-gradient(160deg,color-mix(in srgb,var(--vivo-surface) 98%,white),color-mix(in srgb,var(--vivo-surface) 94%,var(--vivo-primary)));
@@ -19,7 +19,7 @@ html[data-design="vivo"] :is(.public-value-section .card,.program-catalog-grid .
  content:"";position:absolute;inset:0 0 auto;block-size:2px;pointer-events:none;
  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--vivo-primary) 28%,transparent) 50%,transparent);opacity:.75;
 }
-html[data-design="vivo"] .public-home .garciloga-3d-card { box-shadow:var(--garci-elevation-high),inset 0 1px var(--garci-specular);border:1px solid color-mix(in srgb,var(--vivo-text) 14%,transparent); }
+html[data-design="vivo"] .public-stats {box-shadow:var(--garci-elevation-high);background-image:radial-gradient(ellipse at 80% 15%,var(--garci-accent-halo),transparent 58%),linear-gradient(146deg,var(--vivo-sidebar),color-mix(in srgb,var(--vivo-sidebar) 93%,var(--vivo-primary)));}\nhtml[data-design="vivo"] .public-home .garciloga-3d-card { box-shadow:var(--garci-elevation-high),inset 0 1px var(--garci-specular);border:1px solid color-mix(in srgb,var(--vivo-text) 14%,transparent); }
 html[data-design="vivo"] .public-home .garciloga-3d-card::after {content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;background:linear-gradient(127deg,color-mix(in srgb,white 18%,transparent),transparent 35%,color-mix(in srgb,var(--vivo-primary) 5%,transparent) 82%); }
 html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid,.vivo-content) .card :is(h2,h3) {text-wrap:balance;}
 html[data-design="vivo"] .vivo-sidebar {background-image:radial-gradient(ellipse at 8% 0%,var(--garci-accent-halo),transparent 55%),repeating-linear-gradient(145deg,transparent 0 22px,color-mix(in srgb,white 4%,transparent) 22px 23px,transparent 23px 44px);}
