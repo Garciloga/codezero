@@ -1,0 +1,5 @@
+## Seguridad de migraciones en el candidato único · 11 octubre 2026
+Los cinco scripts de roles y finanzas mexicanos son **borradores no activados**. Se mueven desde `supabase/migrations/` hasta `supabase/drafts/2026-10/`, evitando que `supabase db push` o una automatización posterior los apliquen por accidente. Los tests PGlite apuntan ahora a esta carpeta, permitiendo validar su SQL sin arriesgar datos reales.
+El archivo de índice aditivo `20261011120000_setup_drafts_operator_index.sql` permanece en `supabase/migrations/` como mejora independiente; no se ha aplicado a Supabase production en esta sesión.
+El centro `/internal` y sus API solo se habilitan si `GARCILOGA_INTERNAL_CENTER_ENABLED=1` (ausente en entorno Vercel revisado). Se conserva deshabilitado.
+**No activar módulos Coming soon, cobros, precios, nuevas decisiones académicas ni la aplicación iOS comercial.**

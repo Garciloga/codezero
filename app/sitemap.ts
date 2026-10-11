@@ -1,13 +1,18 @@
 import type { MetadataRoute } from "next";
+import published from "../lib/position-curricula/published.json";
+import {publicDiagnosticEnabled} from "../lib/public-diagnostic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://codezero-nine.vercel.app";
-  const paths = ["", "/about", "/pricing", "/roadmap", "/faq", "/help", "/terms", "/privacy", "/refunds", "/contact"];
-  return paths.map((path) => ({
+  const paths = ["", "/programas", "/companies", "/about", "/pricing", "/roadmap", "/faq", "/help", "/terms", "/privacy", "/refunds", "/contact"];
+  if (publicDiagnosticEnabled()) paths.splice(2, 0, "/diagnostico");
+  const programs = published.map((program) => `/programas/${program.key}`);
+  const weekly = new Set(["", "/pricing", "/programas"]);
+  const priority = (path: string) => path === "" ? 1 : path === "/pricing" || path === "/programas" ? 0.9 : path.startsWith("/programas/") ? 0.8 : path === "/companies" || path === "/diagnostico" ? 0.7 : 0.6;
+  return [...paths, ...programs].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
-    changeFrequency: path === "" || path === "/pricing" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : path === "/pricing" ? 0.9 : 0.6,
+    changeFrequency: weekly.has(path) ? "weekly" : "monthly",
+    priority: priority(path),
   }));
 }
-
