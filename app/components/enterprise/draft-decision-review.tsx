@@ -13,10 +13,11 @@ export default function DraftDecisionReview({decisions}:{decisions:Decision[]}){
  {decisions.map(d=>{const pack=draftExpandedCurriculum(d.course_key.replaceAll("_","-"));
   const lesson=pack?.levels[d.level_number-1]?.lessons[d.unit_number-1];
   const phase=lesson?.decision.phases[d.phase_number-1];
+  const selected=phase?.alternatives.find(a=>a.id===d.option_key);
   return <article key={d.id} className="card">
    <h3>Nivel {d.level_number} · Unidad {d.unit_number} · Fase {d.phase_number}</h3>
    {lesson&&phase&&<section><p>{lesson.teaching}</p><p>{phase.pressure}</p><ul>{phase.alternatives.map(alt=><li key={alt.id}>{alt.id.toUpperCase()}. {alt.action} — {alt.benefit} / {alt.risk}</li>)}</ul></section>}
-   <p>Opción razonada: {d.option_key.toUpperCase()} · Revisión {d.revision}</p>
+   <p>Opción razonada: {d.option_key.toUpperCase()} · Revisión {d.revision}</p>{selected&&<div className="card"><p><b>Consecuencia simulada de la decisión:</b> {selected.consequence}</p><p><b>Contexto competencial:</b> {selected.competencyContext}. Contrasta esta evidencia con la rúbrica, no infieras personalidad.</p><p><b>Versión académica:</b> {selected.scenarioVersion}. El revisor debe comprobar si el caso cambió desde que fue contestado.</p><p><b>Prueba exigida:</b> {selected.evidenceRequired}</p></div>}
    <p>{d.reasoning}</p><p>Referencia aportada: <span translate="no">{d.evidence_reference}</span></p>
    <form action="/api/teams/course-decision-review" method="post">
     <input type="hidden" name="decision_id" value={d.id}/>

@@ -5,6 +5,7 @@ import {workspaceUser} from "../../../lib/workspace-server";
 import {workspaceSandboxEnabled} from "../../../lib/workspace-sandbox";
 import {draftCourseAssignmentsEnabled} from "../../../lib/draft-course-assignment-policy";
 import {draftExpandedCurriculum} from "../../../lib/draft-expanded-curriculum";
+import {draftBranchPressure,draftBranchTrace,type DraftBranchChoice} from "../../../lib/draft-branch-scenarios";
 export const dynamic="force-dynamic";
 export const metadata={title:"Progreso de decisiones en borrador · Garciloga",robots:{index:false,follow:false}};
 type Assignment={id:string;course_key:string;competency:string;emphasis:string;organization_id:string};
@@ -29,6 +30,20 @@ export default async function DraftProgress(){
    const teaching=draftExpandedCurriculum(assignment.course_key.replaceAll("_","-"));
    const unitPlan=teaching?.levels[level-1]?.lessons[unit-1];
    const phaseCase=unitPlan?.decision.phases[phase-1];
+   const unitChoices=([1,2,3] as const).map(p=>{
+    const record=byPos.get((level-1)*18+(unit-1)*3+(p-1));
+    return record?.status==="approved"&&["a","b","c"].includes(record.option_key)?record.option_key as DraftBranchChoice:null;
+   });
+   const trace=unitPlan?draftBranchTrace(unitPlan.decision.phases,unitChoices):null;
+   const lastChoice=phase>1?unitChoices[phase-2]:null;
+   const branchPressure=unitPlan?draftBranchPressure(unitPlan.decision.phases,phase-1,lastChoice):"";
+   // Only approved simulated decisions may feed the next unit's narrative.
+   const preceding=next>0?byPos.get(next-1):null;
+   const priorIndex=next-1;
+   const priorLevel=Math.floor(priorIndex/18)+1,priorUnit=Math.floor((priorIndex%18)/3)+1;
+   const precedingLesson=phase===1&&next>0?teaching?.levels[priorLevel-1]?.lessons[priorUnit-1]:null;
+   const priorConsequence=precedingLesson&&preceding?.status==="approved"?
+     precedingLesson.decision.phases[2].alternatives.find(a=>a.id===preceding.option_key)?.consequence:"";
    return <section className="card" key={assignment.id}>
     <h2>{assignment.course_key.replaceAll("_"," ")}</h2><p>Competencia principal: {assignment.competency} · Intensidad: {assignment.emphasis}</p>
     <p>Decisiones aprobadas en esta simulación: {steps.filter(x=>x.status==="approved").length}/270. Esto no equivale al progreso académico publicado.</p>
@@ -37,7 +52,7 @@ export default async function DraftProgress(){
     <form action="/api/learn/draft-decision" method="post">
      <h3>{current?.status==="needs_changes"?"Corrección requerida":"Siguiente decisión"}: Nivel {level}, Unidad {unit}, Fase {phase}</h3>
      <p>Usa el caso académico correspondiente a tu ruta, contrasta hechos y alternativas, y explica las consecuencias de la opción elegida.</p>
-     {unitPlan&&phaseCase&&<section className="card" aria-label="Caso de decisión en borrador"><h4>{unitPlan.title}</h4><p>{unitPlan.teaching}</p><p>{phaseCase.pressure}</p><ul>{phaseCase.alternatives.map(alt=><li key={alt.id}><strong>{alt.id.toUpperCase()}. {alt.action}</strong><p>Beneficio: {alt.benefit} · Costo: {alt.cost} · Riesgo: {alt.risk} · Autorización: {alt.authorization}</p></li>)}</ul><p>Las tres alternativas requieren justificación; ninguna demuestra por sí sola una competencia.</p></section>}
+     {unitPlan&&phaseCase&&<section className="card" aria-label="Caso de decisión en borrador"><h4>{unitPlan.title}</h4><p>{unitPlan.teaching}</p><p>{priorConsequence&&<strong>Herencia de la unidad anterior: {priorConsequence} </strong>}{branchPressure}</p><ul>{phaseCase.alternatives.map(alt=><li key={alt.id}><strong>{alt.id.toUpperCase()}. {alt.action}</strong><p>Beneficio: {alt.benefit} · Costo: {alt.cost} · Riesgo: {alt.risk} · Autorización: {alt.authorization}</p><p>Consecuencia de esta elección: {alt.consequence}</p><p>Evidencia obligatoria: {alt.evidenceRequired}</p></li>)}</ul>{trace&&trace.events.length>0&&<div><h4>Historia aprobada de esta unidad · simulación</h4><ol>{trace.events.map((e,i)=><li key={i}>Fase {e.phase} · {e.choice.toUpperCase()}: {e.consequence}</li>)}</ol><p>Índices simulados de riesgo / capacidad / confianza: {trace.indices.risk} / {trace.indices.capacity} / {trace.indices.trust}. No representan calificaciones ni rasgos personales.</p></div>}<p>Las alternativas requieren defensa y revisión humana independiente; ninguna demuestra por sí sola una competencia.</p></section>}
      <input type="hidden" name="assignment_id" value={assignment.id}/>
      <input type="hidden" name="level" value={level}/><input type="hidden" name="unit" value={unit}/><input type="hidden" name="phase" value={phase}/>
      <label>Alternativa seleccionada<select name="option_key" required defaultValue=""><option value="" disabled>Elegir opción</option><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></label>
