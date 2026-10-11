@@ -33,14 +33,12 @@ export function cashPlanning(entries:Obligation[],today:string){
  const overduePay=sum(overdue.filter(e=>e.direction==='payable'),outstanding);
  const totalRecordedReceipts=sum(rec,x=>x.amount_paid),totalRecordedPayments=sum(pay,x=>x.amount_paid);
  const nextReview=new Date(Date.UTC(Number(today.slice(0,4)),Number(today.slice(5,7)),1)).toISOString().slice(0,10);
- let recommendation:{type:'collection'|'liquidity'|'monitor';headline:string;reason:string};
- if(overdueRec>0)recommendation={type:'collection',headline:'Priorizar cobranza',reason:'Hay cuentas por cobrar vencidas. Confirmar cobros y contactar a cada cliente antes de contratar nuevos gastos.'};
- else if(totalPay>totalRec)recommendation={type:'liquidity',headline:'Evaluar costos y calendario',reason:'Los compromisos pendientes superan los cobros futuros registrados. Revisar salidas antes de considerar aumentos de gasto.'};
- else recommendation={type:'monitor',headline:'Observar antes de cambiar precios',reason:'Faltan series de demanda, cancelación y costos por usuario para justificar alzas o rebajas de precios.'};
+ let recommendation:'collection'|'liquidity'|'monitor'='monitor';
+ if(overdueRec>0)recommendation='collection';
+ else if(totalPay>totalRec)recommendation='liquidity';
  return {
   outstandingReceivable:totalRec,outstandingPayable:totalPay,overdueReceivable:overdueRec,overduePayable:overduePay,
   paidReceivables:totalRecordedReceipts,paidPayables:totalRecordedPayments,overdueCount:overdue.length,dueSoonCount:dueSoon.length,
-  openCount:active.filter(x=>outstanding(x)>0).length,projections,nextReview,recommendation,
-  caution:'Proyecciones únicamente con vencimientos registrados; escenarios de cobro de 100%, 80% y 60%. No incluyen ventas futuras desconocidas, bancos, impuestos reales ni el saldo de caja.'
+  openCount:active.filter(x=>outstanding(x)>0).length,projections,nextReview,recommendation:{type:recommendation}
  };
 }
