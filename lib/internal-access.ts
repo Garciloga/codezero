@@ -33,7 +33,13 @@ export async function getInternalAccess(userId:string) {
   if(profile.role==='owner')return {owner:true,staff:true,permissions:new Set<Permission>(PERMISSIONS)};
   const {data:staff,error:staffError}=await admin.from('platform_staff').select('role_key,active').eq('user_id',userId).maybeSingle();
   if(staffError||!staff?.active||!validInternalRole(staff.role_key))return {owner:false,staff:false,permissions:new Set<Permission>()};
+  const {data:additional,error:grantError}=await admin.from('platform_staff_role_grants').select('role_key').eq('user_id',userId);
+  if(grantError)return {owner:false,staff:false,permissions:new Set<Permission>()}; // Always fail closed
   const permissions=new Set<Permission>(INTERNAL_ROLES[staff.role_key].permissions as readonly Permission[]);
+  for(const grant of additional??[]){
+    if(!validInternalRole(grant.role_key))continue;
+    for(const permission of INTERNAL_ROLES[grant.role_key].permissions)permissions.add(permission as Permission);
+  }
   const {data:overrides,error:overrideError}=await admin.from('platform_permission_overrides').select('permission_key,effect').eq('user_id',userId);
   if(overrideError) return {owner:false,staff:false,permissions:new Set<Permission>()}; // Fail closed
   for(const override of overrides??[]){
