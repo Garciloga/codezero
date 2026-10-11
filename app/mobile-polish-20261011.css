@@ -27,14 +27,14 @@
   cursor:pointer;
   border:1px solid color-mix(in srgb,var(--vivo-text) 22%,transparent);
   border-radius:999px;
-  background:color-mix(in srgb,var(--vivo-surface) 93%,var(--vivo-soft));
+  background:var(--vivo-surface);
   color:var(--vivo-text);
   box-shadow:inset 0 1px color-mix(in srgb,white 25%,transparent),0 4px 13px -9px color-mix(in srgb,var(--vivo-text) 45%,transparent);
 }
 .vivo-toolbar .notification-bell > summary::-webkit-details-marker { display:none; }
 .vivo-toolbar .notification-bell > summary::marker { content:""; }
 .vivo-toolbar .notification-bell[open] > summary {
-  background:var(--vivo-soft);
+  background:var(--vivo-surface);
   border-color:var(--vivo-primary);
 }
 .vivo-toolbar .notification-popover {
@@ -67,15 +67,8 @@
 .vivo-toolbar .language-selector label { flex:0 0 auto; }
 .vivo-toolbar :where(summary,select) { transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease; }
 
-/* Layered surfaces without hard-coded colors: applies to owner-customized themes and dark mode. */
-html[data-design="vivo"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a) {
-  border:1px solid var(--vivo-border,var(--vivo-soft)) !important;
-  background-image:linear-gradient(145deg,
-    color-mix(in srgb,var(--vivo-surface) 99%,white),
-    color-mix(in srgb,var(--vivo-surface) 96%,var(--vivo-soft))) !important;
-  box-shadow:0 12px 34px -24px color-mix(in srgb,var(--vivo-text) 44%,transparent),
-    inset 0 1px color-mix(in srgb,white 28%,transparent);
-}
+/* Preserve the existing tested card palettes and contrast; add optical depth only
+   via the preexisting verified visual-depth stylesheet. */
 html[data-design="vivo"] .vivo-content .card :is(h1,h2,h3) { text-wrap:balance;line-height:1.22; }
 html[data-design="vivo"] .vivo-content .card :where(p,dd,li) { line-height:1.65; }
 html[data-design="vivo"] .vivo-content :is(.btn,button,input,select,textarea) { transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s ease; }
@@ -142,19 +135,6 @@ html[data-design="vivo"] .vivo-content .grid > * { min-width:0; }
 }
 @media print {.vivo-toolbar .notification-popover{display:none!important;}}
 
-
-/* Accessibility: avoid gradient layers that can obscure computed background colors
-   in dark themes and custom palettes; retain user-authored color pairs. */
-html[data-design="vivo"][data-appearance="dark"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a),
-html[data-design="vivo"][data-custom-palette="true"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a) {
-  background-image:none !important;
-  background-color:var(--vivo-surface) !important;
-}
-html[data-design="vivo"][data-appearance="dark"] .vivo-toolbar .notification-bell > summary {
-  background:var(--vivo-surface);
-  color:var(--vivo-text);
-  border-color:var(--vivo-border,var(--vivo-muted));
-}
 
 /* The existing premium-card rule assigns position:relative to every .card.
    Notification content is also a .card: explicitly outrank it to prevent
