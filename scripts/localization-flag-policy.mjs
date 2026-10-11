@@ -13,7 +13,8 @@ export function translationGate(file,env=process.env){
   // draft; report missing EN/PT/FR as warnings, never as released translation.
   'lib/draft-branch-scenarios.ts',
   'app/learn/draft-progress/page.tsx',
-  'app/components/enterprise/draft-decision-review.tsx'
+  'app/components/enterprise/draft-decision-review.tsx',
+  'app/admin/curriculum/drafts/next-20261011/page.tsx'
  ].includes(file);
  return authoredSpanishOnly?'warning':mixed&&env.CODEZERO_MIXED_ROUTES==='0'?'warning':'error';
 }

@@ -1,0 +1,564 @@
+{
+  "version": "2026-10-11.1",
+  "state": "borrador",
+  "source": "11 iniciativas creadas el 11 octubre 2026 en Notion Roadmap",
+  "localeStates": {
+    "es": "draft",
+    "en": "beta-not-reviewed",
+    "pt": "beta-not-reviewed",
+    "fr": "beta-not-reviewed"
+  },
+  "description": "Once briefs originales para revisión, sin matrículas, evaluaciones, facturación ni publicación. El estado de la rama anterior no se altera.",
+  "modules": [
+    {
+      "key": "career-path",
+      "title": "Plan de carrera interno",
+      "kind": "enterprise",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "organizaciones con autorización",
+      "scenario": {
+        "id": "next-20261011-1",
+        "facts": "La analista de Lumen quiere coordinar un equipo; sus resultados muestran documentación consistente, pero evidencia insuficiente de planificación.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Pedir práctica guiada con rúbrica independiente",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Definir plan voluntario de 60 días con dos entregables",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Calibrar criterios entre managers antes de concluir",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Matriz vigente, evidencia referenciada, consentimiento y réplica",
+      "reuse": "Matriz de competencias, planes de desarrollo y roles",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "forecast-pipeline",
+      "title": "Forecast y pipeline",
+      "kind": "content",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-2",
+        "facts": "Un pipeline ficticio de 530 mil incluye dos fechas vencidas, un descuento no autorizado y un negocio duplicado.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Reconciliar CRM y fuente contractual antes de comprometer",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Presentar commit, best case y pipeline con probabilidad razonada",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Suspender cifra optimista hasta depurar duplicados y fechas",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Forecast con escenarios, denominadores y cada propietario",
+      "reuse": "Laboratorio de métricas y CS",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "tools-lab",
+      "title": "Laboratorios de herramientas",
+      "kind": "practice",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-3",
+        "facts": "Un CRM contiene dos contactos duplicados; un ticket de cobro no tiene dueño y el CSV carece de IDs.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Abrir ticket con trazabilidad y pedir IDs antes de cerrar",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Conciliar registros ficticios en una tabla sin borrar datos",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Escalar incidente de facturación sin acceder al cobro real",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "CRM ficticio, ticket y archivo de prácticas; sin SaaS ajeno",
+      "reuse": "Proyectos de integraciones y herramientas sintéticas",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "difficult-conversations",
+      "title": "Conversaciones difíciles",
+      "kind": "content",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-4",
+        "facts": "El cliente de una farmacia reporta caída de servicio y exige garantía absoluta; ingeniería desconoce la causa.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Enviar actualización honesta con la próxima hora de contacto",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Organizar llamada técnica y registrar preguntas sin promesas",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Escalar una negociación solo al dueño de condiciones comerciales",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Guion de llamada, correo, objeción y criterio de revisión",
+      "reuse": "De-escalación, soporte y negociación de roles existentes",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "weekly-challenges",
+      "title": "Reto semanal y liga por equipos",
+      "kind": "product",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-5",
+        "facts": "Un equipo de catorce personas compite con uno de cinco y tiene acceso desigual a horas de formación.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Medir mejora personal consentida en vez de puntos absolutos",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Usar casos equivalentes por puesto con evaluación independiente",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Mostrar reconocimiento agregado sin ranking personal obligatorio",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Reto sintético, rúbrica, equidad y visibilidad por tenant",
+      "reuse": "Retos semanales y matriz de competencias",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "incident-crisis",
+      "title": "Incidentes y crisis",
+      "kind": "content",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-6",
+        "facts": "Un corte de autenticación genera 48 casos, pero nadie puede confirmar una causa ni ETA.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Avisar investigación con próximo parte, no solución garantizada",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Clasificar impacto con evidencia sin declarar causa probable",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Nombrar mando de incidente y coordinar soporte técnico",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Cronología, avisos, postmortem y plan de recuperación",
+      "reuse": "Material previo de soporte y RCA",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "qbr-executive",
+      "title": "QBR y revisión ejecutiva de cuenta",
+      "kind": "content",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-7",
+        "facts": "Adopción de 44 %; un patrocinador afirma ahorro de 18 % sin línea base verificable.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Recalcular línea base antes de prometer retorno",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Presentar acciones de adopción con responsables y fechas",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Separar resultados validados de objetivos y riesgos abiertos",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Seis láminas ejecutivas, minuta y plan de medición",
+      "reuse": "QBR existente de Customer Success, sin duplicarlo",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "discovery-objections",
+      "title": "Discovery y manejo de objeciones",
+      "kind": "content",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-8",
+        "facts": "El comprador dice que un competidor es más barato y no puede migrar; hay cuatro tiendas con errores manuales.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Cuantificar el coste de error antes de presentar producto",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Pilotar solo un flujo reversible con criterios de salida",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Reconocer que no hay encaje suficiente y cerrar oportunidad",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "SPIN, respuesta comercial ética y criterio de abandono",
+      "reuse": "Cross-sell/Upsell y negociación existentes",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "industry-cases",
+      "title": "Casos por industria",
+      "kind": "enterprise",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "organizaciones con autorización",
+      "scenario": {
+        "id": "next-20261011-9",
+        "facts": "El mismo puesto atiende a cuatro sectores con vocabulario, regulación e indicadores distintos.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Crear cuatro variantes comparables de una habilidad",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Validar cualquier control fintech con especialista regulatorio",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Mantener caso base con anexos sectoriales optativos",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "SaaS, fintech, logística y retail con datos inventados",
+      "reuse": "Motor de escenarios sin nueva infraestructura",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "own-playbooks",
+      "title": "Playbooks propios",
+      "kind": "enterprise",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "organizaciones con autorización",
+      "scenario": {
+        "id": "next-20261011-10",
+        "facts": "Un manual corporativo incluye contraseñas, datos sensibles y secciones con derechos inciertos.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Bloquear importación hasta saneamiento y titularidad",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Crear revisión privada por organización y responsable autorizado",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Separar módulos publicables de material restringido",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Flujo de importación seguro, versión y aprobación humana",
+      "reuse": "Manuales por empresa, RLS y asignación por team",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    },
+    {
+      "key": "professional-writing",
+      "title": "Escritura profesional",
+      "kind": "content",
+      "status": "editorial-draft",
+      "level": "pilot-1",
+      "sourceNotion": "Roadmap Garciloga · 2026-10-11",
+      "audience": "rutas pertinentes del catálogo",
+      "scenario": {
+        "id": "next-20261011-11",
+        "facts": "Un mensaje interno de 240 palabras mezcla cinco incidencias sin dueño, fecha ni ID.",
+        "decision": "Elige y defiende una acción. No hay letra universalmente correcta: el revisor evalúa evidencia y consecuencias.",
+        "alternatives": [
+          {
+            "id": "a",
+            "action": "Redactar handoff con hechos, bloqueos y responsable",
+            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+          },
+          {
+            "id": "b",
+            "action": "Responder al cliente sin prometer resolución no confirmada",
+            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+          },
+          {
+            "id": "c",
+            "action": "Emitir minuta con acuerdos, fechas y acuse de recibo",
+            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+          }
+        ]
+      },
+      "deliverable": "Correo, handoff, minuta y notas auditables",
+      "reuse": "Ayuda y habilidades de comunicación; distinto de traducción",
+      "rubric": {
+        "reasoning": 25,
+        "evidence": 25,
+        "impact": 20,
+        "authorityAndPrivacy": 15,
+        "communication": 15,
+        "criticalErrorBlocks": true,
+        "humanReviewRequired": true
+      },
+      "releaseGates": [
+        "revisión académica humana",
+        "traducciones y accesibilidad ES/EN/PT/FR",
+        "aislamiento multiempresa en sandbox",
+        "QA navegador/móvil",
+        "confirmación de versión publicada"
+      ],
+      "productionConnected": false
+    }
+  ]
+}

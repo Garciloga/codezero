@@ -1,0 +1,48 @@
+/* Garciloga · visual depth v2 · release candidate in GitHub Draft only.
+   Respect user themes, dark mode, accessible contrast and reduced-motion. */
+html[data-design="vivo"] {
+ --garci-elevation-low:0 2px 4px color-mix(in srgb,var(--vivo-text) 7%,transparent),0 9px 23px -16px color-mix(in srgb,var(--vivo-text) 26%,transparent);
+ --garci-elevation-high:0 2px 1px color-mix(in srgb,var(--vivo-text) 6%,transparent),0 24px 54px -26px color-mix(in srgb,var(--vivo-text) 43%,transparent);
+ --garci-specular:color-mix(in srgb,var(--vivo-surface) 80%,white);
+ --garci-accent-halo:color-mix(in srgb,var(--vivo-accent) 22%,transparent);
+}
+html[data-design="vivo"] :is(.public-home .public-hero,.vivo-content .nav) { isolation:isolate; }
+html[data-design="vivo"] .public-home .public-hero { background-image:radial-gradient(ellipse at 82% 15%,var(--garci-accent-halo),transparent 42%),linear-gradient(142deg,color-mix(in srgb,var(--vivo-sidebar) 95%,var(--vivo-accent)),var(--vivo-sidebar) 55%,color-mix(in srgb,var(--vivo-sidebar) 91%,var(--vivo-primary))); }
+html[data-design="vivo"] .public-home .public-hero::after { content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.095;background-image:repeating-linear-gradient(110deg,transparent 0 12px,color-mix(in srgb,white 18%,transparent) 12px 13px,transparent 13px 26px); }
+html[data-design="vivo"] :is(.public-home .garciloga-3d-card,.public-value-section .card,.program-catalog-grid .card,.public-stats,.vivo-content .card,.garciloga-mobile-next,.garciloga-mobile-shortcuts a) {
+ box-shadow:var(--garci-elevation-low);
+ border-color:color-mix(in srgb,var(--vivo-text) 13%,var(--vivo-surface));
+ background-image:linear-gradient(160deg,color-mix(in srgb,var(--vivo-surface) 98%,white),color-mix(in srgb,var(--vivo-surface) 94%,var(--vivo-primary)));
+}
+html[data-design="vivo"] :is(.public-value-section .card,.program-catalog-grid .card,.vivo-content .card) {position:relative;isolation:isolate;overflow:clip;}
+html[data-design="vivo"] :is(.public-value-section .card,.program-catalog-grid .card,.vivo-content .card)::before {
+ content:"";position:absolute;inset:0 0 auto;block-size:2px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--vivo-primary) 28%,transparent) 50%,transparent);opacity:.75;
+}
+html[data-design="vivo"] .public-home .garciloga-3d-card { box-shadow:var(--garci-elevation-high),inset 0 1px var(--garci-specular);border:1px solid color-mix(in srgb,var(--vivo-text) 14%,transparent); }
+html[data-design="vivo"] .public-home .garciloga-3d-card::after {content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;background:linear-gradient(127deg,color-mix(in srgb,white 18%,transparent),transparent 35%,color-mix(in srgb,var(--vivo-primary) 5%,transparent) 82%); }
+html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid,.vivo-content) .card :is(h2,h3) {text-wrap:balance;}
+html[data-design="vivo"] .vivo-sidebar {background-image:radial-gradient(ellipse at 8% 0%,var(--garci-accent-halo),transparent 55%),repeating-linear-gradient(145deg,transparent 0 22px,color-mix(in srgb,white 4%,transparent) 22px 23px,transparent 23px 44px);}
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] {box-shadow:inset 3px 0 var(--vivo-accent),0 8px 25px -18px color-mix(in srgb,var(--vivo-text) 50%,transparent);}
+html[data-design="vivo"] .vivo-content .bar,.garciloga-mobile-track {box-shadow:inset 0 2px 5px color-mix(in srgb,var(--vivo-text) 12%,transparent);}
+html[data-design="vivo"] :is(.garciloga-mobile-hero,.garciloga-mobile-next) {background-image:radial-gradient(ellipse at 90% 10%,var(--garci-accent-halo),transparent 65%),linear-gradient(148deg,var(--vivo-soft),var(--vivo-surface));}
+html[data-design="vivo"] .garciloga-mobile-tabs {box-shadow:0 -2px 14px -9px color-mix(in srgb,var(--vivo-text) 42%,transparent),0 -16px 34px -25px color-mix(in srgb,var(--vivo-primary) 32%,transparent);backdrop-filter:none;}
+html[data-design="vivo"] :is(.public-hero,.vivo-content,.public-section) {min-width:0;}
+html[data-design="vivo"] :is(.public-site,.vivo-content) :is(p,h1,h2,h3,li) {overflow-wrap:break-word;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid,.vivo-content) .card {transition:box-shadow .26s ease,transform .26s ease,border-color .26s ease;}
+ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid,.vivo-content) .card:hover {transform:translateY(-3px);box-shadow:var(--garci-elevation-high);}
+}
+@media(max-width:900px){
+ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid) .card {transform:none!important;}
+ html[data-design="vivo"] .garciloga-mobile-tabs {padding-bottom:calc(6px + env(safe-area-inset-bottom,0px));}
+ html[data-design="vivo"] .garciloga-mobile-shortcuts a {min-width:0;overflow-wrap:anywhere;}
+ html[data-design="vivo"] .vivo-content .card {box-shadow:var(--garci-elevation-low);}
+}
+@media(prefers-reduced-motion:reduce) {
+ html[data-design="vivo"] :is(.card,.garciloga-3d-card,.btn) {animation:none!important;transform:none!important;transition:none!important;}
+}
+@media(forced-colors:active) {
+ html[data-design="vivo"] :is(.card,.garciloga-3d-card,.btn) {background-image:none!important;box-shadow:none!important;border:1px solid CanvasText;}
+}
+@media print {html[data-design="vivo"] :is(.card,.public-hero,.vivo-sidebar) {background-image:none!important;box-shadow:none!important;transform:none!important;}}

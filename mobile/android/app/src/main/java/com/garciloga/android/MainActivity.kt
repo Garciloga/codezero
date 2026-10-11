@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -80,7 +81,11 @@ class MainActivity : Activity() {
             window.navigationBarColor = Color.rgb(14, 42, 34)
         }
 
-        root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(241, 246, 243)) }
+        root = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
+                Color.rgb(241, 246, 243), Color.rgb(222, 238, 230)
+            ))
+        }
         browser = createBrowser()
         root.addView(browser, FrameLayout.LayoutParams(-1, -1))
 
@@ -135,7 +140,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.0.1"
+            userAgentString = userAgentString + " GarcilogaAndroid/1.0.2"
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
@@ -360,7 +365,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             visibility = View.GONE
             setPadding(dp(28), dp(24), dp(28), dp(24))
-            setBackgroundColor(Color.rgb(241, 246, 243))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
+                Color.rgb(241, 246, 243), Color.rgb(222, 238, 230)
+            ))
         }
         val header = TextView(this).apply {
             text = getString(R.string.offline_title)
