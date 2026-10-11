@@ -1,147 +1,104 @@
-/* Garciloga mobile polish. Keep personal palettes authoritative and all motion optional.
-   Fixes Android: the notification panel was laid out as a narrow flex item beside locale. */
-.vivo-shell,.vivo-content,.vivo-toolbar,.vivo-toolbar > * { min-width:0; }
-.vivo-toolbar {
-  position:relative;
-  align-items:center;
-  gap:clamp(12px,2vw,24px);
-  isolation:isolate;
-}
-.vivo-toolbar .notification-bell {
-  position:relative;
-  flex:0 0 auto;
-  min-width:92px;
-  max-width:100%;
-  z-index:30;
-}
-.vivo-toolbar .notification-bell > summary {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-width:92px;
-  min-height:44px;
-  padding:9px 16px;
-  list-style:none;
-  white-space:nowrap;
-  cursor:pointer;
-  border:1px solid color-mix(in srgb,var(--vivo-text) 22%,transparent);
-  border-radius:999px;
-  background:var(--vivo-surface);
-  color:var(--vivo-text);
-  box-shadow:inset 0 1px color-mix(in srgb,white 25%,transparent),0 4px 13px -9px color-mix(in srgb,var(--vivo-text) 45%,transparent);
-}
-.vivo-toolbar .notification-bell > summary::-webkit-details-marker { display:none; }
-.vivo-toolbar .notification-bell > summary::marker { content:""; }
-.vivo-toolbar .notification-bell[open] > summary {
-  background:var(--vivo-surface);
-  border-color:var(--vivo-primary);
-}
+/* Android notice layout fix, deliberately scoped to the toolbar. Existing
+   theme palettes, card backgrounds and accessibility colors remain unchanged. */
+.vivo-toolbar { position:relative; align-items:center; gap:12px; min-width:0; }
+.vivo-toolbar .notification-bell { position:relative; flex:0 0 auto; min-width:0; z-index:10; }
 .vivo-toolbar .notification-popover {
-  position:absolute;
+  position:absolute !important;
   inset-block-start:calc(100% + 12px);
   inset-inline-end:0;
   z-index:120;
+  display:block;
   width:min(360px,calc(100vw - 32px));
-  min-width:0;
   max-width:calc(100vw - 32px);
+  min-width:0;
   max-height:min(60dvh,470px);
-  overflow-y:auto;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overflow-wrap:break-word;
+  word-break:normal;
   overscroll-behavior:contain;
-  border:1px solid color-mix(in srgb,var(--vivo-text) 14%,transparent) !important;
-  border-radius:20px !important;
-  padding:20px !important;
+  padding:18px !important;
+  border-radius:18px;
+  border:1px solid var(--vivo-border,var(--vivo-soft));
   background:var(--vivo-surface);
   color:var(--vivo-text);
-  box-shadow:0 22px 64px -30px color-mix(in srgb,var(--vivo-text) 56%,transparent),inset 0 1px color-mix(in srgb,white 22%,transparent) !important;
+  box-shadow:0 20px 55px -28px color-mix(in srgb,var(--vivo-text) 48%,transparent);
 }
 .vivo-toolbar .notification-popover :where(p,a) {
+  max-width:100%;
   overflow-wrap:break-word;
   word-break:normal;
   line-height:1.55;
 }
-.vivo-toolbar .notification-popover p { max-width:100%; margin:0 0 16px; font-size:clamp(14px,3.5vw,16px); }
-.vivo-toolbar .notification-popover .btn { display:flex;align-items:center;justify-content:center;text-align:center;width:100%;max-width:100%;min-height:44px;white-space:normal; }
-.vivo-toolbar .language-selector { min-width:0;max-width:100%;flex:0 1 auto;gap:8px; }
-.vivo-toolbar .language-selector select { min-width:0;width:clamp(138px,24vw,210px);max-width:100%; }
-.vivo-toolbar .language-selector label { flex:0 0 auto; }
-.vivo-toolbar :where(summary,select) { transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease; }
-
-/* Preserve the existing tested card palettes and contrast; add optical depth only
-   via the preexisting verified visual-depth stylesheet. */
-html[data-design="vivo"] .vivo-content .card :is(h1,h2,h3) { text-wrap:balance;line-height:1.22; }
-html[data-design="vivo"] .vivo-content .card :where(p,dd,li) { line-height:1.65; }
-html[data-design="vivo"] .vivo-content :is(.btn,button,input,select,textarea) { transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s ease; }
-html[data-design="vivo"] .vivo-content :is(.btn,button,input,select,textarea):focus-visible { outline:3px solid var(--vivo-primary);outline-offset:3px; }
-html[data-design="vivo"] .vivo-sidebar { background-size:auto,44px 44px; }
-html[data-design="vivo"] .vivo-content .nav { padding-block:8px; }
-html[data-design="vivo"] .vivo-content .grid { align-items:stretch; }
-html[data-design="vivo"] .vivo-content .grid > * { min-width:0; }
-
-@media (max-width:900px) {
-  .vivo-sidebar { position:relative; z-index:2; }
-  .vivo-sidebar .vivo-logo { max-width:100%; min-width:0; padding-top:2px; }
-  .vivo-logo :where(svg,img) { max-width:100%; height:auto; }
-  .vivo-mobile-navigation { min-width:0; max-width:100%; }
-  .vivo-mobile-navigation > summary {
-    border:1px solid color-mix(in srgb,white 18%,transparent);
-    border-radius:14px;
-    padding:10px 14px;
-    font-size:clamp(15px,4.5vw,19px);
-    background:color-mix(in srgb,var(--vivo-sidebar-card) 75%,transparent);
-  }
-  .vivo-mobile-navigation[open] > summary { margin-bottom:12px; }
+.vivo-toolbar .notification-popover .btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:100%;
+  min-height:44px;
+  text-align:center;
+  white-space:normal;
+}
+.vivo-toolbar .language-selector {min-width:0;max-width:100%;}
+.vivo-toolbar .language-selector select {min-width:0;max-width:100%;}
+.vivo-toolbar :is(.notification-bell > summary,.language-selector select):focus-visible {
+  outline:3px solid var(--vivo-primary);outline-offset:2px;
+}
+@media(max-width:900px) {
   .vivo-toolbar {
     display:grid;
-    grid-template-columns:minmax(88px,max-content) minmax(0,1fr);
-    align-items:center;
+    grid-template-columns:minmax(90px,max-content) minmax(0,1fr);
     gap:12px;
-    padding:14px 16px 8px !important;
+    width:100%;
     max-width:100%;
+    padding:14px 16px 8px;
   }
-  .vivo-toolbar .notification-bell { min-width:0; }
-  .vivo-toolbar .notification-bell > summary { min-width:0;max-width:100%;padding-inline:14px; }
-  .vivo-toolbar .notification-popover { inset-inline-start:0;inset-inline-end:auto; }
+  .vivo-toolbar .notification-popover {
+    inset-inline-start:0;
+    inset-inline-end:auto;
+    max-width:calc(100vw - 32px);
+  }
   .vivo-toolbar .language-selector {
-    width:100%;display:grid;grid-template-columns:minmax(0,1fr);
-    gap:4px;justify-items:stretch;justify-content:stretch;padding:0 !important;margin:0 !important;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    justify-items:stretch;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    gap:4px;
+    margin:0;
+    padding:0;
   }
-  .vivo-toolbar .language-selector label { font-size:12px;min-width:0; }
-  .vivo-toolbar .language-selector select { width:100%;min-width:0;max-width:100%;min-height:44px;font-size:clamp(14px,3.7vw,16px); }
-  .vivo-content { min-width:0;width:100%; }
-  .vivo-content .wrap { width:100%;max-width:100%;padding:18px 16px !important; }
-  .vivo-content :where(.card,section,article) { min-width:0;max-width:100%; }
-  html[data-design="vivo"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a) { border-radius:20px !important; }
-  .garciloga-mobile-tabs { padding-top:9px; }
-  .garciloga-mobile-tabs a[aria-current="page"] { box-shadow:inset 0 2px color-mix(in srgb,var(--vivo-primary) 40%,transparent); }
-}
-@media (max-width:380px) {
-  .vivo-toolbar { grid-template-columns:minmax(75px,96px) minmax(0,1fr);gap:8px; }
-  .vivo-toolbar .notification-popover { max-width:calc(100vw - 24px); }
-  .vivo-toolbar .notification-bell > summary { font-size:13px;padding-inline:9px; }
-  .vivo-content .wrap { padding-inline:12px !important; }
-}
-@media (prefers-reduced-motion:no-preference) {
-  @keyframes garci-overlay-enter {from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-  .vivo-toolbar .notification-bell[open] .notification-popover { animation:garci-overlay-enter .2s cubic-bezier(.18,.82,.26,1) both; }
-  @media (hover:hover) {
-    html[data-design="vivo"] .vivo-content .card:hover { transform:translateY(-2px);box-shadow:0 18px 42px -27px color-mix(in srgb,var(--vivo-text) 52%,transparent),inset 0 1px color-mix(in srgb,white 26%,transparent); }
-    html[data-design="vivo"] .vivo-content .btn:hover { transform:translateY(-2px); }
+  .vivo-toolbar .language-selector label {font-size:12px;min-width:0;}
+  .vivo-toolbar .language-selector select {
+    width:100%;
+    min-height:44px;
+    min-width:0;
+    font-size:clamp(14px,3.8vw,16px);
   }
 }
-@media (prefers-reduced-motion:reduce) {
-  .vivo-toolbar .notification-bell[open] .notification-popover {animation:none!important;}
-  html[data-design="vivo"] .vivo-content :is(.card,.btn,button,input,select,textarea) {transition:none!important;transform:none!important;}
+@media(max-width:380px) {
+  .vivo-toolbar {grid-template-columns:minmax(76px,96px) minmax(0,1fr);gap:8px;}
+  .vivo-toolbar .notification-popover {max-width:calc(100vw - 24px);}
 }
-@media print {.vivo-toolbar .notification-popover{display:none!important;}}
-
-
-/* The existing premium-card rule assigns position:relative to every .card.
-   Notification content is also a .card: explicitly outrank it to prevent
-   its flex width from growing the Android page. */
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes garciloga-notice-enter {
+    from {opacity:0;transform:translateY(-8px);}
+    to {opacity:1;transform:translateY(0);}
+  }
+  .vivo-toolbar .notification-bell[open] .notification-popover {
+    animation:garciloga-notice-enter .18s ease-out both;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vivo-toolbar .notification-bell[open] .notification-popover {animation:none !important;}
+}
+@media print {.vivo-toolbar .notification-popover{display:none !important;}}
+/* The existing global .card position:relative rule must not force the
+   notification popover back into flex/grid layout. */
 html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover {
   position:absolute !important;
-  overflow-y:auto !important;
   overflow-x:hidden !important;
-  max-width:calc(100vw - 32px) !important;
+  overflow-y:auto !important;
 }
