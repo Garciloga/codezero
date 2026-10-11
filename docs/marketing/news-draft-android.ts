@@ -13,7 +13,6 @@ export const ANDROID_NEWS_DRAFT = {
   sourceVersion: '1.0.2',
   artifactName: 'Garciloga-Android-v1.0.1-debug.apk',
   artifactBytes: 875884,
-  sha256: 'aab5e5330ac07d5b4eacfd8f7f46ff30905efca043386b0bcb24539ceeba5d1f',
   downloadUrl: null as string | null,
   languages: {
     es: {

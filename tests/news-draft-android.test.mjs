@@ -28,5 +28,5 @@ test('copy distinguishes APK beta from unreleased code and supports all four lan
   for (const lang of ['es:', 'en:', 'pt:', 'fr:']) assert.ok(draft.includes(lang));
   assert.match(draft, /Google Play/);
   assert.match(draft, /Coming soon/);
-  assert.match(draft, /aab5e5330ac07d5b4eacfd8f7f46ff30905efca043386b0bcb24539ceeba5d1f/);
+  assert.doesNotMatch(draft, /[a-f0-9]{64}/);
 });

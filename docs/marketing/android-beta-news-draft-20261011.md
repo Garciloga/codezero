@@ -3,7 +3,7 @@
 **Estado:** solo propietario. No fusionar ni desplegar sin aprobación. La página pública `/news` utiliza `lib/release-notes.ts`; este lote no modifica esa fuente ni `LATEST_RELEASE` y por tanto no genera aviso de novedades a usuarios, insignias de “no leído” ni campañas automáticas.
 
 ## Entregables
-- Entrada localizada ES/EN/PT/FR preparada en `lib/news-draft-android.ts`.
+- Entrada localizada ES/EN/PT/FR preparada en `docs/marketing/news-draft-android.ts`.
 - Vista privada con control `requireOwner` en `/admin/marketing/news-drafts`, con selector de idioma y robots noindex/nofollow.
 - Estado de descarga pública `null`; botón explícitamente desactivado hasta comprobar URL externa oficial y paquete aprobado.
 - Test de bloqueo editorial, rutas privadas, versiones, idioma y descarga.

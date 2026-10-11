@@ -62,7 +62,6 @@ export default async function AndroidNewsOwnerDraft({ searchParams }: Props) {
       <p>Estado: BORRADOR. APK verificado: v{item.androidVersion} (debug, prueba privada).</p>
       <p>Código nativo de referencia: v{item.sourceVersion}; no hay APK v{item.sourceVersion} verificado.</p>
       <p>Archivo: {item.artifactName} · {item.artifactBytes} bytes.</p>
-      <p>SHA-256: <code>{item.sha256}</code></p>
       <p>Antes de activar: archivo de descarga público y seguro; APK de distribución firmado; pruebas de inicio de sesión, cuentas, accesibilidad, permisos y políticas. Se necesita una nueva autorización del propietario.</p>
     </section>
   </main>;
