@@ -92,6 +92,21 @@ try{
  await page.goto('about:blank');authReads=0;await context.request.get(origin+'/profile');console.log('MEASURE Auth reads for one profile HTTP render',authReads);assert.equal(authReads,1,'locale and profile must share verified Auth for one render');await page.goto(origin+'/profile');
  // Complete custom palette + profile photo journey through real handlers and fixture storage.
  await page.locator('#codezero-language').selectOption('es');await page.waitForFunction(()=>document.documentElement.lang==='es-MX');
+ // Android regression: notices float at readable width and never compress beside language selector.
+ const viewportBeforeNotices=page.viewportSize();
+ await page.setViewportSize({width:390,height:844});
+ const noticeToggle=page.locator('.vivo-toolbar .notification-bell > summary');
+ await noticeToggle.click();
+ const noticeDimensions=await page.locator('.vivo-toolbar .notification-popover').evaluate(el=>{
+  const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,
+  viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
+ });
+ assert.ok(noticeDimensions.width>=290,'notice card is not a narrow column');
+ assert.ok(noticeDimensions.left>=0&&noticeDimensions.right<=noticeDimensions.viewport+1,'notice card stays within viewport');
+ assert.ok(noticeDimensions.scroll<=noticeDimensions.viewport+1,'notification panel does not widen the screen');
+ await noticeToggle.click();
+ if(viewportBeforeNotices)await page.setViewportSize(viewportBeforeNotices);
+ console.log('PASS Android 390px notifications overlay width, visibility and page overflow');
  assert.equal(await page.locator('.vivo-position').count(),0,'plan card is absent above navigation');
  assert.equal(await page.locator('.vivo-account small').innerText(),'Free');
  await page.locator('.appearance-palette summary').click();
