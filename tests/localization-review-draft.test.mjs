@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluateTranslationReviewDraft, draftTranslationCoverage} from '../lib/localization-review-draft.mjs';
+const item={contentKey:'capstone-cs-15',locale:'en',sourceFingerprint:'a'.repeat(64),translationFingerprint:'b'.repeat(64)};
+const valid={...item,authorId:'original-author',reviewerId:'native-reviewer',reviewedAt:'2026-10-11T12:00:00Z',checks:{meaning:true,pedagogy:true,accessibility:true,assessmentIntegrity:true},openCriticalFindings:0};
+test('no human review leaves beta and no empty manifest passes',()=>{assert.equal(evaluateTranslationReviewDraft(item).status,'beta');assert.equal(draftTranslationCoverage([],[]).readyForEditorialRelease,false);});
+test('independent full review marks only a verified draft',()=>{assert.equal(evaluateTranslationReviewDraft(item,valid).status,'verified_draft');assert.equal(draftTranslationCoverage([item],[valid]).readyForEditorialRelease,true);});
+test('self review, invalid date, missing check or critical finding blocks approval',()=>{for(const v of [{...valid,reviewerId:'original-author'},{...valid,reviewedAt:'invalid'},{...valid,checks:{...valid.checks,meaning:false}},{...valid,openCriticalFindings:1}]) assert.equal(evaluateTranslationReviewDraft(item,v).status,'beta');});
+test('original or translated text change invalidates approval',()=>{for(const k of ['sourceFingerprint','translationFingerprint'])assert.equal(evaluateTranslationReviewDraft({...item,[k]:'c'.repeat(64)},valid).status,'beta');});
+test('missing locales and duplicated manifest or reviews fail closed',()=>{assert.deepEqual(draftTranslationCoverage([item,{...item,locale:'pt'}],[valid]).missing,['capstone-cs-15:pt']);assert.equal(draftTranslationCoverage([item,item],[valid]).readyForEditorialRelease,false);assert.equal(draftTranslationCoverage([item],[valid,valid]).readyForEditorialRelease,false);});
