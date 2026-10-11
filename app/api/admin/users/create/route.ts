@@ -1,4 +1,5 @@
 import {randomBytes} from 'node:crypto';
+import {isEmailDeliveryRateLimited} from '../../../../../lib/auth-invitation-error';
 import {createAdminSupabase,requireOwner} from '../../../../../lib/admin';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {trustedWorkspaceMutation,validInvitationEmail} from '../../../../../lib/workspace-sandbox';
@@ -21,7 +22,11 @@ export async function POST(req:Request){
  const {data,error}=sendInvitation
   ?await admin.auth.admin.inviteUserByEmail(email,options)
   :await admin.auth.admin.generateLink({type:'signup',email,password:randomBytes(32).toString('base64url'),options});
- if(error||!data?.user)return Response.json({error:sendInvitation?'INVITATION_FAILED':'CREATE_FAILED'},{status:409});
+ if(error||!data?.user){
+  const throttled=sendInvitation&&isEmailDeliveryRateLimited(error);
+  return Response.json({error:throttled?'EMAIL_RATE_LIMITED':sendInvitation?'INVITATION_FAILED':'CREATE_FAILED'},
+   {status:throttled?429:409,headers:{'Cache-Control':'private, no-store'}});
+ }
  const {error:grantError}=await admin.rpc('owner_grant_user_access',{p_actor:user.id,p_target:data.user.id,p_name:name,p_plan:plan});
  if(grantError)return Response.json({error:'ACCESS_PENDING'},{status:500});
  return Response.json({created:true,invitationSent:sendInvitation,setupUrl:!sendInvitation&&'properties' in data?new URL('/api/auth/activate?token_hash='+encodeURIComponent((data.properties as {hashed_token:string}).hashed_token),process.env.NEXT_PUBLIC_APP_URL!).toString():null},{headers:{'Cache-Control':'private, no-store'}});
