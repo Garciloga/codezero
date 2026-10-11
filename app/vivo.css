@@ -4,8 +4,6 @@ html[data-design="vivo"] {
   --superficie: var(--vivo-surface);
   --tinta: var(--vivo-text);
   --texto-2: var(--vivo-muted);
-  --borde: var(--vivo-soft);
-  --borde-fuerte: var(--vivo-sidebar);
   --primario: var(--vivo-primary);
   --primario-hover: var(--vivo-hover);
   --primario-tinte: var(--vivo-soft);
@@ -17,7 +15,6 @@ html[data-design="vivo"] {
   --user-surface: var(--vivo-surface);
   --user-text: var(--vivo-text);
   --user-muted: var(--vivo-muted);
-  --user-border: var(--vivo-soft);
   --user-tint: var(--vivo-soft);
   color-scheme: light;
 }
@@ -38,9 +35,6 @@ html[data-design="vivo"] .vivo-logo {
 }
 html[data-design="vivo"] .card {
   background: var(--vivo-surface);
-  border: 0;
-  border-radius: var(--radio-tarjeta);
-  box-shadow: 0 4px 20px rgb(43 27 90 / 5%);
 }
 html[data-design="vivo"] .muted {
   color: var(--vivo-muted);
@@ -50,9 +44,7 @@ html[data-design="vivo"] button.btn {
   background: var(--vivo-primary);
   color: var(--user-accent-foreground, #fff);
   border: 2px solid transparent;
-  border-radius: var(--radio-control);
   min-height: 44px;
-  padding: 11px 20px;
   font-weight: 600;
 }
 html[data-design="vivo"] .btn:hover {
@@ -72,11 +64,9 @@ html[data-design="vivo"] .btn.accent {
 }
 html[data-design="vivo"] .pill {
   border-radius: var(--radio-pill);
-  background: var(--vivo-soft);
   color: var(--vivo-primary);
 }
 html[data-design="vivo"] .bar {
-  height: var(--vivo-progress-height);
   background: var(--vivo-soft);
   border-radius: var(--radio-pill);
 }
@@ -96,7 +86,6 @@ html[data-design="vivo"] textarea {
 }
 html[data-design="vivo"] :focus-visible {
   outline: 3px solid var(--vivo-primary);
-  outline-offset: 4px;
 }
 html[data-design="vivo"] .public-dark {
   background: var(--vivo-sidebar);
@@ -105,10 +94,6 @@ html[data-design="vivo"] .public-dark {
 html[data-design="vivo"] .public-dark p,
 html[data-design="vivo"] .public-dark li {
   color: var(--vivo-sidebar-muted);
-}
-html[data-design="vivo"] .public-close {
-  background: var(--vivo-soft);
-  color: var(--vivo-text);
 }
 html[data-design="vivo"] .public-nav a {
   color: var(--vivo-text);
@@ -216,10 +201,6 @@ html[data-design="vivo"] .public-nav a:hover {
 .vivo-content {
   min-width: 0;
 }
-.vivo-content .wrap {
-  max-width: 1260px;
-  padding: 32px;
-}
 .vivo-content table {
   width: 100%;
   border-collapse: collapse;
@@ -265,7 +246,6 @@ html[data-design="vivo"] .vivo-kpis .accent {
 }
 html[data-design="vivo"] .vivo-kpis .positive {
   background: var(--vivo-positive);
-  color: #fff;
 }
 .vivo-person {
   display: grid;
@@ -452,10 +432,6 @@ html[data-design="vivo"] .public-site .btn.secondary {
   color: var(--vivo-text);
   border: 2px solid var(--vivo-text);
 }
-html[data-design="vivo"] .public-site .public-dark .btn.secondary {
-  color: #fff;
-  border-color: #fff;
-}
 html[data-design="vivo"] .public-site .btn:hover {
   background: var(--vivo-hover);
   color: var(--user-accent-foreground, #fff);
@@ -510,7 +486,6 @@ html[data-design="vivo"][data-appearance="dark"] .vivo-kpis .positive {
   max-width: 1260px;
   margin: 0 auto;
   display: flex;
-  justify-content: flex-end;
   padding: 16px 32px 0;
 }
 .vivo-toolbar .language-selector,
@@ -549,11 +524,6 @@ html[data-design="vivo"][data-appearance="dark"] .vivo-kpis .positive {
   }
   .public-header-inner .public-mobile-menu .public-nav a { max-width: 100%; }
   .public-header-inner .language-selector { order: 4; }
-}
-
-html[data-design="vivo"] .public-stats {
-  background: var(--vivo-sidebar);
-  color: #fff;
 }
 html[data-design="vivo"] .public-stats span {
   color: var(--vivo-sidebar-muted);

@@ -92,6 +92,7 @@ try{
  await page.goto('about:blank');authReads=0;await context.request.get(origin+'/profile');console.log('MEASURE Auth reads for one profile HTTP render',authReads);assert.equal(authReads,1,'locale and profile must share verified Auth for one render');await page.goto(origin+'/profile');
  // Complete custom palette + profile photo journey through real handlers and fixture storage.
  await page.locator('#codezero-language').selectOption('es');await page.waitForFunction(()=>document.documentElement.lang==='es-MX');
+
  assert.equal(await page.locator('.vivo-position').count(),0,'plan card is absent above navigation');
  assert.equal(await page.locator('.vivo-account small').innerText(),'Free');
  await page.locator('.appearance-palette summary').click();
@@ -159,7 +160,32 @@ assert.equal(await page.locator('h1').innerText(),'Mi cuenta');await page.locato
  await context.clearCookies();await context.addCookies([authCookie(secondSession),{name:'codezero_locale',value:'fr',url:origin}]);await page.goto(origin+'/profile');assert.equal(await page.locator('#codezero-language').inputValue(),'pt');assert.equal((await context.request.get(origin+'/help/tickets/1')).status(),404);await page.locator('#codezero-language').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(secondUser.user_metadata.locale,'en');assert.equal(user.user_metadata.locale,'fr');
  await context.clearCookies();await context.addCookies([authCookie(session),{name:'codezero_locale',value:'en',url:origin}]);await page.goto(origin+'/profile');assert.equal(await page.locator('#codezero-language').inputValue(),'fr');
  const newSession=await browser.newContext();await newSession.addCookies([authCookie(secondSession)]);const newPage=await newSession.newPage();await newPage.goto(origin+'/profile');assert.equal(await newPage.locator('#codezero-language').inputValue(),'en');await newSession.close();console.log('PASS two accounts, conflicting visitor cookie and fresh-session isolation');
- for(const path of ['/profile','/help','/help/tickets','/learn/1/fixture-lesson']) {await page.goto(origin+path);await page.addScriptTag({path:'sandbox-runtime/node_modules/axe-core/axe.min.js'});await page.locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));for(const appearance of ['light','dark']) {await page.evaluate(mode=>{const r=document.documentElement;r.dataset.appearance=mode;r.style.setProperty('--user-accent',mode==='dark'?'#a5b4fc':'#2346d8');r.style.setProperty('--user-accent-foreground',mode==='dark'?'#101828':'#fff');},appearance);const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(violations,[],path+' '+appearance);}console.log('PASS axe light/dark',path);}
+ for(const path of ['/profile','/help','/help/tickets','/learn/1/fixture-lesson']) {await page.goto(origin+path);await page.addScriptTag({path:'sandbox-runtime/node_modules/axe-core/axe.min.js'});await page.locator('details').evaluateAll(nodes=>nodes.forEach(n=>{if(!n.classList.contains('notification-bell'))n.open=true;}));for(const appearance of ['light','dark']) {await page.evaluate(mode=>{const r=document.documentElement;r.dataset.appearance=mode;r.style.setProperty('--user-accent',mode==='dark'?'#a5b4fc':'#2346d8');r.style.setProperty('--user-accent-foreground',mode==='dark'?'#101828':'#fff');},appearance);const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));if(violations.length && path==='/profile') console.log('CONTRAST_DIAGNOSTICS',JSON.stringify(await page.evaluate(()=>{
+const nodes=['.notification-bell > summary','#codezero-language','#profile-photo','#full_name','form[action="/api/notifications"] > button[type="submit"]','main .card'];
+const vars=['--vivo-surface','--vivo-text','--vivo-bg','--user-surface','--user-text','--vivo-primary','--user-accent'];
+const root=getComputedStyle(document.documentElement);
+return {appearance:document.documentElement.dataset.appearance,customPalette:document.documentElement.dataset.customPalette,
+variables:Object.fromEntries(vars.map(v=>[v,root.getPropertyValue(v).trim()])),
+nodes:nodes.map(k=>{const el=document.querySelector(k);if(!el)return{k,missing:true};const c=getComputedStyle(el);return{k,color:c.color,background:c.backgroundColor,backgroundImage:c.backgroundImage,opacity:c.opacity,position:c.position}})};
+})));assert.deepEqual(violations,[],path+' '+appearance);}console.log('PASS axe light/dark',path);}
+ await page.goto(origin+'/profile');
+ // Android regression: notices float at readable width and never compress beside language selector.
+ const viewportBeforeNotices=page.viewportSize();
+ await page.setViewportSize({width:390,height:844});
+ const overflowBeforeNotices=await page.evaluate(()=>document.documentElement.scrollWidth);
+ const noticeToggle=page.locator('.vivo-toolbar .notification-bell > summary');
+ await noticeToggle.click();
+ const noticeDimensions=await page.locator('.vivo-toolbar .notification-popover').evaluate(el=>{
+  const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,position:getComputedStyle(el).position,
+  viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
+ });
+ assert.equal(noticeDimensions.position,'absolute','notification must escape legacy card positioning');
+ assert.ok(noticeDimensions.width>=290,'notice card is not a narrow column');
+ assert.ok(noticeDimensions.left>=0&&noticeDimensions.right<=noticeDimensions.viewport+1,'notice card stays within viewport');
+ assert.ok(noticeDimensions.scroll<=Math.max(noticeDimensions.viewport+1,overflowBeforeNotices+1),'notification panel does not increase existing horizontal overflow');
+ await noticeToggle.click();
+ if(viewportBeforeNotices)await page.setViewportSize(viewportBeforeNotices);
+ console.log('PASS Android 390px notifications overlay width, visibility and page overflow');
  await context.clearCookies();await context.addCookies([{name:'codezero_locale',value:'fr',url:origin}]);await page.goto(origin+'/login');await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await page.locator('.public-header #codezero-language').count(),1);assert.equal(await page.locator('.public-header').evaluate(x=>x.getBoundingClientRect().top),0);const menu=page.locator('.public-mobile-menu');await menu.locator('summary').click();await menu.locator('summary').press('Escape');assert.equal(await menu.evaluate(x=>x.open),false);assert.equal(await menu.locator('summary').evaluate(x=>x===document.activeElement),true);await page.screenshot({path:'/tmp/codezero-french-mobile.png',fullPage:true});console.log('PASS mobile layout, Escape and focus in French');
  for (const width of [320,768,1440]) {await page.setViewportSize({width,height:900});await page.goto(origin+'/login');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
  await page.setViewportSize({width:1280,height:900});
