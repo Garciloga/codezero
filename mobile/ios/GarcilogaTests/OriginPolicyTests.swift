@@ -1,0 +1,35 @@
+import XCTest
+@testable import Garciloga
+
+final class OriginPolicyTests: XCTestCase {
+    func testOwnOriginAndSafePathsAreAllowed() {
+        XCTAssertTrue(WebOrigin.isTrusted(URL(string: "https://codezero-nine.vercel.app/")!))
+        XCTAssertTrue(WebOrigin.isTrusted(URL(string: "https://codezero-nine.vercel.app/teams/a?tab=progress")!))
+        XCTAssertTrue(WebOrigin.isTrusted(URL(string: "https://CODEZERO-NINE.VERCEL.APP:443/login")!))
+    }
+
+    func testSimilarHostsAndInsecureSchemesAreRejected() {
+        let unsafe = [
+            "http://codezero-nine.vercel.app/",
+            "https://codezero-nine.vercel.app.evil.example/",
+            "https://evil-codezero-nine.vercel.app/",
+            "https://codezero-nine.vercel.app:8443/",
+            "https://user:password@codezero-nine.vercel.app/",
+            "javascript:alert(1)",
+            "file:///private/var/data.txt",
+            "https://stripe.com/"
+        ]
+        for candidate in unsafe {
+            XCTAssertFalse(WebOrigin.isTrusted(URL(string: candidate)!),
+                           "Unexpectedly trusted: \(candidate)")
+        }
+    }
+
+    func testExternalLinksMustUseApprovedSchemes() {
+        XCTAssertTrue(WebOrigin.mayOpenExternally(URL(string: "https://example.com/")!))
+        XCTAssertTrue(WebOrigin.mayOpenExternally(URL(string: "mailto:support@example.com")!))
+        XCTAssertFalse(WebOrigin.mayOpenExternally(URL(string: "http://example.com/")!))
+        XCTAssertFalse(WebOrigin.mayOpenExternally(URL(string: "javascript:alert(1)")!))
+        XCTAssertFalse(WebOrigin.mayOpenExternally(URL(string: "file:///tmp/a")!))
+    }
+}
