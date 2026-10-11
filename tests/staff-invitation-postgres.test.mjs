@@ -46,4 +46,7 @@ test('Auth-created invitation has compensation for failed staff transaction',()=
  const route=readFileSync(new URL('../app/api/internal/staff/route.ts',import.meta.url),'utf8');
  assert.match(route,/platform_complete_staff_invitation/);
  assert.match(route,/admin\.auth\.admin\.deleteUser\(invited\.user\.id\)/);
+ assert.match(route,/isEmailDeliveryRateLimited\(inviteError\)/,'classify provider 429 in staff invitation flow');
+ assert.match(route,/EMAIL_RATE_LIMITED/,'return a distinct throttle code instead of claiming delivery');
+ assert.match(route,/status:throttled\?429:409/,'use HTTP 429 when email sending is rate-limited');
 });

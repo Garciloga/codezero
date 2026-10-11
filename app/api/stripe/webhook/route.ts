@@ -5,6 +5,7 @@ import { classifySubscription } from "../../../../lib/subscription-classificatio
 import { headers } from "next/headers";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { basePriceToPlan } from "../../../../lib/billing-interval";
+import { canGrantCheckoutEntitlement } from "../../../../lib/payment-release-policy";
 
 // Monthly and, when configured, annual prices resolve to the same plan.
 const priceToPlan: Record<string, "starter" | "pro" | "enterprise" | undefined> = basePriceToPlan(process.env);
@@ -109,8 +110,9 @@ export async function POST(req: Request) {
       const addonKey = session.metadata?.addon_key;
       const plan = session.metadata?.plan_name;
       const validPlan = plan === "starter" || plan === "pro" || plan === "enterprise";
+      const checkoutPaymentConfirmed = canGrantCheckoutEntitlement(event.type, session.payment_status);
 
-      if (session.metadata?.garciloga_seat_order && session.payment_status === 'paid') {
+      if (session.metadata?.garciloga_seat_order && checkoutPaymentConfirmed) {
         const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
         if (!subscriptionId) throw Error('SEAT_SUBSCRIPTION_MISSING');
         await syncSeatSubscription(stripe, await stripe.subscriptions.retrieve(subscriptionId));
@@ -122,7 +124,7 @@ export async function POST(req: Request) {
             ? session.subscription
             : session.subscription?.id ?? null;
         const customerId = customerIdOf(session.customer);
-        const paymentConfirmed = session.payment_status === "paid";
+        const paymentConfirmed = checkoutPaymentConfirmed;
 
         if (subscriptionId && paymentConfirmed) {
           let scheduleId: string | null = null;
@@ -170,7 +172,7 @@ export async function POST(req: Request) {
 
           if (error) throw error;
         }
-      } else if (userId && validPlan && session.payment_status === "paid") {
+      } else if (userId && validPlan && checkoutPaymentConfirmed) {
         const { error } = await admin
           .from("profiles")
           .update({

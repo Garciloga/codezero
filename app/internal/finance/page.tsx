@@ -26,7 +26,8 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  const metrics=[
  [t.mRevenue,s.revenue],[t.mExpenses,s.costs],[t.mMargin,s.margin],[t.mIVASales,s.ivaTransferred],
  [t.mIVACredit,s.ivaCreditableCandidate],[t.mIVABalance,s.ivaBalanceIndicative],
- [t.mCorporate,s.estimatedCorporateAnnualIsrOnSimplifiedMargin],[t.mISRWithheld,s.isrWithheldForSuppliers],
+ // No mostrar tasa de ISR de personas morales en la vista general: el régimen del titular requiere dictamen.
+ [t.mISRWithheld,s.isrWithheldForSuppliers],
  [t.mIVAWithheld,s.ivaWithheldForSuppliers],[t.mReceipts,s.grossReceipts],[t.mCashExpenses,s.cashExpenses]
  ] as const;
  return <main className="wrap">
