@@ -5,8 +5,8 @@ const read=(path)=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("Mobile dashboard reads actual progress and routes instead of fabricated metrics",()=>{
   const page=read("app/dashboard/page.tsx");
-  assert.match(page,/progress=\{overallProgress\}/);
-  assert.match(page,/nextTitle=\{nextLesson\?\.title/);
+  assert.match(page,/progress=\{primaryProgress\}/);
+  assert.match(page,/nextTitle=\{professionalTitle\?\?nextLesson\?\.title/);
   assert.match(read("app/components/mobile-learning-home.tsx"),/role="progressbar"/);
 });
 test("Mobile nav has five real links and accessible active state",()=>{
