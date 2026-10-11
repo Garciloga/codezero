@@ -39,45 +39,21 @@ export async function POST(req:Request) {
   if(!/^[0-9a-f-]{36}$/i.test(target)||target===user.id)return Response.json({error:'INVALID_TARGET'},{status:400});
   const {data:profile,error:profileError}=await admin.from('profiles').select('id,role,deleted_at').eq('id',target).maybeSingle();
   if(profileError||!profile||profile.role==='owner'||profile.deleted_at)return Response.json({error:'INVALID_TARGET'},{status:403});
-  if(action==='role'||action==='revoke'){
-    const {data:staff}=await admin.from('platform_staff').select('user_id,role_key,active').eq('user_id',target).maybeSingle();
-    if(!staff)return Response.json({error:'NOT_STAFF'},{status:404});
-    const nextRole=action==='role'?String(form.get('role_key')??''):staff.role_key;
-    if(!validInternalRole(nextRole))return Response.json({error:'INVALID_ROLE'},{status:400});
-    const {error}=await admin.from('platform_staff').update({role_key:nextRole,active:action==='revoke'?false:true,updated_at:new Date().toISOString()}).eq('user_id',target);
-    if(error)return Response.json({error:'UPDATE_FAILED'},{status:500});
-    await admin.from('admin_audit_log').insert({actor_user_id:user.id,action:action==='revoke'?'staff_revoked':'staff_role_updated',target_type:'platform_staff',target_id:target,metadata:{before:staff,role_key:nextRole}});
-    return Response.redirect(new URL('/internal/team?updated=1',req.url),303);
-  }
-  if(action==='grant_role'||action==='revoke_role'){
+  // DB-owned state transition and audit share one transaction. The owner and target
+  // checks above are repeated inside the RPC as defense-in-depth.
+  if(['role','revoke','grant_role','revoke_role','permission'].includes(action)){
     const role=String(form.get('role_key')??'');
-    if(!validInternalRole(role))return Response.json({error:'INVALID_ROLE'},{status:400});
-    const {data:staff,error:staffLookup}=await admin.from('platform_staff').select('role_key,active').eq('user_id',target).maybeSingle();
-    if(staffLookup||!staff?.active)return Response.json({error:'ACTIVE_STAFF_REQUIRED'},{status:403});
-    if(role===staff.role_key)return Response.json({error:'PRIMARY_ROLE_CANNOT_BE_DUPLICATED'},{status:409});
-    const mutation=action==='grant_role'
-      ?await admin.from('platform_staff_role_grants').upsert({user_id:target,role_key:role,granted_by:user.id},{onConflict:'user_id,role_key'})
-      :await admin.from('platform_staff_role_grants').delete().eq('user_id',target).eq('role_key',role);
-    if(mutation.error)return Response.json({error:'ROLE_ASSIGNMENT_FAILED'},{status:500});
-    const {error:logged}=await admin.from('admin_audit_log').insert({actor_user_id:user.id,
-       action:action==='grant_role'?'staff_additional_role_granted':'staff_additional_role_revoked',
-       target_type:'platform_staff',target_id:target,metadata:{role_key:role}});
-    if(logged)return Response.json({error:'AUDIT_FAILED_REVIEW_ASSIGNMENT'},{status:500});
-    return Response.redirect(new URL('/internal/team?updated=1',req.url),303);
-  }
-  if(action==='permission'){
-    const key=String(form.get('permission_key')??'');
+    const permission=String(form.get('permission_key')??'');
     const effect=String(form.get('effect')??'');
-    if(!validPermission(key)||!['allow','deny','inherit'].includes(effect))return Response.json({error:'INVALID_PERMISSION'},{status:400});
-    const {data:staff}=await admin.from('platform_staff').select('active').eq('user_id',target).maybeSingle();
-    if(key.startsWith('finance.')||key.startsWith('staff.')||key.startsWith('support.')||key.startsWith('cs.')||key.startsWith('sales.')||key.startsWith('marketing.')||key.startsWith('academic.')||key.startsWith('engineering.')||key.startsWith('security.')){
-      if(!staff?.active&&effect==='allow')return Response.json({error:'INTERNAL_PERMISSIONS_REQUIRE_STAFF'},{status:403});
-    }
-    const result=effect==='inherit'
-      ?await admin.from('platform_permission_overrides').delete().eq('user_id',target).eq('permission_key',key)
-      :await admin.from('platform_permission_overrides').upsert({user_id:target,permission_key:key,effect,updated_by:user.id,updated_at:new Date().toISOString()},{onConflict:'user_id,permission_key'});
-    if(result.error)return Response.json({error:'PERMISSION_FAILED'},{status:500});
-    await admin.from('admin_audit_log').insert({actor_user_id:user.id,action:'user_permission_changed',target_type:'profile',target_id:target,metadata:{permission:key,effect}});
+    if(['role','grant_role','revoke_role'].includes(action)&&!validInternalRole(role))return Response.json({error:'INVALID_ROLE'},{status:400});
+    if(action==='permission'&&(!validPermission(permission)||!['allow','deny','inherit'].includes(effect)))return Response.json({error:'INVALID_PERMISSION'},{status:400});
+    // No customer-grant illusion while the old customer APIs use a separate policy model.
+    if(action==='permission'&&permission.startsWith('customer.')&&effect==='allow')return Response.json({error:'CUSTOMER_GRANTS_NOT_ENABLED'},{status:409});
+    const {error}=await admin.rpc('platform_apply_staff_change',{
+      p_actor:user.id,p_target:target,p_action:action,
+      p_role:role||null,p_permission:permission||null,p_effect:effect||null
+    });
+    if(error)return Response.json({error:'STAFF_CHANGE_REJECTED'},{status:409});
     return Response.redirect(new URL('/internal/team?updated=1',req.url),303);
   }
   return Response.json({error:'UNKNOWN_ACTION'},{status:400});
