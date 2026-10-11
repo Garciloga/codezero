@@ -95,5 +95,9 @@
   "isrWithheld": "ISR retenu",
   "ivaWithheld": "TVA retenue",
   "noEntries": "Aucune opération manuelle.",
-  "taxSource": "Références : LIVA art. 1 ; LISR art. 9, 106 et 113-J ; Règlement TVA art. 3. Vérification comptable en attente."
+  "taxSource": "Références : LIVA art. 1 ; LISR art. 9, 106 et 113-J ; Règlement TVA art. 3. Vérification comptable en attente.",
+  "extraRoles": "Rôles supplémentaires",
+  "addRole": "Attribuer un rôle supplémentaire",
+  "removeRole": "Retirer un rôle supplémentaire",
+  "roleExplain": "Les collaborateurs peuvent cumuler des responsabilités sans droits de propriétaire. Un refus explicite prévaut."
 }
