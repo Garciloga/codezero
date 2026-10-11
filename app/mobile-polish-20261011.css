@@ -141,3 +141,17 @@ html[data-design="vivo"] .vivo-content .grid > * { min-width:0; }
   html[data-design="vivo"] .vivo-content :is(.card,.btn,button,input,select,textarea) {transition:none!important;transform:none!important;}
 }
 @media print {.vivo-toolbar .notification-popover{display:none!important;}}
+
+
+/* Accessibility: avoid gradient layers that can obscure computed background colors
+   in dark themes and custom palettes; retain user-authored color pairs. */
+html[data-design="vivo"][data-appearance="dark"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a),
+html[data-design="vivo"][data-custom-palette="true"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a) {
+  background-image:none !important;
+  background-color:var(--vivo-surface) !important;
+}
+html[data-design="vivo"][data-appearance="dark"] .vivo-toolbar .notification-bell > summary {
+  background:var(--vivo-surface);
+  color:var(--vivo-text);
+  border-color:var(--vivo-border,var(--vivo-muted));
+}
