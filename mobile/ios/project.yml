@@ -1,0 +1,41 @@
+name: Garciloga
+options:
+  bundleIdPrefix: com.garciloga
+  minimumXcodeGenVersion: 2.41.0
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+targets:
+  Garciloga:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Garciloga
+    info:
+      path: Garciloga/Info.plist
+      properties:
+        CFBundleDisplayName: Garciloga
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.garciloga.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        CODE_SIGN_STYLE: Automatic
+  GarcilogaTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: GarcilogaTests
+    dependencies:
+      - target: Garciloga
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.garciloga.ios.tests
+        GENERATE_INFOPLIST_FILE: YES

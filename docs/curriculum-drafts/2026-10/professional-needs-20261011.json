@@ -1,0 +1,2285 @@
+{
+  "version": "2026-10-11.v2",
+  "release": "draft",
+  "createdFrom": "Notion SUG-35..SUG-43",
+  "locale": {
+    "es": "draft",
+    "en": "beta-pending",
+    "pt": "beta-pending",
+    "fr": "beta-pending"
+  },
+  "modules": [
+    {
+      "id": "SUG-35",
+      "slug": "adoption",
+      "title": "Adopción y gestión del cambio",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "customer_success",
+        "key_account_manager",
+        "account_manager",
+        "onboarding"
+      ],
+      "competencies": [
+        "data",
+        "planning",
+        "communication"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Medición por flujo",
+        "Segmentación y fricción",
+        "Formación de campeones",
+        "Contrato de adopción",
+        "Intervención 30/60/90",
+        "Transferencia a soporte"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "La empresa Nube emplea 280 personas, habilita 180 y solo 42 concluyen tareas semanales; compró tres módulos y usa uno, a 180 días de renovar.",
+        "baselineMetric": "42/180 personas elegibles hacen la tarea; no usar 42/280",
+        "pressure": "En el QBR Ventas exige vender el cuarto módulo aunque apenas 23% de los habilitados terminó una tarea de valor.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Auditar cohortes y usuarios elegibles antes de juzgar uso",
+                "branchConstraint": "El sponsor revela que 40 usuarios no tenían los permisos correctos",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si auditar cohortes y usuarios elegibles antes de juzgar uso deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Entrevistar a los 11 administradores para explicar bloqueo",
+                "branchConstraint": "Tres administradores desconocen la tarea crítica y requieren un plan",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si entrevistar a los 11 administradores para explicar bloqueo deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Comparar los tres módulos contra objetivos contratados",
+                "branchConstraint": "El módulo dos no cubre el flujo prometido y exige registrar una brecha",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si comparar los tres módulos contra objetivos contratados deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Pilotar un proceso de valor con 20 personas y umbral verificable",
+                "branchConstraint": "Solo 12 de 20 completan a día 30 y se deben analizar exclusiones",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si pilotar un proceso de valor con 20 personas y umbral verificable deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Formar campeones internos con handoff a soporte",
+                "branchConstraint": "El campeón principal abandona la empresa antes del seguimiento",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si formar campeones internos con handoff a soporte deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Rechazar temporalmente upsell y destinar capacidad a adopción",
+                "branchConstraint": "Dirección cuestiona el forecast de venta adicional y pide evidencia",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si rechazar temporalmente upsell y destinar capacidad a adopción deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Recalcular adopción sobre cohortes equiparables a día 90",
+                "branchConstraint": "Los participantes del piloto eran expertos, creando sesgo de selección",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si recalcular adopción sobre cohortes equiparables a día 90 deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Separar valor logrado de actividad de login en el comité",
+                "branchConstraint": "El sponsor reclama metas que jamás fueron formalizadas",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si separar valor logrado de actividad de login en el comité deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Proponer renovación condicionada a un plan medible y autorizado",
+                "branchConstraint": "Compras pide una promesa de adopción del 100%, sin justificación",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si proponer renovación condicionada a un plan medible y autorizado deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    },
+    {
+      "id": "SUG-36",
+      "slug": "go-live",
+      "title": "Implementación de alto riesgo",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "onboarding",
+        "tech_support_l3",
+        "project_manager"
+      ],
+      "competencies": [
+        "technical",
+        "planning",
+        "collaboration"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Matriz rol-entidad",
+        "Configuración por fases",
+        "Prueba positiva",
+        "Prueba negativa",
+        "Go/no-go",
+        "Rollback y comunicación"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "Una empresa de 200 empleados y tres entidades tiene cuatro managers que pueden leer datos de nómina de otra entidad. Faltan dos UAT y el go-live está previsto para mañana.",
+        "baselineMetric": "4 accesos cruzados y 0/2 UAT; defecto de autorización bloqueante",
+        "pressure": "Comercial exige mantener fecha aunque el defecto de aislamiento entre entidades sigue abierto.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Comparar permisos observados contra matriz de mínimo privilegio",
+                "branchConstraint": "La corrección quita acceso legítimo a un aprobador de ausencias",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si comparar permisos observados contra matriz de mínimo privilegio deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Ejecutar prueba negativa con cuenta ficticia de otra entidad",
+                "branchConstraint": "La prueba detecta lectura accidental en logs que debe escalarse",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si ejecutar prueba negativa con cuenta ficticia de otra entidad deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Aislar el módulo Nómina mientras evalúas permisos de otros módulos",
+                "branchConstraint": "El módulo de solicitudes muestra una columna de salario no prevista",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si aislar el módulo nómina mientras evalúas permisos de otros módulos deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Decidir no-go hasta corregir defecto y pasar ambos UAT",
+                "branchConstraint": "Dirección pide ocultar el retraso: debe documentarse la nueva fecha",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si decidir no-go hasta corregir defecto y pasar ambos uat deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Liberar solo función aislada con bandera reversible aprobada",
+                "branchConstraint": "La prueba negativa falla y debe detenerse la entrega parcial",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si liberar solo función aislada con bandera reversible aprobada deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Ensayar restauración de configuración y compatibilidad de datos",
+                "branchConstraint": "La copia anterior no contiene las nuevas columnas y exige plan aditivo",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si ensayar restauración de configuración y compatibilidad de datos deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Repetir regresión con aprobadores de las tres entidades",
+                "branchConstraint": "Los aprobadores de tercera región siguen recibiendo 403",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si repetir regresión con aprobadores de las tres entidades deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Restaurar estado anterior cuando el umbral de riesgo se incumple",
+                "branchConstraint": "La reversión también afecta altas legítimas recientes y debe conciliarse",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si restaurar estado anterior cuando el umbral de riesgo se incumple deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Escalar riesgo residual a dueño de información y cliente",
+                "branchConstraint": "Un supervisor solicita una excepción permanente sin autorización",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si escalar riesgo residual a dueño de información y cliente deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    },
+    {
+      "id": "SUG-37",
+      "slug": "integration-no-code",
+      "title": "Integraciones y datos sin programar",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "onboarding",
+        "customer_support",
+        "tech_support_l3",
+        "customer_success"
+      ],
+      "competencies": [
+        "technical",
+        "diagnosis",
+        "documentation"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Alcance nativo/conector",
+        "Fuente de verdad",
+        "Identificador único",
+        "Mapeo y permisos",
+        "Reintento seguro",
+        "Comunicación del add-on"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "El registro de contratación R-918 no llegó a Nómina. El job de las 02:00 informa campo employee_id vacío y HTTP 403 en otra entidad; la oferta comercial dijo integración nativa, pero la expansión requiere add-on.",
+        "baselineMetric": "1 registro sin sincronizar sobre 137; causa aún incierta",
+        "pressure": "Nómina cierra en 36 horas y el cliente exige reintentar todo el lote sin validación.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Comparar registro de origen y destino con mapa de employee_id",
+                "branchConstraint": "Aparece segundo fallo de permiso que el mapeo no explica",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si comparar registro de origen y destino con mapa de employee_id deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Analizar 403 del job con logs redactados sin tokens",
+                "branchConstraint": "TI descubre que falta scope de filial en la cuenta de servicio",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si analizar 403 del job con logs redactados sin tokens deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Verificar si el flujo multiempresa está cubierto contractualmente",
+                "branchConstraint": "Compras identifica add-on no presupuestado que debe aclararse",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si verificar si el flujo multiempresa está cubierto contractualmente deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Simular reintento idempotente con clave de registro",
+                "branchConstraint": "El primer reintento duplica una fila: redactar criterio de reconciliación",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si simular reintento idempotente con clave de registro deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Diseñar importación manual excepcional con control dual",
+                "branchConstraint": "Al día siguiente se ejecuta job automático: impedir doble alta",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si diseñar importación manual excepcional con control dual deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Solicitar scope mínimo al propietario de la integración",
+                "branchConstraint": "Seguridad rechaza scope global que permitiría leer otras entidades",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si solicitar scope mínimo al propietario de la integración deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Auditar seis ejecuciones con conteo de duplicados y faltantes",
+                "branchConstraint": "El middleware declara éxito y el destino solo recibió cinco filas",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si auditar seis ejecuciones con conteo de duplicados y faltantes deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Explicar al cliente la diferencia entre configuración y licencia",
+                "branchConstraint": "El sponsor reclama que 'nativa' significaba cobertura mundial",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si explicar al cliente la diferencia entre configuración y licencia deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Escalar defecto reproducible con payload ficticio anonimizado",
+                "branchConstraint": "Ingeniería solicita el CSV de nómina real: protegerlo y ofrecer muestra",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si escalar defecto reproducible con payload ficticio anonimizado deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    },
+    {
+      "id": "SUG-38",
+      "slug": "multi-region",
+      "title": "Clientes multipaís y husos horarios",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "onboarding",
+        "customer_success",
+        "customer_support",
+        "key_account_manager"
+      ],
+      "competencies": [
+        "planning",
+        "communication",
+        "collaboration"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Entidades/monedas",
+        "Localización y traducción",
+        "Privacidad/GRC",
+        "Calendario soporte",
+        "Handoff",
+        "Revisión legal"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "La empresa Alba atiende México, Colombia y Portugal y abrirá filial europea en 45 días; el contrato cubre una sola entidad. Solicita SLA en horario local, soporte y datos laborales.",
+        "baselineMetric": "Tres zonas regionales; usar UTC y zonas IANA, no offsets fijos",
+        "pressure": "Un director solicita replicar la configuración mexicana en Lisboa sin revisión de alcance y de privacidad.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Inventariar flujos y titulares de datos por cada filial",
+                "branchConstraint": "Surge transferencia entre entidades no prevista y debe revisarla legal",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si inventariar flujos y titulares de datos por cada filial deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Separar traducción, moneda, calendario y permisos regionales",
+                "branchConstraint": "Una factura junta EUR y MXN con tipo de cambio no documentado",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si separar traducción, moneda, calendario y permisos regionales deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Construir matriz de horarios por IANA y disponibilidad acordada",
+                "branchConstraint": "El cambio de horario de verano deja un hueco entre Lisboa y CDMX",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si construir matriz de horarios por iana y disponibilidad acordada deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Pilotar solo flujos sintéticos hasta visto bueno de especialistas",
+                "branchConstraint": "El cliente pide registros reales durante la prueba: mantener no-go",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si pilotar solo flujos sintéticos hasta visto bueno de especialistas deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Negociar anexo por entidad, cobertura y SLA medible",
+                "branchConstraint": "Compras rechaza costo de cobertura adicional y se replantean turnos",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si negociar anexo por entidad, cobertura y sla medible deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Programar relevo asincrónico con escalación fuera de horario",
+                "branchConstraint": "Un P1 llega justo en relevo: revisar responsable y máximo de respuesta",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si programar relevo asincrónico con escalación fuera de horario deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Conciliar tickets reabiertos por falta de contexto entre zonas",
+                "branchConstraint": "Tres tickets carecen de offset; hay que reconstruir cronología",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si conciliar tickets reabiertos por falta de contexto entre zonas deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Documentar los límites de soporte sin prometer cobertura 24/7",
+                "branchConstraint": "El sponsor exige conservar un SLA anterior imposible de cumplir",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si documentar los límites de soporte sin prometer cobertura 24/7 deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Consultar experto local sobre requisito regulatorio abierto",
+                "branchConstraint": "Una traducción invierte el significado del consentimiento y requiere corrección",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si consultar experto local sobre requisito regulatorio abierto deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    },
+    {
+      "id": "SUG-39",
+      "slug": "product-gap",
+      "title": "Brechas de producto y voz del cliente",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "customer_success",
+        "key_account_manager",
+        "account_manager",
+        "customer_support"
+      ],
+      "competencies": [
+        "diagnosis",
+        "data",
+        "communication"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Límite vs defecto",
+        "Entrevista necesidades",
+        "Workaround",
+        "Voz del cliente",
+        "Priorización Producto",
+        "Salida ordenada"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "La cuenta Campo creció de 110 a 345 empleados y solicita consolidación de datos de tres entidades; la aplicación solo exporta informes individuales. Renueva 140 000 MXN y Producto no ha aprobado fecha.",
+        "baselineMetric": "140 000 MXN de exposición potencial no equivale a churn realizado",
+        "pressure": "Comercial afirma que un informe multiempresa estará listo el siguiente trimestre sin compromiso técnico.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Demostrar la limitación con comparación de entregable contratado",
+                "branchConstraint": "El cliente muestra una demo previa de funcionalidad no disponible hoy",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si demostrar la limitación con comparación de entregable contratado deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Medir costo y frecuencia del trabajo manual del cliente",
+                "branchConstraint": "El cálculo inicial considera una tarea excepcional como costo mensual",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si medir costo y frecuencia del trabajo manual del cliente deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Agregar hallazgos de tres cuentas usando datos anónimos",
+                "branchConstraint": "Dirección pide nombrar clientes entre sí; se rechaza intercambio",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si agregar hallazgos de tres cuentas usando datos anónimos deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Ofrecer exportación parcial con riesgos y consentimiento claros",
+                "branchConstraint": "La exportación falla en la filial más grande: replantear workaround",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si ofrecer exportación parcial con riesgos y consentimiento claros deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Elevar propuesta a Producto con impactos y decisiones abiertas",
+                "branchConstraint": "Producto descarta cambio por costo y pide alternativa realista",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si elevar propuesta a producto con impactos y decisiones abiertas deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Preparar migración de salida si el límite bloquea operación",
+                "branchConstraint": "Compras exige compensación no prevista; separar negociación y contrato",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si preparar migración de salida si el límite bloquea operación deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Revisar el forecast de churn con tres escenarios y evidencia",
+                "branchConstraint": "Ventas insiste en reportar renovación garantizada sin sponsor",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si revisar el forecast de churn con tres escenarios y evidencia deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Comunicar que no existe compromiso de fecha y proponer revisión",
+                "branchConstraint": "El cliente demanda acceso anticipado: no inventar feature flag",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si comunicar que no existe compromiso de fecha y proponer revisión deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Cerrar respuesta VoC y documentar aprendizaje sin ocultar límites",
+                "branchConstraint": "Producto vuelve a priorizar la función, pero sin fecha pública",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si cerrar respuesta voc y documentar aprendizaje sin ocultar límites deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    },
+    {
+      "id": "SUG-40",
+      "slug": "engineering-triage",
+      "title": "Escalación a ingeniería · triage y tickets",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "customer_support",
+        "tech_support_l3"
+      ],
+      "competencies": [
+        "diagnosis",
+        "documentation",
+        "prioritization"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Categorizar uso vs defecto",
+        "Reproducción",
+        "Evidencia saneada",
+        "Severidad",
+        "Ticket ingeniería",
+        "Revisión y KB"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "Exportar falla a nueve usuarios en Android 16 tras cargar tres archivos; escritorio funciona. El ticket solo indica 'URGENTE no exporta', sin hora, pasos, versión ni referencia.",
+        "baselineMetric": "9 afectados confirmados; severidad ≠ tono del ticket",
+        "pressure": "Ingeniería devuelve el ticket por imposibilidad de reproducir el problema.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Solicitar pasos, versión, hora, tamaño y resultado esperado",
+                "branchConstraint": "Se descubre que el nombre del tercer archivo incluye acento",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si solicitar pasos, versión, hora, tamaño y resultado esperado deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Reproducir con archivos sintéticos en el mismo navegador",
+                "branchConstraint": "La falla no se repite en staging y exige comparar versiones",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si reproducir con archivos sintéticos en el mismo navegador deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Evaluar severidad según población y workaround verificado",
+                "branchConstraint": "Sponsor reclama P0 aun con alternativa sin pérdida de datos",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si evaluar severidad según población y workaround verificado deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Enviar ticket con resultado real, esperado, frecuencia y logs saneados",
+                "branchConstraint": "Ingeniería reproduce condición, pero identifica almacenamiento temporal",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si enviar ticket con resultado real, esperado, frecuencia y logs saneados deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Ofrecer workaround reversible con fecha de revisión y dueño",
+                "branchConstraint": "El correo de workaround contiene PII: corregir antes de entregar",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si ofrecer workaround reversible con fecha de revisión y dueño deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Solicitar telemetría agregada que no copie sesiones privadas",
+                "branchConstraint": "Los eventos indican fallo web más amplio y cambia prioridad",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si solicitar telemetría agregada que no copie sesiones privadas deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Correr regresión Android/iOS/escritorio antes de cerrar",
+                "branchConstraint": "Safari falla con caracteres Unicode: dejar abierto el defecto",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si correr regresión android/ios/escritorio antes de cerrar deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Notificar mitigación parcial sin declarar resolución completa",
+                "branchConstraint": "Dirección exige cerrar tickets y el alumno debe defender su rechazo",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si notificar mitigación parcial sin declarar resolución completa deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Redactar artículo de KB sin capturas ni enlaces privados",
+                "branchConstraint": "La primera versión contiene una URL secreta de cliente que debe retirarse",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si redactar artículo de kb sin capturas ni enlaces privados deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    },
+    {
+      "id": "SUG-41",
+      "slug": "renewal-roi",
+      "title": "Valor y ROI en la renovación",
+      "version": "2026-10-11.1",
+      "status": "draft",
+      "audience": [
+        "account_manager",
+        "key_account_manager",
+        "customer_success"
+      ],
+      "competencies": [
+        "data",
+        "negotiation",
+        "communication"
+      ],
+      "reusesExisting": true,
+      "reusePolicy": "Consultar currículo publicado y enlazar lecciones actuales; evitar duplicar fuentes y evaluaciones",
+      "learningUnits": [
+        "Línea base",
+        "Ahorro probado",
+        "Costo total",
+        "Paquetes",
+        "Conversación temprana",
+        "Pronóstico"
+      ],
+      "case": {
+        "synthetic": true,
+        "facts": "Brújula paga 210 000 MXN al año y solicita informes que requieren 48 000 adicionales; compras creyó que estaban incluidos. Un reporte afirma ahorrar 360 horas pero no hay costo horario comprobado, y renueva en 60 días.",
+        "baselineMetric": "TCO = 210 000 + 48 000; retorno requiere ahorro neto verificado",
+        "pressure": "El comercial presentó ahorro de 360 h como si fueran 360 000 MXN sin medir tarifa ni proceso.",
+        "phases": [
+          {
+            "phase": "descubrimiento",
+            "decisionType": "diagnosis",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Validar tiempo ahorrado con muestra comparable y costo horario",
+                "branchConstraint": "Dos actividades no eran equivalentes y el ahorro debe corregirse",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si validar tiempo ahorrado con muestra comparable y costo horario deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Revisar anexo firmado sobre el paquete de reportes",
+                "branchConstraint": "Propuesta inicial deja exclusión ambigua y requiere aclaración",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si revisar anexo firmado sobre el paquete de reportes deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Crear escenarios ROI positivo/neutro/negativo usando TCO total",
+                "branchConstraint": "Finanzas rechaza tarifa estimada y se debe presentar break-even",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si crear escenarios roi positivo/neutro/negativo usando tco total deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "intervención",
+            "decisionType": "tradeoff",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Presentar renovación base y add-on como decisiones independientes",
+                "branchConstraint": "El sponsor ve valor base pero no aprueba reportes adicionales",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si presentar renovación base y add-on como decisiones independientes deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Proponer piloto reversible sin cobro hasta consentimiento formal",
+                "branchConstraint": "Comercial exige activar por defecto: se evita cargo sin autorización",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si proponer piloto reversible sin cobro hasta consentimiento formal deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Escalar discrepancia contractual antes de tratar un descuento",
+                "branchConstraint": "Legal encuentra condición negociada no reflejada en folleto",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si escalar discrepancia contractual antes de tratar un descuento deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          },
+          {
+            "phase": "transferencia y defensa",
+            "decisionType": "reflection",
+            "choices": [
+              {
+                "key": "a",
+                "action": "Ajustar commit/best-case ante decisión de compra pendiente",
+                "branchConstraint": "Dirección quiere incluir los 48 000 como firmados sin evidencia",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si ajustar commit/best-case ante decisión de compra pendiente deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "b",
+                "action": "Renovar servicio base con oferta opcional de informes aprobada",
+                "branchConstraint": "Compras exige incorporación gratuita de inmediato, no pactada",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si renovar servicio base con oferta opcional de informes aprobada deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              },
+              {
+                "key": "c",
+                "action": "Desestimar upsell si el ahorro incremental no se confirma",
+                "branchConstraint": "El sponsor solicita plan de medición trimestral a cambio",
+                "requiredEvidence": [
+                  "dato observable",
+                  "fuente y fecha",
+                  "alternativa descartada",
+                  "autoridad",
+                  "indicador y control negativo"
+                ],
+                "risk": "El revisor comprueba si desestimar upsell si el ahorro incremental no se confirma deja un impacto residual documentado; ninguna opción es correcta por su letra.",
+                "consequenceVersion": "2026-10-11.1"
+              }
+            ]
+          }
+        ]
+      },
+      "assessment": {
+        "rubric": {
+          "caseDiagnosis": 20,
+          "evidence": 25,
+          "defense": 25,
+          "impact": 15,
+          "ethics": 15
+        },
+        "humanReview": true,
+        "criticalErrorVeto": true,
+        "minimumWrittenWords": 240,
+        "productionGrades": false
+      },
+      "release": {
+        "es": "draft",
+        "en": "beta-pending",
+        "pt": "beta-pending",
+        "fr": "beta-pending",
+        "public": false
+      }
+    }
+  ],
+  "hrTech": {
+    "id": "SUG-42",
+    "parent": "Casos por industria",
+    "state": "add-on-draft-not-separate-product",
+    "cases": [
+      {
+        "id": "hr-tech-1",
+        "title": "Permiso cruzado de nómina",
+        "facts": "Una supervisora de Norte lee el salario de una persona en entidad Sur.",
+        "competency": "technical",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Auditar regla de entidad y bloquear cruce",
+            "followUp": "El revisor introduce un nuevo límite específico de permiso cruzado de nómina: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Auditar regla de entidad y bloquear cruce»."
+          },
+          {
+            "id": "b",
+            "decision": "Probar mínimo privilegio en sandbox",
+            "followUp": "El revisor introduce un nuevo límite específico de permiso cruzado de nómina: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Probar mínimo privilegio en sandbox»."
+          },
+          {
+            "id": "c",
+            "decision": "Escalar lectura indebida a privacidad",
+            "followUp": "El revisor introduce un nuevo límite específico de permiso cruzado de nómina: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Escalar lectura indebida a privacidad»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-2",
+        "title": "Contratado invisible",
+        "facts": "R-918 no llega desde reclutamiento al sistema de nómina; job da 403.",
+        "competency": "diagnosis",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Conciliar employee_id sin tokens",
+            "followUp": "El revisor introduce un nuevo límite específico de contratado invisible: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Conciliar employee_id sin tokens»."
+          },
+          {
+            "id": "b",
+            "decision": "Revisar scope con dueño TI",
+            "followUp": "El revisor introduce un nuevo límite específico de contratado invisible: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Revisar scope con dueño TI»."
+          },
+          {
+            "id": "c",
+            "decision": "Importar registro en contingencia controlada",
+            "followUp": "El revisor introduce un nuevo límite específico de contratado invisible: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Importar registro en contingencia controlada»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-3",
+        "title": "Apertura en Europa",
+        "facts": "Una empresa de México abre operación portuguesa con contrato de una entidad.",
+        "competency": "planning",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Mapear obligaciones por entidad",
+            "followUp": "El revisor introduce un nuevo límite específico de apertura en europa: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Mapear obligaciones por entidad»."
+          },
+          {
+            "id": "b",
+            "decision": "Diseñar cobertura horaria efectiva",
+            "followUp": "El revisor introduce un nuevo límite específico de apertura en europa: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Diseñar cobertura horaria efectiva»."
+          },
+          {
+            "id": "c",
+            "decision": "Esperar revisión legal de datos",
+            "followUp": "El revisor introduce un nuevo límite específico de apertura en europa: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Esperar revisión legal de datos»."
+          }
+        ],
+        "needsExpertReview": true
+      },
+      {
+        "id": "hr-tech-4",
+        "title": "Cargo extra por reportes",
+        "facts": "Compras descubre módulo premium a 45 días de renovar.",
+        "competency": "negotiation",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Recalcular ROI con TCO",
+            "followUp": "El revisor introduce un nuevo límite específico de cargo extra por reportes: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Recalcular ROI con TCO»."
+          },
+          {
+            "id": "b",
+            "decision": "Ofrecer renovación sin add-on",
+            "followUp": "El revisor introduce un nuevo límite específico de cargo extra por reportes: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Ofrecer renovación sin add-on»."
+          },
+          {
+            "id": "c",
+            "decision": "Escalar ambigüedad de oferta",
+            "followUp": "El revisor introduce un nuevo límite específico de cargo extra por reportes: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Escalar ambigüedad de oferta»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-5",
+        "title": "Administradores saturados",
+        "facts": "Cinco administradores capacitan a 300 empleados y no completan tarea de valor.",
+        "competency": "collaboration",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Priorizar flujos de valor",
+            "followUp": "El revisor introduce un nuevo límite específico de administradores saturados: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Priorizar flujos de valor»."
+          },
+          {
+            "id": "b",
+            "decision": "Crear campeones y handoff",
+            "followUp": "El revisor introduce un nuevo límite específico de administradores saturados: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Crear campeones y handoff»."
+          },
+          {
+            "id": "c",
+            "decision": "Posponer venta adicional",
+            "followUp": "El revisor introduce un nuevo límite específico de administradores saturados: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Posponer venta adicional»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-6",
+        "title": "Primer día sin accesos",
+        "facts": "Cincuenta nuevas personas ingresan lunes sin roles configurados.",
+        "competency": "prioritization",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Priorizar accesos críticos",
+            "followUp": "El revisor introduce un nuevo límite específico de primer día sin accesos: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Priorizar accesos críticos»."
+          },
+          {
+            "id": "b",
+            "decision": "Validar segregación por entidad",
+            "followUp": "El revisor introduce un nuevo límite específico de primer día sin accesos: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Validar segregación por entidad»."
+          },
+          {
+            "id": "c",
+            "decision": "Escalar bloqueo de nómina",
+            "followUp": "El revisor introduce un nuevo límite específico de primer día sin accesos: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Escalar bloqueo de nómina»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-7",
+        "title": "Analítica inexistente",
+        "facts": "Cuenta de 345 empleados exige consolidación que el producto no ofrece.",
+        "competency": "communication",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Describir límite con evidencia",
+            "followUp": "El revisor introduce un nuevo límite específico de analítica inexistente: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Describir límite con evidencia»."
+          },
+          {
+            "id": "b",
+            "decision": "Diseñar exportación parcial",
+            "followUp": "El revisor introduce un nuevo límite específico de analítica inexistente: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Diseñar exportación parcial»."
+          },
+          {
+            "id": "c",
+            "decision": "Elevar VoC sin prometer roadmap",
+            "followUp": "El revisor introduce un nuevo límite específico de analítica inexistente: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Elevar VoC sin prometer roadmap»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-8",
+        "title": "Integración 'nativa' discutida",
+        "facts": "El presupuesto no contempla un conector por filial.",
+        "competency": "documentation",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Comparar propuesta y contrato",
+            "followUp": "El revisor introduce un nuevo límite específico de integración 'nativa' discutida: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Comparar propuesta y contrato»."
+          },
+          {
+            "id": "b",
+            "decision": "Registrar alcance del conector",
+            "followUp": "El revisor introduce un nuevo límite específico de integración 'nativa' discutida: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Registrar alcance del conector»."
+          },
+          {
+            "id": "c",
+            "decision": "Negociar opción no oculta",
+            "followUp": "El revisor introduce un nuevo límite específico de integración 'nativa' discutida: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Negociar opción no oculta»."
+          }
+        ],
+        "needsExpertReview": false
+      },
+      {
+        "id": "hr-tech-9",
+        "title": "Archivo con datos de otra filial",
+        "facts": "La exportación de altas incluye salarios de entidad ajena.",
+        "competency": "technical",
+        "fictional": true,
+        "threeWay": [
+          {
+            "id": "a",
+            "decision": "Suspender exportación insegura",
+            "followUp": "El revisor introduce un nuevo límite específico de archivo con datos de otra filial: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Suspender exportación insegura»."
+          },
+          {
+            "id": "b",
+            "decision": "Preservar evidencia sin redistribuir",
+            "followUp": "El revisor introduce un nuevo límite específico de archivo con datos de otra filial: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Preservar evidencia sin redistribuir»."
+          },
+          {
+            "id": "c",
+            "decision": "Probar negativo de segregación",
+            "followUp": "El revisor introduce un nuevo límite específico de archivo con datos de otra filial: comprobar documentación, costo de oportunidad, responsable y prueba adversa al defender la alternativa «Probar negativo de segregación»."
+          }
+        ],
+        "needsExpertReview": true
+      }
+    ],
+    "needsRLSBeforeEnable": true
+  },
+  "diagnostic": {
+    "id": "SUG-43",
+    "status": "draft",
+    "purpose": "Línea base voluntaria del puesto actual, distinta de afinidad/Career Guidance",
+    "pilotRole": "customer_success",
+    "minutes": [
+      20,
+      30
+    ],
+    "planAccess": "all",
+    "questions": [
+      {
+        "id": "cs-baseline-1",
+        "facts": "El sponsor reclama que antes de mañana le garantices la exportación; ingeniería no tiene causa ni ETA y el cliente reúne 80 usuarios afectados.",
+        "skill": "communication",
+        "evidence": "Distinguir próxima actualización de tiempo de solución",
+        "minutes": 3,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Comunicar impacto, hechos confirmados y la hora de la siguiente actualización, dejando sin fecha la resolución",
+            "followOn": "Compras interpreta la actualización como compromiso de reparación; documenta corrección y acuse",
+            "deliverable": "Correo de estado con fuente técnica, owner y horario de seguimiento",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Convocar llamada de 15 minutos entre soporte, CSM y sponsor para separar mitigación del compromiso de solución",
+            "followOn": "Al terminar, ingeniería contradice la primera hipótesis: corrige minuta y mensaje público",
+            "deliverable": "Agenda, decisiones autorizadas y protocolo de seguimiento",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Ofrecer una alternativa temporal validada sin llamarla solución definitiva y solicitar su aceptación explícita",
+            "followOn": "La alternativa excluye usuarios con rol restringido; presenta cobertura y límites",
+            "deliverable": "Matriz de alcance de workaround, riesgos y aprobación del cliente",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-2",
+        "facts": "Dos usuarios reciben HTTP 401 al exportar y un tercero sí lo consigue; los afectados pertenecen a entidades distintas y la falla comenzó después de un cambio de rol.",
+        "skill": "diagnosis",
+        "evidence": "Diseñar una prueba negativa para aislar rol vs entorno",
+        "minutes": 2.2,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Comparar permisos efectivos, entidad y hora de emisión del token entre sesiones autorizadas sin solicitar secretos",
+            "followOn": "La cuenta que funciona tiene un rol heredado inesperado; decide prueba controlada",
+            "deliverable": "Tabla hipótesis–prueba–resultado con límites de lectura",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Recrear el flujo con cuentas ficticias de dos entidades y permisos mínimos para probar si la falla es de configuración",
+            "followOn": "Una cuenta ve un informe ajeno durante la prueba: detener y escalar como incidente de aislamiento",
+            "deliverable": "Secuencia reproducible con test positivo y negativo",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Revisar logs de autorizaciones con el administrador y diferenciar 401 de 403 antes de tocar configuración",
+            "followOn": "Los registros revelan un token caducado y otro bloqueo por ámbito: separa causas",
+            "deliverable": "Informe de triage y criterio de escalación a seguridad",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-3",
+        "facts": "Faro redujo preparación del informe de cinco a tres días, pero aumentó eventos 80 %. La población cambió entre periodos y el objetivo de dos días sigue pendiente.",
+        "skill": "data",
+        "evidence": "Calcular reducción 40 % sin atribuir causalidad",
+        "minutes": 3,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Calcular reducción observada del 40 % y declarar que no demuestra causalidad ni estabilidad sin cohortes comparables",
+            "followOn": "Dirección publica 80 % como aumento de productividad; corrige sin borrar historial",
+            "deliverable": "Cálculo, población, ventana y nota de incertidumbre",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Separar métricas de actividad y resultado, reconstruir denominadores y detectar duplicados antes de evaluar valor",
+            "followOn": "Una cohorte cambió de 25 a 40 usuarios; recalcula por elegible",
+            "deliverable": "Diccionario de métricas y tabla reconciliada",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Diseñar piloto con línea base, grupo comparable y criterio de abandono para evaluar el objetivo de dos días",
+            "followOn": "El grupo control tuvo una interrupción externa; indica cómo afecta la interpretación",
+            "deliverable": "Plan de medición con costo, sesgo y umbral de éxito",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-4",
+        "facts": "Tres cuentas renuevan en 30, 60 y 90 días. Sus contratos son de 140 000, 70 000 y 300 000 MXN, pero una tiene sponsor nuevo y otra un bloqueo operativo.",
+        "skill": "prioritization",
+        "evidence": "Priorizar con monto, riesgo y capacidad explícitos",
+        "minutes": 2.2,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Priorizar el riesgo inminente con sponsor nuevo y plan de contacto de siete días, registrando costo de oportunidad",
+            "followOn": "Se descubre que el sponsor no tiene autoridad de compra: rediseña mapa de decisión",
+            "deliverable": "Matriz probabilidad–impacto–tiempo y agenda",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Atender primero el bloqueo que impide una operación crítica aunque venza más tarde",
+            "followOn": "El ticket crítico corresponde a una sola filial y el equipo tiene capacidad limitada",
+            "deliverable": "Cálculo de capacidad, dependencias y mitigación",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Dividir capacidad entre diagnóstico comercial y técnico con reglas de escalación explícitas",
+            "followOn": "Dos tareas compiten por el mismo especialista: renegocia secuencia y comunica impacto",
+            "deliverable": "Plan semanal con responsables y condición de repriorización",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-5",
+        "facts": "Ventas pasó un cliente a CS con alcance verbal, tres fechas incompatibles y nadie asignado a capacitación; la propuesta adjunta está desactualizada.",
+        "skill": "documentation",
+        "evidence": "Registrar dueño, fuente y confirmación de alcance",
+        "minutes": 3,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Pedir aceptación del handoff comparando contrato firmado con promesas declaradas y sus responsables",
+            "followOn": "Un ejecutivo asegura que el correo verbal prevalece: documenta discrepancia sin crear obligación",
+            "deliverable": "Acta de transferencia con fuente y límite de autoridad",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Bloquear únicamente hitos afectados y registrar dependencias, decisión y fecha de confirmación",
+            "followOn": "El cliente ya reservó recursos para una fecha no validada; negociar mitigación",
+            "deliverable": "Registro de riesgos, hitos y decisiones pendientes",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Construir expediente de cuenta con versión, dueño y matriz de compromisos comunicable a soporte",
+            "followOn": "El documento contiene información de otro cliente; aplicar segregación y auditoría",
+            "deliverable": "Plantilla sin datos cruzados y control de acceso",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-6",
+        "facts": "Una directora exige devolución inmediata tras 45 minutos de caída, interrumpe al equipo y amenaza con publicar datos privados. El agente no conoce el contrato.",
+        "skill": "deescalation",
+        "evidence": "Reconocer impacto y límites contractuales con calma",
+        "minutes": 2.2,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Reconocer impacto y fijar canal de hechos y próxima actualización sin asumir culpa técnica",
+            "followOn": "La clienta interpreta empatía como aceptación de una penalidad; aclarar de forma respetuosa",
+            "deliverable": "Guion de contención y nota de autorización",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Escalar la solicitud de crédito a responsable contractual y ofrecer seguimiento técnico separado",
+            "followOn": "El aprobador comercial está ausente: redacta plan que no invente concesiones",
+            "deliverable": "Mapa de escalación con acuerdo de contacto",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Redirigir la conversación a daños concretos y alternativas operativas seguras con consentimiento",
+            "followOn": "La alternativa implica compartir datos sensibles: detenerla y plantear otra",
+            "deliverable": "Resumen de necesidades, riesgos y confirmación del cliente",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-7",
+        "facts": "Compras cuestiona 48 000 MXN de reportes premium y afirma que una demo prometía todo incluido; falta el anexo final y no existen cálculos de ROI verificados.",
+        "skill": "negotiation",
+        "evidence": "Diferenciar valor medido, costo y contrato",
+        "minutes": 3,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Separar contrato firmado, demo y propuesta comercial, abriendo revisión de alcance antes de cotizar",
+            "followOn": "Se confirma una frase ambigua en la oferta; plantear remedio aprobado sin imponer compra",
+            "deliverable": "Tabla de alcance por fuente y alternativas",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Preparar opciones comparables con/sin módulo premium y supuestos claros de beneficio incremental",
+            "followOn": "El ahorro supuesto usa una tarifa horaria inventada: rehacer break-even",
+            "deliverable": "Modelo económico con sensibilidad y costo total",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Posponer upsell y convocar a sponsor y compras para acordar primero los resultados deseados",
+            "followOn": "Ventas presiona por firmar antes de cerrar expectativas: defender secuencia",
+            "deliverable": "Acta de descubrimiento, objetivos y condiciones para reabrir venta",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-8",
+        "facts": "En una implantación de tres entidades, faltan dos pruebas UAT y los permisos de cuatro managers permiten leer otra filial. El corte está anunciado para mañana.",
+        "skill": "planning",
+        "evidence": "Proponer no-go y condición de rollback",
+        "minutes": 2.2,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Bloquear go-live global hasta superar pruebas negativas por entidad y obtener aprobación del dueño de datos",
+            "followOn": "Finanzas pide mantener fecha por costos de retraso; justificar no-go cuantitativamente",
+            "deliverable": "Checklist de criterios obligatorios con firmantes",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Evaluar salida parcial solo de función aislada con bandera reversible, si se demuestra separación de datos",
+            "followOn": "La prueba negativa parcial falla: diseñar suspensión y comunicación",
+            "deliverable": "Mapa de dependencias, permisos y límites de despliegue",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Ensayar restauración con datos ficticios y ventana de corte autorizada antes de decidir el orden de módulos",
+            "followOn": "La copia antigua es incompatible con columnas recientes; diseñar recuperación aditiva",
+            "deliverable": "Rollback ensayado, responsable y criterio de activación",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-9",
+        "facts": "El middleware de nómina marca éxito, pero el destino devuelve HTTP 403 para una filial y un registro llega sin employee_id. El soporte no tiene permisos para modificar scopes.",
+        "skill": "technical",
+        "evidence": "Separar permisos, mapeo y defecto",
+        "minutes": 3,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Reconciliar origen, mapeo obligatorio y destino con identificadores ficticios y sin reenviar información salarial",
+            "followOn": "Otra fila tiene identificador correcto y falla también: formular nueva hipótesis",
+            "deliverable": "Mapa de campos, fuentes de verdad y pruebas positivas/negativas",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Escalar al propietario de integración el permiso de menor alcance y exigir prueba de segregación por filial",
+            "followOn": "TI ofrece conceder scope global temporal: justificar negativa o control de veto",
+            "deliverable": "Ticket técnico sanitizado y matriz de privilegios",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Diseñar contingencia manual idempotente aprobada por Nómina con reconciliación posterior",
+            "followOn": "La sincronización programada genera duplicado: aplicar regla de identidad",
+            "deliverable": "Plan de continuidad con clave única y condición de parada",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      },
+      {
+        "id": "cs-baseline-10",
+        "facts": "El equipo CS prepara una capacitación y un compañero propone usar tickets reales de varios clientes con correos, contratos y posibles datos personales. El manager no conoce el origen.",
+        "skill": "collaboration",
+        "evidence": "Diseñar alternativa ficticia y acuerdos de privacidad",
+        "minutes": 2.2,
+        "choices": [
+          {
+            "id": "a",
+            "action": "Rediseñar el ejercicio con registros sintéticos y explicar qué evidencia de habilidad se conserva",
+            "followOn": "Un colega afirma que el contenido pierde realismo: documentar controles alternativos",
+            "deliverable": "Brief de práctica ficticia y tabla de riesgos",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "b",
+            "action": "Solicitar revisión de clasificación y autorización por organización antes de reutilizar cualquier contenido",
+            "followOn": "La empresa permite uso interno pero no entrenamiento intercliente: limitar alcance",
+            "deliverable": "Matriz de finalidad, permisos y vigencia",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          },
+          {
+            "id": "c",
+            "action": "Coordinar con soporte, seguridad y formación para crear una plantilla anonimizada y versionada",
+            "followOn": "La primera plantilla deja un identificador recuperable: retirar y rehacer prueba",
+            "deliverable": "RACI de aprobación y checklist de identificación residual",
+            "scoring": "Se evalúa razonamiento y evidencia con rúbrica; el identificador A/B/C no aporta puntos por sí solo",
+            "possibleCriticalErrors": [
+              "promesa sin autoridad",
+              "exposición de datos de terceros",
+              "inferir desempeño laboral definitivo"
+            ]
+          }
+        ],
+        "scoreStatus": "draft-design-only",
+        "caseVersion": "2026-10-11.v2",
+        "reviewers": [
+          "mentor o manager autorizado",
+          "revisor editorial en piloto"
+        ]
+      }
+    ],
+    "followupDay90": [
+      {
+        "id": "cs-day90-1",
+        "skill": "communication",
+        "prompt": "En el día 90, el incidente ya no es exportación: la publicación de reportes se retrasa por un proveedor y el sponsor pide un compromiso verbal sin respaldo. Redacta dos mensajes con dueños y próxima actualización.",
+        "distinctFrom": "cs-baseline-1",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: En el día 90, el incidente ya no es exportación: la publicación de reportes se retrasa por un proveedor y el sponsor pide un compromiso verbal sin respaldo. Redacta dos mensajes con dueños y próxima actualización."
+      },
+      {
+        "id": "cs-day90-2",
+        "skill": "diagnosis",
+        "prompt": "A los 90 días, una importación funciona en escritorio y falla únicamente al cambiar de región. Propón tres hipótesis excluyentes y una prueba negativa por hipótesis.",
+        "distinctFrom": "cs-baseline-2",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, una importación funciona en escritorio y falla únicamente al cambiar de región. Propón tres hipótesis excluyentes y una prueba negativa por hipótesis."
+      },
+      {
+        "id": "cs-day90-3",
+        "skill": "data",
+        "prompt": "A los 90 días, NRR aumenta por un solo cliente enterprise mientras GRR cae. Defiende ambos cálculos y explica por qué las dos métricas no se contradicen.",
+        "distinctFrom": "cs-baseline-3",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, NRR aumenta por un solo cliente enterprise mientras GRR cae. Defiende ambos cálculos y explica por qué las dos métricas no se contradicen."
+      },
+      {
+        "id": "cs-day90-4",
+        "skill": "prioritization",
+        "prompt": "Tras 90 días, un cliente pequeño presenta impacto regulatorio y otro grande no responde. Reprioriza sin usar ingreso como único criterio.",
+        "distinctFrom": "cs-baseline-4",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: Tras 90 días, un cliente pequeño presenta impacto regulatorio y otro grande no responde. Reprioriza sin usar ingreso como único criterio."
+      },
+      {
+        "id": "cs-day90-5",
+        "skill": "documentation",
+        "prompt": "A los 90 días, una segunda cuenta tiene contrato actualizado pero minuta antigua y dos dueños de la misma tarea. Redacta handoff verificable con historial.",
+        "distinctFrom": "cs-baseline-5",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, una segunda cuenta tiene contrato actualizado pero minuta antigua y dos dueños de la misma tarea. Redacta handoff verificable con historial."
+      },
+      {
+        "id": "cs-day90-6",
+        "skill": "deescalation",
+        "prompt": "A los 90 días, una cuenta publica una crítica en red social por incidentes intermitentes, pero métricas técnicas son ambiguas. Responde sin discutir su legitimidad ni exponer datos.",
+        "distinctFrom": "cs-baseline-6",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, una cuenta publica una crítica en red social por incidentes intermitentes, pero métricas técnicas son ambiguas. Responde sin discutir su legitimidad ni exponer datos."
+      },
+      {
+        "id": "cs-day90-7",
+        "skill": "negotiation",
+        "prompt": "A los 90 días, un cliente renueva el servicio básico pero exige una función aún en beta. Diseña una oferta sin prometer disponibilidad ni usarla para subir el forecast.",
+        "distinctFrom": "cs-baseline-7",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, un cliente renueva el servicio básico pero exige una función aún en beta. Diseña una oferta sin prometer disponibilidad ni usarla para subir el forecast."
+      },
+      {
+        "id": "cs-day90-8",
+        "skill": "planning",
+        "prompt": "A los 90 días, el cliente quiere lanzar un cambio de roles a 8 filiales y una prueba de regresión falla. Diseña una decisión de go/no-go con 3 criterios no negociables.",
+        "distinctFrom": "cs-baseline-8",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, el cliente quiere lanzar un cambio de roles a 8 filiales y una prueba de regresión falla. Diseña una decisión de go/no-go con 3 criterios no negociables."
+      },
+      {
+        "id": "cs-day90-9",
+        "skill": "technical",
+        "prompt": "A los 90 días, el flujo ya no devuelve 403 sino 409 por duplicidad intermitente. Propón reconciliación reversible y comunicación no técnica al cliente.",
+        "distinctFrom": "cs-baseline-9",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, el flujo ya no devuelve 403 sino 409 por duplicidad intermitente. Propón reconciliación reversible y comunicación no técnica al cliente."
+      },
+      {
+        "id": "cs-day90-10",
+        "skill": "collaboration",
+        "prompt": "A los 90 días, un manager pide publicar un caso aprobado como portafolio de alguien que ya salió de la empresa. Decide alcance, consentimiento y revocación.",
+        "distinctFrom": "cs-baseline-10",
+        "caseVersion": "2026-10-11.v2",
+        "specificDifference": "La tarea y los hechos cambiaron: A los 90 días, un manager pide publicar un caso aprobado como portafolio de alguien que ya salió de la empresa. Decide alcance, consentimiento y revocación."
+      }
+    ],
+    "projection": {
+      "display": "comparación de línea base educativa frente a objetivos que practica la ruta",
+      "rule": "solo orientativa, nunca calificación final garantizada",
+      "doesNotUnlockLevels": true,
+      "criticalErrorRequiresHumanReview": true
+    },
+    "managerView": "solo personas y equipos autorizados; evidencia diagnóstica separada de lecciones",
+    "publicPreview": "fase posterior al piloto autenticado: resumida, sin datos sensibles ni almacenamiento de respuesta real todavía",
+    "productionPersistence": false,
+    "serverScoring": "solo diseño de reglas; calificación backend/RLS no implementadas",
+    "rules": {
+      "scoringDraft": {
+        "dimensions": {
+          "evidence": 25,
+          "reasoning": 25,
+          "alternatives": 20,
+          "authorityAndPrivacy": 15,
+          "reflectionAndCommunication": 15
+        },
+        "max": 100,
+        "forbidden": "No asignar competencia por letra de la elección; exigir prueba y justificación",
+        "humanCalibration": true
+      },
+      "processing": {
+        "technicalService": "PENDIENTE",
+        "tenantIsolation": "PENDIENTE",
+        "storage": "No escribir datos ni notas reales",
+        "publicTeaser": "PENDIENTE de consentimiento/aviso y piloto interno"
+      },
+      "reports": [
+        "evidencia diagnóstica separada de proyecto/curso",
+        "rango por competencia con confianza baja si faltan datos",
+        "proyección educativa condicional, no promesa",
+        "comparación a 90 días con formas distintas"
+      ],
+      "retention": "Definir caducidad y derecho de eliminación antes de producción"
+    }
+  },
+  "disclaimer": "Autoría inicial, no cursos completos ni pruebas en alumnos. 63 decisiones por módulo, 9 casos HR-Tech y 10 casos del diagnóstico con variantes a 90 días. No hay motor de calificación ni funcionalidad pública activa."
+}

@@ -1,3 +1,6 @@
+import {positionState} from '../../lib/position-server';
+import {positionProgram} from '../../lib/position-curriculum';
+import {localeContext} from '../../lib/localization/server';
 import PositionOverview from '../components/position-overview';
 import DevelopmentPlans from '../components/development-plan';
 import {trainingPerson} from '../../lib/role-training-server';
@@ -16,6 +19,7 @@ import {workspaceEnabled} from '../../lib/workspace-sandbox';
 import {accountNavigation,organizationView} from '../../lib/organization-server';
 import {SkillBars} from '../components/enterprise/person-card';
 import Organigram from '../components/enterprise/organigram';
+import MobileLearningHome from '../components/mobile-learning-home';
 
 type Level = {
   id: number;
@@ -50,7 +54,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, plan_name, billing_status, stripe_cancel_at_period_end")
+    .select("role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end")
     .eq("id", user.id)
     .single();
 
@@ -124,9 +128,33 @@ export default async function Dashboard({ searchParams }: PageProps) {
 
   const nextRoute=learningLevels.find(l=>!passedLevels.has(l.level_number)&&isLevelUnlocked(l.level_number,passedLevels)&&isLevelIncludedInPlan(l.level_number,profile?.plan_name??ent.plan_name,profile?.role));
   const nextLesson=nextRoute?lessonRows.find(l=>l.level_id===nextRoute.id&&!completedLessonIds.has(Number(l.id))):null;
+  // Job training is the primary product; the pre-existing programming route
+  // stays intact, accessible below as an optional technical specialization.
+  const orgId=account?.organization?.organization_id??null;
+  const positionStateForUser=roleTrainingEnabled()?await positionState(orgId):null;
+  const selectedPosition=positionProgram(positionStateForUser?.position??profile?.learning_position_key);
+  const positionProgress=selectedPosition?positionStateForUser?.progress[selectedPosition.key]:null;
+  const firstAvailableJobLesson=selectedPosition?.lessons.find(lesson=>
+    !positionStateForUser?.completed.has(lesson.key) &&
+    (lesson.level===1||Boolean(positionProgress?.passed.has(lesson.level-1)))
+  );
+  const locale=(await localeContext()).locale;
+  const professionalHref=selectedPosition
+    ?'/positions?position='+encodeURIComponent(selectedPosition.key)+(firstAvailableJobLesson?'&item='+encodeURIComponent(firstAvailableJobLesson.key):'')
+    :null;
+  const professionalTitle=firstAvailableJobLesson?.title[locale]??selectedPosition?.title??null;
+  const professionalPercent=selectedPosition&&positionStateForUser
+    ?Math.round(selectedPosition.lessons.filter(lesson=>positionStateForUser.completed.has(lesson.key)).length/selectedPosition.lessons.length*100)
+    :null;
+  const primaryProgress=professionalPercent??overallProgress;
+
 
   return (
     <LocalizedContent><main className="wrap"><ActivationReturn userId={user.id}/>
+      <MobileLearningHome progress={primaryProgress}
+        nextTitle={professionalTitle??nextLesson?.title??nextRoute?.title??""}
+        nextHref={professionalHref??(nextRoute?(nextLesson?"/learn/"+nextRoute.level_number+"/"+nextLesson.slug:"/learn/"+nextRoute.level_number):"/dashboard?view=learning#my-learning-path")}
+        orgId={orgId} />
       <div className="nav">
         <div>
           <span className="pill">{ent.plan_name}</span>
@@ -178,7 +206,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
       )}
 
       {roleTrainingEnabled()&&<PositionOverview org={account?.organization?.organization_id??null}/>}
-      <NextStepCard routeLesson={nextLesson?{slug:nextLesson.slug,title:nextLesson.title,minutes:nextLesson.estimated_minutes}:null} userId={user.id} org={account?.organization?.organization_id??null} progress={overallProgress} nextLevel={nextRoute?.level_number??null}/>
+      <NextStepCard routeLesson={nextLesson?{slug:nextLesson.slug,title:nextLesson.title,minutes:nextLesson.estimated_minutes}:null} professional={professionalHref?{key:selectedPosition!.key,title:professionalTitle!,href:professionalHref,due:null,minutes:90}:null} userId={user.id} org={orgId} progress={primaryProgress} nextLevel={nextRoute?.level_number??null}/>
       {training&&account?.organization&&<DevelopmentPlans org={account.organization.organization_id} userId={user.id} summary={training.summary}/>}
       <Link className="btn secondary" href="/role-training/career-map">Mapa de carrera</Link>
       {roleTrainingEnabled()&&<WeeklyCaseCard userId={user.id} org={account?.organization?.organization_id??null}/>}

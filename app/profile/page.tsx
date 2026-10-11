@@ -8,10 +8,10 @@ import AppearanceSettings from "../components/appearance-settings";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
 
-type PageProps = { searchParams: Promise<{ updated?: string }> };
+type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string }> };
 
 export default async function ProfilePage({ searchParams }: PageProps) {
-  const { updated } = await searchParams;
+  const { updated, avisos } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
   if (!user) redirect("/login");
@@ -140,7 +140,11 @@ export default async function ProfilePage({ searchParams }: PageProps) {
           <a className="btn secondary" href="/api/profile/export">Descargar mis datos</a>
         </div>
       </div>
-    {cloudAppearance&&<NotificationPreferences userId={user.id}/>}
+    {cloudAppearance&&<>
+      {avisos==='guardado'&&<p role="status" className="notice">Preferencias de avisos guardadas.</p>}
+      {avisos==='error'&&<p role="alert" className="notice">No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.</p>}
+      <NotificationPreferences userId={user.id}/>
+    </>}
     </main></LocalizedContent>
   );
 }
