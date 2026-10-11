@@ -337,5 +337,9 @@
   "Tipos de avisos que deseas recibir": "Types of notices you want to receive",
   "Estas preferencias controlan los avisos dentro de Garciloga; no activan notificaciones push ni correos electrónicos.": "These settings control in-app notices in Garciloga; they do not enable push notifications or emails.",
   "Preferencias de avisos guardadas.": "Notice preferences saved.",
-  "No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.": "Notice preferences could not be saved. Please try again."
+  "No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.": "Notice preferences could not be saved. Please try again.",
+  "Se alcanzó el límite de correos de Supabase. Espera antes de reenviar; no pulses repetidamente.": "Supabase's email sending limit has been reached. Wait before trying again; do not repeatedly click resend.",
+  "Se alcanzó el límite de correos de invitación. No reintentes enviar por ahora. Si necesitas crear una cuenta nueva, desmarca «Enviar invitación por correo» para generar un enlace privado; no crees otra cuenta si el usuario ya existe.": "The email invitation limit has been reached. Do not try to resend for now. If you need to create a new account, uncheck 'Send invitation by email' to generate a private link; do not create another account if the user already exists.",
+  "El proveedor no pudo enviar la invitación. Revisa la configuración de correo y el estado de la cuenta antes de reintentar. También puedes crear una cuenta nueva sin enviar correo.": "The provider could not send the invitation. Check the email configuration and the account status before trying again. You can also create a new account without sending an email.",
+  "Si el usuario ya figura en la tabla, revisa su estado y acceso; no lo vuelvas a crear. El envío de invitaciones depende del límite y configuración de correo de Supabase.": "If the user already appears in the table, review their status and access; do not create them again. Invitations depend on Supabase's sending limit and email configuration."
 }
