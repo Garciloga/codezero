@@ -6,6 +6,7 @@ test('eleven Notion initiatives are documented as owner-only unapproved drafts',
  assert.equal(pack.modules.length,11);
  assert.ok(pack.modules.every(m=>m.status==='editorial-draft'&&!m.productionConnected&&m.scenario.alternatives.length===3&&m.rubric.humanReviewRequired));
  assert.equal(new Set(pack.modules.flatMap(m=>m.scenario.alternatives.map(a=>a.action))).size,33);
+ assert.equal(new Set(pack.modules.flatMap(m=>m.scenario.alternatives.map(a=>a.followup))).size,33);
 });
 test('private inspector has owner gate and does not publish via roadmap',()=>{
  const s=fs.readFileSync('app/admin/curriculum/drafts/next-20261011/page.tsx','utf8');

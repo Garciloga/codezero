@@ -1,5 +1,5 @@
 {
-  "version": "2026-10-11.1",
+  "version": "2026-10-11.2",
   "state": "borrador",
   "source": "11 iniciativas creadas el 11 octubre 2026 en Notion Roadmap",
   "localeStates": {
@@ -26,17 +26,17 @@
           {
             "id": "a",
             "action": "Pedir práctica guiada con rúbrica independiente",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "En la práctica supervisada aparece una escalación interequipos: el alumno debe demostrar planificación sin acceso a información ajena."
           },
           {
             "id": "b",
             "action": "Definir plan voluntario de 60 días con dos entregables",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Al día 30 la empleada no consigue tiempo protegido: renegocia apoyos y plazo con su manager sin retirar oportunidades."
           },
           {
             "id": "c",
             "action": "Calibrar criterios entre managers antes de concluir",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "En la calibración otro equipo aplica niveles distintos: documenta criterios observables y un mecanismo de impugnación."
           }
         ]
       },
@@ -76,17 +76,17 @@
           {
             "id": "a",
             "action": "Reconciliar CRM y fuente contractual antes de comprometer",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "Un contrato de 90 mil aparece en dos filas tras conciliar: corrige la proyección y deja huella de la rectificación."
           },
           {
             "id": "b",
             "action": "Presentar commit, best case y pipeline con probabilidad razonada",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Un sponsor mueve la renovación tres semanas: reestima best case y explica sensibilidad del porcentaje de descuento."
           },
           {
             "id": "c",
             "action": "Suspender cifra optimista hasta depurar duplicados y fechas",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Dirección exige conservar el número antiguo para el comité: presenta escenario corregido y autoridad que valida commit."
           }
         ]
       },
@@ -126,17 +126,17 @@
           {
             "id": "a",
             "action": "Abrir ticket con trazabilidad y pedir IDs antes de cerrar",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "El ticket llega sin ID de transacción pero con correo de cliente: solicita evidencia segura sin compartir datos sensibles."
           },
           {
             "id": "b",
             "action": "Conciliar registros ficticios en una tabla sin borrar datos",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "La conciliación encuentra dos contactos homónimos de distintas cuentas: no fusiones sin regla de identidad verificable."
           },
           {
             "id": "c",
             "action": "Escalar incidente de facturación sin acceder al cobro real",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Un responsable pide hacer refund ficticio desde una API real: prohíbe la acción y recrea el flujo en sandbox."
           }
         ]
       },
@@ -176,17 +176,17 @@
           {
             "id": "a",
             "action": "Enviar actualización honesta con la próxima hora de contacto",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "El cliente interpreta actualización como hora de resolución: aclara compromiso y confirma recepción del mensaje."
           },
           {
             "id": "b",
             "action": "Organizar llamada técnica y registrar preguntas sin promesas",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Ingeniería niega la hipótesis inicial durante la llamada: corrige públicamente el supuesto sin asignar culpas."
           },
           {
             "id": "c",
             "action": "Escalar una negociación solo al dueño de condiciones comerciales",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Compras exige descuento inmediato en la crisis: define alcance de decisión y canal de autorización."
           }
         ]
       },
@@ -226,17 +226,17 @@
           {
             "id": "a",
             "action": "Medir mejora personal consentida en vez de puntos absolutos",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "Una persona se opone a aparecer en tabla: elimina su identidad sin borrar evidencia de aprendizaje privado."
           },
           {
             "id": "b",
             "action": "Usar casos equivalentes por puesto con evaluación independiente",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Un equipo gana por tener más tiempo disponible: calibra comparabilidad por puesto y acceso a apoyos."
           },
           {
             "id": "c",
             "action": "Mostrar reconocimiento agregado sin ranking personal obligatorio",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Dirección quiere usar rankings para sanciones: impide ese uso y propone evaluación humana individual de evidencia."
           }
         ]
       },
@@ -276,17 +276,17 @@
           {
             "id": "a",
             "action": "Avisar investigación con próximo parte, no solución garantizada",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "El servicio vuelve sin RCA y el director exige causa definitiva: comunica normalización y análisis abierto."
           },
           {
             "id": "b",
             "action": "Clasificar impacto con evidencia sin declarar causa probable",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "La cifra de afectados cambia de 48 a 96 por una fuente atrasada: corrige el alcance con timestamp."
           },
           {
             "id": "c",
             "action": "Nombrar mando de incidente y coordinar soporte técnico",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Tras dos actualizaciones sin ETA, el cliente requiere plan B: coordina mitigación verificable y responsable."
           }
         ]
       },
@@ -326,17 +326,17 @@
           {
             "id": "a",
             "action": "Recalcular línea base antes de prometer retorno",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "Finanzas objeta el 18 % de ahorro: presenta cálculo reproducible y limita afirmaciones no validadas."
           },
           {
             "id": "b",
             "action": "Presentar acciones de adopción con responsables y fechas",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Dirección pregunta por qué solo 44 % adopta: prioriza causas controlables y entrega un plan medible."
           },
           {
             "id": "c",
             "action": "Separar resultados validados de objetivos y riesgos abiertos",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "El sponsor rechaza hablar de riesgos en QBR: mantiene visibilidad de la brecha y acuerda gobernanza."
           }
         ]
       },
@@ -376,17 +376,17 @@
           {
             "id": "a",
             "action": "Cuantificar el coste de error antes de presentar producto",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "El prospecto revela una multa por errores manuales: valida fuente y materialidad antes de prometer ROI."
           },
           {
             "id": "b",
             "action": "Pilotar solo un flujo reversible con criterios de salida",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Sistemas niega integración rápida del piloto: rediseña criterio de salida y coste de reversión."
           },
           {
             "id": "c",
             "action": "Reconocer que no hay encaje suficiente y cerrar oportunidad",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Compras ofrece firmar si garantizas 30 % de ahorro: rechaza promesa no respaldada sin romper la relación."
           }
         ]
       },
@@ -426,17 +426,17 @@
           {
             "id": "a",
             "action": "Crear cuatro variantes comparables de una habilidad",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "En fintech una práctica usa un dato regulado ficticio con una obligación equivocada: envíala a experto de dominio."
           },
           {
             "id": "b",
             "action": "Validar cualquier control fintech con especialista regulatorio",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "Una variante logística exige evidencias no comparables con retail: recalibra la rúbrica sin unificar datos falsos."
           },
           {
             "id": "c",
             "action": "Mantener caso base con anexos sectoriales optativos",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Un cliente SaaS pide mostrar resultados de otros tenants: conserva aislamiento y propone agregados sintéticos."
           }
         ]
       },
@@ -476,17 +476,17 @@
           {
             "id": "a",
             "action": "Bloquear importación hasta saneamiento y titularidad",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "El documento saneado sigue citando un manual ajeno con copyright: bloquea publicación y pide titularidad."
           },
           {
             "id": "b",
             "action": "Crear revisión privada por organización y responsable autorizado",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "El administrador propone compartir su playbook entre empresas: exige permiso explícito y separación de Storage."
           },
           {
             "id": "c",
             "action": "Separar módulos publicables de material restringido",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "Un fragmento reservado contiene un token de prueba vigente: retira archivo y abre procedimiento de rotación."
           }
         ]
       },
@@ -526,17 +526,17 @@
           {
             "id": "a",
             "action": "Redactar handoff con hechos, bloqueos y responsable",
-            "followup": "Una fuente independiente contradice el primer reporte: explica cómo ajustarías el plan y documenta el cambio."
+            "followup": "El handoff contiene afirmación no verificada: añade fuente y separa hechos de supuestos."
           },
           {
             "id": "b",
             "action": "Responder al cliente sin prometer resolución no confirmada",
-            "followup": "El presupuesto o tiempo disponible se reduce 25 %: decide qué posponer y qué control conservar."
+            "followup": "El cliente asume que la actualización significa cierre: reescribe expectativa y fija próximo contacto."
           },
           {
             "id": "c",
             "action": "Emitir minuta con acuerdos, fechas y acuse de recibo",
-            "followup": "El cliente o manager objeta el resultado: presenta evidencia, alternativa descartada y plan de recuperación."
+            "followup": "La minuta deja dos acciones sin responsable: confirma owners y evidencia de recepción antes de cerrar."
           }
         ]
       },
