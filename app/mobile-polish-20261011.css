@@ -69,7 +69,7 @@
 
 /* Layered surfaces without hard-coded colors: applies to owner-customized themes and dark mode. */
 html[data-design="vivo"] :is(.vivo-content .card,.garciloga-mobile-shortcuts a) {
-  border:1px solid color-mix(in srgb,var(--vivo-text) 10%,transparent) !important;
+  border:1px solid var(--vivo-border,var(--vivo-soft)) !important;
   background-image:linear-gradient(145deg,
     color-mix(in srgb,var(--vivo-surface) 99%,white),
     color-mix(in srgb,var(--vivo-surface) 96%,var(--vivo-soft))) !important;
