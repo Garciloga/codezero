@@ -155,3 +155,13 @@ html[data-design="vivo"][data-appearance="dark"] .vivo-toolbar .notification-bel
   color:var(--vivo-text);
   border-color:var(--vivo-border,var(--vivo-muted));
 }
+
+/* The existing premium-card rule assigns position:relative to every .card.
+   Notification content is also a .card: explicitly outrank it to prevent
+   its flex width from growing the Android page. */
+html[data-design="vivo"] .vivo-content .vivo-toolbar .notification-bell .notification-popover {
+  position:absolute !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  max-width:calc(100vw - 32px) !important;
+}
