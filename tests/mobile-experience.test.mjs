@@ -18,7 +18,7 @@ test("Mobile nav has five real links and accessible active state",()=>{
 });
 test("Android marker is presentation-only; share is guarded by trusted HTTPS origin",()=>{
   const app=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
-  assert.match(app,/GarcilogaAndroid\/1\.0\.1/);
+  assert.match(app,/GarcilogaAndroid\/1\.0\.2/);
   assert.match(app,/if \(isTrustedOrigin\(uri\) && uri\.path == "\/dashboard"/);
   assert.match(app,/Intent\.ACTION_SEND/);
   assert.doesNotMatch(app,/addJavascriptInterface/);
