@@ -49,6 +49,22 @@ export async function POST(req:Request) {
     await admin.from('admin_audit_log').insert({actor_user_id:user.id,action:action==='revoke'?'staff_revoked':'staff_role_updated',target_type:'platform_staff',target_id:target,metadata:{before:staff,role_key:nextRole}});
     return Response.redirect(new URL('/internal/team?updated=1',req.url),303);
   }
+  if(action==='grant_role'||action==='revoke_role'){
+    const role=String(form.get('role_key')??'');
+    if(!validInternalRole(role))return Response.json({error:'INVALID_ROLE'},{status:400});
+    const {data:staff,error:staffLookup}=await admin.from('platform_staff').select('role_key,active').eq('user_id',target).maybeSingle();
+    if(staffLookup||!staff?.active)return Response.json({error:'ACTIVE_STAFF_REQUIRED'},{status:403});
+    if(role===staff.role_key)return Response.json({error:'PRIMARY_ROLE_CANNOT_BE_DUPLICATED'},{status:409});
+    const mutation=action==='grant_role'
+      ?await admin.from('platform_staff_role_grants').upsert({user_id:target,role_key:role,granted_by:user.id},{onConflict:'user_id,role_key'})
+      :await admin.from('platform_staff_role_grants').delete().eq('user_id',target).eq('role_key',role);
+    if(mutation.error)return Response.json({error:'ROLE_ASSIGNMENT_FAILED'},{status:500});
+    const {error:logged}=await admin.from('admin_audit_log').insert({actor_user_id:user.id,
+       action:action==='grant_role'?'staff_additional_role_granted':'staff_additional_role_revoked',
+       target_type:'platform_staff',target_id:target,metadata:{role_key:role}});
+    if(logged)return Response.json({error:'AUDIT_FAILED_REVIEW_ASSIGNMENT'},{status:500});
+    return Response.redirect(new URL('/internal/team?updated=1',req.url),303);
+  }
   if(action==='permission'){
     const key=String(form.get('permission_key')??'');
     const effect=String(form.get('effect')??'');
