@@ -2,15 +2,15 @@ import 'server-only';
 import {createAdminSupabase} from './admin';
 
 export const INTERNAL_ROLES = {
-  general_admin: {label:'Administración general',permissions:['staff.view','support.view','support.reply','cs.view','sales.view','marketing.view','academic.view','engineering.view','security.audit']},
-  finance: {label:'Finanzas y contabilidad',permissions:['finance.view','finance.write','finance.export','finance.tax_review']},
-  support: {label:'Soporte técnico',permissions:['support.view','support.reply']},
+  general_admin: {label:'General administration',permissions:['staff.view','support.view','support.reply','cs.view','sales.view','marketing.view','academic.view','engineering.view','security.audit']},
+  finance: {label:'Finance and accounting',permissions:['finance.view','finance.write','finance.export','finance.tax_review']},
+  support: {label:'Technical support',permissions:['support.view','support.reply']},
   customer_success: {label:'Customer Success',permissions:['cs.view','support.view']},
-  sales: {label:'Ventas y comercial',permissions:['sales.view']},
+  sales: {label:'Sales',permissions:['sales.view']},
   marketing: {label:'Marketing',permissions:['marketing.view']},
-  academic: {label:'Académico y calidad',permissions:['academic.view']},
-  engineering: {label:'Tecnología',permissions:['engineering.view']},
-  security: {label:'Seguridad y auditoría',permissions:['security.audit','staff.view']}
+  academic: {label:'Academic quality',permissions:['academic.view']},
+  engineering: {label:'Engineering',permissions:['engineering.view']},
+  security: {label:'Security audit',permissions:['security.audit','staff.view']}
 } as const;
 export const PERMISSIONS = [
   'staff.view','finance.view','finance.write','finance.export','finance.tax_review',
