@@ -87,6 +87,13 @@ test('submission_read migration preserves owner, manager, reviewer, outsider and
       where schemaname='public' and tablename='learning_practice_submissions'
       order by policyname`)).rows.map(row=>row.policyname);
     assert.deepEqual(names,['account_not_archived','submission_read']);
+    // Removing a delegated grant must revoke access immediately without exposing the other tenant.
+    await db.query('delete from codezero_private.organization_access where viewer_id=$1',[id(2)]);
+    assert.deepEqual(await visible(2),[],'revoked manager cannot read an earlier report');
+    assert.deepEqual(await visible(4),[id(12)],'other tenant employee retains only their own report');
+    await db.query('delete from public.learning_project_review_participants where user_id=$1',[id(3)]);
+    assert.deepEqual(await visible(3),[],'revoked academic reviewer cannot read a previous submission');
+    assert.deepEqual(await visible(5),[],'outsider never receives delegated access');
     assert.match(sql,/SUBMISSION_READ_POLICY_DRIFT/);
     assert.doesNotMatch(sql,/\b(GRANT|REVOKE|DISABLE ROW LEVEL SECURITY)\b/i);
   }finally {
