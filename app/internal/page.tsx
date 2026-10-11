@@ -16,7 +16,7 @@ export default async function InternalHome(){
     {permission:'security.audit',href:'',title:'Auditoría',detail:'Módulo pendiente de integrar con permisos.'}
   ] as const;
   return <main className="wrap"><div className="nav"><div><span className="pill">Administración interna</span><h1>Centro corporativo</h1><p className="muted">Solo usuarios internos autorizados. Las cuentas de empresas mantienen sus propios roles.</p></div><a className="btn secondary" href="/dashboard">Mi cuenta</a></div>
-  <section className="grid grid3">{cards.filter(c=>access.permissions.has(c.permission)).map(c=><article className="card" key={c.title}><h2>{c.title}</h2><p>{c.detail}</p>{c.href && (c.href!=='/admin'||access.owner)?<a className="btn secondary" href={c.href}>Abrir módulo</a>:<p className="muted">Próximamente</p>}</article>)}</section>
+  <section className="grid grid3">{cards.filter(c=>access.permissions.has(c.permission)).map(c=><article className="card" key={c.title}><h2>{c.title}</h2><p>{c.detail}</p>{c.href && (c.href!=='/admin'||access.owner) && (c.href!=='/internal/team'||access.owner)?<a className="btn secondary" href={c.href}>Abrir módulo</a>:<p className="muted">Próximamente</p>}</article>)}</section>
   {access.owner&&<p className="muted">Propietario: acceso a todos los módulos. Solo el propietario puede otorgar o revocar privilegios.</p>}
   </main>;
 }
