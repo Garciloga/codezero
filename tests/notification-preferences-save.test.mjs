@@ -12,8 +12,9 @@ test('checked means receive notice; all enabled stores empty disabled list',()=>
 });
 test('saving preferences never reads the event feed first and remains owner scoped',()=>{
  const route=read('app/api/notifications/route.ts');
- const before=route.indexOf("if(action==='preferences')");
- const after=route.indexOf("d=await loadNotices()");
+ const post=route.slice(route.indexOf('export async function POST'));
+ const before=post.indexOf("if(action==='preferences')");
+ const after=post.indexOf("d=await loadNotices()");
  assert.ok(before>0&&after>before,'preferences must branch before feed fetch');
  assert.match(route,/session\.user\.id,disabled_types:disabled/);
  assert.match(route,/Object\.hasOwn\(NOTICE_TYPES,value\)/);
