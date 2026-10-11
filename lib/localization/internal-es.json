@@ -95,5 +95,9 @@
   "isrWithheld": "ISR retenido",
   "ivaWithheld": "IVA retenido",
   "noEntries": "No hay registros manuales.",
-  "taxSource": "Fundamento: LIVA art. 1; LISR arts. 9, 106 y 113-J; Reglamento LIVA art. 3. Revisión de contador pendiente."
+  "taxSource": "Fundamento: LIVA art. 1; LISR arts. 9, 106 y 113-J; Reglamento LIVA art. 3. Revisión de contador pendiente.",
+  "extraRoles": "Roles adicionales",
+  "addRole": "Asignar rol adicional",
+  "removeRole": "Retirar rol adicional",
+  "roleExplain": "Un colaborador puede combinar responsabilidades sin adquirir privilegios de propietario. La denegación explícita de permisos prevalece."
 }
