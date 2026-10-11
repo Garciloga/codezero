@@ -14,7 +14,7 @@ const ms=[
   '20261011124500_finance_obligation_tracking_draft.sql',
   '20261011130000_internal_staff_multirole_draft.sql'
 ];
-const sql=file=>readFileSync(new URL('../supabase/migrations/'+file,import.meta.url),'utf8');
+const sql=file=>readFileSync(new URL('../supabase/drafts/2026-10/'+file,import.meta.url),'utf8');
 const count=async(db,table)=>Number((await db.query('select count(*)::int AS n from public.'+table)).rows[0].n);
 const entryArgs=[sampleUser];
 test('draft financial migrations: real PostgreSQL transactions, idempotency and RLS',async()=>{

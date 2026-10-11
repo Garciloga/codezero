@@ -27,7 +27,7 @@ test('staff invitation completes profile/staff/audit as one PostgreSQL transacti
    end $$;`);
   for(const f of ['20261011121000_internal_rbac_finance_mx_draft.sql',
                   '20261011132000_staff_invitation_atomic_draft.sql'])
-   await db.exec(readFileSync(new URL('../supabase/migrations/'+f,import.meta.url),'utf8'));
+   await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/'+f,import.meta.url),'utf8'));
   const rpc='select public.platform_complete_staff_invitation($1::uuid,$2::uuid,$3::text,$4::text)';
   await assert.rejects(()=>db.query(rpc,[id(3),id(2),'Colaborador Prueba','support']));
   await db.query(rpc,[id(1),id(2),'Colaborador Prueba','support']);

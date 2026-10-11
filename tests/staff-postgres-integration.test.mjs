@@ -19,7 +19,7 @@ test('staff permission/role updates are owner-only and audit-atomic in PGlite',a
   for(const f of ['20261011121000_internal_rbac_finance_mx_draft.sql',
                   '20261011130000_internal_staff_multirole_draft.sql',
                   '20261011131500_staff_atomic_actions_draft.sql']){
-   await db.exec(readFileSync(new URL('../supabase/migrations/'+f,import.meta.url),'utf8'));
+   await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/'+f,import.meta.url),'utf8'));
   }
   await db.query('insert into public.platform_staff(user_id,role_key,created_by) values($1,$2,$3)',[id(2),'support',id(1)]);
   const stmt='select public.platform_apply_staff_change($1::uuid,$2::uuid,$3::text,$4::text,$5::text,$6::text)';
