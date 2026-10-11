@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/garciloga-lote-20261011
+      - release/garciloga-unified-gates-20261011
     paths:
       - .github/workflows/android-apk.yml
       - mobile/android/**
