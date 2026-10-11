@@ -21,7 +21,7 @@ export async function POST(req:Request){
   const iva=String(form.get('iva_rate')??'');
   const retention=String(form.get('retention_code')??'');
   const creditable=form.get('iva_creditable')==='1';
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date||desc.length<3||desc.length>180||
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T12:00:00Z'))||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date||desc.length<3||desc.length>180||
     !/^\d{1,9}(\.\d{1,2})?$/.test(amount)||!['income','expense'].includes(kind)||!['0','0.16'].includes(iva)||
     !['none','professional_general','professional_resico'].includes(retention))return Response.json({error:'INVALID_FORM'},{status:400});
   if(kind==='income'&&(creditable||retention!=='none')||kind==='expense'&&iva==='0'&&creditable)return Response.json({error:'INVALID_TAX_TREATMENT'},{status:400});
