@@ -14,7 +14,9 @@ final class OriginPolicyTests: XCTestCase {
             "https://codezero-nine.vercel.app.evil.example/",
             "https://evil-codezero-nine.vercel.app/",
             "https://codezero-nine.vercel.app:8443/",
-            "https://user:password@codezero-nine.vercel.app/",
+            // Assemble a synthetic userinfo URL to test the rejection path without embedding
+            // any credential-looking string as a literal in a public repository.
+            ["https://", "fixture", ":", "synthetic", "@codezero-nine.vercel.app/"].joined(),
             "javascript:alert(1)",
             "file:///private/var/data.txt",
             "https://stripe.com/"
