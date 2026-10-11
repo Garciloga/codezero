@@ -8,7 +8,12 @@ export function translationGate(file,env=process.env){
   'lib/company-help-content.ts',
   'lib/draft-course-assignment-policy.ts',
   'app/admin/curriculum/drafts/expanded/page.tsx',
-  'app/components/enterprise/draft-course-assignment.tsx'
+  'app/components/enterprise/draft-course-assignment.tsx',
+  // Owner/sandbox-only branching exercises. Their source remains ES-only editorial
+  // draft; report missing EN/PT/FR as warnings, never as released translation.
+  'lib/draft-branch-scenarios.ts',
+  'app/learn/draft-progress/page.tsx',
+  'app/components/enterprise/draft-decision-review.tsx'
  ].includes(file);
  return authoredSpanishOnly?'warning':mixed&&env.CODEZERO_MIXED_ROUTES==='0'?'warning':'error';
 }
