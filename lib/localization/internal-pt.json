@@ -95,5 +95,9 @@
   "isrWithheld": "ISR retido",
   "ivaWithheld": "IVA retido",
   "noEntries": "Nenhum registro manual.",
-  "taxSource": "Fundamento: LIVA art. 1; LISR arts. 9, 106 e 113-J; Regulamento IVA art. 3. Revisão contábil pendente."
+  "taxSource": "Fundamento: LIVA art. 1; LISR arts. 9, 106 e 113-J; Regulamento IVA art. 3. Revisão contábil pendente.",
+  "extraRoles": "Funções adicionais",
+  "addRole": "Atribuir função adicional",
+  "removeRole": "Retirar função adicional",
+  "roleExplain": "Colaboradores podem combinar responsabilidades sem acesso de proprietário. A negação explícita prevalece."
 }
