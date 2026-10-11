@@ -99,9 +99,10 @@ try{
  const noticeToggle=page.locator('.vivo-toolbar .notification-bell > summary');
  await noticeToggle.click();
  const noticeDimensions=await page.locator('.vivo-toolbar .notification-popover').evaluate(el=>{
-  const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,
+  const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,position:getComputedStyle(el).position,
   viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
  });
+ assert.equal(noticeDimensions.position,'absolute','notification must escape legacy card positioning');
  assert.ok(noticeDimensions.width>=290,'notice card is not a narrow column');
  assert.ok(noticeDimensions.left>=0&&noticeDimensions.right<=noticeDimensions.viewport+1,'notice card stays within viewport');
  assert.ok(noticeDimensions.scroll<=Math.max(noticeDimensions.viewport+1,overflowBeforeNotices+1),'notification panel does not increase existing horizontal overflow');
