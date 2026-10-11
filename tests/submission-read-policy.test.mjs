@@ -6,7 +6,7 @@ import {PGlite} from '@electric-sql/pglite';
 // Reproduce the two live policies before testing the draft in isolated PostgreSQL.
 // No production DB connections, user records, tokens, or service secrets.
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12,'0');
-const sql = readFileSync(new URL('../supabase/drafts/2026-10/20261011210000_submission_read_policy_draft.sql', import.meta.url),'utf8');
+const sql = readFileSync(new URL('../docs/operations/drafts/20261011_merge_submission_read_policies.sql', import.meta.url),'utf8');
 
 test('submission_read migration preserves owner, manager, reviewer, outsider and archived denials', async () => {
   const db = new PGlite();
