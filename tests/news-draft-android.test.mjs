@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const draft = fs.readFileSync('lib/news-draft-android.ts', 'utf8');
+const draft = fs.readFileSync('docs/marketing/news-draft-android.ts', 'utf8');
 const preview = fs.readFileSync('app/admin/marketing/news-drafts/page.tsx', 'utf8');
 const notes = fs.readFileSync('lib/release-notes.ts', 'utf8');
 
@@ -20,6 +20,7 @@ test('owner-only preview requires authentication and authorization before render
   assert.match(preview, /await requireOwner\(user.id\)/);
   assert.match(preview, /catch \{ notFound\(\); \}/);
   assert.match(preview, /index: false, follow: false/);
+  assert.match(preview, /translate="no"/);
   assert.match(preview, /href="\/news"/);
   assert.match(preview, /aria-disabled="true"/);
 });

@@ -2,17 +2,17 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireOwner } from '../../../../lib/admin';
 import { getServerUser } from '../../../../lib/supabase-server';
-import { ANDROID_NEWS_DRAFT, type AndroidNewsLocale } from '../../../../lib/news-draft-android';
+import { ANDROID_NEWS_DRAFT, type AndroidNewsLocale } from '../../../../docs/marketing/news-draft-android';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
-  title: 'Novedades Android · Borrador privado · Garciloga',
+  title: 'Garciloga',
   robots: { index: false, follow: false }
 };
 type Props = { searchParams: Promise<{ lang?: string }> };
 const languages: { code: AndroidNewsLocale; label: string }[] = [
-  { code: 'es', label: 'Español' }, { code: 'en', label: 'English' },
-  { code: 'pt', label: 'Português' }, { code: 'fr', label: 'Français' }
+  { code: 'es', label: 'ES' }, { code: 'en', label: 'EN' },
+  { code: 'pt', label: 'PT' }, { code: 'fr', label: 'FR' }
 ];
 
 export default async function AndroidNewsOwnerDraft({ searchParams }: Props) {
@@ -24,7 +24,7 @@ export default async function AndroidNewsOwnerDraft({ searchParams }: Props) {
     ? params.lang as AndroidNewsLocale : 'es';
   const item = ANDROID_NEWS_DRAFT;
   const copy = item.languages[lang];
-  return <main className="wrap">
+  return <main className="wrap" translate="no">
     <div className="nav">
       <div>
         <span className="pill">{copy.label}</span>
