@@ -69,3 +69,23 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.finance_record_manual_payment(uuid,numeric,date,uuid,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.finance_record_manual_payment(uuid,numeric,date,uuid,uuid) TO service_role;
+
+-- BEGIN additional DRAFT hardening: obligation creation and audit are one transaction.
+CREATE OR REPLACE FUNCTION public.finance_create_manual_obligation(
+ p_direction text,p_counterparty text,p_description text,p_amount_total numeric,
+ p_due_date date,p_actor uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $$
+DECLARE v_obligation uuid;
+BEGIN
+ IF p_actor IS NULL THEN RAISE EXCEPTION 'ACTOR_REQUIRED' USING ERRCODE='22023'; END IF;
+ INSERT INTO public.finance_obligations(direction,counterparty,description,amount_total,due_date,created_by)
+ VALUES(p_direction,p_counterparty,p_description,p_amount_total,p_due_date,p_actor)
+ RETURNING id INTO v_obligation;
+ INSERT INTO public.admin_audit_log(actor_user_id,action,target_type,target_id,metadata)
+ VALUES(p_actor,'finance_obligation_created','finance_obligation',v_obligation::text,
+   jsonb_build_object('direction',p_direction,'amount_total',p_amount_total,'due_date',p_due_date));
+ RETURN v_obligation;
+END $$;
+REVOKE ALL ON FUNCTION public.finance_create_manual_obligation(text,text,text,numeric,date,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.finance_create_manual_obligation(text,text,text,numeric,date,uuid) TO service_role;

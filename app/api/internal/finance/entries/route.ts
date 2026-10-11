@@ -30,8 +30,13 @@ export async function POST(req:Request){
     amount_net:Number(amount),iva_rate:Number(iva) as 0|0.16,iva_creditable:creditable,retention_code:retention as RetentionCode});}
   catch{return Response.json({error:'INVALID_FORM'},{status:400});}
   const admin=createAdminSupabase();
-  const {data:inserted,error}=await admin.from('finance_entries').insert({...e,source:'manual',status:'confirmed',created_by:user.id}).select('id').single();
-  if(error||!inserted)return Response.json({error:'ENTRY_FAILED'},{status:500});
-  await admin.from('admin_audit_log').insert({actor_user_id:user.id,action:'finance_entry_manual_created',target_type:'finance_entry',target_id:inserted.id,metadata:{date,kind,amount_net:e.amount_net}});
+  // One PostgreSQL transaction: an entry must never be committed without its audit record.
+  const {data:entryId,error}=await admin.rpc('finance_create_manual_entry',{
+    p_operation_date:e.operation_date,p_kind:e.kind,p_description:e.description,
+    p_amount_net:e.amount_net,p_iva_rate:e.iva_rate,p_iva_amount:e.iva_amount,
+    p_iva_creditable:e.iva_creditable,p_retention_code:e.retention_code,
+    p_withheld_isr:e.withheld_isr,p_withheld_iva:e.withheld_iva,p_actor:user.id
+  });
+  if(error||!entryId)return Response.json({error:'ENTRY_FAILED'},{status:500});
   return Response.redirect(new URL('/internal/finance?created=1',req.url),303);
 }

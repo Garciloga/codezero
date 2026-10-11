@@ -21,10 +21,12 @@ export async function POST(req:Request){
   const name=String(form.get('counterparty')??'').trim(),description=String(form.get('description')??'').trim();
   const amount=String(form.get('amount_total')??''),due=String(form.get('due_date')??'');
   if(!['receivable','payable'].includes(direction)||name.length<2||name.length>140||description.length<3||description.length>240||!moneyOk(amount)||!dateOk(due))return Response.json({error:'INVALID_FORM'},{status:400});
-  const {data:created,error}=await admin.from('finance_obligations').insert({direction,counterparty:name,description,amount_total:Number(amount),due_date:due,created_by:user.id}).select('id').single();
-  if(error||!created)return Response.json({error:'WRITE_FAILED'},{status:500});
-  const {error:auditError}=await admin.from('admin_audit_log').insert({actor_user_id:user.id,action:'finance_obligation_created',target_type:'finance_obligation',target_id:created.id,metadata:{direction,amount_total:Number(amount),due_date:due}});
-  if(auditError)return Response.json({error:'AUDIT_FAILED_REVIEW_RECORD'},{status:500});
+  // Atomic create and mandatory audit: a failed audit rolls back the obligation.
+  const {data:obligationId,error}=await admin.rpc('finance_create_manual_obligation',{
+    p_direction:direction,p_counterparty:name,p_description:description,
+    p_amount_total:Number(amount),p_due_date:due,p_actor:user.id
+  });
+  if(error||!obligationId)return Response.json({error:'WRITE_FAILED'},{status:500});
   return Response.redirect(new URL('/internal/finance/planning?updated=1',req.url),303);
  }
  if(action==='payment'){

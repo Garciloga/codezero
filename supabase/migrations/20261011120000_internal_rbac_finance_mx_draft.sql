@@ -57,3 +57,28 @@ GRANT ALL ON public.platform_staff TO service_role;
 GRANT ALL ON public.platform_permission_overrides TO service_role;
 GRANT ALL ON public.finance_entries TO service_role;
 -- No authenticated policies: all financial/personnel operations go through guarded server routes.
+
+-- BEGIN additional DRAFT hardening: mandatory audit in the SAME database transaction.
+-- Executable only via service_role and after authorization in the Next.js route.
+CREATE OR REPLACE FUNCTION public.finance_create_manual_entry(
+ p_operation_date date,p_kind text,p_description text,p_amount_net numeric,
+ p_iva_rate numeric,p_iva_amount numeric,p_iva_creditable boolean,
+ p_retention_code text,p_withheld_isr numeric,p_withheld_iva numeric,p_actor uuid)
+RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
+AS $$
+DECLARE v_entry uuid;
+BEGIN
+ IF p_actor IS NULL THEN RAISE EXCEPTION 'ACTOR_REQUIRED' USING ERRCODE='22023'; END IF;
+ INSERT INTO public.finance_entries (
+ operation_date,kind,description,amount_net,iva_rate,iva_amount,iva_creditable,
+ retention_code,withheld_isr,withheld_iva,source,status,created_by)
+ VALUES (p_operation_date,p_kind,p_description,p_amount_net,p_iva_rate,p_iva_amount,
+ p_iva_creditable,p_retention_code,p_withheld_isr,p_withheld_iva,'manual','confirmed',p_actor)
+ RETURNING id INTO v_entry;
+ INSERT INTO public.admin_audit_log(actor_user_id,action,target_type,target_id,metadata)
+ VALUES (p_actor,'finance_entry_manual_created','finance_entry',v_entry::text,
+  jsonb_build_object('date',p_operation_date,'kind',p_kind,'amount_net',p_amount_net));
+ RETURN v_entry;
+END $$;
+REVOKE ALL ON FUNCTION public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid) TO service_role;
