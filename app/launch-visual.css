@@ -14,12 +14,12 @@ html[data-design="vivo"] .public-site .btn {box-shadow:inset 0 1px color-mix(in 
 .program-catalog-grid .card{display:flex;flex-direction:column;gap:12px;min-width:0;background:linear-gradient(135deg,var(--vivo-surface),color-mix(in srgb,var(--vivo-surface) 95%,var(--vivo-accent)));border-radius:24px;}
 .program-catalog-grid .card :is(h2,p){margin:0;}.program-catalog-grid .card .btn{margin-top:auto;align-self:start;}
 .program-quick-facts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0;}
-.program-quick-facts span{padding:10px 14px;border:1px solid var(--vivo-border);border-radius:30px;font-weight:600;}
+.program-quick-facts span{padding:10px 14px;border:1px solid var(--linea);border-radius:30px;font-weight:600;}
 .program-syllabus{margin-block:30px 55px;}.program-syllabus>.grid{margin-top:22px;gap:20px;}
 .program-syllabus .card{border-radius:22px;margin:0!important;}
 .program-syllabus .card h3{margin:12px 0 18px;}.program-syllabus .card li{line-height:1.6;margin-top:6px;}
 .program-level{font-weight:700;color:var(--vivo-primary);}
-.program-project-label{padding-top:14px;border-top:1px solid var(--vivo-border);font-weight:600;}
+.program-project-label{padding-top:14px;border-top:1px solid var(--linea);font-weight:600;}
 .program-catalog-cta{padding:clamp(25px,3vw,44px)!important;margin-top:42px;}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
 html[data-design="vivo"] .public-home .garciloga-3d-card:hover{transform:perspective(1200px) rotateY(0deg) rotateX(0deg) translateY(-5px);}
@@ -30,3 +30,26 @@ html[data-design="vivo"] :is(.public-value-section,.program-catalog-grid,.progra
 @media(max-width:970px){.program-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:767px){.program-catalog-grid{grid-template-columns:1fr;}html[data-design="vivo"] .public-home .garciloga-3d-card{transform:none;}html[data-design="vivo"] .public-home .garciloga-3d-card::before{display:none;}html[data-design="vivo"] .public-home .public-hero::before{inset:0;border-radius:24px;}.program-catalog-header{padding-top:36px;}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .public-home .garciloga-3d-card{transform:none;transition:none;}html[data-design="vivo"] .public-site .btn{transition:none;}}
+/* Public starting-point self-assessment (/diagnostico, off unless CODEZERO_PUBLIC_DIAGNOSTIC=1). */
+.public-diagnostic .diagnostic-picker{display:grid;gap:10px;max-width:520px;margin-bottom:22px;}
+.public-diagnostic .diagnostic-picker label{font-weight:700;}
+.diagnostic-stages{display:grid;gap:22px;}
+.diagnostic-stages fieldset{margin:0;min-width:0;}
+.diagnostic-stages legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:0;font-size:1.05rem;}
+.diagnostic-range{color:var(--vivo-muted,var(--texto-2));font-size:.9375rem;}
+.diagnostic-topics{margin:12px 0 0;padding-left:1.15em;line-height:1.6;}
+.diagnostic-question{margin:18px 0 10px;font-weight:600;}
+.diagnostic-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.diagnostic-options label{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1px solid var(--linea);border-radius:14px;cursor:pointer;}
+.diagnostic-options label:has(input:checked){border-color:var(--vivo-primary);box-shadow:inset 0 0 0 1px var(--vivo-primary);}
+.diagnostic-options label:has(input:focus-visible){outline:3px solid var(--vivo-primary);outline-offset:2px;}
+.diagnostic-options input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--vivo-primary);}
+.diagnostic-result{margin-top:28px;padding:clamp(25px,3vw,44px)!important;}
+.diagnostic-result[hidden]{display:none;}
+.diagnostic-focus{font-size:1.2rem;line-height:1.5;}
+.diagnostic-projection{display:grid;gap:12px;margin:14px 0 0;padding:0;list-style:none;}
+.diagnostic-projection li{display:grid;gap:4px;padding:12px 16px;border-left:4px solid var(--linea);border-radius:4px 12px 12px 4px;background:color-mix(in srgb,var(--vivo-primary) 5%,transparent);}
+.diagnostic-projection li[data-status="reinforce"],.diagnostic-projection li[data-status="new"]{border-left-color:var(--vivo-primary);}
+.diagnostic-status{font-weight:700;font-size:.9375rem;}
+@media(max-width:970px){.diagnostic-options{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.diagnostic-options{grid-template-columns:1fr;}}

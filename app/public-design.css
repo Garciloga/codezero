@@ -59,7 +59,7 @@
 .modular-quote dl div {display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0}
 .modular-quote dd {font-weight:700;margin:0}
 @media(prefers-reduced-motion:reduce) {.public-nav a,.public-mobile-menu summary span {transition:none}}
-.public-mobile-menu summary {cursor:pointer;min-height:44px;padding:10px 12px;border:1px solid var(--borde-fuerte);border-radius:var(--radio-control);font-weight:600}
+.public-mobile-menu summary {border:1px solid var(--borde-fuerte);border-radius:var(--radio-control);font-weight:600}
 .public-footer {border-top:1px solid var(--borde);background:var(--superficie);margin-top:var(--espacio-16)}
 .public-footer nav {max-width:var(--ancho-publico);margin:auto;padding:var(--espacio-6);display:flex;flex-wrap:wrap;gap:var(--espacio-6)}
 .public-site section[id] {scroll-margin-top:140px}
@@ -120,7 +120,7 @@
 .public-plan li {margin-bottom:var(--espacio-3)}
 .public-site .btn:disabled {cursor:default;opacity:.65}
 .public-comparison {overflow-x:auto;border:1px solid var(--borde);border-radius:var(--radio-tarjeta);background:var(--superficie)}
-.public-comparison table {border-collapse:collapse;width:100%;min-width:640px;font-size:.9375rem}
+.public-comparison table {border-collapse:collapse;font-size:.9375rem}
 .public-comparison caption {text-align:left;padding:var(--espacio-4);font-weight:600}
 .public-comparison th,.public-comparison td {text-align:left;padding:var(--espacio-4);border-top:1px solid var(--borde)}
 .public-comparison thead {background:var(--primario-tinte)}
