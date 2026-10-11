@@ -332,5 +332,10 @@
   "Mapa de expansión a 15 niveles": "15-level expansion map",
   "Revisa el diseño de decisiones encadenadas, conductas observables y tres rondas con consecuencias. El contenido todavía necesita revisión académica.": "Review linked decisions, observable behaviors and three rounds with consequences. Academic review is still required.",
   "Revisar expansión": "Review expansion",
-  "Practica tu puesto y reúne evidencia de competencias.": "Practise your role and gather evidence of your skills."
+  "Practica tu puesto y reúne evidencia de competencias.": "Practise your role and gather evidence of your skills.",
+  "Marca los avisos que deseas recibir dentro de Garciloga. Desmarca los que prefieras silenciar.": "Check the notices you want to receive inside Garciloga. Uncheck those you want to mute.",
+  "Tipos de avisos que deseas recibir": "Types of notices you want to receive",
+  "Estas preferencias controlan los avisos dentro de Garciloga; no activan notificaciones push ni correos electrónicos.": "These settings control in-app notices in Garciloga; they do not enable push notifications or emails.",
+  "Preferencias de avisos guardadas.": "Notice preferences saved.",
+  "No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.": "Notice preferences could not be saved. Please try again."
 }
