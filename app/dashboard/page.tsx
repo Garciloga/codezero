@@ -206,7 +206,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
       )}
 
       {roleTrainingEnabled()&&<PositionOverview org={account?.organization?.organization_id??null}/>}
-      <NextStepCard routeLesson={nextLesson?{slug:nextLesson.slug,title:nextLesson.title,minutes:nextLesson.estimated_minutes}:null} professional={professionalHref?{key:selectedPosition!.key,title:professionalTitle!,href:professionalHref,minutes:90}:null} userId={user.id} org={orgId} progress={primaryProgress} nextLevel={nextRoute?.level_number??null}/>
+      <NextStepCard routeLesson={nextLesson?{slug:nextLesson.slug,title:nextLesson.title,minutes:nextLesson.estimated_minutes}:null} professional={professionalHref?{key:selectedPosition!.key,title:professionalTitle!,href:professionalHref,due:null,minutes:90}:null} userId={user.id} org={orgId} progress={primaryProgress} nextLevel={nextRoute?.level_number??null}/>
       {training&&account?.organization&&<DevelopmentPlans org={account.organization.organization_id} userId={user.id} summary={training.summary}/>}
       <Link className="btn secondary" href="/role-training/career-map">Mapa de carrera</Link>
       {roleTrainingEnabled()&&<WeeklyCaseCard userId={user.id} org={account?.organization?.organization_id??null}/>}
