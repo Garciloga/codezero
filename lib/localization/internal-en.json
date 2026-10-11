@@ -95,5 +95,9 @@
   "isrWithheld": "Income tax withheld",
   "ivaWithheld": "VAT withheld",
   "noEntries": "No manual transactions.",
-  "taxSource": "References: VAT law art. 1; Income Tax law arts. 9, 106 and 113-J; VAT regulations art. 3. Accountant review pending."
+  "taxSource": "References: VAT law art. 1; Income Tax law arts. 9, 106 and 113-J; VAT regulations art. 3. Accountant review pending.",
+  "extraRoles": "Additional roles",
+  "addRole": "Assign additional role",
+  "removeRole": "Remove additional role",
+  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence."
 }
