@@ -92,23 +92,7 @@ try{
  await page.goto('about:blank');authReads=0;await context.request.get(origin+'/profile');console.log('MEASURE Auth reads for one profile HTTP render',authReads);assert.equal(authReads,1,'locale and profile must share verified Auth for one render');await page.goto(origin+'/profile');
  // Complete custom palette + profile photo journey through real handlers and fixture storage.
  await page.locator('#codezero-language').selectOption('es');await page.waitForFunction(()=>document.documentElement.lang==='es-MX');
- // Android regression: notices float at readable width and never compress beside language selector.
- const viewportBeforeNotices=page.viewportSize();
- await page.setViewportSize({width:390,height:844});
- const overflowBeforeNotices=await page.evaluate(()=>document.documentElement.scrollWidth);
- const noticeToggle=page.locator('.vivo-toolbar .notification-bell > summary');
- await noticeToggle.click();
- const noticeDimensions=await page.locator('.vivo-toolbar .notification-popover').evaluate(el=>{
-  const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,position:getComputedStyle(el).position,
-  viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
- });
- assert.equal(noticeDimensions.position,'absolute','notification must escape legacy card positioning');
- assert.ok(noticeDimensions.width>=290,'notice card is not a narrow column');
- assert.ok(noticeDimensions.left>=0&&noticeDimensions.right<=noticeDimensions.viewport+1,'notice card stays within viewport');
- assert.ok(noticeDimensions.scroll<=Math.max(noticeDimensions.viewport+1,overflowBeforeNotices+1),'notification panel does not increase existing horizontal overflow');
- await noticeToggle.click();
- if(viewportBeforeNotices)await page.setViewportSize(viewportBeforeNotices);
- console.log('PASS Android 390px notifications overlay width, visibility and page overflow');
+
  assert.equal(await page.locator('.vivo-position').count(),0,'plan card is absent above navigation');
  assert.equal(await page.locator('.vivo-account small').innerText(),'Free');
  await page.locator('.appearance-palette summary').click();
@@ -184,6 +168,24 @@ return {appearance:document.documentElement.dataset.appearance,customPalette:doc
 variables:Object.fromEntries(vars.map(v=>[v,root.getPropertyValue(v).trim()])),
 nodes:nodes.map(k=>{const el=document.querySelector(k);if(!el)return{k,missing:true};const c=getComputedStyle(el);return{k,color:c.color,background:c.backgroundColor,backgroundImage:c.backgroundImage,opacity:c.opacity,position:c.position}})};
 })));assert.deepEqual(violations,[],path+' '+appearance);}console.log('PASS axe light/dark',path);}
+ await page.goto(origin+'/profile');
+ // Android regression: notices float at readable width and never compress beside language selector.
+ const viewportBeforeNotices=page.viewportSize();
+ await page.setViewportSize({width:390,height:844});
+ const overflowBeforeNotices=await page.evaluate(()=>document.documentElement.scrollWidth);
+ const noticeToggle=page.locator('.vivo-toolbar .notification-bell > summary');
+ await noticeToggle.click();
+ const noticeDimensions=await page.locator('.vivo-toolbar .notification-popover').evaluate(el=>{
+  const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,position:getComputedStyle(el).position,
+  viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
+ });
+ assert.equal(noticeDimensions.position,'absolute','notification must escape legacy card positioning');
+ assert.ok(noticeDimensions.width>=290,'notice card is not a narrow column');
+ assert.ok(noticeDimensions.left>=0&&noticeDimensions.right<=noticeDimensions.viewport+1,'notice card stays within viewport');
+ assert.ok(noticeDimensions.scroll<=Math.max(noticeDimensions.viewport+1,overflowBeforeNotices+1),'notification panel does not increase existing horizontal overflow');
+ await noticeToggle.click();
+ if(viewportBeforeNotices)await page.setViewportSize(viewportBeforeNotices);
+ console.log('PASS Android 390px notifications overlay width, visibility and page overflow');
  await context.clearCookies();await context.addCookies([{name:'codezero_locale',value:'fr',url:origin}]);await page.goto(origin+'/login');await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await page.locator('.public-header #codezero-language').count(),1);assert.equal(await page.locator('.public-header').evaluate(x=>x.getBoundingClientRect().top),0);const menu=page.locator('.public-mobile-menu');await menu.locator('summary').click();await menu.locator('summary').press('Escape');assert.equal(await menu.evaluate(x=>x.open),false);assert.equal(await menu.locator('summary').evaluate(x=>x===document.activeElement),true);await page.screenshot({path:'/tmp/codezero-french-mobile.png',fullPage:true});console.log('PASS mobile layout, Escape and focus in French');
  for (const width of [320,768,1440]) {await page.setViewportSize({width,height:900});await page.goto(origin+'/login');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
  await page.setViewportSize({width:1280,height:900});
