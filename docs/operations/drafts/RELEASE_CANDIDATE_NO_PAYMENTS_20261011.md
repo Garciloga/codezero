@@ -1,3 +1,7 @@
+> **HISTÓRICO — SUSTITUIDO EL 11/OCT/2026.** El propietario aprobó posteriormente **incluir pagos** en el borrador del lanzamiento único. La exclusión descrita abajo **ya no está vigente**. Consultar el [candidato actualizado CON PAGOS (pendientes de QA)](RELEASE_CANDIDATE_WITH_PAYMENTS_GATED_20261011.md). **No se han autorizado cargos reales ni un despliegue inmediato.**
+
+---
+
 # Garciloga · candidato en borrador, sin cambios de pagos · 11 octubre 2026
 
 **Instrucción expresa del propietario:** «Pon en borrador listo para despliegue excepto pagos». Interpreta *listo para despliegue* como **paquete candidato preparado para las comprobaciones finales**, no como release ejecutado ni como autorización para saltar los bloqueos pendientes. Mantener la PR [#49](https://github.com/Garciloga/codezero/pull/49) en estado **DRAFT** y hacer un **solo despliegue** cuando el alcance seguro esté certificado.
