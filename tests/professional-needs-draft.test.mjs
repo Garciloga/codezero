@@ -24,6 +24,12 @@ test('diagnostic design is voluntary, separate from Career Guidance and no progr
  assert.equal(d.productionPersistence,false);
  assert.ok(d.questions.every(q=>d.followupDay90.every(f=>f.id!==q.id)));
  assert.ok(d.publicPreview.includes('posterior'));
+ assert.equal(new Set(d.questions.flatMap(q=>q.choices.map(c=>c.action))).size,30);
+ assert.equal(new Set(d.questions.flatMap(q=>q.choices.map(c=>c.followOn))).size,30);
+ assert.equal(new Set(d.followupDay90.map(f=>f.prompt)).size,10);
+ assert.ok(d.questions.every(q=>q.choices.every(c=>c.scoring.includes('no aporta puntos'))));
+ assert.equal(d.projection.doesNotUnlockLevels,true);
+
 });
 test('owner-only reviewer and explicit unpublished localization scope',()=>{
  const c=fs.readFileSync('app/admin/curriculum/drafts/professional-needs-20261011/page.tsx','utf8');
