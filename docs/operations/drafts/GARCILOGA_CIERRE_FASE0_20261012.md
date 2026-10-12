@@ -48,3 +48,7 @@ Se preparó `scripts/garciloga-real-tenant-readonly-check.mjs` y su regresión `
 
 **Importante:** sin sandbox aislado ni fixtures reales, esto es un **harness preparado, NO un test real aprobado**. La prueba en CI verifica que el script falla cerrado; no acredita autorizaciones de INSERT/UPDATE/DELETE, soporte, invitaciones, revocaciones o reinicios. Esas fases siguen siendo necesarias antes de activar funcionalidad empresarial.
 
+
+## Dictamen académico A01/V01 del propietario · 12/oct/2026
+
+**Rúbrica Customer Success APROBADA para el expediente en BORRADOR**, versión `proposal_2026_10_12_v1`, revisor propietario de Garciloga, observaciones: «Sin observaciones adicionales». Ahora **1/9 rúbricas individuales aprobadas**, V02–V09 pendientes. Mantener las nueve sondas de calibración con veredicto `PENDING` (no equivale a revisión de entregas). No modificar calificaciones, matrícula, progreso, certificación, acceso, idioma ni producción. Ningún gate técnico queda liberado automáticamente.

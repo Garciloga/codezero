@@ -1,10 +1,11 @@
 # V01–V09 · Expedientes de revisión experta del propietario · 12 octubre 2026
 
-**Estado: nueve rúbricas propuestas, cero dictámenes finales.** Se conserva la aprobación editorial general previa; estos nueve cierres individuales aún necesitan decisión explícita del propietario sobre versión `proposal_2026_10_12_v1`. Su experiencia en operaciones SaaS es una fuente válida para pertinencia profesional y diseño pedagógico, pero no reemplaza prueba Auth/RLS real, revisión fiscal/legal, revisión experta ISO o una revisión independiente de la **entrega del propio alumno**.
+**Estado al 12/oct/2026: 1 de 9 rúbricas aprobadas individualmente (V01/A01 Customer Success); ocho pendientes (V02–V09).** Se conserva la aprobación editorial general previa de los nueve briefs. Los cierres restantes requieren decisión explícita del propietario sobre versión `proposal_2026_10_12_v1`. Su experiencia en operaciones SaaS es una fuente válida para pertinencia profesional y diseño pedagógico, pero no reemplaza prueba Auth/RLS real, revisión fiscal/legal, revisión experta ISO o una revisión independiente de la **entrega del propio alumno**.
 
 Rúbricas vigentes: `docs/academy/garciloga4-A01-A09-individual-review.DRAFT.json`. Contraejemplos: `docs/academy/garciloga4-A01-A09-calibration-probes.DRAFT.json`. Dimensiones propuestas: evidencia 25%, razonamiento 25%, riesgo 20%, comunicación 15%, ejecución 15%; umbral orientativo 80/100, y error crítico bloquea aprobación. No se emiten certificados ni se cambia Coming soon.
 
 ## V01 — Customer Success: cartera en riesgo
+**Dictamen del propietario: APROBADA la rúbrica de A01**, versión `proposal_2026_10_12_v1`, fecha 12/oct/2026 (CDMX), revisor: propietario de Garciloga; **observaciones: Sin observaciones adicionales**. Esta conformidad es sobre el diseño académico de la rúbrica presentada. La muestra de calibración y la revisión de entregas individuales siguen pendientes; ninguna traducción ni curso adicional se publica.
 **Revisar:** segmentación comparable, baseline por cliente, churn vs adopción, three-way forecast (conservador/base/alto) y plan a 30/60/90. **Contraejemplo:** 21/30 usuarios activos son 70% de adopción de licencias, no 70% de NRR ni renovación probada. **Evidencia mínima:** cohorte/ventana, supuestos del forecast, mitigaciones y responsable. **Error crítico:** declarar renovación o ingreso cerrado por logins. **Pregunta al experto:** ¿es suficiente para un CSM que gestiona riesgos reales?
 
 ## V02 — Onboarding: implantación atrasada
@@ -31,8 +32,8 @@ Rúbricas vigentes: `docs/academy/garciloga4-A01-A09-individual-review.DRAFT.jso
 ## V09 — Manager / Team Lead: capacidad
 **Revisar:** 24 colaboradores, tres equipos, demanda +20%, dos ausencias prolongadas; calcular cobertura/capacidad efectiva, backlog, servicio, opciones de horarios y escalación. **Contraejemplo:** ocupar al 100% no significa productividad sostenible ni cumplimiento SLA. **Evidencia:** capacidad, costos, comunicaciones y tradeoffs. **Error crítico:** forzar sobrecarga insegura o discriminar trabajadores.
 
-## Registro de cada dictamen (SIN completar hasta revisión)
-Para cada V01–V09 escribir:
+## Registro de dictámenes restantes (V02–V09 pendientes)
+Para cada V02–V09 escribir:
 - `caso` / `versión exacta`: Axx / proposal_2026_10_12_v1;
 - `revisor` y `fecha CDMX`: pendientes;
 - `decisión`: Aprobar / Corregir / Rechazar;

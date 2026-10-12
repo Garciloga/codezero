@@ -1,9 +1,9 @@
 {
-  "title": "Paquete de rúbricas A01–A09 · revisión individual NO dictamen",
+  "title": "Paquete de rúbricas A01–A09 · dictámenes individuales parciales",
   "dated": "2026-10-12",
   "schemaVersion": 1,
   "ownerGeneralBriefApproval": "yes_2026_10_11",
-  "humanRubricsApproved": 0,
+  "humanRubricsApproved": 1,
   "academicItems": [
     {
       "id": "A01",
@@ -12,11 +12,11 @@
       "title": "Cartera en riesgo y forecast",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -73,7 +73,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A02",

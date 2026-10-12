@@ -28,13 +28,14 @@ test("scope freeze: all 72 items dated, no accidental public/release approvals o
    assert.equal(row.isolatedLiveTestPassed,false);
    assert.equal(row.developedInThisBatch,false);
    assert.equal(row.plannedFor,(row.id.startsWith("B")&&Number(row.id.slice(1))<=10)?"2026-10-13":"2026-10-12");
-   if(row.id.startsWith("V"))assert.equal(row.humanCaseVerdict,"PENDING");
+   if(row.id==="V01")assert.equal(row.humanCaseVerdict,"APPROVED_RUBRIC_ONLY");
+   else if(row.id.startsWith("V"))assert.equal(row.humanCaseVerdict,"PENDING");
  }
 });
 
-test("academic closure never promotes nine pending human decisions to credentials",()=>{
- assert.equal(academic.humanRubricsApproved,0);
- assert.equal(probes.humanRubricsApproved,0);
+test("academic closure keeps one approved owner rubric and eight pending, without credentials",()=>{
+ assert.equal(academic.humanRubricsApproved,1);
+ assert.equal(probes.humanRubricsApproved,1);
  assert.equal(probes.public,false);
  assert.equal(probes.certificatesIssued,false);
  assert.equal(academic.academicItems.length,9);
@@ -42,9 +43,18 @@ test("academic closure never promotes nine pending human decisions to credential
  for(let i=0;i<9;i++){
    const item=academic.academicItems[i],p=probes.probes[i];
    assert.equal(item.id,p.id);
-   assert.equal(item.humanVerdict,"pending");
-   assert.equal(item.individualRubricApprovedByHuman,false);
-   assert.equal(item.reviewerId,null);
+   if(i===0){
+     assert.equal(item.humanVerdict,"approved");
+     assert.equal(item.individualRubricApprovedByHuman,true);
+     assert.equal(item.reviewerId,"owner_isaac");
+     assert.equal(item.reviewedVersion,"proposal_2026_10_12_v1");
+     assert.equal(item.reviewedAt,"2026-10-12");
+     assert.equal(item.studentAssessmentCompleted,false);
+   } else {
+     assert.equal(item.humanVerdict,"pending");
+     assert.equal(item.individualRubricApprovedByHuman,false);
+     assert.equal(item.reviewerId,null);
+   }
    assert.equal(item.publishable,false);
    assert.equal(item.certificateIssuable,false);
    assert.equal(item.comingSoon,true);

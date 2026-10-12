@@ -25,16 +25,23 @@ test("45 selections are exact and new O options are explicitly labelled, without
   assert.ok(x.noActions.includes(forbidden));
  assert.match(x.note,/new formulations/);
 });
-test("9 capstones are draft human-review requests, with no automatic certification",()=>{
+test("A01 owner rubric approved; other eight drafts pending, no automatic certification",()=>{
  const x=read("../docs/academy/garciloga4-A01-A09-individual-review.DRAFT.json");
  assert.equal(x.academicItems.length,9);
- assert.equal(x.humanRubricsApproved,0);
+ assert.equal(x.humanRubricsApproved,1);
  const names=new Set();
  for(const item of x.academicItems){
   assert.ok(!names.has(item.id));names.add(item.id);
-  assert.equal(item.individualRubricApprovedByHuman,false);
-  assert.equal(item.humanVerdict,"pending");
-  assert.equal(item.reviewedAt,null);
+  if(item.id==="A01"){
+   assert.equal(item.individualRubricApprovedByHuman,true);
+   assert.equal(item.humanVerdict,"approved");
+   assert.equal(item.reviewedVersion,"proposal_2026_10_12_v1");
+   assert.equal(item.reviewedAt,"2026-10-12");
+  }else{
+   assert.equal(item.individualRubricApprovedByHuman,false);
+   assert.equal(item.humanVerdict,"pending");
+   assert.equal(item.reviewedAt,null);
+  }
   assert.equal(item.publishable,false);
   assert.equal(item.certificateIssuable,false);
   assert.equal(item.comingSoon,true);

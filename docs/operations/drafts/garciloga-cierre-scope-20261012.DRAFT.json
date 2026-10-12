@@ -1185,14 +1185,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V02",
@@ -1330,5 +1336,6 @@
         "owner_human_verdict"
       ]
     }
-  ]
+  ],
+  "academicRubricsApprovedCount": 1
 }

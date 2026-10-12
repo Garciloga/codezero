@@ -5,7 +5,7 @@ const probes=JSON.parse(readFileSync(new URL("../docs/academy/garciloga4-A01-A09
 const academic=JSON.parse(readFileSync(new URL("../docs/academy/garciloga4-A01-A09-individual-review.DRAFT.json",import.meta.url),"utf8"));
 test("A01-A09: all calibrations remain human-review-only and match existing role rubric drafts",()=>{
  assert.equal(probes.probes.length,9);
- assert.equal(probes.humanRubricsApproved,0);
+ assert.equal(probes.humanRubricsApproved,1);
  assert.equal(probes.public,false);
  assert.equal(probes.certificatesIssued,false);
  const keys=academic.academicItems.map(x=>x.id);
