@@ -57,3 +57,13 @@ La rama de **este documento** no fusiona ninguno de esos códigos; al consolidar
 - **Fecha del próximo despliegue:** no fijada. El piloto privado de noviembre sigue sujeto a validaciones; Marketing en borrador.
 
 **Esta lista es el alcance candidato, no un compromiso de desplegar lo que aún no está terminado.**
+
+## Ampliación candidata del próximo bloque — tres frentes de Garciloga 4.0 (12 oct)
+
+**La solicitud actual no autoriza publicar módulos no validados.** Se incorpora un camino de integración **condicional** como **piloto interno OFF** y se mantienen los frenos para publicación pública.
+
+1. **Consecuencias entre cursos, gemelo empresarial y WFM (PR #60):** el motor ya conserva decisiones causales sintéticas entre seis áreas; se añadieron pruebas de recorrido completo de seis decisiones, métricas de costo/colas y visibilidad por rol. Para liberar UI y datos reales faltan API autenticada, almacenamiento append-only + replay, Auth/tenant RLS, reset seguro, interfaz, QA de navegador/Android y revisión de contenidos por idioma. No anunciar las 16 capacidades N como implementadas.
+2. **Permisos y RLS avanzados (PR #49/#60):** sumadas pruebas con PostgreSQL desechable para acceso de alumno propio vs otro y evento inmutable; aún falta Supabase local con usuarios de prueba separados, ensayos multiempresa, roles/revocaciones, endpoints reales, SQL aplicado en sandbox con rollback, sin fusionar el webhook Stripe de #49.
+3. **Especializaciones, certificados y Coming soon (PR #56 y roadmap académico):** nueve briefs de proyecto tienen conformidad editorial general del propietario. Falta dictamen **de las nueve rúbricas/evidencias** (0/9 certificados académicamente), progreso real verificado en servidor, contenidos por curso y revisiones humanas ES/EN/PT/FR. Open Badges firmado con revocación se queda desactivado hasta tener emisor, credenciales y verificación final.
+
+[Checklist técnico de los tres frentes](https://github.com/Garciloga/codezero/blob/feature/garciloga4-approved-crosscourse-20261012/docs/roadmap/garciloga4-next-release-three-fronts-readiness.md). Requiere entorno **Supabase aislado**, sin credenciales reales por chat, identidades ficticias de dos organizaciones y revisión académica individual de rubricas. **No hay migración productiva, no hay deploy ni paquete integrado nuevo probado**.
