@@ -43,6 +43,9 @@ test("war room leaks neither role-restricted audit nor commercial fact into unre
  assert.throws(()=>coursePacket(state,"key_account_management","engineering"),/COURSE_ROLE_DENIED/);
  assert.equal(legal.visibleMetrics.ticketBacklog,undefined);
  assert.equal(legal.visibleMetrics.unresolvedRisk!==undefined,true);
+ assert.equal(legal.projectedContacts,null);
+ assert.ok(!legal.replayFingerprint.includes("SUP-TRACE"));
+ assert.ok(!legal.replayFingerprint.includes("WFM-OVERWORK"));
  assert.ok(permittedCourseImpacts(state,"grc","compliance").every(x=>x.allowedRoles.includes("compliance")));
 });
 test("deterministic replay and protected null next stage for completed course",()=>{
