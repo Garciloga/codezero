@@ -266,7 +266,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "Dos perfiles ficticios siguen bloqueados y el fix propuesto puede crear fuga cross-tenant. La ventana de cambio es de dos horas y el impacto no es global.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Revertir la regla reciente y observar",
+            "benefit": "Restaura una configuración conocida",
+            "cost": "Puede deshacer mejoras previas de permisos",
+            "risk": "El rollback también exige prueba cross-tenant"
+          },
+          {
+            "title": "Hotfix mínimo bajo flag y pruebas negativas",
+            "benefit": "Conserva el cambio y reduce la superficie afectada",
+            "cost": "Consume tiempo de ingeniería y QA",
+            "risk": "Un caso no probado puede filtrar información"
+          },
+          {
+            "title": "Contingencia manual controlada con aprobación",
+            "benefit": "Permite continuidad limitada sin tocar ACL",
+            "cost": "Costo operativo y tiempo de respuesta mayor",
+            "risk": "El proceso manual necesita registro y caducidad"
+          }
+        ],
+        "requiredCalculations": [
+          "Calcular proporción observada 2/18 y explicar límites de esa muestra",
+          "Comparar ventanas de recuperación y costos estimados sin inventar SLA"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué alternativa descartaste y bajo qué condición cambiarías de decisión?",
+          "¿Qué evidencia específica bloquea un hotfix inseguro?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     },
     {
       "id": "risky_implementation",
@@ -512,7 +550,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "La sucursal 1 pasa las pruebas, la 2 mantiene un incidente RLS. Un sponsor propone liberar ambas para cumplir un plazo no contractual.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Liberar solo sucursal 1 previa autorización y segmentación",
+            "benefit": "Obtiene aprendizaje real del flujo validado",
+            "cost": "Operación partida y soporte doble",
+            "risk": "La segmentación debe resistir acceso entre sucursales"
+          },
+          {
+            "title": "Aplazar ambas y repetir QA conjunta",
+            "benefit": "Reduce divergencia entre sucursales",
+            "cost": "Demora y costo de oportunidad",
+            "risk": "Puede afectar confianza si no se comunica"
+          },
+          {
+            "title": "Habilitar vista de solo lectura en sandbox",
+            "benefit": "Demuestra valor sin escrituras comerciales",
+            "cost": "No satisface todos los objetivos de implementación",
+            "risk": "Incluso lectura debe contar con aislamiento RLS"
+          }
+        ],
+        "requiredCalculations": [
+          "Estimar exposición máxima en usuarios de cada sucursal",
+          "Cuantificar horas de doble soporte vs retraso, aclarando supuestos"
+        ],
+        "humanReviewerQuestions": [
+          "¿Cómo compruebas que un piloto parcial no comparte permisos?",
+          "¿Qué evidencia exigirías antes de cambiar de sandbox a producción?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     },
     {
       "id": "business_integration",
@@ -758,7 +834,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "La importación muestra 97/100 filas esperadas, pero un reintento no idempotente puede duplicar registros y el reporte del cliente se acerca a cierre.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Detener importaciones hasta reconciliar completamente",
+            "benefit": "Evita acumulación de inconsistencias",
+            "cost": "Demora el reporte",
+            "risk": "La pausa necesita comunicación y plan de recuperación"
+          },
+          {
+            "title": "Importación parcial con cuarentena de excepciones",
+            "benefit": "Permite reportar subconjunto validado",
+            "cost": "Requiere conciliación manual y disclaimers",
+            "risk": "No se debe presentar cobertura parcial como total"
+          },
+          {
+            "title": "Reproceso sintético con clave idempotente y doble control",
+            "benefit": "Permite aislar causa y validar recuperabilidad",
+            "cost": "Esfuerzo de prueba y diseño",
+            "risk": "Doble conteo si la clave no es verdaderamente estable"
+          }
+        ],
+        "requiredCalculations": [
+          "Comparar 97/100 de cobertura observada y explicar por qué no prueba integridad",
+          "Separar duplicados, ausentes y filas rechazadas con doble control"
+        ],
+        "humanReviewerQuestions": [
+          "¿Cómo probarías un reintento exactamente una vez a nivel lógico?",
+          "¿Qué reporte puede mostrarse honestamente mientras hay excepciones?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     },
     {
       "id": "product_gap",
@@ -1004,7 +1118,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "El cliente necesita reporte en dos días y hoy tarda cinco. CSV manual funciona pero requiere tres horas de trabajo semanal; producto no aprobó fechas.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Mitigación CSV con aceptación y límite temporal",
+            "benefit": "Reduce riesgo a corto plazo sin prometer roadmap",
+            "cost": "Tres horas semanales de operación",
+            "risk": "El workaround puede convertirse en deuda permanente"
+          },
+          {
+            "title": "Rediseño del proceso con el equipo del cliente",
+            "benefit": "Puede mejorar el resultado sin software nuevo",
+            "cost": "Formación y gestión del cambio",
+            "risk": "No elimina una brecha funcional documentada"
+          },
+          {
+            "title": "Piloto de especificación con Producto sin compromiso de entrega",
+            "benefit": "Produce evidencia para priorización",
+            "cost": "Tiempo de descubrimiento y desarrollo potencial",
+            "risk": "Cliente puede interpretar piloto como promesa contractual"
+          }
+        ],
+        "requiredCalculations": [
+          "Comparar costo mensual de tres horas semanales con alternativas",
+          "Separar diferencia 5 a 2 días del impacto comprobado por cohortes"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué condiciones harían preferible una alternativa más costosa?",
+          "¿Qué mensaje evita crear una obligación que producto no aceptó?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     },
     {
       "id": "adoption_change",
@@ -1250,7 +1402,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "En Faro suben usuarios activos de 12 a 21 de 30 licencias, pero la semana 4 cambió la muestra y los reportes siguen con errores de conciliación.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Piloto de formación en tarea clave",
+            "benefit": "Ataca competencias operativas observables",
+            "cost": "Tiempo del instructor y usuario",
+            "risk": "Puede fracasar si la causa principal es técnica"
+          },
+          {
+            "title": "Corregir fricción de permisos y errores de reporte primero",
+            "benefit": "Reduce barreras reales al uso útil",
+            "cost": "Retrasa la formación programada",
+            "risk": "No garantiza mayor adopción posterior"
+          },
+          {
+            "title": "Experimento escalonado por cohortes comparables",
+            "benefit": "Aporta evidencia causal más sólida",
+            "cost": "Diseño, tamaño muestral y seguimiento",
+            "risk": "Muestra puede ser insuficiente para conclusiones"
+          }
+        ],
+        "requiredCalculations": [
+          "Calcular 12/30 y 21/30 sin atribuir causalidad",
+          "Explicar por qué bajar de 5 a 3 días no prueba efecto del entrenamiento"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué factor confusor invalidaría tu hipótesis?",
+          "¿Cómo evitas convertir la métrica en ranking laboral?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     },
     {
       "id": "renewal_roi",
@@ -1496,7 +1686,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "Contrato sintético 450,000; costo directo 310,000; descuento 30% deja contribución 5,000 antes de gastos generales. El buyer no confirmó alcance.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Conservar tarifa y demostrar valor con nuevos indicadores",
+            "benefit": "Protege margen base",
+            "cost": "Podría aumentar el riesgo de no renovación",
+            "risk": "No inventar ROI ni ocultar brechas"
+          },
+          {
+            "title": "Descuento condicionado a aprobación y contrapartida",
+            "benefit": "Puede facilitar continuidad temporal",
+            "cost": "Reduce contribución directa",
+            "risk": "Sin firma financiera no hay oferta"
+          },
+          {
+            "title": "Paquete de menor alcance con adenda válida",
+            "benefit": "Ajusta precio y servicio de forma transparente",
+            "cost": "Reducción de prestaciones y trabajo contractual",
+            "risk": "Nunca retirar servicios obligatorios unilateralmente"
+          }
+        ],
+        "requiredCalculations": [
+          "Cuantificar contribución base de 140,000 vs 5,000 con descuento 30%",
+          "Comparar sensibilidad de costo variable, fees y horas de soporte sin usar rentabilidad neta ficticia"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué concesión necesita autorización y cuál es su oportunidad económica?",
+          "¿En qué punto una renovación pierde sentido comercial?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     },
     {
       "id": "multi_country_support",
@@ -1742,7 +1970,45 @@
           "transitionRequiresHumanSignoff": true,
           "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
         }
-      ]
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "Dos regiones ficticias atienden una cuenta que opera entre Ciudad de México y Lisboa; los cambios estacionales generan ventanas huecas y no existe validación legal transfronteriza.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Handoff follow-the-sun documentado en UTC",
+            "benefit": "Cubre más ventanas operativas con turnos existentes",
+            "cost": "Coordinación y aceptación estricta",
+            "risk": "Horarios DST y límites de acceso pueden fallar"
+          },
+          {
+            "title": "Cobertura limitada con horario explicitado por fecha",
+            "benefit": "Hace expectativas honestas y previsibles",
+            "cost": "Mayor espera fuera de horas",
+            "risk": "Requiere escalación especial para incidentes críticos"
+          },
+          {
+            "title": "Guardia adicional sujeta a presupuesto y consulta legal",
+            "benefit": "Mejora respuesta si existe demanda suficiente",
+            "cost": "Costo y carga de personal",
+            "risk": "No contratar ni activar sin aprobación"
+          }
+        ],
+        "requiredCalculations": [
+          "Preparar horarios UTC para dos fechas concretas con timezone verificable",
+          "Estimar horas no cubiertas por semana según turnos de prueba"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué regla de retención no puedes asumir para ambas jurisdicciones?",
+          "¿Qué dato no debería pasar de una empresa a la otra?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
     }
   ]
 }
