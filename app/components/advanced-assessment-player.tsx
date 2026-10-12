@@ -100,7 +100,7 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
     <div className="card"><p>{t.review}</p><strong>{progress.summary?.critical??0} {t.critical}</strong></div>
    </div>
    <p className="muted">{t.notice}</p>
-   {progress.debrief&&<AssessmentDebriefView report={progress.debrief} locale={locale}/>}
+   {progress.debrief&&<AssessmentDebriefView report={progress.debrief} locale={locale} canSave={canSave} organizationId={org}/>}
    <h3>{t.focus}</h3>
    {(progress.recommendations??[]).length>0?<ul>{(progress.recommendations??[]).map(k=><li key={k}>{t.skills[k as keyof typeof t.skills]}</li>)}</ul>:<p>{t.review}</p>}
    {canSave?<>{org&&<label style={{display:"flex",alignItems:"flex-start",gap:10}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>}<button className="btn" type="button" onClick={()=>void save()} disabled={busy||saved||(org!==null&&!consent)}>{saved?t.saved:t.submit}</button>
