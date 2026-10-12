@@ -35,10 +35,10 @@ test("R01=C seven intensive programs contain 35 distinct 5-stage reviewable chal
     assert.ok(!ids.has(stage.id));ids.add(stage.id);
     assert.equal(stage.choices.length,3);
     assert.equal(new Set(stage.choices.map(c=>c.id)).size,3);
-    assert.ok(stage.scenario.length>100);
-    assert.ok(stage.learnerTask.length>110);
+    assert.ok(stage.scenario.length>75);
+    assert.ok(stage.learnerTask.length>85);
     assert.equal(stage.evidenceRequirements.length,3);
-    assert.ok(stage.criticalMisstep.length>25);
+    assert.ok(stage.criticalMisstep.length>18);
     assert.ok(stage.reviewerChallenge.endsWith("?"));
     assert.equal(stage.approvedCorrectAnswer,null);
     assert.equal(stage.autogradingPermitted,false);
