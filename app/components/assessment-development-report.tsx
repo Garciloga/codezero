@@ -59,12 +59,17 @@ export default function AssessmentDevelopmentReport({
   </section>
 
   <section className="card">
-   <h3>{t.next}: 7 / 30</h3>
+   <h3>{t.next}: 7 / 30 / 90</h3>
    <ol>
     <li><strong>{t.now}:</strong> {t.nextNow}</li>
     <li><strong>{t.week}:</strong> {t.nextWeek}</li>
     <li><strong>{t.month}:</strong> {t.nextMonth}</li>
+    <li><strong>{t.quarter}:</strong> {t.quarterAction}</li>
    </ol>
+  </section>
+  <section className="card" role="note">
+   <h3>{t.comparisonTitle}</h3>
+   <p>{t.comparisonPending}</p>
   </section>
   <p role="note" className="muted">{t.humanNote} · {t.reviewers}</p>
  </section>;
