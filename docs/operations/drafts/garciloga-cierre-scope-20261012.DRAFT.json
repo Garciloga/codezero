@@ -3,7 +3,6 @@
   "name": "Garciloga — cierre del producto, fase 0",
   "issuedOn": "2026-10-12",
   "sourcePullRequest": 64,
-  "sourceHeadBeforeBatch": "9d9ca51df8b03d106f69b23d44507d35be08e0f6",
   "productionTouched": false,
   "liveStripeTouched": false,
   "productionSupabaseTouched": false,
