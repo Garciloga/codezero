@@ -90,7 +90,7 @@
         "E04"
       ],
       "acceptance": "Banco de variantes calibradas con criterios de progresión",
-      "implementationStatus": "approved_for_draft_development",
+      "implementationStatus": "prototype_code_not_release_ready",
       "publication": "not_approved",
       "qa": "pending"
     },
@@ -247,7 +247,7 @@
         "N01"
       ],
       "acceptance": "Retroalimentación formativa comparativa basada en evidencias",
-      "implementationStatus": "approved_for_draft_development",
+      "implementationStatus": "prototype_code_not_release_ready",
       "publication": "not_approved",
       "qa": "pending"
     },
@@ -260,7 +260,7 @@
         "N09"
       ],
       "acceptance": "Micro-retos espaciados con versiones y métricas de mejora",
-      "implementationStatus": "approved_for_draft_development",
+      "implementationStatus": "prototype_code_not_release_ready",
       "publication": "not_approved",
       "qa": "pending"
     },
