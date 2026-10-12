@@ -33,30 +33,57 @@ export default function ResetPasswordPage() {
         if (active) setLinkStatus("invalid");
         return;
       }
+      const hashParams = new URLSearchParams(window.location.hash.slice(1));
+      const tokenHash = params.get("token_hash") ?? hashParams.get("token_hash");
+      const tokenType = params.get("type") ?? hashParams.get("type");
       const code = params.get("code");
       try {
+        // A token hash must be verified specifically as a password recovery OTP.
+        // Other OTP types (signup, magic link, invite) cannot authorize this form.
+        if (tokenHash) {
+          if (tokenType !== "recovery") {
+            if (active) setLinkStatus("invalid");
+            return;
+          }
+          const verified = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+          if (!active) return;
+          if (verified.error || !verified.data.user) {
+            setLinkStatus("invalid");
+            return;
+          }
+          const identity = await supabase.auth.getUser();
+          if (!active) return;
+          if (identity.error || identity.data.user?.id !== verified.data.user.id) {
+            setLinkStatus("invalid");
+            return;
+          }
+          window.history.replaceState(window.history.state, "", window.location.pathname);
+          setLinkStatus("ready");
+          return;
+        }
         if (!code) {
           // A normal logged-in session must never authorize recovery on its own.
           if (active) setLinkStatus(previous => previous === "ready" ? previous : "invalid");
           return;
         }
-        // A code must be *exchanged*, not merely present in the URL.
-        // If SSR's browser client already consumed it, only a real
-        // PASSWORD_RECOVERY event observed above can authorize the form.
+        // PKCE codes can also come from signup, magic-link or OAuth. A valid
+        // exchange + getUser is NOT proof of password-recovery intent.
+        // Only Supabase's PASSWORD_RECOVERY auth event can authorize this path.
         const exchanged = await supabase.auth.exchangeCodeForSession(code);
         if (!active) return;
         if (exchanged.error || !exchanged.data.user) {
           setLinkStatus(previous => previous === "ready" ? previous : "invalid");
           return;
         }
-        // Verify the returned identity with Auth, not a client-stored session alone.
         const identity = await supabase.auth.getUser();
         if (!active) return;
-        if (!identity.error && identity.data.user?.id === exchanged.data.user.id) {
-          setLinkStatus("ready");
-        } else {
+        if (identity.error || identity.data.user?.id !== exchanged.data.user.id) {
           setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+          return;
         }
+        // Do not turn ready here. PASSWORD_RECOVERY must have been observed;
+        // a plain SIGNED_IN event never unlocks password mutation.
+        setLinkStatus(previous => previous === "ready" ? previous : "invalid");
       } catch {
         if (active) setLinkStatus(previous => previous === "ready" ? previous : "invalid");
       }

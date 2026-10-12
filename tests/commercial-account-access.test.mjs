@@ -35,6 +35,18 @@ test("Recovery page requires verified link and avoids arbitrary password update"
   assert.match(source, /enlace.*expirado|enlace.*inválido/i);
 });
 
+test("Only a typed recovery token or a PASSWORD_RECOVERY event can unlock reset", () => {
+  const source = readFileSync(new URL("../app/reset-password/page.tsx", import.meta.url), "utf8");
+  assert.match(source, /tokenType !== "recovery"/);
+  assert.match(source, /verifyOtp\(\{ token_hash: tokenHash, type: "recovery" \}\)/);
+  assert.match(source, /identity\.data\.user\?\.id !== verified\.data\.user\.id/);
+  assert.match(source, /event === "PASSWORD_RECOVERY"/);
+  assert.match(source, /exchangeCodeForSession\(code\)/);
+  assert.doesNotMatch(source, /identity\.data\.user\?\.id === exchanged\.data\.user\.id\)\s*\{\s*setLinkStatus\("ready"\)/);
+  assert.match(source, /A valid[\s\S]*NOT proof of password-recovery intent/);
+  assert.match(source, /window\.history\.replaceState/);
+});
+
 test("Login uses neutral reset confirmation and avoids direct email status leaks", () => {
   const source = readFileSync(new URL("../app/(public)/login/page.tsx", import.meta.url), "utf8");
   assert.match(source, /resetPasswordForEmail/);
