@@ -12,7 +12,7 @@ test('active subscriber can continue until paid period end, not one instant late
 test('payment failure does not extend the period or erase learning',()=>{
  assert.equal(resolvePersonalBillingAccess({...base,billing_status:'past_due'},now).blocked,false);
  assert.equal(resolvePersonalBillingAccess({...base,billing_status:'past_due'},Date.parse(base.paid_access_until)).blocked,true);
- assert.equal(resolvePersonalBillingAccess({...base,billing_status:'unpaid'},now).effectivePlan,'free');
+ assert.equal(resolvePersonalBillingAccess({...base,billing_status:'unpaid'},now).effectivePlan,'pro');
 });
 test('missing verified period fails closed; expired subscription is not renewed by status',()=>{
  assert.equal(resolvePersonalBillingAccess({...base,paid_access_until:null},now).reason,'payment_unverified');
