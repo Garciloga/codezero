@@ -1,0 +1,39 @@
+name: Garciloga isolated local Auth QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/garciloga-local-auth-qa.yml"
+      - "scripts/garciloga-local-auth-qa.mjs"
+      - "scripts/garciloga-local-qa-guard.mjs"
+      - "tests/garciloga-local-qa-guard.test.mjs"
+      - "supabase/config.toml"
+permissions:
+  contents: read
+jobs:
+  local-auth-mailpit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GARCILOGA_QA_SCOPE: isolated-local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Verify local container support
+        run: docker info > /dev/null
+      - name: Start disposable local Supabase Auth Mailpit
+        run: supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Fail closed before local auth tests
+        run: node scripts/garciloga-local-auth-qa.mjs --preflight
+      - name: Exercise local signup confirm login recovery
+        run: node scripts/garciloga-local-auth-qa.mjs --run
+      - name: Destroy disposable local resources
+        if: always()
+        run: supabase stop --no-backup
