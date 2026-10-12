@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "date": "2026-10-12",
+  "project": "Garciloga",
+  "currentPR": 64,
+  "sourceBranch": "integration/garciloga-complete-next-release-20261012",
+  "sourceSha": "440df54659a9",
+  "decision": "PROMOTE_ONLY_WHITELISTED_INERT_COMPONENTS",
+  "stage": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+  "integratedCi": {
+    "sha": "440df54659a9",
+    "build": "success",
+    "security": "success",
+    "gitguardian": "success",
+    "browsers": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "ciUrl": "https://github.com/Garciloga/codezero/actions/runs/38236975089",
+    "securityUrl": "https://github.com/Garciloga/codezero/actions/runs/38236975270"
+  },
+  "gates": {
+    "featureFreeze": true,
+    "allNineRubricsApproved": true,
+    "allNineCalibrationProbesPending": true,
+    "supabaseMultiTenantRealQa": false,
+    "androidPhysicalQa": false,
+    "fullAcademicEndToEnd": false,
+    "stripeTest": false,
+    "esEnHumanTranslationReview": false,
+    "rollbackDrill": false,
+    "approvedMerge": false,
+    "approvedProductionDeploy": false,
+    "wholePR64SafeToMerge": false,
+    "flaggableCodeMustRemainOff": true
+  },
+  "forbidden": [
+    "merge_main",
+    "deploy_production",
+    "enable_flags",
+    "publish_courses",
+    "issue_certificates",
+    "modify_student_records",
+    "supabase_production_sql",
+    "stripe_live",
+    "publish_marketing",
+    "send_external_notifications"
+  ],
+  "readyInertCandidates": [
+    {
+      "id": "K01",
+      "title": "Motor de simulación Faro",
+      "files": [
+        "lib/garciloga4-simulation.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-simulation.test.mjs",
+        "tests/garciloga4-longitudinal-pilot.test.mjs"
+      ],
+      "releaseScope": "PURE_ENGINE",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K02",
+      "title": "Conexión sintética entre cursos",
+      "files": [
+        "lib/garciloga4-cross-course.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-cross-course-integration.test.mjs"
+      ],
+      "releaseScope": "PURE_ENGINE",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K03",
+      "title": "Motor de simulación WFM",
+      "files": [
+        "lib/garciloga4-wfm.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-wfm.test.mjs"
+      ],
+      "releaseScope": "PURE_ENGINE",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K04",
+      "title": "Service Desk y conocimiento ficticios",
+      "files": [
+        "lib/garciloga4-synthetic-workbench.ts",
+        "docs/academy/garciloga4-synthetic-workbench-content.DRAFT.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-synthetic-workbench.test.mjs",
+        "tests/garciloga4-draft-fixture-isolation.test.mjs"
+      ],
+      "releaseScope": "DATA_ONLY",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K05",
+      "title": "Matrices de riesgo GRC sintéticas",
+      "files": [
+        "lib/garciloga4-synthetic-workbench.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-synthetic-workbench.test.mjs"
+      ],
+      "releaseScope": "PURE_SIMULATION",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K06",
+      "title": "CRM y KAM ficticios",
+      "files": [
+        "lib/garciloga4-synthetic-workbench.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-synthetic-workbench.test.mjs"
+      ],
+      "releaseScope": "PURE_SIMULATION",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K07",
+      "title": "Roleplays guionizados sin API",
+      "files": [
+        "lib/garciloga4-synthetic-workbench.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-synthetic-workbench.test.mjs"
+      ],
+      "releaseScope": "PURE_SIMULATION",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K08",
+      "title": "Simulador de Git, issues y PR",
+      "files": [
+        "lib/garciloga4-synthetic-workbench.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-synthetic-workbench.test.mjs"
+      ],
+      "releaseScope": "PURE_SIMULATION",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K09",
+      "title": "Tres postmortems ficticios",
+      "files": [
+        "lib/garciloga4-synthetic-workbench.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-synthetic-workbench.test.mjs"
+      ],
+      "releaseScope": "DATA_ONLY",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K10",
+      "title": "Políticas privadas de portafolio y revisión",
+      "files": [
+        "lib/garciloga4-draft-governance.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-draft-governance.test.mjs"
+      ],
+      "releaseScope": "PURE_POLICY",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K11",
+      "title": "Motor de feedback educativo privado",
+      "files": [
+        "lib/garciloga4-learning-feedback.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-learning-feedback.test.mjs"
+      ],
+      "releaseScope": "PURE_POLICY",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K12",
+      "title": "Rúbricas automáticas bloqueadas e informes finales",
+      "files": [
+        "lib/garciloga4-draft-academic-policy.ts",
+        "lib/assessment-debrief.ts",
+        "lib/assessment-development-feedback.ts"
+      ],
+      "tests": [
+        "tests/garciloga4-draft-academic-policy.test.mjs",
+        "tests/assessment-debrief.test.mjs",
+        "tests/garciloga-next-release-integration.test.mjs"
+      ],
+      "releaseScope": "PURE_OR_FLAG_OFF",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K13",
+      "title": "Inicio por rol desactivado",
+      "files": [
+        "app/inicio/page.tsx"
+      ],
+      "tests": [
+        "tests/garciloga-next-release-integration.test.mjs"
+      ],
+      "releaseScope": "SERVER_FLAG_OFF",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K14",
+      "title": "Vista Faro privada desactivada",
+      "files": [
+        "app/internal/faro-lab-preview/page.tsx"
+      ],
+      "tests": [
+        "tests/garciloga4-preview-gate.test.mjs"
+      ],
+      "releaseScope": "SERVER_FLAG_OFF",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K15",
+      "title": "Nueve rúbricas profesionales versionadas",
+      "files": [
+        "docs/academy/garciloga4-A01-A09-individual-review.DRAFT.json",
+        "docs/academy/garciloga-V01-V09-owner-review-20261012.DRAFT.md"
+      ],
+      "tests": [
+        "tests/garciloga4-master-decisions.test.mjs",
+        "tests/garciloga-freeze-release-integrity.test.mjs"
+      ],
+      "releaseScope": "APPROVED_DOCUMENTATION_ONLY",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    },
+    {
+      "id": "K16",
+      "title": "Controles técnicos y guías de QA",
+      "files": [
+        "scripts/garciloga-real-tenant-readonly-check.mjs",
+        "docs/operations/drafts/GARCILOGA_CIERRE_FASE0_20261012.md"
+      ],
+      "tests": [
+        "tests/garciloga-real-tenant-readonly-check.test.mjs"
+      ],
+      "releaseScope": "INTERNAL_QA_CODE_ONLY",
+      "status": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+      "buildSourceSha": "440df54659a9",
+      "enabledInProduction": false,
+      "readyForPublicUse": false,
+      "requiresNoPublicFeatureActivation": true,
+      "productionReadiness": false
+    }
+  ],
+  "doNotPromotePublicFeatureCount": 72,
+  "comparison": {
+    "previousOwnerRubricsApproved": 1,
+    "currentOwnerRubricsApproved": 9,
+    "previousReadyForPublic": 0,
+    "currentReadyForPublic": 0,
+    "previousInertReadyRecorded": 0,
+    "currentInertReadyRecorded": 16
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "schemaVersion": 1,
+  "approvalDate": "2026-10-12",
+  "releaseAuthorization": false,
+  "scope": "desarrollar documentar validar en borrador",
+  "approvedCount": 45,
+  "note": "O01–O12 approvals cover new formulations, not literal original survey. A01–A09 request individual rubrics review, not academic signoff.",
+  "preserveExisting": [
+    "E01–E08",
+    "N01–N16",
+    "F01–F10",
+    "T01–T05",
+    "Q01–Q18"
+  ],
+  "preserveDecisionCount": 57,
+  "noActions": [
+    "no merge main",
+    "no production deploy",
+    "no Stripe Live",
+    "no production migrations",
+    "no paid services",
+    "no publishing marketing/courses/certificates/APK",
+    "no cost or production data"
+  ],
+  "implementationOrder": [
+    "governance-security sandbox",
+    "synthetic shared engines and all R01 modules in parallel design",
+    "academic cases per position and human validation",
+    "UI/Android/iOS draft",
+    "isolated integrations, combined release QA"
+  ],
+  "decisions": [
+    {
+      "id": "P01",
+      "choice": "A",
+      "meaning": "Service Desk y base de conocimientos con datos ficticios",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P02",
+      "choice": "A",
+      "meaning": "Matrices de riesgo, controles y auditoría sintéticas",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P03",
+      "choice": "B",
+      "meaning": "Conectar cartera, stakeholders, renovación y riesgos",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P04",
+      "choice": "A",
+      "meaning": "Portafolio privado y exportable inicialmente",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P05",
+      "choice": "B",
+      "meaning": "Peer review privado y moderado, con rúbricas",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P06",
+      "choice": "A",
+      "meaning": "Roleplays guionizados, sin APIs de pago",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P07",
+      "choice": "A",
+      "meaning": "Simulación de Git, issues y pull requests",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P08",
+      "choice": "A",
+      "meaning": "Historial privado y comparación de evidencias",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P09",
+      "choice": "A",
+      "meaning": "CRM genérico completamente ficticio",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P10",
+      "choice": "B",
+      "meaning": "Reutilizar agenda de mentorías para sesiones humanas privadas",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "P11",
+      "choice": "A",
+      "meaning": "Tres postmortems ficticios profundos",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O01",
+      "choice": "A",
+      "meaning": "Pruebas cross-tenant con varios roles en Supabase aislado antes de aplicar",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O02",
+      "choice": "A",
+      "meaning": "Probar recuperación de Auth y Storage con datos ficticios",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O03",
+      "choice": "A",
+      "meaning": "Flags OFF, QA por módulo y plan de reversión",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O04",
+      "choice": "A",
+      "meaning": "Revisar evidencia; documentar falso positivo o rotar secreto real",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O05",
+      "choice": "A",
+      "meaning": "Definir minimización y plazos sujetos a revisión legal",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O06",
+      "choice": "A",
+      "meaning": "Reset y llenado ficticio solo en sandbox, con auditoría",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O07",
+      "choice": "A",
+      "meaning": "Separar owner, manager, revisor, finanzas y soporte",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O08",
+      "choice": "A",
+      "meaning": "Validar seats, compras y cancelaciones con Stripe Test",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O09",
+      "choice": "A",
+      "meaning": "Tickets internos por gravedad y responsable",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O10",
+      "choice": "A",
+      "meaning": "Revisar Términos, privacidad, reembolsos y oferta con especialista",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O11",
+      "choice": "A",
+      "meaning": "Errores y métricas agregadas sin datos sensibles",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "O12",
+      "choice": "A",
+      "meaning": "Tres navegadores, accesibilidad y prueba Android física",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "D01",
+      "choice": "A",
+      "meaning": "Definir importes después de validar costos, margen y Stripe Test",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "D02",
+      "choice": "A",
+      "meaning": "Solo piloto privado voluntario, sin inferir empleabilidad",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "D03",
+      "choice": "A",
+      "meaning": "Mantener la mejora de pago en espera y reforzar seguridad gratuita",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R01",
+      "choice": "C",
+      "meaning": "Desarrollar todos los temas simultáneamente",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R02",
+      "choice": "A",
+      "meaning": "Completar rutas existentes a profundidad antes de nuevas especializaciones",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R03",
+      "choice": "A",
+      "meaning": "Desarrollar con fuentes normativas y validación editorial",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R04",
+      "choice": "A",
+      "meaning": "Retos voluntarios privados por equipo autorizado",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R05",
+      "choice": "A",
+      "meaning": "Guías privadas de 1:1 y refuerzo con permisos y revisión humana",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R06",
+      "choice": "A",
+      "meaning": "CV, entrevistas y portafolio privado sin matching automático",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R07",
+      "choice": "B",
+      "meaning": "Diseñar PWA compatible con iOS como borrador",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R08",
+      "choice": "A",
+      "meaning": "CRM, tickets y hojas ficticias dentro de la plataforma",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R09",
+      "choice": "A",
+      "meaning": "Plantillas sintéticas y planes 30/60/90 de prueba",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "R10",
+      "choice": "C",
+      "meaning": "Fuera del lanzamiento hasta revisión legal y de sesgos",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A01",
+      "choice": "A",
+      "meaning": "Preparar revisión de cálculo, evidencias, rúbrica y fallos críticos",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A02",
+      "choice": "A",
+      "meaning": "Preparar revisión de hitos, riesgos, aceptación y evidencias",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A03",
+      "choice": "A",
+      "meaning": "Preparar revisión de margen, descuentos, escenarios y autorizaciones",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A04",
+      "choice": "A",
+      "meaning": "Preparar revisión de artículos, responsables y medición",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A05",
+      "choice": "A",
+      "meaning": "Preparar revisión de árboles, escalación y evidencia técnica",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A06",
+      "choice": "A",
+      "meaning": "Preparar revisión de comité, costos, fases y riesgos",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A07",
+      "choice": "A",
+      "meaning": "Preparar revisión de requisitos, prioridades y aceptación",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A08",
+      "choice": "A",
+      "meaning": "Preparar revisión de presupuesto, alternativas, hitos y riesgos",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    },
+    {
+      "id": "A09",
+      "choice": "A",
+      "meaning": "Preparar revisión de demanda, dotación, costos y decisiones",
+      "approved": true,
+      "permission": "draft_and_synthetic_tests_only",
+      "noImplicitPublication": true
+    }
+  ]
+}

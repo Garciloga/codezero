@@ -3,6 +3,7 @@ import {advancedLearner,decodeAdvancedInputs} from "../../../../lib/advanced-ass
 import {ADVANCED_STAGES,replayAdvancedPartial,sceneFor,advancedSummary,recommendAdvanced} from "../../../../lib/advanced-assessment";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
 import {buildDevelopmentFeedback} from "../../../../lib/assessment-development-feedback";
+import {buildAssessmentDebrief} from "../../../../lib/assessment-debrief";
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req))return Response.json({error:"ORIGIN_FORBIDDEN"},{status:403});
  const text=await req.text().catch(()=>"");
@@ -17,7 +18,8 @@ export async function POST(req:Request){
   const complete=state.step===ADVANCED_STAGES.length;
   return Response.json({step:state.step,scene:sceneFor(state),metrics:state.metrics,complete,
     ...(complete?{summary:advancedSummary(state),recommendations:recommendAdvanced(state),
-      ...(process.env.GARCILOGA_ASSESSMENT_FEEDBACK==="1"?{developmentFeedback:buildDevelopmentFeedback(state)}:{})}:{})},{
+      ...(process.env.GARCILOGA_ASSESSMENT_FEEDBACK==="1"?{developmentFeedback:buildDevelopmentFeedback(state)}:{}),
+      ...(process.env.GARCILOGA_ASSESSMENT_DEBRIEF==="1"?{debrief:buildAssessmentDebrief(state)}:{})}:{})},{
      headers:{"Cache-Control":"no-store"}
     });
  }catch{return Response.json({error:"INVALID_SEQUENCE"},{status:400});}
