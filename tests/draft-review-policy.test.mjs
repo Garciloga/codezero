@@ -53,3 +53,20 @@ test("D01: thresholds match five-integer-scores rubric and reject below-boundary
   assert.equal(passed.score100,min);
  }
 });
+
+test("D01: academic curriculum, practice pack and reviewer policy agree at all 15 levels",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const curriculum=JSON.parse(readFileSync(new URL("../docs/curriculum-drafts/2026-10/grc-advanced.json",import.meta.url),"utf8"));
+ const pack=JSON.parse(readFileSync(new URL("../docs/curriculum-drafts/2026-10/practice-packs/grc-advanced.json",import.meta.url),"utf8"));
+ assert.equal(curriculum.status,"draft");assert.equal(pack.status,"draft");
+ assert.equal(curriculum.levels.length,15);assert.equal(pack.levels.length,15);
+ for(let index=0;index<15;index++){
+  const level=index+1,required=draftMinimumScore(level);
+  assert.equal(curriculum.levels[index].number,level);
+  assert.equal(pack.levels[index].number,level);
+  assert.equal(curriculum.levels[index].assessment.passingPoints,required);
+  assert.equal(pack.levels[index].finalLevelAssessment.minimumScore100,required);
+ }
+ assert.deepEqual(pack.gradingPolicy.stageThresholdsByLevel,{"1-3":80,"4-7":85,"8-11":90,"12-15":90});
+ assert.equal(pack.gradingPolicy.humanFinalApproval,true);
+});
