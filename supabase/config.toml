@@ -25,7 +25,7 @@ pop3_port = 54326
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:3000"
-additional_redirect_urls = ["http://127.0.0.1:3000/auth/invite**"]
+additional_redirect_urls = ["http://127.0.0.1:3000/**", "http://localhost:3000/**"]
 enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 12
