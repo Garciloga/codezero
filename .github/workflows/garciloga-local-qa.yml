@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - scripts/garciloga-local-qa-preflight.mjs
+      - scripts/garciloga-local-schema-inventory.mjs
+      - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
       - scripts/windows/garciloga-local-qa.ps1
       - supabase/config.toml
@@ -30,6 +32,8 @@ jobs:
         run: node --check scripts/garciloga-local-qa-preflight.mjs
       - name: Local-only guard safety regressions
         run: node --test tests/garciloga-local-qa-preflight.test.mjs
+      - name: Read-only schema inventory regressions
+        run: node --test tests/garciloga-local-schema-inventory.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
