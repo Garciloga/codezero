@@ -1,4 +1,5 @@
 import type {PositionItem} from "./position-curriculum.ts";
+import type {CompetencyKey} from "./competency-matrix.ts";
 
 export const POSITION_DEBRIEF_VERSION = "position-exam-debrief-v1" as const;
 export type LearningPhase = 7 | 30 | 90;
@@ -14,7 +15,7 @@ export type PositionAssessmentDebrief = {
   reviewQuestionNumbers: number[];
   reviewFeedback: {questionNumber: number; explanation: string}[];
   /** Topics covered by the exam, not validated levels or inferred strengths. */
-  exploredCompetencies: string[];
+  exploredCompetencies: CompetencyKey[];
   insufficientForProfessionalFit: true;
   steps: LearningPlanStep[];
 };
