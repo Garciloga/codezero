@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/**
+ * Offline check for the Windows Supabase *local* pilot.
+ * It does not connect to Supabase, handle credentials, migrate DB, or certify E2E.
+ */
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const DENIED_ENV = [
+  'DATABASE_URL', 'DIRECT_URL', 'SUPABASE_DB_URL',
+  'SUPABASE_ACCESS_TOKEN', 'SUPABASE_PROJECT_REF',
+  'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_LIVE_SECRET_KEY', 'STRIPE_LIVE_WEBHOOK_SECRET',
+  'STRIPE_TEST_SECRET_KEY'
+];
+function exactLoopbackOrigin(input, expectedPort) {
+  if (typeof input !== 'string' || !input) return false;
+  try {
+    const url = new URL(input);
+    return url.protocol === 'http:' &&
+      ['127.0.0.1', 'localhost'].includes(url.hostname) &&
+      url.port === String(expectedPort) &&
+      url.pathname === '/' && !url.search && !url.hash &&
+      !url.username && !url.password && !input.includes('\\');
+  } catch { return false; }
+}
+
+/** Only local .env.local is read. Never print env or secret material. */
+export function parseLocalEnv(raw) {
+  const env = Object.create(null);
+  for (const sourceLine of raw.split(/\r?\n/)) {
+    const line = sourceLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const match = /^([A-Z][A-Z0-9_]*)\s*=\s*(.*)$/.exec(line);
+    if (!match) throw new Error('LOCAL_ENV_INVALID_LINE');
+    const [, key, value] = match;
+    if (Object.hasOwn(env, key)) throw new Error('LOCAL_ENV_DUPLICATE_KEY');
+    env[key] = /^(["'])(.*)\1$/.test(value) ? value.slice(1, -1) : value;
+  }
+  return env;
+}
+
+export function inspectLocalQa(env, configText) {
+  const errors = [];
+  const warnings = [];
+  if (env.GARCILOGA_LOCAL_QA !== '1') errors.push('LOCAL_QA_CONFIRMATION_REQUIRED');
+  if (env.CODEZERO_ENVIRONMENT !== 'sandbox') errors.push('SANDBOX_MODE_REQUIRED');
+  if (!exactLoopbackOrigin(env.NEXT_PUBLIC_SUPABASE_URL, 54321)) errors.push('SUPABASE_MUST_BE_LOOPBACK_54321');
+  if (!exactLoopbackOrigin(env.NEXT_PUBLIC_APP_URL, 3000)) errors.push('APP_MUST_BE_LOOPBACK_3000');
+  if (typeof env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY !== 'string' ||
+      !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
+    errors.push('LOCAL_PUBLISHABLE_KEY_REQUIRED');
+  }
+  if (typeof env.SUPABASE_SECRET_KEY !== 'string' ||
+      !env.SUPABASE_SECRET_KEY.startsWith('sb_secret_')) {
+    errors.push('LOCAL_SECRET_KEY_REQUIRED');
+  }
+  if (DENIED_ENV.some(key => Boolean(env[key]))) errors.push('CLOUD_OR_PAYMENT_ENV_DISALLOWED');
+  if (Object.keys(env).some(key => /^(VERCEL_|SUPABASE_SERVICE_ROLE_KEY$|GARCILOGA_PRODUCTION_|GARCILOGA_QA_SUPABASE_REF$)/.test(key) && Boolean(env[key]))) {
+    errors.push('REMOTE_OR_PRIVILEGED_ENV_DISALLOWED');
+  }
+  if (!/^project_id\s*=\s*"codezero-workspace-sandbox"/m.test(configText ?? '')) {
+    errors.push('LOCAL_PROJECT_CONFIG_REQUIRED');
+  }
+  // Original MVP baseline not reconstructed. Never enable automatic migrations
+  // or mark learning or tenant acceptance ready.
+  const migrationConfig = /\[db\.migrations\]\s*(?:\r?\n)(?:[^\[]*?\r?\n)?enabled\s*=\s*false/m.test(configText ?? '');
+  if (!migrationConfig) errors.push('LOCAL_MIGRATIONS_MUST_STAY_DISABLED');
+  if (migrationConfig) warnings.push('MVP_BASELINE_UNAVAILABLE_LEARNING_AND_TENANTS_BLOCKED');
+  return {
+    safe_to_prepare_auth_locally: errors.length === 0,
+    learning_and_tenant_e2e_ready: false,
+    e2e_certified: false,
+    production_approved: false,
+    error_codes: [...new Set(errors)],
+    warning_codes: warnings
+  };
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try {
+    const root = resolve(import.meta.dirname, '..');
+    // Next.js merges other env files. Stop if the checkout might silently
+    // inject cloud credentials from another env file.
+    for (const filename of ['.env', '.env.development', '.env.development.local']) {
+      if (existsSync(resolve(root, filename))) throw new Error('CONFLICTING_ENV_FILE');
+    }
+    const env = parseLocalEnv(readFileSync(resolve(root, '.env.local'), 'utf8'));
+    const config = readFileSync(resolve(root, 'supabase/config.toml'), 'utf8');
+    const report = inspectLocalQa(env, config);
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.safe_to_prepare_auth_locally) process.exitCode = 2;
+  } catch (error) {
+    const code = error?.message === 'LOCAL_ENV_DUPLICATE_KEY' ? 'LOCAL_ENV_DUPLICATE_KEY' :
+      error?.message === 'LOCAL_ENV_INVALID_LINE' ? 'LOCAL_ENV_INVALID_LINE' :
+      error?.message === 'CONFLICTING_ENV_FILE' ? 'CONFLICTING_ENV_FILE' : 'MISSING_OR_UNREADABLE_LOCAL_CONFIG';
+    console.log(JSON.stringify({ safe_to_prepare_auth_locally: false, error_codes: [code], e2e_certified: false, production_approved: false }));
+    process.exitCode = 2;
+  }
+}
