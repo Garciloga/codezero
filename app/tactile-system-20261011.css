@@ -230,11 +230,8 @@ html[data-design="vivo"] .vivo-sidebar nav a {
   transition: transform var(--mov-medio) var(--curva-salida), box-shadow var(--mov-medio) ease;
   -webkit-tap-highlight-color: transparent;
 }
-html[data-design="vivo"] .vivo-sidebar nav a svg { transition: transform var(--mov-medio) var(--curva-resorte); }
-@media (hover: hover) {
-  html[data-design="vivo"] .vivo-sidebar nav a:hover:not([aria-current]) { transform: translateX(3px); }
-  html[data-design="vivo"] .vivo-sidebar nav a:hover:not([aria-current]) svg { transform: scale(1.1); }
-}
+/* No hover slide on the slate: in Firefox a link moving under the pointer made axe read
+   its white label against the page background instead of the slate. */
 html[data-design="vivo"] .vivo-sidebar nav a:active { transform: translateY(1px); transition-duration: 60ms; }
 /* The current page is the one coral key on the slate. */
 html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] {

@@ -46,6 +46,8 @@ test('only transform and box-shadow animate: colour and opacity never sit half-w
   }
   assert.doesNotMatch(declared, /@keyframes[^{]+\{[^}]*\bopacity\b/);
   assert.doesNotMatch(declared, /::details-content/);
+  // White text on the slate sidebar does not move on hover (see the note in the layer).
+  assert.doesNotMatch(declared, /\.vivo-sidebar nav a:hover[^{]*\{[^}]*transform/);
 });
 
 test('entrance animations never hold a transform after they finish and respect reduced motion', () => {
