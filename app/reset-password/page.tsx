@@ -12,6 +12,7 @@ export default function ResetPasswordPage() {
   const supabase = createBrowserSupabase();
   const router = useRouter();
   const [linkStatus, setLinkStatus] = useState<LinkStatus>("checking");
+  const [recoveredUserId, setRecoveredUserId] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [msg, setMsg] = useState("");
@@ -22,8 +23,13 @@ export default function ResetPasswordPage() {
     // Supabase can exchange a recovery PKCE code during browser client initialization.
     // Also listen for PASSWORD_RECOVERY, which may arrive after the page mounts.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (active && event === "PASSWORD_RECOVERY" && session?.user) {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY" && session?.user) {
+        setRecoveredUserId(session.user.id);
         setLinkStatus("ready");
+      } else if (event === "SIGNED_OUT") {
+        setRecoveredUserId(null);
+        setLinkStatus("invalid");
       }
     });
 
@@ -57,7 +63,7 @@ export default function ResetPasswordPage() {
             setLinkStatus("invalid");
             return;
           }
-          window.history.replaceState(window.history.state, "", window.location.pathname);
+          setRecoveredUserId(identity.data.user.id);
           setLinkStatus("ready");
           return;
         }
@@ -86,6 +92,12 @@ export default function ResetPasswordPage() {
         setLinkStatus(previous => previous === "ready" ? previous : "invalid");
       } catch {
         if (active) setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+      } finally {
+        // An exchanged or rejected one-time credential must not linger in the URL.
+        // Clean only after the auth client has had the chance to process it.
+        if (active && (code || tokenHash)) {
+          window.history.replaceState(window.history.state, "", window.location.pathname);
+        }
       }
     })();
 
@@ -98,7 +110,7 @@ export default function ResetPasswordPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMsg("");
-    if (linkStatus !== "ready") {
+    if (linkStatus !== "ready" || !recoveredUserId) {
       setMsg("El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo desde Iniciar sesión.");
       return;
     }
@@ -113,6 +125,15 @@ export default function ResetPasswordPage() {
 
     setBusy(true);
     try {
+      // A different session may have replaced the recovery session in another tab.
+      // Never apply a recovered credential to whichever user happens to be current.
+      const identity = await supabase.auth.getUser();
+      if (identity.error || identity.data.user?.id !== recoveredUserId) {
+        setRecoveredUserId(null);
+        setLinkStatus("invalid");
+        setMsg("La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.");
+        return;
+      }
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
         setMsg("No fue posible guardar la nueva contraseña. Solicita un enlace nuevo si este expiró.");
