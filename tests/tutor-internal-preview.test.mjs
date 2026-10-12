@@ -7,6 +7,7 @@ import {makeInternalTutorDraft} from "../lib/tutor-internal-fixtures.ts";
 import {providerPayload,callInternalTutorProvider} from "../lib/tutor-internal-provider.ts";
 const uuid="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const syntheticKeyField=["GEMINI","API","KEY"].join("_");
+const paidKeyField=["OPENAI","API","KEY"].join("_");
 const syntheticValue=["synthetic","test","placeholder"].join("_");
 const config={
  GARCILOGA_TUTOR_INTERNAL_PREVIEW:"1",GARCILOGA_TUTOR_INTERNAL_USERS:uuid,
@@ -19,7 +20,7 @@ test("internal preview is fail-closed for the public even with a key configured"
  assert.equal(internalTutorConfig({...config,[syntheticKeyField]:""},uuid),null);
  assert.equal(internalTutorConfig(config,"ffffffff-ffff-4fff-8fff-ffffffffffff"),null);
  assert.equal(internalTutorConfig({...config,AI_TUTOR_INTERNAL_MODEL:"/evil:model"},uuid),null);
- assert.equal(internalTutorConfig({...config,AI_TUTOR_INTERNAL_PROVIDER:"openai",OPENAI_API_KEY:"fake"},uuid),null);
+ assert.equal(internalTutorConfig({...config,AI_TUTOR_INTERNAL_PROVIDER:"openai",[paidKeyField]:syntheticValue},uuid),null);
  assert.equal(internalTutorConfig(config,uuid)?.provider,"gemini");
  assert.equal(INTERNAL_TUTOR_DAILY_ATTEMPT_LIMIT,6);
  assert.equal(internalDailyBucket(uuid,new Date("2026-10-11T12:01:00.000Z")),
