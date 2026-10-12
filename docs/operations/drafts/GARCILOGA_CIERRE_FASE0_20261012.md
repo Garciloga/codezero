@@ -42,3 +42,9 @@
 - `PUBLICADO`: existe release productivo verificado (prohibido hoy).
 
 Estado de este documento: **BORRADOR**. Registro de trazabilidad (72 identificadores A/B/C/V): [manifiesto de cierre](./garciloga-cierre-scope-20261012.DRAFT.json). Revisión académica: [expediente V01–V09](../../academy/garciloga-V01-V09-owner-review-20261012.DRAFT.md).
+## Segundo desarrollo en BORRADOR — test real de Auth/RLS entre empresas · <mention-date start="2026-10-12"/>
+
+Se preparó `scripts/garciloga-real-tenant-readonly-check.mjs` y su regresión `tests/garciloga-real-tenant-readonly-check.test.mjs`: exigen explícitamente entorno `sandbox`, referencia Supabase separada de producción, dos JWT distintos de cuentas ficticias y dos assignments existentes (Alfa/Beta). Bloquean `VERCEL_ENV=production` y el ref productivo, prueban perfil propio, aislamiento de membresías y asignaciones mediante tokens reales. **Solo lecturas; no usan service_role, no crean cuentas y no guardan credenciales.**
+
+**Importante:** sin sandbox aislado ni fixtures reales, esto es un **harness preparado, NO un test real aprobado**. La prueba en CI verifica que el script falla cerrado; no acredita autorizaciones de INSERT/UPDATE/DELETE, soporte, invitaciones, revocaciones o reinicios. Esas fases siguen siendo necesarias antes de activar funcionalidad empresarial.
+
