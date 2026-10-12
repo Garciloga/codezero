@@ -19,7 +19,7 @@ export type BillingDecision = {
   reason: "none" | "inactive" | "paid_period_ended" | "payment_unverified" | "billing_stopped";
 };
 const paid = new Set(["starter", "pro", "enterprise"]);
-const eligible = new Set(["active", "trialing", "past_due"]);
+// A failed charge cannot erase an already paid period. The paid-through timestamp\n// is authoritative even if Stripe has changed status to unpaid before period-end.\nconst eligible = new Set(["active", "trialing", "past_due", "unpaid"]);
 export function resolvePersonalBillingAccess(
   profile: BillingProfile,
   nowMs: number = Date.now(),
