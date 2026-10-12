@@ -1,0 +1,1335 @@
+{
+  "schemaVersion": 1,
+  "name": "Garciloga — cierre del producto, fase 0",
+  "issuedOn": "2026-10-12",
+  "sourcePullRequest": 64,
+  "sourceHeadBeforeBatch": "9d9ca51df8b03d106f69b23d44507d35be08e0f6",
+  "productionTouched": false,
+  "liveStripeTouched": false,
+  "productionSupabaseTouched": false,
+  "schedule": {
+    "today": "2026-10-12",
+    "tomorrow": "2026-10-13",
+    "timeZone": "America/Mexico_City"
+  },
+  "policy": {
+    "featureFreeze": true,
+    "noNewFeatures": true,
+    "externalMarketingOff": true,
+    "commercialLaunchOff": true,
+    "manualAcademicReviewOnly": true,
+    "applicableFeatureFlagsDefaultOff": true
+  },
+  "definitions": {
+    "triaged": "incluido en inventario, no es implementación",
+    "developedInThisBatch": "código/test real modificado para esta tarea; por defecto false",
+    "isolatedLiveTestPassed": "QA real en entorno aislado; NO equivale a tests sintéticos",
+    "productionReady": "solo true después de QA relevante, controles y autorización específica"
+  },
+  "todayFocus": [
+    "A02",
+    "A03",
+    "A05",
+    "A06",
+    "A09",
+    "A10",
+    "A11",
+    "A14",
+    "A17",
+    "V01",
+    "V02",
+    "V04"
+  ],
+  "tomorrowHold": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10"
+  ],
+  "criticalBlockers": [
+    "no_supabase_isolated_branch_verified",
+    "no_real_two_tenant_end_to_end",
+    "nine_rubric_verdicts_pending",
+    "stripe_test_not_connected",
+    "physical_android_not_qa_signed",
+    "vercel_hobby_deployment_quota",
+    "translations_es_en_individual_review_pending"
+  ],
+  "records": [
+    {
+      "id": "A01",
+      "workstream": "Consolidación PR #64, duplicidades y flags",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A02",
+      "workstream": "Sandbox Supabase aislado sin datos reales",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A03",
+      "workstream": "RLS tenant, escrituras, grants y revocación",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A04",
+      "workstream": "Auth registro/login/recuperación/salida",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A05",
+      "workstream": "Selección de puesto y persistencia",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A06",
+      "workstream": "Exámenes y progresión real sin texto libre aprobado",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A07",
+      "workstream": "Bloqueos, reintentos, variantes y nivel",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A08",
+      "workstream": "Faro escenarios encadenados con persistencia segura",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A09",
+      "workstream": "Rubrica servidor/evidencias/errores críticos",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A10",
+      "workstream": "Informe final explicable y plan 7/30/90",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A11",
+      "workstream": "Profundidad CS/Onboarding/Support",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A12",
+      "workstream": "Dificultad progresiva real de cursos existentes",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A13",
+      "workstream": "ES y EN: revisión de recorridos; PT/FR ocultos cuando no aprobados",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A14",
+      "workstream": "Accesibilidad y web en Android",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A15",
+      "workstream": "Prueba alumno completa Isaac Pruebas",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A16",
+      "workstream": "Ayuda/FAQ/registro de incidencias",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A17",
+      "workstream": "Backup restauración y rollback",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A18",
+      "workstream": "Métricas piloto seguras",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A19",
+      "workstream": "Carga y rendimiento con límites",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "A20",
+      "workstream": "Demo privada completa verificable",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "B01",
+      "workstream": "Stripe Test separado",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B02",
+      "workstream": "Checkout pago/error/cancelación/reintento",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B03",
+      "workstream": "Entitlements verificados por servidor",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B04",
+      "workstream": "Fecha pagada renovación y gracia",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B05",
+      "workstream": "Cuotas de evaluaciones por periodo contratado",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B06",
+      "workstream": "Upgrade/downgrade suspensión/historial",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B07",
+      "workstream": "Compra y asignación seats 5+",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B08",
+      "workstream": "Invitaciones y RBAC staff/manager",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B09",
+      "workstream": "Reinicio solo autorizado por manager",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B10",
+      "workstream": "Visibilidad manager por empleado autorizado",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B11",
+      "workstream": "Resend DNS y correos transaccionales",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B12",
+      "workstream": "Preferencias avisos y deduplicación",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B13",
+      "workstream": "Privacidad/consentimiento/exportación/borrado",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B14",
+      "workstream": "Términos IVA CFDI y contabilidad",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B15",
+      "workstream": "Precios y mensajes comerciales coherentes",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B16",
+      "workstream": "Roles internos y finanzas sintéticas",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B17",
+      "workstream": "Observabilidad incidentes y seguridad",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "B18",
+      "workstream": "Manual empresarial y soporte",
+      "plannedFor": "2026-10-13",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "stripe_test",
+        "tenant_rls",
+        "legal_or_technical_check"
+      ]
+    },
+    {
+      "id": "C01",
+      "workstream": "Service Desk ficticio",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C02",
+      "workstream": "GRC sintético",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C03",
+      "workstream": "CRM y KAM cartera",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C04",
+      "workstream": "Portafolio e historial privado",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C05",
+      "workstream": "Peer review moderado",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C06",
+      "workstream": "Roleplays y Git simulado",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C07",
+      "workstream": "Mentorías privadas",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C08",
+      "workstream": "Postmortems profesionales",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C09",
+      "workstream": "Faro siete itinerarios",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C10",
+      "workstream": "12 programas Coming soon",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C11",
+      "workstream": "Kit manager y 1 a 1",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C12",
+      "workstream": "Reto semanal privado",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C13",
+      "workstream": "Playbooks empresariales sintéticos",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C14",
+      "workstream": "Diagnóstico rápido/completo",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C15",
+      "workstream": "Career Guidance privado",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C16",
+      "workstream": "Certificados verificados futuros",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C17",
+      "workstream": "APK Android beta",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C18",
+      "workstream": "iOS y PWA",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C19",
+      "workstream": "OAuth e integraciones reales",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C20",
+      "workstream": "Tutor IA con costo",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C21",
+      "workstream": "Evaluación candidatos empresas",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C22",
+      "workstream": "Precio anual",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C23",
+      "workstream": "Protección contraseñas filtradas",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C24",
+      "workstream": "Marketing escrito LinkedIn Facebook",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "C25",
+      "workstream": "Centro de finanzas e indicadores",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": null,
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "relevant_code",
+        "automated_tests",
+        "isolated_auth_rls_when_applicable",
+        "documented_observation"
+      ]
+    },
+    {
+      "id": "V01",
+      "workstream": "CS cartera en riesgo",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V02",
+      "workstream": "Onboarding implantación atrasada",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V03",
+      "workstream": "Account Management renovación",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V04",
+      "workstream": "Support base de conocimientos",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V05",
+      "workstream": "Technical Support diagnóstico",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V06",
+      "workstream": "KAM expansión comité",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V07",
+      "workstream": "Product Specialist requisitos",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V08",
+      "workstream": "Project Manager recuperación",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    },
+    {
+      "id": "V09",
+      "workstream": "Manager Team Lead capacidad",
+      "plannedFor": "2026-10-12",
+      "scope": "DRAFT_ONLY",
+      "triaged": true,
+      "developedInThisBatch": false,
+      "isolatedLiveTestPassed": false,
+      "humanCaseVerdict": "PENDING",
+      "publicReady": false,
+      "productionReady": false,
+      "requires": [
+        "versioned_rubric",
+        "independent_deliverable_review",
+        "owner_human_verdict"
+      ]
+    }
+  ]
+}
