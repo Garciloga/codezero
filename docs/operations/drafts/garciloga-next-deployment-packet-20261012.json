@@ -189,5 +189,38 @@
     "Revisión de regresión y reversión, bandera OFF",
     "Autorización explícita posterior del propietario para publicar",
     "No confundir manifiesto con cherry-pick, merge o release desplegado"
-  ]
+  ],
+  "reviewUpdate": "2026-10-12",
+  "optionalNextReleasePilot": {
+    "ownerRequest": "Explore adding three fronts to the next release, not authorization to publish",
+    "scope": "Six-stage synthetic Faro pilot code and gated internal demonstration only unless full QA completed",
+    "codePr": 60,
+    "academicPr": 56,
+    "rlsReviewPr": 49,
+    "userActionNeeded": [
+      "Provide or configure isolated Supabase Auth test environment without sending secrets in chat",
+      "Review nine individual capstone rubrics and evidence criteria in existing Notion academic QA center; briefs already approved",
+      "Validate fictitious accounts for two tenant groups and learner/manager/admin/reviewer roles; no live customer data",
+      "Arrange subject-matter editorial review of ES, EN, PT, FR",
+      "Give separate go-live approval after QA and rollback evidence"
+    ],
+    "requiredValidation": [
+      "PGlite suite for prototype event RLS & append-only plus six-stage cross-course/WFM",
+      "Actual multiuser Supabase local Auth/RLS cross-org tests; update/delete/privilege negatives",
+      "Authenticated server API, persist/replay/idempotency, error/concurrency scenarios",
+      "Web and Android UI, resilient resume and all role views, WCAG/browser",
+      "Nine capstone rubric-by-rubric reviewer signoff, progress gated server-side",
+      "Badge signature/revocation/consent QA separately before public certificate issuance",
+      "Integrated SHA full CI including 3 browsers, security and release flags OFF"
+    ],
+    "doNotReleaseWhenUnverified": [
+      "cross-course results in client UI",
+      "new server writes / simulation event store prod migration",
+      "advanced manager-wide personal RLS access",
+      "new Coming soon enrollment or real certificates"
+    ],
+    "evidenceDocument": "docs/roadmap/garciloga4-next-release-three-fronts-readiness.md",
+    "status": "STAGED_AS_CONDITIONAL_PILOT_NOT_RELEASE_READY",
+    "noPublicLaunchWithoutExplicitApproval": true
+  }
 }
