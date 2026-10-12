@@ -1,5 +1,7 @@
 import {effectiveLearningPlan} from "../../../../lib/company-learning-server";
 import LocalizedContent from "../../../components/localization/server";
+import TechnicalExamFollowup from "../../../components/technical-exam-followup";
+import {localeContext} from "../../../../lib/localization/server";
 import AssessmentProtection from "../../../components/assessment-protection";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -128,6 +130,7 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
 
   const latest = attempts?.[0];
   const levelAlreadyPassed = passedLevels.has(levelNumber);
+  const {locale}=await localeContext();
 
   return (
     <LocalizedContent><main className="wrap">
@@ -147,7 +150,7 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
         </div>
       )}
 
-      {levelAlreadyPassed && (
+      {(result==="passed"||result==="failed")&&latest?.score!=null&&<TechnicalExamFollowup level={levelNumber} locale={locale}/>}\n\n      {levelAlreadyPassed && (
         <div className="card" style={{ marginBottom: 20 }}>
           <b>Nivel aprobado.</b>
           <p className="muted" style={{ marginBottom: 0 }}>
