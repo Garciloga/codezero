@@ -59,7 +59,7 @@ export default function AssessmentDevelopmentReport({
   </section>
 
   <section className="card">
-   <h3>{t.next}: plan 7 / 30</h3>
+   <h3>{t.next}: 7 / 30</h3>
    <ol>
     <li><strong>{t.now}:</strong> {t.nextNow}</li>
     <li><strong>{t.week}:</strong> {t.nextWeek}</li>
