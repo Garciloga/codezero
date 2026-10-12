@@ -8,7 +8,7 @@ export async function canAccessLevel(userId: string, levelNumber: number) {
   const supabase = await createServerSupabase();
   const { data: profile } = await supabase
     .from("profiles")
-    .select(billingEnforcementEnabled() ? "role, plan_name, status, stripe_subscription_id, billing_status, paid_access_until" : "role, plan_name, status")
+    .select((billingEnforcementEnabled() ? "role, plan_name, status, stripe_subscription_id, billing_status, paid_access_until" : "role, plan_name, status") as "role, plan_name, status")
     .eq("id", userId)
     .single();
 
