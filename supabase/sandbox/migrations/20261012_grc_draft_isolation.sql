@@ -48,7 +48,7 @@ create trigger grc_draft_submission_assignment before insert or update on grc_dr
 for each row execute function grc_draft.check_submission_assignment();
 -- Prevent reassignment of existing evidence or reviews to another tenant or person.
 create or replace function grc_draft.guard_immutable_identity() returns trigger
-language plpgsql set search_path = '' as $
+language plpgsql set search_path = '' as $identity_guard$
 begin
  if tg_table_name='submissions' and
  (new.tenant_id is distinct from old.tenant_id or new.assignment_id is distinct from old.assignment_id or new.learner_id is distinct from old.learner_id)
@@ -57,7 +57,7 @@ begin
  (new.tenant_id is distinct from old.tenant_id or new.submission_id is distinct from old.submission_id or new.reviewer_id is distinct from old.reviewer_id)
  then raise exception 'review_identity_immutable'; end if;
  return new;
-end $;
+end $identity_guard$;
 create trigger grc_draft_submission_immutable before update on grc_draft.submissions
 for each row execute function grc_draft.guard_immutable_identity();
 create trigger grc_draft_review_immutable before update on grc_draft.reviews
