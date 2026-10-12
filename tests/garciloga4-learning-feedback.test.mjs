@@ -15,10 +15,10 @@ test("one review, self review or auto grade cannot establish a trend or higher d
  assert.equal(adaptiveScenarioTier("learner1","diagnosis",history,now),"guided");
 });
 test("two separate successful human reviews permit complex variant and spaced followup",()=>{
- const history=[ev("first",80,11),ev("second",96,13)];
+ const history=[ev("first",86,11),ev("second",96,13)];
  const r=reflectCompetency("learner1","diagnosis",history,now);
  assert.equal(r.result,"improving");
- assert.equal(r.delta,16);
+ assert.equal(r.delta,10);
  assert.equal(adaptiveScenarioTier("learner1","diagnosis",history,now),"complex");
  const follow=nextSpacedReinforcement("learner1","diagnosis",history,now);
  assert.equal(follow.intervalDays,3);
