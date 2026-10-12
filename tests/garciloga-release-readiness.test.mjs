@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { auditCommercialReadiness, RELEASE_COHORTS, hasQualifiedEvidence } from "../lib/garciloga-release-readiness.mjs";
+
+const original = JSON.parse(readFileSync(new URL("../docs/operations/drafts/garciloga-commercial-release-gates-20261012.json", import.meta.url)));
+const copy = value => JSON.parse(JSON.stringify(value));
+const evidence = (gate) => {
+  gate.status = "APPROVED_E2E";
+  gate.environment = "isolated-staging";
+  gate.commit_sha = "a".repeat(40);
+  gate.reviewed_by = "Human QA reviewer";
+  gate.observed_result = "Test scenario passed, reviewed and approved";
+  gate.evidence = ["https://github.com/Garciloga/codezero/actions/runs/123"];
+};
+test("B0 baseline is 0/17, pilot 0/8, paid 0/12; no release authorized", () => {
+  const result = auditCommercialReadiness(original);
+  assert.equal(result.valid_manifest, true, result.errors.join(", "));
+  assert.equal(result.approved_end_to_end, 0);
+  assert.equal(result.cohorts.pilot.total, 8);
+  assert.equal(result.cohorts.paid.total, 12);
+  assert.equal(result.cohorts.enterprise.total, 14);
+  assert.equal(result.cohorts.full.total, 17);
+  assert.equal(result.authorized_for_release, false);
+});
+test("cohort requirements contain all prerequisites and no missing member", () => {
+  for (const [name, requirements] of Object.entries(RELEASE_COHORTS)) {
+    assert.equal(new Set(requirements).size, requirements.length, name);
+    assert.ok(requirements.every(id => RELEASE_COHORTS.full.includes(id)));
+  }
+  assert.ok(RELEASE_COHORTS.paid.every(id => RELEASE_COHORTS.enterprise.includes(id)));
+  assert.ok(RELEASE_COHORTS.enterprise.every(id => RELEASE_COHORTS.full.includes(id)));
+});
+test("a full evidence packet passes proof audit without ever authorizing deployment", () => {
+  const manifest = copy(original);
+  manifest.gates.forEach(evidence);
+  manifest.certified_end_to_end_count = 17;
+  const result = auditCommercialReadiness(manifest);
+  assert.equal(result.valid_manifest, true, result.errors.join(", "));
+  assert.equal(result.cohorts.pilot.evidence_complete, true);
+  assert.equal(result.cohorts.paid.evidence_complete, true);
+  assert.equal(result.cohorts.full.evidence_complete, true);
+  assert.equal(result.authorized_for_release, false);
+});
+test("rejects synthetically approved gates without evidence or with a stale count", () => {
+  const manifest = copy(original);
+  manifest.gates[0].status = "APPROVED_E2E";
+  let result = auditCommercialReadiness(manifest);
+  assert.equal(result.valid_manifest, false);
+  assert.equal(result.approved_end_to_end, 0);
+  assert.equal(result.cohorts.pilot.evidence_complete, false);
+  evidence(manifest.gates[0]);
+  result = auditCommercialReadiness(manifest);
+  assert.equal(result.valid_manifest, false, "stale summary count must fail closed");
+  manifest.certified_end_to_end_count = 1;
+  assert.equal(auditCommercialReadiness(manifest).valid_manifest, true);
+});
+test("does not accept incomplete, synthetic, production or malformed QA evidence", () => {
+  const gate = copy(original.gates[0]);
+  evidence(gate);
+  assert.equal(hasQualifiedEvidence(gate), true);
+  gate.environment = "production";
+  assert.equal(hasQualifiedEvidence(gate), false);
+  gate.environment = "isolated-staging";
+  gate.commit_sha = "12345";
+  assert.equal(hasQualifiedEvidence(gate), false);
+  gate.commit_sha = "b".repeat(40);
+  gate.evidence = ["manual notes only"];
+  assert.equal(hasQualifiedEvidence(gate), false);
+  gate.evidence = [];
+  assert.equal(hasQualifiedEvidence(gate), false);
+});
+test("rejects duplicates, extra IDs, invalid statuses and missing gates", () => {
+  const manifest = copy(original);
+  manifest.gates.push(copy(manifest.gates[0]));
+  assert.equal(auditCommercialReadiness(manifest).valid_manifest, false);
+  manifest.gates.pop();
+  manifest.gates[0].id = "BAD-999";
+  assert.equal(auditCommercialReadiness(manifest).valid_manifest, false);
+  manifest.gates[0].id = original.gates[0].id;
+  manifest.gates[0].status = "AUTOMATICALLY_APPROVED";
+  assert.equal(auditCommercialReadiness(manifest).valid_manifest, false);
+});
