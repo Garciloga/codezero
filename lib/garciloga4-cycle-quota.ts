@@ -5,7 +5,7 @@
  * counters must be transactional Postgres rows, writable by a privileged
  * validated server operation only, with Stripe Test verified independently.
  */
-import { billingCycle, type PaidPeriod } from "./garciloga4-billing-lifecycle.ts";
+import { billingCycle, paidThroughFromVerifiedInvoice, type PaidPeriod } from "./garciloga4-billing-lifecycle.ts";
 
 export type QuotaMetric = "exercises" | "exams" | "ai_queries" | "projects";
 export type QuotaLedger = {
@@ -41,7 +41,7 @@ export function startQuotaCycle(params:{
 }):QuotaLedger{
   if(!params.userId||params.userId.length>128||!["exercises","exams","ai_queries","projects"].includes(params.metric))
     throw Error("INVALID_QUOTA_ACTOR");
-  if(!params.verifiedInvoicePaid||params.period.invoiceStatus!=="paid")
+  if(!params.verifiedInvoicePaid||!paidThroughFromVerifiedInvoice(params.period))
     throw Error("PAID_INVOICE_REQUIRED");
   assertLimit(params.serverApprovedLimit);
   const cycle=billingCycle(params.period);
@@ -66,7 +66,7 @@ export function applyQuotaAttempt(ledger:QuotaLedger,request:{
     throw Error("QUOTA_PERIOD_NOT_ACTIVE");
   assertSafeNonnegative(ledger.used,"USED");
   assertLimit(ledger.limit);
-  const already=ledger.processed[attemptId];
+  const already=Object.hasOwn(ledger.processed,attemptId)?ledger.processed[attemptId]:undefined;
   if(already){
     if(already.amount!==amount||already.fingerprint!==fingerprint)
       throw Error("QUOTA_IDEMPOTENCY_CONFLICT");
