@@ -7,7 +7,7 @@
  * checking must happen separately with authenticated org membership + RLS.
  */
 import {
-  FARO_ENTERPRISE_STAGES, type BusinessMetrics, type DecisionEvent,
+  FARO_ENTERPRISE_STAGES, applyFaroEvent, initialFaroState, type BusinessMetrics,
   type SimulationState, type Department,
 } from "./garciloga4-simulation.ts";
 
@@ -139,6 +139,13 @@ function validateTrustedProjection(state:SimulationState){
       ||!expected.options.some(x=>x.id===ev.optionId))
       throw Error("UNTRUSTED_FARO_HISTORY");
     ids.add(ev.id);
+  }
+  // Rebuild from events, not the claimed browser-visible cumulative score.
+  // A malicious caller cannot fabricate a better business outcome by mutating metrics.
+  let replay=initialFaroState(state.companyId);
+  for(const ev of state.events)replay=applyFaroEvent(replay,ev);
+  for(const key of Object.keys(replay.metrics) as Array<keyof BusinessMetrics>){
+    if(replay.metrics[key]!==state.metrics[key])throw Error("TAMPERED_COMPANY_METRICS");
   }
 }
 /** Stable event-derived impacts; synthetic markers never contain customer data. */
