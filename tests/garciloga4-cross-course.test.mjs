@@ -24,7 +24,7 @@ test("an onboarding shortcut becomes measurable workload in other courses",()=>{
  assert.equal(improvement.projectedContacts,240);
  assert.equal(consequence.projectedContacts,360);
  assert.equal(consequence.briefingFactCodes.includes("MISSING_IMPLEMENTATION_OWNERS"),true);
- assert.equal(consequence.derivedMetrics.ticketBacklog>improvement.derivedMetrics.ticketBacklog,true);
+ assert.equal(consequence.visibleMetrics.ticketBacklog>improvement.visibleMetrics.ticketBacklog,true);
  assert.equal(coursePacket(bad,"workforce_management","workforce").projectedContacts,360);
  assert.ok(coursePacket(bad,"key_account_management","customer_success").impacts.length>0);
 });
@@ -39,10 +39,10 @@ test("war room leaks neither role-restricted audit nor commercial fact into unre
  let state=initialFaroState("faro_1");
  for(let i=0;i<5;i++)state=applyFaroEvent(state,event(FARO_ENTERPRISE_STAGES[i],i===0?1:i===3?1:0));
  const legal=coursePacket(state,"key_account_management","legal");
- const tech=coursePacket(state,"key_account_management","engineering");
  assert.ok(legal.briefingFactCodes.includes("UNVERIFIED_PUBLIC_RECOVERY_ETA"));
- assert.ok(!tech.briefingFactCodes.includes("UNVERIFIED_PUBLIC_RECOVERY_ETA"));
- assert.equal(tech.impacts.length,0);
+ assert.throws(()=>coursePacket(state,"key_account_management","engineering"),/COURSE_ROLE_DENIED/);
+ assert.equal(legal.visibleMetrics.ticketBacklog,undefined);
+ assert.equal(legal.visibleMetrics.unresolvedRisk!==undefined,true);
  assert.ok(permittedCourseImpacts(state,"grc","compliance").every(x=>x.allowedRoles.includes("compliance")));
 });
 test("deterministic replay and protected null next stage for completed course",()=>{
