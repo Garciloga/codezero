@@ -351,5 +351,10 @@
   "El servicio de correos llegó a su límite temporal. Evita intentarlo repetidamente y contacta a soporte si necesitas acceso.": "O serviço de e-mail atingiu um limite temporário. Evite tentativas repetidas e entre em contato com o suporte se precisar de acesso.",
   "No pudimos completar el registro. Revisa tus datos o solicita ayuda; si ya tienes cuenta, inicia sesión o recupera tu acceso.": "Não foi possível concluir o cadastro. Confira seus dados ou peça ajuda; se já tiver uma conta, entre ou recupere seu acesso.",
   "No pudimos procesar la solicitud de recuperación. Intenta más tarde o contacta a soporte.": "Não foi possível processar sua solicitação de recuperação. Tente mais tarde ou entre em contato com o suporte.",
-  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.": "Se existir uma conta associada a este e-mail e o serviço estiver disponível, você receberá instruções para redefinir sua senha."
+  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.": "Se existir uma conta associada a este e-mail e o serviço estiver disponível, você receberá instruções para redefinir sua senha.",
+  "Verifica tu acceso": "Verifique seu acesso",
+  "Si se requiere confirmar tu correo, revisa": "Se for necessário confirmar seu e-mail, verifique",
+  "para continuar. La solicitud no confirma que se haya entregado un mensaje.": "para continuar. Esta solicitação não confirma que uma mensagem foi entregue.",
+  "La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.": "A sessão de recuperação mudou ou expirou. Solicite um novo link.",
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "Se sua conta precisar de confirmação e o serviço de e-mail estiver disponível, você receberá instruções. Se elas não chegarem, verifique a pasta de spam ou peça ajuda ao suporte, sem enviar solicitações repetidas."
 }
