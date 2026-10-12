@@ -53,3 +53,9 @@ test("Existing Stripe recurring billing remains protected behind signed webhook 
   assert.match(webhook, /invoice\.payment_failed/);
   // Structural contract only: DOES NOT certify Stripe Test, settlement or a renewal.
 });
+
+test("Recovery success returns through role-aware home instead of learner-only dashboard", () => {
+  const source = readFileSync(new URL("../app/reset-password/page.tsx", import.meta.url), "utf8");
+  assert.match(source, /router\.replace\("\/inicio"\)/);
+  assert.doesNotMatch(source, /router\.replace\("\/dashboard"\)/);
+});
