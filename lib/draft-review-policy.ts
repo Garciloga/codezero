@@ -11,7 +11,7 @@ export type DraftReview={
 };
 export function draftMinimumScore(level:number){
  if(!Number.isInteger(level)||level<1||level>15)throw new RangeError('draft_level_out_of_range');
- return level>=12?90:level>=8?88:level>=4?84:80;
+ return level>=8?90:level>=4?85:80;
 }
 export function evaluateDraftReview(review:DraftReview){
  const reasons:string[]=[];
