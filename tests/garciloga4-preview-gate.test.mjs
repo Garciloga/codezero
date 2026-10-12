@@ -17,3 +17,10 @@ test("Faro preview has no writes, API key access, checkout, public exports or li
  }
  assert.match(src,/datos son completamente/);
 });
+
+test("Only the OFF-by-default owner preview is warned for unfinished translations",async()=>{
+ const {translationGate}=await import("../scripts/localization-flag-policy.mjs");
+ assert.equal(translationGate("app/internal/faro-lab-preview/page.tsx"),"warning");
+ assert.equal(translationGate("app/(public)/faro-lab-preview/page.tsx"),"error");
+ assert.equal(translationGate("app/learn/faro-lab-preview/page.tsx"),"error");
+});
