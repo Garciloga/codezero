@@ -85,9 +85,18 @@ export function assertBillingSandboxConfig(env:Record<string,string|undefined>):
   throw Error("STRIPE_TEST_KEYS_REQUIRED");
  if(env.STRIPE_SECRET_KEY||env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
   throw Error("LIVE_KEYS_NOT_ALLOWED_IN_SANDBOX");
- if(!env.SUPABASE_URL?.includes("localhost")
-   && !env.SUPABASE_URL?.includes("127.0.0.1")
-   && env.GARCILOGA_ISOLATED_SUPABASE_APPROVED!=="1")
-  throw Error("ISOLATED_SUPABASE_REQUIRED");
+ // Do not use substring matching (production URLs can contain "localhost"
+ // in query strings). Remote test servers require an EXACT allowlisted URL.
+ let isolated=false;
+ try {
+   const current=new URL(env.SUPABASE_URL??"");
+   const local=["localhost","127.0.0.1","[::1]"].includes(current.hostname);
+   const remoteApproved=env.GARCILOGA_ISOLATED_SUPABASE_APPROVED==="1"
+     && Boolean(env.GARCILOGA_ISOLATED_SUPABASE_URL)
+     && current.origin===new URL(env.GARCILOGA_ISOLATED_SUPABASE_URL!).origin
+     && current.origin!==new URL(env.GARCILOGA_PRODUCTION_SUPABASE_URL??"https://invalid.production.invalid").origin;
+   isolated=["http:","https:"].includes(current.protocol)&&(local||remoteApproved);
+ } catch {isolated=false;}
+ if(!isolated)throw Error("ISOLATED_SUPABASE_REQUIRED");
  return true;
 }
