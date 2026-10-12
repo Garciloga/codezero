@@ -31,6 +31,19 @@ async function run(){
  passed++;console.log('PASS independent reviewer');
  await expectReject('submission reassignment','update grc_draft.submissions set tenant_id=$1 where id=$2',[ids.tenantB,sid]);
  await expectReject('review reassignment','update grc_draft.reviews set reviewer_id=$1 where submission_id=$2',[ids.learnerA,sid]);
+ const b=await db.query('insert into grc_draft.assignments(tenant_id,learner_id,level,assigned_by) values ($1,$2,1,$3) returning id',[ids.tenantB,ids.learnerB,ids.learnerB]);
+ const bs=await db.query('insert into grc_draft.submissions(tenant_id,assignment_id,learner_id) values ($1,$2,$3) returning id',[ids.tenantB,b.rows[0].id,ids.learnerB]);
+ await expectReject('tenant A reviewer cannot review tenant B submission',
+  "insert into grc_draft.reviews(tenant_id,submission_id,reviewer_id,rubric,decision) values ($1,$2,$3,'{}','approved')",
+  [ids.tenantB,bs.rows[0].id,ids.reviewerA]);
+ await expectReject('tenant B submission cannot be relabeled to tenant A',
+  'update grc_draft.submissions set tenant_id=$1 where id=$2',[ids.tenantA,bs.rows[0].id]);
+ await db.exec('set role authenticated');
+ try {
+  await expectReject('authenticated user cannot read private tenant A submissions','select id from grc_draft.submissions');
+  await expectReject('authenticated user cannot read private tenant B progress','select id from grc_draft.reviews');
+  await expectReject('authenticated user cannot insert private memberships',"insert into grc_draft.memberships(tenant_id,user_id,role) values ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','owner')");
+ } finally { await db.exec('reset role'); }
  const grants=await db.query("select has_schema_privilege('authenticated','grc_draft','USAGE') as access");
  assert.equal(grants.rows[0].access,false);passed++;console.log('PASS no authenticated schema access');
  console.log('PASS sandbox GRC checks:',passed);
