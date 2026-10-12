@@ -843,7 +843,7 @@
           {
             "title": "Detener importaciones hasta reconciliar completamente",
             "benefit": "Evita acumulación de inconsistencias",
-            "cost": "Demora el reporte",
+            "cost": "Demora el reporte, exige gestionar expectativas del cliente y reprogramar el cierre operativo.",
             "risk": "La pausa necesita comunicación y plan de recuperación"
           },
           {
@@ -1694,7 +1694,7 @@
         "strategies": [
           {
             "title": "Conservar tarifa y demostrar valor con nuevos indicadores",
-            "benefit": "Protege margen base",
+            "benefit": "Protege margen base y permite defender un precio con evidencias verificables de valor.",
             "cost": "Podría aumentar el riesgo de no renovación",
             "risk": "No inventar ROI ni ocultar brechas"
           },
@@ -1991,7 +1991,7 @@
           {
             "title": "Guardia adicional sujeta a presupuesto y consulta legal",
             "benefit": "Mejora respuesta si existe demanda suficiente",
-            "cost": "Costo y carga de personal",
+            "cost": "Costo adicional, carga de personal y necesidades de respaldo, supervisión y rotación.",
             "risk": "No contratar ni activar sin aprobación"
           }
         ],
