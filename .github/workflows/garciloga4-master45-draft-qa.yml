@@ -28,6 +28,7 @@ jobs:
           node --test
           tests/garciloga4-master-decisions.test.mjs
           tests/garciloga4-synthetic-workbench.test.mjs
+          tests/garciloga4-preview-gate.test.mjs
           tests/garciloga4-draft-governance.test.mjs
           tests/garciloga4-manager-reset-policy.test.mjs
           tests/garciloga4-draft-academic-policy.test.mjs
