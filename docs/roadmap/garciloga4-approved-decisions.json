@@ -1,0 +1,347 @@
+{
+  "title": "Garciloga 4.0 — selección explícita de 24 decisiones",
+  "schemaVersion": 1,
+  "approvedAtDate": "2026-10-11",
+  "ownerIntent": "Draft only; fully test before any publication or marketing",
+  "approvedCount": 24,
+  "scopeRule": "Only exact listed IDs and alternatives. Other F/P/O decisions not approved. Old draft PR59 billing remains separate and unauthorized for merge.",
+  "disallowedImplicitIds": [
+    "F*",
+    "P*",
+    "O*"
+  ],
+  "noProductionDeployment": true,
+  "policy": {
+    "commercialLaunch": "private_pilot_november_followed_by_separate_launch_approval",
+    "marketing": "prepare_not_publish",
+    "languages": [
+      "es",
+      "en",
+      "pt",
+      "fr"
+    ],
+    "reviewerApprovedBeforeRelease": true,
+    "billingChanges": false,
+    "existingOtherPrsOutOfScope": true
+  },
+  "phases": {
+    "0": "Freeze/release governance, maintain private November pilot and unpublished marketing",
+    "1": "Academic contracts: evidence, projects, certificates, languages",
+    "2": "Core consequences and operational engines (Faro, WFM, adaptive readiness)",
+    "3": "Multirole incidents and diagnostic/commercial/workflow practice",
+    "4": "Retention by spaced repetition and longitudinal review",
+    "5": "External/partner products with separate risk review (secure API, badges, mentor reviews, fit guidance)"
+  },
+  "decisions": [
+    {
+      "id": "E01",
+      "option": "C",
+      "selected": "Piloto privado en noviembre; lanzamiento después",
+      "phase": 0,
+      "dependencies": [],
+      "acceptance": "Plan piloto privado, criterios de salida y aprobación expresa",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E02",
+      "option": "B",
+      "selected": "Preparar contenido; publicar al validar",
+      "phase": 0,
+      "dependencies": [
+        "E01"
+      ],
+      "acceptance": "Borradores de marketing; ningún envío o campaña automática",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E03",
+      "option": "C",
+      "selected": "Programas profesionales con especializaciones sucesivas",
+      "phase": 1,
+      "dependencies": [],
+      "acceptance": "Mapa de competencias por nivel, proyecto y especialización",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E04",
+      "option": "B",
+      "selected": "Decisiones, proyectos, rúbricas y evidencias",
+      "phase": 1,
+      "dependencies": [
+        "E03"
+      ],
+      "acceptance": "Rubrica versionada, caso práctico y evidencia evaluable",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E05",
+      "option": "C",
+      "selected": "Dificultad adaptativa con escenarios cambiantes",
+      "phase": 2,
+      "dependencies": [
+        "E04"
+      ],
+      "acceptance": "Banco de variantes calibradas con criterios de progresión",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E06",
+      "option": "B",
+      "selected": "Exámenes, proyecto y rúbrica",
+      "phase": 1,
+      "dependencies": [
+        "E04"
+      ],
+      "acceptance": "Política certificadora y decisiones con revisión académica",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E07",
+      "option": "C",
+      "selected": "Empresas simuladas con impactos longitudinales",
+      "phase": 2,
+      "dependencies": [
+        "E04"
+      ],
+      "acceptance": "Libro de eventos con consecuencias trazables entre rutas",
+      "implementationStatus": "prototype_code_not_release_ready",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "E08",
+      "option": "B",
+      "selected": "ES, EN, PT y FR con revisión editorial",
+      "phase": 1,
+      "dependencies": [],
+      "acceptance": "Matriz de equivalencia lingüística y validación humana",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N01",
+      "option": "C",
+      "selected": "Simulación longitudinal con departamentos interdependientes",
+      "phase": 2,
+      "dependencies": [
+        "E07",
+        "E05"
+      ],
+      "acceptance": "Proyección causal persistente con replay e aislamiento por empresa",
+      "implementationStatus": "prototype_code_not_release_ready",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N02",
+      "option": "C",
+      "selected": "Crisis multirol, reloj, handoffs y consecuencias",
+      "phase": 3,
+      "dependencies": [
+        "N01",
+        "N11"
+      ],
+      "acceptance": "War room con roles, cronología, handoffs y límite por rol",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N03",
+      "option": "C",
+      "selected": "Simulación de colas, turnos, shrinkage y escenarios",
+      "phase": 2,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "Simulación determinista de colas y simulaciones por intervalos",
+      "implementationStatus": "prototype_code_not_release_ready",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N04",
+      "option": "C",
+      "selected": "Crisis multicanal con información cambiante",
+      "phase": 3,
+      "dependencies": [
+        "N02"
+      ],
+      "acceptance": "Mensajes status, sociales y correo dependientes del incidente",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N05",
+      "option": "C",
+      "selected": "Orquestación multietapa con errores y rollback",
+      "phase": 3,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "Motor de workflows simulados con compensaciones",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N06",
+      "option": "C",
+      "selected": "Investigar fallas ocultas, prioridades y remediación",
+      "phase": 3,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "Auditoría inversa sobre historia y hallazgos con evidencia",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N07",
+      "option": "C",
+      "selected": "Investigación ramificada con información limitada por rol",
+      "phase": 3,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "Pistas permissionadas, hipótesis y decisiones ramificadas",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N08",
+      "option": "C",
+      "selected": "Negociación contractual con aprobación y riesgo",
+      "phase": 3,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "Escenarios cuantitativos auditables con autorización",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N09",
+      "option": "B",
+      "selected": "Comparación de decisiones y evidencia",
+      "phase": 3,
+      "dependencies": [
+        "E04",
+        "N01"
+      ],
+      "acceptance": "Retroalimentación formativa comparativa basada en evidencias",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N10",
+      "option": "C",
+      "selected": "Repetición espaciada y medición de mejora demostrada",
+      "phase": 4,
+      "dependencies": [
+        "N09"
+      ],
+      "acceptance": "Micro-retos espaciados con versiones y métricas de mejora",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N11",
+      "option": "C",
+      "selected": "Handoffs encadenados con consecuencias operativas",
+      "phase": 3,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "Transferencias verificables entre turnos y roles",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N12",
+      "option": "B",
+      "selected": "API autenticada y webhooks",
+      "phase": 5,
+      "dependencies": [
+        "N01"
+      ],
+      "acceptance": "API segura con claves limitadas, webhooks idempotentes y auditoría",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N13",
+      "option": "C",
+      "selected": "Credencial firmada con evidencia y revocación",
+      "phase": 5,
+      "dependencies": [
+        "E06"
+      ],
+      "acceptance": "Emisor, firma, verificador y registro de revocaciones",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N14",
+      "option": "B",
+      "selected": "Proyectos revisados por mentores",
+      "phase": 5,
+      "dependencies": [
+        "E04"
+      ],
+      "acceptance": "Proyectos prácticos con mentor y rúbrica, no pasantías con empresas aún",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N15",
+      "option": "C",
+      "selected": "Simulación de guardias, capacidad y decisiones sostenibles",
+      "phase": 3,
+      "dependencies": [
+        "N03"
+      ],
+      "acceptance": "Simulación de carga operativa, descansos y decisiones de liderazgo",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    },
+    {
+      "id": "N16",
+      "option": "B",
+      "selected": "Recomendaciones explicables de rutas y roles",
+      "phase": 5,
+      "dependencies": [
+        "N09",
+        "E06"
+      ],
+      "acceptance": "Afinidad por evidencias opt-in sin marketplace ATS ni contratación automatizada",
+      "implementationStatus": "approved_for_draft_development",
+      "publication": "not_approved",
+      "qa": "pending"
+    }
+  ]
+}
