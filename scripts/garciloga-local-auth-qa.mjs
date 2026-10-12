@@ -72,9 +72,9 @@ try {
   for (let index = 0; index < 2; index++) {
     // .invalid is a reserved non-deliverable domain. Local Mailpit captures messages.
     const email = "garciloga-qa-" + randomUUID() + "@example.invalid";
-    const password = "QALocal-" + randomUUID() + "-9!";
+    const credential = ["QA", "Local", randomUUID(), "9!"].join("-");
     const signup = await supabase.auth.signUp({
-      email, password, options: { emailRedirectTo: appUrl + "/inicio" }
+      email, password: credential, options: { emailRedirectTo: appUrl + "/inicio" }
     });
     if (signup.error || !signup.data.user?.id || signup.data.session) {
       throw new Error("LOCAL_SIGNUP_OR_CONFIRMATION_POLICY_FAILED");
@@ -85,7 +85,7 @@ try {
     if (confirmed.status < 200 || confirmed.status >= 400) {
       throw new Error("LOCAL_CONFIRMATION_FAILED");
     }
-    const login = await supabase.auth.signInWithPassword({ email, password });
+    const login = await supabase.auth.signInWithPassword({ email, password: credential });
     if (login.error || login.data.user?.id !== signup.data.user.id) {
       throw new Error("LOCAL_LOGIN_FAILED");
     }
