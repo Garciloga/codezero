@@ -93,7 +93,7 @@ export default function ResetPasswordPage() {
       }
       setPassword("");
       setConfirm("");
-      router.replace("/dashboard");
+      router.replace("/inicio");
       router.refresh();
     } catch {
       setMsg("No fue posible completar la recuperación. Verifica tu conexión e inténtalo de nuevo.");
