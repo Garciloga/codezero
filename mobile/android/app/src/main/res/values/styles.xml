@@ -7,7 +7,6 @@
         <item name="android:statusBarColor">@color/garciloga_ink</item>
         <item name="android:navigationBarColor">@color/garciloga_ink</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowBackground">@color/garciloga_mint</item>
+        <item name="android:windowBackground">@color/garciloga_canvas</item>
     </style>
 </resources>
