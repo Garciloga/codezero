@@ -49,7 +49,10 @@ export function reflectCompetency(
  if(eligible.length<2)return result;
  const first=eligible[0],last=eligible[eligible.length-1],delta=last.rubricScore-first.rubricScore;
  result.firstScore=first.rubricScore;result.latestScore=last.rubricScore;result.delta=delta;
- if(eligible.some(e=>e.criticalError))result.result="needs_human_review";
+ // A critical finding requires TWO later independent human-reviewed
+ // corrections, not an irreversible label assigned to a learner.
+ const lastCritical=eligible.findLastIndex(e=>e.criticalError);
+ if(lastCritical>=0&&eligible.length-lastCritical-1<2)result.result="needs_human_review";
  else result.result=delta>=10?"improving":delta<=-10?"declining":"stable";
  return result;
 }
@@ -59,7 +62,8 @@ export function adaptiveScenarioTier(
 ):"guided"|"applied"|"complex"|"human_review_required" {
  const records=dedupForLearner(learnerId,competency,history,asOf);
  const verified=records.filter(e=>e.review==="human"&&e.independent);
- if(verified.some(e=>e.criticalError))return "human_review_required";
+ const critical=verified.findLastIndex(e=>e.criticalError);
+ if(critical>=0&&verified.length-critical-1<2)return "human_review_required";
  if(verified.length<2)return "guided";
  const latest=verified.slice(-2);
  if(latest.every(e=>e.rubricScore>=85))return "complex";
