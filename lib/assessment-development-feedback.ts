@@ -61,7 +61,7 @@ export function buildDevelopmentFeedback(state:AdvancedState):DevelopmentFeedbac
    deltaRisk>=10?"risk_growth":deltaTrust<=-10?"trust_loss":
    event.rating<=2?"tradeoff":"sound_choice";
   if(event.critical||event.rating<=2||deltaRisk>=10||deltaTrust<=-10)
-   moments.push({stage:event.stage,scene:event.scene,skill:event.tradeoffCategory,reason});
+   moments.push({stage:event.stage,scene:event.scene,skill:event.tradeoffCategory as AdvancedCompetency,reason});
   metrics=event.metrics;
  }
  // Never recommend a job, rank people, award badges or calculate hiring fit.
