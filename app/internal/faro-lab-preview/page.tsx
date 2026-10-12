@@ -1,6 +1,7 @@
 import {notFound,redirect} from "next/navigation";
 import {workspaceUser} from "../../../lib/workspace-server";
 import LocalizedContent from "../../components/localization/server";
+import intensive from "../../../docs/academy/faro-seven-intensive-programs.DRAFT.json";
 import {FARO_ACCOUNT,FARO_RISKS,SYNTHETIC_COURSE_CASES,SYNTHETIC_TICKETS,
  POSTMORTEMS,simulateSyntheticRenewal,calculateSyntheticResidualRisk,
  syntheticDeskSummary,simulateGitWorkflow} from "../../../lib/garciloga4-synthetic-workbench";
@@ -56,6 +57,29 @@ export default async function SyntheticFaroPreview(){
        <p><strong>Evidencia exigida:</strong> {s.coreEvidence.join("; ")}.</p>
        <p><strong>Riesgo crítico:</strong> {s.criticalFailure}.</p>
        </li>)}</ol>
+   </section>
+   <section className="card" aria-labelledby="intensive-title">
+     <h2 id="intensive-title">Rutas intensivas de práctica · solo borrador</h2>
+     <p>Siete rutas con cinco etapas cada una (35 prácticas), evidencia, decisiones
+       alternativas y revisión humana antes de avanzar. Este catálogo NO modifica
+       el progreso de alumnos ni contiene respuestas oficiales para exámenes.</p>
+     {intensive.programs.map(program=><details key={program.id}>
+       <summary><strong>{program.title}</strong> · 5 etapas</summary>
+       <p><strong>Objetivo:</strong> {program.skillGoal}</p>
+       <p><strong>Hechos de partida:</strong> {program.inputMetrics.join(" · ")}</p>
+       {program.stages.map(stage=><details key={stage.id}>
+         <summary>Etapa {stage.stage}: {stage.name}</summary>
+         <p>{stage.scenario}</p>
+         <p><strong>Reto:</strong> {stage.learnerTask}</p>
+         <p><strong>Alternativas que deben justificarse:</strong></p>
+         <ol>{stage.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ol>
+         <p><strong>Evidencias exigidas:</strong> {stage.evidenceRequirements.join("; ")}</p>
+         <p><strong>Pregunta del revisor:</strong> {stage.reviewerChallenge}</p>
+         <p><strong>Error crítico:</strong> {stage.criticalMisstep}</p>
+         <p>Estado: requiere evaluación independiente; seleccionar una opción o
+           escribir «terminé» nunca permite avanzar ni certificar.</p>
+       </details>)}
+     </details>)}
    </section>
    <section className="card" aria-labelledby="review-title">
      <h2 id="review-title">Incidentes retrospectivos y Git simulado</h2>
