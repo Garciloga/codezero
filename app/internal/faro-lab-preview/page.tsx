@@ -67,6 +67,18 @@ export default async function SyntheticFaroPreview(){
        <summary><strong>{program.title}</strong> · 5 etapas</summary>
        <p><strong>Objetivo:</strong> {program.skillGoal}</p>
        <p><strong>Hechos de partida:</strong> {program.inputMetrics.join(" · ")}</p>
+       <details>
+         <summary><strong>Desafío integrador: tres estrategias defendibles</strong></summary>
+         <p>{program.integratedCapstone.scenario}</p>
+         <ul>{program.integratedCapstone.strategies.map(strategy=><li key={strategy.title}>
+           <strong>{strategy.title}</strong>
+           <p>Beneficio: {strategy.benefit}</p>
+           <p>Costo: {strategy.cost}</p>
+           <p>Riesgo: {strategy.risk}</p>
+         </li>)}</ul>
+         <p><strong>Cálculos y comparaciones:</strong> {program.integratedCapstone.requiredCalculations.join("; ")}</p>
+         <p><strong>Revisión humana:</strong> {program.integratedCapstone.humanReviewerQuestions.join(" · ")}</p>
+       </details>
        {program.stages.map(stage=><details key={stage.id}>
          <summary>Etapa {stage.stage}: {stage.name}</summary>
          <p>{stage.scenario}</p>
