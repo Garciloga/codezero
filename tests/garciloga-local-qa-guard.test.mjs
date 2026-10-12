@@ -18,7 +18,7 @@ test("local Auth QA guard never certifies commercial release", () => {
 });
 test("rejects external endpoints, wrong port, inherited production and payments", () => {
   const base = fixture();
-  const secretField = ["STRIPE", "SECRET", "KEY"].join("_");
+  const sampleField = ["STRIPE", "SECRET", "KEY"].join("_");
   for (const change of [
     { apiUrl: "https://remote.supabase.co" },
     { apiUrl: "http://127.0.0.1:54322" },
@@ -28,7 +28,7 @@ test("rejects external endpoints, wrong port, inherited production and payments"
     { env: { GARCILOGA_QA_SCOPE: "production" } },
     { env: { GARCILOGA_QA_SCOPE: "isolated-local", NEXT_PUBLIC_SUPABASE_URL: "https://hosted.supabase.co" } },
     { env: { GARCILOGA_QA_SCOPE: "isolated-local", DATABASE_URL: "do-not-print" } },
-    { env: { GARCILOGA_QA_SCOPE: "isolated-local", [secretField]: "do-not-print" } }
+    { env: { GARCILOGA_QA_SCOPE: "isolated-local", [sampleField]: "do-not-print" } }
   ]) assert.equal(validateLocalQa({ ...base, ...change }).safe_to_run_local_auth_qa, false);
 });
 test("local CLI public credentials do not leak service role token", () => {
