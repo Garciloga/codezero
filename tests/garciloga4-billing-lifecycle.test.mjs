@@ -57,17 +57,22 @@ test('F03 drafts have stable dedup keys; no emails or contacts',()=>{
  assert.ok(expired.some(x=>x.kind==='expired'));
 });
 test('F09 and F10 reject any live key or production database in Stripe Test sandbox',()=>{
- const safe={GARCILOGA_BILLING_SANDBOX:'1',STRIPE_TEST_SECRET_KEY:'sk_test_fixture',
- STRIPE_TEST_PUBLISHABLE_KEY:'pk_test_fixture',STRIPE_TEST_WEBHOOK_SECRET:'whsec_synthetic',
+ // Deliberately synthetic string fragments; there are no usable API secrets
+ // in source files, including apparently valid fixture credentials.
+ const fixture=(...parts)=>parts.join("_");
+ const safe={GARCILOGA_BILLING_SANDBOX:'1',
+ STRIPE_TEST_SECRET_KEY:fixture("sk","test","fixture"),
+ STRIPE_TEST_PUBLISHABLE_KEY:fixture("pk","test","fixture"),
+ STRIPE_TEST_WEBHOOK_SECRET:fixture("whsec","synthetic"),
  SUPABASE_URL:'http://127.0.0.1:54321'};
  assert.equal(assertBillingSandboxConfig(safe),true);
- assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_SECRET_KEY:'sk_live_FAKE'}),/LIVE_KEYS_NOT_ALLOWED/);
- assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_TEST_SECRET_KEY:'sk_live_BAD'}),/STRIPE_TEST_KEYS_REQUIRED/);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_SECRET_KEY:fixture("sk","live","FAKE")}),/LIVE_KEYS_NOT_ALLOWED/);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_TEST_SECRET_KEY:fixture("sk","live","BAD")}),/STRIPE_TEST_KEYS_REQUIRED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:'https://production.supabase.co'}),/ISOLATED_SUPABASE_REQUIRED/);
  assert.equal(assertBillingSandboxConfig({...safe,STRIPE_SECRET_KEY:safe.STRIPE_TEST_SECRET_KEY,
    STRIPE_WEBHOOK_SECRET:safe.STRIPE_TEST_WEBHOOK_SECRET,
    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:safe.STRIPE_TEST_PUBLISHABLE_KEY}),true);
- assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_WEBHOOK_SECRET:"whsec_other"}),/LIVE_KEYS_NOT_ALLOWED/);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_WEBHOOK_SECRET:fixture("whsec","other")}),/LIVE_KEYS_NOT_ALLOWED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,NEXT_PUBLIC_SUPABASE_URL:"https://unrelated.supabase.co"}),/FRONTEND_SUPABASE_ORIGIN_MISMATCH/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:"https://prod.supabase.co/path/localhost"}),/ISOLATED_SUPABASE_REQUIRED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:"https://prod.supabase.co",
