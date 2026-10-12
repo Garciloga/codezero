@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import {billingEnforcementEnabled,baseSubscriptionPeriodEnd} from "../../../../lib/garciloga-billing-policy";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -20,6 +21,28 @@ function isAiTutorSubscription(subscription: Stripe.Subscription) {
 }
 function getPlanFromSubscription(subscription: Stripe.Subscription) {
  return classifySubscription(subscription.items.data,priceToPlan,aiTutorPrices).basePlan;
+}
+
+const basePriceIds = Object.keys(priceToPlan);
+function paidPeriodFromSubscription(subscription: Stripe.Subscription) {
+  if (!getPlanFromSubscription(subscription)) return null;
+  return baseSubscriptionPeriodEnd(
+    subscription.items.data.map(item => ({
+      price: {id: item.price.id},
+      current_period_end: item.current_period_end,
+    })),
+    basePriceIds,
+  );
+}
+async function verifiedPaidPeriod(stripe: Stripe, subscription: Stripe.Subscription) {
+  const until=paidPeriodFromSubscription(subscription);
+  if (!until) return null;
+  if (subscription.status === "trialing") return until;
+  if (subscription.status !== "active") return null;
+  const ref=subscription.latest_invoice;
+  if (!ref) return null;
+  const invoice=typeof ref==="string" ? await stripe.invoices.retrieve(ref) : ref;
+  return invoice.status==="paid" ? until : null;
 }
 
 function customerIdOf(value: Stripe.Subscription["customer"] | Stripe.Invoice["customer"] | Stripe.Checkout.Session["customer"]) {
@@ -171,6 +194,13 @@ export async function POST(req: Request) {
           if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
+        let paidUntil: string | null = null;
+        if (billingEnforcementEnabled()) {
+          const id=typeof session.subscription==="string" ? session.subscription : session.subscription?.id;
+          if (!id) throw Error("BILLING_SUBSCRIPTION_MISSING");
+          paidUntil=paidPeriodFromSubscription(await stripe.subscriptions.retrieve(id));
+          if (!paidUntil) throw Error("BILLING_PAID_PERIOD_MISSING");
+        }
         const { error } = await admin
           .from("profiles")
           .update({
@@ -181,6 +211,7 @@ export async function POST(req: Request) {
                 ? session.subscription
                 : session.subscription?.id ?? null,
             billing_status: "active",
+            ...(billingEnforcementEnabled() ? {paid_access_until: paidUntil} : {}),
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
           })
@@ -256,6 +287,8 @@ export async function POST(req: Request) {
         const combinedTutor = subscription.items.data.some(item=>aiTutorPrices.has(item.price.id));
         const usable = ["active", "trialing", "past_due"].includes(subscription.status) || (combinedTutor && subscription.status === "unpaid");
 
+        const verifiedUntil = billingEnforcementEnabled() && event.type!=="customer.subscription.deleted"
+          ? await verifiedPaidPeriod(stripe,subscription) : null;
         let query = admin.from("profiles").update({
           plan_name:
             event.type === "customer.subscription.deleted"
@@ -273,6 +306,8 @@ export async function POST(req: Request) {
               : Boolean(subscription.cancel_at_period_end),
           stripe_customer_id: customerId,
           stripe_subscription_id: usable ? subscription.id : null,
+          ...(billingEnforcementEnabled() && event.type==="customer.subscription.deleted" ? {paid_access_until:null}
+              : verifiedUntil ? {paid_access_until:verifiedUntil} : {}),
           updated_at: nowIso,
         });
 
@@ -324,7 +359,9 @@ export async function POST(req: Request) {
         if(aiTutorInvoice && current.items.data.some(item=>aiTutorPrices.has(item.price.id))){
           const saved=await admin.from('account_addons').update({status:event.type==='invoice.paid'?'active':'past_due',updated_at:nowIso}).eq('stripe_subscription_id',invoiceSubscriptionId).eq('stripe_customer_id',customerId).eq('addon_key','ai_tutor');if(saved.error)throw saved.error;
         }
-        const saved=await admin.from('profiles').update({billing_status:event.type==='invoice.paid'?'active':'past_due',updated_at:nowIso}).eq('stripe_subscription_id',invoiceSubscriptionId).eq('stripe_customer_id',customerId);if(saved.error)throw saved.error;
+        const period = billingEnforcementEnabled() && event.type==='invoice.paid' && invoice.status==='paid'
+          ? paidPeriodFromSubscription(current) : null;
+        const saved=await admin.from('profiles').update({billing_status:event.type==='invoice.paid'?'active':'past_due',...(period?{paid_access_until:period}:{}),updated_at:nowIso}).eq('stripe_subscription_id',invoiceSubscriptionId).eq('stripe_customer_id',customerId);if(saved.error)throw saved.error;
         }
       }
     }
