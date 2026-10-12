@@ -10,8 +10,8 @@
  * GARCILOGA_TEST_PUBLISHABLE_KEY=<test-key> \
  * GARCILOGA_TEST_JWT_ALPHA=<short-lived-test-jwt> \
  * GARCILOGA_TEST_JWT_BETA=<short-lived-test-jwt> \
- * GARCILOGA_TEST_ASSIGNMENT_ALPHA=<fixture-id> \
- * GARCILOGA_TEST_ASSIGNMENT_BETA=<fixture-id> \
+ * GARCILOGA_TEST_ASSIGNMENT_KEY_ALPHA=<fixture-activity-key> \
+ * GARCILOGA_TEST_ASSIGNMENT_KEY_BETA=<fixture-activity-key> \
  * node scripts/garciloga-real-tenant-readonly-check.mjs
  *
  * Do not paste or commit keys/tokens; inject via protected environment secrets.
@@ -22,6 +22,7 @@ import assert from "node:assert/strict";
 
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 const PROJECT_REF=/^[a-z0-9]{10,30}$/;
+const ASSIGNMENT_KEY=/^[a-zA-Z0-9_:.-]{4,150}$/;
 const PROD_REF="kwfzhpapvpdatdfwhouf";
 
 export function validateIsolatedTenantEnv(e){
@@ -39,9 +40,9 @@ export function validateIsolatedTenantEnv(e){
    throw Error("MISSING_TEST_AUTH");
  if(e.GARCILOGA_TEST_JWT_ALPHA===e.GARCILOGA_TEST_JWT_BETA)
    throw Error("SHARED_TEST_IDENTITY");
- for(const id of [e.GARCILOGA_TEST_ASSIGNMENT_ALPHA,e.GARCILOGA_TEST_ASSIGNMENT_BETA])
-   if(!UUID.test(id||""))throw Error("MISSING_SANDBOX_ASSIGNMENT_FIXTURE");
- if(e.GARCILOGA_TEST_ASSIGNMENT_ALPHA===e.GARCILOGA_TEST_ASSIGNMENT_BETA)
+ for(const key of [e.GARCILOGA_TEST_ASSIGNMENT_KEY_ALPHA,e.GARCILOGA_TEST_ASSIGNMENT_KEY_BETA])
+   if(!ASSIGNMENT_KEY.test(key||""))throw Error("MISSING_SANDBOX_ASSIGNMENT_FIXTURE");
+ if(e.GARCILOGA_TEST_ASSIGNMENT_KEY_ALPHA===e.GARCILOGA_TEST_ASSIGNMENT_KEY_BETA)
    throw Error("SHARED_TEST_FIXTURE");
  return {url:target.origin,ref};
 }
@@ -82,14 +83,18 @@ export async function runReadOnlyTenantAcceptance(e=process.env){
    "Alpha can see foreign tenant memberships");
  assert.equal((await query(beta,"organization_memberships","organization_id","organization_id",orgA)).length,0,
    "Beta can see foreign tenant memberships");
- const assignmentA=e.GARCILOGA_TEST_ASSIGNMENT_ALPHA,assignmentB=e.GARCILOGA_TEST_ASSIGNMENT_BETA;
- for(const [client,own,foreign,ownUid] of [[alpha,assignmentA,assignmentB,idA],[beta,assignmentB,assignmentA,idB]]){
-    const {data,error}=await client.from("learning_assignments").select("id,user_id,organization_id").eq("id",own).limit(2);
+ const assignmentA=e.GARCILOGA_TEST_ASSIGNMENT_KEY_ALPHA,assignmentB=e.GARCILOGA_TEST_ASSIGNMENT_KEY_BETA;
+ for(const [client,ownKey,foreignKey,ownUid,ownOrg,foreignOrg] of [
+    [alpha,assignmentA,assignmentB,idA,orgA,orgB],[beta,assignmentB,assignmentA,idB,orgB,orgA]]){
+    const {data,error}=await client.from("learning_assignments")
+       .select("activity_key,user_id,organization_id")
+       .eq("activity_key",ownKey).eq("user_id",ownUid).eq("organization_id",ownOrg).limit(2);
     if(error)throw Error("ASSIGNMENT_QUERY_FAILED:"+error.code);
     assert.equal(data.length,1,"Own seeded assignment must be visible");
     assert.equal(data[0].user_id,ownUid,"Own assignment must be owned by the signed-in test subject");
-    assert.equal(data[0].organization_id,client===alpha?orgA:orgB,"Own assignment tenant mismatch");
-    const other=await client.from("learning_assignments").select("id").eq("id",foreign).limit(2);
+    assert.equal(data[0].organization_id,ownOrg,"Own assignment tenant mismatch");
+    const other=await client.from("learning_assignments")
+       .select("activity_key").eq("organization_id",foreignOrg).eq("activity_key",foreignKey).limit(2);
     if(other.error)throw Error("CROSS_ASSIGNMENT_QUERY_FAILED:"+other.error.code);
     assert.equal(other.data.length,0,"Foreign tenant assignment visible");
  }

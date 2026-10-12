@@ -10,8 +10,8 @@ const valid={
  GARCILOGA_TEST_PUBLISHABLE_KEY:"fake-public-key",
  GARCILOGA_TEST_JWT_ALPHA:"fake-alpha",
  GARCILOGA_TEST_JWT_BETA:"fake-beta",
- GARCILOGA_TEST_ASSIGNMENT_ALPHA:"00000000-0000-4000-8000-000000000011",
- GARCILOGA_TEST_ASSIGNMENT_BETA:"00000000-0000-4000-8000-000000000022"
+ GARCILOGA_TEST_ASSIGNMENT_KEY_ALPHA:"pilot_alpha_route",
+ GARCILOGA_TEST_ASSIGNMENT_KEY_BETA:"pilot_beta_route"
 };
 test("real RLS acceptance requires dedicated sandbox flags, never Vercel production",()=>{
  assert.equal(validateIsolatedTenantEnv(valid).ref,"sandboxdraftrls01");
@@ -27,8 +27,8 @@ test("real RLS acceptance requires dedicated sandbox flags, never Vercel product
 test("real RLS check cannot run without two distinct auth sessions and two seeded assignments",()=>{
  for(const altered of [
   {GARCILOGA_TEST_JWT_ALPHA:""},{GARCILOGA_TEST_JWT_BETA:"fake-alpha"},
-  {GARCILOGA_TEST_ASSIGNMENT_BETA:"no-real-uuid"},
-  {GARCILOGA_TEST_ASSIGNMENT_ALPHA:valid.GARCILOGA_TEST_ASSIGNMENT_BETA}
+  {GARCILOGA_TEST_ASSIGNMENT_KEY_BETA:"!"},
+  {GARCILOGA_TEST_ASSIGNMENT_KEY_ALPHA:valid.GARCILOGA_TEST_ASSIGNMENT_KEY_BETA}
  ])assert.throws(()=>validateIsolatedTenantEnv({...valid,...altered}));
 });
 test("sandbox real check is read-only and explicitly cannot certify CRUD or reset approvals",()=>{
