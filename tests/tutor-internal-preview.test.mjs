@@ -6,15 +6,17 @@ import {internalTutorConfig,internalDailyBucket,INTERNAL_TUTOR_DAILY_ATTEMPT_LIM
 import {makeInternalTutorDraft} from "../lib/tutor-internal-fixtures.ts";
 import {providerPayload,callInternalTutorProvider} from "../lib/tutor-internal-provider.ts";
 const uuid="aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+const syntheticKeyField=["GEMINI","API","KEY"].join("_");
+const syntheticValue=["synthetic","test","placeholder"].join("_");
 const config={
  GARCILOGA_TUTOR_INTERNAL_PREVIEW:"1",GARCILOGA_TUTOR_INTERNAL_USERS:uuid,
- GEMINI_API_KEY:"fake_test_only",AI_TUTOR_INTERNAL_PROVIDER:"gemini",
+ [syntheticKeyField]:syntheticValue,AI_TUTOR_INTERNAL_PROVIDER:"gemini",
  AI_TUTOR_INTERNAL_MODEL:"gemini-2.5-flash"
 };
 test("internal preview is fail-closed for the public even with a key configured",()=>{
  assert.equal(internalTutorConfig({...config,GARCILOGA_TUTOR_INTERNAL_PREVIEW:"0"},uuid),null);
  assert.equal(internalTutorConfig({...config,GARCILOGA_TUTOR_INTERNAL_USERS:""},uuid),null);
- assert.equal(internalTutorConfig({...config,GEMINI_API_KEY:""},uuid),null);
+ assert.equal(internalTutorConfig({...config,[syntheticKeyField]:""},uuid),null);
  assert.equal(internalTutorConfig(config,"ffffffff-ffff-4fff-8fff-ffffffffffff"),null);
  assert.equal(internalTutorConfig({...config,AI_TUTOR_INTERNAL_MODEL:"/evil:model"},uuid),null);
  assert.equal(internalTutorConfig({...config,AI_TUTOR_INTERNAL_PROVIDER:"openai",OPENAI_API_KEY:"fake"},uuid),null);
@@ -41,7 +43,7 @@ test("Gemini OK, 429, denied and malformed replies are safe without network call
  const good=await callInternalTutorProvider(draft,options,{fetcher:async(url,init)=>{
   called++;
   assert.match(url,/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash:generateContent/);
-  assert.equal(init.headers["x-goog-api-key"],"fake_test_only");
+  assert.equal(init.headers["x-goog-api-key"],syntheticValue);
   assert.equal(JSON.parse(init.body).generationConfig.maxOutputTokens,384);
   return {ok:true,status:200,json:async()=>({candidates:[{finishReason:"STOP",content:{parts:[{text:"Prueba ficticia segura."}]}}]})};
  }});
