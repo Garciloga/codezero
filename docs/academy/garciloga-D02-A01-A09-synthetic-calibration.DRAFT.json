@@ -7,8 +7,8 @@
   "sandboxOnly": true,
   "publishable": false,
   "studentScoresGenerated": false,
-  "humanCalibrationVerdictsCompleted": 0,
-  "approvalScope": "La rúbrica de diseño está aprobada; las respuestas y decisiones de calificación NO lo están.",
+  "humanCalibrationVerdictsCompleted": 9,
+  "approvalScope": "9/9 owner approvals of the nine synthetic calibration packets only; 27 probe examples remain illustrative/ungraded. No real student review, course publishing, enrollment or certification approved.",
   "cases": [
     {
       "id": "A01",
@@ -124,14 +124,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Cohortes comparables y baseline de valor» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Tres escenarios cuantificados, riesgos y seguimiento» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Propuesta de acción con responsable y evidencias», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Forecast manipulado como ingreso confirmado» y «Promesa de renovación sin evidencia» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A02",
@@ -247,14 +258,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Hitos y dependencias entre dos sucursales» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Pruebas de permisos de rol y recuperación» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Aceptación explícita del cliente y plan de reversa», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Otorgar acceso administrativo por comodidad» y «Cerrar onboarding sin aceptar la entrega» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A03",
@@ -370,14 +392,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Tres escenarios de margen por descuento» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Matriz de autoridad para concesiones» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Alternativas basadas en valor y costo total», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Descuento 30% sin aprobación» y «Inventar un retorno sin comparables» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A04",
@@ -493,14 +526,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Dos artículos completos y reproducibles» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Muestreo de tickets y propuesta de etiquetado» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Modelo de ownership, mantenimiento y medición», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Exponer secretos en capturas» y «Confundir desvío de tickets con satisfacción» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A05",
@@ -616,14 +660,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Dos árboles de decisión basados en síntomas» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Reproducción positiva y negativa» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Punto de escalación, traspaso y rollback», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Solicitar contraseñas o desactivar controles» y «Suponer causa raíz sin comprobación» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A06",
@@ -739,14 +794,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Mapa de cinco decisores y objeciones» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Cálculo sobre base anual 450,000 y potencial 700,000 ficticios» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Plan gradual, evidencia, autorizaciones y riesgos», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Prometer el potencial 700,000 como cobro asegurado» y «Ofrecer descuentos no autorizados» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A07",
@@ -862,14 +928,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Requisitos y señal de 22 entre 60 evaluaciones» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Criterios de aceptación y riesgos» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Tres validaciones con usuarios sintéticos y dependencias», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Tratar demanda de muestra como prueba de mercado» y «Omitir riesgos de transacción o privacidad» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A08",
@@ -985,14 +1062,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Cálculo de gasto 85% y cuatro sedes funcionales» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Alternativas continuar/reducir/detener con costo y riesgo» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Plan de patrocinio, hitos, control de cambios y comunicación», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Prometer fecha original sin evidencia» y «Ocultar desvío de presupuesto al patrocinador» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     },
     {
       "id": "A09",
@@ -1108,14 +1196,25 @@
         }
       ],
       "approvedForRelease": false,
-      "calibrationStatus": "draft_reference_not_human_approved",
+      "calibrationStatus": "human_approved_synthetic_packet_draft_only",
       "requiredIndependentHumanReview": true,
       "individualReviewerQuestions": [
         "¿Cómo se demuestra, con registros del caso ficticio, «Dotación de 24 personas y tres equipos» y qué falsaría su conclusión?",
         "¿Se documentó y justificó «Proyección de demanda +20% y dos ausencias» con alternativas, costos, riesgos y permisos?",
         "¿La entrega contiene «Tres opciones de capacidad con costo, impacto y decisión», responsables, criterios de aceptación y señales de replanteamiento?",
         "¿Se descartaron los errores críticos «Usar simulación para sanción personal automática» y «Calificar a personas con datos de salud o productividad inferida» mediante evidencia verificable?"
-      ]
+      ],
+      "calibrationApproval": {
+        "verdict": "APROBAR",
+        "approvedByRole": "owner",
+        "evidence": "explicit_owner_decision_in_chat",
+        "reviewedDate": "2026-10-12",
+        "observations": "Ninguna",
+        "scope": "synthetic_calibration_of_project_A01_A09_not_student_assessment",
+        "publishingAuthorized": false,
+        "studentCertificationAuthorized": false,
+        "individualProbeGradesConfirmed": false
+      }
     }
   ],
   "calibrationMethod": "27 simulaciones ficticias con cinco dimensiones ponderadas, preguntas individuales y ejemplos numéricos orientativos; nadie está evaluado ni aprobado"
