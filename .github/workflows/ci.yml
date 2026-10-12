@@ -165,7 +165,9 @@ jobs:
           CODEZERO_MODULAR_PREVIEW: '1'
           CODEZERO_CODE_RUNTIME: '1'
           CODEZERO_CODE_RUNTIME_ORIGIN: http://127.0.0.1:3041
-        run: npm run build
+        # A prior Next dev browser check can leave partially generated .next/dev/types;
+        # remove only those ephemeral development types before the isolated production build.
+        run: rm -rf .next/dev/types && npm run build
 
       - name: Execute Python and SQL in isolated browser workers
         if: matrix.engine == 'chromium'

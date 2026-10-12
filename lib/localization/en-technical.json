@@ -50,5 +50,22 @@
   "La copie des questions est désactivée.": "La copie des questions est désactivée.",
   "Avaliação individual · cópia de questões restrita": "Avaliação individual · cópia de questões restrita",
   "Responda com seu próprio raciocínio. O navegador não pode impedir capturas de tela ou fotografias.": "Responda com seu próprio raciocínio. O navegador não pode impedir capturas de tela ou fotografias.",
-  "A cópia das questões está desativada.": "A cópia das questões está desativada."
+  "A cópia das questões está desativada.": "A cópia das questões está desativada.",
+  "Prueba interna · datos sintéticos": "Internal test · synthetic data",
+  "Tutor IA: comparación interna de proveedores": "AI Tutor: internal provider comparison",
+  "Este espacio no está abierto a alumnos. Utiliza escenarios inventados, no consulta la cuota mensual del Tutor de pago y no habilita compras ni suscripciones.": "This area is not open to learners. It uses fictional scenarios, does not use the paid Tutor monthly allowance, and does not enable purchases or subscriptions.",
+  "El servicio gratuito puede tratar las solicitudes según las condiciones del proveedor. Nunca escribas datos personales o de clientes.": "The free service may process requests under the provider's terms. Never enter personal or customer data.",
+  "Consultas SQL con inventario inventado": "SQL queries with fictional inventory",
+  "Rescate de onboarding para una empresa ficticia": "Onboarding recovery for a fictional company",
+  "Se alcanzó un límite de pruebas. Intenta más tarde.": "A test limit has been reached. Try again later.",
+  "No fue posible obtener la respuesta. No se harán reintentos automáticos.": "Could not get an answer. No automatic retries will be made.",
+  "Error de conexión; no se enviará un reintento automático.": "Connection error; no automatic retry will be sent.",
+  "Escenario completamente ficticio": "Entirely fictional scenario",
+  "Resultado de la prueba": "Test result",
+  "¿Cómo validarías una consulta SQL que filtra datos de una empresa ficticia?": "How would you validate a SQL query that filters data from a fictional company?",
+  "Una tienda imaginaria tiene las tablas inventario_ficticio(id, categoria, stock) y categorias_demo(id, nombre). La consulta debe usar WHERE y parámetros; nunca usar datos de una persona real.": "An imaginary store has the tables inventario_ficticio(id, categoria, stock) and categorias_demo(id, nombre). The query must use WHERE and parameters; never use real personal data.",
+  "¿Qué comunicarías primero al rescatar una implementación ficticia atrasada?": "What would you communicate first when rescuing a delayed fictional implementation?",
+  "Rescate de una implementación": "Implementation recovery",
+  "La empresa ficticia Acme Ejemplo tiene 40 cuentas imaginarias. La salida se retrasó seis semanas; nadie ha autorizado modificar accesos. Hay que priorizar riesgos, consentimiento y un plan de aceptación medible.": "The fictional company Acme Example has 40 imaginary accounts. Go-live was delayed by six weeks; no one has authorized access changes. Prioritize risks, consent, and a measurable acceptance plan.",
+  "Tres intentos inventados, sin identidad de alumno.": "Three fictional attempts, without learner identity."
 }
