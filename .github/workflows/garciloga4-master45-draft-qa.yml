@@ -29,6 +29,7 @@ jobs:
           tests/garciloga4-master-decisions.test.mjs
           tests/garciloga4-synthetic-workbench.test.mjs
           tests/garciloga4-preview-gate.test.mjs
+          tests/garciloga4-draft-fixture-isolation.test.mjs
           tests/garciloga4-intensive-content.test.mjs
           tests/garciloga4-academic-calibration.test.mjs
           tests/garciloga4-draft-governance.test.mjs
