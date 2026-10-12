@@ -1,0 +1,84 @@
+# Garciloga · Piloto Free · Windows + Supabase local (BORRADOR)
+
+**Fecha:** 12/oct/2026. **Alcance:** preparación para ACC-01..05, ACA-01..02, SUP-01. NO aprueba producción ni E2E. Basado en el candidato `d7ba538872ff` de PR #67. Esta rama es independiente y requiere sus propias pruebas GitHub. Cero cambios de Supabase remoto, Stripe, Vercel, perfiles o usuarios reales.
+
+## Paso 1 · Preparar una carpeta limpia
+
+Instala **Git, Node.js 20+**, Docker Desktop con WSL2/Linux containers y la **Supabase CLI Windows** (Scoop, siguiendo la [guía oficial](https://supabase.com/docs/guides/local-development/cli/getting-started)). Usa el ejecutable `supabase` instalado con Scoop; esta app no incluye la CLI como devDependency. No ejecutes `supabase link`, `db push`, `db pull`, `db reset --linked` ni otros comandos de base de datos remota.
+
+En PowerShell:
+
+```powershell
+git clone -b draft/garciloga-local-qa-windows-20261012 https://github.com/Garciloga/codezero.git garciloga-qa-local
+cd garciloga-qa-local
+node --version
+docker --version
+supabase --version
+npm ci
+```
+
+Nunca copies un checkout que ya tenga `.env` o credenciales de producción. El guard rechazará archivos `.env`, `.env.development` o `.env.development.local` en el repositorio. **No compartas claves, cookies, capturas de `supabase status` ni enlaces completos de correo**.
+
+## Paso 2 · Iniciar únicamente el stack local
+
+Comprueba las opciones de la CLI y arranca la pila de Docker con red restringida a loopback:
+
+```powershell
+supabase start --help
+.\scripts\windows\garciloga-local-qa.ps1 -StartStack
+supabase status
+```
+
+El script crea `garciloga-local-loopback` con puerto ligado a `127.0.0.1` y pasa la red a `supabase start --network-id`. Puede descargar imágenes de Docker; no contrata recursos cloud. En tu PC, los servicios esperados son API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323` y buzón Mailpit `http://127.0.0.1:54324`. Mantén la red local privada; no expongas Docker mediante puertos externos.
+
+Si PowerShell impide ejecutar scripts por políticas corporativas, usa únicamente los comandos manuales de la documentación y ajusta la política con tu administrador; no desactives controles de seguridad para ejecutar el script.
+
+## Paso 3 · Crear `.env.local` sin valores remotos
+
+Extrae **solo** las claves de salida de `supabase status` LOCAL y rellena en un editor de texto:
+
+```dotenv
+GARCILOGA_LOCAL_QA=1
+CODEZERO_ENVIRONMENT=sandbox
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clave-publicable-local>
+SUPABASE_SECRET_KEY=<clave-secreta-local>
+NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000
+```
+
+La comprobación acepta claves nuevas con prefijos `sb_publishable_` y `sb_secret_`; si tu CLI entrega JWT legados, revisa documentación/versión en lugar de usar claves productivas. **El prefijo no prueba la procedencia:** verifica manualmente que las claves provienen de la pila que acabas de arrancar. Nunca incluyas `STRIPE_SECRET_KEY`, `DATABASE_URL`, `SUPABASE_ACCESS_TOKEN` o variables Vercel/producción en este archivo.
+
+La configuración `supabase/config.toml` apunta a `127.0.0.1:3000`, y se permiten redirecciones solo hacia `127.0.0.1:3000` y `localhost:3000`. Abre la web usando **exactamente** `http://127.0.0.1:3000` para evitar discrepancias de cookies.
+
+## Paso 4 · Control antes de iniciar la app
+
+```powershell
+node scripts/garciloga-local-qa-preflight.mjs
+.\scripts\windows\garciloga-local-qa.ps1 -CheckApp
+npm run dev
+```
+
+El resultado esperado del guard es `safe_to_prepare_auth_locally: true`, `e2e_certified: false`, `production_approved: false`, y la advertencia `MVP_BASELINE_UNAVAILABLE_LEARNING_AND_TENANTS_BLOCKED`. Si falla, **no ejecutes** `npm run dev`. El guard no accede a red, no imprime secretos ni valida que un servicio esté arrancado; las pruebas reales requieren comprobación posterior. Si Next.js intenta cambiar al puerto 3001, detente y libera 3000.
+
+## Paso 5 · Orden de los ocho recorridos con datos ficticios
+
+| Gate | Qué probar personalmente | Resultado que debe observarse |
+|---|---|---|
+| ACC-01 | Registro de dos alumnos inventados | Auth funciona, un único perfil por usuario, no duplica. **Bloqueado si no existe esquema MVP.** |
+| ACC-02 | Confirmación local de correo en Mailpit; segundo uso del enlace | Primer enlace funciona; repetición denegada, sin exposición de token. |
+| ACC-03 | Login, logout, reabrir navegador en Chromium/Firefox/WebKit | La sesión es persistente o se invalida según la acción, sin identidad cruzada. |
+| ACC-04 | Restablecimiento válido, caducado, reutilizado, PKCE de otro tipo y sesión cambiada | Sólo el usuario dueño del recovery puede cambiar contraseña. |
+| ACC-05 | Cuenta desconocida, límites 429, entradas incorrectas | Mensajes neutros, no enumeración ni reintentos sin control. |
+| ACA-01 | Alumno realiza lección, ejercicio, examen, proyecto y vuelve a entrar | Progreso persistente. **Bloqueado hasta reconstruir baseline MVP local.** |
+| ACA-02 | Dos organizaciones y varios roles; accesos SELECT/UPDATE entre empresas | Lecturas y escrituras cruzadas negadas. **Bloqueado hasta reconstruir baseline MVP local.** |
+| SUP-01 | Alumno crea caso, soporte responde, alumno cierra y reabre; otro alumno intenta ver | Acceso propio, auditoría atómica, permisos mínimos. **Bloqueado hasta migración QA aislada.** |
+
+**Advertencia crítica:** `supabase/config.toml` tiene `[db.migrations] enabled = false`, porque el checkout no contiene el esquema MVP original completo. `supabase start` puede levantar Auth y Mailpit, pero **no** crea por sí mismo las tablas, RLS, triggers y datos del aprendizaje. No cambies `enabled = false` para forzar migraciones. Si falla ACC-01 por ausencia de `profiles`, registra BLOQUEADO POR ESQUEMA, no aprobado. El siguiente trabajo técnico es reconstruir baseline y fixtures **locales y sintéticos** con revisión antes de habilitarlo.
+
+Mailpit solo valida correo capturado localmente, no entrega SMTP real. Pago, asientos empresariales y Stripe Test quedan fuera de este piloto Free.
+
+## Paso 6 · Evidencia y cierre
+
+Para cada gate guarda en **Preparación comercial de Notion** el SHA, fecha, tipo de entorno, actor ficticio, resultado observado, evidencia sin secretos, criterio, revisor y rollback. Usa `PENDING`, `IN_TEST` o `APPROVED_E2E` únicamente cuando corresponde; un PASS de preflight no aprueba ningún gate. Revisa errores en el navegador y reporta únicamente el texto del error sin tokens/keys/correos.
+
+Para detener el stack local: `supabase stop` (consulta `supabase stop --help` antes de usar opciones que eliminen datos). No hay despliegue ni activación pública.
