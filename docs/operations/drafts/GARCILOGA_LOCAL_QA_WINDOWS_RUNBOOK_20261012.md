@@ -72,6 +72,19 @@ node scripts/garciloga-local-schema-inventory.mjs
 
 El inventario explora **solo archivos .sql locales** de `supabase/migrations` y `supabase/sandbox/migrations`, distingue declaraciones observadas de nombres de tabla no encontrados y no importa datos, no abre conexiones, no aplica migraciones y no cambia estados. El repositorio conserva `001_initial.sql` con perfiles y progreso inicial: **esto NO representa el esquema MVP completo actual ni demuestra que las migraciones estén instaladas**. El resultado `safe_to_apply_migrations: false` es deliberado. Un nombre no observado puede estar definido en otro archivo o mediante SQL dinámico; un nombre observado no demuestra RLS correcta ni que funcione un recorrido E2E. Conserva las puertas de academia, empresas y soporte **bloqueadas** hasta reconstrucción y pruebas en PostgreSQL local.
 
+### Paso 4C · Inspección REAL de catálogo en la DB local (solo lectura)
+
+Después de iniciar **únicamente** la pila Supabase local, ejecuta en PowerShell:
+
+```powershell
+node --test tests/garciloga-local-db-readiness.test.mjs
+node scripts/garciloga-local-db-readiness.mjs | Set-Clipboard
+```
+
+El segundo comando **solo genera SQL de lectura de catálogos** y lo copia al portapapeles; **no se conecta a base de datos alguna**. Comprueba que la dirección de Studio sea exactamente `http://127.0.0.1:54323`, que no haya sesión de un Supabase alojado, y pega el SQL en el editor SQL de ese **Studio LOCAL**. Inspecciona 14 indicadores de tablas/Row Level Security/políticas y el trigger `on_auth_user_created`, asociados con ACC-01, ACC-05, ACA-01, ACA-02 y SUP-01. ACC-02..04 requieren además pruebas Auth/Mailpit/navegador; el SQL no las comprueba.
+
+Lectura de resultados: `MISSING_TABLE`, `MISSING_RLS`, `NO_POLICY_FOUND` y `MISSING_TRIGGER` significan bloqueo técnico, pero `PRESENT_NEEDS_E2E` **no significa PASS**; existencia o conteo de políticas no prueba aislamiento ni corrección. El SQL nunca muestra filas de usuarios, correos ni contraseñas y siempre retorna `e2e_certified=false`, `production_approved=false`. **No apliques migraciones ni restaures datos productivos para intentar convertirlo en verde.** Comparte únicamente códigos de diagnóstico y nombres de objetos, sin credenciales. Conserva la matriz de 0/8 E2E hasta ensayos reales.
+
 ## Paso 5 · Orden de los ocho recorridos con datos ficticios
 
 | Gate | Qué probar personalmente | Resultado que debe observarse |
