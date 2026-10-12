@@ -356,5 +356,13 @@
   "Si se requiere confirmar tu correo, revisa": "If email confirmation is required, check",
   "para continuar. La solicitud no confirma que se haya entregado un mensaje.": "to continue. This request does not confirm that any message was delivered.",
   "La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.": "Your recovery session changed or expired. Request a new link.",
-  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "If your account requires confirmation and email service is available, you will receive instructions. If none arrive, check your spam folder or contact support instead of repeatedly submitting requests."
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "If your account requires confirmation and email service is available, you will receive instructions. If none arrive, check your spam folder or contact support instead of repeatedly submitting requests.",
+  "Caso cerrado correctamente.": "Case closed successfully.",
+  "Caso reabierto. Puedes continuar la conversación.": "Case reopened. You can continue the conversation.",
+  "El estado cambió. Actualiza la página antes de intentarlo nuevamente.": "The status has changed. Refresh the page before trying again.",
+  "No pudimos actualizar el caso. Inténtalo más tarde.": "We couldn't update the case. Please try again later.",
+  "Estado de tu caso": "Your case status",
+  "Puedes cerrar tu caso cuando esté resuelto y reabrirlo si necesitas ayuda adicional.": "You can close your case once it's resolved and reopen it if you need more help.",
+  "Cerrar caso": "Close case",
+  "Reabrir caso": "Reopen case"
 }
