@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inspectLocalQa, parseLocalEnv } from '../scripts/garciloga-local-qa-preflight.mjs';
+
+const config = 'project_id = "codezero-workspace-sandbox"\n[db.migrations]\nenabled = false\n';
+const base = () => ({
+  GARCILOGA_LOCAL_QA: '1', CODEZERO_ENVIRONMENT: 'sandbox',
+  NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
+  NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3000',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_local_fixture',
+  SUPABASE_SECRET_KEY: 'sb_secret_local_fixture'
+});
+const inspect = (override = {}, conf = config) => inspectLocalQa({ ...base(), ...override }, conf);
+function denied(report, code) {
+  assert.equal(report.safe_to_prepare_auth_locally, false);
+  assert.ok(report.error_codes.includes(code), JSON.stringify(report.error_codes));
+  assert.equal(report.e2e_certified, false);
+  assert.equal(report.production_approved, false);
+}
+test('strictly local auth preflight never certifies E2E or learning schema', () => {
+  const report = inspect();
+  assert.equal(report.safe_to_prepare_auth_locally, true);
+  assert.equal(report.learning_and_tenant_e2e_ready, false);
+  assert.ok(report.warning_codes.includes('MVP_BASELINE_UNAVAILABLE_LEARNING_AND_TENANTS_BLOCKED'));
+});
+test('no local confirmation or sandbox mode must fail', () => {
+  denied(inspect({ GARCILOGA_LOCAL_QA: '' }), 'LOCAL_QA_CONFIRMATION_REQUIRED');
+  denied(inspect({ CODEZERO_ENVIRONMENT: 'production' }), 'SANDBOX_MODE_REQUIRED');
+});
+test('rejects cloud URL, untrusted hosts, credentials and nonstandard API port', () => {
+  for (const url of ['https://example.supabase.co', 'http://127.0.0.1.evil.invalid:54321', 'http://127.0.0.1:54322', 'http://user:pass@127.0.0.1:54321', 'http://127.0.0.1:54321/?debug=1']) {
+    denied(inspect({ NEXT_PUBLIC_SUPABASE_URL: url }), 'SUPABASE_MUST_BE_LOOPBACK_54321');
+  }
+});
+test('rejects production URLs, wrong frontend port and untrusted redirect origin', () => {
+  for (const url of ['https://garciloga.example.com', 'http://127.0.0.1:3001', 'http://localhost.evil.invalid:3000']) {
+    denied(inspect({ NEXT_PUBLIC_APP_URL: url }), 'APP_MUST_BE_LOOPBACK_3000');
+  }
+});
+test('rejects missing publishable or local secret key', () => {
+  denied(inspect({ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'anon.jwt.or.somevalue' }), 'LOCAL_PUBLISHABLE_KEY_REQUIRED');
+  denied(inspect({ SUPABASE_SECRET_KEY: '' }), 'LOCAL_SECRET_KEY_REQUIRED');
+});
+test('rejects accidentally copied cloud or Stripe configuration', () => {
+  for (const key of ['DATABASE_URL', 'SUPABASE_DB_URL', 'SUPABASE_ACCESS_TOKEN', 'STRIPE_SECRET_KEY', 'STRIPE_TEST_SECRET_KEY']) {
+    denied(inspect({ [key]: 'not-printed' }), 'CLOUD_OR_PAYMENT_ENV_DISALLOWED');
+  }
+  denied(inspect({ VERCEL_TOKEN: 'not-printed' }), 'REMOTE_OR_PRIVILEGED_ENV_DISALLOWED');
+});
+test('refuses missing sandbox marker and migration enablement', () => {
+  denied(inspect({}, config.replace('codezero-workspace-sandbox', 'different-project')), 'LOCAL_PROJECT_CONFIG_REQUIRED');
+  denied(inspect({}, config.replace('enabled = false', 'enabled = true')), 'LOCAL_MIGRATIONS_MUST_STAY_DISABLED');
+});
+test('ignores comment lines and normal quoted local values but rejects repeated names', () => {
+  assert.deepEqual(Object.entries(parseLocalEnv(' # note\nGARCILOGA_LOCAL_QA="1"\nCODEZERO_ENVIRONMENT=sandbox\n')), [['GARCILOGA_LOCAL_QA', '1'], ['CODEZERO_ENVIRONMENT', 'sandbox']]);
+  assert.throws(() => parseLocalEnv('CODEZERO_ENVIRONMENT=production\nCODEZERO_ENVIRONMENT=sandbox'), /LOCAL_ENV_DUPLICATE_KEY/);
+  assert.throws(() => parseLocalEnv('not a key'), /LOCAL_ENV_INVALID_LINE/);
+});
+test('reports no secrets even if invalid values are supplied', () => {
+  const report = inspect({ STRIPE_SECRET_KEY: 'DO_NOT_ECHO', NEXT_PUBLIC_SUPABASE_URL: 'https://private.invalid' });
+  assert.doesNotMatch(JSON.stringify(report), /DO_NOT_ECHO|private.invalid/);
+});
