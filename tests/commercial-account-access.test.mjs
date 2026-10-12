@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  accountEmailFailureMessage,
+  accountEmailRateLimited,
+  accountRecoveryNeutralConfirmation,
+} from "../lib/account-email-feedback.ts";
+
+test("Supabase Auth email rate limits are handled without retry instructions", () => {
+  assert.equal(accountEmailRateLimited({ status: 429 }), true);
+  assert.equal(accountEmailRateLimited({ code: "over_email_send_rate_limit" }), true);
+  assert.equal(accountEmailRateLimited({ code: "email_rate_limit_exceeded" }), true);
+  assert.equal(accountEmailRateLimited({ status: 400, code: "invalid_credentials" }), false);
+  assert.equal(accountEmailRateLimited(null), false);
+  assert.match(accountEmailFailureMessage({ status: 429 }, "recovery"), /límite temporal/);
+  assert.match(accountEmailFailureMessage({ status: 429 }, "signup"), /Evita intentarlo repetidamente/);
+});
+
+test("Account recovery messaging does not reveal existence or promise email delivery", () => {
+  assert.match(accountRecoveryNeutralConfirmation, /Si existe una cuenta/);
+  assert.doesNotMatch(accountRecoveryNeutralConfirmation, /Te enviamos|Enviamos un correo/);
+  assert.doesNotMatch(accountEmailFailureMessage({ code: "email_not_found" }, "recovery"), /email_not_found|no existe esa cuenta/i);
+  assert.doesNotMatch(accountEmailFailureMessage({ message: "sensitive-provider-details" }, "signup"), /sensitive-provider-details/);
+});
+
+test("Recovery page requires verified link and avoids arbitrary password update", () => {
+  const source = readFileSync(new URL("../app/reset-password/page.tsx", import.meta.url), "utf8");
+  assert.match(source, /PASSWORD_RECOVERY/);
+  assert.match(source, /getUser\(\)/);
+  assert.match(source, /linkStatus !== "ready"/);
+  assert.match(source, /updateUser\(\{ password \}\)/);
+  assert.match(source, /enlace.*expirado|enlace.*inválido/i);
+});
+
+test("Login uses neutral reset confirmation and avoids direct email status leaks", () => {
+  const source = readFileSync(new URL("../app/(public)/login/page.tsx", import.meta.url), "utf8");
+  assert.match(source, /resetPasswordForEmail/);
+  assert.match(source, /accountRecoveryNeutralConfirmation/);
+  assert.match(source, /accountEmailFailureMessage/);
+});
+
+test("Existing Stripe recurring billing remains protected behind signed webhook and payment checks", () => {
+  const checkout = readFileSync(new URL("../app/api/stripe/checkout/route.ts", import.meta.url), "utf8");
+  const webhook = readFileSync(new URL("../app/api/stripe/webhook/route.ts", import.meta.url), "utf8");
+  assert.match(checkout, /mode: "subscription"/);
+  assert.match(checkout, /paymentAuthorization !== true/);
+  assert.match(webhook, /constructEvent\(body, signature, webhookSecret\)/);
+  assert.match(webhook, /stripe_webhook_events/);
+  assert.match(webhook, /invoice\.paid/);
+  assert.match(webhook, /invoice\.payment_failed/);
+  // Structural contract only: DOES NOT certify Stripe Test, settlement or a renewal.
+});
