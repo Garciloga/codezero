@@ -109,6 +109,14 @@ const courseStage:Record<CourseId,Department>={
   onboarding:"onboarding",customer_support:"support",workforce_management:"workforce",
   incident_management:"engineering",key_account_management:"customer_success",grc:"compliance",
 };
+const courseViewers:Record<CourseId,readonly TrainingRole[]>={
+  onboarding:["onboarding","customer_success","executive"],
+  customer_support:["support","engineering","incident_commander"],
+  workforce_management:["workforce","support","incident_commander","executive"],
+  incident_management:["engineering","incident_commander","support","legal","communications"],
+  key_account_management:["customer_success","legal","executive","incident_commander"],
+  grc:["compliance","legal","executive","incident_commander"],
+};
 const immutableSort=(a:CrossCourseImpact,b:CrossCourseImpact)=>a.impactId.localeCompare(b.impactId);
 function validateTrustedProjection(state:SimulationState){
   if(state.version!==1 || state.events.length>FARO_ENTERPRISE_STAGES.length)throw Error("INVALID_FARO_STATE");
@@ -136,6 +144,8 @@ export function crossCourseImpacts(state:SimulationState):CrossCourseImpact[]{
 export function permittedCourseImpacts(
   state:SimulationState, course:CourseId, viewerRole:TrainingRole
 ):CrossCourseImpact[]{
+  if(!Object.hasOwn(courseViewers,course))throw Error("UNKNOWN_COURSE");
+  if(!courseViewers[course].includes(viewerRole))return [];
   return crossCourseImpacts(state).filter(x=>x.targetCourses.includes(course)
     &&x.allowedRoles.includes(viewerRole));
 }
