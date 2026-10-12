@@ -2,6 +2,7 @@ import {trustedWorkspaceMutation} from "../../../../lib/workspace-sandbox";
 import {advancedLearner,decodeAdvancedInputs} from "../../../../lib/advanced-assessment-server";
 import {ADVANCED_STAGES,replayAdvancedPartial,sceneFor,advancedSummary,recommendAdvanced} from "../../../../lib/advanced-assessment";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
+import {buildAssessmentDebrief} from "../../../../lib/assessment-debrief";
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req))return Response.json({error:"ORIGIN_FORBIDDEN"},{status:403});
  const text=await req.text().catch(()=>"");
@@ -15,7 +16,7 @@ export async function POST(req:Request){
   const state=replayAdvancedPartial(validated.inputs);
   const complete=state.step===ADVANCED_STAGES.length;
   return Response.json({step:state.step,scene:sceneFor(state),metrics:state.metrics,complete,
-    ...(complete?{summary:advancedSummary(state),recommendations:recommendAdvanced(state)}:{})},{
+    ...(complete?{summary:advancedSummary(state),recommendations:recommendAdvanced(state),debrief:buildAssessmentDebrief(state)}:{})},{
      headers:{"Cache-Control":"no-store"}
     });
  }catch{return Response.json({error:"INVALID_SEQUENCE"},{status:400});}
