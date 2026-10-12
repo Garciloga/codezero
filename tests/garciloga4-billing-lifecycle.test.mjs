@@ -64,6 +64,15 @@ test('F09 and F10 reject any live key or production database in Stripe Test sand
  assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_SECRET_KEY:'sk_live_FAKE'}),/LIVE_KEYS_NOT_ALLOWED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_TEST_SECRET_KEY:'sk_live_BAD'}),/STRIPE_TEST_KEYS_REQUIRED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:'https://production.supabase.co'}),/ISOLATED_SUPABASE_REQUIRED/);
+ assert.equal(assertBillingSandboxConfig({...safe,STRIPE_SECRET_KEY:safe.STRIPE_TEST_SECRET_KEY,
+   STRIPE_WEBHOOK_SECRET:safe.STRIPE_TEST_WEBHOOK_SECRET,
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:safe.STRIPE_TEST_PUBLISHABLE_KEY}),true);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,STRIPE_WEBHOOK_SECRET:"whsec_other"}),/LIVE_KEYS_NOT_ALLOWED/);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,NEXT_PUBLIC_SUPABASE_URL:"https://unrelated.supabase.co"}),/FRONTEND_SUPABASE_ORIGIN_MISMATCH/);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:"https://prod.supabase.co/path/localhost"}),/ISOLATED_SUPABASE_REQUIRED/);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:"https://prod.supabase.co",
+    GARCILOGA_ISOLATED_SUPABASE_APPROVED:"1",GARCILOGA_ISOLATED_SUPABASE_URL:"https://prod.supabase.co",
+    GARCILOGA_PRODUCTION_SUPABASE_URL:"https://prod.supabase.co"}),/ISOLATED_SUPABASE_REQUIRED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,GARCILOGA_BILLING_SANDBOX:'0'}),/BILLING_SANDBOX_OFF/);
 });
 test('malformed or impossible periods and invoices fail closed',()=>{
