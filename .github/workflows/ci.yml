@@ -32,6 +32,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: GRC isolated sandbox migration, two-tenant integrity and denied public access
+        run: npm run test:grc:sandbox
+
       - name: Enterprise scope database checks
         run: node scripts/workspace-db-check.mjs
 
