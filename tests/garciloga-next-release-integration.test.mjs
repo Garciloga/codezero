@@ -20,3 +20,10 @@ test("assessment endpoint keeps origin, authentication and rate limits",()=>{
  assert.match(route,/consumeRateLimit/);
  assert.match(route,/Cache-Control.*no-store/);
 });
+
+const roleHome=readFileSync(new URL("../app/inicio/page.tsx",import.meta.url),"utf8");
+test("new role home remains disabled by default, after authentication check",()=>{
+ assert.match(roleHome,/if \(!user\) redirect\('\/login'\)/);
+ assert.match(roleHome,/GARCILOGA_ROLE_HOME !== '1'/);
+ assert.match(roleHome,/redirect\('\/dashboard'\)/);
+});

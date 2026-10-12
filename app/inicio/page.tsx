@@ -47,6 +47,8 @@ function roadmapItems() {
 export default async function Inicio({searchParams}: PageProps) {
   const {data: {user}} = await getServerUser();
   if (!user) redirect('/login');
+  // Guarded rollout: keep the established dashboard until role-based QA is approved.
+  if (process.env.GARCILOGA_ROLE_HOME !== '1') redirect('/dashboard');
   const params = await searchParams;
   const account = await accountNavigation();
   const org = account?.organization ?? null;
