@@ -3,7 +3,7 @@
   "date": "2026-10-12",
   "state": "DRAFT_HUMAN_REVIEW_ONLY",
   "purpose": "Evidence-led calibration prompts; NOT official exam keys or judgments",
-  "humanRubricsApproved": 1,
+  "humanRubricsApproved": 9,
   "public": false,
   "certificatesIssued": false,
   "probes": [
@@ -251,5 +251,5 @@
       "automaticApproval": false
     }
   ],
-  "rubricApprovalClarification": "A01 rubric professionally approved by owner on 2026-10-12; calibration probes A01-A09 still pending separate decisions, with no approved student evidence and no automatic certificates."
+  "rubricApprovalClarification": "Las nueve rúbricas académicas A01–A09 recibieron dictamen profesional APROBADO del propietario el 12/oct/2026 en versión proposal_2026_10_12_v1. Los nueve ejemplos de calibración conservan verdict:PENDING y NO se aprueban automáticamente; no implica calificaciones de alumnos, cursos publicados ni certificados."
 }

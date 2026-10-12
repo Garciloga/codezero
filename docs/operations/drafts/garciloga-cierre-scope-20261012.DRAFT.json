@@ -1208,14 +1208,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V03",
@@ -1225,14 +1231,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V04",
@@ -1242,14 +1254,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V05",
@@ -1259,14 +1277,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V06",
@@ -1276,14 +1300,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V07",
@@ -1293,14 +1323,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V08",
@@ -1310,14 +1346,20 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     },
     {
       "id": "V09",
@@ -1327,15 +1369,21 @@
       "triaged": true,
       "developedInThisBatch": false,
       "isolatedLiveTestPassed": false,
-      "humanCaseVerdict": "PENDING",
+      "humanCaseVerdict": "APPROVED_RUBRIC_ONLY",
       "publicReady": false,
       "productionReady": false,
       "requires": [
         "versioned_rubric",
         "independent_deliverable_review",
         "owner_human_verdict"
-      ]
+      ],
+      "humanVerdictRecordedAt": "2026-10-12",
+      "humanReviewer": "owner_isaac",
+      "reviewedRubricVersion": "proposal_2026_10_12_v1",
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "approvedTrainingModule": false,
+      "approvedStudentAssessment": false
     }
   ],
-  "academicRubricsApprovedCount": 1
+  "academicRubricsApprovedCount": 9
 }

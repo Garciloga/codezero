@@ -1,9 +1,9 @@
 {
-  "title": "Paquete de rúbricas A01–A09 · dictámenes individuales parciales",
+  "title": "Paquete de rúbricas A01–A09 · 9 dictámenes de rúbrica individuales, publicación bloqueada",
   "dated": "2026-10-12",
   "schemaVersion": 1,
   "ownerGeneralBriefApproval": "yes_2026_10_11",
-  "humanRubricsApproved": 1,
+  "humanRubricsApproved": 9,
   "academicItems": [
     {
       "id": "A01",
@@ -85,11 +85,11 @@
       "title": "Recuperación de implantación atrasada",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -146,7 +146,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A03",
@@ -155,11 +158,11 @@
       "title": "Negociación de renovación con competencia",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -216,7 +219,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A04",
@@ -225,11 +231,11 @@
       "title": "Base de conocimiento para 1,800 tickets",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -286,7 +292,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A05",
@@ -295,11 +304,11 @@
       "title": "Diagnóstico de 600 escalaciones",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -356,7 +365,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A06",
@@ -365,11 +377,11 @@
       "title": "Expansión ante comité ejecutivo",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -426,7 +438,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A07",
@@ -435,11 +450,11 @@
       "title": "PRD de pagos fraccionados",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -496,7 +511,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A08",
@@ -505,11 +523,11 @@
       "title": "Recuperación de 14 clínicas",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -566,7 +584,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     },
     {
       "id": "A09",
@@ -575,11 +596,11 @@
       "title": "Revisión de capacidad y equipo",
       "draftRubricVersion": "proposal_2026_10_12_v1",
       "preservedGeneralBriefApproval": true,
-      "individualRubricApprovedByHuman": false,
-      "humanVerdict": "pending",
-      "reviewerId": null,
-      "reviewedVersion": null,
-      "reviewedAt": null,
+      "individualRubricApprovedByHuman": true,
+      "humanVerdict": "approved",
+      "reviewerId": "owner_isaac",
+      "reviewedVersion": "proposal_2026_10_12_v1",
+      "reviewedAt": "2026-10-12",
       "reviewProcess": {
         "sharedDimensions": [
           {
@@ -636,7 +657,10 @@
       },
       "publishable": false,
       "certificateIssuable": false,
-      "comingSoon": true
+      "comingSoon": true,
+      "reviewerComments": "Sin observaciones adicionales para las seleccionadas.",
+      "reviewerScope": "professional_rubric_approval_only",
+      "studentAssessmentCompleted": false
     }
   ],
   "notes": [
