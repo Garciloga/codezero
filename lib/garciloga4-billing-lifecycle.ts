@@ -83,7 +83,13 @@ export function assertBillingSandboxConfig(env:Record<string,string|undefined>):
    ||!env.STRIPE_TEST_PUBLISHABLE_KEY?.startsWith("pk_test_")
    ||!env.STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_"))
   throw Error("STRIPE_TEST_KEYS_REQUIRED");
- if(env.STRIPE_SECRET_KEY||env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
+ // The isolated app's ordinary Stripe variable names may contain TEST keys.
+ // This permits actual Checkout/Webhook integration tests without any Live key.
+ if((env.STRIPE_SECRET_KEY && env.STRIPE_SECRET_KEY!==env.STRIPE_TEST_SECRET_KEY)
+    ||(env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+      && env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!==env.STRIPE_TEST_PUBLISHABLE_KEY)
+    ||(env.STRIPE_WEBHOOK_SECRET
+      && env.STRIPE_WEBHOOK_SECRET!==env.STRIPE_TEST_WEBHOOK_SECRET))
   throw Error("LIVE_KEYS_NOT_ALLOWED_IN_SANDBOX");
  // Do not use substring matching (production URLs can contain "localhost"
  // in query strings). Remote test servers require an EXACT allowlisted URL.
@@ -98,5 +104,8 @@ export function assertBillingSandboxConfig(env:Record<string,string|undefined>):
    isolated=["http:","https:"].includes(current.protocol)&&(local||remoteApproved);
  } catch {isolated=false;}
  if(!isolated)throw Error("ISOLATED_SUPABASE_REQUIRED");
+ if(env.NEXT_PUBLIC_SUPABASE_URL
+   && new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin!==new URL(env.SUPABASE_URL!).origin)
+  throw Error("FRONTEND_SUPABASE_ORIGIN_MISMATCH");
  return true;
 }
