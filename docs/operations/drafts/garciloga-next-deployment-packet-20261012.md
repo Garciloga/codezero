@@ -91,3 +91,20 @@ La rama de **este documento** no fusiona ninguno de esos códigos; al consolidar
 **Solo especificaciones/bloqueados:** R07 PWA iOS borrador; O01/O02 requieren Auth/RLS/Storage sandbox y restauración, O08/D01 Stripe Test y margen sin Live, O05/O10 aprobación legal, O12 pruebas Android físico y accesibilidad, contenido de los 7 temas académico profundo, R10 OFF y D03 opción de pago On Hold.
 
 [Informe con estado exacto de todas las 45 decisiones y protocolo QA](https://github.com/Garciloga/codezero/blob/feature/garciloga4-master-45-draft-20261012/docs/operations/drafts/garciloga4-master45-validation-and-release-gates-20261012.md). **Nada nuevo activable en producción sin integrar, probar y obtener autorización posterior.**
+
+## Estado verificado del contenido robustecido — 12/oct/2026 (última revisión)
+**PR #63 Draft** commit `4ac717aff61ef831fb5d1df13d5561081f4a07a2`: [GitHub Actions #38223045241](https://github.com/Garciloga/codezero/actions/runs/38223045241) **SUCCESS: 467 pruebas generales, 47 pruebas sintéticas focalizadas, 0 fallos; TypeScript y compilación Next de tipo productivo aprobadas**. GitGuardian SUCCESS. Importante: **no es CI integrada de todas las PR ni prueba real de roles de Supabase ni validación académica humana**.
+
+**Qué SÍ queda apto como CÓDIGO DE BORRADOR PROTEGIDO para considerar en el siguiente paquete, siempre tras integración y autorización:**
+1. Catálogo español inédito de 7 módulos × 5 etapas = **35 desafíos** y 105 decisiones de aprendizaje.
+2. **Siete casos integradores avanzados** con 21 opciones defendibles; cada alternativa explicita beneficio, costo y riesgo y exige cálculos + justificación.
+3. Política pura de cierre de etapa con evidencia distinta verificada y dictamen humano independiente. **No conecta con matrícula ni progreso real**, ni emite certificados.
+4. Material de nueve expedientes de calibración A01–A09; **no hay rúbricas aprobadas (0/9)**.
+5. Biblioteca ficticia de Service Desk, CRM/KAM, GRC, roleplays, Git y postmortems; sin datos reales ni APIs.
+6. Vista de inspección Faro exclusiva owner, no indexable, bajo `GARCILOGA_FARO_INTERNAL_PREVIEW` **OFF** por defecto. Material de prácticas guardado como borrador académico separado de contenidos públicos; guard de imports impide referenciarlo desde una ruta pública.
+
+**Qué NO quedó listo para activar públicamente:** las 35 etapas en la cuenta de un alumno, los siete cursos terminados como rutas comerciales, evaluación server-side con DB real, roles RLS multiempresa, nueve certificados, iOS/Android publicados, pagos/cuotas Stripe Test y traducciones de estos nuevos contenidos (priorizar ES/EN; PT/FR ocultos mientras no haya revisión humana). Solo el código protegido puede pasar a integración, nunca el encendido automático de todas esas funciones.
+
+**Siguiente puerta:** combinar únicamente cambios seleccionados con PR #51/#55/#58/#56 y resolver conflictos en SHA de release nueva; repetir build, Security, Chromium/Firefox/WebKit, QA owner/alumno/manager, revisión editorial y manual Android. Si no pasan, Q02 A exige excluir el módulo defectuoso y conservarlo OFF. **No merger/deploy sin aprobación nueva**.
+
+[Reporte de elegibilidad por componente](https://github.com/Garciloga/codezero/blob/feature/garciloga4-master-45-draft-20261012/docs/operations/drafts/garciloga4-enhanced-content-readiness-20261012.md) · [PR #63](https://github.com/Garciloga/codezero/pull/63).
