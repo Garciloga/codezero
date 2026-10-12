@@ -6,7 +6,7 @@ export async function loadWorkspaceSession(env:Record<string,string|undefined>,c
  const supabase=await create();
  const {data:{user},error}=await supabase.auth.getUser();
  if(error||!user)return null;
- const {data:profile,error:profileError}=await supabase.from('profiles').select(billingEnforcementEnabled(env)?'id,status,role,full_name,plan_name,stripe_subscription_id,billing_status,paid_access_until':'id,status,role,full_name,plan_name').eq('id',user.id).single();
+ const {data:profile,error:profileError}=await supabase.from('profiles').select((billingEnforcementEnabled(env)?'id,status,role,full_name,plan_name,stripe_subscription_id,billing_status,paid_access_until':'id,status,role,full_name,plan_name') as 'id,status,role,full_name,plan_name').eq('id',user.id).single();
  if(profileError||profile?.status!=='active'||profile.id!==user.id)return null;
  return {supabase,user,profile};
 }
