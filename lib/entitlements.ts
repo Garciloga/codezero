@@ -17,7 +17,7 @@ export async function getEntitlements(userId: string) {
   // a separate atomic subscription-period gate before production activation.
   const {data:profile,error:profileError}=await supabase
     .from("profiles")
-    .select("status, role, plan_name, billing_status, stripe_subscription_id, paid_access_until")
+    .select("status, role, plan_name, billing_status, stripe_subscription_id, paid_access_until" as "status, role, plan_name, billing_status, stripe_subscription_id")
     .eq("id",userId).single();
   if(profileError || !profile)throw new Error("BILLING_ENTITLEMENT_UNAVAILABLE");
   const personal=resolvePersonalBillingAccess(profile).effectivePlan;
