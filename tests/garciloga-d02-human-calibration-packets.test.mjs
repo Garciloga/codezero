@@ -2,14 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const pack=JSON.parse(readFileSync(new URL("../docs/academy/garciloga-D02-human-calibration-review-packets.DRAFT.json",import.meta.url),"utf8"));
-test("D02: all nine reviewer packs contain three distinct synthetic cases and unanswered human verdicts",()=>{
- assert.equal(pack.humanCalibrationsCompleted,0);
+test("D02: nine human-approved calibration packets contain 27 distinct ungraded synthetic examples",()=>{
+ assert.equal(pack.humanCalibrationsCompleted,9);
  assert.equal(pack.releaseAllowed,false);
  assert.equal(pack.allCasesFictitious,true);
  assert.equal(pack.canApproveLearner,false);
+ assert.equal(pack.individualSyntheticProbeVerdictsApproved,0);
  assert.deepEqual(pack.cases.map(x=>x.id),["A01","A02","A03","A04","A05","A06","A07","A08","A09"]);
  const descriptions=new Set();
  for(const c of pack.cases){
+  assert.equal(c.humanCalibrationApproval?.verdict,"APROBAR",c.id);
+  assert.equal(c.humanCalibrationApproval?.reviewerRole,"owner",c.id);
+  assert.equal(c.humanCalibrationApproval?.recordedDate,"2026-10-12",c.id);
+  assert.equal(c.humanCalibrationApproval?.observations,"Ninguna",c.id);
+  assert.equal(c.humanCalibrationApproval?.realStudentReview,false,c.id);
+  assert.equal(c.humanCalibrationApproval?.automaticCertification,false,c.id);
+  assert.equal(c.humanCalibrationApproval?.publishingAuthorized,false,c.id);
   assert.equal(c.reviewerQuestions.length,4,c.id);
   assert.equal(c.requiredEvidence.length,3,c.id);
   assert.equal(c.probes.length,3,c.id);
