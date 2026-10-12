@@ -5,7 +5,7 @@
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const DENIED_ENV = [
   'DATABASE_URL', 'DIRECT_URL', 'SUPABASE_DB_URL',
@@ -89,7 +89,7 @@ export function inspectLocalQa(env, configText) {
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
-    const root = resolve(import.meta.dirname, '..');
+    const root = fileURLToPath(new URL('..', import.meta.url));
     // Next.js merges other env files. Stop if the checkout might silently
     // inject cloud credentials from another env file.
     for (const filename of ['.env', '.env.development', '.env.development.local']) {
