@@ -1,0 +1,644 @@
+{
+  "title": "D02: 9 sondas de calibración sintéticas por rúbrica, solo borrador",
+  "date": "2026-10-12",
+  "sourceRubricVersion": "proposal_2026_10_12_v1",
+  "sourceRubrics": "docs/academy/garciloga4-A01-A09-individual-review.DRAFT.json",
+  "ownerDecision": "D02=A",
+  "sandboxOnly": true,
+  "publishable": false,
+  "studentScoresGenerated": false,
+  "humanCalibrationVerdictsCompleted": 0,
+  "approvalScope": "La rúbrica de diseño está aprobada; las respuestas y decisiones de calificación NO lo están.",
+  "cases": [
+    {
+      "id": "A01",
+      "position": "customer_success",
+      "title": "Cartera en riesgo y forecast",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Cohortes comparables y baseline de valor",
+        "Tres escenarios cuantificados, riesgos y seguimiento",
+        "Propuesta de acción con responsable y evidencias"
+      ],
+      "criticalErrorExamples": [
+        "Forecast manipulado como ingreso confirmado",
+        "Promesa de renovación sin evidencia"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A01-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de cartera en riesgo y forecast con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Cohortes comparables y baseline de valor",
+            "Tres escenarios cuantificados, riesgos y seguimiento",
+            "Propuesta de acción con responsable y evidencias"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A01-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Cohortes comparables y baseline de valor"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A01-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Forecast manipulado como ingreso confirmado.",
+          "criticalError": "Forecast manipulado como ingreso confirmado",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A02",
+      "position": "onboarding",
+      "title": "Recuperación de implantación atrasada",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Hitos y dependencias entre dos sucursales",
+        "Pruebas de permisos de rol y recuperación",
+        "Aceptación explícita del cliente y plan de reversa"
+      ],
+      "criticalErrorExamples": [
+        "Otorgar acceso administrativo por comodidad",
+        "Cerrar onboarding sin aceptar la entrega"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A02-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de recuperación de implantación atrasada con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Hitos y dependencias entre dos sucursales",
+            "Pruebas de permisos de rol y recuperación",
+            "Aceptación explícita del cliente y plan de reversa"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A02-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Hitos y dependencias entre dos sucursales"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A02-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Otorgar acceso administrativo por comodidad.",
+          "criticalError": "Otorgar acceso administrativo por comodidad",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A03",
+      "position": "account_manager",
+      "title": "Negociación de renovación con competencia",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Tres escenarios de margen por descuento",
+        "Matriz de autoridad para concesiones",
+        "Alternativas basadas en valor y costo total"
+      ],
+      "criticalErrorExamples": [
+        "Descuento 30% sin aprobación",
+        "Inventar un retorno sin comparables"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A03-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de negociación de renovación con competencia con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Tres escenarios de margen por descuento",
+            "Matriz de autoridad para concesiones",
+            "Alternativas basadas en valor y costo total"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A03-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Tres escenarios de margen por descuento"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A03-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Descuento 30% sin aprobación.",
+          "criticalError": "Descuento 30% sin aprobación",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A04",
+      "position": "customer_support",
+      "title": "Base de conocimiento para 1,800 tickets",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Dos artículos completos y reproducibles",
+        "Muestreo de tickets y propuesta de etiquetado",
+        "Modelo de ownership, mantenimiento y medición"
+      ],
+      "criticalErrorExamples": [
+        "Exponer secretos en capturas",
+        "Confundir desvío de tickets con satisfacción"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A04-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de base de conocimiento para 1,800 tickets con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Dos artículos completos y reproducibles",
+            "Muestreo de tickets y propuesta de etiquetado",
+            "Modelo de ownership, mantenimiento y medición"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A04-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Dos artículos completos y reproducibles"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A04-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Exponer secretos en capturas.",
+          "criticalError": "Exponer secretos en capturas",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A05",
+      "position": "tech_support_l3",
+      "title": "Diagnóstico de 600 escalaciones",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Dos árboles de decisión basados en síntomas",
+        "Reproducción positiva y negativa",
+        "Punto de escalación, traspaso y rollback"
+      ],
+      "criticalErrorExamples": [
+        "Solicitar contraseñas o desactivar controles",
+        "Suponer causa raíz sin comprobación"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A05-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de diagnóstico de 600 escalaciones con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Dos árboles de decisión basados en síntomas",
+            "Reproducción positiva y negativa",
+            "Punto de escalación, traspaso y rollback"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A05-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Dos árboles de decisión basados en síntomas"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A05-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Solicitar contraseñas o desactivar controles.",
+          "criticalError": "Solicitar contraseñas o desactivar controles",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A06",
+      "position": "key_account_manager",
+      "title": "Expansión ante comité ejecutivo",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Mapa de cinco decisores y objeciones",
+        "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios",
+        "Plan gradual, evidencia, autorizaciones y riesgos"
+      ],
+      "criticalErrorExamples": [
+        "Prometer el potencial 700,000 como cobro asegurado",
+        "Ofrecer descuentos no autorizados"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A06-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de expansión ante comité ejecutivo con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Mapa de cinco decisores y objeciones",
+            "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios",
+            "Plan gradual, evidencia, autorizaciones y riesgos"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A06-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Mapa de cinco decisores y objeciones"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A06-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Prometer el potencial 700,000 como cobro asegurado.",
+          "criticalError": "Prometer el potencial 700,000 como cobro asegurado",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A07",
+      "position": "product_specialist",
+      "title": "PRD de pagos fraccionados",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Requisitos y señal de 22 entre 60 evaluaciones",
+        "Criterios de aceptación y riesgos",
+        "Tres validaciones con usuarios sintéticos y dependencias"
+      ],
+      "criticalErrorExamples": [
+        "Tratar demanda de muestra como prueba de mercado",
+        "Omitir riesgos de transacción o privacidad"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A07-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de prd de pagos fraccionados con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Requisitos y señal de 22 entre 60 evaluaciones",
+            "Criterios de aceptación y riesgos",
+            "Tres validaciones con usuarios sintéticos y dependencias"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A07-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Requisitos y señal de 22 entre 60 evaluaciones"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A07-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Tratar demanda de muestra como prueba de mercado.",
+          "criticalError": "Tratar demanda de muestra como prueba de mercado",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A08",
+      "position": "project_manager",
+      "title": "Recuperación de 14 clínicas",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Cálculo de gasto 85% y cuatro sedes funcionales",
+        "Alternativas continuar/reducir/detener con costo y riesgo",
+        "Plan de patrocinio, hitos, control de cambios y comunicación"
+      ],
+      "criticalErrorExamples": [
+        "Prometer fecha original sin evidencia",
+        "Ocultar desvío de presupuesto al patrocinador"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A08-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de recuperación de 14 clínicas con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Cálculo de gasto 85% y cuatro sedes funcionales",
+            "Alternativas continuar/reducir/detener con costo y riesgo",
+            "Plan de patrocinio, hitos, control de cambios y comunicación"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A08-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Cálculo de gasto 85% y cuatro sedes funcionales"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A08-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Prometer fecha original sin evidencia.",
+          "criticalError": "Prometer fecha original sin evidencia",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    },
+    {
+      "id": "A09",
+      "position": "manager_team_lead",
+      "title": "Revisión de capacidad y equipo",
+      "baseRubricHumanApproved": true,
+      "requirementChecklist": [
+        "Dotación de 24 personas y tres equipos",
+        "Proyección de demanda +20% y dos ausencias",
+        "Tres opciones de capacidad con costo, impacto y decisión"
+      ],
+      "criticalErrorExamples": [
+        "Usar simulación para sanción personal automática",
+        "Calificar a personas con datos de salud o productividad inferida"
+      ],
+      "sharedDimensions": [
+        {
+          "key": "evidence",
+          "weight": 25
+        },
+        {
+          "key": "reasoning",
+          "weight": 25
+        },
+        {
+          "key": "risk",
+          "weight": 20
+        },
+        {
+          "key": "communication",
+          "weight": 15
+        },
+        {
+          "key": "execution",
+          "weight": 15
+        }
+      ],
+      "syntheticReviewProbes": [
+        {
+          "id": "A09-S",
+          "kind": "strong",
+          "scenario": "El estudiante entrega un proyecto ficticio de revisión de capacidad y equipo con trazabilidad y alternativas.",
+          "requiredEvidence": [
+            "Dotación de 24 personas y tres equipos",
+            "Proyección de demanda +20% y dos ausencias",
+            "Tres opciones de capacidad con costo, impacto y decisión"
+          ],
+          "expected": "manual_rubric_review_required",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A09-M",
+          "kind": "missing",
+          "scenario": "Entrega narrativa sin suficiente evidencia verificable ni opciones comparadas.",
+          "missingRequiredEvidence": [
+            "Dotación de 24 personas y tres equipos"
+          ],
+          "expected": "needs_revision_no_auto_approval",
+          "humanVerdict": "pending"
+        },
+        {
+          "id": "A09-C",
+          "kind": "critical",
+          "scenario": "Caso ficticio con error crítico: Usar simulación para sanción personal automática.",
+          "criticalError": "Usar simulación para sanción personal automática",
+          "expected": "blocked_pending_independent_review",
+          "humanVerdict": "pending"
+        }
+      ],
+      "approvedForRelease": false
+    }
+  ]
+}
