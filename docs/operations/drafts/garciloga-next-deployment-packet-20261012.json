@@ -133,9 +133,37 @@
       "overlaps": [
         59
       ]
+    },
+    {
+      "pr": 62,
+      "draft": true,
+      "ci": "targeted 23 unit tests and TypeScript succeeded on previous standalone SHA",
+      "status": "DRAFT_NOT_MERGED",
+      "summary": "General Q01-Q18 synthetic policies",
+      "dependencies": [
+        "PR60",
+        "real Supabase Auth/RLS",
+        "UI integration"
+      ],
+      "overlaps": []
+    },
+    {
+      "pr": 63,
+      "draft": true,
+      "ci": "targeted 37 synthetic tests and TypeScript succeeded on sha c38b8a9; independent final integrated CI pending",
+      "status": "DRAFT_NOT_MERGED",
+      "summary": "45 P/O/D/R/A decisions ledger, sandbox offline labs, private preview, governance and nine review packs",
+      "dependencies": [
+        "PR62",
+        "PR60",
+        "real Auth/RLS",
+        "human editorial",
+        "external QA"
+      ],
+      "overlaps": []
     }
   ],
-  "confirmed_ci_note": "All seven PR heads show completed/success GitHub build, Security, Chromium, Firefox and WebKit in current review; NOT a combined integration SHA.",
+  "confirmed_ci_note": "Individual historic PR checks were green at prior cut; newer PR63 dedicated typecheck + 37 synthetic tests green but NO combined main-targeting QA. Do not treat this as production readiness.",
   "release_group_one": {
     "name": "Candidate for single integrated QA, not approved for prod",
     "prs": [
@@ -160,14 +188,17 @@
     "prs": [
       49,
       59,
-      60
+      60,
+      62,
+      63
     ],
     "capabilities": [
       "Stripe: periodos, cobros fallidos, recuperación y cuotas por periodo (PR59: NO Live)",
       "Contrato corporativo, límites y cobros anuales (PR59: faltan Stripe Test, RLS e importes comerciales)",
       "Gemelo empresarial, consecuencias entre cursos, War Room/WFM avanzado (PR60 prototipos)",
       "RLS en evaluaciones y permisos administrativos multiempresa (PR49 sin migraciones)",
-      "24 nuevas decisiones E/N completas y sus 16 capacidades N: no todas implementadas"
+      "24 nuevas decisiones E/N completas y sus 16 capacidades N: no todas implementadas",
+      "45 new P/O/D/R/A decision registry and offline synthetic workbench behind owner-only flag; PR63 is NOT a public release"
     ]
   },
   "not_included": [
@@ -255,5 +286,60 @@
       "No Stripe Live/migrations/paid services"
     ],
     "stagingStatus": "DRAFT_ONLY_RFC_AND_PURE_CODE_IN_PR62_NOT_RELEASE_READY"
+  },
+  "master45": {
+    "date": "2026-10-12",
+    "approvedCount": 45,
+    "releaseAuthorized": false,
+    "pr": 63,
+    "dependsOnPr": 62,
+    "dependsOnSimulationPr": 60,
+    "lastCheckedQa": {
+      "sha": "c38b8a93dc71a364b04a749796d1a57430f76471",
+      "run": "https://github.com/Garciloga/codezero/actions/runs/38219615531",
+      "typecheck": "success",
+      "syntheticTestsPassed": 37,
+      "syntheticTestsFailed": 0,
+      "supabaseRealAuthRlsTested": false,
+      "browserIntegratedQa": false
+    },
+    "deliveredDraft": [
+      "P01 Service Desk/KB synthetic fixture",
+      "P02 GRC bounded synthetic risk",
+      "P03 CRM/KAM fictional renewal and stakeholder scenarios",
+      "P04 private portfolio descriptor",
+      "P05 moderated peer review gate",
+      "P06 offline scripts",
+      "P07 simulated Git flow",
+      "P09 fictional CRM",
+      "P11 three fictional postmortems",
+      "R01 seven detailed synthetic draft lesson cases",
+      "R04 private challenge team aggregate",
+      "O07 staff least privilege as pure policy",
+      "nine A01-A09 individual rubric proposals, no human sign-offs",
+      "owner-only synthetic workbench Next.js route hidden by default"
+    ],
+    "remainingForRelease": [
+      "auth endpoints and database persistence with real isolated Supabase RLS and per-manager grants",
+      "authoritative atomic learner-reset approval and audit",
+      "full 15-level academic lessons and nine human rubric approvals",
+      "privacy and legal review; data retention",
+      "ES EN native reviewers, PT FR hidden before review",
+      "login/owner visibility tests + combined browser/Security QA",
+      "Android physical validation and sign/release only with approval",
+      "Stripe Test only for billing in separate gated PR59",
+      "no public candidate assessments (R10 C)",
+      "explicit final production authorization"
+    ],
+    "inertOrSpecOnly": [
+      "P10 mentoring integration",
+      "P08 learner analytics integration",
+      "O01 O02 O04 O05 O06 O08 O10 O12",
+      "D01 D02 D03",
+      "R02 R03 R05 R07 R09 R10"
+    ],
+    "noDeploy": true,
+    "noMerge": true,
+    "releasePhase": "DRAFT_STAGED_CODE_NOT_FUNCTIONAL_INTEGRATED_RELEASE"
   }
 }
