@@ -41,6 +41,15 @@ export function parseLocalEnv(raw) {
   return env;
 }
 
+/** Detect inherited shell variables that Next.js would prefer over .env.local. */
+export function hasUnsafeShellOverride(shell, fileEnv) {
+  return Object.entries(shell).some(([key, value]) => {
+    const relevant = Object.hasOwn(fileEnv, key) || DENIED_ENV.includes(key) ||
+      /^(STRIPE_|VERCEL_|GARCILOGA_PRODUCTION_|SUPABASE_SERVICE_ROLE_KEY$)/.test(key);
+    return relevant && Boolean(value) && value !== fileEnv[key];
+  });
+}
+
 export function inspectLocalQa(env, configText) {
   const errors = [];
   const warnings = [];
@@ -87,6 +96,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       if (existsSync(resolve(root, filename))) throw new Error('CONFLICTING_ENV_FILE');
     }
     const env = parseLocalEnv(readFileSync(resolve(root, '.env.local'), 'utf8'));
+    if (hasUnsafeShellOverride(process.env, env)) throw new Error('SHELL_ENV_OVERRIDE');
     const config = readFileSync(resolve(root, 'supabase/config.toml'), 'utf8');
     const report = inspectLocalQa(env, config);
     console.log(JSON.stringify(report, null, 2));
@@ -94,7 +104,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   } catch (error) {
     const code = error?.message === 'LOCAL_ENV_DUPLICATE_KEY' ? 'LOCAL_ENV_DUPLICATE_KEY' :
       error?.message === 'LOCAL_ENV_INVALID_LINE' ? 'LOCAL_ENV_INVALID_LINE' :
-      error?.message === 'CONFLICTING_ENV_FILE' ? 'CONFLICTING_ENV_FILE' : 'MISSING_OR_UNREADABLE_LOCAL_CONFIG';
+      error?.message === 'CONFLICTING_ENV_FILE' ? 'CONFLICTING_ENV_FILE' :
+      error?.message === 'SHELL_ENV_OVERRIDE' ? 'SHELL_ENV_OVERRIDE' : 'MISSING_OR_UNREADABLE_LOCAL_CONFIG';
     console.log(JSON.stringify({ safe_to_prepare_auth_locally: false, error_codes: [code], e2e_certified: false, production_approved: false }));
     process.exitCode = 2;
   }
