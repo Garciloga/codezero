@@ -44,7 +44,7 @@ test('F07 annual period preserves 365-day window without monthly reset assumptio
  assert.equal(quotaWindowAt(annual,date('2027-06-01T00:00:00.000Z')).active,true);
 });
 test('F03 drafts have stable dedup keys; no emails or contacts',()=>{
- const before=date('2026-11-10T12:00:00.000Z');
+ const before=date('2026-11-13T12:00:00.000Z');
  const reminders=billingRecoveryDrafts(period,'active',before);
  assert.equal(reminders.length,1);
  assert.ok(reminders.every(x=>x.channel==='in_app'));
