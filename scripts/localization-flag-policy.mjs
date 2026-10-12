@@ -18,7 +18,10 @@ export function translationGate(file,env=process.env){
   'app/learn/draft-progress/page.tsx',
   'app/components/enterprise/draft-decision-review.tsx',
   'app/admin/curriculum/drafts/next-20261011/page.tsx',
-  'app/admin/curriculum/drafts/professional-needs-20261011/page.tsx'
+  'app/admin/curriculum/drafts/professional-needs-20261011/page.tsx',
+  // Owner-only Faro preview is behind GARCILOGA_FARO_INTERNAL_PREVIEW (OFF).
+  // Spanish-only editorial content is warned, not approved for public rollout.
+  'app/internal/faro-lab-preview/page.tsx'
  ].includes(file);
  return authoredSpanishOnly?'warning':mixed&&env.CODEZERO_MIXED_ROUTES==='0'?'warning':'error';
 }
