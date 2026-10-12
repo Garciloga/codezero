@@ -17,7 +17,7 @@ enabled = false
 [db.seed]
 enabled = false
 sql_paths = []
-[local_smtp]
+[inbucket]
 enabled = true
 port = 54324
 smtp_port = 54325
@@ -25,7 +25,7 @@ pop3_port = 54326
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:3000"
-additional_redirect_urls = ["http://127.0.0.1:3000/**", "http://localhost:3000/**"]
+additional_redirect_urls = ["http://127.0.0.1:3000/inicio", "http://127.0.0.1:3000/reset-password", "http://localhost:3000/reset-password"]
 enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 12

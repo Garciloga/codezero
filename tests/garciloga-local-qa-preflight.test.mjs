@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inspectLocalQa, parseLocalEnv, hasUnsafeShellOverride } from '../scripts/garciloga-local-qa-preflight.mjs';
 
-const config = 'project_id = "codezero-workspace-sandbox"\n[db.migrations]\nenabled = false\n';
+const config = 'project_id = "codezero-workspace-sandbox"\n[db.migrations]\nenabled = false\n[inbucket]\nenabled = true\nport = 54324\n[auth]\nsite_url = "http://127.0.0.1:3000"\nadditional_redirect_urls = ["http://127.0.0.1:3000/inicio", "http://127.0.0.1:3000/reset-password", "http://localhost:3000/reset-password"]\n';
 const base = () => ({
   GARCILOGA_LOCAL_QA: '1', CODEZERO_ENVIRONMENT: 'sandbox',
   NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
@@ -68,4 +68,18 @@ test('inherited production shell variables cannot override safe local file', () 
   assert.equal(hasUnsafeShellOverride({ SUPABASE_SERVICE_ROLE_KEY: 'not-printed' }, env), true);
   assert.equal(hasUnsafeShellOverride({ NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL }, env), false);
   assert.equal(hasUnsafeShellOverride({ PATH: '/usr/bin' }, env), false);
+});
+
+test('local QA config rejects open wildcard redirects and cloud site URLs', () => {
+  denied(inspect({}, config.replace('http://127.0.0.1:3000/inicio', 'http://127.0.0.1:3000/**')), 'AUTH_REDIRECT_ALLOWLIST_REQUIRED');
+  denied(inspect({}, config.replace('site_url = "http://127.0.0.1:3000"', 'site_url = "https://cloud.invalid"')), 'LOCAL_AUTH_SITE_URL_REQUIRED');
+  denied(inspect({}, config.replace('[inbucket]', '[local_smtp]')), 'LOCAL_INBUCKET_REQUIRED');
+});
+test('rejects shadow client and remote service configuration from file or shell', () => {
+  denied(inspect({ NEXT_PUBLIC_SUPABASE_ANON_KEY: 'fixture' }), 'UNEXPECTED_LOCAL_ENV_KEY');
+  denied(inspect({ GARCILOGA_SUPPORT_CUSTOMER_STATE: '1' }), 'UNEXPECTED_LOCAL_ENV_KEY');
+  const env = base();
+  assert.equal(hasUnsafeShellOverride({ NEXT_PUBLIC_SUPABASE_ANON_KEY: 'fixture' }, env), true);
+  assert.equal(hasUnsafeShellOverride({ SUPABASE_URL: 'https://cloud.invalid' }, env), true);
+  assert.equal(hasUnsafeShellOverride({ SUPABASE_SECRET_KEY: env.SUPABASE_SECRET_KEY }, env), false);
 });
