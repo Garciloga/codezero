@@ -41,7 +41,7 @@ export type CoursePacket = {
   briefingFactCodes: string[];
   impacts: CrossCourseImpact[];
   visibleMetrics: Partial<BusinessMetrics>;
-  projectedContacts: number;
+  projectedContacts: number|null;
   replayFingerprint: string;
 };
 const allOps:readonly TrainingRole[]=["support","workforce","engineering","incident_commander"];
@@ -185,14 +185,18 @@ export function coursePacket(state:SimulationState,course:CourseId,viewerRole:Tr
     briefingFactCodes:[...new Set(impacts.map(i=>i.factCode))].sort(),
     impacts,
     visibleMetrics:Object.fromEntries(visibleMetrics[viewerRole].map(key=>[key,state.metrics[key]])),
-    projectedContacts,
-    replayFingerprint:state.companyId+":"+events.map(e=>e.id+"="+e.optionId).join("|"),
+    projectedContacts:["customer_support","workforce_management","incident_management"].includes(course)?projectedContacts:null,
+    // Fingerprint includes only facts visible to this role, never raw choices of
+    // hidden departments or the full event log.
+    replayFingerprint:state.companyId+":v1:"+impacts.map(x=>x.impactId).join("|"),
   };
 }
 /** Converts trusted cross-course history into additional contextual workload. */
 export function workloadFromHistory(state:SimulationState){
   validateTrustedProjection(state);
-  return coursePacket(state,"workforce_management","workforce").projectedContacts;
+  const contacts=coursePacket(state,"workforce_management","workforce").projectedContacts;
+  if(contacts===null)throw Error("WFM_VISIBILITY_UNAVAILABLE");
+  return contacts;
 }
 /** Use for QA to prove no accidental duplicate trigger or invalid course key. */
 export function validateCrossCourseRules(){
