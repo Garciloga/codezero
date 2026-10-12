@@ -1,61 +1,130 @@
 "use client";
+
 import LocalizedContent from "../components/localization/client";
-
-
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../lib/supabase";
 import { useRouter } from "next/navigation";
+
+type LinkStatus = "checking" | "ready" | "invalid";
 
 export default function ResetPasswordPage() {
   const supabase = createBrowserSupabase();
   const router = useRouter();
-  const [password,setPassword]=useState("");
-  const [confirm,setConfirm]=useState("");
-  const [msg,setMsg]=useState("");
-  const [busy,setBusy]=useState(false);
+  const [linkStatus, setLinkStatus] = useState<LinkStatus>("checking");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  async function submit(e:FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    let active = true;
+    // Supabase can exchange a recovery PKCE code during browser client initialization.
+    // Also listen for PASSWORD_RECOVERY, which may arrive after the page mounts.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (active && event === "PASSWORD_RECOVERY" && session?.user) {
+        setLinkStatus("ready");
+      }
+    });
+
+    void (async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("error") || new URLSearchParams(window.location.hash.slice(1)).has("error")) {
+        if (active) setLinkStatus("invalid");
+        return;
+      }
+      const code = params.get("code");
+      try {
+        if (!code) {
+          // A normal logged-in session must never authorize recovery on its own.
+          if (active) setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+          return;
+        }
+        // A code must be *exchanged*, not merely present in the URL.
+        // If SSR's browser client already consumed it, only a real
+        // PASSWORD_RECOVERY event observed above can authorize the form.
+        const exchanged = await supabase.auth.exchangeCodeForSession(code);
+        if (!active) return;
+        if (exchanged.error || !exchanged.data.user) {
+          setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+          return;
+        }
+        // Verify the returned identity with Auth, not a client-stored session alone.
+        const identity = await supabase.auth.getUser();
+        if (!active) return;
+        if (!identity.error && identity.data.user?.id === exchanged.data.user.id) {
+          setLinkStatus("ready");
+        } else {
+          setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+        }
+      } catch {
+        if (active) setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+      }
+    })();
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [supabase]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setMsg("");
-
+    if (linkStatus !== "ready") {
+      setMsg("El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo desde Iniciar sesión.");
+      return;
+    }
     if (password.length < 8) {
       setMsg("Usa una contraseña de al menos 8 caracteres.");
       return;
     }
-
     if (password !== confirm) {
       setMsg("Las contraseñas no coinciden.");
       return;
     }
 
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-
-    if (error) {
-      setMsg("El enlace puede haber expirado. Solicita uno nuevo desde Iniciar sesión.");
-      return;
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setMsg("No fue posible guardar la nueva contraseña. Solicita un enlace nuevo si este expiró.");
+        return;
+      }
+      setPassword("");
+      setConfirm("");
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setMsg("No fue posible completar la recuperación. Verifica tu conexión e inténtalo de nuevo.");
+    } finally {
+      setBusy(false);
     }
-
-    router.push("/dashboard");
-    router.refresh();
   }
 
   return (
     <LocalizedContent><main className="wrap">
-      <div className="card" style={{maxWidth:480,margin:"70px auto"}}>
+      <div className="card" style={{ maxWidth: 480, margin: "70px auto" }}>
         <span className="pill">SEGURIDAD</span>
         <h1>Nueva contraseña</h1>
-        <form onSubmit={submit} className="grid">
-          <input type="password" placeholder="Nueva contraseña" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required />
-          <input type="password" placeholder="Confirmar contraseña" minLength={8} value={confirm} onChange={e=>setConfirm(e.target.value)} required />
-          <button className="btn" disabled={busy}>{busy ? "Guardando..." : "Guardar contraseña"}</button>
-        </form>
+        {linkStatus === "checking" && <p role="status">Verificando el enlace de recuperación…</p>}
+        {linkStatus === "invalid" && (
+          <p role="alert">El enlace es inválido o ha expirado. Solicita uno nuevo desde Iniciar sesión.</p>
+        )}
+        {linkStatus === "ready" && (
+          <form onSubmit={submit} className="grid" aria-busy={busy}>
+            <label htmlFor="new-password">Nueva contraseña</label>
+            <input id="new-password" type="password" autoComplete="new-password" minLength={8}
+              value={password} onChange={event => setPassword(event.target.value)} required disabled={busy} />
+            <label htmlFor="confirm-password">Confirmar contraseña</label>
+            <input id="confirm-password" type="password" autoComplete="new-password" minLength={8}
+              value={confirm} onChange={event => setConfirm(event.target.value)} required disabled={busy} />
+            <button className="btn" type="submit" disabled={busy}>{busy ? "Guardando..." : "Guardar contraseña"}</button>
+          </form>
+        )}
         {msg && <p className="muted" role="status" aria-live="polite">{msg}</p>}
         <Link className="btn secondary" href="/login">Volver a iniciar sesión</Link>
       </div>
     </main></LocalizedContent>
   );
 }
-

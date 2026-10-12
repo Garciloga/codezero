@@ -1,0 +1,34 @@
+/**
+ * Commercial access messaging for Supabase Auth.
+ * Never expose whether an email address is registered.
+ * Neither a successful Auth API response nor a delivered link establishes delivery.
+ */
+export type AccountEmailFailure = {
+  status?: number | null;
+  code?: string | null;
+  message?: string | null;
+};
+
+export function accountEmailRateLimited(error: AccountEmailFailure | null | undefined): boolean {
+  if (!error) return false;
+  const code = String(error.code ?? "").toLowerCase();
+  return error.status === 429 ||
+    code === "over_email_send_rate_limit" ||
+    code === "email_rate_limit_exceeded" ||
+    code === "over_request_rate_limit";
+}
+
+export function accountEmailFailureMessage(
+  error: AccountEmailFailure | null | undefined,
+  action: "signup" | "recovery"
+): string {
+  if (accountEmailRateLimited(error)) {
+    return "El servicio de correos llegó a su límite temporal. Evita intentarlo repetidamente y contacta a soporte si necesitas acceso.";
+  }
+  return action === "signup"
+    ? "No pudimos completar el registro. Revisa tus datos o solicita ayuda; si ya tienes cuenta, inicia sesión o recupera tu acceso."
+    : "No pudimos procesar la solicitud de recuperación. Intenta más tarde o contacta a soporte.";
+}
+
+export const accountRecoveryNeutralConfirmation =
+  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.";

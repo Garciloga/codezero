@@ -19,7 +19,7 @@ test("academic drafts are unpublished, progressive, with distinct cases and obje
     for(const u of units){assert.ok(u.teaching.length>220);assert.ok(u.evidence.minWords>=200);assert.ok(u.evidence.required.length>=6);}
     const exam=lvl.assessment??lvl.exam;assert.equal((exam.prompts??exam.tasks).length,8);
     assert.equal((exam.prompts??exam.tasks).reduce((n,a)=>n+a.points,0),100);
-    assert.equal(exam.passingPoints,80);
+    assert.equal(exam.passingPoints,name==="grc-advanced" ? (lvl.number>=8?90:lvl.number>=4?85:80) : 80);
     assert.equal(lvl.decisions.length,2);
     for(const decision of lvl.decisions){assert.equal(decision.options.length,3);assert.equal(new Set(decision.options).size,3);assert.ok(decision.options[decision.correctIndex]);assert.ok(decision.feedback.length>65);count++;}
    }
