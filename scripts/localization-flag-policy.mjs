@@ -4,6 +4,9 @@ export function translationGate(file,env=process.env){
  // Explicit unpublished editor and Spanish-only guide source: report as pending beta,
  // never as a released multilingual course. Public marketing still must be translated.
  const authoredSpanishOnly=[
+  // Garciloga 4.0 synthetic scenario bank is a protected ES-only academic draft.
+  // CI emits warnings until independent EN/PT/FR editorial review; no public release.
+  'lib/garciloga4-simulation.ts',
   'lib/draft-expanded-curriculum.ts',
   'lib/company-help-content.ts',
   'lib/draft-course-assignment-policy.ts',
