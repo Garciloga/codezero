@@ -9,6 +9,8 @@ on:
       - scripts/garciloga-local-qa-preflight.mjs
       - scripts/garciloga-local-schema-inventory.mjs
       - scripts/garciloga-local-db-readiness.mjs
+      - scripts/garciloga-local-smoke.mjs
+      - tests/garciloga-local-smoke.test.mjs
       - tests/garciloga-local-db-readiness.test.mjs
       - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
@@ -30,19 +32,23 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Verify local guard syntax
-        run: node --check scripts/garciloga-local-qa-preflight.mjs
+      - name: Verify local guard and smoke syntax
+        run: |
+          node --check scripts/garciloga-local-qa-preflight.mjs
+          node --check scripts/garciloga-local-smoke.mjs
       - name: Local-only guard safety regressions
         run: node --test tests/garciloga-local-qa-preflight.test.mjs
       - name: Read-only schema inventory regressions
         run: node --test tests/garciloga-local-schema-inventory.test.mjs
       - name: Local DB catalog diagnostic regression tests (no DB connection)
         run: node --test tests/garciloga-local-db-readiness.test.mjs
+      - name: Local transport smoke mocked regressions (NO network)
+        run: node --test tests/garciloga-local-smoke.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
             import fs from "node:fs";
             const config=fs.readFileSync("supabase/config.toml","utf8");
-            if (!/\[db\.migrations\][\s\S]*?enabled\s*=\s*false/.test(config)) process.exit(2);
+            if (!/\\[db\\.migrations\\][\\s\\S]*?enabled\\s*=\\s*false/.test(config)) process.exit(2);
             console.log("PASS local migrations stay disabled; this is not an E2E certification");
           '
