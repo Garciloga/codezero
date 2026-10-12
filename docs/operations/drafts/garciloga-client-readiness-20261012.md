@@ -67,3 +67,68 @@ Contar **17 flujos de aceptación**, no líneas de código ni archivos. Cada flu
 5. Solo después de firma de aceptación y autorización del propietario considerar publicación.
 
 Fuentes: PR #64 (integración Draft), PR #65 (GRC Draft), `docs/stripe-test-checkout-validation.md`, Notion Garciloga HQ / Operación y control / QA real, y evidencias de Vercel, Supabase y Stripe consultadas el 2026-10-12.
+
+## Plan de acción por lotes para el despliegue único — 12/oct/2026
+
+**Propósito:** empaquetar la mayor cantidad de valor comprobado para alumnos, empresas y personal interno; no usar el tamaño del paquete como pretexto para habilitar cambios peligrosos. Se preservan las PR #64 y #65 como borradores y las nuevas mejoras comerciales en #66; solo integrar en una rama de release no productiva después de revisar diffs, resolución de conflictos y pruebas del SHA final. No activar Stripe Live, cambiar planes reales, editar Auth/RLS productivo, emitir certificados ni publicar anuncios en esta fase.
+
+**Fuente de estados programática:** [manifiesto de 17 puertas](./garciloga-commercial-release-gates-20261012.json), revisado por tests de estructura en `tests/garciloga-commercial-release-gates.test.mjs`. El manifiesto es un **control documental verificable**, NO una protección instalada en Vercel ni evidencia de QA end-to-end. La revisión de las nueve rúbricas y los nueve dictámenes humanos de calibración *sintética* ya quedó aprobada y registrada por el propietario el 12/oct (A01–A09); esto NO califica alumnos reales ni valida los cuatro idiomas.
+
+### Orden de trabajo y preparación medible
+
+| Lote | Ventana tentativa (hábiles, CDMX) | Código y actividades | Requisito para Listo para despliegue |
+| --- | --- | --- | --- |
+| B01 · Identidad y correo | 13–20 oct | PR #66, errores Auth 429, enlaces únicos, recuperar contraseña y no enumeración; instrucciones de DNS/SPF/DKIM/DMARC y alternativa de SMTP. | CI/Security y recuperación E2E con proveedor autorizado; sin mandar emails hasta disponer de entorno validado. |
+| B02 · Academia y permisos | 14–26 oct | Reutilizar 9 programas vigentes, elección por puesto, 15 niveles, actividades, intentos, exámenes, entregas y progreso; simular 2 tenants; pruebas de denegación RLS. | Cuentas reales aisladas, trazas de progreso después de logout y revisión de lecturas/escrituras por rol. |
+| B03 · Soporte | 19–28 oct | Reutilizar /help, 35 FAQ, sugerencias, tickets, respuestas, prioridad, cierre y reapertura; ajustar textos a lo publicado. | Ticket E2E alumno→agente→alumno con permisos, recuperación y auditoría. |
+| B04 · Facturación | 15–30 oct | Stripe Test: compra Starter/Pro, firma/idempotencia de webhooks, renewal con Test Clock, pago fallido, upgrade/downgrade, portal, cancelación. | BILL-01..04 aprobados en TEST, eventos y cuotas conciliados, con política de fallo firmada; cero escrituras en Stripe Live. |
+| B05 · Empresas y personal | 22 oct–4 nov | Mínimo cinco asientos, aceptación de invitaciones, managers, asignaciones y roles support/finance; probar con dos organizaciones sintéticas. | TEAM-01, STAFF-01, ausencia de acceso cruzado y trazas de auditoría; finanzas no se habilita sin validación externa. |
+| B06 · Resiliencia y consolidación | 26 oct–10 nov | Android real/deep links y firma release, verificación ES/EN/PT/FR, backup integral Auth+Storage, CI/a11y y prueba rollback; consolidación de PR #64/#66. | 17/17 evidencias para el alcance completo, o un corte públicamente menor con TODO módulo no validado apagado. |
+
+*Las ventanas son metas de planificación, no trabajo automático ni fechas prometidas. Los lotes pueden desarrollarse en paralelo pero las dependencias externas mandan. La validación humana puede retrasar el cierre sin autorizar un bypass.*
+
+### Colas de aprobación independientes
+
+1. **Cola de código seguro e inerte**: scripts, UI accesible, ayuda fiel a producción, tests, detección de errores, documentación. Puede quedar `BORRADOR_LISTO_PARA_PAQUETE_INERTE` tras CI/Security y revisión de conflictos; **sin encender flags**.
+2. **Cola con riesgo de clientes**: Auth/SMTP, RLS/tenants, pagos, renovaciones, cambios de plan, cuotas, asientos, capacidades de staff, notificaciones. Solo `LISTO_PARA_DESPLIEGUE` tras evidencia E2E aislada, QA de seguridad, plan de rollback y validación pertinente.
+3. **Cola académica**: los nueve dictámenes sintéticos A01–A09 **aprobados**, con revisión de progresión real/idiomas pendientes. Capstones y certificados permanecen protegidos hasta examen humano y QA de competencias reales.
+4. **Cola pos-lanzamiento**: 12 programas Coming soon, finanzas México con cálculo fiscal individualizado, certificación nueva, IA externa y add-ons inactivos, iOS, marketing público, sin arrastrarlos a `main` por accidente.
+
+### Qué se podrá publicar según el cierre de pruebas
+
+- **Piloto privado gratuito**: solo alumnos invitados y lecciones/evaluaciones realmente verificadas. Condiciones mínimas ACC-01..05, ACA-01/02, SUP-01, control de Auth/RLS y rollback. Las rutas pendientes y certificados permanecen apagados.
+- **Primeros clientes que pagan individualmente**: piloto privado exitoso + BILL-01..04 en Stripe Test, alertas y atención al cliente verificadas, textos legales y tratamiento fiscal revisados. Nunca se activa por promedio %.
+- **Empresas y empleados de clientes**: además TEAM-01, Staff/manager y permisos segmentados, contrato de asientos y correo de invitación verificado. Personal interno con rol sensible exige STAFF-01 por separado.
+- **Alcance comercial completo definido**: 17/17 puertas aplicables, revisión por módulo/idioma, Android comercial solo si está incluido en la oferta, restauración de datos e intervención humana de release. No equivale a desarrollar un roadmap indefinido.
+
+### Gestión de dependencias externas y responsabilidades
+
+- **Puede ejecutar ingeniería sin credenciales externas:** ampliar tests sintéticos, corregir UX, documentar aceptación, inspeccionar las PR, endurecer RLS en migraciones sandbox y mantener la matriz y manifiesto sincronizados.
+- **Necesita aprobación/intervención del propietario:** proveedor DNS/SMTP y prueba controlada con dirección autorizada; acceso separado a Stripe Test y precios de prueba; crear/autorizar entorno Supabase aislado si no está disponible; instalar y probar APK firmado en dispositivo; indicar régimen fiscal y revisión por contador.
+- **Necesita especialistas humanos:** pruebas de estudiantes y managers con consentimiento, auditoría de traducciones, revisión de capstones/calibración no sintética, seguridad y políticas fiscales/legales.
+- **Nunca copiar claves:** tokens Stripe, SMTP, Supabase secretos y firmas se almacenan solo en gestores/secret stores, no en PR/Notion/chat.
+
+### Reutilización del roadmap existente (no abrir fichas duplicadas)
+
+- `Probar el recorrido completo del alumno` y `Formación por puesto · validar piloto CS y manager v1` cubren B02.
+- `Probar compra, cancelación y pago fallido` cubre B04; conservarlo hasta Stripe Test.
+- `Enterprise: equipos y jerarquía · validación real` cubre B05.
+- `Guardar migración base y confirmar respaldos` cubre recuperación parcial; el componente integral Auth/Storage sigue pendiente.
+- `Activar protección contra contraseñas filtradas` está `Borrador/On Hold` y depende de un plan Supabase superior aún no autorizado: no marcar hecho ni comprar automáticamente.
+- `Beta cerrada con 10 a 20 alumnos`, `Aplicación Garciloga para Android`, `Rutas adicionales y liderazgo · revisión editorial` y LR-01/02/03/04/05/06/07 conservan sus fichas existentes; actualizar estado cuando exista evidencia exacta.
+
+### Ritual de control del lote (sin tareas recurrentes automáticas)
+
+- **Por cambio de código:** issue/ficha existente → rama Draft → commits/tests → CI+Security en SHA exacto → evidencia de QA → revisar conflictos con PR #64 → actualización Notion. No cambiar estado por mera propuesta.
+- **Antes del bloque de despliegue:** congelar el manifest de 17 puertas, inventariar flags, revisar migraciones, secretos, usuarios, dinero, datos externos, test de restauración y SHA. Acordar la lista blanca de funcionalidades a PUBLICAR vs INERTES vs BLOQUEADAS.
+- **Después de una eventual autorización futura:** un solo despliegue promovido de build probado y verificado; smoke autenticado, pagos test en entorno no real, soporte, rollback documentado y actualización de misión/visión/precios/marketing exclusivamente con lo efectivamente público.
+
+### Porcentaje y ETA transparentes
+
+**No modificar porcentaje verificado por agregar planes o tests estáticos.** Base de 17 recorridos: `0/17 certificados E2E` hasta nuevas pruebas, aunque el producto técnico comercial tiene una estimación orientativa histórica de 60–70 %. La seguridad CI verde de una PR solo acredita ese SHA/flujo, no actividad de clientes.
+
+- Ventana objetivo de **piloto privado**, condicionada a P0 y QA: 26/oct–6/nov/2026.
+- Ventana objetivo de **primeros clientes de pago**, condicionada a Stripe Test, soporte, fiscalidad y permisos: 9–27/nov/2026.
+- Ventana tentativo de **cierre completo del alcance definido**, si se aprueban los 17 recorridos y Android/idiomas/backup: 30/nov–18/dic/2026.
+- **Nunca usar 80 % o 95 % como sustituto de un flujo crítico NO aprobado.** Las fechas se posponen si SMTP, Stripe Test, Supabase aislado o QA humana siguen bloqueados.
+
