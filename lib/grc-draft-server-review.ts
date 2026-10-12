@@ -1,4 +1,4 @@
-import {evaluateDraftReview, type DraftReview} from "./draft-review-policy";
+import {evaluateDraftReview, type DraftReview} from "./draft-review-policy.ts";
 
 /**
  * Draft-only server boundary. Caller must resolve actor and membership from
