@@ -1,6 +1,6 @@
 # Garciloga local-only QA helper; never links or modifies hosted Supabase.
 # Requirements: Windows PowerShell, Docker Desktop Linux containers, Node 20+, Supabase CLI.
-param([switch]$StartStack, [switch]$CheckApp)
+param([switch]$StartStack, [switch]$CheckApp, [switch]$Smoke)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -27,6 +27,13 @@ if ($CheckApp) {
   if ($LASTEXITCODE -ne 0) { throw 'Guard rechazo el entorno. NO inicies Next.js.' }
   Write-Host 'Guard OK para preparar Auth local. E2E aun sin certificar; esquema MVP pendiente.'
 }
-if (-not $StartStack -and -not $CheckApp) {
-  Write-Host 'Usa -StartStack o -CheckApp. Nunca ejecuta migraciones o comandos cloud.'
+if ($Smoke) {
+  # Checks the preflight again before any GET. Only fixed loopback URLs.
+  # Use after npm run dev is running in another PowerShell window.
+  & node scripts/garciloga-local-smoke.mjs --run
+  if ($LASTEXITCODE -ne 0) { throw 'Smoke local incompleto. Revisa solo los codigos de diagnostico, nunca secretos.' }
+  Write-Host 'Servicios locales respondieron. Esto NO certifica ACC/ACA/SUP ni E2E.'
+}
+if (-not $StartStack -and -not $CheckApp -and -not $Smoke) {
+  Write-Host 'Usa -StartStack, -CheckApp o -Smoke. Nunca ejecuta migraciones o comandos cloud.'
 }
