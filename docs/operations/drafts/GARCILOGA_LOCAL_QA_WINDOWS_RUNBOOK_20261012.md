@@ -60,6 +60,18 @@ npm run dev
 
 El resultado esperado del guard es `safe_to_prepare_auth_locally: true`, `e2e_certified: false`, `production_approved: false`, y la advertencia `MVP_BASELINE_UNAVAILABLE_LEARNING_AND_TENANTS_BLOCKED`. Si falla, **no ejecutes** `npm run dev`. El guard no accede a red, no imprime secretos ni valida que un servicio esté arrancado; las pruebas reales requieren comprobación posterior. Si Next.js intenta cambiar al puerto 3001, detente y libera 3000.
 
+### Paso 4B · Inventario del esquema local (sin ejecutar SQL)
+
+Antes de probar academia, organizaciones o soporte, ejecuta:
+
+```powershell
+node --test tests/garciloga-local-qa-preflight.test.mjs
+node --test tests/garciloga-local-schema-inventory.test.mjs
+node scripts/garciloga-local-schema-inventory.mjs
+```
+
+El inventario explora **solo archivos .sql locales** de `supabase/migrations` y `supabase/sandbox/migrations`, distingue declaraciones observadas de nombres de tabla no encontrados y no importa datos, no abre conexiones, no aplica migraciones y no cambia estados. El repositorio conserva `001_initial.sql` con perfiles y progreso inicial: **esto NO representa el esquema MVP completo actual ni demuestra que las migraciones estén instaladas**. El resultado `safe_to_apply_migrations: false` es deliberado. Un nombre no observado puede estar definido en otro archivo o mediante SQL dinámico; un nombre observado no demuestra RLS correcta ni que funcione un recorrido E2E. Conserva las puertas de academia, empresas y soporte **bloqueadas** hasta reconstrucción y pruebas en PostgreSQL local.
+
 ## Paso 5 · Orden de los ocho recorridos con datos ficticios
 
 | Gate | Qué probar personalmente | Resultado que debe observarse |

@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export function declaredTables(sql) {
   const clean = sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[^\n]*/g, '');
   const tables = new Set();
-  const re = /\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?(?:(?:public|"public")\s*\.\s*)?("[a-z_][a-z0-9_]*"|[a-z_][a-z0-9_]*)(?!\s*\.)/gi;
+  const re = /\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?(?:(?:public|"public")\s*\.\s*)?("[a-z_][a-z0-9_]*"|[a-z_][a-z0-9_]*)(?![a-z0-9_])(?!\s*\.)/gi;
   for (const match of clean.matchAll(re)) tables.add(match[1].replaceAll('"', '').toLowerCase());
   return [...tables].sort();
 }

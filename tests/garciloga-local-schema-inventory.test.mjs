@@ -9,6 +9,7 @@ test('ignores SQL comments and the auth schema', () => {
     'create table public.profiles(id uuid);',
     'CREATE TABLE IF NOT EXISTS "public"."plans"(id uuid);',
     'create table auth.users(id uuid);',
+    'create table auth.profiles(id uuid);',
     'create table lesson_progress(id uuid);'
   ].join('\n');
   assert.deepEqual(declaredTables(sql), ['lesson_progress', 'plans', 'profiles']);
