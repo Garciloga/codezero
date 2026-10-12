@@ -6,7 +6,7 @@ test("D02: nine distinct approved RUBRICS have 27 synthetic ungraded probes",()=
  assert.equal(fixtures.ownerDecision,"D02=A");
  assert.equal(fixtures.cases.length,9);
  assert.deepEqual(fixtures.cases.map(x=>x.id),["A01","A02","A03","A04","A05","A06","A07","A08","A09"]);
- assert.equal(fixtures.humanCalibrationVerdictsCompleted,0);
+ assert.equal(fixtures.humanCalibrationVerdictsCompleted,9);
  assert.equal(fixtures.sandboxOnly,true);
  assert.equal(fixtures.publishable,false);
  assert.equal(fixtures.studentScoresGenerated,false);
@@ -32,7 +32,12 @@ test("D02: synthetic cases cannot pass themselves or create employment decisions
 test("D02 nine case-specific synthetic scoring anchors respect individual approved rubric, but never confer certification",()=>{
  const expected={strong:88,missing:61,critical:91};
  for(const c of fixtures.cases){
-  assert.equal(c.calibrationStatus,"draft_reference_not_human_approved",c.id);
+  assert.equal(c.calibrationStatus,"human_approved_synthetic_packet_draft_only",c.id);
+  assert.equal(c.calibrationApproval?.verdict,"APROBAR",c.id);
+  assert.equal(c.calibrationApproval?.approvedByRole,"owner",c.id);
+  assert.equal(c.calibrationApproval?.publishingAuthorized,false,c.id);
+  assert.equal(c.calibrationApproval?.studentCertificationAuthorized,false,c.id);
+  assert.equal(c.calibrationApproval?.individualProbeGradesConfirmed,false,c.id);
   assert.equal(c.requiredIndependentHumanReview,true,c.id);
   assert.equal(c.individualReviewerQuestions.length,4,c.id);
   for(const artifact of c.requirementChecklist)assert.ok(c.individualReviewerQuestions.some(q=>q.includes(artifact)),c.id);
@@ -51,6 +56,22 @@ test("D02 nine case-specific synthetic scoring anchors respect individual approv
    if(probe.kind==="critical")assert.ok(h.indicativeTotal>=80&&h.safeInterpretation.includes("bloquear"));
   }
  }
- assert.equal(fixtures.humanCalibrationVerdictsCompleted,0);
+ assert.equal(fixtures.humanCalibrationVerdictsCompleted,9);
  assert.equal(fixtures.studentScoresGenerated,false);
+});
+
+test("D02: approvals change only the nine calibration packet decisions, not 27 probes, certificates or release",()=>{
+ assert.equal(fixtures.cases.filter(c=>c.calibrationApproval?.verdict==="APROBAR").length,9);
+ assert.equal(fixtures.publishable,false);
+ assert.equal(fixtures.studentScoresGenerated,false);
+ for(const c of fixtures.cases){
+  assert.equal(c.approvedForRelease,false);
+  assert.equal(c.calibrationApproval.reviewedDate,"2026-10-12");
+  assert.equal(c.calibrationApproval.observations,"Ninguna");
+  for(const p of c.syntheticReviewProbes){
+   assert.equal(p.humanVerdict,"pending");
+   assert.equal(p.hypotheticalScoringExample.autoApproved,false);
+   assert.equal(p.hypotheticalScoringExample.certificateIssued,false);
+  }
+ }
 });
