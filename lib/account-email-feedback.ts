@@ -32,3 +32,8 @@ export function accountEmailFailureMessage(
 
 export const accountRecoveryNeutralConfirmation =
   "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.";
+
+// A successful signup response without a session does not prove a new account
+// was created or that an email was delivered (Supabase may hide duplicates).
+export const accountSignupNeutralConfirmation =
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.";
