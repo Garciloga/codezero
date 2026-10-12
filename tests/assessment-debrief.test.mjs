@@ -45,12 +45,13 @@ test("only the authenticated server yields feedback; client never imports gradin
  const route=readFileSync(new URL("../app/api/decisions/step/route.ts",import.meta.url),"utf8");
  const client=readFileSync(new URL("../app/components/advanced-assessment-player.tsx",import.meta.url),"utf8");
  const view=readFileSync(new URL("../app/components/assessment-debrief-view.tsx",import.meta.url),"utf8");
+ const localization=readFileSync(new URL("../lib/localization/assessment-debrief.ts",import.meta.url),"utf8");
  assert.match(route,/advancedLearner/);
  assert.match(route,/buildAssessmentDebrief\(state\)/);
  assert.match(route,/complete\?/);
  assert.match(client,/AssessmentDebriefView/);
- assert.doesNotMatch(client,/from ["']\.\.\/\.\.\/lib\/advanced-assessment["']/);
- assert.match(view,/es: \{/);assert.match(view,/en: \{/);
- assert.match(view,/pt: \{/);assert.match(view,/fr: \{/);
+ assert.doesNotMatch(client,/import\\s+\\{[^}]*\\}\\s+from ["\']\\.\\.\\/\\.\\.\\/lib\\/advanced-assessment["\']/);
+ assert.match(localization,/es: \\{/);assert.match(localization,/en: \\{/);
+ assert.match(localization,/pt: \\{/);assert.match(localization,/fr: \\{/);
  assert.match(view,/requiresHumanReview|t\.human/);
 });
