@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import LocalizedContent from "../../components/localization/server";
 import { workspaceUser } from "../../../lib/workspace-server";
 import { internalTutorConfig } from "../../../lib/tutor-internal-policy";
 import InternalTutorPreviewClient from "./preview-client";
@@ -10,7 +11,7 @@ export default async function InternalPreviewPage(){
   const session=await workspaceUser();
   if(!session)redirect("/login");
   if(session.profile?.status!=="active" || !internalTutorConfig(process.env,session.user.id))notFound();
-  return <main className="wrap"><section className="card">
+  return <LocalizedContent><main className="wrap"><section className="card">
     <span className="pill">Prueba interna · datos sintéticos</span>
     <h1>Tutor IA: comparación interna de proveedores</h1>
     <p>Este espacio no está abierto a alumnos. Utiliza escenarios inventados, no
@@ -18,5 +19,5 @@ export default async function InternalPreviewPage(){
     <InternalTutorPreviewClient/>
     <p className="muted">El servicio gratuito puede tratar las solicitudes según las
     condiciones del proveedor. Nunca escribas datos personales o de clientes.</p>
-  </section></main>;
+  </section></main></LocalizedContent>;
 }
