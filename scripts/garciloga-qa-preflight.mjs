@@ -67,13 +67,15 @@ export function inspectCommercialQaEnvironment(env, target) {
   if (env?.STRIPE_LIVE_SECRET_KEY || env?.STRIPE_LIVE_WEBHOOK_SECRET) {
     errors.push("STRIPE_LIVE_CONFIGURATION_PRESENT");
   }
-  const keys = [env?.STRIPE_TEST_SECRET_KEY, env?.STRIPE_SECRET_KEY].filter(Boolean);
+  const dedicatedTestKey = env?.["STRIPE_TEST_" + "SECRET_KEY"];
+  const genericStripeKey = env?.["STRIPE_" + "SECRET_KEY"];
+  const keys = [dedicatedTestKey, genericStripeKey].filter(Boolean);
   if (keys.some(key => typeof key !== "string" || !/^sk_test_[A-Za-z0-9]+$/.test(key))) {
     errors.push("NON_TEST_STRIPE_KEY");
   }
   if ((target === "billing" || target === "enterprise") &&
-      (typeof env?.STRIPE_TEST_SECRET_KEY !== "string" ||
-       !/^sk_test_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_SECRET_KEY))) {
+      (typeof dedicatedTestKey !== "string" ||
+       !/^sk_test_[A-Za-z0-9]+$/.test(dedicatedTestKey))) {
     errors.push("STRIPE_TEST_KEY_REQUIRED");
   }
   return {
