@@ -12,6 +12,9 @@ type PageProps = {
 export default async function TicketPage({ params, searchParams }: PageProps) {
   const { id } = await params;
   const { created, reply, state } = await searchParams;
+  // Draft-only: no public controls until QA and the isolated SQL are ready.
+  const customerStateDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+    process.env.GARCILOGA_SUPPORT_CUSTOMER_STATE === "1";
   const ticketId = Number(id);
   if (!Number.isSafeInteger(ticketId) || ticketId <= 0) notFound();
 
@@ -54,6 +57,7 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
       {state === "stale" && <div className="card notice-error" role="alert">El estado cambió. Actualiza la página antes de intentarlo nuevamente.</div>}
       {state === "error" && <div className="card notice-error" role="alert">No pudimos actualizar el caso. Inténtalo más tarde.</div>}
 
+      {customerStateDraftEnabled && (
       <section className="card" style={{marginTop:18}}>
         <h2>Estado de tu caso</h2>
         <p className="muted">Puedes cerrar tu caso cuando esté resuelto y reabrirlo si necesitas ayuda adicional.</p>
@@ -70,6 +74,7 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
           </form>
         )}
       </section>
+      )}
       <section className="card" style={{marginTop:18}}>
         <h2>Conversación</h2>
         <div style={{display:"grid",gap:12}}>

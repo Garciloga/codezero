@@ -7,6 +7,8 @@ const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf
 test("customer state changes require session, trusted origin and rate limit", () => {
   const api = source("app/api/support/tickets/[id]/state/route.ts");
   assert.match(api, /isTrustedBrowserRequest\(req\)/);
+  assert.match(api, /CODEZERO_ENVIRONMENT !== "sandbox"/);
+  assert.match(api, /GARCILOGA_SUPPORT_CUSTOMER_STATE !== "1"/);
   assert.match(api, /supabase\.auth\.getUser\(\)/);
   assert.match(api, /Number\.isSafeInteger\(ticketId\)/);
   assert.match(api, /consumeRateLimit/);
@@ -31,6 +33,9 @@ test("SQL limits mutations to own active tickets and backend-only access", () =>
 
 test("customer-facing ticket includes closing, reopening and outcome notices", () => {
   const page = source("app/help/tickets/[id]/page.tsx");
+  assert.match(page, /customerStateDraftEnabled/);
+  assert.match(page, /CODEZERO_ENVIRONMENT === "sandbox"/);
+  assert.match(page, /GARCILOGA_SUPPORT_CUSTOMER_STATE === "1"/);
   assert.match(page, /name="action" value="close"/);
   assert.match(page, /name="action" value="reopen"/);
   assert.match(page, /ticket\.status === "closed"/);

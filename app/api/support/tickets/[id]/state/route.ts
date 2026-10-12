@@ -10,6 +10,10 @@ type Context = { params: Promise<{ id: string }> };
 // Inert until the draft RPC passes sandbox review and is formally migrated.
 // Never accept a client-supplied user ID, status, priority or tenant.
 export async function POST(req: Request, { params }: Context) {
+  if (process.env.CODEZERO_ENVIRONMENT !== "sandbox" ||
+      process.env.GARCILOGA_SUPPORT_CUSTOMER_STATE !== "1") {
+    return NextResponse.json({ error: "FEATURE_NOT_ENABLED" }, { status: 404 });
+  }
   if (!isTrustedBrowserRequest(req)) {
     return NextResponse.json({ error: "INVALID_ORIGIN" }, { status: 403 });
   }
