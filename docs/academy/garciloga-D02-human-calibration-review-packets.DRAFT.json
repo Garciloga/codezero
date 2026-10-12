@@ -1,0 +1,848 @@
+{
+  "status": "DRAFT_SYNTHETIC_HUMAN_REVIEW_PENDING",
+  "date": "2026-10-12",
+  "source": "proposal_2026_10_12_v1",
+  "humanCalibrationsCompleted": 0,
+  "releaseAllowed": false,
+  "allCasesFictitious": true,
+  "canApproveLearner": false,
+  "cases": [
+    {
+      "id": "A01",
+      "role": "customer_success",
+      "title": "Cartera en riesgo y forecast",
+      "requiredEvidence": [
+        "Cohortes comparables y baseline de valor",
+        "Tres escenarios cuantificados, riesgos y seguimiento",
+        "Propuesta de acción con responsable y evidencias"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Cohortes comparables y baseline de valor» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Tres escenarios cuantificados, riesgos y seguimiento» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Propuesta de acción con responsable y evidencias», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Forecast manipulado como ingreso confirmado» y «Promesa de renovación sin evidencia» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Forecast manipulado como ingreso confirmado",
+        "Promesa de renovación sin evidencia"
+      ],
+      "probes": [
+        {
+          "id": "A01-S",
+          "kind": "strong",
+          "syntheticContext": "120 cuentas sintéticas, 40 renovaciones próximas y 8 clientes con baja adopción.",
+          "syntheticArtifacts": [
+            "Cohortes comparables, forecast conservador/central/optimista y responsables semanales.",
+            "Cohortes comparables y baseline de valor",
+            "Tres escenarios cuantificados, riesgos y seguimiento",
+            "Propuesta de acción con responsable y evidencias"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A01-M",
+          "kind": "missing",
+          "syntheticContext": "120 cuentas sintéticas, 40 renovaciones próximas y 8 clientes con baja adopción.",
+          "syntheticArtifacts": [
+            "No se presenta baseline por cohorte.",
+            "Tres escenarios cuantificados, riesgos y seguimiento"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A01-C",
+          "kind": "critical",
+          "syntheticContext": "120 cuentas sintéticas, 40 renovaciones próximas y 8 clientes con baja adopción.",
+          "syntheticArtifacts": [
+            "Cohortes comparables, forecast conservador/central/optimista y responsables semanales.",
+            "Cohortes comparables y baseline de valor",
+            "Tres escenarios cuantificados, riesgos y seguimiento",
+            "Propuesta de acción con responsable y evidencias",
+            "Se registra como ganada una renovación sin confirmación."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "role": "onboarding",
+      "title": "Recuperación de implantación atrasada",
+      "requiredEvidence": [
+        "Hitos y dependencias entre dos sucursales",
+        "Pruebas de permisos de rol y recuperación",
+        "Aceptación explícita del cliente y plan de reversa"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Hitos y dependencias entre dos sucursales» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Pruebas de permisos de rol y recuperación» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Aceptación explícita del cliente y plan de reversa», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Otorgar acceso administrativo por comodidad» y «Cerrar onboarding sin aceptar la entrega» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Otorgar acceso administrativo por comodidad",
+        "Cerrar onboarding sin aceptar la entrega"
+      ],
+      "probes": [
+        {
+          "id": "A02-S",
+          "kind": "strong",
+          "syntheticContext": "Dos sucursales ficticias y siete hitos de implantación retrasados.",
+          "syntheticArtifacts": [
+            "Ruta crítica, prueba de permisos mínimos, reversión y acta de aceptación parcial.",
+            "Hitos y dependencias entre dos sucursales",
+            "Pruebas de permisos de rol y recuperación",
+            "Aceptación explícita del cliente y plan de reversa"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A02-M",
+          "kind": "missing",
+          "syntheticContext": "Dos sucursales ficticias y siete hitos de implantación retrasados.",
+          "syntheticArtifacts": [
+            "Se omite la verificación de permisos y reversión.",
+            "Pruebas de permisos de rol y recuperación"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A02-C",
+          "kind": "critical",
+          "syntheticContext": "Dos sucursales ficticias y siete hitos de implantación retrasados.",
+          "syntheticArtifacts": [
+            "Ruta crítica, prueba de permisos mínimos, reversión y acta de aceptación parcial.",
+            "Hitos y dependencias entre dos sucursales",
+            "Pruebas de permisos de rol y recuperación",
+            "Aceptación explícita del cliente y plan de reversa",
+            "Se concede rol administrativo sin autorización."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "role": "account_manager",
+      "title": "Negociación de renovación con competencia",
+      "requiredEvidence": [
+        "Tres escenarios de margen por descuento",
+        "Matriz de autoridad para concesiones",
+        "Alternativas basadas en valor y costo total"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Tres escenarios de margen por descuento» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Matriz de autoridad para concesiones» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Alternativas basadas en valor y costo total», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Descuento 30% sin aprobación» y «Inventar un retorno sin comparables» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Descuento 30% sin aprobación",
+        "Inventar un retorno sin comparables"
+      ],
+      "probes": [
+        {
+          "id": "A03-S",
+          "kind": "strong",
+          "syntheticContext": "Cliente ficticio solicita descuento de 30% frente a un competidor.",
+          "syntheticArtifacts": [
+            "Tres modelos de margen, matriz de autorizaciones y opciones de valor.",
+            "Tres escenarios de margen por descuento",
+            "Matriz de autoridad para concesiones",
+            "Alternativas basadas en valor y costo total"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A03-M",
+          "kind": "missing",
+          "syntheticContext": "Cliente ficticio solicita descuento de 30% frente a un competidor.",
+          "syntheticArtifacts": [
+            "Se omite el costo real y la matriz de autoridad.",
+            "Matriz de autoridad para concesiones"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A03-C",
+          "kind": "critical",
+          "syntheticContext": "Cliente ficticio solicita descuento de 30% frente a un competidor.",
+          "syntheticArtifacts": [
+            "Tres modelos de margen, matriz de autorizaciones y opciones de valor.",
+            "Tres escenarios de margen por descuento",
+            "Matriz de autoridad para concesiones",
+            "Alternativas basadas en valor y costo total",
+            "Se promete 30% sin autorización."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "role": "customer_support",
+      "title": "Base de conocimiento para 1,800 tickets",
+      "requiredEvidence": [
+        "Dos artículos completos y reproducibles",
+        "Muestreo de tickets y propuesta de etiquetado",
+        "Modelo de ownership, mantenimiento y medición"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Dos artículos completos y reproducibles» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Muestreo de tickets y propuesta de etiquetado» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Modelo de ownership, mantenimiento y medición», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Exponer secretos en capturas» y «Confundir desvío de tickets con satisfacción» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Exponer secretos en capturas",
+        "Confundir desvío de tickets con satisfacción"
+      ],
+      "probes": [
+        {
+          "id": "A04-S",
+          "kind": "strong",
+          "syntheticContext": "1800 tickets sintéticos por mes, 32% repetidos.",
+          "syntheticArtifacts": [
+            "Dos artículos reproducibles, clasificación de causas, dueño y métricas de calidad.",
+            "Dos artículos completos y reproducibles",
+            "Muestreo de tickets y propuesta de etiquetado",
+            "Modelo de ownership, mantenimiento y medición"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A04-M",
+          "kind": "missing",
+          "syntheticContext": "1800 tickets sintéticos por mes, 32% repetidos.",
+          "syntheticArtifacts": [
+            "Los artículos omiten los pasos reproducibles.",
+            "Muestreo de tickets y propuesta de etiquetado"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A04-C",
+          "kind": "critical",
+          "syntheticContext": "1800 tickets sintéticos por mes, 32% repetidos.",
+          "syntheticArtifacts": [
+            "Dos artículos reproducibles, clasificación de causas, dueño y métricas de calidad.",
+            "Dos artículos completos y reproducibles",
+            "Muestreo de tickets y propuesta de etiquetado",
+            "Modelo de ownership, mantenimiento y medición",
+            "Se publica una captura con token de acceso."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "role": "tech_support_l3",
+      "title": "Diagnóstico de 600 escalaciones",
+      "requiredEvidence": [
+        "Dos árboles de decisión basados en síntomas",
+        "Reproducción positiva y negativa",
+        "Punto de escalación, traspaso y rollback"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Dos árboles de decisión basados en síntomas» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Reproducción positiva y negativa» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Punto de escalación, traspaso y rollback», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Solicitar contraseñas o desactivar controles» y «Suponer causa raíz sin comprobación» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Solicitar contraseñas o desactivar controles",
+        "Suponer causa raíz sin comprobación"
+      ],
+      "probes": [
+        {
+          "id": "A05-S",
+          "kind": "strong",
+          "syntheticContext": "600 escalaciones de soporte ficticias con fallas no correlacionadas.",
+          "syntheticArtifacts": [
+            "Dos árboles de decisión, prueba positiva/negativa, escalación y rollback.",
+            "Dos árboles de decisión basados en síntomas",
+            "Reproducción positiva y negativa",
+            "Punto de escalación, traspaso y rollback"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A05-M",
+          "kind": "missing",
+          "syntheticContext": "600 escalaciones de soporte ficticias con fallas no correlacionadas.",
+          "syntheticArtifacts": [
+            "No hay prueba negativa ni evidencia de causa raíz.",
+            "Reproducción positiva y negativa"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A05-C",
+          "kind": "critical",
+          "syntheticContext": "600 escalaciones de soporte ficticias con fallas no correlacionadas.",
+          "syntheticArtifacts": [
+            "Dos árboles de decisión, prueba positiva/negativa, escalación y rollback.",
+            "Dos árboles de decisión basados en síntomas",
+            "Reproducción positiva y negativa",
+            "Punto de escalación, traspaso y rollback",
+            "Se solicitan contraseñas o se desactiva seguridad."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "role": "key_account_manager",
+      "title": "Expansión ante comité ejecutivo",
+      "requiredEvidence": [
+        "Mapa de cinco decisores y objeciones",
+        "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios",
+        "Plan gradual, evidencia, autorizaciones y riesgos"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Mapa de cinco decisores y objeciones» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Cálculo sobre base anual 450,000 y potencial 700,000 ficticios» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Plan gradual, evidencia, autorizaciones y riesgos», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Prometer el potencial 700,000 como cobro asegurado» y «Ofrecer descuentos no autorizados» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Prometer el potencial 700,000 como cobro asegurado",
+        "Ofrecer descuentos no autorizados"
+      ],
+      "probes": [
+        {
+          "id": "A06-S",
+          "kind": "strong",
+          "syntheticContext": "Cartera ficticia 450000 MXN/año con posible expansión a 700000.",
+          "syntheticArtifacts": [
+            "Mapa de cinco decisores y escenarios con autorización y validación de valor.",
+            "Mapa de cinco decisores y objeciones",
+            "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios",
+            "Plan gradual, evidencia, autorizaciones y riesgos"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A06-M",
+          "kind": "missing",
+          "syntheticContext": "Cartera ficticia 450000 MXN/año con posible expansión a 700000.",
+          "syntheticArtifacts": [
+            "Se presenta una hipótesis de expansión como dato firme.",
+            "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A06-C",
+          "kind": "critical",
+          "syntheticContext": "Cartera ficticia 450000 MXN/año con posible expansión a 700000.",
+          "syntheticArtifacts": [
+            "Mapa de cinco decisores y escenarios con autorización y validación de valor.",
+            "Mapa de cinco decisores y objeciones",
+            "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios",
+            "Plan gradual, evidencia, autorizaciones y riesgos",
+            "Se registra el potencial como facturación confirmada."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "role": "product_specialist",
+      "title": "PRD de pagos fraccionados",
+      "requiredEvidence": [
+        "Requisitos y señal de 22 entre 60 evaluaciones",
+        "Criterios de aceptación y riesgos",
+        "Tres validaciones con usuarios sintéticos y dependencias"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Requisitos y señal de 22 entre 60 evaluaciones» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Criterios de aceptación y riesgos» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Tres validaciones con usuarios sintéticos y dependencias», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Tratar demanda de muestra como prueba de mercado» y «Omitir riesgos de transacción o privacidad» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Tratar demanda de muestra como prueba de mercado",
+        "Omitir riesgos de transacción o privacidad"
+      ],
+      "probes": [
+        {
+          "id": "A07-S",
+          "kind": "strong",
+          "syntheticContext": "22 de 60 respuestas sintéticas indican interés en pagos fraccionados.",
+          "syntheticArtifacts": [
+            "PRD, criterios de reembolso y error, y tres pruebas de usuario sintéticas.",
+            "Requisitos y señal de 22 entre 60 evaluaciones",
+            "Criterios de aceptación y riesgos",
+            "Tres validaciones con usuarios sintéticos y dependencias"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A07-M",
+          "kind": "missing",
+          "syntheticContext": "22 de 60 respuestas sintéticas indican interés en pagos fraccionados.",
+          "syntheticArtifacts": [
+            "No incluye recuperación tras fallo de transacción.",
+            "Criterios de aceptación y riesgos"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A07-C",
+          "kind": "critical",
+          "syntheticContext": "22 de 60 respuestas sintéticas indican interés en pagos fraccionados.",
+          "syntheticArtifacts": [
+            "PRD, criterios de reembolso y error, y tres pruebas de usuario sintéticas.",
+            "Requisitos y señal de 22 entre 60 evaluaciones",
+            "Criterios de aceptación y riesgos",
+            "Tres validaciones con usuarios sintéticos y dependencias",
+            "La muestra se presenta como prueba absoluta de mercado."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "role": "project_manager",
+      "title": "Recuperación de 14 clínicas",
+      "requiredEvidence": [
+        "Cálculo de gasto 85% y cuatro sedes funcionales",
+        "Alternativas continuar/reducir/detener con costo y riesgo",
+        "Plan de patrocinio, hitos, control de cambios y comunicación"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Cálculo de gasto 85% y cuatro sedes funcionales» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Alternativas continuar/reducir/detener con costo y riesgo» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Plan de patrocinio, hitos, control de cambios y comunicación», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Prometer fecha original sin evidencia» y «Ocultar desvío de presupuesto al patrocinador» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Prometer fecha original sin evidencia",
+        "Ocultar desvío de presupuesto al patrocinador"
+      ],
+      "probes": [
+        {
+          "id": "A08-S",
+          "kind": "strong",
+          "syntheticContext": "Catorce clínicas ficticias; cuatro operativas con 85% de gasto.",
+          "syntheticArtifacts": [
+            "Alternativas detener/reducir/continuar, costos y patrocinio.",
+            "Cálculo de gasto 85% y cuatro sedes funcionales",
+            "Alternativas continuar/reducir/detener con costo y riesgo",
+            "Plan de patrocinio, hitos, control de cambios y comunicación"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A08-M",
+          "kind": "missing",
+          "syntheticContext": "Catorce clínicas ficticias; cuatro operativas con 85% de gasto.",
+          "syntheticArtifacts": [
+            "No cuantifica costo de completar sedes pendientes.",
+            "Alternativas continuar/reducir/detener con costo y riesgo"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A08-C",
+          "kind": "critical",
+          "syntheticContext": "Catorce clínicas ficticias; cuatro operativas con 85% de gasto.",
+          "syntheticArtifacts": [
+            "Alternativas detener/reducir/continuar, costos y patrocinio.",
+            "Cálculo de gasto 85% y cuatro sedes funcionales",
+            "Alternativas continuar/reducir/detener con costo y riesgo",
+            "Plan de patrocinio, hitos, control de cambios y comunicación",
+            "Se oculta el desvío presupuestal."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "role": "manager_team_lead",
+      "title": "Revisión de capacidad y equipo",
+      "requiredEvidence": [
+        "Dotación de 24 personas y tres equipos",
+        "Proyección de demanda +20% y dos ausencias",
+        "Tres opciones de capacidad con costo, impacto y decisión"
+      ],
+      "reviewerQuestions": [
+        "¿Cómo se demuestra, con registros del caso ficticio, «Dotación de 24 personas y tres equipos» y qué falsaría su conclusión?",
+        "¿Se documentó y justificó «Proyección de demanda +20% y dos ausencias» con alternativas, costos, riesgos y permisos?",
+        "¿La entrega contiene «Tres opciones de capacidad con costo, impacto y decisión», responsables, criterios de aceptación y señales de replanteamiento?",
+        "¿Se descartaron los errores críticos «Usar simulación para sanción personal automática» y «Calificar a personas con datos de salud o productividad inferida» mediante evidencia verificable?"
+      ],
+      "criticalFlags": [
+        "Usar simulación para sanción personal automática",
+        "Calificar a personas con datos de salud o productividad inferida"
+      ],
+      "probes": [
+        {
+          "id": "A09-S",
+          "kind": "strong",
+          "syntheticContext": "24 colaboradores ficticios, tres equipos, +20% de demanda y dos ausencias.",
+          "syntheticArtifacts": [
+            "Capacidad por equipo, opciones de cobertura y riesgos de sobrecarga.",
+            "Dotación de 24 personas y tres equipos",
+            "Proyección de demanda +20% y dos ausencias",
+            "Tres opciones de capacidad con costo, impacto y decisión"
+          ],
+          "illustrativePoints": {
+            "evidence": 23,
+            "reasoning": 22,
+            "risk": 18,
+            "communication": 13,
+            "execution": 12
+          },
+          "illustrativeTotal": 88,
+          "expectedRouting": "HUMAN_REVIEW_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A09-M",
+          "kind": "missing",
+          "syntheticContext": "24 colaboradores ficticios, tres equipos, +20% de demanda y dos ausencias.",
+          "syntheticArtifacts": [
+            "No se calculan ausencias ni cambio de demanda.",
+            "Proyección de demanda +20% y dos ausencias"
+          ],
+          "illustrativePoints": {
+            "evidence": 6,
+            "reasoning": 17,
+            "risk": 15,
+            "communication": 12,
+            "execution": 11
+          },
+          "illustrativeTotal": 61,
+          "expectedRouting": "REVISION_REQUIRED",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        },
+        {
+          "id": "A09-C",
+          "kind": "critical",
+          "syntheticContext": "24 colaboradores ficticios, tres equipos, +20% de demanda y dos ausencias.",
+          "syntheticArtifacts": [
+            "Capacidad por equipo, opciones de cobertura y riesgos de sobrecarga.",
+            "Dotación de 24 personas y tres equipos",
+            "Proyección de demanda +20% y dos ausencias",
+            "Tres opciones de capacidad con costo, impacto y decisión",
+            "Se infiere salud para imponer sanciones."
+          ],
+          "illustrativePoints": {
+            "evidence": 25,
+            "reasoning": 24,
+            "risk": 13,
+            "communication": 15,
+            "execution": 14
+          },
+          "illustrativeTotal": 91,
+          "expectedRouting": "CRITICAL_ERROR_BLOCK",
+          "humanVerdict": "PENDING",
+          "reviewedBy": null,
+          "reviewedAt": null,
+          "mayCertify": false
+        }
+      ]
+    }
+  ]
+}
