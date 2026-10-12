@@ -1,3 +1,6 @@
+import {billingEnforcementEnabled,resolvePersonalBillingAccess} from "../../lib/garciloga-billing-policy";
+import {effectiveLearningPlan} from "../../lib/company-learning-server";
+import SubscriptionAccessBanner from "../components/subscription-access-banner";
 import {positionState} from '../../lib/position-server';
 import {positionProgram} from '../../lib/position-curriculum';
 import {localeContext} from '../../lib/localization/server';
@@ -54,7 +57,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end")
+    .select(billingEnforcementEnabled() ? "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end, stripe_subscription_id, paid_access_until, status" : "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end")
     .eq("id", user.id)
     .single();
 
@@ -126,7 +129,10 @@ export default async function Dashboard({ searchParams }: PageProps) {
       ? 0
       : Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
 
-  const nextRoute=learningLevels.find(l=>!passedLevels.has(l.level_number)&&isLevelUnlocked(l.level_number,passedLevels)&&isLevelIncludedInPlan(l.level_number,profile?.plan_name??ent.plan_name,profile?.role));
+  const billingDecision=billingEnforcementEnabled()&&profile?resolvePersonalBillingAccess(profile):null;
+  const billingPlan=billingDecision?await effectiveLearningPlan(user.id,billingDecision.effectivePlan):(profile?.plan_name??ent.plan_name);
+  const subscriptionBlocked=Boolean(billingDecision?.blocked&&billingPlan==="free");
+  const nextRoute=learningLevels.find(l=>!passedLevels.has(l.level_number)&&isLevelUnlocked(l.level_number,passedLevels)&&isLevelIncludedInPlan(l.level_number,billingPlan,profile?.role));
   const nextLesson=nextRoute?lessonRows.find(l=>l.level_id===nextRoute.id&&!completedLessonIds.has(Number(l.id))):null;
   // Job training is the primary product; the pre-existing programming route
   // stays intact, accessible below as an optional technical specialization.
@@ -178,6 +184,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
         </div>
       </div>
 
+      {subscriptionBlocked && billingDecision && <SubscriptionAccessBanner decision={billingDecision}/>}
       {checkout === "success" && (
         <div className="card" style={{ marginBottom: 18 }}>
           <b>Checkout finalizado; estamos verificando el pago.</b>
