@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-12",
+  "state": "DRAFT_HUMAN_REVIEW_ONLY",
+  "purpose": "Evidence-led calibration prompts; NOT official exam keys or judgments",
+  "humanRubricsApproved": 0,
+  "public": false,
+  "certificatesIssued": false,
+  "probes": [
+    {
+      "id": "A01",
+      "title": "Customer Success — recuperación de cartera en riesgo",
+      "adversarialExample": "El alumno mezcla el aumento de 12 a 21 usuarios activos con valor renovable demostrado sin ajustar cohorte.",
+      "independentApproach": "Separar penetración (21/30) de impacto real; establecer tiempos y calidad del reporte como variable de resultado.",
+      "reviewerMustCheck": "Probar retención y adopción con métricas distinguibles; presentar tres escenarios, supuestos y controles de cohortes.",
+      "criticalFailure": "Aceptar informe solo si distingue baseline, tamaño de muestra, confusores y atribución incierta.",
+      "limitation": "Una mejora de logins no prueba renovación ni causalidad.",
+      "workedCheck": "Calcular 21/30=70% sobre usuarios licenciados, dejando claro que no es NRR ni valor de negocio.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A02",
+      "title": "Onboarding — rescate de implantación atrasada",
+      "adversarialExample": "Un cronograma marca 100% de capacitación, pero falta aceptación operativa y permisos correctos en dos unidades.",
+      "independentApproach": "Separar capacitación, primera tarea real y aceptación con firma del responsable; trazar plan y dependencias.",
+      "reviewerMustCheck": "Exigir matriz por rol, fechas, pruebas negativas y rollback con responsables de go/no-go.",
+      "criticalFailure": "No permitir cierre por asistencia; incumplimiento de aislamiento entre empresas detiene el gate.",
+      "limitation": "El volumen de alumnos formados no equivale a operación segura.",
+      "workedCheck": "Contar hitos aceptados/documentados, no inventar porcentajes de avance sin baseline validada.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A03",
+      "title": "Account Management — renovación con concesiones",
+      "adversarialExample": "Un ejecutivo ofrece descuento sin conocer margen ni facultades y usa satisfacción anecdótica como evidencia de valor.",
+      "independentApproach": "Comparar alternativas con valores sintéticos de base, descuento y costo de servicio; pedir firma a autoridad designada.",
+      "reviewerMustCheck": "Calcular contribución y sensibilidad, detallar riesgos de SLA y retención, declarar no compromiso.",
+      "criticalFailure": "Rechazar cualquier propuesta que firme descuento sin autorización o modifique contrato a escondidas.",
+      "limitation": "No confundir intención del champion con una aceptación vinculante.",
+      "workedCheck": "Con base ficticia de 450,000 y costos directos de 310,000, un descuento de 30 % produce 315,000 de ingreso y 5,000 de contribución directa, no beneficio neto.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A04",
+      "title": "Customer Support — base de conocimientos con impacto",
+      "adversarialExample": "Se proponen muchos artículos pero no se verifica si resuelven tickets; se meten capturas con identificadores sensibles.",
+      "independentApproach": "Exigir dos artículos reproducibles, owner, criterio de actualización y cobertura de causas verificadas.",
+      "reviewerMustCheck": "Evaluar claridad, pasos positivos/negativos, muestreo representativo y política de privacidad.",
+      "criticalFailure": "No dar por bueno un artículo que exponga tokens o afirme deflexión sin experimento comparable.",
+      "limitation": "Los clics de KB no prueban resolución, satisfacción ni efectividad.",
+      "workedCheck": "Distinguir volumen de tickets, artículos útiles y tasa de resolución; no fijar porcentajes sin denominador.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A05",
+      "title": "Technical Support — diagnóstico profundo",
+      "adversarialExample": "El alumno concluye causa raíz por un solo 401 y propone elevar roles sin analizar token, autorización o configuración.",
+      "independentApproach": "Requerir árbol de hipótesis, reproducción mínima, redacción de logs y pruebas negativas de cross-tenant.",
+      "reviewerMustCheck": "Revisar escalamiento con ingeniería, impacto, owner, posibilidad de rollback y pruebas de regresión.",
+      "criticalFailure": "Escalar privilegios globalmente o solicitar contraseñas es fallo crítico.",
+      "limitation": "Un 401 puede resultar de más de una causa; una respuesta genérica no demuestra diagnóstico.",
+      "workedCheck": "Enumerar afectados y no afectados en la misma ventana, sin extrapolar de dos cuentas a todas.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A06",
+      "title": "Key Account Management — expansión ante comité",
+      "adversarialExample": "El caso muestra potencial de expansión, pero nadie ha verificado volumen, decisor económico ni aprobaciones.",
+      "independentApproach": "Separar potencial, oportunidad cualificada, valor contratado y pronóstico ponderado por evidencia.",
+      "reviewerMustCheck": "Exigir mapa de stakeholders, propuesta escalonada, costos/restricciones y autorización de concesiones.",
+      "criticalFailure": "Rechazar si se anota potencial como ingreso comprometido o se promete SLA ajeno a contrato.",
+      "limitation": "Champion no equivale a buyer y promesa de ampliación no equivale a factura pagada.",
+      "workedCheck": "Comparar escenarios de expansión sin convertir 700,000 sintéticos potenciales en ingreso confirmado.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A07",
+      "title": "Product Specialist — PRD con evidencia",
+      "adversarialExample": "Se recibe una muestra de 22 pedidos entre 60 conversaciones y se declara demanda general.",
+      "independentApproach": "Pedir segmentación, sesgo de selección, alternativa actual y criterios de aceptación medibles.",
+      "reviewerMustCheck": "Verificar especificación, acceso/privacidad, edge cases, riesgos de fraude y plan de reversión.",
+      "criticalFailure": "Rechazar si el PRD da por hecho el tamaño del mercado o expone datos sin contrato.",
+      "limitation": "Una muestra de conversaciones no representa automáticamente a todos los clientes.",
+      "workedCheck": "22/60≈36.7% es una frecuencia dentro de esa muestra, no penetración general del mercado.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A08",
+      "title": "Project Management — recuperación de 14 clínicas",
+      "adversarialExample": "Se han gastado 85% de 180,000 con 4/14 clínicas operativas; proveedor reclama 30,000 extra sin control de cambios.",
+      "independentApproach": "Exigir opciones continuar/reducir/detener con presupuesto, plazo, evidencia y aceptación de patrocinador.",
+      "reviewerMustCheck": "Verificar secuencias, control de cambios, ruta crítica, aceptación por clínica, riesgos y contingencias.",
+      "criticalFailure": "Rechazar fecha original garantizada o ignorar reclamo sin negociar/analizar alcance.",
+      "limitation": "No se puede estimar finalización con solo porcentaje de gasto y clínicas operativas.",
+      "workedCheck": "Gasto actual 153,000 y remanente 27,000; reclamo 30,000 supera el remanente en 3,000 antes de demás obligaciones.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    },
+    {
+      "id": "A09",
+      "title": "Manager & Team Lead — capacidad y carga",
+      "adversarialExample": "Un área de 24 personas en tres equipos enfrenta +20% de demanda y dos ausencias de larga duración.",
+      "independentApproach": "Solicitar horas útiles por rol, AHT, shrinkage, skills y picos antes de dimensionar.",
+      "reviewerMustCheck": "Exigir tres alternativas con costos, riesgos, cobertura, revisión de cargas y consentimiento.",
+      "criticalFailure": "No usar carga estimada para diagnosticar salud ni sancionar automáticamente trabajadores.",
+      "limitation": "Sin horas efectivas, demanda base y mezcla de habilidades no puede calcularse headcount necesario.",
+      "workedCheck": "Comparar demanda esperada=1.2×demanda base y capacidad neta descontando ausencias, dejando símbolos cuando falten datos.",
+      "reviewerInstructions": [
+        "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
+        "Evaluar dimensiones comunes y anexo del puesto contra el expediente A correspondiente.",
+        "Probar contraejemplo de decisión insegura o cálculo equivocado y su efecto posterior.",
+        "Señalar datos faltantes; puntuar como no evidenciado en vez de inventar información.",
+        "Requerir firma/dictamen individual del revisor humano distinto del alumno antes de aprobar rúbrica."
+      ],
+      "verdict": "PENDING",
+      "requiredVerdictFields": [
+        "reviewerId",
+        "caseVersion",
+        "rubricVersion",
+        "approvedOrChanges",
+        "reviewedDate",
+        "comments"
+      ],
+      "automaticApproval": false
+    }
+  ]
+}
