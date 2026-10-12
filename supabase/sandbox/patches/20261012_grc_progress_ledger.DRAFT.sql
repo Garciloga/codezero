@@ -2,6 +2,20 @@
 -- Requires 20261012_grc_draft_isolation.sql executed in disposable DB first.
 -- This is SECURITY INVOKER. Only trusted server-side reviewer workflows may call it.
 begin;
+-- Private, independently verified practices are required before credit.
+create table if not exists grc_draft.verified_practices (
+ tenant_id uuid not null,
+ submission_id uuid not null,
+ practice_id text not null check(length(practice_id) between 1 and 100),
+ evidence_reference text not null check(length(evidence_reference) between 1 and 200),
+ reviewer_id uuid not null references auth.users(id),
+ verified_at timestamptz not null default now(),
+ primary key(tenant_id,submission_id,practice_id),
+ foreign key(tenant_id,submission_id) references grc_draft.submissions(tenant_id,id)
+);
+alter table grc_draft.verified_practices enable row level security;
+revoke all on grc_draft.verified_practices from public,anon,authenticated;
+
 create table if not exists grc_draft.level_progress (
  id uuid primary key default gen_random_uuid(),
  tenant_id uuid not null,
@@ -72,6 +86,12 @@ begin
  then raise exception 'competency_below_minimum'; end if;
  expected_minimum:=case when reviewed.level>=8 then 90 when reviewed.level>=4 then 85 else 80 end;
  if score_sum*5<expected_minimum then raise exception 'score_below_level_threshold'; end if;
+ if (select count(distinct v.practice_id) from grc_draft.verified_practices v
+      join grc_draft.memberships m on (m.tenant_id=v.tenant_id and m.user_id=v.reviewer_id)
+     where v.tenant_id=reviewed.tenant_id and v.submission_id=reviewed.submission_id
+       and v.reviewer_id<>reviewed.learner_id
+       and m.active and m.role in ('owner','admin','instructor','reviewer')) < 5
+ then raise exception 'five_independently_verified_practices_required'; end if;
  insert into grc_draft.level_progress(tenant_id,learner_id,level,review_id,submission_id,score100)
  values(reviewed.tenant_id,reviewed.learner_id,reviewed.level,reviewed.id,reviewed.submission_id,score_sum*5)
  on conflict do nothing;
@@ -83,6 +103,37 @@ begin
 end;
 $grc_progress$;
 revoke all on function grc_draft.record_verified_progress(uuid) from public,anon,authenticated;
+-- In a completed ledger, never edit verified practice or evidentiary basis.
+create or replace function grc_draft.reject_recorded_evidence_mutation()
+returns trigger language plpgsql set search_path = '' as $evidence_lock$
+declare checked_submission uuid;
+begin
+ checked_submission:=case when tg_op='DELETE' then old.submission_id else new.submission_id end;
+ if exists(select 1 from grc_draft.level_progress p where p.submission_id=checked_submission)
+ then raise exception 'credited_evidence_immutable'; end if;
+ if tg_op='DELETE' then return old; else return new; end if;
+end;
+$evidence_lock$;
+drop trigger if exists grc_draft_practice_evidence_lock on grc_draft.verified_practices;
+create trigger grc_draft_practice_evidence_lock before update or delete on grc_draft.verified_practices
+for each row execute function grc_draft.reject_recorded_evidence_mutation();
+
+create or replace function grc_draft.reject_recorded_submission_mutation()
+returns trigger language plpgsql set search_path = '' as $submission_lock$
+begin
+ if exists(select 1 from grc_draft.level_progress p where p.submission_id=old.id)
+    and new.evidence_manifest is distinct from old.evidence_manifest
+ then raise exception 'credited_submission_immutable'; end if;
+ return new;
+end;
+$submission_lock$;
+drop trigger if exists grc_draft_submission_evidence_lock on grc_draft.submissions;
+create trigger grc_draft_submission_evidence_lock before update on grc_draft.submissions
+for each row execute function grc_draft.reject_recorded_submission_mutation();
+
+revoke all on function grc_draft.reject_recorded_evidence_mutation() from public,anon,authenticated;
+revoke all on function grc_draft.reject_recorded_submission_mutation() from public,anon,authenticated;
+
 -- Historic evidence is immutable: a later update must not silently rewrite its basis.
 create or replace function grc_draft.reject_recorded_review_mutation()
 returns trigger language plpgsql set search_path = '' as $review_lock$
