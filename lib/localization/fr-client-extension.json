@@ -351,5 +351,10 @@
   "El servicio de correos llegó a su límite temporal. Evita intentarlo repetidamente y contacta a soporte si necesitas acceso.": "Le service de messagerie a atteint une limite temporaire. Évitez les tentatives répétées et contactez l'assistance si vous avez besoin d'accéder à votre compte.",
   "No pudimos completar el registro. Revisa tus datos o solicita ayuda; si ya tienes cuenta, inicia sesión o recupera tu acceso.": "Impossible de terminer l'inscription. Vérifiez vos informations ou demandez de l'aide ; si vous avez déjà un compte, connectez-vous ou récupérez votre accès.",
   "No pudimos procesar la solicitud de recuperación. Intenta más tarde o contacta a soporte.": "Impossible de traiter votre demande de récupération. Réessayez plus tard ou contactez l'assistance.",
-  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.": "Si un compte est associé à cette adresse e-mail et que le service est disponible, vous recevrez des instructions pour réinitialiser votre mot de passe."
+  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.": "Si un compte est associé à cette adresse e-mail et que le service est disponible, vous recevrez des instructions pour réinitialiser votre mot de passe.",
+  "Verifica tu acceso": "Vérifiez votre accès",
+  "Si se requiere confirmar tu correo, revisa": "Si une confirmation par e-mail est nécessaire, consultez",
+  "para continuar. La solicitud no confirma que se haya entregado un mensaje.": "pour continuer. Cette demande ne confirme pas qu'un message a été remis.",
+  "La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.": "Votre session de récupération a changé ou a expiré. Demandez un nouveau lien.",
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "Si votre compte nécessite une confirmation et que le service d'e-mail est disponible, vous recevrez des instructions. Si vous ne les recevez pas, vérifiez vos courriers indésirables ou contactez l'assistance sans multiplier les demandes."
 }
