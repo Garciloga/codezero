@@ -356,5 +356,13 @@
   "Si se requiere confirmar tu correo, revisa": "Se for necessário confirmar seu e-mail, verifique",
   "para continuar. La solicitud no confirma que se haya entregado un mensaje.": "para continuar. Esta solicitação não confirma que uma mensagem foi entregue.",
   "La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.": "A sessão de recuperação mudou ou expirou. Solicite um novo link.",
-  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "Se sua conta precisar de confirmação e o serviço de e-mail estiver disponível, você receberá instruções. Se elas não chegarem, verifique a pasta de spam ou peça ajuda ao suporte, sem enviar solicitações repetidas."
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "Se sua conta precisar de confirmação e o serviço de e-mail estiver disponível, você receberá instruções. Se elas não chegarem, verifique a pasta de spam ou peça ajuda ao suporte, sem enviar solicitações repetidas.",
+  "Caso cerrado correctamente.": "Caso encerrado com sucesso.",
+  "Caso reabierto. Puedes continuar la conversación.": "Caso reaberto. Você pode continuar a conversa.",
+  "El estado cambió. Actualiza la página antes de intentarlo nuevamente.": "O status mudou. Atualize a página antes de tentar novamente.",
+  "No pudimos actualizar el caso. Inténtalo más tarde.": "Não foi possível atualizar o caso. Tente novamente mais tarde.",
+  "Estado de tu caso": "Status do seu caso",
+  "Puedes cerrar tu caso cuando esté resuelto y reabrirlo si necesitas ayuda adicional.": "Você pode encerrar o caso quando estiver resolvido e reabri-lo se precisar de mais ajuda.",
+  "Cerrar caso": "Encerrar caso",
+  "Reabrir caso": "Reabrir caso"
 }
