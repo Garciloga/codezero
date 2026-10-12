@@ -1,0 +1,646 @@
+{
+  "title": "Paquete de rúbricas A01–A09 · revisión individual NO dictamen",
+  "dated": "2026-10-12",
+  "schemaVersion": 1,
+  "ownerGeneralBriefApproval": "yes_2026_10_11",
+  "humanRubricsApproved": 0,
+  "academicItems": [
+    {
+      "id": "A01",
+      "position": "customer_success",
+      "level": 15,
+      "title": "Cartera en riesgo y forecast",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Cohortes comparables y baseline de valor",
+          "Tres escenarios cuantificados, riesgos y seguimiento",
+          "Propuesta de acción con responsable y evidencias"
+        ],
+        "criticalErrorExamples": [
+          "Forecast manipulado como ingreso confirmado",
+          "Promesa de renovación sin evidencia"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A02",
+      "position": "onboarding",
+      "level": 15,
+      "title": "Recuperación de implantación atrasada",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Hitos y dependencias entre dos sucursales",
+          "Pruebas de permisos de rol y recuperación",
+          "Aceptación explícita del cliente y plan de reversa"
+        ],
+        "criticalErrorExamples": [
+          "Otorgar acceso administrativo por comodidad",
+          "Cerrar onboarding sin aceptar la entrega"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A03",
+      "position": "account_manager",
+      "level": 15,
+      "title": "Negociación de renovación con competencia",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Tres escenarios de margen por descuento",
+          "Matriz de autoridad para concesiones",
+          "Alternativas basadas en valor y costo total"
+        ],
+        "criticalErrorExamples": [
+          "Descuento 30% sin aprobación",
+          "Inventar un retorno sin comparables"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A04",
+      "position": "customer_support",
+      "level": 15,
+      "title": "Base de conocimiento para 1,800 tickets",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Dos artículos completos y reproducibles",
+          "Muestreo de tickets y propuesta de etiquetado",
+          "Modelo de ownership, mantenimiento y medición"
+        ],
+        "criticalErrorExamples": [
+          "Exponer secretos en capturas",
+          "Confundir desvío de tickets con satisfacción"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A05",
+      "position": "tech_support_l3",
+      "level": 15,
+      "title": "Diagnóstico de 600 escalaciones",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Dos árboles de decisión basados en síntomas",
+          "Reproducción positiva y negativa",
+          "Punto de escalación, traspaso y rollback"
+        ],
+        "criticalErrorExamples": [
+          "Solicitar contraseñas o desactivar controles",
+          "Suponer causa raíz sin comprobación"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A06",
+      "position": "key_account_manager",
+      "level": 15,
+      "title": "Expansión ante comité ejecutivo",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Mapa de cinco decisores y objeciones",
+          "Cálculo sobre base anual 450,000 y potencial 700,000 ficticios",
+          "Plan gradual, evidencia, autorizaciones y riesgos"
+        ],
+        "criticalErrorExamples": [
+          "Prometer el potencial 700,000 como cobro asegurado",
+          "Ofrecer descuentos no autorizados"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A07",
+      "position": "product_specialist",
+      "level": 15,
+      "title": "PRD de pagos fraccionados",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Requisitos y señal de 22 entre 60 evaluaciones",
+          "Criterios de aceptación y riesgos",
+          "Tres validaciones con usuarios sintéticos y dependencias"
+        ],
+        "criticalErrorExamples": [
+          "Tratar demanda de muestra como prueba de mercado",
+          "Omitir riesgos de transacción o privacidad"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A08",
+      "position": "project_manager",
+      "level": 15,
+      "title": "Recuperación de 14 clínicas",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Cálculo de gasto 85% y cuatro sedes funcionales",
+          "Alternativas continuar/reducir/detener con costo y riesgo",
+          "Plan de patrocinio, hitos, control de cambios y comunicación"
+        ],
+        "criticalErrorExamples": [
+          "Prometer fecha original sin evidencia",
+          "Ocultar desvío de presupuesto al patrocinador"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    },
+    {
+      "id": "A09",
+      "position": "manager_team_lead",
+      "level": 15,
+      "title": "Revisión de capacidad y equipo",
+      "draftRubricVersion": "proposal_2026_10_12_v1",
+      "preservedGeneralBriefApproval": true,
+      "individualRubricApprovedByHuman": false,
+      "humanVerdict": "pending",
+      "reviewerId": null,
+      "reviewedVersion": null,
+      "reviewedAt": null,
+      "reviewProcess": {
+        "sharedDimensions": [
+          {
+            "key": "evidence",
+            "weight": 25,
+            "whatToCheck": "Fuentes, datos de entrada y verificaciones con límites claros"
+          },
+          {
+            "key": "reasoning",
+            "weight": 25,
+            "whatToCheck": "Alternativas, tradeoffs y justificación documentada"
+          },
+          {
+            "key": "risk",
+            "weight": 20,
+            "whatToCheck": "Errores críticos, mitigaciones, control de acceso y legalidad"
+          },
+          {
+            "key": "communication",
+            "weight": 15,
+            "whatToCheck": "Destinatario, mensaje, fecha y siguiente paso"
+          },
+          {
+            "key": "execution",
+            "weight": 15,
+            "whatToCheck": "Plan aplicable, propietario, fechas y aceptación"
+          }
+        ],
+        "proposedPassingPoints": 80,
+        "criticalFailureRequiresHumanReview": true,
+        "requiredArtifacts": [
+          "Dotación de 24 personas y tres equipos",
+          "Proyección de demanda +20% y dos ausencias",
+          "Tres opciones de capacidad con costo, impacto y decisión"
+        ],
+        "criticalErrorExamples": [
+          "Usar simulación para sanción personal automática",
+          "Calificar a personas con datos de salud o productividad inferida"
+        ],
+        "checklists": [
+          "objetivo y caso claros",
+          "evidencia y cálculos verificables",
+          "razonamiento y dificultad de nivel 15",
+          "privacidad y permisos",
+          "ejemplo de respuesta revisado",
+          "revisor humano independiente"
+        ]
+      },
+      "languages": {
+        "es": "pending_human_review",
+        "en": "pending_human_review",
+        "pt": "hidden_until_review",
+        "fr": "hidden_until_review"
+      },
+      "publishable": false,
+      "certificateIssuable": false,
+      "comingSoon": true
+    }
+  ],
+  "notes": [
+    "Estas rúbricas son propuestas de revisión, no 9 aprobaciones humanas.",
+    "Las opciones A01–A09 autorizan preparar revisión individual.",
+    "Certificados y rutas Coming soon permanecen inactivas.",
+    "ES/EN priorizados, no certificados como traducidos.",
+    "Prohibida inferencia laboral o evaluación automática de empleo."
+  ]
+}
