@@ -49,6 +49,6 @@ Estos números son **parámetros sintéticos de un prototipo**, todavía sujetos
 8. La migración SQL de persistencia es solo [borrador de revisión](../drafts/2026-10/garciloga4-simulation-event-store.DRAFT.sql); NO debe entrar a prod ni a migraciones ejecutables sin RLS y pruebas de carga.
 
 ## Progreso honesto del lote
-**Código de prototipo creado:** `lib/garciloga4-simulation.ts`, `lib/garciloga4-cross-course.ts`, `lib/garciloga4-wfm.ts` y pruebas. **Sin implementarse o validar:** base real persistente, roles autenticados multiusuario, feedback longitudinal final, UI alumno, finalización de las 24 selecciones, revisión editorial y traducciones, pruebas integrales en entorno independiente.
+**Código de prototipo creado:** `lib/garciloga4-simulation.ts`, `lib/garciloga4-cross-course.ts`, `lib/garciloga4-wfm.ts` y `lib/garciloga4-learning-feedback.ts`, con pruebas de escenarios y aprendizaje. E05, E07, N01, N03, N09 y N10 tienen motor parcial, NO funciones listas. **Sin implementarse o validar:** base real persistente, roles autenticados multiusuario, feedback longitudinal final, UI alumno, finalización de las 24 selecciones, revisión editorial y traducciones, pruebas integrales en entorno independiente.
 
 **Regla de cierre:** ninguna selección ni capacidad se etiqueta Hecha hasta pasar desarrollo, CI, revisión humana y autorización de puesta en producción. Mientras tanto, PR de borrador y Notion «En desarrollo / Coming soon» donde aplique.
