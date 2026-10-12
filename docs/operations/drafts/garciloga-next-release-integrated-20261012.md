@@ -7,6 +7,7 @@
 - Código coincidente de PR #51 y #55 ya existente en el HEAD de #63: QA preliminar, retroalimentación gated, estilos táctiles y fuente Android; no se duplicó.
 - PR #56: reportes finales de evaluaciones profesionales, examen por puesto y rutas técnicas; consolidación explícita de los dos archivos en conflicto.
 - PR #58: inicio contextual por rol, radar de competencias y localización de navegación. Su ruta queda protegida con `GARCILOGA_ROLE_HOME=1`, **OFF por defecto**; sin esa variable, vuelve al dashboard anterior.
+- Todos los informes de debrief — Faro, examen de puesto y examen técnico — necesitan `GARCILOGA_ASSESSMENT_DEBRIEF=1`, **OFF por defecto**; el informe de desarrollo previo conserva su flag independiente.
 - En el endpoint avanzado, **ambos informes son opt-in, OFF por defecto**: `GARCILOGA_ASSESSMENT_FEEDBACK` y `GARCILOGA_ASSESSMENT_DEBRIEF`; no se cambia ningún valor de producción.
 
 ## Puertas obligatorias previas a merge o despliegue

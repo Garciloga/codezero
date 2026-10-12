@@ -150,7 +150,7 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
         </div>
       )}
 
-      {(result==="passed"||result==="failed")&&latest?.score!=null&&<TechnicalExamFollowup level={levelNumber} locale={locale}/>}
+      {process.env.GARCILOGA_ASSESSMENT_DEBRIEF==="1"&&(result==="passed"||result==="failed")&&latest?.score!=null&&<TechnicalExamFollowup level={levelNumber} locale={locale}/>}
       {levelAlreadyPassed && (
         <div className="card" style={{ marginBottom: 20 }}>
           <b>Nivel aprobado.</b>

@@ -27,3 +27,12 @@ test("new role home remains disabled by default, after authentication check",()=
  assert.match(roleHome,/GARCILOGA_ROLE_HOME !== '1'/);
  assert.match(roleHome,/redirect\('\/dashboard'\)/);
 });
+
+const technicalExam=readFileSync(new URL("../app/learn/[level]/exam/page.tsx",import.meta.url),"utf8");
+const positionsPage=readFileSync(new URL("../app/positions/page.tsx",import.meta.url),"utf8");
+test("all advanced exam debrief views use the same default-off gate",()=>{
+ assert.match(technicalExam,/GARCILOGA_ASSESSMENT_DEBRIEF===\"1\"/);
+ assert.match(positionsPage,/GARCILOGA_ASSESSMENT_DEBRIEF==='1'/);
+ assert.match(technicalExam,/TechnicalExamFollowup/);
+ assert.match(positionsPage,/PositionExamDebrief/);
+});

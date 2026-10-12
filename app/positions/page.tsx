@@ -32,7 +32,7 @@ export default async function Positions({searchParams}:{searchParams:Promise<{or
  const own=positionProgram(a.position),ownProgress=own?state.progress[own.key]:null;
  const unlocked=!a.required||a.level<=1||Boolean(ownProgress?.passed.has(a.level-1)),lessonsReady=(own?.lessons??[]).filter(l=>l.level===a.level).every(l=>state.completed.has(l.key));
  const needsProject=Boolean(own?.projects.some(p=>p.level===a.level));
- const debrief=a.type==='exam'&&latest?.key===a.key
+ const debrief=process.env.GARCILOGA_ASSESSMENT_DEBRIEF==='1'&&a.type==='exam'&&latest?.key===a.key
   ?buildPositionAssessmentDebrief(a,latest.answers,own?.lessons??[],locale):null;
  const canSubmit=(a.type==='diagnostic'||entitled)&&unlocked&&(a.type!=='exam'||(lessonsReady&&(!needsProject||Boolean(ownProgress?.projects.has(a.level)))));
  return <section className="card" key={a.key}><span className="pill">{a.type==='diagnostic'?s.diagnostic:a.type==='optional'?s.optional:s.level+' '+a.level}</span><h2>{title(a)}</h2>{a.type==='lesson'&&<><h3>{s.focus}</h3><p>{s.focusNote}</p><p><b>{title(a)}</b> · {application?.task??t(a.source.task)}</p><h3>{s.focus}</h3><p>{application?.case??t(a.source.example)}</p>{application&&<><h3>{s.rubric}</h3><p>{application.rule}</p><p>{application.evidence}</p></>}<h3>{s.process}</h3><p>{t(a.source.lesson)}</p><h3>{s.steps}</h3>{application&&<p>{application.process}</p>}<ol>{[s.step1,s.step2,s.step3].map(x=><li key={x}>{x}</li>)}</ol></>}
