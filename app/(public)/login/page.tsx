@@ -8,7 +8,7 @@ import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../../lib/supabase";
 import { registrationDetails, validRegistrationAge } from "../../../lib/registration-details";
-import { accountEmailFailureMessage, accountRecoveryNeutralConfirmation } from "../../../lib/account-email-feedback";
+import { accountEmailFailureMessage, accountRecoveryNeutralConfirmation, accountSignupNeutralConfirmation } from "../../../lib/account-email-feedback";
 import { useLanguage } from "../../components/localization/provider";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -109,9 +109,9 @@ function LoginForm() {
     <div className="card public-login">
       <p className="document-brand"><BrandLogo /></p>
       {confirmationEmail ? <section aria-labelledby="confirmation-title">
-        <h1 id="confirmation-title">Revisa tu correo</h1>
-        <p role="status">Revisa <b>{confirmationEmail}</b> y sigue las instrucciones de confirmación para continuar.</p>
-        <p className="muted">Si no ves el mensaje, revisa la carpeta de spam. Después vuelve para iniciar sesión.</p>
+        <h1 id="confirmation-title">Verifica tu acceso</h1>
+        <p role="status">Si se requiere confirmar tu correo, revisa <b>{confirmationEmail}</b> para continuar. La solicitud no confirma que se haya entregado un mensaje.</p>
+        <p className="muted">{accountSignupNeutralConfirmation}</p>
         <button className="btn" type="button" onClick={() => changeMode("login")}>Volver a Entrar</button>
       </section> : <>
         <div className="public-login-tabs" role="tablist" aria-label="Acceso a Garciloga">
