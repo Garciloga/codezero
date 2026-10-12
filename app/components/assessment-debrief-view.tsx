@@ -3,10 +3,12 @@
 import {ADVANCED_OPTION_IDS, type AdvancedSceneKey} from "../../lib/advanced-assessment-public";
 import {advancedScenarioText} from "../../lib/localization/advanced-assessment";
 import {assessmentDebriefCopyFor} from "../../lib/localization/assessment-debrief";
+import {assessmentPlanCopyFor} from "../../lib/localization/assessment-next-plan";
 import type {AssessmentDebrief, DebriefSkill, DebriefRouteKey} from "../../lib/assessment-debrief";
 
-export default function AssessmentDebriefView({report,locale}:{report:AssessmentDebrief;locale:string}){
+export default function AssessmentDebriefView({report,locale,canSave,organizationId}:{report:AssessmentDebrief;locale:string;canSave?:boolean;organizationId?:string|null}){
  const t = assessmentDebriefCopyFor(locale);
+ const plan = assessmentPlanCopyFor(locale);
  const list=(items:typeof report.strengths)=>items.map(item=><li key={item.skill}>
   <strong>{t.skill[item.skill as DebriefSkill]}</strong> · {item.observations} {t.observations} · {t.stages}: {item.evidenceStages.join(", ")}
  </li>);
@@ -35,6 +37,13 @@ export default function AssessmentDebriefView({report,locale}:{report:Assessment
     </li>;
    })}
   </ol></details>
+  <h3>{plan.title}</h3>
+  <ol>{([7,30,90] as const).map(day=><li key={day}>
+   <strong>{plan.timeline[day]} — {plan.phase[day===7?"review":day===30?"practice":"reassess"]}</strong>
+   <p>{day===7?plan.faro.review:day===30?plan.faro.practice:plan.faro.reassess}</p>
+   {day===30&&canSave&&<a href={"/positions?position=customer_success"+(organizationId?"&organization_id="+encodeURIComponent(organizationId):"")}>{plan.position.open}</a>}
+  </li>)}</ol>
+  <p className="muted">{plan.footnote}</p>
   <h3>{t.next}</h3><p>{t.nextNote}</p><p className="muted">{t.human}</p>
  </section>;
 }
