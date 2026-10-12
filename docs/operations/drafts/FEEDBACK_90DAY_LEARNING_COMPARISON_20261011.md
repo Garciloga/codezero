@@ -20,3 +20,4 @@ Código protegido por `GARCILOGA_ASSESSMENT_FEEDBACK` OFF en el endpoint de eval
 
 ## Integración
 PR de origen sobre `release/garciloga-bajo-riesgo-20261011`, nunca merge separado a main. Un único lanzamiento junto a PR #51 y controles sobre el SHA consolidado. No habilitar variables de entorno en Vercel.
+**QA de PR:** comprobar el commit completo sobre main mediante CI y Security; integrar después solamente en la rama del despliegue único. No activar la función al fusionar el código.
