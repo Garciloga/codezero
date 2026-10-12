@@ -70,3 +70,23 @@ test("F07: separate annual period has exactly one annual envelope, not 12 monthl
  const tenMonthsLater=applyQuotaAttempt(ledger,{attemptId:"attempt-A002",amount:60,fingerprint:"q",nowMs:at("2027-08-20T00:00:00Z")});
  assert.equal(tenMonthsLater.ledger.used,85);assert.equal(tenMonthsLater.remaining,15);
 });
+
+
+test("adversarial idempotency keys do not inherit prototype entries",()=>{
+  let ledger=mk();
+  const options=["__proto__","constructor"];
+  for(const [i,key] of options.entries()){
+    const result=applyQuotaAttempt(ledger,{attemptId:key,amount:1,fingerprint:"unique-"+i,
+      nowMs:at("2026-10-25T00:00:00Z")});
+    assert.equal(result.reason,"granted");
+    ledger=result.ledger;
+  }
+  assert.equal(ledger.used,2);
+  assert.equal(applyQuotaAttempt(ledger,{attemptId:"constructor",amount:1,fingerprint:"unique-1",
+    nowMs:at("2026-10-26T00:00:00Z")}).reason,"duplicate");
+});
+test("a Boolean flag alone can never fabricate a paid invoice",()=>{
+  assert.throws(()=>startQuotaCycle({userId:"synthetic-learner",
+    period:{...p,latestInvoiceId:null},metric:"exams",
+    serverApprovedLimit:10,verifiedInvoicePaid:true}),/PAID_INVOICE_REQUIRED/);
+});
