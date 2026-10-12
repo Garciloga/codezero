@@ -1,0 +1,40 @@
+name: Garciloga Local QA Guard
+
+on:
+  push:
+    branches:
+      - draft/garciloga-local-qa-windows-20261012
+  pull_request:
+    paths:
+      - scripts/garciloga-local-qa-preflight.mjs
+      - tests/garciloga-local-qa-preflight.test.mjs
+      - scripts/windows/garciloga-local-qa.ps1
+      - supabase/config.toml
+      - docs/operations/drafts/GARCILOGA_LOCAL_QA_WINDOWS_RUNBOOK_20261012.md
+      - .github/workflows/garciloga-local-qa.yml
+
+permissions:
+  contents: read
+
+jobs:
+  local-qa-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify local guard syntax
+        run: node --check scripts/garciloga-local-qa-preflight.mjs
+      - name: Local-only guard safety regressions
+        run: node --test tests/garciloga-local-qa-preflight.test.mjs
+      - name: Ensure migrations stay disabled
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const config=fs.readFileSync("supabase/config.toml","utf8");
+            if (!/\[db\.migrations\][\s\S]*?enabled\s*=\s*false/.test(config)) process.exit(2);
+            console.log("PASS local migrations stay disabled; this is not an E2E certification");
+          '
