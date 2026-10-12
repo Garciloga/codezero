@@ -351,5 +351,10 @@
   "El servicio de correos llegó a su límite temporal. Evita intentarlo repetidamente y contacta a soporte si necesitas acceso.": "The email service has reached a temporary limit. Avoid repeated attempts and contact support if you need access.",
   "No pudimos completar el registro. Revisa tus datos o solicita ayuda; si ya tienes cuenta, inicia sesión o recupera tu acceso.": "We couldn't complete registration. Check your details or request help; if you already have an account, sign in or recover access.",
   "No pudimos procesar la solicitud de recuperación. Intenta más tarde o contacta a soporte.": "We couldn't process your recovery request. Try again later or contact support.",
-  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.": "If an account exists for that email address and the service is available, you'll receive instructions to reset your password."
+  "Si existe una cuenta asociada con ese correo y el servicio está disponible, recibirás instrucciones para restablecer tu contraseña.": "If an account exists for that email address and the service is available, you'll receive instructions to reset your password.",
+  "Verifica tu acceso": "Verify your access",
+  "Si se requiere confirmar tu correo, revisa": "If email confirmation is required, check",
+  "para continuar. La solicitud no confirma que se haya entregado un mensaje.": "to continue. This request does not confirm that any message was delivered.",
+  "La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.": "Your recovery session changed or expired. Request a new link.",
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "If your account requires confirmation and email service is available, you will receive instructions. If none arrive, check your spam folder or contact support instead of repeatedly submitting requests."
 }
