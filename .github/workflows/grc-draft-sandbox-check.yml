@@ -17,4 +17,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:grc:sandbox
-      - run: node --test tests/draft-review-policy.test.mjs
+      - run: node --test tests/draft-review-policy.test.mjs tests/grc-draft-server-review.test.mjs
