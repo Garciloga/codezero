@@ -46,6 +46,22 @@ end $$;
 drop trigger if exists grc_draft_submission_assignment on grc_draft.submissions;
 create trigger grc_draft_submission_assignment before insert or update on grc_draft.submissions
 for each row execute function grc_draft.check_submission_assignment();
+-- Prevent reassignment of existing evidence or reviews to another tenant or person.
+create or replace function grc_draft.guard_immutable_identity() returns trigger
+language plpgsql set search_path = '' as $
+begin
+ if tg_table_name='submissions' and
+ (new.tenant_id is distinct from old.tenant_id or new.assignment_id is distinct from old.assignment_id or new.learner_id is distinct from old.learner_id)
+ then raise exception 'submission_identity_immutable'; end if;
+ if tg_table_name='reviews' and
+ (new.tenant_id is distinct from old.tenant_id or new.submission_id is distinct from old.submission_id or new.reviewer_id is distinct from old.reviewer_id)
+ then raise exception 'review_identity_immutable'; end if;
+ return new;
+end $;
+create trigger grc_draft_submission_immutable before update on grc_draft.submissions
+for each row execute function grc_draft.guard_immutable_identity();
+create trigger grc_draft_review_immutable before update on grc_draft.reviews
+for each row execute function grc_draft.guard_immutable_identity();
 create or replace function grc_draft.check_review_identity() returns trigger
 language plpgsql set search_path = '' as $$
 declare learner uuid;
@@ -68,4 +84,6 @@ alter table grc_draft.reviews enable row level security;
 revoke all on schema grc_draft from public,anon,authenticated;
 revoke all on all tables in schema grc_draft from public,anon,authenticated;
 revoke all on all functions in schema grc_draft from public,anon,authenticated;
+alter default privileges in schema grc_draft revoke all on tables from public,anon,authenticated;
+alter default privileges in schema grc_draft revoke execute on functions from public,anon,authenticated;
 commit;
