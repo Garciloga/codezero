@@ -50,5 +50,22 @@
   "La copie des questions est désactivée.": "La copie des questions est désactivée.",
   "Avaliação individual · cópia de questões restrita": "Avaliação individual · cópia de questões restrita",
   "Responda com seu próprio raciocínio. O navegador não pode impedir capturas de tela ou fotografias.": "Responda com seu próprio raciocínio. O navegador não pode impedir capturas de tela ou fotografias.",
-  "A cópia das questões está desativada.": "A cópia das questões está desativada."
+  "A cópia das questões está desativada.": "A cópia das questões está desativada.",
+  "Prueba interna · datos sintéticos": "Test interne · données synthétiques",
+  "Tutor IA: comparación interna de proveedores": "Tuteur IA : comparaison interne des fournisseurs",
+  "Este espacio no está abierto a alumnos. Utiliza escenarios inventados, no consulta la cuota mensual del Tutor de pago y no habilita compras ni suscripciones.": "Cet espace n'est pas ouvert aux apprenants. Il utilise des scénarios fictifs, ne consomme pas le quota mensuel du Tuteur payant et n'active ni achats ni abonnements.",
+  "El servicio gratuito puede tratar las solicitudes según las condiciones del proveedor. Nunca escribas datos personales o de clientes.": "Le service gratuit peut traiter les demandes selon les conditions du fournisseur. Ne saisissez jamais de données personnelles ou de clients.",
+  "Consultas SQL con inventario inventado": "Requêtes SQL avec inventaire fictif",
+  "Rescate de onboarding para una empresa ficticia": "Relance de l'intégration pour une entreprise fictive",
+  "Se alcanzó un límite de pruebas. Intenta más tarde.": "La limite de tests a été atteinte. Réessayez plus tard.",
+  "No fue posible obtener la respuesta. No se harán reintentos automáticos.": "Impossible d'obtenir une réponse. Aucune nouvelle tentative automatique ne sera effectuée.",
+  "Error de conexión; no se enviará un reintento automático.": "Erreur de connexion ; aucune nouvelle tentative automatique ne sera envoyée.",
+  "Escenario completamente ficticio": "Scénario entièrement fictif",
+  "Resultado de la prueba": "Résultat du test",
+  "¿Cómo validarías una consulta SQL que filtra datos de una empresa ficticia?": "Comment valideriez-vous une requête SQL qui filtre les données d'une entreprise fictive ?",
+  "Una tienda imaginaria tiene las tablas inventario_ficticio(id, categoria, stock) y categorias_demo(id, nombre). La consulta debe usar WHERE y parámetros; nunca usar datos de una persona real.": "Une boutique imaginaire possède les tables inventario_ficticio(id, categoria, stock) et categorias_demo(id, nombre). La requête doit utiliser WHERE et des paramètres ; ne jamais utiliser de données personnelles réelles.",
+  "¿Qué comunicarías primero al rescatar una implementación ficticia atrasada?": "Que communiqueriez-vous d'abord pour relancer une implémentation fictive en retard ?",
+  "Rescate de una implementación": "Relance d'une implémentation",
+  "La empresa ficticia Acme Ejemplo tiene 40 cuentas imaginarias. La salida se retrasó seis semanas; nadie ha autorizado modificar accesos. Hay que priorizar riesgos, consentimiento y un plan de aceptación medible.": "L'entreprise fictive Acme Exemple compte 40 comptes imaginaires. Le lancement a six semaines de retard ; aucune modification d'accès n'a été autorisée. Priorisez les risques, le consentement et un plan de recette mesurable.",
+  "Tres intentos inventados, sin identidad de alumno.": "Trois tentatives fictives, sans identité d'apprenant."
 }
