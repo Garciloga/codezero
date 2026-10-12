@@ -20,3 +20,20 @@ test("D06: invalid fees or budget assumptions fail closed",()=>{
   {costPerAssessmentMxn:-5},{annualAssessmentsPerSeat:NaN}])
  assert.throws(()=>previewUnapprovedAnnualPrice({...base,...change}),RangeError);
 });
+
+test("D06: financially impossible annual offers are flagged and never activated",()=>{
+ const r=previewUnapprovedAnnualPrice({...base,monthlyPlanPriceMxn:10,annualInfrastructurePerSeatMxn:1000});
+ assert.equal(r.monthlyReferenceCanCoverRequiredFloor,false);
+ assert.equal(r.unviableUnderAssumptions,true);
+ assert.equal(r.affordableDiscountPercent,0);
+ assert.equal(r.stripeMode,"none");
+ assert.equal(r.stripeChanges,false);
+ assert.equal(r.approved,false);
+});
+test("D06: assessments must be an integer count; all prices remain unapproved",()=>{
+ assert.throws(()=>previewUnapprovedAnnualPrice({...base,annualAssessmentsPerSeat:2.5}),RangeError);
+ const r=previewUnapprovedAnnualPrice(base);
+ assert.equal(r.monthlyReferenceCanCoverRequiredFloor,true);
+ assert.equal(r.unviableUnderAssumptions,false);
+ assert.equal(r.proposalOnly,true);
+});
