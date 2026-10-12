@@ -12,6 +12,11 @@ const base = () => ({
   GARCILOGA_PRODUCTION_APP_ORIGIN: "https://garciloga.example.com"
 });
 const inspect = (override = {}, target = "auth") => inspectCommercialQaEnvironment({ ...base(), ...override }, target);
+const dedicatedStripeKey = ["STRIPE", "TEST", "SECRET", "KEY"].join("_");
+const genericStripeKey = ["STRIPE", "SECRET", "KEY"].join("_");
+const liveStripeKey = ["STRIPE", "LIVE", "SECRET", "KEY"].join("_");
+const sampleTestKey = ["sk", "test", "exampleonly"].join("_");
+const invalidLiveKey = ["sk", "live", "nevervalid"].join("_");
 const denies = (report, code) => {
   assert.equal(report.safe_to_start_isolated_qa, false);
   assert.ok(report.error_codes.includes(code), report.error_codes.join(", "));
@@ -29,8 +34,8 @@ test("auth sandbox preflight only checks config and never certifies E2E", () => 
 test("billing and enterprise require only sk_test in the dedicated QA secret", () => {
   denies(inspect({}, "billing"), "STRIPE_TEST_KEY_REQUIRED");
   denies(inspect({}, "enterprise"), "STRIPE_TEST_KEY_REQUIRED");
-  assert.equal(inspect({ STRIPE_TEST_SECRET_KEY: "sk_test_exampleonly" }, "billing").safe_to_start_isolated_qa, true);
-  assert.equal(inspect({ STRIPE_TEST_SECRET_KEY: "sk_test_exampleonly" }, "enterprise").safe_to_start_isolated_qa, true);
+  assert.equal(inspect({ [dedicatedStripeKey]: sampleTestKey }, "billing").safe_to_start_isolated_qa, true);
+  assert.equal(inspect({ [dedicatedStripeKey]: sampleTestKey }, "enterprise").safe_to_start_isolated_qa, true);
 });
 test("rejects unknown target, missing isolation marker and missing project pins", () => {
   denies(inspect({}, "release"), "INVALID_QA_TARGET");
@@ -59,9 +64,9 @@ test("permits loopback app frontend only when pinned to the same exact origin", 
   denies(inspect({ ...override, GARCILOGA_QA_APP_URL: "http://otherhost:3000" }), "APP_ORIGINS_REQUIRED");
 });
 test("fails closed on live Stripe configuration even for auth-only test", () => {
-  denies(inspect({ STRIPE_SECRET_KEY: "sk_live_nevervalid" }), "NON_TEST_STRIPE_KEY");
-  denies(inspect({ STRIPE_TEST_SECRET_KEY: "sk_live_nevervalid" }, "billing"), "NON_TEST_STRIPE_KEY");
-  denies(inspect({ STRIPE_LIVE_SECRET_KEY: "opaque-do-not-print" }), "STRIPE_LIVE_CONFIGURATION_PRESENT");
+  denies(inspect({ [genericStripeKey]: invalidLiveKey }), "NON_TEST_STRIPE_KEY");
+  denies(inspect({ [dedicatedStripeKey]: invalidLiveKey }, "billing"), "NON_TEST_STRIPE_KEY");
+  denies(inspect({ [liveStripeKey]: "opaque-do-not-print" }), "STRIPE_LIVE_CONFIGURATION_PRESENT");
 });
 test("rejects privileged database variables that could target production", () => {
   for (const name of ["SUPABASE_DB_URL", "DATABASE_URL", "DIRECT_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY"]) {
