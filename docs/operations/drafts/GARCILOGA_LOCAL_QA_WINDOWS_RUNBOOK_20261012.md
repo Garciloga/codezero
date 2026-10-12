@@ -85,6 +85,23 @@ El segundo comando **solo genera SQL de lectura de catálogos** y lo copia al po
 
 Lectura de resultados: `MISSING_TABLE`, `MISSING_RLS`, `NO_POLICY_FOUND` y `MISSING_TRIGGER` significan bloqueo técnico, pero `PRESENT_NEEDS_E2E` **no significa PASS**; existencia o conteo de políticas no prueba aislamiento ni corrección. El SQL nunca muestra filas de usuarios, correos ni contraseñas y siempre retorna `e2e_certified=false`, `production_approved=false`. **No apliques migraciones ni restaures datos productivos para intentar convertirlo en verde.** Comparte únicamente códigos de diagnóstico y nombres de objetos, sin credenciales. Conserva la matriz de 0/8 E2E hasta ensayos reales.
 
+### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
+
+Una vez terminado el Paso 4 y con `npm run dev` ya funcionando en **otra ventana PowerShell**, abre una segunda ventana en la misma carpeta. Repite el preflight y comprueba respuestas de los tres servicios, sin iniciar sesión, alterar datos o activar migraciones:
+
+```powershell
+node --test tests/garciloga-local-smoke.test.mjs
+.\scripts\windows\garciloga-local-qa.ps1 -Smoke
+```
+
+También puedes ejecutar directamente `node scripts/garciloga-local-smoke.mjs --run`. La bandera `--run` es obligatoria para acceder a red. El script vuelve a ejecutar el guard de `.env.local` (sin imprimir secretos), rechaza modo proxy de Node y **únicamente** hace tres GET sin credenciales, sin cuerpos y con redirecciones externas denegadas:
+
+- `127.0.0.1:54321/auth/v1/health` (Auth local).
+- `127.0.0.1:54324/` (buzón local).
+- `127.0.0.1:3000/login` (pantalla de acceso local).
+
+El resultado `transport_ready: true` solo significa que respondieron los tres servicios en loopback. Si sale `LOCAL_SERVICE_UNREACHABLE`, arranca o revisa el servicio local; `UNEXPECTED_REDIRECT` o `LOCAL_SERVICE_NOT_READY` requieren diagnóstico antes de probar flujos. **No equivale a cuenta registrada, mensaje entregado, migración instalada, aislamiento empresarial ni E2E.** Permanece **0/8 piloto y 0/17 comercial** hasta realizar las pruebas manuales con evidencias; no cambiar flags ni pagos. Esta herramienta nunca contacta Vercel, Stripe o Supabase cloud.
+
 ## Paso 5 · Orden de los ocho recorridos con datos ficticios
 
 | Gate | Qué probar personalmente | Resultado que debe observarse |
