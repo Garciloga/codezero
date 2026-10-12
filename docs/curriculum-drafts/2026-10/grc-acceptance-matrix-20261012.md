@@ -3,7 +3,7 @@ Fecha: 2026-10-12. Solo borrador. Evidencia requerida antes de declarar 100%.
 
 | ID | Frente | Caso verificable | Aprobación | Evidencia |
 |---|---|---|---|---|
-| GRC-01 | Calificación | 15 umbrales y frontera exacta | 80/85/90/90 según nivel | Resultado de npm test |
+| GRC-01 | Calificación | 15 umbrales y frontera exacta | 80 (1–3), 85 (4–7), 90 (8–15); cinco criterios 0–4, puntuación en múltiplos de 5 | Resultado de npm test |
 | GRC-02 | Calificación | NaN, fracciones, 5/4, nivel 0/16 | Denegado | Unit test |
 | GRC-03 | Calificación | Revisor = alumno, sin fecha, evidencia duplicada | Denegado | Unit test |
 | GRC-04 | Progreso | Usuario envía texto 'terminé' | No aprueba | E2E |
@@ -19,6 +19,9 @@ Fecha: 2026-10-12. Solo borrador. Evidencia requerida antes de declarar 100%.
 | GRC-14 | Móvil | Android, tamaños estrechos, teclado, lectores | Sin bloqueos P0/P1 | Reporte QA |
 | GRC-15 | Despliegue | Rollback y flags OFF hasta aprobación | Ensayo en sandbox | Registro CI |
 | GRC-16 | Gobierno | Owner aprueba merge, deploy, activación | Tres decisiones explícitas | Acta |
+
+## Decisión D01 — 12/oct/2026 · solo borrador
+El propietario seleccionó A: umbrales alcanzables con puntuaciones 0–4 en cinco criterios. Se mantienen bloqueo por error crítico, evidencia distinta y revisión humana independiente. No cambiar avance real, matrícula ni emisión de constancias. La nueva verificación de la política debe pasar CI y QA aislada.
 
 ## Evidencia real al 12/oct/2026
 - **Guardado en GitHub:** currículo revisado, política prototipo endurecida, pruebas unitarias adicionales y migración aislada deny-by-default.
