@@ -41,7 +41,7 @@ test("Recovery page requires verified link and avoids arbitrary password update"
   assert.match(source, /exchanged\.error/);
   assert.match(source, /getUser\(\)/);
   assert.match(source, /linkStatus !== "ready"/);
-  assert.match(source, /updateUser\(\{ password \}\)/);
+  assert.match(source, /updatePasswordForVerifiedRecovery\(supabase\.auth, recoveredUserId, password\)/);
   assert.match(source, /enlace.*expirado|enlace.*inválido/i);
 });
 
@@ -63,11 +63,12 @@ test("Recovery password update is tied to the verified identity and scrubs used 
   assert.match(source, /setRecoveredUserId\(identity\.data\.user\.id\)/);
   assert.match(source, /event === "SIGNED_OUT"/);
   assert.match(source, /linkStatus !== "ready" \|\| !recoveredUserId/);
-  assert.match(source, /identity\.data\.user\?\.id !== recoveredUserId/);
+  assert.match(source, /updatePasswordForVerifiedRecovery\(supabase\.auth, recoveredUserId, password\)/);
   assert.match(source, /window\.history\.replaceState/);
   assert.match(source, /finally \{[\s\S]*code \|\| tokenHash/);
-  const check = source.indexOf("identity.data.user?.id !== recoveredUserId");
-  const update = source.indexOf("supabase.auth.updateUser({ password })");
+  const guard = readFileSync(new URL("../lib/account-recovery-guard.ts", import.meta.url), "utf8");
+  const check = guard.indexOf("data.user.id !== recoveredUserId");
+  const update = guard.indexOf("auth.updateUser({ password: newPassword })");
   assert.ok(check >= 0 && update > check, "current user must be checked before password mutation");
 });
 
