@@ -1,4 +1,4 @@
-import {billingEnforcementEnabled} from './garciloga-billing-policy';
+import {billingEnforcementEnabled} from './garciloga-billing-policy.ts';
 import { workspaceEnabled } from './workspace-sandbox.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 export async function loadWorkspaceSession(env:Record<string,string|undefined>,create:()=>Promise<SupabaseClient>){
