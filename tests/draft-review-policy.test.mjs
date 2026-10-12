@@ -14,3 +14,26 @@ test("no learner can pass with acknowledgement, duplicate evidence or unverified
  assert.equal(evaluateDraftReview({...base,evidenceReferences:["same","same","same","same","same"]}).readyForHumanReviewedDraftProgress,false);
  assert.equal(evaluateDraftReview({...base,competencyScores:{accuracy:4}}).readyForHumanReviewedDraftProgress,false);
 });
+
+test("every level has a valid monotone threshold and attainable boundary",()=>{
+ const thresholds=Array.from({length:15},(_,i)=>draftMinimumScore(i+1));
+ assert.deepEqual(thresholds,[80,80,80,84,84,84,84,88,88,88,88,90,90,90,90]);
+ for(let level=1;level<=15;level++){
+  const target=Math.ceil(draftMinimumScore(level)/5)*5;
+  const passPoints=target/5;
+  const pass=[3,3,3,3,3];let remaining=passPoints-15;
+  for(let i=0;i<5&&remaining>0;i++){const step=Math.min(1,remaining);pass[i]+=step;remaining-=step;}
+  const keys=Object.keys(base.competencyScores);
+  const passing=Object.fromEntries(keys.map((k,i)=>[k,pass[i]]));
+  const accepted=evaluateDraftReview({...base,level,competencyScores:passing});
+  assert.equal(accepted.score100,target);
+  assert.equal(accepted.minimumAttainableScore100,target);
+  assert.equal(accepted.readyForHumanReviewedDraftProgress,true);
+ }
+});
+test("invalid level and malformed rubric cannot authorize progression",()=>{
+ for(const level of [0,-1,16,1.5,NaN])assert.throws(()=>draftMinimumScore(level),RangeError);
+ for(const competencyScores of [{a:5,b:4,c:4,d:4,e:4},{a:3.5,b:4,c:4,d:4,e:4},{a:NaN,b:4,c:4,d:4,e:4}])
+  assert.equal(evaluateDraftReview({...base,competencyScores}).readyForHumanReviewedDraftProgress,false);
+ for(const reviewerId of ["",null,"learner"])assert.equal(evaluateDraftReview({...base,reviewerId}).readyForHumanReviewedDraftProgress,false);
+});
