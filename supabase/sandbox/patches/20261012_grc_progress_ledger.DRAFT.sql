@@ -83,4 +83,32 @@ begin
 end;
 $grc_progress$;
 revoke all on function grc_draft.record_verified_progress(uuid) from public,anon,authenticated;
+-- Historic evidence is immutable: a later update must not silently rewrite its basis.
+create or replace function grc_draft.reject_recorded_review_mutation()
+returns trigger language plpgsql set search_path = '' as $review_lock$
+begin
+ if exists(select 1 from grc_draft.level_progress p where p.review_id=old.id)
+    and (new.decision is distinct from old.decision
+      or new.rubric is distinct from old.rubric
+      or new.critical_errors is distinct from old.critical_errors)
+ then raise exception 'recorded_review_immutable'; end if;
+ return new;
+end;
+$review_lock$;
+drop trigger if exists grc_draft_review_recorded_lock on grc_draft.reviews;
+create trigger grc_draft_review_recorded_lock before update on grc_draft.reviews
+for each row execute function grc_draft.reject_recorded_review_mutation();
+
+create or replace function grc_draft.reject_progress_mutation()
+returns trigger language plpgsql set search_path = '' as $progress_lock$
+begin
+ raise exception 'grc_progress_append_only';
+end;
+$progress_lock$;
+drop trigger if exists grc_draft_progress_locked on grc_draft.level_progress;
+create trigger grc_draft_progress_locked before update or delete on grc_draft.level_progress
+for each row execute function grc_draft.reject_progress_mutation();
+
+revoke all on function grc_draft.reject_recorded_review_mutation() from public,anon,authenticated;
+revoke all on function grc_draft.reject_progress_mutation() from public,anon,authenticated;
 commit;
