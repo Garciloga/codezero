@@ -29,7 +29,7 @@ export async function previewTrustedGrcDraftReview(
  if(!checked.allowed)return rejected(checked.reason||"rubric_review_denied");
  return {
   status:"requires_independent_human_commit" as const,
-  reason:"No progress is stored until the separate trusted, transactional ledger has passed real Auth/RLS QA",
+  reason:"trusted_ledger_qa_pending",
   canWriteProgress:false,
   assessment:checked.assessment
  };
