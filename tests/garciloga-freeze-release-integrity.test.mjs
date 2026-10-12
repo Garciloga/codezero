@@ -27,7 +27,7 @@ test("scope freeze: all 72 items dated, no accidental public/release approvals o
    assert.equal(row.productionReady,false);
    assert.equal(row.isolatedLiveTestPassed,false);
    assert.equal(row.developedInThisBatch,false);
-   assert.equal(row.plannedFor,row.id.startsWith("B")?"2026-10-13":"2026-10-12");
+   assert.equal(row.plannedFor,(row.id.startsWith("B")&&Number(row.id.slice(1))<=10)?"2026-10-13":"2026-10-12");
    if(row.id.startsWith("V"))assert.equal(row.humanCaseVerdict,"PENDING");
  }
 });
