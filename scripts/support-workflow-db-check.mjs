@@ -41,6 +41,28 @@ await check('customer owns close and reopen, audit is idempotent',async()=>{
   await assert.rejects(()=>action(learner,'invalid'),'invalid action must be rejected');
   await assert.rejects(()=>as('authenticated',learner,()=>db.query('select public.set_support_ticket_customer_state($1,$2,$3)',[learner,ownId,'close'])));
 });
-await check('suspended profile cannot mutate support',async()=>{await db.query("update profiles set status='suspended' where id=$1",[learner]);await assert.rejects(()=>mutate(learner,'create',null,{subject:'Suspended test',description:'This test must fail.'}));});
+await check('failed customer audit insertion rolls back ticket closure',async()=>{
+  const ownId=(await mutate(learner,'create',null,{subject:'Rollback lifecycle',description:'Fictional rollback test without external services.',category:'tecnico'})).rows[0].id;
+  await db.exec("create function reject_customer_audit() returns trigger language plpgsql as $begin if new.action='support_ticket_customer_state' then raise exception 'synthetic customer audit failure';end if;return new;end$;create trigger reject_customer_audit before insert on admin_audit_log for each row execute function reject_customer_audit();");
+  const before=(await db.query('select status,closed_at,resolved_at from support_tickets where id=$1',[ownId])).rows[0];
+  const auditBefore=(await db.query("select count(*) n from admin_audit_log where action='support_ticket_customer_state'")).rows[0].n;
+  await assert.rejects(()=>as('service_role',learner,()=>db.query('select public.set_support_ticket_customer_state($1,$2,$3)',[learner,ownId,'close'])));
+  const after=(await db.query('select status,closed_at,resolved_at from support_tickets where id=$1',[ownId])).rows[0];
+  assert.deepEqual(after,before,'closure cannot commit if audit fails');
+  const auditAfter=(await db.query("select count(*) n from admin_audit_log where action='support_ticket_customer_state'")).rows[0].n;
+  assert.equal(auditAfter,auditBefore,'failed audit cannot leave partial side effects');
+  await db.exec('drop trigger reject_customer_audit on admin_audit_log;drop function reject_customer_audit()');
+});
+await check('resolved case may reopen without giving another actor access',async()=>{
+  const ownId=(await mutate(learner,'create',null,{subject:'Resolution check',description:'Synthetic ticket resolved by owner staff.',category:'tecnico'})).rows[0].id;
+  await mutate(admin,'update',ownId,{status:'resolved',priority:'normal',body:'Resolved by fictional support administrator.'});
+  const before=(await db.query('select status,resolved_at from support_tickets where id=$1',[ownId])).rows[0];
+  assert.equal(before.status,'resolved');assert.ok(before.resolved_at);
+  await assert.rejects(()=>as('service_role',other,()=>db.query('select public.set_support_ticket_customer_state($1,$2,$3)',[other,ownId,'reopen'])));
+  await as('service_role',learner,()=>db.query('select public.set_support_ticket_customer_state($1,$2,$3)',[learner,ownId,'reopen']));
+  const after=(await db.query('select status,resolved_at,closed_at from support_tickets where id=$1',[ownId])).rows[0];
+  assert.equal(after.status,'open');assert.equal(after.resolved_at,null);assert.equal(after.closed_at,null);
+});
+await check('suspended profile cannot mutate support or customer ticket state',async()=>{await db.query("update profiles set status='suspended' where id=$1",[learner]);await assert.rejects(()=>mutate(learner,'create',null,{subject:'Suspended test',description:'This test must fail.'}));await assert.rejects(()=>as('service_role',learner,()=>db.query('select public.set_support_ticket_customer_state($1,$2,$3)',[learner,ticket,'close'])));await assert.rejects(()=>as('service_role',learner,()=>db.query('select public.set_support_ticket_customer_state($1,$2,$3)',[learner,ticket,'reopen'])));});
 console.log(`${checks} support workflow checks passed with real PostgreSQL, fictional local data. No messages were sent to people.`);
 }finally{await db.close();}

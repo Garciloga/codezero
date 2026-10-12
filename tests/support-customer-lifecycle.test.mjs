@@ -41,5 +41,8 @@ test("customer-facing ticket includes closing, reopening and outcome notices", (
   assert.match(page, /ticket\.status === "closed"/);
   assert.match(page, /Cerrar caso/);
   assert.match(page, /Reabrir caso/);
-  assert.match(page, /state === "stale"/);
+  assert.match(page, /customerStateDraftEnabled && state === "closed" && ticket.status === "closed"/);
+  assert.match(page, /customerStateDraftEnabled && state === "reopened" && ticket.status === "open"/);
+  assert.match(page, /customerStateDraftEnabled && state === "stale"/);
+  assert.match(page, /customerStateDraftEnabled && state === "error"/);
 });

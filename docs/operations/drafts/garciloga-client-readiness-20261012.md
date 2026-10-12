@@ -173,3 +173,8 @@ Las verificaciones incluyen contratos de código y casos adicionales PGlite con 
 Estado SUP-01: código en BORRADOR, ensayo sintético sujeto a CI del commit, **0/17 E2E certificados** y 0 módulos adicionales publicados. Falta migración formal y QA real aislada antes de considerarlo listo para despliegue.
 
 **Flag de seguridad complementario:** la UI y la nueva ruta POST se mantienen DESACTIVADAS salvo `CODEZERO_ENVIRONMENT=sandbox` y `GARCILOGA_SUPPORT_CUSTOMER_STATE=1` simultáneamente. Nunca se permite el recorrido en producción en esta revisión. No se configuraron variables de entorno en Vercel ni se creó migración o evento real. La prueba de UI sigue pendiente en un entorno aislado.
+
+
+### SUP-01 · Evidencia sintética complementaria y mensajes no falsificables · 12/oct/2026
+Se refuerza el flujo de cierre/reapertura de tickets en la misma PR Draft: la UI no muestra confirmaciones de éxito por la mera presencia de parámetros `?state=closed|reopened`; exige también que el estado del ticket leído desde BD coincida y que el flag sandbox esté activo. Se añaden pruebas de regresión estructural. En PGlite se incorpora inyección de fallo del registro de auditoría para demostrar rollback completo de la operación, reapertura desde resuelto, denegación para otro usuario y denegación a usuarios suspendidos. Solo datos ficticios, cero cambio en Supabase.
+**El resultado de los tests en el nuevo SHA debe comprobarse en CI.** Estas verificaciones técnicas no reemplazan el escenario real de dos usuarios y staff en Supabase aislado: `SUP-01=PENDING`, `0/17` comerciales E2E certificados. Sin migración productiva ni publicación.

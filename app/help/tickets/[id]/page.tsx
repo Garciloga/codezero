@@ -52,10 +52,10 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
       {reply === "1" && <div className="card"><b>Respuesta enviada.</b></div>}
       {reply === "error" && <div role="alert" className="card">No fue posible guardar.</div>}
       {reply === "closed" && <div className="card"><b>Este ticket está cerrado.</b></div>}
-      {state === "closed" && <div className="card" role="status"><b>Caso cerrado correctamente.</b></div>}
-      {state === "reopened" && <div className="card" role="status"><b>Caso reabierto. Puedes continuar la conversación.</b></div>}
-      {state === "stale" && <div className="card notice-error" role="alert">El estado cambió. Actualiza la página antes de intentarlo nuevamente.</div>}
-      {state === "error" && <div className="card notice-error" role="alert">No pudimos actualizar el caso. Inténtalo más tarde.</div>}
+      {customerStateDraftEnabled && state === "closed" && ticket.status === "closed" && <div className="card" role="status"><b>Caso cerrado correctamente.</b></div>}
+      {customerStateDraftEnabled && state === "reopened" && ticket.status === "open" && <div className="card" role="status"><b>Caso reabierto. Puedes continuar la conversación.</b></div>}
+      {customerStateDraftEnabled && state === "stale" && <div className="card notice-error" role="alert">El estado cambió. Actualiza la página antes de intentarlo nuevamente.</div>}
+      {customerStateDraftEnabled && state === "error" && <div className="card notice-error" role="alert">No pudimos actualizar el caso. Inténtalo más tarde.</div>}
 
       {customerStateDraftEnabled && (
       <section className="card" style={{marginTop:18}}>
