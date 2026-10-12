@@ -6,14 +6,14 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; reply?: string }>;
+  searchParams: Promise<{ created?: string; reply?: string; state?: string }>;
 };
 
 export default async function TicketPage({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const { created, reply } = await searchParams;
+  const { created, reply, state } = await searchParams;
   const ticketId = Number(id);
-  if (!Number.isInteger(ticketId)) notFound();
+  if (!Number.isSafeInteger(ticketId) || ticketId <= 0) notFound();
 
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -49,7 +49,27 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
       {reply === "1" && <div className="card"><b>Respuesta enviada.</b></div>}
       {reply === "error" && <div role="alert" className="card">No fue posible guardar.</div>}
       {reply === "closed" && <div className="card"><b>Este ticket está cerrado.</b></div>}
+      {state === "closed" && <div className="card" role="status"><b>Caso cerrado correctamente.</b></div>}
+      {state === "reopened" && <div className="card" role="status"><b>Caso reabierto. Puedes continuar la conversación.</b></div>}
+      {state === "stale" && <div className="card notice-error" role="alert">El estado cambió. Actualiza la página antes de intentarlo nuevamente.</div>}
+      {state === "error" && <div className="card notice-error" role="alert">No pudimos actualizar el caso. Inténtalo más tarde.</div>}
 
+      <section className="card" style={{marginTop:18}}>
+        <h2>Estado de tu caso</h2>
+        <p className="muted">Puedes cerrar tu caso cuando esté resuelto y reabrirlo si necesitas ayuda adicional.</p>
+        {ticket.status !== "closed" && (
+          <form action={"/api/support/tickets/" + ticket.id + "/state"} method="post">
+            <input type="hidden" name="action" value="close" />
+            <button className="btn secondary" type="submit">Cerrar caso</button>
+          </form>
+        )}
+        {(ticket.status === "closed" || ticket.status === "resolved") && (
+          <form action={"/api/support/tickets/" + ticket.id + "/state"} method="post">
+            <input type="hidden" name="action" value="reopen" />
+            <button className="btn secondary" type="submit">Reabrir caso</button>
+          </form>
+        )}
+      </section>
       <section className="card" style={{marginTop:18}}>
         <h2>Conversación</h2>
         <div style={{display:"grid",gap:12}}>
