@@ -1,5 +1,6 @@
 "use client";
 import {useState,type FormEvent} from "react";
+import LocalizedContent from "../../components/localization/client";
 const SCENARIOS=[
  {id:"synthetic-sql",label:"Consultas SQL con inventario inventado"},
  {id:"synthetic-onboarding",label:"Rescate de onboarding para una empresa ficticia"}
@@ -26,7 +27,7 @@ export default function InternalTutorPreviewClient(){
   }catch{setError("Error de conexión; no se enviará un reintento automático.");}
   finally{setBusy(false);}
  }
- return <form onSubmit={onSubmit}>
+ return <LocalizedContent><form onSubmit={onSubmit}>
   <label htmlFor="internal-preview-scenario">Escenario completamente ficticio</label>
   <select id="internal-preview-scenario" value={scenario}
    onChange={e=>setScenario(e.target.value)} disabled={busy}>
@@ -36,5 +37,5 @@ export default function InternalTutorPreviewClient(){
   <p role="status">{error}</p>
   {answer&&<div className="card"><h2>Resultado de la prueba</h2>
    <p style={{whiteSpace:"pre-wrap"}}>{answer}</p></div>}
- </form>;
+ </form></LocalizedContent>;
 }
