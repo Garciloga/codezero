@@ -198,8 +198,8 @@ export async function POST(req: Request) {
         if (billingEnforcementEnabled()) {
           const id=typeof session.subscription==="string" ? session.subscription : session.subscription?.id;
           if (!id) throw Error("BILLING_SUBSCRIPTION_MISSING");
-          paidUntil=paidPeriodFromSubscription(await stripe.subscriptions.retrieve(id));
-          if (!paidUntil) throw Error("BILLING_PAID_PERIOD_MISSING");
+          paidUntil=await verifiedPaidPeriod(stripe,await stripe.subscriptions.retrieve(id));
+          if (!paidUntil) throw Error("BILLING_PAYMENT_NOT_VERIFIED");
         }
         const { error } = await admin
           .from("profiles")
@@ -285,7 +285,11 @@ export async function POST(req: Request) {
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
         }
         const combinedTutor = subscription.items.data.some(item=>aiTutorPrices.has(item.price.id));
-        const usable = ["active", "trialing", "past_due"].includes(subscription.status) || (combinedTutor && subscription.status === "unpaid");
+        const usable = ["active", "trialing", "past_due"].includes(subscription.status)
+          || (combinedTutor && subscription.status === "unpaid")
+          // F02: an invoice failure changes collection status, not the verified
+          // paid-through time. Keep this subscription linked for recovery.
+          || (billingEnforcementEnabled() && subscription.status === "unpaid");
 
         const verifiedUntil = billingEnforcementEnabled() && event.type!=="customer.subscription.deleted"
           ? await verifiedPaidPeriod(stripe,subscription) : null;
