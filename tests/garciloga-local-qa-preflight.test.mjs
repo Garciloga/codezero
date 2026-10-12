@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectLocalQa, parseLocalEnv } from '../scripts/garciloga-local-qa-preflight.mjs';
+import { inspectLocalQa, parseLocalEnv, hasUnsafeShellOverride } from '../scripts/garciloga-local-qa-preflight.mjs';
 
 const config = 'project_id = "codezero-workspace-sandbox"\n[db.migrations]\nenabled = false\n';
 const base = () => ({
@@ -59,4 +59,13 @@ test('ignores comment lines and normal quoted local values but rejects repeated 
 test('reports no secrets even if invalid values are supplied', () => {
   const report = inspect({ STRIPE_SECRET_KEY: 'DO_NOT_ECHO', NEXT_PUBLIC_SUPABASE_URL: 'https://private.invalid' });
   assert.doesNotMatch(JSON.stringify(report), /DO_NOT_ECHO|private.invalid/);
+});
+
+test('inherited production shell variables cannot override safe local file', () => {
+  const env = base();
+  assert.equal(hasUnsafeShellOverride({ NEXT_PUBLIC_SUPABASE_URL: 'https://cloud.invalid' }, env), true);
+  assert.equal(hasUnsafeShellOverride({ STRIPE_SECRET_KEY: 'not-printed' }, env), true);
+  assert.equal(hasUnsafeShellOverride({ SUPABASE_SERVICE_ROLE_KEY: 'not-printed' }, env), true);
+  assert.equal(hasUnsafeShellOverride({ NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL }, env), false);
+  assert.equal(hasUnsafeShellOverride({ PATH: '/usr/bin' }, env), false);
 });
