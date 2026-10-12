@@ -148,9 +148,13 @@ Se agregó un validador **solo lectura** de la matriz de aceptación comercial p
 Ejecutar desde la raíz del repositorio:
 - `node scripts/garciloga-release-readiness.mjs`: resumen del estado y faltantes por cohorte (salida informativa).
 - `node scripts/garciloga-release-readiness.mjs --json`: misma información en JSON, sin datos personales.
-- `node scripts/garciloga-release-readiness.mjs --target=pilot`: falla si faltan evidencias del piloto; análogo para `paid`, `enterprise`, `full`.
+- `node scripts/garciloga-release-readiness.mjs --target=pilot --sha=<SHA_COMPLETA_40_HEX>`: falla si faltan evidencias del piloto; análogo para `paid`, `enterprise`, `full`.
 - `node --test tests/garciloga-release-readiness.test.mjs`: valida casos positivos y negativos del motor.
 
 Cohortes: piloto gratuito **8 controles**; individual con pago **12**; empresas/personal **14**; alcance comercial definido **17**. La cadena es acumulativa; un contador o estado `APPROVED_E2E` sin enlaces de evidencia, SHA completa, ambiente no productivo, resultado y revisor causa error. Los enlaces **deben validarse manualmente**: el programa comprueba forma y coherencia documental, no la autenticidad ni ejecución remota de una prueba. El programa fija `authorized_for_release=false`: jamás autoriza publicación, cobro, certificados ni cambios a producción. La firma humana, la política de release y los ensayos reales siguen siendo puertas externas.
 
 **Estado al crear el control:** 0/17 QA E2E certificados; las suites CI/Security pasaron para SHA `4f1fa811` previa. La nueva SHA con este validador necesita su propia CI/Security completa y revisión. No cambiar estado de los 17 gates solo por estas pruebas.
+
+### B0 · Comprobación de checkout Git limpio y SHA de auditoría (12/oct/2026)
+
+Se añadió un control a la CLI de auditoría comercial: al solicitar una cohorte con `--target=pilot|paid|enterprise|full`, `--sha` debe coincidir con la SHA completa de `git rev-parse HEAD` del checkout local y `git status --porcelain` debe estar vacío. Sin repositorio Git, con archivos modificados/no rastreados, SHA parcial o divergente, se deniega el reporte de completitud (exit 2), sin cambiar el manifiesto. El modo informativo `--json` continúa disponible sin exigir checkout limpio. Se añadió regresión para candidato idéntico, otra SHA, SHA parcial y worktree sucio. **Solo asegura correspondencia local, NO certifica que CI/Security o pruebas E2E hayan ocurrido, ni autentica los enlaces de evidencias.** Se requiere inspección humana y autorización posterior, sin merge ni producción.

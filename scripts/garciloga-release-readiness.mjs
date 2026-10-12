@@ -4,9 +4,10 @@
  * This audit is intentionally read-only and never deploys anything.
  */
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-import { auditCommercialReadiness, RELEASE_COHORTS } from "../lib/garciloga-release-readiness.mjs";
+import { auditCommercialReadiness, RELEASE_COHORTS, isExactCleanCheckout } from "../lib/garciloga-release-readiness.mjs";
 
 const args = process.argv.slice(2);
 const targetArg = args.find(arg => arg.startsWith("--target="));
@@ -35,6 +36,27 @@ if (args.some(arg => arg !== "--json" && !arg.startsWith("--target=") && !arg.st
   process.exit(2);
 }
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// A passed --sha is not sufficient: fail closed unless we are inspecting that
+// exact commit with no tracked or untracked modifications in the checkout.
+if (target) {
+  let actualCommitSha;
+  let porcelainStatus;
+  try {
+    actualCommitSha = execFileSync("git", ["rev-parse", "--verify", "HEAD"], {
+      cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+    }).trim();
+    porcelainStatus = execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"], {
+      cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"]
+    });
+  } catch {
+    console.error("Cannot establish the checked-out Git commit and clean worktree");
+    process.exit(2);
+  }
+  if (!isExactCleanCheckout({ expectedCommitSha, actualCommitSha, porcelainStatus })) {
+    console.error("Release candidate mismatch or dirty checkout: require clean HEAD matching --sha");
+    process.exit(2);
+  }
+}
 const path = resolve(root, "docs/operations/drafts/garciloga-commercial-release-gates-20261012.json");
 const snapshot = auditCommercialReadiness(JSON.parse(readFileSync(path, "utf8")), { expectedCommitSha });
 if (args.includes("--json")) {

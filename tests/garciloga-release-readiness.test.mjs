@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { auditCommercialReadiness, RELEASE_COHORTS, hasQualifiedEvidence } from "../lib/garciloga-release-readiness.mjs";
+import { auditCommercialReadiness, RELEASE_COHORTS, hasQualifiedEvidence, isExactCleanCheckout } from "../lib/garciloga-release-readiness.mjs";
 
 const original = JSON.parse(readFileSync(new URL("../docs/operations/drafts/garciloga-commercial-release-gates-20261012.json", import.meta.url)));
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -124,4 +124,17 @@ test("fails closed with malformed candidate SHA, even when all evidence is synta
   assert.equal(result.approved_end_to_end, 0);
   assert.equal(result.cohorts.full.evidence_complete, false);
   assert.equal(result.authorized_for_release, false);
+});
+
+test("cohort evidence audit requires the exact clean locally checked-out commit", () => {
+  const sha = "a".repeat(40);
+  const valid = { expectedCommitSha: sha, actualCommitSha: sha, porcelainStatus: "" };
+  assert.equal(isExactCleanCheckout(valid), true);
+  assert.equal(isExactCleanCheckout({ ...valid, actualCommitSha: sha.toUpperCase() }), true);
+  assert.equal(isExactCleanCheckout({ ...valid, actualCommitSha: "b".repeat(40) }), false);
+  assert.equal(isExactCleanCheckout({ ...valid, expectedCommitSha: sha.slice(0, 12) }), false);
+  assert.equal(isExactCleanCheckout({ ...valid, actualCommitSha: "invalid" }), false);
+  assert.equal(isExactCleanCheckout({ ...valid, porcelainStatus: " M src/changed.ts\\n" }), false);
+  assert.equal(isExactCleanCheckout({ ...valid, porcelainStatus: "?? untracked-file.txt\\n" }), false);
+  assert.equal(isExactCleanCheckout({ ...valid, porcelainStatus: null }), false);
 });
