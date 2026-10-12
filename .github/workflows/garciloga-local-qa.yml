@@ -8,6 +8,8 @@ on:
     paths:
       - scripts/garciloga-local-qa-preflight.mjs
       - scripts/garciloga-local-schema-inventory.mjs
+      - scripts/garciloga-local-db-readiness.mjs
+      - tests/garciloga-local-db-readiness.test.mjs
       - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
       - scripts/windows/garciloga-local-qa.ps1
@@ -34,6 +36,8 @@ jobs:
         run: node --test tests/garciloga-local-qa-preflight.test.mjs
       - name: Read-only schema inventory regressions
         run: node --test tests/garciloga-local-schema-inventory.test.mjs
+      - name: Local DB catalog diagnostic regression tests (no DB connection)
+        run: node --test tests/garciloga-local-db-readiness.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
