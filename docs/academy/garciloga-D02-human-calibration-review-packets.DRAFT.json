@@ -1,8 +1,8 @@
 {
-  "status": "DRAFT_SYNTHETIC_HUMAN_REVIEW_PENDING",
+  "status": "DRAFT_NINE_SYNTHETIC_CALIBRATIONS_APPROVED_RELEASE_BLOCKED",
   "date": "2026-10-12",
   "source": "proposal_2026_10_12_v1",
-  "humanCalibrationsCompleted": 0,
+  "humanCalibrationsCompleted": 9,
   "releaseAllowed": false,
   "allCasesFictitious": true,
   "canApproveLearner": false,
@@ -98,7 +98,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A02",
@@ -191,7 +202,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A03",
@@ -284,7 +306,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A04",
@@ -377,7 +410,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A05",
@@ -470,7 +514,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A06",
@@ -563,7 +618,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A07",
@@ -656,7 +722,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A08",
@@ -749,7 +826,18 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     },
     {
       "id": "A09",
@@ -842,7 +930,19 @@
           "reviewedAt": null,
           "mayCertify": false
         }
-      ]
+      ],
+      "humanCalibrationApproval": {
+        "verdict": "APROBAR",
+        "reviewerRole": "owner",
+        "recordedDate": "2026-10-12",
+        "basis": "express owner instruction in ChatGPT",
+        "observations": "Ninguna",
+        "scope": "calibration_of_synthetic_project_packet_only",
+        "realStudentReview": false,
+        "automaticCertification": false,
+        "publishingAuthorized": false
+      }
     }
-  ]
+  ],
+  "individualSyntheticProbeVerdictsApproved": 0
 }
