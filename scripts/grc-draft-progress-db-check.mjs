@@ -59,6 +59,13 @@ try{
  await reject("different review cannot overwrite completed level","select grc_draft.record_verified_progress($1)",[replay]);
  assert.equal((await db.query("select count(*)::integer as n from grc_draft.level_progress")).rows[0].n,2);
  tests++;console.log("PASS only first approved review controls each level");
+ await reject("past recorded review cannot rewrite rubric","update grc_draft.reviews set rubric='{}'::jsonb where id=$1",[r1]);
+ await reject("past recorded review cannot change approved decision","update grc_draft.reviews set decision='rejected' where id=$1",[r1]);
+ await reject("progress cannot be mutated","update grc_draft.level_progress set score100=100 where review_id=$1",[r4]);
+ await reject("progress cannot be deleted","delete from grc_draft.level_progress where review_id=$1",[r4]);
+ assert.equal((await db.query("select count(*)::integer as n from grc_draft.level_progress")).rows[0].n,2);
+ tests++;console.log("PASS recorded decisions and historical progress immutable");
+
  console.log("PASS GRC DRAFT LEDGER CHECKS:",tests);
 }catch(error){console.error("FAIL GRC DRAFT LEDGER",error);process.exitCode=1;
 }finally{await db.close();}
