@@ -17,9 +17,12 @@ async function reject(label,statement,args=[]){
  await assert.rejects(()=>db.query(statement,args),undefined,label);
  console.log("PASS deny",label);tests++;
 }
-async function createReview({level=1,kind="perfect",critical=[],evidence=["SYN-e1","SYN-e2","SYN-e3","SYN-e4","SYN-e5"],decision="approved"}={}){
+async function createReview({level=1,kind="perfect",critical=[],evidence=["SYN-e1","SYN-e2","SYN-e3","SYN-e4","SYN-e5"],decision="approved",practices=5}={}){
  const assignment=(await db.query("insert into grc_draft.assignments(tenant_id,learner_id,level,assigned_by) values ($1,$2,$3,$4) on conflict(tenant_id,learner_id,level) do update set level=excluded.level returning id",[A,LEARNER,level,REVIEWER])).rows[0].id;
  const submission=(await db.query("insert into grc_draft.submissions(tenant_id,assignment_id,learner_id,evidence_manifest) values ($1,$2,$3,$4::jsonb) returning id",[A,assignment,LEARNER,JSON.stringify(evidence)])).rows[0].id;
+ for(let i=1;i<=practices;i++)await db.query(
+  "insert into grc_draft.verified_practices(tenant_id,submission_id,practice_id,evidence_reference,reviewer_id) values($1,$2,$3,$4,$5)",
+  [A,submission,"SYN-practice-"+i,"SYN-reviewed-evidence-"+i,REVIEWER]);
  return (await db.query("insert into grc_draft.reviews(tenant_id,submission_id,reviewer_id,rubric,critical_errors,decision) values ($1,$2,$3,$4::jsonb,$5::jsonb,$6) returning id",[A,submission,REVIEWER,raw[kind],JSON.stringify(critical),decision])).rows[0].id;
 }
 try{
@@ -51,7 +54,9 @@ try{
  await reject("less than five evidence refs blocked","select grc_draft.record_verified_progress($1)",[r7]);
  const r8=await createReview({level:11,evidence:["SYN-e1","SYN-e1","SYN-e2","SYN-e3","SYN-e4"]});
  await reject("duplicate evidence blocked","select grc_draft.record_verified_progress($1)",[r8]);
- const r9=await createReview({level:12});
+ const noPractices=await createReview({level:13,practices:4});
+ await reject("four verified practices cannot grant progress","select grc_draft.record_verified_progress($1)",[noPractices]);
+  const r9=await createReview({level:12});
  await db.query("update grc_draft.memberships set active=false where tenant_id=$1 and user_id=$2",[A,REVIEWER]);
  await reject("revoked reviewer blocked","select grc_draft.record_verified_progress($1)",[r9]);
  await db.query("update grc_draft.memberships set active=true where tenant_id=$1 and user_id=$2",[A,REVIEWER]);
@@ -64,7 +69,14 @@ try{
  await reject("progress cannot be mutated","update grc_draft.level_progress set score100=100 where review_id=$1",[r4]);
  await reject("progress cannot be deleted","delete from grc_draft.level_progress where review_id=$1",[r4]);
  assert.equal((await db.query("select count(*)::integer as n from grc_draft.level_progress")).rows[0].n,2);
- tests++;console.log("PASS recorded decisions and historical progress immutable");
+ const credited=(await db.query("select submission_id from grc_draft.level_progress where review_id=$1",[r1])).rows[0].submission_id;
+ await reject("credited submission evidence is immutable",
+   "update grc_draft.submissions set evidence_manifest='[]'::jsonb where id=$1",[credited]);
+ await reject("credited practice evidence cannot be removed",
+   "delete from grc_draft.verified_practices where submission_id=$1",[credited]);
+ await reject("credited practice evidence cannot be rewritten",
+   "update grc_draft.verified_practices set evidence_reference='changed' where submission_id=$1",[credited]);
+  tests++;console.log("PASS recorded decisions and historical progress immutable");
 
  console.log("PASS GRC DRAFT LEDGER CHECKS:",tests);
 }catch(error){console.error("FAIL GRC DRAFT LEDGER",error);process.exitCode=1;
