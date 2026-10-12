@@ -60,7 +60,7 @@ export function finalizeDraftAcademicActivity(params:{
  const base={certificateIssued:false as const,publishableCredential:false as const,
     objectivePassed:passed,objectiveTotal:expected.size};
  const result=(state:AcademicOutcome["state"],label:string):AcademicOutcome=>
-    {...base,state,privateProgressLabel:label};
+    ({...base,state,privateProgressLabel:label});
  if(seen.size!==expected.size||passed!==expected.size)
   return result("not_completed","En progreso");
  if(p.hasWrittenReasoning||p.hasCriticalDecision){
