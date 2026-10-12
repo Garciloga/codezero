@@ -1,0 +1,35 @@
+# Narrow synthetic-only QA for a draft branch not targeting main.
+# Uses existing CI dependencies; no database, Stripe, Supabase, Vercel or real users.
+name: Garciloga Q01-Q18 Draft QA
+on:
+  push:
+    branches:
+      - feature/garciloga4-approved-q01-q18-20261012
+permissions:
+  contents: read
+concurrency:
+  group: garciloga-q-draft-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked development dependencies
+        run: npm ci
+      - name: Typescript compilation (no deploy)
+        run: npm run typecheck
+      - name: Pure synthetic unit tests and disposable PostgreSQL
+        run: >
+          node --test
+          tests/garciloga4-manager-reset-policy.test.mjs
+          tests/garciloga4-draft-academic-policy.test.mjs
+          tests/garciloga4-draft-operations.test.mjs
+          tests/garciloga4-longitudinal-pilot.test.mjs
+          tests/garciloga4-cross-course-integration.test.mjs
+          tests/garciloga4-simulation-rls-pg.test.mjs
