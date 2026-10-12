@@ -4,6 +4,7 @@ import LocalizedContent from "../components/localization/client";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../lib/supabase";
+import { updatePasswordForVerifiedRecovery } from "../../lib/account-recovery-guard";
 import { useRouter } from "next/navigation";
 
 type LinkStatus = "checking" | "ready" | "invalid";
@@ -125,17 +126,16 @@ export default function ResetPasswordPage() {
 
     setBusy(true);
     try {
-      // A different session may have replaced the recovery session in another tab.
-      // Never apply a recovered credential to whichever user happens to be current.
-      const identity = await supabase.auth.getUser();
-      if (identity.error || identity.data.user?.id !== recoveredUserId) {
+      // Runtime guard verifies that recovery and current session still refer
+      // to the same user before issuing any password mutation.
+      const result = await updatePasswordForVerifiedRecovery(supabase.auth, recoveredUserId, password);
+      if (result === "invalid-session") {
         setRecoveredUserId(null);
         setLinkStatus("invalid");
         setMsg("La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.");
         return;
       }
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
+      if (result !== "updated") {
         setMsg("No fue posible guardar la nueva contraseña. Solicita un enlace nuevo si este expiró.");
         return;
       }
