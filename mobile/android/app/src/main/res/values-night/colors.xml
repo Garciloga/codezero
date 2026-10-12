@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema oscuro de la web (VIVO_DARK_COLORS en lib/vivo-design.ts). -->
+    <color name="garciloga_canvas">#0B1512</color>
+    <color name="garciloga_canvas_end">#12211C</color>
+    <color name="garciloga_text">#EEF6F2</color>
+    <color name="garciloga_muted">#BCD0C7</color>
+    <color name="garciloga_action">#73D5BF</color>
+    <color name="garciloga_on_action">#0E2A22</color>
+</resources>

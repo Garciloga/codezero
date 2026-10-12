@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -36,6 +37,7 @@ import android.webkit.WebViewClient
 import android.webkit.URLUtil
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -65,6 +67,18 @@ class MainActivity : Activity() {
     private var isMainFrameUnavailable = false
     private var fileResult: ValueCallback<Array<Uri>>? = null
     private var systemBack: OnBackInvokedCallback? = null
+    private var topScrim: View? = null
+    private var bottomScrim: View? = null
+    private var firstPageShown = false
+    private var systemNight = false
+    private lateinit var palette: Palette
+
+    /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
+    private class Palette(
+        val ink: Int, val canvas: Int, val canvasEnd: Int, val text: Int, val muted: Int,
+        val action: Int, val onAction: Int, val coral: Int,
+        val surfaceDay: Int, val surfaceNight: Int
+    )
 
     companion object {
         private const val FILE_PICKER_REQUEST = 4102
@@ -74,16 +88,33 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        // El tema (values / values-night) ya siguió al sistema; aquí se leen sus colores una
+        // sola vez. Un cambio claro/oscuro con la app abierta NO recrea la pantalla (se
+        // perdería una evaluación en curso): la app lo adopta en su siguiente apertura.
+        systemNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        palette = Palette(
+            ink = getColor(R.color.garciloga_ink),
+            canvas = getColor(R.color.garciloga_canvas),
+            canvasEnd = getColor(R.color.garciloga_canvas_end),
+            text = getColor(R.color.garciloga_text),
+            muted = getColor(R.color.garciloga_muted),
+            action = getColor(R.color.garciloga_action),
+            onAction = getColor(R.color.garciloga_on_action),
+            coral = getColor(R.color.garciloga_coral),
+            surfaceDay = getColor(R.color.garciloga_surface_day),
+            surfaceNight = getColor(R.color.garciloga_surface_night)
+        )
         if (Build.VERSION.SDK_INT < 35) {
             @Suppress("DEPRECATION")
-            window.statusBarColor = Color.rgb(14, 42, 34)
+            window.statusBarColor = palette.ink
             @Suppress("DEPRECATION")
-            window.navigationBarColor = Color.rgb(14, 42, 34)
+            window.navigationBarColor = palette.ink
         }
 
         root = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
-                Color.rgb(241, 246, 243), Color.rgb(222, 238, 230)
+                palette.canvas, palette.canvasEnd
             ))
         }
         browser = createBrowser()
@@ -91,7 +122,8 @@ class MainActivity : Activity() {
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            progressTintList = ColorStateList.valueOf(Color.rgb(9, 99, 77))
+            // Coral sobre pizarrón o papel: el mismo acento que marca el avance en la web.
+            progressTintList = ColorStateList.valueOf(palette.coral)
             progressBackgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
             visibility = View.GONE
             contentDescription = getString(R.string.app_name)
@@ -102,20 +134,47 @@ class MainActivity : Activity() {
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
 
-        // Android 15 y superior fuerza interfaz edge-to-edge: aplicar insets una sola vez.
+        // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
-            // En Android 15+ las barras son transparentes sobre el fondo crema.
-            // Iconos oscuros para conservar contraste accesible.
-            val barFlags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(barFlags, barFlags)
-            root.setOnApplyWindowInsetsListener { view, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars())
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            // Franja superior en verde pizarrón (iconos claros), igual que la cabecera de la web;
+            // franja inferior del color de la barra de pestañas de la página visible.
+            val top = View(this).apply { setBackgroundColor(palette.ink) }
+            val bottom = View(this)
+            root.addView(top, FrameLayout.LayoutParams(-1, 0, Gravity.TOP))
+            root.addView(bottom, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM))
+            topScrim = top
+            bottomScrim = bottom
+            applyPageTheme(systemNight)
+            root.setOnApplyWindowInsetsListener { _, insets ->
+                val bars = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                // Con edge-to-edge el sistema ya no encoge la ventana: sin sumar el teclado,
+                // los campos de texto quedaban tapados al escribir.
+                val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+                val lower = maxOf(bars.bottom, keyboard)
+                for (content in listOf<View>(browser, errorPanel)) {
+                    (content.layoutParams as FrameLayout.LayoutParams).apply {
+                        setMargins(bars.left, bars.top, bars.right, lower)
+                    }.also { content.layoutParams = it }
+                }
+                (progress.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top, bars.right, 0)
+                }.also { progress.layoutParams = it }
+                top.layoutParams = top.layoutParams.apply { height = bars.top }
+                bottom.layoutParams = bottom.layoutParams.apply { height = bars.bottom }
                 insets
             }
             root.requestApplyInsets()
+        }
+
+        // Android 12+: el logo de arranque se desvanece hacia la app en vez de cortarse.
+        if (Build.VERSION.SDK_INT >= 31) {
+            splashScreen.setOnExitAnimationListener { splash ->
+                splash.animate().alpha(0f).scaleX(1.05f).scaleY(1.05f).setDuration(240)
+                    .withEndAction { splash.remove() }.start()
+            }
         }
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -128,11 +187,19 @@ class MainActivity : Activity() {
 
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         val restored = savedInstanceState?.let { browser.restoreState(it) }
-        if (restored == null) browser.loadUrl(homeUrl)
+        if (restored == null) {
+            // Primera carga: la web aparece con un fundido cuando ya tiene contenido,
+            // sin el destello en blanco. Si algo tarda, se muestra igual tras 2.5 s.
+            browser.alpha = 0f
+            browser.postDelayed({ revealBrowser() }, 2500)
+            browser.loadUrl(homeUrl)
+        } else {
+            firstPageShown = true
+        }
     }
 
     private fun createBrowser(): WebView = WebView(this).apply {
-        setBackgroundColor(Color.rgb(241, 246, 243))
+        setBackgroundColor(palette.canvas)
         isVerticalScrollBarEnabled = false
         isHorizontalScrollBarEnabled = false
         isFocusableInTouchMode = true
@@ -140,7 +207,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.0.2"
+            userAgentString = userAgentString + " GarcilogaAndroid/1.0.3"
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
@@ -173,14 +240,21 @@ class MainActivity : Activity() {
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 isMainFrameUnavailable = false
                 errorPanel.visibility = View.GONE
-                this@MainActivity.progress.visibility = View.VISIBLE
-                this@MainActivity.progress.progress = 5
+                showProgress(5)
             }
 
             override fun onPageFinished(view: WebView, url: String) {
-                this@MainActivity.progress.visibility = View.GONE
+                hideProgress()
                 if (!isMainFrameUnavailable) errorPanel.visibility = View.GONE
+                revealBrowser()
+                syncChromeWithPage(view, url)
                 CookieManager.getInstance().flush()
+            }
+
+            // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
+            override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                super.doUpdateVisitedHistory(view, url, isReload)
+                syncChromeWithPage(view, url)
             }
 
             override fun onReceivedError(
@@ -199,8 +273,8 @@ class MainActivity : Activity() {
 
         webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, value: Int) {
-                this@MainActivity.progress.progress = value
-                this@MainActivity.progress.visibility = if (value < 100 && !isMainFrameUnavailable) View.VISIBLE else View.GONE
+                if (value < 100 && !isMainFrameUnavailable) showProgress(value) else hideProgress()
+                if (value >= 80) revealBrowser()
             }
 
             override fun onPermissionRequest(request: PermissionRequest) {
@@ -272,6 +346,54 @@ class MainActivity : Activity() {
         setDownloadListener(DownloadListener { url, userAgent, disposition, mimeType, _ ->
             downloadFile(url, userAgent, disposition, mimeType)
         })
+    }
+
+    private fun showProgress(value: Int) {
+        progress.animate().cancel()
+        progress.alpha = 1f
+        progress.visibility = View.VISIBLE
+        progress.setProgress(value, true)
+    }
+
+    private fun hideProgress() {
+        if (progress.visibility != View.VISIBLE) return
+        progress.animate().alpha(0f).setDuration(180)
+            .withEndAction { progress.visibility = View.GONE }.start()
+    }
+
+    private fun revealBrowser() {
+        if (firstPageShown) return
+        firstPageShown = true
+        browser.animate().alpha(1f).setDuration(220).start()
+    }
+
+    /**
+     * Android 15+: la franja inferior toma el tema que la página muestra de verdad (la
+     * persona puede elegir claro u oscuro en Ajustes sin importar el del teléfono).
+     * Lectura de un solo atributo de presentación desde el origen propio; no es un puente
+     * JavaScript ni permite que la página llame a código Android.
+     */
+    private fun syncChromeWithPage(view: WebView, url: String) {
+        if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
+        view.evaluateJavascript("document.documentElement.getAttribute('data-appearance')") { value ->
+            applyPageTheme(
+                when (value?.trim('"')) {
+                    "dark" -> true
+                    "light" -> false
+                    else -> systemNight
+                }
+            )
+        }
+    }
+
+    private fun applyPageTheme(dark: Boolean) {
+        if (Build.VERSION.SDK_INT < 35) return
+        bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
+        window.insetsController?.setSystemBarsAppearance(
+            if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        )
     }
 
     /** Solo el origen HTTPS exacto puede navegar dentro de esta WebView. */
@@ -366,25 +488,56 @@ class MainActivity : Activity() {
             visibility = View.GONE
             setPadding(dp(28), dp(24), dp(28), dp(24))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
-                Color.rgb(241, 246, 243), Color.rgb(222, 238, 230)
+                palette.canvas, palette.canvasEnd
             ))
+        }
+        val mark = ImageView(this).apply {
+            setImageResource(R.drawable.splash_icon)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(palette.ink)
+            }
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         val header = TextView(this).apply {
             text = getString(R.string.offline_title)
             textSize = 23f
-            setTextColor(Color.rgb(14, 42, 34))
+            setTextColor(palette.text)
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             gravity = Gravity.CENTER
+            setPadding(0, dp(20), 0, 0)
         }
         val message = TextView(this).apply {
             text = getString(R.string.offline_message)
             textSize = 16f
-            setTextColor(Color.rgb(50, 71, 62))
+            setTextColor(palette.muted)
+            setLineSpacing(0f, 1.25f)
             gravity = Gravity.CENTER
-            setPadding(0, dp(16), 0, dp(20))
+            setPadding(0, dp(12), 0, dp(24))
         }
         val retry = Button(this).apply {
             text = getString(R.string.retry)
+            isAllCaps = false
+            textSize = 16f
+            setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(palette.onAction)
+            minimumHeight = dp(48)
+            minHeight = dp(48)
+            setPadding(dp(28), 0, dp(28), 0)
+            stateListAnimator = null
+            // Píldora con onda al tocar, como los botones de la web.
+            val pill = GradientDrawable().apply {
+                cornerRadius = dp(24).toFloat()
+                setColor(palette.action)
+            }
+            val mask = GradientDrawable().apply {
+                cornerRadius = dp(24).toFloat()
+                setColor(Color.WHITE)
+            }
+            background = RippleDrawable(
+                ColorStateList.valueOf(Color.argb(60, 255, 255, 255)), pill, mask
+            )
             setOnClickListener {
                 errorPanel.visibility = View.GONE
                 isMainFrameUnavailable = false
@@ -392,6 +545,7 @@ class MainActivity : Activity() {
             }
             contentDescription = getString(R.string.retry)
         }
+        surface.addView(mark, LinearLayout.LayoutParams(dp(88), dp(88)))
         surface.addView(header, LinearLayout.LayoutParams(-1, -2))
         surface.addView(message, LinearLayout.LayoutParams(-1, -2))
         surface.addView(retry, LinearLayout.LayoutParams(-2, -2))
@@ -400,8 +554,14 @@ class MainActivity : Activity() {
 
     private fun showConnectionProblem() {
         isMainFrameUnavailable = true
+        progress.animate().cancel()
         progress.visibility = View.GONE
-        errorPanel.visibility = View.VISIBLE
+        revealBrowser()
+        if (errorPanel.visibility != View.VISIBLE) {
+            errorPanel.alpha = 0f
+            errorPanel.visibility = View.VISIBLE
+            errorPanel.animate().alpha(1f).setDuration(200).start()
+        }
     }
 
     private fun navigateBack() {

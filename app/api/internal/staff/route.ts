@@ -6,6 +6,7 @@ import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {validInternalRole,validPermission} from '../../../../lib/internal-access';
 import {validInvitationEmail} from '../../../../lib/workspace-sandbox';
+import {isEmailDeliveryRateLimited} from '../../../../lib/auth-invitation-error';
 
 export async function POST(req:Request) {
  if(!internalCenterEnabled())return Response.json({error:'NOT_FOUND'},{status:404});
@@ -29,7 +30,10 @@ export async function POST(req:Request) {
     if(existing)return Response.json({error:'EXISTING_ACCOUNT_REQUIRES_REVIEW'},{status:409});
     // Collaborators receive a free profile only for Auth; they do not receive Stripe billing or company seats.
     const {data:invited,error:inviteError}=await admin.auth.admin.inviteUserByEmail(email,{data:{full_name:name},redirectTo:new URL('/login',process.env.NEXT_PUBLIC_APP_URL!).toString()});
-    if(inviteError||!invited?.user)return Response.json({error:'INVITE_FAILED'},{status:409});
+    if(inviteError||!invited?.user){
+      const throttled=isEmailDeliveryRateLimited(inviteError);
+      return Response.json({error:throttled?'EMAIL_RATE_LIMITED':'INVITE_FAILED'},{status:throttled?429:409});
+    }
     // One PostgreSQL transaction: profile grant, staff role and both audit events.
     // Auth invitation happens first (external service), so compensate if the DB fails.
     const {error:staffError}=await admin.rpc('platform_complete_staff_invitation',{

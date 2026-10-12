@@ -11,7 +11,7 @@
 
 ## Evidencia y límites
 - APK que probó el propietario: `Garciloga-Android-v1.0.1-debug.apk`, 875884 bytes; SHA-256 `aab5e5330ac07d5b4eacfd8f7f46ff30905efca043386b0bcb24539ceeba5d1f`. La copia se encuentra en la Biblioteca de ChatGPT, no en `public/`.
-- Código nativo del repositorio es v1.0.2, pero no se ha comprobado un APK 1.0.2. La v1.0.1 es un contenedor híbrido web de prueba, no una app completa offline.
+- Código nativo del repositorio es v1.0.3, pero no se ha comprobado un APK 1.0.3. La v1.0.1 es un contenedor híbrido web de prueba, no una app completa offline.
 - No Google Play, no iOS, no enlace público firmado, no homologación final de seguridad/dispositivo/QA. Los 12 nuevos programas siguen Coming soon.
 - No subir APK debug ni secretos a `public/` o a un release público como parte de este borrador.
 

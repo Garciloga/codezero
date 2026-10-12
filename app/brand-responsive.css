@@ -25,13 +25,11 @@ body { line-height: 1.55; }
 .setup-link { display: block; width: 100%; overflow-wrap: anywhere; word-break: break-all; }
 /* Entrance and state feedback remain short and never hide pending content. */
 @media (prefers-reduced-motion: no-preference) {
-  .vivo-content > main, .public-site > main { animation: garciloga-enter .32s ease-out both; }
   .btn, .vivo-sidebar nav a, .card, .public-nav a { transition: box-shadow .18s, transform .18s; }
   .bar > i { transition: width .45s ease-out; }
   .btn:active { transform: scale(.98); }
   @media (hover: hover) { .btn:hover { transform: translateY(-2px); } .grid > .card:hover, .vivo-person:hover { box-shadow: 0 8px 24px rgb(43 27 90 / 10%); } }
 }
-@keyframes garciloga-enter { from { opacity: .6; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 /* Switch the sidebar before it squeezes tablet/Chrome viewport content. */
 @media (max-width: 900px) {
   .vivo-shell { display: block; }
