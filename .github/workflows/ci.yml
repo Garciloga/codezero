@@ -35,6 +35,9 @@ jobs:
       - name: GRC isolated sandbox migration, two-tenant integrity and denied public access
         run: npm run test:grc:sandbox
 
+      - name: GRC isolated reviewed progress ledger security and idempotency
+        run: node scripts/grc-draft-progress-db-check.mjs
+
       - name: Enterprise scope database checks
         run: node scripts/workspace-db-check.mjs
 
