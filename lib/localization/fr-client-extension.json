@@ -356,5 +356,13 @@
   "Si se requiere confirmar tu correo, revisa": "Si une confirmation par e-mail est nécessaire, consultez",
   "para continuar. La solicitud no confirma que se haya entregado un mensaje.": "pour continuer. Cette demande ne confirme pas qu'un message a été remis.",
   "La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.": "Votre session de récupération a changé ou a expiré. Demandez un nouveau lien.",
-  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "Si votre compte nécessite une confirmation et que le service d'e-mail est disponible, vous recevrez des instructions. Si vous ne les recevez pas, vérifiez vos courriers indésirables ou contactez l'assistance sans multiplier les demandes."
+  "Si tu cuenta requiere confirmación y el servicio de correos está disponible, recibirás instrucciones. Si no llegan, revisa spam o pide ayuda a soporte sin repetir solicitudes continuamente.": "Si votre compte nécessite une confirmation et que le service d'e-mail est disponible, vous recevrez des instructions. Si vous ne les recevez pas, vérifiez vos courriers indésirables ou contactez l'assistance sans multiplier les demandes.",
+  "Caso cerrado correctamente.": "Dossier clôturé avec succès.",
+  "Caso reabierto. Puedes continuar la conversación.": "Dossier rouvert. Vous pouvez poursuivre la conversation.",
+  "El estado cambió. Actualiza la página antes de intentarlo nuevamente.": "Le statut a changé. Actualisez la page avant de réessayer.",
+  "No pudimos actualizar el caso. Inténtalo más tarde.": "Impossible de mettre à jour le dossier. Réessayez plus tard.",
+  "Estado de tu caso": "Statut de votre dossier",
+  "Puedes cerrar tu caso cuando esté resuelto y reabrirlo si necesitas ayuda adicional.": "Vous pouvez clôturer votre dossier une fois le problème résolu et le rouvrir si vous avez besoin d’aide supplémentaire.",
+  "Cerrar caso": "Clôturer le dossier",
+  "Reabrir caso": "Rouvrir le dossier"
 }
