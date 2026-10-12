@@ -76,3 +76,18 @@ La rama de **este documento** no fusiona ninguno de esos códigos; al consolidar
 **Estado de implementación honesto:** son módulos puros para pruebas y guías de publicación; no hay endpoint autenticado, persistencia ni SQL productivo, no hay cierre editorial individual A1–A9, no hay APK firmada ni campañas publicadas. PR #62 permanece **Draft**; los tests de la propia rama deben ser verificados antes de atribuir éxito a su HEAD. Una fase de colaboración compartida requeriría otra QA. No convertir «aprobado para desarrollo» en «listo para publicar».
 
 **No se reabren** E01–E08, N01–N16, F01–F10, T01–T05. P/O no aprobadas siguen excluidas. Único futuro despliegue requiere SHA integrada con seguridad, QA y autorización específica.
+
+## Desarrollo aprobado P/O/D/R/A: 45 decisiones en PR #63 (12 de octubre de 2026)
+**Aprobadas literalmente para desarrollo/QA en BORRADOR:** P01–P11, O01–O12 como formulaciones nuevas, D01–D03, R01–R10 y A01–A09 como solicitud de revisión, nunca dictamen académico. Conservar sin modificar E/N/F/T/Q. [PR #63](https://github.com/Garciloga/codezero/pull/63) está en Draft y tiene como base PR #62, que se apoya en PR #60; **no** fusionada con PR #51/#55/#56/#58/#59 ni con `main`.
+
+**Prueba completada:** [QA aislada #38219615531](https://github.com/Garciloga/codezero/actions/runs/38219615531) TypeScript + **37 pruebas sintéticas aprobadas, 0 fallidas** en SHA `c38b8a93dc71a364b04a749796d1a57430f76471`. GitGuardian check SUCCESS sobre esa SHA. No se probó la integración conjunta ni Auth/RLS con Supabase real.
+
+**Añadidos de código inerte/prototipo (NO públicos):**
+- Shared Faro ficticio con tickets/KB, matriz GRC, stakeholders/CRM/KAM, cálculo económico de renovación ficticia, roleplays de guion, Git issue/branch/PR simulado, tres postmortems y siete prácticas sintéticas para R01 C.
+- Políticas puras de lectura por rol, grants autorizados, moderación de peer review, descriptor de portafolio privado, retos privados agregados, sin API ni persistencia real.
+- `/internal/faro-lab-preview` accesible únicamente al owner si se configura bandera **OFF por defecto** `GARCILOGA_FARO_INTERNAL_PREVIEW` en entorno de pruebas; no habilitar en Vercel producción.
+- Nueve expedientes de rúbrica individual propuestos con revisión humana **0/9**, ningún certificado ni desbloqueo Coming soon.
+
+**Solo especificaciones/bloqueados:** R07 PWA iOS borrador; O01/O02 requieren Auth/RLS/Storage sandbox y restauración, O08/D01 Stripe Test y margen sin Live, O05/O10 aprobación legal, O12 pruebas Android físico y accesibilidad, contenido de los 7 temas académico profundo, R10 OFF y D03 opción de pago On Hold.
+
+[Informe con estado exacto de todas las 45 decisiones y protocolo QA](https://github.com/Garciloga/codezero/blob/feature/garciloga4-master-45-draft-20261012/docs/operations/drafts/garciloga4-master45-validation-and-release-gates-20261012.md). **Nada nuevo activable en producción sin integrar, probar y obtener autorización posterior.**
