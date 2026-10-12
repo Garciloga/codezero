@@ -1,0 +1,361 @@
+/*
+ * Garciloga · sistema táctil (relieve, color y movimiento) · 11 oct 2026.
+ *
+ * One place states how things feel: paper sheets resting on the desk, keys with a
+ * real edge that sink when pressed, wells for anything you type into, and a short
+ * shared motion vocabulary. Loaded last by globals.css.
+ *
+ * Rules of this layer
+ *  - Every colour derives from the Vivo tokens (lib/vivo-design.ts), so user accents,
+ *    custom company palettes and dark mode follow without extra code.
+ *  - Shadows use --tinta-sombra: the ink colour in light mode, black in dark mode.
+ *    (Deriving shadows from the text colour alone paints light halos on dark surfaces.)
+ *  - Motion answers an action or marks one page entrance. motion-quality.css already
+ *    cancels every animation and transition under prefers-reduced-motion.
+ */
+html[data-design="vivo"] {
+  --tinta-sombra: var(--vivo-text);
+  --luz: color-mix(in srgb, #fff 72%, transparent);
+  --brillo: inset 0 1px 0 var(--luz);
+  --relieve-1:
+    0 1px 1px color-mix(in srgb, var(--tinta-sombra) 5%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--tinta-sombra) 8%, transparent),
+    0 14px 28px -18px color-mix(in srgb, var(--tinta-sombra) 24%, transparent);
+  --relieve-2:
+    0 1px 1px color-mix(in srgb, var(--tinta-sombra) 5%, transparent),
+    0 8px 14px -6px color-mix(in srgb, var(--tinta-sombra) 11%, transparent),
+    0 26px 48px -24px color-mix(in srgb, var(--tinta-sombra) 34%, transparent);
+  --relieve-3:
+    0 2px 4px color-mix(in srgb, var(--tinta-sombra) 7%, transparent),
+    0 14px 24px -10px color-mix(in srgb, var(--tinta-sombra) 14%, transparent),
+    0 36px 72px -30px color-mix(in srgb, var(--tinta-sombra) 46%, transparent);
+  --hundido:
+    inset 0 1px 2px color-mix(in srgb, var(--tinta-sombra) 13%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--tinta-sombra) 3%, transparent);
+  --canto: 3px;
+  --canto-primario: color-mix(in srgb, var(--vivo-primary) 64%, #000);
+  --canto-acento: color-mix(in srgb, var(--vivo-accent) 62%, #3d1200);
+  --canto-papel: color-mix(in srgb, var(--vivo-text) 26%, var(--vivo-surface));
+  --mov-rapido: 110ms;
+  --mov-medio: 220ms;
+  --mov-lento: 460ms;
+  --curva-salida: cubic-bezier(.2, .8, .2, 1);
+  --curva-resorte: cubic-bezier(.3, 1.45, .6, 1);
+  /* Earlier layers read these two names; point them at the shared scale. */
+  --garci-elevation-low: var(--brillo), var(--relieve-1);
+  --garci-elevation-high: var(--brillo), var(--relieve-2);
+}
+html[data-design="vivo"][data-appearance="dark"] {
+  --tinta-sombra: #000;
+  --luz: color-mix(in srgb, #fff 8%, transparent);
+  --relieve-1:
+    0 1px 1px color-mix(in srgb, #000 30%, transparent),
+    0 4px 8px -2px color-mix(in srgb, #000 34%, transparent),
+    0 16px 30px -16px color-mix(in srgb, #000 70%, transparent);
+  --relieve-2:
+    0 1px 1px color-mix(in srgb, #000 30%, transparent),
+    0 10px 16px -6px color-mix(in srgb, #000 40%, transparent),
+    0 28px 50px -22px color-mix(in srgb, #000 82%, transparent);
+  --relieve-3:
+    0 2px 4px color-mix(in srgb, #000 36%, transparent),
+    0 16px 26px -10px color-mix(in srgb, #000 48%, transparent),
+    0 38px 74px -28px #000;
+  --hundido:
+    inset 0 1px 3px color-mix(in srgb, #000 50%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #000 16%, transparent);
+  --canto-papel: color-mix(in srgb, #000 58%, var(--vivo-surface));
+}
+
+/* ── Desk ─────────────────────────────────────────────────────────── */
+/* A soft wash behind the page title so the first sheet reads as resting on something. */
+html[data-design="vivo"] .vivo-content {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--vivo-soft) 62%, transparent), transparent 340px);
+  background-repeat: no-repeat;
+}
+
+/* ── Sheets ───────────────────────────────────────────────────────── */
+html[data-design="vivo"] .card { box-shadow: var(--brillo), var(--relieve-1); }
+html[data-design="vivo"] .public-site .card.featured { box-shadow: var(--brillo), var(--relieve-2); }
+/* Ruled lists, admin shells and a sheet inside another sheet stay flat. */
+html[data-design="vivo"] :is(.public-steps, .admin-create) > .card,
+html[data-design="vivo"] .card .card,
+html[data-design="vivo"] .card.job-answer { box-shadow: none; }
+html[data-design="vivo"] :is(.notification-popover, .competency-drawer),
+html[data-design="vivo"] .public-mobile-menu[open] .public-nav { box-shadow: var(--brillo), var(--relieve-3); }
+html[data-design="vivo"] .pill { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); }
+
+/* Tiles that take you somewhere lift towards the pointer and sink when pressed. */
+html[data-design="vivo"] :is(.learning-navigation a, .garciloga-mobile-shortcuts a, .garciloga-mobile-share) {
+  box-shadow: var(--brillo), var(--relieve-1);
+  transition: transform var(--mov-medio) var(--curva-salida), box-shadow var(--mov-medio) ease, border-color var(--mov-medio) ease, background-color var(--mov-medio) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-design="vivo"] .learning-navigation a > :first-child { transition: transform var(--mov-medio) var(--curva-resorte); }
+@media (hover: hover) {
+  html[data-design="vivo"] .learning-navigation a:hover { transform: translateY(-2px); box-shadow: var(--brillo), var(--relieve-2); }
+  html[data-design="vivo"] .learning-navigation a:hover > :first-child { transform: scale(1.12) rotate(-4deg); }
+}
+html[data-design="vivo"] :is(.learning-navigation a, .garciloga-mobile-shortcuts a, .garciloga-mobile-share):active {
+  transform: translateY(1px) scale(.985);
+  box-shadow: var(--hundido);
+  transition-duration: 60ms;
+}
+
+/* ── Keys ─────────────────────────────────────────────────────────── */
+/* A button is a key: lit from above, standing on a solid edge. Hover raises it one
+   pixel; pressing drives it into the edge. The edge is a hard line, not a blur. */
+html[data-design="vivo"] :is(.btn, button.btn, .garciloga-mobile-cta) {
+  --btn-canto: var(--canto-primario);
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 13%, transparent), transparent 58%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 28%, transparent),
+    0 var(--canto) 0 var(--btn-canto),
+    0 calc(var(--canto) + 7px) 14px -9px color-mix(in srgb, var(--tinta-sombra) 50%, transparent);
+  transition:
+    transform var(--mov-rapido) var(--curva-salida),
+    box-shadow var(--mov-rapido) var(--curva-salida),
+    background-color var(--mov-medio) ease,
+    border-color var(--mov-medio) ease,
+    color var(--mov-medio) ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html[data-design="vivo"] :is(.btn, button.btn).accent { --btn-canto: var(--canto-acento); }
+html[data-design="vivo"] :is(.btn, button.btn).secondary {
+  --btn-canto: var(--canto-papel);
+  background-color: var(--vivo-surface);
+  background-image: none;
+  box-shadow: inset 0 1px 0 var(--luz), 0 var(--canto) 0 var(--btn-canto);
+}
+html[data-design="vivo"] :is(.btn, button.btn).secondary:hover { background-color: color-mix(in srgb, var(--vivo-soft) 70%, var(--vivo-surface)); }
+/* Outline keys on slate panels stay see-through: no paper face, no edge. */
+html[data-design="vivo"] :is(.public-hero, .public-dark, .public-close, .public-stats) :is(.btn, button.btn).secondary {
+  --canto: 0px;
+  background-color: transparent;
+  box-shadow: none;
+}
+html[data-design="vivo"] :is(.public-hero, .public-dark, .public-close, .public-stats) :is(.btn, button.btn).secondary:hover {
+  background-color: color-mix(in srgb, currentColor 13%, transparent);
+}
+@media (hover: hover) {
+  html[data-design="vivo"] :is(.btn, button.btn, .garciloga-mobile-cta):hover:not(:disabled, [aria-disabled="true"], [style*="not-allowed"]) {
+    --canto: 4px;
+    transform: translateY(-1px);
+  }
+}
+html[data-design="vivo"] :is(.btn, button.btn, .garciloga-mobile-cta):active:not(:disabled, [aria-disabled="true"], [style*="not-allowed"]) {
+  --canto: 1px;
+  transform: translateY(2px);
+  transition-duration: 50ms;
+}
+/* A toggle or tab that is on stays down. (The selected login tab had lost its own
+   style to a later, more specific rule and looked identical to the other one.) */
+html[data-design="vivo"] :is(.btn, button.btn).secondary:is([aria-pressed="true"], [aria-selected="true"]) {
+  background-color: var(--vivo-text);
+  border-color: var(--vivo-text);
+  color: var(--vivo-surface);
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 5px color-mix(in srgb, #000 38%, transparent);
+}
+/* Unavailable keys lie flat so they do not invite a press. */
+html[data-design="vivo"] :is(.btn, button.btn):is(:disabled, [aria-disabled="true"], [style*="not-allowed"]) {
+  background-image: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vivo-text) 10%, transparent);
+  transform: none;
+  /* Still readable: several of these are plain text labels ("próximamente"), not disabled controls. */
+  opacity: .72;
+}
+
+/* ── Wells ────────────────────────────────────────────────────────── */
+html[data-design="vivo"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), select, textarea) {
+  box-shadow: var(--hundido);
+  transition: border-color var(--mov-medio) ease, box-shadow var(--mov-medio) ease, background-color var(--mov-medio) ease;
+}
+html[data-design="vivo"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"]), select, textarea):focus {
+  /* The keyboard focus outline already rings the field; the well only changes its rim. */
+  border-color: var(--vivo-focus, var(--vivo-primary)) !important;
+}
+html[data-design="vivo"] :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--vivo-primary); }
+/* The native "choose file" control becomes a small paper key. */
+html[data-design="vivo"] input[type="file"]::file-selector-button {
+  margin-inline-end: 12px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--luz), 0 2px 0 var(--canto-papel);
+  transition: background-color var(--mov-medio) ease, transform var(--mov-rapido) var(--curva-salida), box-shadow var(--mov-rapido) var(--curva-salida);
+}
+html[data-design="vivo"] input[type="file"]::file-selector-button:hover { background: color-mix(in srgb, var(--vivo-soft) 70%, var(--vivo-surface)); }
+html[data-design="vivo"] input[type="file"]::file-selector-button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--luz), 0 0 0 var(--canto-papel); }
+
+/* Progress: a recessed track and a lit fill. Native <progress> matches .bar instead
+   of the browser's default blue. */
+html[data-design="vivo"] :is(.bar, .garciloga-mobile-track) { box-shadow: var(--hundido); }
+html[data-design="vivo"] :is(.bar > i, .garciloga-mobile-track > span) {
+  border-radius: inherit;
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 32%, transparent), transparent 62%);
+  transform-origin: 0 50%;
+}
+html[data-design="vivo"] progress {
+  -webkit-appearance: none;
+  appearance: none;
+  block-size: var(--vivo-progress-height, 10px);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: var(--vivo-soft);
+  box-shadow: var(--hundido);
+  color: var(--vivo-primary);
+  accent-color: var(--vivo-primary);
+}
+html[data-design="vivo"] progress::-webkit-progress-bar { background-color: transparent; }
+html[data-design="vivo"] progress::-webkit-progress-value {
+  border-radius: 999px;
+  background-color: var(--vivo-primary);
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 32%, transparent), transparent 62%);
+  transition: inline-size var(--mov-lento) var(--curva-salida);
+}
+html[data-design="vivo"] progress::-moz-progress-bar {
+  border-radius: 999px;
+  background-color: var(--vivo-primary);
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 32%, transparent), transparent 62%);
+}
+
+/* ── Slate: sidebar and navigation ────────────────────────────────── */
+html[data-design="vivo"] .vivo-sidebar { box-shadow: inset -1px 0 0 color-mix(in srgb, #fff 7%, transparent); }
+html[data-design="vivo"] .vivo-position { box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent), inset 0 0 0 1px color-mix(in srgb, #fff 5%, transparent); }
+html[data-design="vivo"] .vivo-sidebar nav a {
+  transition: background-color var(--mov-medio) ease, color var(--mov-medio) ease, transform var(--mov-medio) var(--curva-salida), box-shadow var(--mov-medio) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-design="vivo"] .vivo-sidebar nav a svg { transition: transform var(--mov-medio) var(--curva-resorte); }
+@media (hover: hover) {
+  html[data-design="vivo"] .vivo-sidebar nav a:hover:not([aria-current]) { transform: translateX(3px); }
+  html[data-design="vivo"] .vivo-sidebar nav a:hover:not([aria-current]) svg { transform: scale(1.1); }
+}
+html[data-design="vivo"] .vivo-sidebar nav a:active { transform: translateY(1px); transition-duration: 60ms; }
+/* The current page is the one coral key on the slate. */
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] {
+  background-image: linear-gradient(180deg, color-mix(in srgb, #fff 18%, transparent), transparent 60%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 42%, transparent),
+    0 2px 0 var(--canto-acento),
+    0 12px 20px -14px #000;
+}
+html[data-design="vivo"] .vivo-avatar { box-shadow: 0 0 0 2px color-mix(in srgb, var(--vivo-accent) 70%, transparent); }
+
+/* Bottom tabs on phones and in the Android app. */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .garciloga-mobile-tabs a {
+    position: relative;
+    transition: background-color var(--mov-medio) ease, color var(--mov-medio) ease, transform var(--mov-rapido) var(--curva-salida);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-design="vivo"] .garciloga-mobile-tabs a:active { transform: scale(.93); }
+  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline: 38%;
+    block-size: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--vivo-accent);
+  }
+}
+
+/* ── Tables ───────────────────────────────────────────────────────── */
+html[data-design="vivo"] .vivo-table-scroll tbody tr { transition: background-color var(--mov-medio) ease; }
+@media (hover: hover) {
+  html[data-design="vivo"] .vivo-table-scroll tbody tr:hover { background-color: color-mix(in srgb, var(--vivo-soft) 55%, transparent); }
+}
+
+/* ── Public header ────────────────────────────────────────────────── */
+/* A compact language field at every width. At 160px it pushed the account actions
+   onto a second row on desktop and clipped the "Explorar Garciloga" menu on phones. */
+html[data-design="vivo"] .public-header-inner .language-selector { width: auto; }
+html[data-design="vivo"] .public-header-inner .language-selector select { width: 7.25rem; padding-inline: .7rem .25rem; font-size: .9375rem; }
+/* Desktop: brand, navigation, language and account fit on one row. */
+@media (min-width: 1264px) {
+  html[data-design="vivo"] .public-header-inner { gap: 4px 10px; }
+  html[data-design="vivo"] .public-desktop-nav { gap: 0; }
+  html[data-design="vivo"] .public-desktop-nav a { padding: 0 6px; font-size: .875rem; }
+  html[data-design="vivo"] .public-auth { gap: 6px 10px; }
+  html[data-design="vivo"] .public-auth .btn { padding: 9px 15px; }
+}
+/* The header floats over the page once you scroll. Scroll-driven where supported;
+   elsewhere it keeps its hairline. */
+@media (min-width: 640px) {
+  @supports (animation-timeline: scroll()) {
+    html[data-design="vivo"] .public-header {
+      animation: garci-cabecera linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 96px;
+    }
+  }
+}
+@keyframes garci-cabecera {
+  to { box-shadow: 0 1px 0 color-mix(in srgb, var(--tinta-sombra) 6%, transparent), 0 14px 26px -20px color-mix(in srgb, var(--tinta-sombra) 46%, transparent); }
+}
+
+/* ── Motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* One entrance per page: the first blocks settle in sequence. Only a starting
+     keyframe is given, so each block ends on its own opacity and transform, and
+     nothing is held after the animation finishes. */
+  html[data-design="vivo"] :is(.vivo-content, .public-site) main > :nth-child(-n + 6) {
+    animation: garci-entrada var(--mov-lento) var(--curva-salida) backwards;
+  }
+  html[data-design="vivo"] :is(.vivo-content, .public-site) main > :nth-child(2) { animation-delay: 50ms; }
+  html[data-design="vivo"] :is(.vivo-content, .public-site) main > :nth-child(3) { animation-delay: 100ms; }
+  html[data-design="vivo"] :is(.vivo-content, .public-site) main > :nth-child(4) { animation-delay: 150ms; }
+  html[data-design="vivo"] :is(.vivo-content, .public-site) main > :nth-child(5) { animation-delay: 200ms; }
+  html[data-design="vivo"] :is(.vivo-content, .public-site) main > :nth-child(6) { animation-delay: 250ms; }
+
+  /* Progress fills draw themselves once, like a chalk stroke. */
+  html[data-design="vivo"] :is(.bar > i, .garciloga-mobile-track > span) {
+    animation: garci-trazo 900ms var(--curva-salida) 180ms backwards;
+  }
+
+  /* The landing example: the marker crosses the right answer, then the verdict lands. */
+  html[data-design="vivo"] .public-home .example-options .example-correct b {
+    background-repeat: no-repeat;
+    animation: garci-marcador 620ms var(--curva-salida) 700ms backwards;
+  }
+  html[data-design="vivo"] .public-home .example-feedback { animation: garci-entrada 420ms var(--curva-salida) 1250ms backwards; }
+
+  /* Answers open instead of snapping (browsers without ::details-content just toggle). */
+  @supports selector(::details-content) {
+    html[data-design="vivo"] :is(.public-faq, .vivo-content .card) > details { interpolate-size: allow-keywords; }
+    html[data-design="vivo"] :is(.public-faq, .vivo-content .card) > details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size var(--mov-lento) var(--curva-salida), opacity var(--mov-medio) ease, content-visibility var(--mov-lento) allow-discrete;
+    }
+    html[data-design="vivo"] :is(.public-faq, .vivo-content .card) > details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+
+  html[data-design="vivo"] .garciloga-mobile-tabs a[aria-current="page"] svg { animation: garci-toque 380ms var(--curva-resorte); }
+}
+@keyframes garci-entrada { from { opacity: 0; transform: translateY(14px); } }
+@keyframes garci-trazo { from { transform: scaleX(0); } }
+@keyframes garci-marcador { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes garci-toque { from { transform: translateY(3px) scale(.8); } }
+
+/* ── Fallbacks ────────────────────────────────────────────────────── */
+@media (forced-colors: active) {
+  html[data-design="vivo"] :is(.btn, button.btn, .garciloga-mobile-cta, .learning-navigation a, progress, input, select, textarea) {
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  html[data-design="vivo"] :is(.btn, button.btn, .garciloga-mobile-cta) { border: 1px solid ButtonText; }
+}
+@media print {
+  html[data-design="vivo"] .vivo-content { background-image: none; }
+  html[data-design="vivo"] :is(.btn, button.btn, .card, progress, .learning-navigation a) { box-shadow: none !important; background-image: none !important; }
+}

@@ -52,7 +52,6 @@ html[data-design="vivo"] .technical-addon-hub {max-width:none;}
  html[data-design="vivo"] .public-roadmap .roadmap-pending > article {transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease;}
  html[data-design="vivo"] .public-roadmap .roadmap-pending > article:hover {transform:translateY(-4px);
   box-shadow:0 16px 40px -26px color-mix(in srgb,var(--vivo-text) 42%,transparent);}
- html[data-design="vivo"] :is(.public-roadmap,.vivo-content) .btn:hover:not(:disabled) {transform:translateY(-2px);}
 }
 @media print {
  .assessment-protected-content {visibility:hidden!important;}
