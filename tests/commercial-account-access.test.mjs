@@ -5,6 +5,7 @@ import {
   accountEmailFailureMessage,
   accountEmailRateLimited,
   accountRecoveryNeutralConfirmation,
+  accountSignupNeutralConfirmation,
 } from "../lib/account-email-feedback.ts";
 
 test("Supabase Auth email rate limits are handled without retry instructions", () => {
@@ -22,6 +23,15 @@ test("Account recovery messaging does not reveal existence or promise email deli
   assert.doesNotMatch(accountRecoveryNeutralConfirmation, /Te enviamos|Enviamos un correo/);
   assert.doesNotMatch(accountEmailFailureMessage({ code: "email_not_found" }, "recovery"), /email_not_found|no existe esa cuenta/i);
   assert.doesNotMatch(accountEmailFailureMessage({ message: "sensitive-provider-details" }, "signup"), /sensitive-provider-details/);
+});
+
+test("Signup without a session neither asserts a new account nor email delivery", () => {
+  const source = readFileSync(new URL("../app/(public)/login/page.tsx", import.meta.url), "utf8");
+  assert.match(accountSignupNeutralConfirmation, /Si tu cuenta requiere confirmación/);
+  assert.doesNotMatch(accountSignupNeutralConfirmation, /correo enviado|cuenta creada|ya enviamos/i);
+  assert.match(source, /accountSignupNeutralConfirmation/);
+  assert.match(source, /La solicitud no confirma que se haya entregado un mensaje/);
+  assert.doesNotMatch(source, /<h1 id="confirmation-title">Revisa tu correo<\/h1>/);
 });
 
 test("Recovery page requires verified link and avoids arbitrary password update", () => {
@@ -45,6 +55,20 @@ test("Only a typed recovery token or a PASSWORD_RECOVERY event can unlock reset"
   assert.doesNotMatch(source, /identity\.data\.user\?\.id === exchanged\.data\.user\.id\)\s*\{\s*setLinkStatus\("ready"\)/);
   assert.match(source, /A valid[\s\S]*NOT proof of password-recovery intent/);
   assert.match(source, /window\.history\.replaceState/);
+});
+
+test("Recovery password update is tied to the verified identity and scrubs used links", () => {
+  const source = readFileSync(new URL("../app/reset-password/page.tsx", import.meta.url), "utf8");
+  assert.match(source, /setRecoveredUserId\(session\.user\.id\)/);
+  assert.match(source, /setRecoveredUserId\(identity\.data\.user\.id\)/);
+  assert.match(source, /event === "SIGNED_OUT"/);
+  assert.match(source, /linkStatus !== "ready" \|\| !recoveredUserId/);
+  assert.match(source, /identity\.data\.user\?\.id !== recoveredUserId/);
+  assert.match(source, /window\.history\.replaceState/);
+  assert.match(source, /finally \{[\s\S]*code \|\| tokenHash/);
+  const check = source.indexOf("identity.data.user?.id !== recoveredUserId");
+  const update = source.indexOf("supabase.auth.updateUser({ password })");
+  assert.ok(check >= 0 && update > check, "current user must be checked before password mutation");
 });
 
 test("Login uses neutral reset confirmation and avoids direct email status leaks", () => {
