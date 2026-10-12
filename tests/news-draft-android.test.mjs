@@ -11,7 +11,7 @@ test('Android announcement remains a nonpublic draft with no downloadable URL', 
   assert.match(draft, /distributionStatus: 'private-beta'/);
   assert.match(draft, /downloadUrl: null/);
   assert.match(draft, /androidVersion: '1\.0\.1'/);
-  assert.match(draft, /sourceVersion: '1\.0\.2'/);
+  assert.match(draft, /sourceVersion: '1\.0\.3'/);
   assert.doesNotMatch(notes, /2026-10-11-android-beta-v101/);
 });
 test('owner-only preview requires authentication and authorization before rendering', () => {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Padre oscuro: con él la WebView informa prefers-color-scheme: dark y la web
+         abre en su tema oscuro cuando el teléfono está en oscuro. -->
+    <style name="Theme.Garciloga" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/garciloga_action</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/garciloga_ink</item>
+        <item name="android:navigationBarColor">@color/garciloga_ink</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/garciloga_canvas</item>
+        <item name="android:windowSplashScreenBackground">@color/garciloga_ink</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/garciloga_ink</item>
+    </style>
+</resources>
