@@ -1,0 +1,59 @@
+# Garciloga — Próximo paquete de despliegue (BORRADOR)
+
+**Corte de revisión:** 12 de octubre de 2026  
+**Estado:** `DRAFT_DOCUMENTATION_ONLY`. No es una compilación unificada, ni una release integrada, ni autorización de producción.  
+**Base verificada:** `main@c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`.  
+**Fuente de verdad estructurada:** [manifiesto JSON](./garciloga-next-deployment-packet-20261012.json).
+
+## Qué está preparado para el próximo bloque coordinado
+
+| Bloque | Qué se integrará si supera las puertas | PR | Estado |
+| --- | --- | --- | --- |
+| Interfaz de inicio | Nuevo `/inicio` por rol: alumno, manager, empresa y administración; radar, siguientes pasos y avisos | [#58](https://github.com/Garciloga/codezero/pull/58) | Código y CI del PR aprobados; falta QA de roles reales |
+| Experiencia visual | Contraste, relieve, botones, transiciones suaves, mejoras de diseño responsive y estados de interacción | [#55](https://github.com/Garciloga/codezero/pull/55) | Código y CI del PR aprobados; deduplicar con main |
+| Experiencia de evaluación | Interacción de decisiones, mensajes, controles accesibles y reportes académicos protegidos por banderas | [#51](https://github.com/Garciloga/codezero/pull/51) | Código y CI del PR aprobados; banderas OFF |
+| Feedback y planes | Informe posterior a pruebas Faro, nueve rutas por puesto y exámenes técnicos; recomendaciones 7/30/90 | [#56](https://github.com/Garciloga/codezero/pull/56) | Código y CI del PR aprobados; pendiente integración con #51 y validación humana |
+| Resiliencia operativa | Manejo de errores por rate-limit en invitaciones internas; corrección de texto financiero; auditorías de CI y Android estático | [#51](https://github.com/Garciloga/codezero/pull/51) | Mantener centro interno y roles protegidos/OFF |
+| Tutor IA interno | Modo de demostración interno, no público, con proveedor externo y llamadas pagadas desactivados | [#51](https://github.com/Garciloga/codezero/pull/51) | Sólo fuente y tests, NO lanzamiento del tutor |
+| Android | Mejoras de la fuente Android 1.0.3 y compatibilidad con modo oscuro, teclado y navegación | [#55](https://github.com/Garciloga/codezero/pull/55) | Fuente/compilación, **NO APK publicado**; falta prueba en dispositivo |
+| Documentación y anuncios | Actualizar qué es Garciloga, características realmente disponibles, FAQ, notas de versión y borradores de marketing | documentación existente | Preparar y mantener **sin publicar**, Marketing a noviembre sujeto a aprobación |
+
+**Importante:** mostrar aquí funcionalidades no implica que vayan a estar habilitadas para clientes. El paquete debe limitar su publicación a lo validado tras pruebas conjuntas; prototipos y centros internos con banderas apagadas no son funciones públicas.
+
+## Permanecerán bloqueados en borrador y NO se activarán automáticamente
+
+| Capacidad | PR | Por qué no está lista para liberación |
+| --- | --- | --- |
+| Facturación por período, bloqueo premium y reactivación, cuotas por ciclo, mensuales/anuales, avisos in-app | [#59](https://github.com/Garciloga/codezero/pull/59) | Stripe Test real, Auth/RLS y RPC de cuotas en DB aislada, costos y límites anuales; flag OFF |
+| Gemelo digital, consecuencias entre cursos, colas de WFM y aprendizaje adaptativo | [#60](https://github.com/Garciloga/codezero/pull/60) | Motores prototipo probados, pero sin persistencia real, UI, revisión académica, multirol seguro ni experiencias completas |
+| RLS académico, centro de roles/finanzas y webhook Stripe mezclados en PR antigua | [#49](https://github.com/Garciloga/codezero/pull/49) | Separar código seguro de cambios Stripe, SQL de producción e integraciones; pruebas reales multiempresa |
+| Cursos Coming soon, certificados avanzados, ATS/matching, API externa y badges | planes académicos de Garciloga 4.0 | Contenido y servicios no completados ni validados; las decisiones aprobadas sólo autorizan desarrollo |
+| Campañas y publicaciones de Marketing, emails de renovación, SMS | borradores de Marketing | Sin publicación antes de QA y aprobación posterior; noviembre contempla piloto privado, no publicación automática |
+
+## GitHub — estado de solicitudes
+Se verificaron las **siete PR abiertas**: #49, #51, #55, #56, #58, #59 y #60. Todas están en **Draft**, ninguna fusionada. En sus HEAD individuales, build, seguridad, Chromium, Firefox y WebKit marcaron **SUCCESS**; eso NO prueba que funcionen juntas. Estas ramas tienen solapamientos reales:
+- #49 y #51: permisos administrativos, centro financiero, SQL de propuesta y pruebas.
+- #51 y #56: API de decisiones y reproductor de evaluaciones; fusionar una sola versión.
+- #49 y #59: webhook de Stripe; no dejar entrar variante Live accidentalmente.
+- #59 y #60: motor Faro y políticas de localización; deduplicar origen, mantener separación de facturación.
+- #51/#55/#56 fueron creadas antes del último `main` y difieren de él; resolver conflictos, no cherry-pick ciego.
+
+La rama de **este documento** no fusiona ninguno de esos códigos; al consolidar el lote habrá que crear una **SHA integrada nueva**, repetir CI y examinar exactamente el diff.
+
+## Orden del próximo despliegue cuando el propietario lo solicite
+
+1. **Preparación única:** comparar con `main`, eliminar duplicados, seleccionar código seguro de #51 + interfaz #55 + inicio #58 + feedback #56 sólo si obtiene validación académica y de UI.
+2. **Banderas de seguridad:** mantener Tutor IA, centro interno, facturación, cursos Coming soon, nuevos certificados y módulos de simulación empresarial no verificados apagados.
+3. **Verificación:** tests unitarios, compilación, seguridad, Chromium/Firefox/WebKit en SHA integrada, navegación con alumno/manager/empresa/admin, RLS, regresión Android físico, traducciones ES/EN/PT/FR y revisión accesibilidad.
+4. **Facturación y simulaciones:** no incluir activación de #59/#60/#49 sin sus pruebas especiales de Stripe Test, aislamiento DB, integridad académica y autorización concreta. Si siguen bloqueadas, salen del despliegue público y siguen en Draft.
+5. **Publicación controlada:** sólo cuando el usuario vuelva a aprobar el alcance exacto, pruebas y reversión. De existir autodeploy de Vercel por merge a `main`, verificar el impacto antes de fusionar.
+6. **Después de liberar:** actualizar en Notion y producto misión/visión, ayuda, novedades, roadmap, estado Android, mensajes comerciales y conteo de despliegues a partir de evidencia de despliegue real. No anunciar APK ni módulos ocultos como disponibles.
+
+### En números
+- **7 PR preservadas como Draft**
+- **4 PR candidatas a consolidación con QA**: #51, #55, #56, #58.
+- **3 PR bloqueadas o prototipo no publicable**: #49, #59, #60.
+- **0 PR fusionadas por esta operación / 0 despliegues productivos hechos por esta operación**.
+- **Fecha del próximo despliegue:** no fijada. El piloto privado de noviembre sigue sujeto a validaciones; Marketing en borrador.
+
+**Esta lista es el alcance candidato, no un compromiso de desplegar lo que aún no está terminado.**
