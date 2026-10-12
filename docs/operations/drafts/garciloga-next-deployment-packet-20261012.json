@@ -222,5 +222,38 @@
     "evidenceDocument": "docs/roadmap/garciloga4-next-release-three-fronts-readiness.md",
     "status": "STAGED_AS_CONDITIONAL_PILOT_NOT_RELEASE_READY",
     "noPublicLaunchWithoutExplicitApproval": true
+  },
+  "generalDecisionUpdate": {
+    "date": "2026-10-12",
+    "approvedCount": 18,
+    "approvalRef": "docs/roadmap/garciloga4-approved-general-Q01-Q18.json",
+    "draftPrNumber": 62,
+    "draftPrBase": 60,
+    "mergedToMain": false,
+    "selections": "Q01 A; Q02 A; Q03 B; Q04 A; Q05 C; Q06 B; Q07 C; Q08 B; Q09 A; Q10 A; Q11 B; Q12 A; Q13 C; Q14 C; Q15 A; Q16 A; Q17 A; Q18 A",
+    "proposedSingleReleaseScope": [
+      "Optional private single-learner six-stage Faro pilot, no team collaboration until separately secured",
+      "Explicit manager-read grants and manager-authorized audited resets, pending real Auth/RLS transactional QA",
+      "WFM comparative synthetic backlog, costs and explanation, no real SLA claims",
+      "Prioritize existing CS/Onboarding/Support, nine individual rubric reviews and human-written/critical review",
+      "Private completion without certificates, ES/EN first after human review, PT/FR hidden until approved",
+      "Short/comprehensive diagnostic drafts without job-fit claims",
+      "Five synthetic enterprise templates and private ticket/help workflow",
+      "Internal financial projection without personalized SAT calculations",
+      "Mobile beta APK only after physical device QA and secure signing, not included in current production update",
+      "Unpublished LinkedIn/Facebook written teasers for November, no automated posting"
+    ],
+    "nonReleaseGates": [
+      "Actual database tenant grants",
+      "atomic reset RPC",
+      "UI and user acceptance",
+      "9 signed-off capstone rubrics",
+      "real language/editorial reviews",
+      "Android physical QA and signed APK",
+      "integrated CI on release SHA",
+      "owner final launch approval",
+      "No Stripe Live/migrations/paid services"
+    ],
+    "stagingStatus": "DRAFT_ONLY_RFC_AND_PURE_CODE_IN_PR62_NOT_RELEASE_READY"
   }
 }
