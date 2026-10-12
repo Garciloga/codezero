@@ -40,7 +40,7 @@ export type CoursePacket = {
   nextStageId: string | null;
   briefingFactCodes: string[];
   impacts: CrossCourseImpact[];
-  derivedMetrics: BusinessMetrics;
+  visibleMetrics: Partial<BusinessMetrics>;
   projectedContacts: number;
   replayFingerprint: string;
 };
@@ -117,6 +117,18 @@ const courseViewers:Record<CourseId,readonly TrainingRole[]>={
   key_account_management:["customer_success","legal","executive","incident_commander"],
   grc:["compliance","legal","executive","incident_commander"],
 };
+const visibleMetrics:Record<TrainingRole,readonly (keyof BusinessMetrics)[]>={
+  onboarding:["documentationQuality","ticketBacklog","customerTrust"],
+  support:["ticketBacklog","slaExposure","documentationQuality"],
+  workforce:["ticketBacklog","slaExposure","operationalCost"],
+  engineering:["ticketBacklog","slaExposure","unresolvedRisk"],
+  customer_success:["customerTrust","renewalConfidence","slaExposure"],
+  compliance:["unresolvedRisk","documentationQuality","slaExposure"],
+  legal:["unresolvedRisk","slaExposure"],
+  communications:["customerTrust","slaExposure"],
+  incident_commander:["ticketBacklog","slaExposure","unresolvedRisk","customerTrust"],
+  executive:["ticketBacklog","documentationQuality","customerTrust","slaExposure","renewalConfidence","unresolvedRisk","operationalCost"],
+};
 const immutableSort=(a:CrossCourseImpact,b:CrossCourseImpact)=>a.impactId.localeCompare(b.impactId);
 function validateTrustedProjection(state:SimulationState){
   if(state.version!==1 || state.events.length>FARO_ENTERPRISE_STAGES.length)throw Error("INVALID_FARO_STATE");
@@ -155,6 +167,8 @@ export function permittedCourseImpacts(
  */
 export function coursePacket(state:SimulationState,course:CourseId,viewerRole:TrainingRole):CoursePacket {
   if(!Object.hasOwn(courseStage,course))throw Error("UNKNOWN_COURSE");
+  // Even synthetic metrics are sensitive in asymmetric war-room roleplay.
+  if(!courseViewers[course].includes(viewerRole))throw Error("COURSE_ROLE_DENIED");
   const impacts=permittedCourseImpacts(state,course,viewerRole);
   const stage=FARO_ENTERPRISE_STAGES.find(s=>s.department===courseStage[course]);
   const completed=state.events.some(x=>x.stageId===stage?.id);
@@ -170,7 +184,7 @@ export function coursePacket(state:SimulationState,course:CourseId,viewerRole:Tr
     course,companyId:state.companyId,nextStageId:completed?null:stage?.id??null,
     briefingFactCodes:[...new Set(impacts.map(i=>i.factCode))].sort(),
     impacts,
-    derivedMetrics:{...state.metrics},
+    visibleMetrics:Object.fromEntries(visibleMetrics[viewerRole].map(key=>[key,state.metrics[key]])),
     projectedContacts,
     replayFingerprint:state.companyId+":"+events.map(e=>e.id+"="+e.optionId).join("|"),
   };
