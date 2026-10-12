@@ -1385,5 +1385,15 @@
       "approvedStudentAssessment": false
     }
   ],
-  "academicRubricsApprovedCount": 9
+  "academicRubricsApprovedCount": 9,
+  "draftReadyInertSubset": {
+    "readiness": "BORRADOR_LISTO_PARA_PAQUETE_INERTE",
+    "sourceSha": "440df54659a971cd413525752724cef898771910",
+    "candidateManifest": "docs/operations/drafts/garciloga-next-deploy-inert-whitelist-20261012.DRAFT.json",
+    "candidateCount": 16,
+    "allowedOnlyDisabledOrDocuments": true,
+    "wholePRMergeApproved": false,
+    "productionDeployApproved": false,
+    "priorBlockersNotWaived": true
+  }
 }
