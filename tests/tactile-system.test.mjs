@@ -39,6 +39,15 @@ test('native progress matches the brand instead of the browser default', () => {
   assert.match(layer, /progress::-moz-progress-bar\s*\{[^}]*var\(--vivo-primary\)/s);
 });
 
+test('only transform and box-shadow animate: colour and opacity never sit half-way', () => {
+  const declared = layer.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, value] of declared.matchAll(/transition:\s*([^;]+);/g)) {
+    for (const part of value.split(',')) assert.match(part.trim(), /^(transform|box-shadow|inline-size)\b/, 'unexpected transition: ' + part.trim());
+  }
+  assert.doesNotMatch(declared, /@keyframes[^{]+\{[^}]*\bopacity\b/);
+  assert.doesNotMatch(declared, /::details-content/);
+});
+
 test('entrance animations never hold a transform after they finish and respect reduced motion', () => {
   assert.doesNotMatch(layer, /animation:[^;]*\b(forwards|both)\b[^;]*garci-entrada|garci-entrada[^;]*\b(forwards|both)\b/);
   assert.match(layer, /@keyframes garci-entrada \{ from \{/);
