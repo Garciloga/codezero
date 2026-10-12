@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Usage: node scripts/garciloga-release-readiness.mjs [--target=pilot|paid|enterprise|full] [--json]
+ * Usage: node scripts/garciloga-release-readiness.mjs [--target=pilot|paid|enterprise|full --sha=<40-hex-commit>] [--json]
  * This audit is intentionally read-only and never deploys anything.
  */
 import { readFileSync } from "node:fs";
@@ -11,21 +11,38 @@ import { auditCommercialReadiness, RELEASE_COHORTS } from "../lib/garciloga-rele
 const args = process.argv.slice(2);
 const targetArg = args.find(arg => arg.startsWith("--target="));
 const target = targetArg?.slice("--target=".length);
+const shaArg = args.find(arg => arg.startsWith("--sha="));
+const expectedCommitSha = shaArg?.slice("--sha=".length);
+if (args.filter(arg => arg.startsWith("--target=")).length > 1 ||
+    args.filter(arg => arg.startsWith("--sha=")).length > 1) {
+  console.error("Duplicate --target or --sha arguments");
+  process.exit(2);
+}
+if (target && !expectedCommitSha) {
+  console.error("A requested release cohort must be audited against --sha=<full commit SHA>");
+  process.exit(2);
+}
+if (expectedCommitSha !== undefined && !/^[0-9a-f]{40}$/i.test(expectedCommitSha)) {
+  console.error("Invalid --sha: expected a full 40-character hexadecimal commit SHA");
+  process.exit(2);
+}
 if (target && !(target in RELEASE_COHORTS)) {
   console.error("Invalid cohort. Valid: pilot, paid, enterprise, full");
   process.exit(2);
 }
-if (args.some(arg => arg !== "--json" && !arg.startsWith("--target="))) {
+if (args.some(arg => arg !== "--json" && !arg.startsWith("--target=") && !arg.startsWith("--sha="))) {
   console.error("Unknown argument");
   process.exit(2);
 }
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const path = resolve(root, "docs/operations/drafts/garciloga-commercial-release-gates-20261012.json");
-const snapshot = auditCommercialReadiness(JSON.parse(readFileSync(path, "utf8")));
+const snapshot = auditCommercialReadiness(JSON.parse(readFileSync(path, "utf8")), { expectedCommitSha });
 if (args.includes("--json")) {
   console.log(JSON.stringify(snapshot, null, 2));
 } else {
   console.log("Garciloga B0 · draft evidence audit (NO DEPLOY)");
+  if (expectedCommitSha) console.log("Audited candidate SHA: " + expectedCommitSha);
+  else console.log("Informational mode: no candidate SHA bound (never a release approval)");
   console.log("Manifest: " + (snapshot.valid_manifest ? "valid" : "INVALID") +
     "; verified evidence: " + snapshot.approved_end_to_end + "/" + snapshot.total +
     " (" + snapshot.percent_end_to_end + "%)");

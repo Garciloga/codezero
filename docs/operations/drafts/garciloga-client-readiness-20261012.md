@@ -44,6 +44,15 @@ Fecha: 2026-10-12 · Estado: BORRADOR / sin despliegue, sin migraciones y sin ca
 
 No usar correos de terceros, tarjetas reales ni migraciones productivas para completar estas pruebas. Registrar esperado, observado, ambiente, SHA, revisor y fecha. Las pruebas estáticas nuevas NO cierran por sí solas ACC-04/05.
 
+
+## Endurecimiento B0: evidencia vinculada a SHA exacta (12/oct/2026)
+
+- Auditoría de lectura: `node scripts/garciloga-release-readiness.mjs --json` muestra la matriz y los 0/17 casos certificados sin alterar nada.
+- Auditoría de cohorte: `node scripts/garciloga-release-readiness.mjs --target=pilot --sha=<SHA_GIT_COMPLETA_DE_40_CARACTERES>`. También admite `paid`, `enterprise` y `full`. El parámetro SHA es obligatorio al pedir una cohorte.
+- Una evidencia E2E de otra SHA, parcial o antigua **no cuenta** para la candidata evaluada. Si falta la evidencia o existe discrepancia, el proceso devuelve código de error y mantiene bloqueada la cohorte.
+- Este control añade regresiones sintéticas para SHA coincidente, obsoleta, mixta e inválida; no realiza llamadas a Supabase, Stripe, SMTP o Vercel. En la siguiente modificación del código debe repetirse la auditoría para el nuevo HEAD.
+- **No es autorización de despliegue:** incluso 17/17 evidencias estructuralmente completas solo permite revisión humana; CI, seguridad, escenario real, datos, rollback, contrato/tributación y autorización explícita siguen siendo exigibles.
+
 ## Puertas de lanzamiento
 
 **Nivel A (interno):** entorno existente con propietarios y cuentas de prueba, sin clientes externos ni pagos nuevos.

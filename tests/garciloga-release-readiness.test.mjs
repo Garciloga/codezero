@@ -95,3 +95,33 @@ test("rejects duplicates, extra IDs, invalid statuses and missing gates", () => 
   manifest.gates[0].status = "AUTOMATICALLY_APPROVED";
   assert.equal(auditCommercialReadiness(manifest).valid_manifest, false);
 });
+
+test("binds every approved E2E gate to the exact candidate SHA", () => {
+  const manifest = allPending();
+  manifest.gates.forEach(evidence);
+  manifest.certified_end_to_end_count = 17;
+  const matching = auditCommercialReadiness(manifest, { expectedCommitSha: "a".repeat(40) });
+  assert.equal(matching.valid_manifest, true, matching.errors.join(", "));
+  assert.equal(matching.approved_end_to_end, 17);
+  assert.equal(matching.cohorts.pilot.evidence_complete, true);
+  assert.equal(matching.authorized_for_release, false);
+  const stale = auditCommercialReadiness(manifest, { expectedCommitSha: "b".repeat(40) });
+  assert.equal(stale.valid_manifest, false);
+  assert.equal(stale.approved_end_to_end, 0);
+  assert.equal(stale.cohorts.pilot.evidence_complete, false);
+  assert.equal(stale.authorized_for_release, false);
+  manifest.gates[0].commit_sha = "b".repeat(40);
+  const mixed = auditCommercialReadiness(manifest, { expectedCommitSha: "a".repeat(40) });
+  assert.equal(mixed.valid_manifest, false);
+  assert.equal(mixed.approved_end_to_end, 16);
+});
+test("fails closed with malformed candidate SHA, even when all evidence is syntactically complete", () => {
+  const manifest = allPending();
+  manifest.gates.forEach(evidence);
+  manifest.certified_end_to_end_count = 17;
+  const result = auditCommercialReadiness(manifest, { expectedCommitSha: "abc123" });
+  assert.equal(result.valid_manifest, false);
+  assert.equal(result.approved_end_to_end, 0);
+  assert.equal(result.cohorts.full.evidence_complete, false);
+  assert.equal(result.authorized_for_release, false);
+});
