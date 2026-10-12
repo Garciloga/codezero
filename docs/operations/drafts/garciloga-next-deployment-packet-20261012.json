@@ -150,8 +150,8 @@
     {
       "pr": 63,
       "draft": true,
-      "ci": "targeted 37 synthetic tests and TypeScript succeeded on sha c38b8a9; independent final integrated CI pending",
-      "status": "DRAFT_NOT_MERGED",
+      "ci": "47 focused tests, 467 full-suite tests, TypeScript, Next production-style build and GitGuardian success; no integrated browsers or real Supabase QA",
+      "status": "CODE_DRAFT_QA_PASSED_PROTECTED_ONLY",
       "summary": "45 P/O/D/R/A decisions ledger, sandbox offline labs, private preview, governance and nine review packs",
       "dependencies": [
         "PR62",
@@ -160,7 +160,8 @@
         "human editorial",
         "external QA"
       ],
-      "overlaps": []
+      "overlaps": [],
+      "sha": "4ac717aff61ef831fb5d1df13d5561081f4a07a2"
     }
   ],
   "confirmed_ci_note": "Individual historic PR checks were green at prior cut; newer PR63 dedicated typecheck + 37 synthetic tests green but NO combined main-targeting QA. Do not treat this as production readiness.",
@@ -341,5 +342,47 @@
     "noDeploy": true,
     "noMerge": true,
     "releasePhase": "DRAFT_STAGED_CODE_NOT_FUNCTIONAL_INTEGRATED_RELEASE"
+  },
+  "enrichedCurriculum20261012": {
+    "state": "CODE_READY_FOR_PROTECTED_RELEASE_INTEGRATION_NOT_PUBLICLY_READY",
+    "sourcePr": 63,
+    "sourceHeadSha": "4ac717aff61ef831fb5d1df13d5561081f4a07a2",
+    "ci": {
+      "runUrl": "https://github.com/Garciloga/codezero/actions/runs/38223045241",
+      "fullRegressionTestsPassed": 467,
+      "fullRegressionTestsFailed": 0,
+      "focusedSyntheticTestsPassed": 47,
+      "focusedSyntheticTestsFailed": 0,
+      "typescript": "passed",
+      "nextProductionStyleBuild": "passed",
+      "gitGuardian": "passed",
+      "integratedBrowserQa": "not_run",
+      "supabaseAuthRlsReal": "not_run",
+      "humanAcademicApproval": "0/9"
+    },
+    "includeOnlyAsCodeWithFlagsOff": [
+      "35 unpublished Faro lesson stages in seven five-stage tracks; 105 decision alternatives",
+      "seven complex integrative capstones with 21 defensible multi-criteria strategies",
+      "pure gate requiring server-verified distinct evidence and independent human review; no course completion integration",
+      "nine human calibration probes, all approval verdicts still pending",
+      "owner-only internal preview, OFF unless sandbox flag configured, no production public access",
+      "synthetic desk CRM GRC scripts Git and postmortems with verified draft fixtures"
+    ],
+    "notEligibleForPublicRelease": [
+      "public enrollment of any of seven new tracks",
+      "server progression, credentials, nine human capstones and public certificates",
+      "cross-organization manager data access, real tenant simulation persistence",
+      "Stripe Test/payment seats live activation",
+      "Android APK or iOS PWA distribution",
+      "unfinished translations of new curriculum and external marketing"
+    ],
+    "remainingReleaseGate": [
+      "create a single integrated SHA including safe PR51 PR55 PR58 and desired PR56 resolutions, without Stripe Live/production SQL",
+      "run CI build, Security and Chromium/Firefox/WebKit on the integrated SHA",
+      "manually verify owner-only flag OFF in Vercel production environment, plus real Auth/RLS isolated",
+      "review ES and EN academic material with PT/FR disabled until native review",
+      "new explicit merge and production deployment authorization"
+    ],
+    "documentation": "docs/operations/drafts/garciloga4-enhanced-content-readiness-20261012.md"
   }
 }
