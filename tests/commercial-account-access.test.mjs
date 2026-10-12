@@ -27,6 +27,8 @@ test("Account recovery messaging does not reveal existence or promise email deli
 test("Recovery page requires verified link and avoids arbitrary password update", () => {
   const source = readFileSync(new URL("../app/reset-password/page.tsx", import.meta.url), "utf8");
   assert.match(source, /PASSWORD_RECOVERY/);
+  assert.match(source, /exchangeCodeForSession\(code\)/);
+  assert.match(source, /exchanged\.error/);
   assert.match(source, /getUser\(\)/);
   assert.match(source, /linkStatus !== "ready"/);
   assert.match(source, /updateUser\(\{ password \}\)/);
