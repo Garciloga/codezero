@@ -33,14 +33,26 @@ export default function ResetPasswordPage() {
         if (active) setLinkStatus("invalid");
         return;
       }
-      const hasPkceCode = Boolean(params.get("code"));
+      const code = params.get("code");
       try {
-        // getUser contacts Auth and validates the identity. getSession alone is not
-        // an appropriate authorization check for the password form.
-        const { data, error } = await supabase.auth.getUser();
+        if (!code) {
+          // A normal logged-in session must never authorize recovery on its own.
+          if (active) setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+          return;
+        }
+        // A code must be *exchanged*, not merely present in the URL.
+        // If SSR's browser client already consumed it, only a real
+        // PASSWORD_RECOVERY event observed above can authorize the form.
+        const exchanged = await supabase.auth.exchangeCodeForSession(code);
         if (!active) return;
-        // An existing ordinary signed-in session alone is NOT recovery authorization.
-        if (hasPkceCode && !error && data.user) {
+        if (exchanged.error || !exchanged.data.user) {
+          setLinkStatus(previous => previous === "ready" ? previous : "invalid");
+          return;
+        }
+        // Verify the returned identity with Auth, not a client-stored session alone.
+        const identity = await supabase.auth.getUser();
+        if (!active) return;
+        if (!identity.error && identity.data.user?.id === exchanged.data.user.id) {
           setLinkStatus("ready");
         } else {
           setLinkStatus(previous => previous === "ready" ? previous : "invalid");
