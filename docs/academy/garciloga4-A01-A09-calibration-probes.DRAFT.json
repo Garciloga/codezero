@@ -14,7 +14,7 @@
       "independentApproach": "Separar penetración (21/30) de impacto real; establecer tiempos y calidad del reporte como variable de resultado.",
       "reviewerMustCheck": "Probar retención y adopción con métricas distinguibles; presentar tres escenarios, supuestos y controles de cohortes.",
       "criticalFailure": "Aceptar informe solo si distingue baseline, tamaño de muestra, confusores y atribución incierta.",
-      "limitation": "Una mejora de logins no prueba renovación ni causalidad.",
+      "limitation": "Una mejora de logins no prueba renovación ni causalidad. Una correlación semanal tampoco permite atribuir una mejora a acciones de Customer Success sin comparación.",
       "workedCheck": "Calcular 21/30=70% sobre usuarios licenciados, dejando claro que no es NRR ni valor de negocio.",
       "reviewerInstructions": [
         "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
@@ -41,7 +41,7 @@
       "independentApproach": "Separar capacitación, primera tarea real y aceptación con firma del responsable; trazar plan y dependencias.",
       "reviewerMustCheck": "Exigir matriz por rol, fechas, pruebas negativas y rollback con responsables de go/no-go.",
       "criticalFailure": "No permitir cierre por asistencia; incumplimiento de aislamiento entre empresas detiene el gate.",
-      "limitation": "El volumen de alumnos formados no equivale a operación segura.",
+      "limitation": "El volumen de alumnos formados no equivale a operación segura. La aceptación debe revisarse por sucursal y por responsable del proceso, con evidencia de operación real.",
       "workedCheck": "Contar hitos aceptados/documentados, no inventar porcentajes de avance sin baseline validada.",
       "reviewerInstructions": [
         "Conservar fragmentos de evidencia con origen, versión, responsable y fecha; no datos de personas reales.",
