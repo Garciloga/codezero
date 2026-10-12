@@ -61,3 +61,10 @@ test("tampered course history with reordered roles cannot issue a packet",()=>{
  const forged={...state,events:[{...event(FARO_ENTERPRISE_STAGES[1]),actorRole:"onboarding"}]};
  assert.throws(()=>crossCourseImpacts(forged),/UNTRUSTED_FARO_HISTORY/);
 });
+
+
+test("fabricated company metrics are not accepted as cross-course evidence",()=>{
+ const normal=applyFaroEvent(initialFaroState("faro_1"),event(FARO_ENTERPRISE_STAGES[0],1));
+ const forged={...normal,metrics:{...normal.metrics,ticketBacklog:0}};
+ assert.throws(()=>coursePacket(forged,"workforce_management","workforce"),/TAMPERED_COMPANY_METRICS/);
+});
