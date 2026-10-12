@@ -12,6 +12,7 @@ export type AnnualCostAssumptions = {
 export function previewUnapprovedAnnualPrice(input:AnnualCostAssumptions){
  const x=Object.values(input);
  if(x.some(n=>typeof n!=="number"||!Number.isFinite(n)||n<0)||
+ !Number.isInteger(input.annualAssessmentsPerSeat)||
  input.variablePaymentFeeRate>=1||input.desiredContributionMarginRate>=1||
  input.variablePaymentFeeRate+input.desiredContributionMarginRate>=1)
   throw new RangeError("invalid_annual_cost_assumptions");
@@ -20,9 +21,12 @@ export function previewUnapprovedAnnualPrice(input:AnnualCostAssumptions){
  const exactFloor=totalCost/(1-input.variablePaymentFeeRate-input.desiredContributionMarginRate);
  const monthlyBaseline=input.monthlyPlanPriceMxn*12;
  const maxDiscount=monthlyBaseline>0?Math.max(0,1-exactFloor/monthlyBaseline):0;
- return {proposalOnly:true,approved:false,stripeChanges:false,
+ const economicallyViable=monthlyBaseline>0 && exactFloor<=monthlyBaseline;
+ return {proposalOnly:true,approved:false,stripeChanges:false,stripeMode:"none" as const,
   taxAndCfdiReviewed:false,priceFloorMxn:Math.ceil(exactFloor*100)/100,
   twelveMonthReferenceMxn:Math.round(monthlyBaseline*100)/100,
-  affordableDiscountPercent:Math.floor(maxDiscount*10000)/100,
+  affordableDiscountPercent:economicallyViable?Math.floor(maxDiscount*10000)/100:0,
+  monthlyReferenceCanCoverRequiredFloor:economicallyViable,
+  unviableUnderAssumptions:!economicallyViable,
   costsIncludeEvaluations:true,requiresHumanCommercialAndFiscalReview:true};
 }
