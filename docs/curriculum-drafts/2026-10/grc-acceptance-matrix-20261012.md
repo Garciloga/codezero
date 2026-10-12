@@ -35,3 +35,13 @@ El propietario seleccionó A: umbrales alcanzables con puntuaciones 0–4 en cin
 3. Aplicar política de revisión solo desde servicio autorizado y guardar progreso con transacción idempotente.
 4. Conectar evaluaciones y asignaciones a UI detrás de flag OFF.
 5. Ejecutar pruebas CI, QA móvil, revisión académica y traducciones antes de pedir autorización.
+
+## GRC-12 · Comprobación de referencias oficiales (12/oct/2026)
+
+Referencias verificadas solo en metadatos y alcances públicos; no se presupone acceso o licencia al texto completo de las normas ISO:
+
+- **ISO 19011:2026**: edición 4 publicada en mayo de 2026; describe directrices para auditorías de sistemas de gestión, programación de auditorías y competencia de auditores. Fuente oficial: https://www.iso.org/es/norma/19011.
+- **ISO/IEC 27701:2025**: edición 2 publicada en octubre de 2025; requisitos y guía para sistemas de gestión de información de privacidad (PIMS), para responsables y encargados de datos personales. Fuente oficial: https://www.iso.org/es/norma/27701. No presentar como certificación de alumnos ni equivalencia con derecho local.
+- **NIST SP 1308 Final**: publicado 23 de marzo de 2026; guía rápida del CSF 2.0 para coordinar riesgo cibernético, riesgo empresarial y planificación de personal. Fuente oficial: https://csrc.nist.gov/pubs/sp/1308/final. **No** es una norma de auditoría ISO, guía legal mexicana ni certificación.
+
+**Evidencia cerrada parcialmente:** existencia, ediciones, fechas y descripción pública de las tres fuentes oficiales. **Pendientes GRC-11/GRC-12:** cotejo pedagógico unidad por unidad, cálculos y casos, trazabilidad de cada afirmación frente a texto accesible y licencias, revisión de citas, antiplagio, dictamen humano de expertos y revisión de traducciones ES/EN/PT/FR. No elevar grado a «100 %» ni publicar.
