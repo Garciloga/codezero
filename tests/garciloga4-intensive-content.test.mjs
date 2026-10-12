@@ -90,3 +90,26 @@ test("Q06: forged or duplicated evidence cannot complete stage",()=>{
  ])assert.throws(()=>evaluateIntensiveFaroDraft(basic,{...entry,evidence:forged},null),/UNVERIFIED_OR_DUPLICATE_EVIDENCE/);
  assert.throws(()=>evaluateIntensiveFaroDraft(basic,{...entry,stageId:"other-company-run"},null),/INVALID_STAGE_OR_OWNERSHIP/);
 });
+
+test("R01: seven advanced capstones contain 21 defensible strategies and reviewer checkpoints",()=>{
+ let total=0;
+ for(const p of catalog.programs){
+  const c=p.integratedCapstone;
+  assert.equal(c.signoff,"independent_human_review_required");
+  assert.equal(c.privateOnly,true);
+  assert.equal(c.certificateIssued,false);
+  assert.equal(c.autoBestAnswer,null);
+  assert.equal(c.strategies.length,3);
+  assert.equal(c.requiredCalculations.length,2);
+  assert.equal(c.humanReviewerQuestions.length,2);
+  assert.ok(c.scenario.length>100);
+  assert.equal(new Set(c.strategies.map(s=>s.title)).size,3);
+  for(const strategy of c.strategies){
+    assert.ok(strategy.benefit.length>30);
+    assert.ok(strategy.cost.length>25);
+    assert.ok(strategy.risk.length>30);
+  }
+  total+=c.strategies.length;
+ }
+ assert.equal(total,21);
+});
