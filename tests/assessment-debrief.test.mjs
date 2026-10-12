@@ -50,8 +50,8 @@ test("only the authenticated server yields feedback; client never imports gradin
  assert.match(route,/buildAssessmentDebrief\(state\)/);
  assert.match(route,/complete\?/);
  assert.match(client,/AssessmentDebriefView/);
- assert.doesNotMatch(client,/import\\s+\\{[^}]*\\}\\s+from ["\']\\.\\.\\/\\.\\.\\/lib\\/advanced-assessment["\']/);
- assert.match(localization,/es: \\{/);assert.match(localization,/en: \\{/);
- assert.match(localization,/pt: \\{/);assert.match(localization,/fr: \\{/);
+ assert.doesNotMatch(client,/import\s+\{[^}]*\}\s+from ["']\.\.\/\.\.\/lib\/advanced-assessment["']/);
+ assert.match(localization,/es: \{/);assert.match(localization,/en: \{/);
+ assert.match(localization,/pt: \{/);assert.match(localization,/fr: \{/);
  assert.match(view,/requiresHumanReview|t\.human/);
 });
