@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-12",
+  "name": "Garciloga — paquete único próximo despliegue",
+  "state": "DRAFT_DOCUMENTATION_ONLY",
+  "base_branch": "main",
+  "base_sha_at_review": "c3c1f8fb7f55daf794e589efd75ec00feeb9ae98",
+  "production_deployed": false,
+  "code_integrated_into_release_branch": false,
+  "owner_release_authorization": "not_given",
+  "policy": {
+    "do_not_merge": true,
+    "do_not_deploy": true,
+    "do_not_enable_unverified_flags": true,
+    "no_stripe_live": true,
+    "no_prod_sql": true,
+    "no_paid_services": true,
+    "no_sending_marketing_or_emails": true,
+    "november_marketing": "draft_until_qa_and_approval",
+    "november_pilot": "private_only_if_qa"
+  },
+  "pr_inventory": [
+    {
+      "pr": 49,
+      "sha": "55017f196310755ceb92b9d5ad6724aaa574b777",
+      "draft": true,
+      "ci": "success",
+      "status": "BLOCKED_HOLD",
+      "summary": "Controles RLS, administración y finanzas; PR mezcla cambios Stripe Live en webhook y SQL de alto riesgo",
+      "dependencies": [
+        "Auth multiempresa pruebas reales",
+        "RLS postgres aislado",
+        "Stripe Test",
+        "fiscal editorial"
+      ],
+      "overlaps": [
+        51,
+        59
+      ]
+    },
+    {
+      "pr": 51,
+      "sha": "f494e3ed591f63cd264f639a5349c7205a47fe88",
+      "draft": true,
+      "ci": "success",
+      "status": "STAGE_ONLY_AFTER_INTEGRATED_QA",
+      "summary": "7 grupos de QA/UX de bajo riesgo + prototipo Tutor IA interno OFF + reporte evaluativo protegido",
+      "dependencies": [
+        "Revisar no-duplicados respecto a main y #56",
+        "Flags OFF",
+        "CI integrada"
+      ],
+      "overlaps": [
+        49,
+        56
+      ]
+    },
+    {
+      "pr": 55,
+      "sha": "371caf68910f073dfcf5e43d014ac1df3011480f",
+      "draft": true,
+      "ci": "success",
+      "status": "STAGE_WEB_AFTER_INTEGRATED_QA",
+      "summary": "Relieve, contrastes, botones, suavidad y mejoras visuales, Android source 1.0.3 sin distribución APK",
+      "dependencies": [
+        "Deduplicar source Android ya en main",
+        "QA Android real para APK",
+        "Accesibilidad y contraste integrados"
+      ],
+      "overlaps": []
+    },
+    {
+      "pr": 56,
+      "sha": "6c064488b580191aad280ceacb40277a9e980e63",
+      "draft": true,
+      "ci": "success",
+      "status": "QA_EDITORIAL_REQUIRED",
+      "summary": "Informes de cierre Faro, nueve programas por puesto, exámenes técnicos y recomendaciones 7/30/90",
+      "dependencies": [
+        "Resolver conflictos con #51",
+        "Rubricas y validación humana editorial ES EN PT FR",
+        "Experiencias reales por perfil y Android"
+      ],
+      "overlaps": [
+        51
+      ]
+    },
+    {
+      "pr": 58,
+      "sha": "665fc6ad0bfd0612b66e03f59a68d4e2522b058a",
+      "draft": true,
+      "ci": "success",
+      "status": "STAGE_AFTER_ROLE_PERMISSION_QA",
+      "summary": "Nueva /inicio por rol, paneles alumno/manager/empresa/admin, datos únicamente dentro del ámbito autorizado",
+      "dependencies": [
+        "Autorización cross-role RLS",
+        "E2E cuatro roles en navegador/Android",
+        "Revisar redirects login y SEO"
+      ],
+      "overlaps": []
+    },
+    {
+      "pr": 59,
+      "sha": "eea645655ee9673a4b0a92d99e82f5e9dd844a82",
+      "draft": true,
+      "ci": "success",
+      "status": "BLOCKED_UNTIL_STRIPE_TEST_AND_SUPABASE_ISOLATED",
+      "summary": "Suscripciones y vencimientos, reactivación, cuota por ciclo, avisos in-app sin emisión, sandbox; Faro prototipo compartido",
+      "dependencies": [
+        "Stripe Test real",
+        "DB separada Auth/RLS y RPC de quotas reales",
+        "Revisión financiera y anual",
+        "No activar flag hasta gates"
+      ],
+      "overlaps": [
+        49,
+        60
+      ]
+    },
+    {
+      "pr": 60,
+      "sha": "abe782e81feba689e9a462b73d652adbdb9b8de3",
+      "draft": true,
+      "ci": "success",
+      "status": "PROTOTYPE_ONLY",
+      "summary": "Simulación causal entre cursos, WFM, dificultad adaptativa, reflexión y repetición espaciada; 24 decisiones registradas, no 24 módulos completos",
+      "dependencies": [
+        "Persistencia real por empresa",
+        "Auth/RLS",
+        "UI alumnos y roles",
+        "Rúbricas, traducciones, QA académica"
+      ],
+      "overlaps": [
+        59
+      ]
+    }
+  ],
+  "confirmed_ci_note": "All seven PR heads show completed/success GitHub build, Security, Chromium, Firefox and WebKit in current review; NOT a combined integration SHA.",
+  "release_group_one": {
+    "name": "Candidate for single integrated QA, not approved for prod",
+    "prs": [
+      51,
+      55,
+      56,
+      58
+    ],
+    "capabilities": [
+      "Inicio personalizado por rol y radar (PR58)",
+      "Diseño responsivo, relieve, transiciones y accesibilidad (PR55)",
+      "Mejoras de interacción de decisiones y controles de seguridad básicos (PR51)",
+      "Informe post-evaluación protegido + avance comparativo 7/30/90 (PR51/56, no publicar hasta revisión)",
+      "Centro interno / invitaciones 429 y correcciones visuales de Finanzas con feature flags OFF (PR51)",
+      "Tutor QA interno OFF, sin costos ni exposición pública (PR51)",
+      "Código Android 1.0.3, no prometer APK ni instalación hasta verificación física (PR55)",
+      "Documentación, FAQ y novedades como borradores no publicados"
+    ]
+  },
+  "release_group_two": {
+    "name": "Held or inert until separately verified",
+    "prs": [
+      49,
+      59,
+      60
+    ],
+    "capabilities": [
+      "Stripe: periodos, cobros fallidos, recuperación y cuotas por periodo (PR59: NO Live)",
+      "Contrato corporativo, límites y cobros anuales (PR59: faltan Stripe Test, RLS e importes comerciales)",
+      "Gemelo empresarial, consecuencias entre cursos, War Room/WFM avanzado (PR60 prototipos)",
+      "RLS en evaluaciones y permisos administrativos multiempresa (PR49 sin migraciones)",
+      "24 nuevas decisiones E/N completas y sus 16 capacidades N: no todas implementadas"
+    ]
+  },
+  "not_included": [
+    "Activar Tutor IA proveedor externo",
+    "Stripe Live, cambiar precios o cuotas reales",
+    "Migraciones RLS/fiscal/cuotas prod",
+    "Desplegar o firmar APK Android",
+    "Publicar Marketing, novedades o cursos Coming soon",
+    "Certificaciones o matching ATS públicos",
+    "Cualquier ítem P/O no seleccionado dentro del tablero de Garciloga 4.0"
+  ],
+  "release_gate": [
+    "Congelar contenido y resolver archivos superpuestos",
+    "Crear HEAD integrada nueva sin cambios Live ni migraciones prod",
+    "CI build + Security + 3 browsers verdes sobre la SHA INTEGRADA",
+    "Pruebas QA de 4 roles, RLS, Android físico, accesibilidad y traducciones",
+    "Rubricas y revisión editorial de feedback",
+    "Stripe Test y Supabase aislado SOLO si se busca liberar facturación",
+    "Revisión de regresión y reversión, bandera OFF",
+    "Autorización explícita posterior del propietario para publicar",
+    "No confundir manifiesto con cherry-pick, merge o release desplegado"
+  ]
+}
