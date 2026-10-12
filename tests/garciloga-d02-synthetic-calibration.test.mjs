@@ -28,3 +28,29 @@ test("D02: synthetic cases cannot pass themselves or create employment decisions
   assert.match(p.id,/^A0[1-9]-(S|M|C)$/);
  }
 });
+
+test("D02 nine case-specific synthetic scoring anchors respect individual approved rubric, but never confer certification",()=>{
+ const expected={strong:88,missing:61,critical:91};
+ for(const c of fixtures.cases){
+  assert.equal(c.calibrationStatus,"draft_reference_not_human_approved",c.id);
+  assert.equal(c.requiredIndependentHumanReview,true,c.id);
+  assert.equal(c.individualReviewerQuestions.length,4,c.id);
+  for(const artifact of c.requirementChecklist)assert.ok(c.individualReviewerQuestions.some(q=>q.includes(artifact)),c.id);
+  for(const error of c.criticalErrorExamples)assert.ok(c.individualReviewerQuestions.some(q=>q.includes(error)),c.id);
+  const max=Object.fromEntries(c.sharedDimensions.map(d=>[d.key,d.weight]));
+  for(const probe of c.syntheticReviewProbes){
+   const h=probe.hypotheticalScoringExample, actual=h.pointsByDimension;
+   assert.deepEqual(Object.keys(actual).sort(),Object.keys(max).sort());
+   for(const [dim,n] of Object.entries(actual))assert.ok(Number.isInteger(n)&&n>=0&&n<=max[dim],probe.id+dim);
+   assert.equal(Object.values(actual).reduce((n,v)=>n+v,0),h.indicativeTotal);
+   assert.equal(h.indicativeTotal,expected[probe.kind]);
+   assert.equal(h.humanScoringRequired,true);
+   assert.equal(h.autoApproved,false);
+   assert.equal(h.certificateIssued,false);
+   assert.equal(probe.humanVerdict,"pending");
+   if(probe.kind==="critical")assert.ok(h.indicativeTotal>=80&&h.safeInterpretation.includes("bloquear"));
+  }
+ }
+ assert.equal(fixtures.humanCalibrationVerdictsCompleted,0);
+ assert.equal(fixtures.studentScoresGenerated,false);
+});
