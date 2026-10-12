@@ -57,7 +57,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select(billingEnforcementEnabled() ? "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end, stripe_subscription_id, paid_access_until, status" : "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end")
+    .select((billingEnforcementEnabled() ? "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end, stripe_subscription_id, paid_access_until, status" : "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end") as "role, plan_name, learning_position_key, billing_status, stripe_cancel_at_period_end")
     .eq("id", user.id)
     .single();
 
