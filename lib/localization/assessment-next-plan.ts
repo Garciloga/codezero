@@ -5,6 +5,7 @@ export const assessmentPlanCopy={
   phase:{review:"Repasar y comprender",practice:"Practicar una situación nueva",reassess:"Reevaluar con nueva evidencia"},
   timeline:{7:"En los próximos 7 días",30:"Durante los siguientes 30 días",90:"Dentro de 90 días"},
   faro:{review:"Revisa las decisiones observadas, los supuestos que utilizaste y cualquier error crítico.",practice:"Completa una actividad relacionada con tus áreas de mejora y explica otra solución posible.",reassess:"Vuelve a resolver un caso equivalente, registra qué cambió y solicita una revisión humana de tus argumentos."},
+  technical:{title:"Seguimiento después del examen",note:"El resultado muestra la calificación del intento, pero no permite concluir qué competencias dominas ni analizar cada razonamiento. Las siguientes actividades son sugerencias para el nivel que cursas.",review:"Vuelve a estudiar las lecciones de este nivel y explica sus conceptos con tus palabras.",practice:"Resuelve un ejercicio diferente del mismo nivel y documenta errores, alternativas y resultados.",reassess:"Si tienes intentos disponibles, vuelve a evaluar tus conocimientos y revisa tu progreso.",open:"Abrir actividad"},
   position:{
    title:"Análisis al finalizar este examen",notice:"Este informe describe las respuestas de este intento, no tus capacidades personales. No evalúa automáticamente respuestas escritas ni sustituye la revisión académica.",
    correct:"Decisiones alineadas con la rúbrica de este examen",total:"de",strong:"Respuestas bien fundamentadas por la opción elegida",review:"Preguntas a reforzar",allCorrect:"No se identificaron errores en las opciones. Practica la justificación de tus decisiones en escenarios nuevos.",
@@ -20,6 +21,7 @@ export const assessmentPlanCopy={
   phase:{review:"Review and understand",practice:"Practice a new scenario",reassess:"Reassess with new evidence"},
   timeline:{7:"Within 7 days",30:"Within 30 days",90:"Within 90 days"},
   faro:{review:"Review your decisions, assumptions and any critical choice.",practice:"Complete an activity related to your development areas and defend an alternative.",reassess:"Try an equivalent case, reflect on what changed and request human review of your reasoning."},
+  technical:{title:"Your exam follow-up",note:"This attempt shows a score, but does not establish mastery or automatically assess each rationale. The following are optional suggestions for your current level.",review:"Review the lessons in this level and explain their concepts in your own words.",practice:"Solve a different exercise from the same level and document errors, alternatives and outcomes.",reassess:"If you have attempts available, reassess your knowledge and review your progress.",open:"Open activity"},
   position:{
    title:"Your exam debrief",notice:"This report summarizes choices in this attempt, not personal ability. It does not automatically assess written reasoning or replace academic review.",
    correct:"Choices aligned with this exam rubric",total:"of",strong:"Choices aligned with the reference answers",review:"Questions to revisit",allCorrect:"No incorrect choices were detected. Practice explaining decisions in a new scenario.",
@@ -35,6 +37,7 @@ export const assessmentPlanCopy={
   phase:{review:"Revisar e compreender",practice:"Praticar um novo cenário",reassess:"Reavaliar com novas evidências"},
   timeline:{7:"Em 7 dias",30:"Em 30 dias",90:"Em 90 dias"},
   faro:{review:"Revise decisões, hipóteses e possíveis escolhas críticas.",practice:"Faça uma atividade sobre pontos a desenvolver e explique uma alternativa.",reassess:"Resolva um caso semelhante, reflita sobre mudanças e solicite revisão humana da justificativa."},
+  technical:{title:"Acompanhamento após o exame",note:"A tentativa mostra uma nota, mas não confirma domínio ou avalia cada justificativa automaticamente. As atividades abaixo são sugestões opcionais para este nível.",review:"Revise as lições do nível e explique os conceitos com suas palavras.",practice:"Resolva outro exercício do nível e documente erros, alternativas e resultados.",reassess:"Se houver tentativas disponíveis, refaça a avaliação e acompanhe seu progresso.",open:"Abrir atividade"},
   position:{
    title:"Análise do exame",notice:"Este relatório resume as escolhas desta tentativa, não habilidades pessoais. Não avalia justificativas escritas automaticamente.",
    correct:"Escolhas alinhadas à rubrica",total:"de",strong:"Escolhas alinhadas às respostas de referência",review:"Questões para reforçar",allCorrect:"Nenhuma escolha incorreta detectada. Pratique justificar decisões em novo cenário.",
@@ -50,6 +53,7 @@ export const assessmentPlanCopy={
   phase:{review:"Revoir et comprendre",practice:"S'entraîner sur un nouveau cas",reassess:"Réévaluer avec de nouvelles preuves"},
   timeline:{7:"Sous 7 jours",30:"Sous 30 jours",90:"Sous 90 jours"},
   faro:{review:"Revoyez vos décisions, hypothèses et éventuels choix critiques.",practice:"Réalisez une activité sur les axes d'amélioration et expliquez une autre option.",reassess:"Refaites un cas comparable, notez ce qui a changé et demandez une revue humaine des arguments."},
+  technical:{title:"Suivi après l'examen",note:"Cette tentative donne un score sans prouver la maîtrise ni analyser automatiquement les justifications. Voici des suggestions facultatives pour le niveau.",review:"Revoyez les leçons du niveau et expliquez les notions avec vos propres mots.",practice:"Résolvez un autre exercice du niveau et documentez erreurs, alternatives et résultats.",reassess:"Si des tentatives restent disponibles, réévaluez vos connaissances et votre progression.",open:"Ouvrir l'activité"},
   position:{
    title:"Votre bilan d'examen",notice:"Ce bilan résume les choix de cette tentative, pas les aptitudes d'une personne. Il n'évalue pas automatiquement les arguments écrits.",
    correct:"Choix conformes au barème",total:"sur",strong:"Choix conformes aux réponses de référence",review:"Questions à revoir",allCorrect:"Aucun choix incorrect détecté. Entraînez-vous à expliquer vos décisions sur un nouveau cas.",
