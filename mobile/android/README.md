@@ -103,3 +103,16 @@ Solo cambia a un dominio HTTPS bajo tu control; la política de navegación se r
 - Al ejecutar un nuevo despliegue web compatible, la interfaz web se refleja al abrir la app sin instalar un APK. El botón exclusivo de Android necesita APK **1.0.1**; la versión instalada 1.0.0 sigue siendo funcional pero no añade acciones Kotlin nuevas.
 - Seguimos sin push, aprendizaje offline o biometría: necesitan consentimiento/notificaciones y servicio servidor, cifrado/sincronización y evaluación de amenazas. No solicitar permisos que aún no se usan ni simular características.
 - Verificación mínima: permisos/organizaciones, rutas reales, progreso de lecciones, sesión/MFA, accesibilidad, lector de pantalla, modo oscuro, idiomas ES/EN/FR/PT y Android físico. Compilar debug y validar antes de compartir; no automatizar publicación comercial.
+
+## Tema, barras y transiciones (borrador 1.0.3 · 11 octubre 2026)
+
+Cambio nativo: `versionCode=4`, `versionName=1.0.3`, agente `GarcilogaAndroid/1.0.3`. **Compilado en debug y con lint sin errores; no se ha probado en un teléfono.** La versión instalada 1.0.1 sigue funcionando y recibe el rediseño web sin reinstalar; lo de esta lista requiere instalar un APK 1.0.3.
+
+- **Modo oscuro del teléfono.** `values-night` usa un tema padre oscuro. Antes el tema era siempre claro y la WebView informaba `prefers-color-scheme: light` aunque el teléfono estuviera en oscuro, así que la web nunca abría en su tema oscuro salvo que la persona lo eligiera en Ajustes. Si el modo cambia con la app abierta **no** se recrea la pantalla (se perdería una evaluación en curso): se adopta en la siguiente apertura.
+- **Barras del sistema (Android 15+).** Franja superior en verde pizarrón con iconos claros, igual que la cabecera de la web. La franja inferior toma el tema que la página muestra de verdad: se lee el atributo `data-appearance` del documento con `evaluateJavascript`, solo en el origen propio. Es una lectura de presentación; no hay `addJavascriptInterface` ni forma de que la página llame a código Android.
+- **Teclado (Android 15+).** Con edge-to-edge el sistema ya no encoge la ventana; ahora el margen inferior suma el teclado, para que los campos de texto no queden tapados al escribir. **Es lo primero que conviene probar en un Android 15 o 16.**
+- **Arranque y carga.** El logo de arranque se desvanece (Android 12+), la primera página aparece con un fundido cuando ya tiene contenido (con respaldo a los 2.5 s para que nunca quede invisible) y la barra de carga es coral, avanza de forma continua y se desvanece al terminar.
+- **Pantalla sin conexión.** Con el isotipo, colores del tema claro u oscuro y un botón en píldora con onda al tocar.
+- **Icono temático** (Android 13+) y corrección del error de lint `windowLightNavigationBar` (API 27 con mínimo 26).
+
+Por probar en un dispositivo antes de compartir el APK: inicio de sesión, escribir en un formulario largo con el teclado abierto, rotación, modo oscuro del sistema, tema claro forzado desde Ajustes con el teléfono en oscuro, subida de foto y la pantalla sin conexión (modo avión).

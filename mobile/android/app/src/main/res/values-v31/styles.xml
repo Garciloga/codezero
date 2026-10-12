@@ -8,7 +8,7 @@
         <item name="android:navigationBarColor">@color/garciloga_ink</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowBackground">@color/garciloga_mint</item>
+        <item name="android:windowBackground">@color/garciloga_canvas</item>
         <item name="android:windowSplashScreenBackground">@color/garciloga_ink</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/garciloga_ink</item>
