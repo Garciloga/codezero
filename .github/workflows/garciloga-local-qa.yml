@@ -18,6 +18,16 @@ on:
       - scripts/garciloga-local-profile-parity.mjs
       - supabase/local_qa_drafts/060_profile_parity_additive.sql
       - tests/garciloga-local-profile-parity.test.mjs
+      - tests/garciloga-local-auth-and-academy-gates.test.mjs
+      - tests/account-recovery-guard.test.mjs
+      - tests/commercial-account-access.test.mjs
+      - app/api/auth/signout/route.ts
+      - app/(public)/login/page.tsx
+      - app/reset-password/page.tsx
+      - app/profile/page.tsx
+      - app/inicio/page.tsx
+      - lib/account-recovery-guard.ts
+      - lib/role-training-policy.ts
       - scripts/garciloga-local-full-foundation.mjs
       - scripts/qa-full-foundation-postgres-ci.sh
       - supabase/local_qa_drafts/020_academy_foundation.sql
@@ -109,6 +119,8 @@ jobs:
         run: node --test tests/garciloga-local-smoke.test.mjs
       - name: QA Content Security Policy exact-loopback browser connections only
         run: node --test tests/garciloga-local-csp.test.mjs
+      - name: Autonomous security gates for signout, login, recovery, protected pages, curriculum (offline)
+        run: node --test tests/garciloga-local-auth-and-academy-gates.test.mjs tests/account-recovery-guard.test.mjs tests/commercial-account-access.test.mjs
       - name: Dashboard only reports completion when certified (offline)
         run: node --test tests/garciloga-local-empty-dashboard.test.mjs
       - name: Sanitized local signup log classifier regression (offline)
