@@ -50,7 +50,9 @@ create policy "Ticket owner may read public history"
     where t.id=ticket_id and t.user_id=(select auth.uid())
   ));
 revoke all on public.support_ticket_events, public.support_ticket_internal_notes from public,anon,authenticated;
-grant select on public.support_ticket_events to authenticated;
+-- Public clients cannot select actor IDs, internal flags or private notes.
+grant select(id,ticket_id,event_type,previous_value,new_value,created_at)
+  on public.support_ticket_events to authenticated;
 grant all on public.support_ticket_events, public.support_ticket_internal_notes to service_role;
 grant usage,select on sequence public.support_ticket_events_id_seq, public.support_ticket_internal_notes_id_seq to service_role;
 
