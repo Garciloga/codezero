@@ -79,14 +79,19 @@ export default async function Inicio({searchParams}: PageProps) {
   } else if (view === 'empresa' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin']), null);
     const supabase = await createServerSupabase();
-    const contract = await optional(async () => {
+    type ContractInfo = {seat_limit: number; plan_name: string | null; valid_until: string | null};
+    type ContractLoad = {state: 'active' | 'inactive' | 'unavailable'; contract: ContractInfo | null};
+    const contractLoad = await optional<ContractLoad>(async () => {
       const {data, error} = await supabase.from('organization_contracts').select('seat_limit,plan_name,valid_until,active').eq('organization_id', orgId).maybeSingle();
-      if (error || !data?.active) return null;
-      return {seat_limit: Number(data.seat_limit), plan_name: data.plan_name ?? null, valid_until: data.valid_until ?? null};
-    }, null);
+      if (error) throw error;
+      if (!data?.active) return {state: 'inactive', contract: null};
+      const seatLimit = Number(data.seat_limit);
+      if (!Number.isSafeInteger(seatLimit) || seatLimit < 1) throw new Error('CONTRACT_SEATS_UNAVAILABLE');
+      return {state: 'active', contract: {seat_limit: seatLimit, plan_name: data.plan_name ?? null, valid_until: data.valid_until ?? null}};
+    }, {state: 'unavailable', contract: null});
     // A read failure or revoked role is not an organization with zero employees.
     content = team ? (
-      <CompanyHome data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people), contract}}/>
+      <CompanyHome data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people), contract: contractLoad.contract, contractState: contractLoad.state}}/>
     ) : null;
   } else if (view === 'admin') {
     const allowed = await optional(async () => {
