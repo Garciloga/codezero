@@ -6,6 +6,7 @@ import { isTrustedBrowserRequest } from "../../../../lib/security";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
 import { boundedForm, FORM_LIMIT_BYTES } from "../../../../lib/bounded-form";
+import { parseAcademicCheckpointForm } from "../../../../lib/academic-checkpoint-input.mjs";
 
 export async function POST(req: Request) {
   // Explicit opt-in in local/preview only. Never write to production by default.
@@ -18,13 +19,9 @@ export async function POST(req: Request) {
   if (authError || !user) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const form = await boundedForm(req, FORM_LIMIT_BYTES).catch(() => null);
   if (!form) return NextResponse.json({ error: "INVALID_FORM" }, { status: 400 });
-  const lessonId = Number(form.get("lesson_id"));
-  const readingPercent = Number(form.get("reading_percent"));
-  if (!Number.isSafeInteger(lessonId) || lessonId < 1 ||
-      !Number.isInteger(readingPercent) || readingPercent < 0 || readingPercent > 99 ||
-      form.get("lesson_id") == null || form.get("reading_percent") == null) {
-    return NextResponse.json({ error: "INVALID_CHECKPOINT" }, { status: 400 });
-  }
+  const checkpoint = parseAcademicCheckpointForm(form);
+  if (!checkpoint) return NextResponse.json({ error: "INVALID_CHECKPOINT" }, { status: 400 });
+  const { lessonId, readingPercent } = checkpoint;
   const lesson = await getLessonLevel(lessonId);
   if (!lesson) return NextResponse.json({ error: "LESSON_NOT_FOUND" }, { status: 404 });
   if (!(await canAccessLevel(user.id, lesson.levelNumber))) {
@@ -39,7 +36,8 @@ export async function POST(req: Request) {
   const { data, error } = await createAdminSupabase().rpc("record_academic_lesson_checkpoint", {
     p_user: user.id, p_lesson: lessonId, p_percent: readingPercent,
   });
-  if (error || typeof data !== "number") {
+  if (error || typeof data !== "number" || !Number.isInteger(data) ||
+      data < readingPercent || data > 99) {
     return NextResponse.json({ error: "CHECKPOINT_NOT_SAVED" }, { status: 503 });
   }
   return NextResponse.json({ saved_percent: data }, {

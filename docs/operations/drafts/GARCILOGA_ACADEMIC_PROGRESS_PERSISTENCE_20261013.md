@@ -41,3 +41,9 @@ La futura promoción exige revisión formal de migración aditiva, test de respa
 - CI limitada a la rama `draft/garciloga-academic-progress-20261013`: workflow `.github/workflows/garciloga-academic-progress-draft-qa.yml` con regresiones offline, chequeo TypeScript/build y aislamiento PostgreSQL17. Que el workflow esté definido no implica que los jobs hayan terminado o pasado.
 - La prueba PostgreSQL17 comprueba negativa a cliente directo, estado suspendido, lección no publicada, marcador 100 % no permitido, usuario ajeno sin visibilidad, escritura monotónica y ausencia de cambios a `lesson_progress`.
 - Al consultar un commit durante este trabajo, GitHub mostró el estado externo `Vercel – codezero-practice-engine: failure` asociado a `build-rate-limit`. Esto NO certifica compilación ni es autorización para reintentar despliegues. No se verificó ejecución exitosa de CI.
+
+## Endurecimiento autónomo de entradas y respuestas · 13/oct/2026
+
+- Parser aislado del formulario: exactamente una pareja `lesson_id` y `reading_percent`; solo enteros decimales canónicos, sin coerción de espacios, hexadecimales, exponentes, campos repetidos, campos ajenos, archivos ni valores fuera de límites seguros de JavaScript.
+- La API valida además que la respuesta de la RPC sea un entero persistido entre la marca solicitada y 99; respuestas inesperadas no se notifican como guardadas.
+- Regresiones Node con casos positivos, negativos y ataques sintéticos; su mera inclusión en GitHub no implica que CI o E2E estén aprobados. Mantener separado desarrollo/QA, no activar en producción.

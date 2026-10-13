@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { parseAcademicCheckpointForm } from "../lib/academic-checkpoint-input.mjs";
 const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("new checkpoint schema is an explicitly guarded local-only draft", () => {
@@ -42,8 +43,12 @@ test("API binds checkpoint ownership to verified authentication and checks entit
  assert.match(s,/canAccessLevel\(user\.id, lesson\.levelNumber\)/);
  assert.match(s,/isTrustedBrowserRequest\(req\)/);
  assert.match(s,/consumeRateLimit/);
- assert.match(s,/Number\.isSafeInteger\(lessonId\)/);
- assert.match(s,/readingPercent > 99/);
+ const parser=read("lib/academic-checkpoint-input.mjs");
+ assert.match(s,/parseAcademicCheckpointForm\(form\)/);
+ assert.match(parser,/Number\.isSafeInteger\(lessonId\)/);
+ assert.match(parser,/readingPercent > 99/);
+ assert.match(s,/Number\.isInteger\(data\)/);
+ assert.match(s,/data < readingPercent/);
  assert.match(s,/"Cache-Control": "no-store"/);
 });
 
@@ -95,4 +100,38 @@ test("academic dashboards and route gates cannot mislabel failed reads as zero p
  assert.match(level,/if \(progressError\) throw/);
  assert.match(lesson,/if \(progressError\) throw/);
  assert.match(lesson,/if \(attemptError\) throw/);
+});
+
+function checkpointForm(rows) {
+ const form = new FormData();
+ for (const [key,value] of rows) form.append(key,value);
+ return form;
+}
+const valid = (id,percent) => checkpointForm([["lesson_id",id],["reading_percent",percent]]);
+
+test("checkpoint parser accepts exactly two canonical decimal form fields",()=>{
+ assert.deepEqual(parseAcademicCheckpointForm(valid("1","0")),{lessonId:1,readingPercent:0});
+ assert.deepEqual(parseAcademicCheckpointForm(valid("987","99")),{lessonId:987,readingPercent:99});
+ assert.deepEqual(parseAcademicCheckpointForm(valid("9007199254740991","75")),
+                  {lessonId:Number.MAX_SAFE_INTEGER,readingPercent:75});
+});
+
+test("checkpoint parser rejects JS numeric coercion, invalid boundaries and ambiguities",()=>{
+ for (const [id,percent] of [
+  ["0","0"],["-1","25"],["+1","25"],["01","25"],[" 1","25"],
+  ["1 ","25"],["0x10","25"],["1e2","25"],["1.0","25"],
+  ["9007199254740992","25"],["Infinity","25"],["","25"],
+  ["1","-1"],["1","100"],["1","099"],["1","01"],["1","1e1"],
+  ["1","0x10"],["1","1.0"],["1"," 25"],["1","25 "],["1",""],
+ ]) assert.equal(parseAcademicCheckpointForm(valid(id,percent)),null,`accepted ${id}/${percent}`);
+});
+
+test("checkpoint parser denies duplicate, foreign and uploaded form fields",()=>{
+ assert.equal(parseAcademicCheckpointForm(checkpointForm([["lesson_id","1"],["lesson_id","2"],["reading_percent","25"]])),null);
+ assert.equal(parseAcademicCheckpointForm(checkpointForm([["lesson_id","1"],["reading_percent","25"],["reading_percent","99"]])),null);
+ assert.equal(parseAcademicCheckpointForm(checkpointForm([["lesson_id","1"],["reading_percent","25"],["user_id","attacker"]])),null);
+ assert.equal(parseAcademicCheckpointForm(checkpointForm([["lesson_id","1"]])),null);
+ const fileForm=valid("1","25");
+ fileForm.set("reading_percent",new Blob(["25"]), "payload.txt");
+ assert.equal(parseAcademicCheckpointForm(fileForm),null);
 });
