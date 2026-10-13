@@ -81,8 +81,8 @@ try {
     await op(agent,ticket,'note',{body:'Synthetic private operator note'});
     assert.equal((await query('select count(*)::int n from support_ticket_internal_notes where ticket_id=$1',[ticket])).rows[0].n,1);
     await assert.rejects(()=>as('authenticated',learner,()=>query('select * from support_ticket_internal_notes')));
-    assert.equal((await as('authenticated',outsider,()=>query('select * from support_ticket_events'))).rows.length,0);
-    assert.ok((await as('authenticated',learner,()=>query('select * from support_ticket_events'))).rows.length>0);
+    assert.equal((await as('authenticated',outsider,()=>query('select id,event_type,previous_value,new_value,created_at from support_ticket_events'))).rows.length,0);
+    assert.ok((await as('authenticated',learner,()=>query('select id,event_type,previous_value,new_value,created_at from support_ticket_events'))).rows.length>0);
   });
   await check('agent reply records first response, waiting customer and conversation',async()=>{
     await op(agent,ticket,'reply',{body:'Synthetic troubleshooting steps.',status:'waiting_user'});
