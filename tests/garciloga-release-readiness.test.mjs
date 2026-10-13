@@ -84,6 +84,43 @@ test("does not accept incomplete, synthetic, production or malformed QA evidence
   gate.evidence = [];
   assert.equal(hasQualifiedEvidence(gate), false);
 });
+
+test("release evidence links require valid HTTPS URLs or bounded artifact references", () => {
+  const gate = copy(original.gates[0]);
+  evidence(gate);
+  for (const good of [
+    "https://github.com/Garciloga/codezero/actions/runs/123",
+    "https://example.test/evidence/report.pdf",
+    "artifact:qa/browser-report.json",
+    { url: "https://example.test/qa/summary" },
+    { link: "artifact:qa/evidence-123" }
+  ]) {
+    gate.evidence = [good];
+    assert.equal(hasQualifiedEvidence(gate), true, JSON.stringify(good));
+  }
+  for (const bad of [
+    "https://", "https://?query=missing-host", "http://example.test/qa",
+    "https://tester:password@example.test/qa", "https://localhost/qa",
+    "https://lab.localhost/qa", "https://example.test/qa with spaces",
+    " https://example.test/qa", "artifact:", "artifact:../secrets",
+    "artifact:qa/../secrets", "artifact:unbounded text", "artifact:".concat("a".repeat(210)),
+    { url: "https://" }, { link: "" }, null
+  ]) {
+    gate.evidence = [bad];
+    assert.equal(hasQualifiedEvidence(gate), false, JSON.stringify(bad));
+  }
+  gate.evidence = ["https://example.test/evidence", "artifact:"];
+  assert.equal(hasQualifiedEvidence(gate), false, "every link must be valid");
+  const manifest = allPending();
+  evidence(manifest.gates[0]);
+  manifest.gates[0].evidence = ["https://"];
+  manifest.certified_end_to_end_count = 1;
+  const audit = auditCommercialReadiness(manifest);
+  assert.equal(audit.valid_manifest, false);
+  assert.equal(audit.approved_end_to_end, 0);
+  assert.equal(audit.authorized_for_release, false);
+});
+
 test("rejects duplicates, extra IDs, invalid statuses and missing gates", () => {
   const manifest = allPending();
   manifest.gates.push(copy(manifest.gates[0]));
