@@ -245,6 +245,27 @@ nodes:nodes.map(k=>{const el=document.querySelector(k);if(!el)return{k,missing:t
  for(const width of [320,390,768]){await page.setViewportSize({width,height:844});for(const route of ['/teams/seats','/about','/pricing']){await page.goto(origin+route);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,route+' '+width+' '+JSON.stringify(await page.evaluate(()=>({scrollWidth:document.documentElement.scrollWidth,innerWidth}))));}}
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(origin+'/teams/seats');assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).animationName),'none');
  console.log('PASS institutional content, minimum five seats, consent, mobile widths and reduced motion');
+ // Role-based home: real Next rendering and synthetic Auth/PostgREST in all three browser engines.
+ await page.goto('about:blank');await context.clearCookies();
+ await page.goto(origin+'/inicio');
+ assert.equal(new URL(page.url()).pathname,'/login','private home must redirect anonymous visitors');
+ await context.request.post(origin+'/api/locale',{headers:{origin},data:{locale:'es'}});
+ for(const [fixture,view] of [[session,'alumno'],[allSessions[5],'manager'],[allSessions[3],'empresa'],[ownerSession,'admin']]){
+  await page.goto('about:blank');await context.clearCookies();await context.addCookies([authCookie(fixture)]);
+  await page.goto(origin+'/inicio?vista='+view);
+  assert.equal(new URL(page.url()).pathname,'/inicio','authorized '+view+' home route');
+  assert.equal(await page.locator('main .inicio-hero').count(),1,'render '+view+' hero');
+  if(view==='alumno')assert.equal(await page.locator('main .inicio-grid3').count(),1);
+  if(view==='manager'){
+   assert.ok(await page.locator('main table tbody tr').count()>0,'manager sees assigned team members');
+   assert.equal(await page.locator('a[href="/inicio?vista=empresa"]').count(),0,'manager cannot select company view');
+   await page.goto(origin+'/inicio?vista=empresa');
+   assert.ok(await page.locator('main table tbody tr').count()>0,'forbidden view request falls back to manager');
+  }
+  if(view==='empresa')assert.ok(await page.locator('main #retorno-title').count()===1,'enterprise sees verified report summary');
+  if(view==='admin')assert.ok(await page.locator('main .inicio-kpis').count()===1,'platform owner has admin summary');
+ }
+ console.log('PASS private /inicio and student/manager/company/platform access with synthetic accounts',engine);
  assert.deepEqual(errors,[]);console.log('Browser localization checks passed (synthetic local Auth/PostgREST fixtures only).');
 }catch(error){console.error(logs.slice(-10).join('\n'));throw error;}finally{if(browser)await browser.close();server.kill('SIGTERM');await new Promise(resolve=>database.close(resolve));}
 
