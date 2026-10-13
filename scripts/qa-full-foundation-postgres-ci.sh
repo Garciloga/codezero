@@ -110,4 +110,11 @@ process.stdout.write(buildFullFoundationSql(files.map(f=>readFileSync("./supabas
 ' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
  echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
 fi
+# Cross-tenant acceptance is performed only inside the container created above:
+# no production credentials, no external network, no host port, one transaction, rollback.
+{
+ printf "BEGIN;\nSET LOCAL garciloga.qa_ci_disposable='isolated-postgres17';\n"
+ cat supabase/local_qa_drafts/070_mvp_qa_acceptance.sql
+} | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
+echo 'PASS MVP synthetic tenant A/B, Free lessons, tickets, auth grants, isolation and rollback'
 echo '{"kind":"DISPOSABLE_PG17_FULL_FOUNDATION_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
