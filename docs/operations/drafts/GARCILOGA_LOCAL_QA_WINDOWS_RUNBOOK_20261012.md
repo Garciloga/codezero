@@ -180,6 +180,22 @@ Abrir **solo** Supabase Studio local en `http://127.0.0.1:54323` y pegar la cons
 
 **Política:** no habilitar migraciones en `supabase/config.toml`, no aplicar correcciones ni crear usuarios sin el baseline local validado; conservar piloto 0/8 y comercial 0/17 E2E. Este es un desarrollo de QA en PR #68, no una validación comercial.
 
+### Paso 4C.4 · Fase A: primeras pruebas reales en Windows, sin usuarios
+
+Después de confirmar `safe_local_bindings=true` con Docker Desktop en `Localhost only`, la base de pruebas local activa y `[db.migrations] enabled=false`, ejecutar desde la carpeta de Garciloga:
+
+```powershell
+git pull --ff-only
+node --test tests/garciloga-local-phase-a.test.mjs
+node scripts/garciloga-local-phase-a.mjs --run
+```
+
+Los tests de Node son de regresión sintética. El último comando realiza **pruebas de transporte reales, de solo lectura**, sin claves: primero revisa los puertos Docker y detiene el diagnóstico si no son solo loopback; luego hace GET a Auth health (`127.0.0.1:54321/auth/v1/health`), correo (`127.0.0.1:54324/`) y Studio (`127.0.0.1:54323/`). Solo sigue la primera redirección de Studio si apunta a la misma dirección y `/project/`. **No crea usuarios ni ejecuta SQL** y no modifica Docker.
+
+Resultado esperado `phase_a_transport_pass=true` con tres checks `pass=true`. Aunque pase, `e2e_certified=false`, `account_flows_certified=false` y `production_approved=false` deben permanecer falsos. Es legítimo que `blocked_gates` enumere `LOCAL_MVP_SCHEMA_MISSING_15_CHECKS` y `VECTOR_HEALTH_UNVERIFIED` hasta completar baseline/permisos. Un fallo `LOCAL_SERVICE_UNREACHABLE` o `UNSAFE_REDIRECT` obliga a revisar y no iniciar pruebas de cuentas.
+
+**Alcance crucial:** Auth HTTP 200 prueba solo disponibilidad del servicio. El registro completo, trigger de perfil, confirmación, login, reset, políticas RLS, academy, tenants y soporte **siguen sin certificarse**. No introducir credenciales reales. La prueba no necesita `.env.local`, `npm ci` ni la web de Next.js, por lo que es apropiada como primera tanda en Lenovo.
+
 ### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
 
 Una vez terminado el Paso 4 y con `npm run dev` ya funcionando en **otra ventana PowerShell**, abre una segunda ventana en la misma carpeta. Repite el preflight y comprueba respuestas de los tres servicios, sin iniciar sesión, alterar datos o activar migraciones:
