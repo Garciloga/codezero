@@ -63,7 +63,7 @@ export function sortByAttention<T extends { display_name: string; total: number;
   return [...people].sort(
     (a, b) =>
       STATUS_ORDER[personStatus(a)] - STATUS_ORDER[personStatus(b)] ||
-      (a.percent ?? 101) - (b.percent ?? 101) ||
+      (validPercent(a.percent) ? a.percent : 101) - (validPercent(b.percent) ? b.percent : 101) ||
       a.display_name.localeCompare(b.display_name),
   );
 }
