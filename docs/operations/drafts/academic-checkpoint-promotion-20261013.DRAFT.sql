@@ -62,6 +62,19 @@ BEGIN
   AND v.status='published' AND c.status='published'
  ) THEN RAISE EXCEPTION 'UNPUBLISHED_LESSON'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(p_user::text||':'||p_lesson::text,71));
+ -- Verify the same sequential lesson prerequisites enforced by the HTTP route.
+ -- Ignore drafts; only graded lesson_progress can satisfy prerequisites.
+ IF EXISTS (
+   SELECT 1 FROM public.lessons target
+   JOIN public.lessons prior ON prior.level_id=target.level_id
+   WHERE target.id=p_lesson AND prior.status='published'
+     AND prior.sort_order < target.sort_order
+     AND NOT EXISTS (
+       SELECT 1 FROM public.lesson_progress done
+       WHERE done.user_id=p_user AND done.lesson_id=prior.id
+         AND done.status='completed'
+     )
+ ) THEN RAISE EXCEPTION 'LESSON_LOCKED'; END IF;
  INSERT INTO public.academic_lesson_checkpoints(user_id,lesson_id,reading_percent)
  VALUES(p_user,p_lesson,p_percent)
  ON CONFLICT(user_id,lesson_id) DO UPDATE
