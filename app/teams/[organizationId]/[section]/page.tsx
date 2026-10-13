@@ -125,6 +125,12 @@ export default async function TeamSection({
   const assignmentLedger=showDraftLedger?await createAdminSupabase().rpc("list_draft_course_assignments",{
     p_org:org,p_actor:d.user.id,p_limit:100,p_offset:(assignmentPage-1)*100
   }):null;
+  const draftCourseTasks=section==="tasks"&&draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled()
+    ?await d.supabase.from("organization_course_assignment_drafts")
+       .select("id,course_key,competency,emphasis,due_at,status")
+       .eq("organization_id",org).eq("user_id",d.user.id).eq("status","draft")
+       .order("due_at",{ascending:true}).limit(100)
+    :null;
   let catalog: { id: number; title: string; type: string }[] = [];
   let catalogError = false;
   if (["assign", "modules"].includes(section)) {
@@ -390,6 +396,17 @@ export default async function TeamSection({
             )}
           </section>
         )}
+        {draftCourseTasks&&<section className="card draft-course-assignment" aria-label="Mis planes de cursos en borrador">
+          <span className="pill">Borrador · sin activación</span>
+          <h2>Mis planes de cursos de prueba</h2>
+          <p>Estos planes son simulaciones de la empresa. No desbloquean cursos, no modifican tu avance ni generan certificados.</p>
+          {draftCourseTasks.error?<p role="alert">No fue posible consultar los planes asignados.</p>:
+           !draftCourseTasks.data?.length?<p>No tienes planes de cursos en borrador.</p>:
+           <ul>{draftCourseTasks.data.map(a=><li key={a.id}>
+             <strong>{a.course_key.replaceAll("_"," ")}</strong> · {a.competency} · {a.emphasis} ·
+             <span> Fecha objetivo: </span><time dateTime={a.due_at}>{a.due_at}</time>
+           </li>)}</ul>}
+         </section>}
         {section === "assign" && (
           <section className="card">
             <form action="/api/teams/manage" method="post">
