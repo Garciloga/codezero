@@ -49,7 +49,9 @@ BEGIN
  SELECT * INTO row_data FROM public.finance_obligations
  WHERE id=p_obligation AND state='open' FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'OBLIGATION_NOT_FOUND' USING ERRCODE='22023'; END IF;
- IF EXISTS(SELECT 1 FROM public.finance_obligation_payments WHERE request_key=p_request_key AND finance_obligation_payments.obligation_id=p_obligation) THEN
+ IF EXISTS(SELECT 1 FROM public.finance_obligation_payments
+     WHERE request_key=p_request_key AND finance_obligation_payments.obligation_id=p_obligation
+       AND amount=p_amount AND paid_on=p_paid_on AND recorded_by=p_actor) THEN
   RETURN QUERY SELECT row_data.id,row_data.amount_paid,row_data.amount_total-row_data.amount_paid; RETURN;
  END IF;
  IF EXISTS(SELECT 1 FROM public.finance_obligation_payments WHERE request_key=p_request_key) THEN
