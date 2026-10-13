@@ -1976,5 +1976,16 @@
   "Las tres alternativas requieren justificación; ninguna demuestra por sí sola una competencia.": "Les trois options demandent une justification ; aucune ne démontre à elle seule une compétence.",
   "· Costo:": "· Coût :",
   "· Riesgo:": "· Risque :",
-  "· Autorización:": "· Autorisation :"
+  "· Autorización:": "· Autorisation :",
+  "Avisos no disponibles": "Notifications indisponibles",
+  "Certificados no disponibles": "Certificats indisponibles",
+  "No pudimos consultar tus avisos. Intenta abrir el centro de notificaciones.": "Impossible de charger vos notifications. Essayez d’ouvrir le centre de notifications.",
+  "No pudimos consultar tus certificados en este momento.": "Impossible de consulter vos certificats pour le moment.",
+  "Sin brechas medidas contra tu puesto": "Aucun écart mesuré pour votre poste",
+  "Aún sin competencias evaluadas": "Aucune compétence encore évaluée",
+  "Aún no hay evidencia revisada para evaluar brechas frente a tu puesto.": "Il n’y a pas encore de preuves examinées pour évaluer les écarts liés à votre poste.",
+  "Sin brechas medidas contra el nivel esperado de tu puesto.": "Aucun écart mesuré par rapport au niveau attendu pour votre poste.",
+  "Nuevos usuarios: dato no disponible": "Nouveaux utilisateurs : donnée indisponible",
+  "No pudimos consultar las visitas de este periodo.": "Impossible de consulter les visites pour cette période.",
+  "sin evaluación": "sans évaluation"
 }
