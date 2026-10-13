@@ -91,21 +91,35 @@ export function assertBillingSandboxConfig(env:Record<string,string|undefined>):
     ||(env.STRIPE_WEBHOOK_SECRET
       && env.STRIPE_WEBHOOK_SECRET!==env.STRIPE_TEST_WEBHOOK_SECRET))
   throw Error("LIVE_KEYS_NOT_ALLOWED_IN_SANDBOX");
- // Do not use substring matching (production URLs can contain "localhost"
- // in query strings). Remote test servers require an EXACT allowlisted URL.
+ // Use exact, credential-free Supabase API endpoints. An arbitrary loopback
+ // port, path, query or userinfo must not be treated as our disposable QA DB.
+ // A remote QA DB requires explicit approval and an HTTPS origin that differs
+ // from the configured production project. No cloud write happens here.
  let isolated=false;
+ let backend:URL|undefined;
  try {
-   const current=new URL(env.SUPABASE_URL??"");
-   const local=["localhost","127.0.0.1","[::1]"].includes(current.hostname);
-   const remoteApproved=env.GARCILOGA_ISOLATED_SUPABASE_APPROVED==="1"
-     && Boolean(env.GARCILOGA_ISOLATED_SUPABASE_URL)
-     && current.origin===new URL(env.GARCILOGA_ISOLATED_SUPABASE_URL!).origin
-     && current.origin!==new URL(env.GARCILOGA_PRODUCTION_SUPABASE_URL??"https://invalid.production.invalid").origin;
-   isolated=["http:","https:"].includes(current.protocol)&&(local||remoteApproved);
+   backend=new URL(env.SUPABASE_URL??"");
+   const clean=(u:URL)=>!u.username&&!u.password&&u.pathname==="/"&&
+     !u.search&&!u.hash;
+   const loopback=["localhost","127.0.0.1","[::1]"].includes(backend.hostname);
+   const local=loopback&&backend.protocol==="http:"&&backend.port==="54321"&&clean(backend);
+   let remoteApproved=false;
+   if(env.GARCILOGA_ISOLATED_SUPABASE_APPROVED==="1"&&env.GARCILOGA_ISOLATED_SUPABASE_URL){
+     const approved=new URL(env.GARCILOGA_ISOLATED_SUPABASE_URL);
+     const production=new URL(env.GARCILOGA_PRODUCTION_SUPABASE_URL??"https://invalid.production.invalid");
+     remoteApproved=!loopback&&backend.protocol==="https:"&&approved.protocol==="https:"&&
+       clean(backend)&&clean(approved)&&backend.origin===approved.origin&&
+       backend.origin!==production.origin;
+   }
+   isolated=local||remoteApproved;
  } catch {isolated=false;}
- if(!isolated)throw Error("ISOLATED_SUPABASE_REQUIRED");
- if(env.NEXT_PUBLIC_SUPABASE_URL
-   && new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin!==new URL(env.SUPABASE_URL!).origin)
-  throw Error("FRONTEND_SUPABASE_ORIGIN_MISMATCH");
+ if(!isolated||!backend)throw Error("ISOLATED_SUPABASE_REQUIRED");
+ if(env.NEXT_PUBLIC_SUPABASE_URL){
+   let frontend:URL;
+   try{frontend=new URL(env.NEXT_PUBLIC_SUPABASE_URL);}
+   catch{throw Error("FRONTEND_SUPABASE_ORIGIN_MISMATCH");}
+   if(frontend.href!==backend.href)
+     throw Error("FRONTEND_SUPABASE_ORIGIN_MISMATCH");
+ }
  return true;
 }
