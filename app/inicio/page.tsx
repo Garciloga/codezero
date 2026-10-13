@@ -153,14 +153,15 @@ async function studentData(userId: string, orgId: string | null, name: string, h
   const program = positionProgram(state?.position ?? profile?.learning_position_key);
   let position: StudentHomeData['position'] = null;
   if (program) {
-    const completed = state?.completed ?? new Set<string>();
+    // The progress read may fail or the training feature may be disabled. Never turn that into 0%.
+    const completed = state?.completed ?? null;
     const progress = state?.progress[program.key];
-    const done = program.lessons.filter(l => completed.has(l.key)).length;
-    const next = program.lessons.find(l => !completed.has(l.key) && (l.level === 1 || Boolean(progress?.passed.has(l.level - 1))));
+    const done = completed ? program.lessons.filter(l => completed.has(l.key)).length : null;
+    const next = completed ? program.lessons.find(l => !completed.has(l.key) && (l.level === 1 || Boolean(progress?.passed.has(l.level - 1)))) : null;
     const orgPart = orgId ? '&organization_id=' + encodeURIComponent(orgId) : '';
     position = {
       title: program.title,
-      percent: program.lessons.length ? Math.round((done / program.lessons.length) * 100) : 0,
+      percent: done === null || !program.lessons.length ? null : Math.round((done / program.lessons.length) * 100),
       done,
       total: program.lessons.length,
       nextTitle: next ? next.title[locale] ?? next.title.es ?? null : null,
