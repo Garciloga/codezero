@@ -3,6 +3,8 @@ import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
+import {localeContext} from "../../../../lib/localization/server";
+import {supportOpsCopy,supportEventLabel} from "../../../../lib/localization/support-ops-copy";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -15,6 +17,8 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
   // Draft-only: no public controls until QA and the isolated SQL are ready.
   const customerStateDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
     process.env.GARCILOGA_SUPPORT_CUSTOMER_STATE === "1";
+  const operatorHistoryDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+    process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1";
   const ticketId = Number(id);
   if (!Number.isSafeInteger(ticketId) || ticketId <= 0) notFound();
 
@@ -36,6 +40,14 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
     .select("id,sender_role,body,created_at")
     .eq("ticket_id",ticketId)
     .order("created_at",{ascending:true});
+
+  const {locale}=await localeContext();
+  const operations=supportOpsCopy(locale);
+  const {data:history}=operatorHistoryDraftEnabled
+    ? await supabase.from('support_ticket_events')
+        .select('id,event_type,previous_value,new_value,created_at')
+        .eq('ticket_id',ticketId).order('id',{ascending:false}).limit(200)
+    : {data:[]};
 
   return (
     <LocalizedContent><main className="wrap">
@@ -87,6 +99,15 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
           ))}
         </div>
       </section>
+
+      {operatorHistoryDraftEnabled&&<section className="card" style={{marginTop:18}}>
+        <h2>{operations.events}</h2>
+        {(history??[]).map(event=><p key={event.id} className="muted" style={{borderTop:"1px solid #e5e9f0",paddingTop:12}}>
+          {supportEventLabel(locale,event.event_type)} · <LocalizedDate value={event.created_at} includeTime />
+          {event.previous_value&&" · "+event.previous_value}
+          {event.new_value&&" → "+event.new_value}
+        </p>)}
+      </section>}
 
       {ticket.status !== "closed" && (
         <section className="card" style={{marginTop:18}}>
