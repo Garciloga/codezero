@@ -72,9 +72,10 @@ export default async function Inicio({searchParams}: PageProps) {
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
     const people = team ? toTeamPeople(team.people.filter(p => p.user_id !== user.id)) : [];
-    content = (
+    // If access or reading fails, show the shared unavailable state, not a fictitious empty team.
+    content = team ? (
       <ManagerHome data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}}/>
-    );
+    ) : null;
   } else if (view === 'empresa' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin']), null);
     const supabase = await createServerSupabase();
@@ -83,9 +84,10 @@ export default async function Inicio({searchParams}: PageProps) {
       if (error || !data?.active) return null;
       return {seat_limit: Number(data.seat_limit), plan_name: data.plan_name ?? null, valid_until: data.valid_until ?? null};
     }, null);
-    content = (
-      <CompanyHome data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: team ? toTeamPeople(team.people) : [], contract}}/>
-    );
+    // A read failure or revoked role is not an organization with zero employees.
+    content = team ? (
+      <CompanyHome data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people), contract}}/>
+    ) : null;
   } else if (view === 'admin') {
     const allowed = await optional(async () => {
       await requireAdmin(user.id);
