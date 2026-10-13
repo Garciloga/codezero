@@ -188,3 +188,42 @@ test("subscription lifecycle events preserve a newer linked subscription",async(
     if (oldWebhook===undefined) delete process.env[eventKeyName]; else process.env[eventKeyName]=oldWebhook;
   }
 });
+
+
+test("standalone tutor lifecycle events cannot replace a newer addon by metadata",async()=>{
+  const signingKeyName=["STRIPE","SECRET","KEY"].join("_");
+  const eventKeyName=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const oldKey=process.env[signingKeyName], oldWebhook=process.env[eventKeyName];
+  process.env[signingKeyName]="fixture_only";
+  process.env[eventKeyName]="fixture_only";
+  try{
+    for(const eventType of ["customer.subscription.created","customer.subscription.updated","customer.subscription.deleted"]){
+      writes.length=0;
+      subscriptionsRequested.length=0;
+      chosenPrices=["price_tutor_fixture"];
+      chosenSubscriptionStatus="active";
+      chosenSubscriptionCustomer="cus_fixture";
+      chosenSubscriptionOwner="fixture-user";
+      events.push({id:"evt_stale_tutor_"+eventType,type:eventType,created:1791920000,
+        data:{object:{id:"sub_older_tutor",status:"active",customer:"cus_fixture",
+          metadata:{user_id:"fixture-user"},cancel_at_period_end:false,
+          items:{data:[{price:{id:"price_tutor_fixture"}}]}}}});
+      const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+      assert.equal(response.status,200);
+      const addonWrites=writes.filter(w=>w.table==="account_addons");
+      assert.equal(addonWrites.filter(w=>w.operation==="upsert").length,0,
+        "metadata alone must never create or overwrite a tutor entitlement");
+      assert.equal(addonWrites.filter(w=>w.operation==="update").length,1,
+        "a linked tutor record may be updated without creating a new one");
+      const update=addonWrites.find(w=>w.operation==="update");
+      assert.ok(update.filters.some(f=>f.column==="stripe_subscription_id"&&f.match==="sub_older_tutor"),
+        "tutor lifecycle must target only the currently linked subscription");
+      assert.ok(update.filters.some(f=>f.column==="user_id"&&f.match==="fixture-user"));
+      assert.equal(writes.filter(w=>w.table==="profiles").length,0,
+        "standalone tutor events must not change a base plan");
+    }
+  }finally{
+    if(oldKey===undefined)delete process.env[signingKeyName];else process.env[signingKeyName]=oldKey;
+    if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
+  }
+});
