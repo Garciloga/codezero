@@ -307,7 +307,8 @@ export async function POST(req: Request) {
           query = query.eq("id", metadataUserId)
             .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
         } else if (customerId) {
-          query = query.eq("stripe_customer_id", customerId);
+          query = query.eq("stripe_customer_id", customerId)
+            .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
