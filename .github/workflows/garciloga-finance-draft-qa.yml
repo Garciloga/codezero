@@ -31,6 +31,11 @@ jobs:
           tests/finance-cfdi.test.mjs
           tests/finance-export-security.test.mjs
           tests/finance-integration-guards.test.mjs
+      - name: Real in-memory PostgreSQL financial migrations and access controls
+        run: >
+          node --test
+          tests/finance-postgres-integration.test.mjs
+          tests/finance-reconciliation-postgres.test.mjs
       - name: Preserve inherited accounting regressions
         run: >
           node --test
