@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
-  availableHomeViews, resolveHomeView, personStatus, sortByAttention, statusCounts,
+  availableHomeViews, resolveHomeView, personStatus, sortByAttention, statusCounts, assignedProgressSummary,
   heatBand, competencyHeatmap, oneOnOneScript, returnSummary, progressByGroup,
   radarPoints, radarAxis, greeting,
 } from '../lib/home-dashboard.ts';
@@ -39,7 +39,46 @@ test('traffic light uses progress and unresolved errors', () => {
     {display_name: 'D', total: 4, percent: 50, alert: null},
   ];
   assert.deepEqual(sortByAttention(people).map(p => p.display_name), ['A', 'D', 'B', 'C']);
-  assert.deepEqual(statusCounts(people), {ok: 1, warn: 1, risk: 1, none: 1});
+  assert.deepEqual(statusCounts(people), {ok: 1, warn: 1, risk: 1, unknown: 0, none: 1});
+});
+
+test('unmeasured assignments cannot masquerade as no assignments or zero progress', () => {
+  const missing = {total: 3, percent: null, alert: null};
+  assert.equal(personStatus(missing), 'unknown');
+  assert.equal(personStatus({total: 0, percent: null, alert: null}), 'none');
+  assert.equal(personStatus({total: 3, percent: 0, alert: null}), 'risk');
+  assert.equal(personStatus({...missing, alert: 'Examen no aprobado'}), 'risk');
+  assert.equal(personStatus({...missing, percent: Number.NaN}), 'unknown');
+  assert.equal(personStatus({...missing, percent: 150}), 'unknown');
+  assert.deepEqual(
+    statusCounts([missing, {total: 0, percent: null, alert: null}, {total: 3, percent: 70, alert: null}]),
+    {ok: 1, warn: 0, risk: 0, unknown: 1, none: 1},
+  );
+  assert.deepEqual(
+    sortByAttention([
+      {display_name: 'En ritmo', total: 3, percent: 90, alert: null},
+      {display_name: 'Desconocida', total: 3, percent: null, alert: null},
+      {display_name: 'Sin asignar', total: 0, percent: null, alert: null},
+    ]).map(p => p.display_name),
+    ['Desconocida', 'En ritmo', 'Sin asignar'],
+  );
+});
+
+test('company and manager share one measured-progress denominator', () => {
+  const team = [
+    {total: 4, percent: null},
+    {total: 3, percent: 80},
+    {total: 2, percent: 0},
+    {total: 0, percent: null},
+    {total: 1, percent: Number.NaN},
+  ];
+  assert.deepEqual(assignedProgressSummary(team), {assigned: 4, measured: 2, average: 40});
+  assert.deepEqual(assignedProgressSummary([{total: 2, percent: null}]), {assigned: 1, measured: 0, average: null});
+  assert.deepEqual(assignedProgressSummary([]), {assigned: 0, measured: 0, average: null});
+  const manager = readFileSync('app/inicio/manager-home.tsx', 'utf8');
+  assert.match(manager, /assignedProgressSummary\(people\)/);
+  assert.doesNotMatch(manager, /p\.percent \?\? 0/);
+  assert.match(manager, /Avance no disponible/);
 });
 
 test('heat map keeps empty cells empty and averages only real scores', () => {
