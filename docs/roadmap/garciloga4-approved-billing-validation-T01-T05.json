@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "module": "garciloga4_billing_validation",
+  "approvedCount": 5,
+  "approvedBy": "owner",
+  "dateOfApproval": "2026-10-11",
+  "scope": "draft, tests, documentation, no real users or money",
+  "constraints": {
+    "stripeLiveAccess": false,
+    "productionMigrations": false,
+    "productionDeployment": false,
+    "paidInfraWithoutFurtherApproval": false,
+    "realPaymentTransactions": false,
+    "externalEmails": false,
+    "publishedQuotaFigures": false
+  },
+  "decisions": [
+    {
+      "id": "T01",
+      "choice": "A",
+      "selection": "Utilizar el modo de pruebas de Stripe y guardar las claves en un entorno seguro",
+      "dependencies": [
+        "F01",
+        "F02",
+        "F03",
+        "F08",
+        "F09",
+        "F10"
+      ],
+      "status": "approved_for_draft",
+      "qa": "pending_final_CI_and_isolated_Stripe_Test",
+      "commercialRelease": "not_authorized"
+    },
+    {
+      "id": "T02",
+      "choice": "C",
+      "selection": "Primero GitHub; después Supabase aislado para pruebas completas",
+      "dependencies": [
+        "T01",
+        "F07",
+        "F09",
+        "F10"
+      ],
+      "status": "approved_for_draft",
+      "qa": "pending_final_CI_and_isolated_Stripe_Test",
+      "commercialRelease": "not_authorized"
+    },
+    {
+      "id": "T03",
+      "choice": "B",
+      "selection": "Bolsa anual específica por plan según costos y rentabilidad",
+      "dependencies": [
+        "F07",
+        "F08"
+      ],
+      "status": "approved_for_draft",
+      "qa": "pending_final_CI_and_isolated_Stripe_Test",
+      "commercialRelease": "not_authorized"
+    },
+    {
+      "id": "T04",
+      "choice": "A",
+      "selection": "Conservar lo consumido y aplicar el nuevo límite tras pago confirmado",
+      "dependencies": [
+        "F02",
+        "F07"
+      ],
+      "status": "approved_for_draft",
+      "qa": "pending_final_CI_and_isolated_Stripe_Test",
+      "commercialRelease": "not_authorized"
+    },
+    {
+      "id": "T05",
+      "choice": "A",
+      "selection": "Avisos dentro de Garciloga; correos después de validar el servicio",
+      "dependencies": [
+        "F03",
+        "F04"
+      ],
+      "status": "approved_for_draft",
+      "qa": "pending_final_CI_and_isolated_Stripe_Test",
+      "commercialRelease": "not_authorized"
+    }
+  ],
+  "implementation": {
+    "T01": "Test-only credential isolation check and fixture-based lifecycle tests; authenticated Stripe Test E2E pending",
+    "T02": "Pure and PGlite-backed disposable database test, Supabase isolate E2E pending",
+    "T03": "Margin/cost budget calculator only, NO approved annual plan limits or prices",
+    "T04": "Pure quota consumption and paid upgrade preserving used, actual production RPC not changed",
+    "T05": "Reminder draft planner (in-app only), no scheduler, writes or outgoing emails"
+  }
+}
