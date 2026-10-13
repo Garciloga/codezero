@@ -163,6 +163,23 @@ node scripts/garciloga-local-security-review.mjs
 
 Mantener `[db.migrations] enabled = false` hasta completar esa revisión. Si hay un hallazgo de seguridad, no aprobar ACC-01 y no desplegar nada.
 
+### Paso 4C.4 · Privilegios EFECTIVOS sobre perfil, de solo lectura
+
+La migración histórica `001_initial.sql` entrega un permiso de UPDATE amplio sobre `public.profiles`. Esto exige revisión, pero **no es evidencia de que producción siga vulnerable**. Se añadió un generador de SQL de catálogo exclusivamente LOCAL para contrastar los permisos efectivos del rol `authenticated` sobre cinco columnas sensibles (rol, estado, plan y dos referencias de Stripe):
+
+```powershell
+node --test tests/garciloga-local-effective-privileges.test.mjs
+node scripts/garciloga-local-effective-privileges.mjs | Set-Clipboard
+```
+
+Abrir **solo** Supabase Studio local en `http://127.0.0.1:54323` y pegar la consulta en SQL Editor después de comprobar el origen. Nunca pegarla en una base remota; el generador no abre conexiones, no lee tablas de personas y no cambia permisos. La consulta devuelve **cinco filas** con flags de tabla, columna, rol, RLS y permiso UPDATE efectivo; incluye `e2e_certified=false` y `production_approved=false` incondicionalmente. No contiene valores de usuarios ni claves.
+
+- `SENSITIVE_COLUMN_UPDATE_EXPOSED`: continuar bloqueado y diseñar corrección de privilegios en **borrador**, sin ejecutar SQL productivo.
+- `MISSING_*` o `RLS_DISABLED`: infraestructura local incompleta/insegura, no pasar ACC-01.
+- `NO_DIRECT_UPDATE_GRANT_NEEDS_E2E`: solo se descartó una vía directa; faltan SECURITY DEFINER, políticas RLS, triggers, aislamiento de tenants y ensayo de escritura con usuarios sintéticos.
+
+**Política:** no habilitar migraciones en `supabase/config.toml`, no aplicar correcciones ni crear usuarios sin el baseline local validado; conservar piloto 0/8 y comercial 0/17 E2E. Este es un desarrollo de QA en PR #68, no una validación comercial.
+
 ### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
 
 Una vez terminado el Paso 4 y con `npm run dev` ya funcionando en **otra ventana PowerShell**, abre una segunda ventana en la misma carpeta. Repite el preflight y comprueba respuestas de los tres servicios, sin iniciar sesión, alterar datos o activar migraciones:
