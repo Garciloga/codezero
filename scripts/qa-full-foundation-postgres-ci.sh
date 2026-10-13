@@ -110,4 +110,67 @@ process.stdout.write(buildFullFoundationSql(files.map(f=>readFileSync("./supabas
 ' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
  echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
 fi
+# Cross-tenant acceptance is performed only inside the container created above:
+# no production credentials, no external network, no host port, one transaction, rollback.
+{
+ printf "BEGIN;\nSET LOCAL garciloga.qa_ci_disposable='isolated-postgres17';\n"
+ cat supabase/local_qa_drafts/070_mvp_qa_acceptance.sql
+} | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
+echo 'PASS MVP synthetic tenant A/B, Free lessons, tickets, auth grants, isolation and rollback'
+# Email notifications: draft SQL runs only in a disposable, network-isolated PG17.
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+ < docs/operations/drafts/garciloga-automatic-email.DRAFT.sql >/dev/null
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+alter role service_role bypassrls;
+insert into auth.users(id,email,raw_user_meta_data) values
+('22222222-2222-4222-8222-222222222222','qa-notice-2@example.invalid','{"full_name":"Other QA User"}');
+insert into public.notification_email_preferences(user_id,opted_in,enabled_types) values
+('11111111-1111-4111-8111-111111111111',true,array['ticket']),
+('22222222-2222-4222-8222-222222222222',false,array[]::text[]);
+insert into public.notification_email_outbox(user_id,event_key,category) values
+('11111111-1111-4111-8111-111111111111','ticket:qa:1','ticket')
+on conflict (user_id,event_key) do nothing;
+insert into public.notification_email_outbox(user_id,event_key,category) values
+('11111111-1111-4111-8111-111111111111','ticket:qa:1','ticket')
+on conflict (user_id,event_key) do nothing;
+SQL
+notice_own="$(docker exec -i "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+select count(*) from public.notification_email_preferences;
+SQL
+)"
+[[ "$(printf '%s\n' "$notice_own" | tail -n1)" == "1" ]] || { echo "NOTICE_OWN_RLS_FAILED" >&2; exit 1; }
+notice_other="$(docker exec -i "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+select count(*) from public.notification_email_preferences;
+SQL
+)"
+[[ "$(printf '%s\n' "$notice_other" | tail -n1)" == "0" ]] || { echo "NOTICE_CROSS_USER_VISIBLE" >&2; exit 1; }
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+set role authenticated;
+select count(*) from public.notification_email_outbox;
+SQL
+then echo "NOTICE_OUTBOX_USER_READ_ALLOWED" >&2; exit 1; fi
+notice_claim="$(docker exec -i "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+set role service_role;
+select count(*) from public.claim_notification_email_batch(10);
+SQL
+)"
+[[ "$(printf '%s\n' "$notice_claim" | tail -n1)" == "1" ]] || { echo "NOTICE_CLAIM_FAILED" >&2; exit 1; }
+notice_state="$(docker exec -i "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+select status||':'||attempts from public.notification_email_outbox where event_key='ticket:qa:1';
+SQL
+)"
+[[ "$notice_state" == "sending:1" ]] || { echo "NOTICE_CLAIM_STATE_FAILED" >&2; exit 1; }
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+ -c "update public.notification_email_outbox set locked_at=now()-interval '16 minutes' where event_key='ticket:qa:1'" >/dev/null
+notice_reclaim="$(docker exec -i "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
+set role service_role;
+select attempts from public.claim_notification_email_batch(10);
+SQL
+)"
+[[ "$(printf '%s\n' "$notice_reclaim" | tail -n1)" == "2" ]] || { echo "NOTICE_STALE_LOCK_RETRY_FAILED" >&2; exit 1; }
+echo "NOTICE_DISPOSABLE_POSTGRES_CONTRACT_PASS"
 echo '{"kind":"DISPOSABLE_PG17_FULL_FOUNDATION_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
