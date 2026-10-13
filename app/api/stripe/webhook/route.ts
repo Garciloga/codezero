@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
-import { classifySubscription } from "../../../../lib/subscription-classification";
+import { classifySubscription, verifiedCheckoutPlan } from "../../../../lib/subscription-classification";
 import { headers } from "next/headers";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { basePriceToPlan } from "../../../../lib/billing-interval";
@@ -171,10 +171,18 @@ export async function POST(req: Request) {
           if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
+        // A signed Stripe event still cannot promote an account based solely on
+        // user-supplied or stale Checkout metadata. Confirm the actual prices.
+        const subscriptionId = typeof session.subscription === "string"
+          ? session.subscription : session.subscription?.id ?? null;
+        if (!subscriptionId) throw new Error("CHECKOUT_BASE_SUBSCRIPTION_MISSING");
+        const purchased = await stripe.subscriptions.retrieve(subscriptionId);
+        const verifiedPlan = verifiedCheckoutPlan(plan, purchased.items.data, priceToPlan, aiTutorPrices);
+        if (!verifiedPlan) throw new Error("CHECKOUT_BASE_PRICE_PLAN_MISMATCH");
         const { error } = await admin
           .from("profiles")
           .update({
-            plan_name: plan,
+            plan_name: verifiedPlan,
             stripe_customer_id: customerIdOf(session.customer),
             stripe_subscription_id:
               typeof session.subscription === "string"
