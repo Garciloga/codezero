@@ -288,3 +288,16 @@ test('role dashboards distinguish unavailable evidence and expose heat-map value
   assert.ok(admin.includes("data.visits === null ? 'No pudimos consultar las visitas"));
   assert.ok(admin.includes("data.newUsers === null ? 'Nuevos usuarios: dato no disponible'"));
 });
+
+test('enterprise license lookup fails visibly rather than inventing an inactive contract', () => {
+  const loader = readFileSync('app/inicio/page.tsx', 'utf8');
+  const enterprise = readFileSync('app/inicio/company-home.tsx', 'utf8');
+  assert.match(loader, /type ContractLoad = \{state: 'active' \| 'inactive' \| 'unavailable'/);
+  assert.match(loader, /if \(error\) throw error;/);
+  assert.match(loader, /if \(!Number\.isSafeInteger\(seatLimit\) \|\| seatLimit < 1\) throw/);
+  assert.match(loader, /state: 'unavailable', contract: null/);
+  assert.match(loader, /contractState: contractLoad\.state/);
+  assert.match(enterprise, /data\.contractState === 'unavailable'/);
+  assert.match(enterprise, /role="status">No pudimos consultar las licencias/);
+  assert.match(enterprise, /No hay un contrato de licencias activo para esta empresa/);
+});
