@@ -1,5 +1,34 @@
 # Garciloga · lote del próximo despliegue preparado SOLO COMO BORRADOR INERTE
 
+### Actualización de alcance 13/oct/2026 · decisión del propietario
+**Decisión nueva:** incluir como **objetivo del próximo lote integrado** los diez frentes desarrollados/ampliados el 13/oct, además de K01–K16. Este documento es el **único manifiesto documental existente** actualizado, sin crear otra PR o copiar los módulos. Se identifica un **inventario de 26 candidatos**: los primeros 16 son candidatos de código/documentación inertes del 12/oct; los 10 nuevos son **funcionalidades/infraestructura con código aún distribuido en PR distintas y no consolidado en una sola SHA integrada**. 26 es un conteo de alcance, **no 26 módulos nuevos listos para desplegar**.
+
+| ID | Frente incluido en el siguiente candidato B0 | Origen técnico | Estado preciso al incluir |
+| --- | --- | --- | --- |
+| T17 | Registro y recuperación de cuentas | [PR #69](https://github.com/Garciloga/codezero/pull/69) | DRAFT, CI aislada PASS; E2E correo pendiente |
+| T18 | Roles, permisos y seguridad multiempresa | [PR #70](https://github.com/Garciloga/codezero/pull/70) | DRAFT, CI sintética PASS; Supabase Auth/RLS real pendiente |
+| T19 | Base de datos MVP y automatización de QA | [PR #68](https://github.com/Garciloga/codezero/pull/68) | DRAFT, cobertura de PostgreSQL efímero; restauración/QA local real pendientes |
+| T20 | Persistencia del progreso académico | [PR #67](https://github.com/Garciloga/codezero/pull/67) + [PR #68](https://github.com/Garciloga/codezero/pull/68) | Contratos y pruebas, NO recorrido persistente E2E |
+| T21 | Administración de empresas y empleados | [PR #74](https://github.com/Garciloga/codezero/pull/74) | DRAFT, CI aislada PASS; dos tenants E2E pendientes |
+| T22 | Asignaciones de cursos por equipos | [PR #73](https://github.com/Garciloga/codezero/pull/73) | DRAFT, CI/seguridad parcial PASS; E2E y migración sandbox pendientes |
+| T23 | Soporte y ciclo completo de tickets | [PR #75](https://github.com/Garciloga/codezero/pull/75) | DRAFT; CI del HEAD + E2E operador/alumno pendientes |
+| T24 | Suscripciones y renovaciones automáticas | [PR #59](https://github.com/Garciloga/codezero/pull/59) | DRAFT; Stripe TEST real, periodo/cuotas y E2E pendientes |
+| T25 | Correos automáticos y notificaciones | [PR #71](https://github.com/Garciloga/codezero/pull/71) | DRAFT, CI aislada PASS; proveedor/dominio, baja, entregabilidad y E2E pendientes |
+| T26 | Facturación y administración financiera | [PR #72](https://github.com/Garciloga/codezero/pull/72) | DRAFT, CI automatizada PASS; fiscal/PAC/SAT, Stripe TEST y E2E pendientes |
+
+**Alcance vigente:** K01–K16 mantienen su clasificación de BORRADOR_LISTO_PARA_PAQUETE_INERTE con flags apagados. T17–T26 quedan **INCLUIDOS_EN_ALCANCE_DEL_PROXIMO_LOTE**, pero en **NO_INTEGRADO_EN_SHA_UNICA / NO_APROBADO_PARA_ACTIVAR** hasta resolver cambios solapados, revisar cada dependencia y ejecutar las verificaciones en el HEAD resultante. NO interpretar su incorporación al manifiesto como cherry-pick, merge, migración o despliegue de código.
+
+**Secuencia obligatoria antes de liberar:** (1) integración de código solo en rama candidata DRAFT, revisión de solapamientos #59/#67/#68/#69–#75 y baseline Supabase; (2) TypeScript, build, unitarias, seguridad, PostgreSQL aislado y Chromium/Firefox/WebKit verdes en una sola SHA; (3) Auth real con dos empresas/RLS, persistencia, soporte y roles; (4) Stripe **TEST** para pagos/renovaciones/fallos; (5) dominio/remitente verificados, correo de QA, revisión fiscal SAT/PAC, idiomas/academia, Android release/deep-links, respaldo y rollback; (6) cierre E2E con evidencia y aprobación humana; (7) solo con autorización explícita posterior, considerar merge y deployment.
+
+**Validación humana recibida el 13/oct:** ACC-01, ACC-02, ACC-03 y MOB-01 = «Probé: conforme» **autodeclaradas**, sin elevarlas a certificaciones E2E. H02/H04/H05/H06/H07 se declararon disponibles como requisitos, no ejecutados/cerrados. H01 requiere instrucciones; H03 Stripe Test sin nueva confirmación. **Matriz de aceptación certificada: 0/17.**
+
+**Guardias permanentes:** NO merge a main, NO deployment Vercel/producción, NO SQL Supabase alojado, NO Stripe Live ni cargos, NO envío real, NO claves/DNS/servicios de costo, NO habilitar flags, cursos Coming soon, certificados, marketing público ni personal real. La decisión solo incluye el alcance del próximo lote y prioriza su integración/QA técnica.
+
+**Registro maestro:** [Notion · Paquete único del próximo despliegue](https://app.notion.com/p/3f752732bf9481988723dac4383b7325). La evidencia de CI atribuida a ramas individuales no certifica una SHA futura del lote.
+
+---
+**Contenido histórico del corte 12/oct a continuación (K01–K16 y sus evidencias de aquel corte).**
+
 **Corte:** 12/oct/2026, PR #64 [rama integración](https://github.com/Garciloga/codezero/pull/64), SHA de código y documentos evaluada `440df54659a971cd413525752724cef898771910`.
 **Estado autorizado por el propietario:** pasar *únicamente* el subconjunto que ya tiene CI validada a **`BORRADOR_LISTO_PARA_PAQUETE_INERTE`**. Esto NO equivale a desplegable para usuarios, permiso de fusionar la PR completa ni autorización para publicar, iniciar Stripe Live, SQL productivo o activar flags.
 
