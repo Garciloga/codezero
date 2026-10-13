@@ -29,6 +29,8 @@ on:
       - tests/garciloga-local-qa-preflight.test.mjs
       - tests/garciloga-windows-network-contract.test.mjs
       - tests/garciloga-local-port-audit.test.mjs
+      - scripts/garciloga-local-data-api-access.mjs
+      - tests/garciloga-local-data-api-access.test.mjs
       - scripts/garciloga-local-effective-privileges.mjs
       - tests/garciloga-local-effective-privileges.test.mjs
       - scripts/windows/garciloga-local-qa.ps1
@@ -79,6 +81,8 @@ jobs:
         run: node --test tests/garciloga-local-port-audit.test.mjs
       - name: Read-only effective profile column privilege gate (offline SQL)
         run: node --test tests/garciloga-local-effective-privileges.test.mjs
+      - name: Data API effective grants inventory for local public tables (offline)
+        run: node --test tests/garciloga-local-data-api-access.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
