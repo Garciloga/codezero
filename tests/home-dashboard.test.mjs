@@ -81,6 +81,13 @@ test('company and manager share one measured-progress denominator', () => {
   assert.match(manager, /Avance no disponible/);
 });
 
+test('home does not misreport authorization or data failures as empty enterprises', () => {
+  const page = readFileSync('app/inicio/page.tsx', 'utf8');
+  assert.match(page, /content = team \? \(\s*<ManagerHome/);
+  assert.match(page, /content = team \? \(\s*<CompanyHome/);
+  assert.doesNotMatch(page, /people: team \? toTeamPeople\(team\.people\) : \[\]/);
+});
+
 test('heat map keeps empty cells empty and averages only real scores', () => {
   assert.equal(heatBand(null), 'empty');
   assert.equal(heatBand(85), 'high');
