@@ -6,7 +6,7 @@ export type StudentHomeData = {
   name: string;
   greeting: string;
   dateLabel: string;
-  position: {title: string; percent: number; done: number; total: number; nextTitle: string | null; nextHref: string} | null;
+  position: {title: string; percent: number | null; done: number | null; total: number; nextTitle: string | null; nextHref: string} | null;
   pickPositionHref: string;
   competencies: {name: string; level: number; expected: number | null; count: number}[];
   strengths: {name: string; level: number}[];
@@ -38,7 +38,9 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
             <h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
             <p className="inicio-hero-lead">
               {data.position
-                ? `Llevas ${data.position.done} de ${data.position.total} lecciones de tu ruta de ${data.position.title}.`
+                ? data.position.done === null
+                  ? `Tu ruta de ${data.position.title} está asignada, pero el avance no está disponible.`
+                  : `Llevas ${data.position.done} de ${data.position.total} lecciones de tu ruta de ${data.position.title}.`
                 : 'Elige el puesto para el que te quieres preparar y armamos tu ruta.'}
             </p>
           </div>
@@ -52,11 +54,15 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
           <span className="inicio-next-label">Tu siguiente paso</span>
           {data.position ? (
             <>
-              <h2>{data.position.nextTitle ?? 'Ruta completa: repasa o elige un reto nuevo'}</h2>
+              <h2>{data.position.percent === null ? 'Avance no disponible' : data.position.nextTitle ?? (data.position.done === data.position.total && data.position.total > 0 ? 'Ruta completa: repasa o elige un reto nuevo' : 'Revisa tu ruta para continuar')}</h2>
               <p className="inicio-muted">Ruta {data.position.title}</p>
-              <div className="inicio-bar coral" role="img" aria-label={`Avance de la ruta: ${data.position.percent}%`}><i style={{width: `${data.position.percent}%`}}/></div>
-              <p className="inicio-muted">{`${data.position.percent}% de la ruta`}</p>
-              <Link prefetch={false} className="inicio-btn" href={data.position.nextHref}>{data.position.nextTitle ? 'Continuar' : 'Ver mi ruta'}</Link>
+              {data.position.percent === null
+                ? <p className="inicio-muted">Avance no disponible</p>
+                : <>
+                  <div className="inicio-bar coral" role="img" aria-label={`Avance de la ruta: ${data.position.percent}%`}><i style={{width: `${data.position.percent}%`}}/></div>
+                  <p className="inicio-muted">{`${data.position.percent}% de la ruta`}</p>
+                </>}
+              <Link prefetch={false} className="inicio-btn" href={data.position.nextHref}>{data.position.nextTitle && data.position.percent !== null ? 'Continuar' : 'Ver mi ruta'}</Link>
             </>
           ) : (
             <>
@@ -71,8 +77,8 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
       <div className="inicio-kpis">
         <div className="inicio-kpi">
           <span className="inicio-kpi-label">Progreso del curso</span>
-          <span className="inicio-kpi-value">{data.position ? `${data.position.percent}%` : '—'}</span>
-          <span className="inicio-kpi-note">{data.position ? `${data.position.done} de ${data.position.total} lecciones` : 'Sin ruta elegida'}</span>
+          <span className="inicio-kpi-value">{data.position?.percent === null || !data.position ? '—' : `${data.position.percent}%`}</span>
+          <span className="inicio-kpi-note">{data.position ? data.position.done === null ? 'Avance no disponible' : `${data.position.done} de ${data.position.total} lecciones` : 'Sin ruta elegida'}</span>
         </div>
         <div className="inicio-kpi">
           <span className="inicio-kpi-label">Posición asignada</span>
