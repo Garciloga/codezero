@@ -79,7 +79,7 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     if(!await updateClaim(admin,job,'suppressed',{last_error_code:'DAILY_LIMIT'}))throw Error('UPDATE_FAILED');
     result.suppressed++;continue;
    }
-   const rendered=notificationEmailTemplate(job.category,pref.data.locale,origin!);
+   const rendered=notificationEmailTemplate(job.category,pref.data?.locale ?? 'es',origin!);
    if(process.env.CODEZERO_NOTIFICATION_SEND_MODE!=='resend'){
     if(!await updateClaim(admin,job,'simulated',{last_error_code:null}))throw Error('UPDATE_FAILED');
     result.simulated++;continue;
