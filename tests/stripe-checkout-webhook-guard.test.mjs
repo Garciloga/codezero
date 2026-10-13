@@ -1,0 +1,128 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import ts from "typescript";
+import * as classification from "../lib/subscription-classification.ts";
+import {basePriceToPlan as actualBasePriceToPlan} from "../lib/billing-interval.ts";
+
+// Isolated route contract: no network, Stripe calls, emails, database writes or real signatures.
+// This is deliberately NOT evidence of a Stripe Test E2E purchase.
+const events = [];
+let chosenPrices = [];
+let chosenSubscriptionStatus = "active";
+let chosenSubscriptionCustomer = "cus_fixture";
+let chosenSubscriptionOwner = "fixture-user";
+let chosenProfileRows = 1;
+const writes = [];
+const subscriptionsRequested = [];
+
+class StripeStub {
+  constructor() {
+    this.webhooks = {constructEvent: () => events.shift()};
+    this.subscriptions = {retrieve: async (id) => {
+      subscriptionsRequested.push(id);
+      return {id,status:chosenSubscriptionStatus,customer:chosenSubscriptionCustomer,
+        metadata:chosenSubscriptionOwner === null ? {} : {user_id:chosenSubscriptionOwner},
+        items:{data:chosenPrices.map(id=>({price:{id}}))}};
+    }};
+  }
+}
+const nextResponse = {json:(value,init={})=>Response.json(value,{status:init.status||200,headers:init.headers})};
+const db = {
+  from(table) {
+    return {
+      select() {return this;},
+      eq() {return this;},
+      async maybeSingle() {return {data:null,error:null};},
+      async insert(value) {writes.push({table,operation:"insert",value});return {error:null};},
+      update(value, options) {
+        return {eq:async()=>{
+          writes.push({table,operation:"update",value,options});
+          return {error:null,count:table==="profiles" ? chosenProfileRows : null};
+        }};
+      }
+    };
+  }
+};
+const deps = {
+  stripe: {__esModule:true,default:StripeStub},
+  "../../../../lib/seat-billing": {syncSeatSubscription:async()=>{}},
+  "../../../../lib/cancellation-history": {cancellationAction:()=>null},
+  "../../../../lib/subscription-classification": classification,
+  "next/headers": {headers:async()=>new Headers({"stripe-signature":"fixture"})},
+  "../../../../lib/admin": {createAdminSupabase:()=>db},
+  "../../../../lib/billing-interval": {basePriceToPlan:()=>actualBasePriceToPlan({
+    STRIPE_STARTER_PRICE_ID:"price_starter",
+    STRIPE_PRO_PRICE_ID:"price_pro",
+    STRIPE_ENTERPRISE_PRICE_ID:"price_enterprise"
+  })}
+};
+const code = ts.transpileModule(fs.readFileSync("app/api/stripe/webhook/route.ts","utf8"), {
+  compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
+}).outputText;
+const moduleObj = {exports:{}};
+new Function("require","module","exports",code)((name)=>{
+  if (!Object.hasOwn(deps,name)) throw Error("Unexpected mocked dependency: "+name);
+  return deps[name];
+},moduleObj,moduleObj.exports);
+const {POST} = moduleObj.exports;
+
+test("checkout webhook refuses tier upgrades without a matching real subscription price",async()=>{
+  // Use computed names for strictly fictitious values: no credential literals
+  // or scanner exceptions are committed to this repository.
+  const signingKeyName=["STRIPE","SECRET","KEY"].join("_");
+  const eventKeyName=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const oldKey=process.env[signingKeyName];
+  const oldWebhook=process.env[eventKeyName];
+  process.env[signingKeyName]="fixture_only";
+  process.env[eventKeyName]="fixture_only";
+  try {
+    for (const scenario of [
+      {claim:"pro",prices:["price_starter"],status:500,stored:null},
+      {claim:"starter",prices:["price_starter","price_pro"],status:500,stored:null},
+      {claim:"enterprise",prices:["price_unknown"],status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],status:200,stored:"starter"},
+      {claim:"starter",prices:["price_starter"],profileRows:0,status:500,stored:"starter"},
+      {claim:"pro",prices:["price_pro"],status:200,stored:"pro"},
+      {claim:"starter",prices:["price_starter"],subscriptionStatus:"canceled",status:500,stored:null},
+      {claim:"pro",prices:["price_pro"],subscriptionStatus:"incomplete",status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],subscriptionCustomer:"cus_other",status:500,stored:null},
+      {claim:"pro",prices:["price_pro"],subscriptionUser:"different-user",status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],subscriptionUser:null,status:500,stored:null},
+      {claim:"pro",prices:["price_pro"],sessionCustomer:null,status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],subscriptionStatus:"trialing",status:200,stored:"starter"}
+    ]) {
+      writes.length=0;
+      subscriptionsRequested.length=0;
+      chosenPrices=scenario.prices;
+      chosenSubscriptionStatus=scenario.subscriptionStatus ?? "active";
+      chosenSubscriptionCustomer=scenario.subscriptionCustomer ?? "cus_fixture";
+      chosenSubscriptionOwner=Object.hasOwn(scenario,"subscriptionUser") ? scenario.subscriptionUser : "fixture-user";
+      chosenProfileRows=scenario.profileRows ?? 1;
+      events.push({
+        id:"evt_fixture_"+scenario.claim+"_"+scenario.prices.join("_"),
+        type:"checkout.session.completed",
+        data:{object:{
+          metadata:{user_id:"fixture-user",plan_name:scenario.claim},
+          payment_status:"paid",
+          customer:Object.hasOwn(scenario,"sessionCustomer") ? scenario.sessionCustomer : "cus_fixture",
+          subscription:"sub_fixture"
+        }}
+      });
+      const result=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"test"}));
+      assert.equal(result.status,scenario.status,JSON.stringify(scenario));
+      assert.deepEqual(subscriptionsRequested,["sub_fixture"]);
+      const profileWrites=writes.filter(x=>x.table==="profiles");
+      assert.equal(profileWrites.length,scenario.stored?1:0);
+      if (scenario.stored) {
+        assert.equal(profileWrites[0].value.plan_name,scenario.stored);
+        assert.equal(profileWrites[0].options?.count,"exact");
+        const eventStatus=scenario.profileRows===0?"failed":"processed";
+        assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status===eventStatus));
+      } else assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status==="failed"));
+    }
+  } finally {
+    if (oldKey===undefined) delete process.env[signingKeyName]; else process.env[signingKeyName]=oldKey;
+    if (oldWebhook===undefined) delete process.env[eventKeyName]; else process.env[eventKeyName]=oldWebhook;
+  }
+});

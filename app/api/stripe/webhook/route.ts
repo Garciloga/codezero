@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
-import { classifySubscription } from "../../../../lib/subscription-classification";
+import { classifySubscription, verifiedCheckoutPlan } from "../../../../lib/subscription-classification";
 import { headers } from "next/headers";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { basePriceToPlan } from "../../../../lib/billing-interval";
@@ -171,10 +171,30 @@ export async function POST(req: Request) {
           if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
-        const { error } = await admin
+        // A signed Stripe event still cannot promote an account based solely on
+        // user-supplied or stale Checkout metadata. Confirm the actual prices.
+        const subscriptionId = typeof session.subscription === "string"
+          ? session.subscription : session.subscription?.id ?? null;
+        if (!subscriptionId) throw new Error("CHECKOUT_BASE_SUBSCRIPTION_MISSING");
+        const purchased = await stripe.subscriptions.retrieve(subscriptionId);
+        // A delayed Checkout event must not restore access after cancellation,
+        // nor grant access for a subscription belonging to a different customer.
+        if (purchased.status !== "active" && purchased.status !== "trialing") {
+          throw new Error("CHECKOUT_BASE_SUBSCRIPTION_INACTIVE");
+        }
+        const sessionCustomerId = customerIdOf(session.customer);
+        if (!sessionCustomerId || customerIdOf(purchased.customer) !== sessionCustomerId) {
+          throw new Error("CHECKOUT_BASE_CUSTOMER_MISMATCH");
+        }
+        if (purchased.metadata?.user_id !== userId) {
+          throw new Error("CHECKOUT_BASE_USER_MISMATCH");
+        }
+        const verifiedPlan = verifiedCheckoutPlan(plan, purchased.items.data, priceToPlan, aiTutorPrices);
+        if (!verifiedPlan) throw new Error("CHECKOUT_BASE_PRICE_PLAN_MISMATCH");
+        const { error, count } = await admin
           .from("profiles")
           .update({
-            plan_name: plan,
+            plan_name: verifiedPlan,
             stripe_customer_id: customerIdOf(session.customer),
             stripe_subscription_id:
               typeof session.subscription === "string"
@@ -183,10 +203,13 @@ export async function POST(req: Request) {
             billing_status: "active",
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
-          })
+          }, { count: "exact" })
           .eq("id", userId);
 
         if (error) throw error;
+        // A signed, paid Checkout event is not complete if no account was updated.
+        // Keep the event retryable rather than falsely recording a successful upgrade.
+        if (count !== 1) throw new Error("CHECKOUT_BASE_PROFILE_WRITE_NOT_CONFIRMED");
       }
     }
 
