@@ -74,9 +74,14 @@ BEGIN
    JOIN public.lessons target ON target.level_id=first.level_id
    WHERE target.id=p_lesson AND first.status='published'
  ) THEN RAISE EXCEPTION 'AMBIGUOUS_LESSON_ORDER'; END IF;
- -- Verify the same sequential lesson prerequisites enforced by the HTTP route.
- -- Ignore drafts; only graded lesson_progress can satisfy prerequisites.
- IF EXISTS (
+ -- Completed historical lessons remain accessible for review even when
+ -- older prerequisites are missing; this matches isLessonUnlocked().
+ -- For a new/incomplete lesson, verify every earlier published lesson.
+ IF NOT EXISTS (
+   SELECT 1 FROM public.lesson_progress current_completion
+   WHERE current_completion.user_id=p_user AND current_completion.lesson_id=p_lesson
+     AND current_completion.status='completed'
+ ) AND EXISTS (
    SELECT 1 FROM public.lessons target
    JOIN public.lessons prior ON prior.level_id=target.level_id
    WHERE target.id=p_lesson AND prior.status='published'
