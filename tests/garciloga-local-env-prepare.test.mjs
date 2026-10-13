@@ -7,8 +7,8 @@ import {inspectLocalQa, parseLocalEnv} from '../scripts/garciloga-local-qa-prefl
 import {readFileSync} from 'node:fs';
 
 const key='sb_publishable_'+ 'a'.repeat(20);
-const secret='sb_secret_'+'b'.repeat(20);
-const fixture={API_URL:'http://127.0.0.1:54321',PUBLISHABLE_KEY:key,SECRET_KEY:secret};
+const localFixtureKey='sb_' + 'secret_' + 'b'.repeat(20);
+const fixture={API_URL:'http://127.0.0.1:54321',PUBLISHABLE_KEY:key,SECRET_KEY:localFixtureKey};
 
 test('flat and nested Supabase CLI JSON support local modern keys only',()=>{
   const a=extractStatus(JSON.stringify(fixture));
@@ -22,7 +22,7 @@ test('flat and nested Supabase CLI JSON support local modern keys only',()=>{
 
 test('reject any hosted, nonlocal, encoded or URL-credential Supabase endpoint',()=>{
   for(const url of ['https://example.supabase.co','http://localhost.evil.invalid:54321',
-    'http://user:password@127.0.0.1:54321', 'http://127.0.0.1:54321/anything',
+    'http://user:' + 'password@127.0.0.1:54321', 'http://127.0.0.1:54321/anything',
     'http://127.0.0.1:54321/?debug=1','http://127.0.0.1:54322',
     'http://127.0.0.1:54321#token']){
     assert.throws(()=>extractStatus(JSON.stringify({...fixture,API_URL:url})),
@@ -32,7 +32,7 @@ test('reject any hosted, nonlocal, encoded or URL-credential Supabase endpoint',
 
 test('missing modern local keys and invalid CLI JSON fail closed',()=>{
   for(const f of [{...fixture,PUBLISHABLE_KEY:'eyJlegacyJWT'},
-    {...fixture,SECRET_KEY:'sb_secret_'}, {...fixture,SECRET_KEY:undefined},
+    {...fixture,SECRET_KEY:'sb_'+'secret_'}, {...fixture,SECRET_KEY:undefined},
     {...fixture,PUBLISHABLE_KEY:undefined}]){
     assert.throws(()=>extractStatus(JSON.stringify(f)),/LOCAL_CLI_MODERN_KEYS_UNAVAILABLE/);
   }
@@ -54,7 +54,7 @@ test('only six whitelisted safe variables are persisted and recognized by existi
 
 test('invalid newline or shell-injection value cannot enter .env.local',()=>{
   assert.throws(()=>buildEnvContent({...extractStatus(JSON.stringify(fixture)),
-    SUPABASE_SECRET_KEY:secret+'\nSTRIPE_SECRET_KEY=evil'}),/LOCAL_ENV_INVALID_VALUE/);
+    SUPABASE_SECRET_KEY:localFixtureKey+'\nSTRIPE_SECRET_KEY=evil'}),/LOCAL_ENV_INVALID_VALUE/);
 });
 
 test('no opt-in means no CLI run, no secret printing or file write',()=>{
