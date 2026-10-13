@@ -2,14 +2,15 @@ import 'server-only';
 import {createAdminSupabase} from './admin';
 import {workspaceUser} from './workspace-server';
 import {isUuid} from './workspace-sandbox';
+import {hasOrganizationCapability} from './organization-permissions';
 export async function companyContext(org:string){
  if(!isUuid(org))return null;
  const session=await workspaceUser();if(!session)return null;
  const {data:membership,error}=await session.supabase.from('organization_memberships').select('role,can_brand').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();
  const {data:company,error:companyError}=await session.supabase.from('organizations').select('id,name,logo_version,cover_version').eq('id',org).eq('active',true).maybeSingle();
  if(error||companyError||!membership||!company)return null;
- const manager=['owner','admin'].includes(membership.role);
- return {...session,company,membership,manager,canBrand:manager||membership.can_brand};
+ const manager=hasOrganizationCapability(membership.role,'members.manage');
+ return {...session,company,membership,manager,canBrand:hasOrganizationCapability(membership.role,'brand.manage',{canBrand:membership.can_brand===true})};
 }
 export async function companyCapacity(org:string){
  const admin=createAdminSupabase();
