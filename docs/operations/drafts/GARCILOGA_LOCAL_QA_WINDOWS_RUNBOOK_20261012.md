@@ -147,6 +147,22 @@ Orden previsto de **revisión técnica, no de ejecución automática**: (1) cuen
 
 Requisitos obligatorios previos a crear tablas: confirmar conexión a `127.0.0.1:54323`, archivo de migraciones deshabilitado, sin variables de producción, sin datos de clientes, auditoría de puertos `safe_local_bindings=true`; preparar fixtures sintéticos y contrato de restauración con pruebas de RLS cruzadas. Ningún gate pasa a APPROVED_E2E por la presencia de una declaración histórica.
 
+### Paso 4C.3 · Bloqueo de privilegios en migración histórica de perfiles
+
+La revisión de `supabase/migrations/001_initial.sql` detectó una **posible condición de permisos demasiado amplios EN ESA VERSIÓN HISTÓRICA**: `grant select,update on public.profiles to authenticated` aparece junto con la política de UPDATE para la fila propia y columnas sensibles (`role`, `status`, `plan_name`, `stripe_customer_id` y `stripe_subscription_id`). Una política RLS que comprueba el identificador de fila **no protege, por sí sola, esas columnas** contra actualización; el privilegio por columna y la ruta de actualización final también requieren revisión. **No implica que ese comportamiento esté presente en producción**: existen migraciones posteriores, código de servidor y ajustes de permisos aún por reconciliar.
+
+Sin conectarse a ninguna base, ejecutar solo en la copia local:
+
+```powershell
+git pull --ff-only
+node --test tests/garciloga-local-security-review.test.mjs
+node scripts/garciloga-local-security-review.mjs
+```
+
+`manual_privilege_review_required=true` significa que esta migración histórica **NO puede usarse de forma aislada** como baseline de registro. No imprime emails/contraseñas ni ejecuta SQL; siempre devuelve `safe_to_apply_migrations=false`. Antes de elaborar el baseline local deben verificarse los **privilegios efectivos finales de UPDATE por columna**, las políticas RLS finales, los triggers/funciones `security definer`, las restricciones del rol autenticado y las rutas de API, utilizando identidades sintéticas y una base descartable.
+
+Mantener `[db.migrations] enabled = false` hasta completar esa revisión. Si hay un hallazgo de seguridad, no aprobar ACC-01 y no desplegar nada.
+
 ### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
 
 Una vez terminado el Paso 4 y con `npm run dev` ya funcionando en **otra ventana PowerShell**, abre una segunda ventana en la misma carpeta. Repite el preflight y comprueba respuestas de los tres servicios, sin iniciar sesión, alterar datos o activar migraciones:
