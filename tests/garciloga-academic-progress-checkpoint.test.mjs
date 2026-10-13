@@ -141,9 +141,9 @@ test("reading checkpoint rejects a published lesson when prerequisites are not c
  const route=read("app/api/lessons/checkpoint/route.ts");
  assert.match(route,/import \{ lessonGate \} from "\.\.\/\.\.\/\.\.\/\.\.\/lib\/lesson-gate"/);
  assert.match(route,/lessonGate\(user\.id, lessonId, Number\(lesson\.lesson\.level_id\)\)/);
- assert.match(route,/if \(!gate\.unlocked\)\s*\{\s*return NextResponse\.json\(\{ error: "LESSON_LOCKED" \}, \{ status: 403 \}\)/);
+ assert.match(route,/if \(!unlocked\)\s*\{\s*return NextResponse\.json\(\{ error: "LESSON_LOCKED" \}, \{ status: 403 \}\)/);
  // The prerequisite check must precede any service-role RPC write.
- assert.ok(route.indexOf("if (!gate.unlocked)") < route.indexOf('rpc("record_academic_lesson_checkpoint"'));
+ assert.ok(route.indexOf("if (!unlocked)") < route.indexOf('rpc("record_academic_lesson_checkpoint"'));
 });
 
 test("academic reading gate respects sequence and keeps completed lessons open", () => {
@@ -173,4 +173,31 @@ test("disposable checkpoint RPC enforces certified earlier lessons independently
   "ACADEMIC_CHECKPOINT_UNLOCKED_LESSON_NOT_PERSISTED",
   "ACADEMIC_CHECKPOINT_PREREQUISITE_QA_CLEANUP_FAILED",
  ]) assert.ok(rehearsal.includes(signal), signal);
+});
+
+test("lesson evidence reads fail closed and ambiguous positions are rejected", () => {
+ const gate = read("lib/lesson-gate.ts");
+ for (const name of ["lessonError", "progressError", "exerciseError", "attemptError"]) {
+   assert.match(gate,new RegExp("if \\(" + name + " \\|\\| !Array\\.isArray"));
+ }
+ assert.match(gate,/throw new Error\("ACADEMIC_PROGRESS_UNAVAILABLE"\)/);
+ assert.match(gate,/positions\.has\(position\)/);
+ assert.match(gate,/throw new Error\("ACADEMIC_LESSON_ORDER_INVALID"\)/);
+ assert.match(gate,/\.order\("sort_order", \{ ascending: true \}\)\.order\("id", \{ ascending: true \}\)/);
+ const route = read("app/api/lessons/checkpoint/route.ts");
+ assert.match(route,/error: "ACADEMIC_PROGRESS_UNAVAILABLE"/);
+ assert.match(route,/status: 503/);
+ assert.ok(route.indexOf('error: "ACADEMIC_PROGRESS_UNAVAILABLE"') < route.indexOf('rpc("record_academic_lesson_checkpoint"'));
+});
+
+test("checkpoint RPC rejects duplicate published ordering and PG17 exercises it", () => {
+ const sql = read("supabase/local_qa_drafts/070_academic_progress_checkpoints.sql");
+ const rehearsal=read("scripts/qa-full-foundation-postgres-ci.sh");
+ assert.match(sql,/RAISE EXCEPTION 'AMBIGUOUS_LESSON_ORDER'/);
+ assert.match(sql,/second\.sort_order=first\.sort_order/);
+ assert.match(sql,/first\.status='published'/);
+ assert.match(sql,/second\.status='published'/);
+ assert.ok(sql.indexOf("RAISE EXCEPTION 'AMBIGUOUS_LESSON_ORDER'") < sql.indexOf("INSERT INTO public.academic_lesson_checkpoints"));
+ assert.match(rehearsal,/ACADEMIC_CHECKPOINT_DUPLICATE_ORDER_ALLOWED/);
+ assert.match(rehearsal,/ACADEMIC_CHECKPOINT_DUPLICATE_ORDER_CLEANUP_FAILED/);
 });
