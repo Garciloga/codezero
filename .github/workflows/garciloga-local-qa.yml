@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - scripts/garciloga-local-qa-preflight.mjs
+      - scripts/garciloga-local-env-prepare.mjs
+      - tests/garciloga-local-env-prepare.test.mjs
       - scripts/garciloga-local-account-convert.mjs
       - scripts/garciloga-local-full-foundation.mjs
       - scripts/qa-full-foundation-postgres-ci.sh
@@ -68,6 +70,8 @@ jobs:
           node --check scripts/garciloga-local-smoke.mjs
       - name: Local-only guard safety regressions
         run: node --test tests/garciloga-local-qa-preflight.test.mjs
+      - name: Secret-safe local Supabase environment preparation contracts (offline)
+        run: node --test tests/garciloga-local-env-prepare.test.mjs
       - name: Read-only schema inventory regressions
         run: node --test tests/garciloga-local-schema-inventory.test.mjs
       - name: Local DB catalog diagnostic regression tests (no DB connection)
