@@ -61,6 +61,18 @@ npm run dev -- --hostname 127.0.0.1 --port 3000
 
 Con `Ready`, abrir `http://127.0.0.1:3000/profile`, refrescar. Deben reaparecer nombre sintético, rol, plan `free` y estado `active`; el falso `Estado de facturación: pendiente` debe desaparecer para cuentas gratuitas. Verificar dashboard y no declarar finalizada una ruta con 0 % (corrección de frontend separada ya en Draft).
 
+## Resultado real: aplicado y verificado en Lenovo (13/oct/2026)
+
+**Evidencia directa del usuario (captura PowerShell):**
+
+- `node scripts/garciloga-local-profile-parity.mjs --apply-local-only` devolvió `code=LOCAL_PROFILE_PARITY_APPLIED`, `local_schema_modified=true`, `personal_values_displayed=false`, `e2e_certified=false`, `production_approved=false`.
+- La comprobación inmediatamente posterior `node scripts/garciloga-local-profile-parity.mjs --check-local-only` devolvió `code=LOCAL_PROFILE_PARITY_ALREADY_PRESENT`, `local_schema_modified=false`, `personal_values_displayed=false`, `e2e_certified=false`, `production_approved=false`.
+- Los dos guards de PowerShell que verifican `$LASTEXITCODE` pasaron sin detener el flujo.
+- **Dictamen:** paridad de cuatro columnas **APLICADA Y VERIFICADA en Supabase Docker local**, no aplicar una segunda vez. El `local_schema_modified=false` del segundo comando es correcto porque solo consultó.
+- Todavía no hay evidencia de la pantalla `/profile` posterior ni de sesión después de un cierre/reinicio de navegador; conservar ambos como pendientes. El plan Free debe mostrar nombre, rol, estado y plan tras recuperar la consulta. Según `app/profile/page.tsx`, «Estado de facturación: pendiente» solo aparece cuando `profile?.plan_name !== "free"`, por lo que debería desaparecer al recuperar el plan verdadero; esto debe confirmarse en navegador.
+
+**Siguiente comprobación humana:** Si la web local ya responde en `http://127.0.0.1:3000`, simplemente refrescar `http://127.0.0.1:3000/profile` y luego `/dashboard`; no abrir otro servidor que provoque `EADDRINUSE`. Si la web está detenida, iniciar una sola instancia: `npm run dev -- --hostname 127.0.0.1 --port 3000`, esperar `Ready`, abrir esas dos páginas y ocultar email y tokens en capturas. Si aparecen advertencias sobre archivos generados (`next-env.d.ts`, `docs/localization-section-sizes.json`), no hacer `reset` ni eliminar el stash previamente guardado sin examinarlo.
+
 ## Límites de certificación
 
 La existencia del usuario, confirmación de correo y sesión local están sustentadas; **no** se ha comprobado aún un cierre de sesión seguido de nuevo acceso, recuperación de contraseña, aislamiento entre dos identidades ni los recorridos completos. Se conserva `e2e_certified=false`, `production_approved=false`; sin despliegue ni permisos de pago. La compatibilidad del conjunto de módulos del producto sigue incompleta.
