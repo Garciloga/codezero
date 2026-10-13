@@ -8,6 +8,13 @@ on:
     paths:
       - scripts/garciloga-local-qa-preflight.mjs
       - scripts/garciloga-local-account-convert.mjs
+      - scripts/garciloga-local-full-foundation.mjs
+      - scripts/qa-full-foundation-postgres-ci.sh
+      - supabase/local_qa_drafts/020_academy_foundation.sql
+      - supabase/local_qa_drafts/030_rate_limit_foundation.sql
+      - supabase/local_qa_drafts/040_support_foundation.sql
+      - supabase/local_qa_drafts/050_organization_foundation.sql
+      - tests/garciloga-local-full-foundation.test.mjs
       - scripts/qa-account-postgres-ci.sh
       - supabase/local_qa_drafts/010_account_foundation.sql
       - tests/garciloga-local-account-convert.test.mjs
@@ -89,6 +96,8 @@ jobs:
         run: node --test tests/garciloga-local-data-api-access.test.mjs
       - name: Local account conversion static safety and SQL guard contracts
         run: node --test tests/garciloga-local-account-convert.test.mjs
+      - name: Full local foundation 15-object static gates (no database)
+        run: node --test tests/garciloga-local-full-foundation.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
@@ -109,3 +118,17 @@ jobs:
         env:
           GARCILOGA_DISPOSABLE_PG_REHEARSAL: "1"
         run: bash scripts/qa-account-postgres-ci.sh
+
+  disposable-full-foundation-pg17:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout local QA draft
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Rehearse all 15 scope gates in disposable no-network Postgres 17
+        env:
+          GARCILOGA_DISPOSABLE_PG_REHEARSAL: "1"
+        run: bash scripts/qa-full-foundation-postgres-ci.sh
