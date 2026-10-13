@@ -58,8 +58,12 @@ BEGIN
 END
 $postflight$;
 `;
-  return 'BEGIN;\\nSET LOCAL garciloga.local_qa_explicit = \\'garciloga-codezero-workspace-sandbox\\';\\n' +
-    sql + '\\n' + postflight + '\\nCOMMIT;\\n';
+  return `BEGIN;
+SET LOCAL garciloga.local_qa_explicit = 'garciloga-codezero-workspace-sandbox';
+${sql}
+${postflight}
+COMMIT;
+`;
 }
 
 export function validateHost(host) {
