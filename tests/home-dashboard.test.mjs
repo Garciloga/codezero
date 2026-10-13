@@ -90,6 +90,7 @@ test('company average excludes missing progress instead of reporting false 0%', 
   assert.equal(report.peopleWithAssignments, 2);
   assert.equal(report.average, 50);
   assert.match(report.summary, /50% de avance promedio/);
+  assert.match(report.summary, /entre 1 de 2 personas con datos/);
   assert.doesNotMatch(report.summary, /25% de avance promedio/);
 
   const unknown = returnSummary([missing]);
