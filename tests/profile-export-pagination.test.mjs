@@ -18,6 +18,8 @@ function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
   const calls = new Map();
   const rows = {
     profiles: [{id:"user-a",email:"a@example.test",status:"active"}],
+    progress: Array.from({length:1201}, (_,i)=>({user_id:"user-a",level:i+1,completed:i%2===0})),
+    usage_monthly: Array.from({length:1201}, (_,i)=>({user_id:"user-a",period_start:String(i).padStart(4,"0"),exercises:i})),
     exercise_attempts: Array.from({length:1201}, (_,i)=>({id:i+1,user_id:"user-a",exercise_id:"ex",answer:String(i)})),
     exam_attempts: Array.from({length:1201}, (_,i)=>({id:i+1,user_id:"user-a",exam_id:"exam",score:i})),
     lesson_progress: Array.from({length:1001}, (_,i)=>({id:i+1,user_id:"user-a",lesson_id:i+1})),
@@ -28,6 +30,8 @@ function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
     addon_billing_operations: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a",action:"synthetic"})),
   };
   rows.exercise_attempts.push({id:2000,user_id:"user-b",exercise_id:"private",answer:"NEVER_EXPORT"});
+  rows.progress.push({user_id:"user-b",level:9999,completed:true});
+  rows.usage_monthly.push({user_id:"user-b",period_start:"9999",exercises:99999});
   rows.cs_course_attempts.push({id:2000,user_id:"user-b",score:99999});
   function query(name) {
     const table = rows[name] ?? [];
@@ -85,6 +89,10 @@ test("profile export collects every page of exercise/exam and other high-volume 
   assert.equal(response.status,200);
   assert.match(response.headers.get("Cache-Control"),/no-store/);
   const body = await response.json();
+  assert.equal(body.learning.progress.length,1201);
+  assert.equal(body.usage.length,1201);
+  assert.equal(body.learning.progress.some(x=>x.level===9999),false);
+  assert.equal(body.usage.some(x=>x.exercises===99999),false);
   assert.equal(body.learning.exercise_attempts.length,1201);
   assert.equal(body.learning.exam_attempts.length,1201);
   assert.equal(body.learning.lesson_progress.length,1001);
@@ -92,6 +100,8 @@ test("profile export collects every page of exercise/exam and other high-volume 
   assert.equal(body.learning.certificates.length,501);
   assert.equal(body.learning.exercise_attempts.at(-1).answer,"1200");
   assert.equal(body.learning.exercise_attempts.some(x=>x.answer==="NEVER_EXPORT"),false);
+  for(const name of ["progress","usage_monthly"])
+    assert.equal(calls.get(name),3,name+" must fetch every historical page");
   for(const name of ["exercise_attempts","exam_attempts","lesson_progress"])
     assert.equal(calls.get(name),3,name+" must fetch a third page");
 });
