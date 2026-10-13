@@ -41,13 +41,16 @@ async function fixture() {
  `);
  await db.query("select set_config('garciloga.local_qa_explicit',$1,false)",['garciloga-codezero-workspace-sandbox']);
  await db.query('INSERT INTO public.organizations VALUES ($1,true),($2,true)',[id(10),id(20)]);
- for(const n of [1,2,3,4,5,6,7])await db.query('INSERT INTO public.profiles VALUES($1,$2)',[id(n),n===7?'suspended':'active']);
+ for(const n of [1,2,3,4,5,6,7,8,9,11])await db.query('INSERT INTO public.profiles VALUES($1,$2)',[id(n),n===7?'suspended':'active']);
  const members=[
   [10,1,'Alice','owner',null,true],
   [10,2,'Bruno','manager',id(1),true],
   [10,3,'Carla','learner',id(2),true],
   [10,4,'Dario','learner',id(1),true],
   [10,7,'Erika','learner',id(1),true],
+  [10,8,'Hugo','supervisor',id(2),true],
+  [10,9,'Ines','learner',id(8),true],
+  [10,11,'Julia','admin',id(1),true],
   [20,5,'Fran','owner',null,true],
   [20,6,'Gina','learner',id(5),true]
  ];
@@ -56,12 +59,13 @@ async function fixture() {
    [id(org),id(user),name,role,reports,active]);
  }
  for(const [org,viewer,targets] of [
-  [10,1,[1,2,3,4,7]], [10,2,[2,3]], [10,3,[3]], [10,4,[4]],
+  [10,1,[1,2,3,4,7,8,9,11]], [10,11,[1,2,3,4,7,8,9,11]],
+  [10,2,[2,3,8,9]], [10,8,[8,9]], [10,9,[9]], [10,3,[3]], [10,4,[4,3]],
   [10,7,[7]], [20,5,[5,6]], [20,6,[6]]
  ]){
   for(const target of targets) await db.query(
    'INSERT INTO codezero_private.organization_access VALUES($1,$2,$3,$4)',
-   [id(org),id(viewer),id(target),viewer===1||viewer===5]);
+   [id(org),id(viewer),id(target),viewer===1||viewer===5||viewer===11]);
  }
  await db.exec(remediation);
  return db;
@@ -80,11 +84,16 @@ const ids=rows=>rows.map(r=>r.user_id).sort();
 test('PGlite: manager and learner directories/levels are scoped by tenant and hierarchy',async()=>{
  const db=await fixture();
  try{
-  assert.deepEqual(ids((await roster(db,10,1)).rows),[1,2,3,4].map(id).sort());
-  assert.deepEqual(ids((await roster(db,10,2)).rows),[2,3].map(id).sort());
+  assert.deepEqual(ids((await roster(db,10,1)).rows),[1,2,3,4,8,9,11].map(id).sort());
+  assert.deepEqual(ids((await roster(db,10,11)).rows),[1,2,3,4,8,9,11].map(id).sort());
+  assert.deepEqual(ids((await roster(db,10,2)).rows),[2,3,8,9].map(id).sort());
+  assert.deepEqual(ids((await roster(db,10,8)).rows),[8,9].map(id).sort());
+  assert.deepEqual(ids((await roster(db,10,9)).rows),[id(9)]);
+  assert.deepEqual(ids((await roster(db,10,4)).rows),[3,4].map(id).sort());
   assert.deepEqual(ids((await roster(db,10,3)).rows),[id(3)]);
   assert.deepEqual(ids((await roster(db,20,5)).rows),[5,6].map(id).sort());
-  assert.deepEqual(ids((await levels(db,10,2)).rows),[2,3].map(id).sort());
+  assert.deepEqual(ids((await levels(db,10,2)).rows),[2,3,8,9].map(id).sort());
+  assert.deepEqual(ids((await levels(db,10,8)).rows),[8,9].map(id).sort());
   assert.deepEqual(ids((await levels(db,10,3)).rows),[id(3)]);
   assert.deepEqual(ids((await levels(db,20,6)).rows),[id(6)]);
  }finally{await db.close()}
