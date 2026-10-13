@@ -116,7 +116,7 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
                 {heat.rows.map(r => (
                   <div key={r.user_id} className="inicio-heat-row" role="row" style={{gridTemplateColumns: cols}}>
                     <span role="rowheader" style={{fontWeight: 600, fontSize: 14}} translate="no">{r.display_name}</span>
-                    {r.cells.map(c => <span key={c.name} role="cell" className={`inicio-cell ${c.band}`}>{c.score ?? '—'}</span>)}
+                    {r.cells.map(c => <span key={c.name} role="cell" aria-label={`${c.name}: ${c.score === null ? 'sin evaluación' : `${c.score} de 100`}`} className={`inicio-cell ${c.band}`}>{c.score ?? '—'}</span>)}
                   </div>
                 ))}
                 <div className="inicio-heat-row" role="row" style={{gridTemplateColumns: cols, borderTop: '1px dashed var(--i-line)', paddingTop: 6}}>
