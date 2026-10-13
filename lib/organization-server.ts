@@ -24,6 +24,7 @@ export const accountNavigation = cache(async () => {
     .select("id,full_name,plan_name,status,role,avatar_version")
     .eq("id", user.id)
     .maybeSingle();
+  if (profile?.status !== "active") return null;
   const memberships = workspaceEnabled()
     ? ((
         await supabase
@@ -109,7 +110,7 @@ export async function organizationView(
     .eq("active", true)
     .maybeSingle();
   if (!organization) return null;
-  const [members, assignments, evidence, errors, directory, levels] =
+  const [members, assignments, evidence, errors, levels] =
     await Promise.all([
       readWorkspacePages<Member>((a, b) =>
         supabase
@@ -149,17 +150,13 @@ export async function organizationView(
           .order("activity_key")
           .range(a, b),
       ),
-      createAdminSupabase().rpc("workspace_directory", {
-        p_org: org,
-        p_actor: user.id,
-      }),
       createAdminSupabase().rpc("workspace_current_levels", {
         p_org: org,
         p_actor: user.id,
       }),
     ]);
   if (
-    [members, assignments, evidence, errors, directory, levels].some(
+    [members, assignments, evidence, errors, levels].some(
       (r) => r.error,
     )
   )
@@ -182,7 +179,8 @@ export async function organizationView(
     own: own as Member,
     organization,
     people,
-    directory: directory.data as Member[],
+    // Never use a service-role directory here: only expose RLS-filtered members.
+    directory: members.data ?? [],
   };
 }
 export async function requireOrganization(
