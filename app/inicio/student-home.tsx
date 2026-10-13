@@ -12,9 +12,9 @@ export type StudentHomeData = {
   strengths: {name: string; level: number}[];
   gaps: {name: string; level: number; expected: number}[];
   notices: {id: string; title: string; href: string; at: string}[];
-  unread: number;
+  unread: number | null;
   portfolio: {published: boolean; shareHref: string | null};
-  certificates: number;
+  certificates: number | null;
   roadmap: string[];
 };
 
@@ -45,8 +45,8 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
             </p>
           </div>
           <div className="inicio-chips">
-            <span className="inicio-chip">{data.unread} {data.unread === 1 ? 'aviso sin leer' : 'avisos sin leer'}</span>
-            <span className="inicio-chip">{data.certificates} {data.certificates === 1 ? 'certificado' : 'certificados'}</span>
+            <span className="inicio-chip">{data.unread === null ? 'Avisos no disponibles' : `${data.unread} ${data.unread === 1 ? 'aviso sin leer' : 'avisos sin leer'}`}</span>
+            <span className="inicio-chip">{data.certificates === null ? 'Certificados no disponibles' : `${data.certificates} ${data.certificates === 1 ? 'certificado' : 'certificados'}`}</span>
             <span className="inicio-chip">{data.strengths.length} {data.strengths.length === 1 ? 'fortaleza comprobada' : 'fortalezas comprobadas'}</span>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
                 <li key={n.id}><span className="inicio-dot" aria-hidden="true"/><Link prefetch={false} className="inicio-stack" href={n.href}><span style={{fontWeight: 600}}>{n.title}</span><small>{when(n.at)}</small></Link></li>
               ))}
             </ul>
-          ) : <p className="inicio-empty">Estás al día. No tienes avisos sin leer.</p>}
+          ) : <p className="inicio-empty">{data.unread === null ? 'No pudimos consultar tus avisos. Intenta abrir el centro de notificaciones.' : 'Estás al día. No tienes avisos sin leer.'}</p>}
         </section>
 
         <section className="inicio-card" aria-labelledby="perfil-title">
@@ -167,8 +167,8 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
 
         <section className="inicio-card board" aria-labelledby="logros-title">
           <h2 id="logros-title">Logros y certificados</h2>
-          <p className="inicio-kpi-value" style={{color: '#fff'}}>{data.certificates}</p>
-          <p className="inicio-muted">{data.certificates === 1 ? 'Certificado obtenido. Tiene un código que cualquiera puede verificar.' : 'Certificados obtenidos. Cada uno tiene un código que cualquiera puede verificar.'}</p>
+          <p className="inicio-kpi-value" style={{color: '#fff'}}>{data.certificates ?? '—'}</p>
+          <p className="inicio-muted">{data.certificates === null ? 'No pudimos consultar tus certificados en este momento.' : data.certificates === 1 ? 'Certificado obtenido. Tiene un código que cualquiera puede verificar.' : 'Certificados obtenidos. Cada uno tiene un código que cualquiera puede verificar.'}</p>
           <Link prefetch={false} className="inicio-btn" href="/certificates">Ver mis certificados</Link>
         </section>
       </div>
