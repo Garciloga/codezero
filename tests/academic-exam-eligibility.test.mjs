@@ -21,7 +21,7 @@ test("final exam eligibility requires a unique completed ID for each published l
 test("final exam endpoint refuses unavailable prerequisites before finish/grade", () => {
   const s=route();
   for (const name of ["currentLevelError","lessonsError","completedError","projectError","approvedError","questionsError","solutionsError"]) {
-    assert.match(s,new RegExp("if\\(" + name + "(?:\\|\\||\\))"));
+    assert.match(s,new RegExp("if\\(" + name + "\\s*(?:\\|\\||\\))"));
   }
   assert.match(s,/hasCompletedEveryPublishedLesson\(lessonIds,completedRows\.map/);
   assert.doesNotMatch(s,/completedRows\?\.length/);
