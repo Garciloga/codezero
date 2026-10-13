@@ -260,7 +260,7 @@ nodes:nodes.map(k=>{const el=document.querySelector(k);if(!el)return{k,missing:t
    assert.ok(await page.locator('main table tbody tr').count()>0,'manager sees assigned team members');
    assert.equal(await page.locator('a[href="/inicio?vista=empresa"]').count(),0,'manager cannot select company view');
    await page.goto(origin+'/inicio?vista=empresa');
-   assert.equal(await page.locator('main table tbody tr').count()>0,'forbidden view request falls back to manager');
+   assert.ok(await page.locator('main table tbody tr').count()>0,'forbidden view request falls back to manager');
   }
   if(view==='empresa')assert.ok(await page.locator('main #retorno-title').count()===1,'enterprise sees verified report summary');
   if(view==='admin')assert.ok(await page.locator('main .inicio-kpis').count()===1,'platform owner has admin summary');
