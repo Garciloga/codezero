@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import ts from "typescript";
+import * as classification from "../lib/subscription-classification.ts";
+
+// Isolated route contract: no network, Stripe calls, emails, database writes or real signatures.
+// This is deliberately NOT evidence of a Stripe Test E2E purchase.
+const events = [];
+let chosenPrices = [];
+const writes = [];
+const subscriptionsRequested = [];
+
+class StripeStub {
+  constructor() {
+    this.webhooks = {constructEvent: () => events.shift()};
+    this.subscriptions = {retrieve: async (id) => {
+      subscriptionsRequested.push(id);
+      return {id,items:{data:chosenPrices.map(id=>({price:{id}}))}};
+    }};
+  }
+}
+const nextResponse = {json:(value,init={})=>Response.json(value,{status:init.status||200,headers:init.headers})};
+const db = {
+  from(table) {
+    return {
+      select() {return this;},
+      eq() {return this;},
+      async maybeSingle() {return {data:null,error:null};},
+      async insert(value) {writes.push({table,operation:"insert",value});return {error:null};},
+      update(value) {
+        return {eq:async()=>{writes.push({table,operation:"update",value});return {error:null};}};
+      }
+    };
+  }
+};
+const deps = {
+  stripe: {__esModule:true,default:StripeStub},
+  "../../../../lib/seat-billing": {syncSeatSubscription:async()=>{}},
+  "../../../../lib/cancellation-history": {cancellationAction:()=>null},
+  "../../../../lib/subscription-classification": classification,
+  "next/headers": {headers:async()=>new Headers({"stripe-signature":"fixture"})},
+  "../../../../lib/admin": {createAdminSupabase:()=>db},
+  "../../../../lib/billing-interval": {basePriceToPlan:()=>({price_starter:"starter",price_pro:"pro",price_enterprise:"enterprise"})}
+};
+const code = ts.transpileModule(fs.readFileSync("app/api/stripe/webhook/route.ts","utf8"), {
+  compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
+}).outputText;
+const moduleObj = {exports:{}};
+new Function("require","module","exports",code)((name)=>{
+  if (!Object.hasOwn(deps,name)) throw Error("Unexpected mocked dependency: "+name);
+  return deps[name];
+},moduleObj,moduleObj.exports);
+const {POST} = moduleObj.exports;
+
+test("checkout webhook refuses tier upgrades without a matching real subscription price",async()=>{
+  const oldKey=process.env.STRIPE_SECRET_KEY;
+  const oldWebhook=process.env.STRIPE_WEBHOOK_SECRET;
+  process.env.STRIPE_SECRET_KEY="fixture_only";
+  process.env.STRIPE_WEBHOOK_SECRET="fixture_only";
+  try {
+    for (const scenario of [
+      {claim:"pro",prices:["price_starter"],status:500,stored:null},
+      {claim:"starter",prices:["price_starter","price_pro"],status:500,stored:null},
+      {claim:"enterprise",prices:["price_unknown"],status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],status:200,stored:"starter"},
+      {claim:"pro",prices:["price_pro"],status:200,stored:"pro"}
+    ]) {
+      writes.length=0;
+      subscriptionsRequested.length=0;
+      chosenPrices=scenario.prices;
+      events.push({
+        id:"evt_fixture_"+scenario.claim+"_"+scenario.prices.join("_"),
+        type:"checkout.session.completed",
+        data:{object:{
+          metadata:{user_id:"fixture-user",plan_name:scenario.claim},
+          payment_status:"paid",customer:"cus_fixture",subscription:"sub_fixture"
+        }}
+      });
+      const result=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"test"}));
+      assert.equal(result.status,scenario.status,JSON.stringify(scenario));
+      assert.deepEqual(subscriptionsRequested,["sub_fixture"]);
+      const profileWrites=writes.filter(x=>x.table==="profiles");
+      assert.equal(profileWrites.length,scenario.stored?1:0);
+      if (scenario.stored) {
+        assert.equal(profileWrites[0].value.plan_name,scenario.stored);
+        assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status==="processed"));
+      } else assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status==="failed"));
+    }
+  } finally {
+    if (oldKey===undefined) delete process.env.STRIPE_SECRET_KEY; else process.env.STRIPE_SECRET_KEY=oldKey;
+    if (oldWebhook===undefined) delete process.env.STRIPE_WEBHOOK_SECRET; else process.env.STRIPE_WEBHOOK_SECRET=oldWebhook;
+  }
+});
