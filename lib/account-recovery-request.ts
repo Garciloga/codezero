@@ -2,7 +2,7 @@ import {
   accountEmailFailureMessage,
   accountRecoveryNeutralConfirmation,
   type AccountEmailFailure,
-} from "./account-email-feedback";
+} from "./account-email-feedback.ts";
 
 export type RecoveryRequestAuth = {
   resetPasswordForEmail(
