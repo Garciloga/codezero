@@ -34,7 +34,7 @@ test("rollback fails closed on existing user data and cannot cascade", () => {
  assert.match(rollback, /EXISTS \(SELECT 1 FROM public\.academic_lesson_checkpoints LIMIT 1\)/);
  assert.match(rollback, /DROP FUNCTION public\.record_academic_lesson_checkpoint\(uuid,bigint,integer\)/);
  assert.match(rollback, /DROP TABLE public\.academic_lesson_checkpoints RESTRICT/);
- assert.doesNotMatch(rollback, /\bCASCADE\b/i);
+ assert.doesNotMatch(rollback.replace(/^--.*$/gm, ""), /\bCASCADE\b/i);
  assert.doesNotMatch(rollback, /\b(?:TRUNCATE|DELETE FROM)\b/i);
  assert.doesNotMatch(rollback, /DROP TABLE public\.(?:lesson_progress|exam_attempts|certificates)/);
 });
