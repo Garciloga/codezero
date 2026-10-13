@@ -37,24 +37,27 @@ export function resolveHomeView(requested: unknown, available: HomeView[]): Home
   return "alumno";
 }
 
-export type PersonStatus = "ok" | "warn" | "risk" | "none";
+export type PersonStatus = "ok" | "warn" | "risk" | "unknown" | "none";
 
 export const PERSON_STATUS_LABELS: Record<PersonStatus, string> = {
   ok: "En ritmo",
   warn: "Atención",
   risk: "En riesgo",
+  unknown: "Avance no disponible",
   none: "Sin asignaciones",
 };
 
 /** Traffic light from real assignment progress and unresolved learning errors. */
 export function personStatus(person: { total: number; percent: number | null; alert: string | null }): PersonStatus {
-  if (!person.total || person.percent === null) return "none";
-  if (person.alert === "Examen no aprobado" || person.percent < 30) return "risk";
+  if (!Number.isFinite(person.total) || person.total <= 0) return "none";
+  if (person.alert === "Examen no aprobado") return "risk";
+  if (person.percent === null || !Number.isFinite(person.percent) || person.percent < 0 || person.percent > 100) return "unknown";
+  if (person.percent < 30) return "risk";
   if (person.alert || person.percent < 60) return "warn";
   return "ok";
 }
 
-const STATUS_ORDER: Record<PersonStatus, number> = { risk: 0, warn: 1, ok: 2, none: 3 };
+const STATUS_ORDER: Record<PersonStatus, number> = { risk: 0, warn: 1, unknown: 2, ok: 3, none: 4 };
 
 export function sortByAttention<T extends { display_name: string; total: number; percent: number | null; alert: string | null }>(people: T[]): T[] {
   return [...people].sort(
@@ -66,7 +69,7 @@ export function sortByAttention<T extends { display_name: string; total: number;
 }
 
 export function statusCounts(people: { total: number; percent: number | null; alert: string | null }[]) {
-  const counts: Record<PersonStatus, number> = { ok: 0, warn: 0, risk: 0, none: 0 };
+  const counts: Record<PersonStatus, number> = { ok: 0, warn: 0, risk: 0, unknown: 0, none: 0 };
   for (const p of people) counts[personStatus(p)]++;
   return counts;
 }
@@ -139,18 +142,29 @@ type ReportPerson = {
   competencies: { name: string; score: number | null }[];
 };
 
+/** Assigned progress is measured only when a real percentage is present. */
+export function assignedProgressSummary(people: ReadonlyArray<{total: number; percent: number | null}>) {
+  const assigned = people.filter((p) => Number.isFinite(p.total) && p.total > 0);
+  const measured = assigned.filter((p) => p.percent !== null && Number.isFinite(p.percent) && p.percent >= 0 && p.percent <= 100);
+  return {
+    assigned: assigned.length,
+    measured: measured.length,
+    average: measured.length ? Math.round(measured.reduce((sum, p) => sum + (p.percent as number), 0) / measured.length) : null,
+  };
+}
+
 /** Company-level return summary from current evidence. No money, no projections. */
 export function returnSummary(people: ReportPerson[]) {
   const assigned = people.filter((p) => p.total > 0);
   const completed = people.reduce((n, p) => n + p.completed, 0);
   const total = people.reduce((n, p) => n + p.total, 0);
   // Missing progress is unknown, never a 0% observation in an enterprise report.
-  const measured = assigned.filter((p) => p.percent !== null && Number.isFinite(p.percent) && p.percent >= 0 && p.percent <= 100);
-  const average = measured.length ? Math.round(measured.reduce((n, p) => n + (p.percent as number), 0) / measured.length) : null;
+  const progress = assignedProgressSummary(people);
+  const average = progress.average;
   const progressDetail = average === null
     ? "avance promedio aún no disponible"
-    : measured.length < assigned.length
-      ? `${average}% de avance promedio entre ${measured.length} de ${assigned.length} personas con datos`
+    : progress.measured < progress.assigned
+      ? `${average}% de avance promedio entre ${progress.measured} de ${progress.assigned} personas con datos`
       : `${average}% de avance promedio`;
   const byName = new Map<string, number[]>();
   for (const p of people)
