@@ -138,26 +138,76 @@ export async function POST(req: Request) {
       }
 
       if (userId && addonKey === "ai_tutor") {
-        const subscriptionId =
-          typeof session.subscription === "string"
-            ? session.subscription
-            : session.subscription?.id ?? null;
+        const subscriptionId = typeof session.subscription === "string"
+          ? session.subscription : session.subscription?.id ?? null;
         const customerId = customerIdOf(session.customer);
-        const paymentConfirmed = session.payment_status === "paid";
 
-        if (subscriptionId && paymentConfirmed) {
-          let scheduleId: string | null = null;
-          const month1 = process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID;
-          const month2 = process.env.STRIPE_AI_TUTOR_MONTH2_PRICE_ID;
-          const month3 = process.env.STRIPE_AI_TUTOR_MONTH3PLUS_PRICE_ID;
+        if (subscriptionId && session.payment_status === "paid") {
+          // Checkout metadata is not entitlement authority. A signed paid
+          // session must match the current Stripe subscription, purchaser and
+          // a single configured standalone Tutor price before any side effect.
+          const purchased = await stripe.subscriptions.retrieve(subscriptionId);
+          const classification = classifySubscription(purchased.items.data, priceToPlan, aiTutorPrices);
+          const actualTutorPrice = purchased.items.data[0]?.price?.id ?? null;
+          if (!["active", "trialing"].includes(purchased.status)
+            || !customerId || customerIdOf(purchased.customer) !== customerId
+            || purchased.metadata?.user_id !== userId
+            || !classification.legacyTutor || classification.ambiguousBase
+            || purchased.items.data.length !== 1 || !actualTutorPrice
+            || !aiTutorPrices.has(actualTutorPrice)) {
+            throw new Error("CHECKOUT_TUTOR_SUBSCRIPTION_UNVERIFIED");
+          }
 
-          if (month1 && month3) {
-            const schedule = await stripe.subscriptionSchedules.create({
-              from_subscription: subscriptionId,
+          // Do not let an old Checkout session replace a newer Tutor purchase.
+          // A one-row insert is race-safe because (user_id, addon_key) is PK.
+          const { data: linked, error: lookupError } = await admin
+            .from("account_addons")
+            .select("stripe_subscription_id,stripe_schedule_id")
+            .eq("user_id", userId).eq("addon_key", "ai_tutor").maybeSingle();
+          if (lookupError) throw lookupError;
+          if (linked && linked.stripe_subscription_id !== subscriptionId) {
+            throw new Error("CHECKOUT_TUTOR_ALREADY_LINKED");
+          }
+
+          const grant = {
+            status: "active",
+            stripe_customer_id: customerId,
+            current_price_id: actualTutorPrice,
+            cancel_at_period_end: false,
+            updated_at: nowIso,
+          };
+          if (linked) {
+            const { error, count } = await admin.from("account_addons")
+              .update(grant, { count: "exact" })
+              .eq("user_id", userId).eq("addon_key", "ai_tutor")
+              .eq("stripe_subscription_id", subscriptionId);
+            if (error) throw error;
+            if (count !== 1) throw new Error("CHECKOUT_TUTOR_LINK_CHANGED");
+          } else {
+            const { error } = await admin.from("account_addons").insert({
+              user_id: userId,
+              addon_key: "ai_tutor",
+              stripe_subscription_id: subscriptionId,
+              stripe_schedule_id: null,
+              started_at: nowIso,
+              ...grant,
             });
+            // A concurrent checkout that wins the unique PK claim must never
+            // be overwritten with an unconditional upsert.
+            if (error) throw error;
+          }
 
-            if (schedule.current_phase) {
-              const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
+          const month1 = process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID;
+          const month3 = process.env.STRIPE_AI_TUTOR_MONTH3PLUS_PRICE_ID;
+          if (month1 && month3 && !linked?.stripe_schedule_id) {
+            const schedule = await stripe.subscriptionSchedules.create(
+              { from_subscription: subscriptionId },
+              { idempotencyKey: `codezero-tutor-schedule-${subscriptionId}` },
+            );
+            if (!schedule.current_phase) throw new Error("TUTOR_SCHEDULE_PHASE_MISSING");
+            const updatedSchedule = await stripe.subscriptionSchedules.update(
+              schedule.id,
+              {
                 end_behavior: "release",
                 phases: [
                   {
@@ -171,25 +221,16 @@ export async function POST(req: Request) {
                     metadata: { user_id: userId, addon_key: "ai_tutor", phase: "2+" },
                   },
                 ],
-              });
-              scheduleId = updatedSchedule.id;
-            }
+              },
+              { idempotencyKey: `codezero-tutor-schedule-phases-${subscriptionId}` },
+            );
+            const { error, count } = await admin.from("account_addons")
+              .update({ stripe_schedule_id: updatedSchedule.id, updated_at: nowIso }, { count: "exact" })
+              .eq("user_id", userId).eq("addon_key", "ai_tutor")
+              .eq("stripe_subscription_id", subscriptionId);
+            if (error) throw error;
+            if (count !== 1) throw new Error("TUTOR_SCHEDULE_LINK_CHANGED");
           }
-
-          const { error } = await admin.from("account_addons").upsert({
-            user_id: userId,
-            addon_key: "ai_tutor",
-            status: "active",
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscriptionId,
-            stripe_schedule_id: scheduleId,
-            current_price_id: process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID ?? null,
-            cancel_at_period_end: false,
-            started_at: nowIso,
-            updated_at: nowIso,
-          }, { onConflict: "user_id,addon_key" });
-
-          if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
         // A signed Stripe event still cannot promote an account based solely on
