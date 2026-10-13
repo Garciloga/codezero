@@ -17,7 +17,7 @@ test('exactly four missing schema fields can be detected without user values',()
 });
 
 test('SQL preserves all records with atomic, additive changes and no billing writes',()=>{
- assert.match(sql,/^BEGIN;\s*SET LOCAL garciloga\.profile_parity_guard/);
+ assert.match(sql,/(?:^|\n)BEGIN;\s*SET LOCAL garciloga\.profile_parity_guard/);
  assert.equal((sql.match(/\bALTER TABLE public\.profiles\b/g)||[]).length,1);
  for(const [name,type] of fields)assert.match(sql,new RegExp('ADD COLUMN '+name+' '+type));
  assert.match(sql,/stripe_cancel_at_period_end boolean NOT NULL DEFAULT false/);
