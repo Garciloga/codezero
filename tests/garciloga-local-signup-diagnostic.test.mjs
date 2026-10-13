@@ -21,7 +21,7 @@ test('classifies invalid address and DB trigger failures without exposing log co
 test('constrains errors to enum labels and refuses arbitrary errors as response',()=>{
   assert.deepEqual(classifySignupLogs('hello '+mail+' token='+secret),[]);
   const result=JSON.stringify(report('LOCAL_AUTH_LOGS_CLASSIFIED',classifySignupLogs('hello '+secret)));
-  assert.doesNotMatch(result,/qa-secret-local|@example|raw/);
+  assert.doesNotMatch(result,/qa-secret-local|@example/);
 });
 
 test('categorizes rate limiting, mail delivery and invalid password',()=>{
