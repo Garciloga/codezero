@@ -33,8 +33,26 @@ export function annualBillingConfigured(env: Env): boolean {
 /** Price ID → plan for webhooks. Unset variables are skipped instead of sharing an empty key. */
 export function basePriceToPlan(env: Env): Record<string, "starter" | "pro" | "enterprise"> {
   const map: Record<string, "starter" | "pro" | "enterprise"> = {};
-  const add = (id: string | null | undefined, plan: "starter" | "pro" | "enterprise") => { if (id?.trim()) map[id.trim()] = plan; };
+  const conflicts = new Set<string>();
+  // A price used by two plan tiers must never silently inherit the last tier.
+  const add = (id: string | null | undefined, plan: "starter" | "pro" | "enterprise") => {
+    const price = id?.trim();
+    if (!price || conflicts.has(price)) return;
+    const previous = Object.hasOwn(map, price) ? map[price] : undefined;
+    if (previous && previous !== plan) {
+      delete map[price];
+      conflicts.add(price);
+      return;
+    }
+    map[price] = plan;
+  };
   for (const plan of ["starter", "pro"] as const) for (const interval of BILLING_INTERVALS) add(basePriceId(plan, interval, env), plan);
   add(env.STRIPE_ENTERPRISE_PRICE_ID, "enterprise");
   return map;
+}
+
+/** Never start checkout with a price ID shared by different plan tiers. */
+export function verifiedBasePriceId(plan: PaidPlan, interval: BillingInterval, env: Env): string | null {
+  const id = basePriceId(plan, interval, env);
+  return id && basePriceToPlan(env)[id] === plan ? id : null;
 }
