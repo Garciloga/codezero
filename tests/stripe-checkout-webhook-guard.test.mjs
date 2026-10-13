@@ -292,3 +292,66 @@ test("webhook delivery remains retryable while another worker owns its event",as
     if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
   }
 });
+
+
+test("Tutor Checkout verifies current Stripe identity and cannot replace another addon",async()=>{
+  const signingKeyName=["STRIPE","SECRET","KEY"].join("_");
+  const eventKeyName=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const nextPriceName=["STRIPE","AI","TUTOR","MONTH3PLUS","PRICE","ID"].join("_");
+  const oldKey=process.env[signingKeyName];
+  const oldWebhook=process.env[eventKeyName];
+  const oldPrice=process.env[nextPriceName];
+  process.env[signingKeyName]="fixture_only";
+  process.env[eventKeyName]="fixture_only";
+  // Leave schedule integration for a dedicated signed Stripe Sandbox run.
+  delete process.env[nextPriceName];
+  try {
+    const cases=[
+      {prices:["price_tutor_fixture"],expected:200,kind:"insert"},
+      {prices:["price_pro"],expected:500},
+      {prices:["price_tutor_fixture","price_pro"],expected:500},
+      {prices:["price_tutor_fixture","price_tutor_fixture"],expected:500},
+      {prices:["price_tutor_fixture"],status:"canceled",expected:500},
+      {prices:["price_tutor_fixture"],status:"incomplete",expected:500},
+      {prices:["price_tutor_fixture"],customer:"cus_other",expected:500},
+      {prices:["price_tutor_fixture"],owner:"different-user",expected:500},
+      {prices:["price_tutor_fixture"],owner:null,expected:500},
+      {prices:["price_tutor_fixture"],linked:"sub_newer",expected:500},
+      {prices:["price_tutor_fixture"],linked:"sub_fixture",expected:200,kind:"update"},
+      {prices:["price_tutor_fixture"],insertConflict:true,expected:500,kind:"insert"}
+    ];
+    for(const [i,scenario] of cases.entries()){
+      writes.length=0;subscriptionsRequested.length=0;
+      chosenPrices=scenario.prices;
+      chosenSubscriptionStatus=scenario.status??"active";
+      chosenSubscriptionCustomer=scenario.customer??"cus_fixture";
+      chosenSubscriptionOwner=Object.hasOwn(scenario,"owner")?scenario.owner:"fixture-user";
+      chosenExistingAddon=scenario.linked?{stripe_subscription_id:scenario.linked,stripe_schedule_id:null}:null;
+      chosenAddonInsertConflict=Boolean(scenario.insertConflict);
+      events.push({id:"evt_tutor_checkout_guard_"+i,type:"checkout.session.completed",
+        data:{object:{metadata:{user_id:"fixture-user",addon_key:"ai_tutor"},
+          payment_status:"paid",customer:"cus_fixture",subscription:"sub_fixture"}}});
+      const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+      assert.equal(response.status,scenario.expected,JSON.stringify(scenario));
+      assert.deepEqual(subscriptionsRequested,["sub_fixture"],"paid Tutor Checkout requires a live subscription lookup");
+      const addonWrites=writes.filter(x=>x.table==="account_addons");
+      assert.equal(addonWrites.filter(x=>x.operation==="upsert").length,0,"never upsert Tutor from Checkout metadata");
+      assert.equal(addonWrites.length,scenario.kind?1:0,"reject invalid purchase before mutating Tutor entitlement");
+      if(scenario.kind==="update"){
+        const action=addonWrites[0];
+        assert.equal(action.operation,"update");
+        assert.equal(action.options.count,"exact");
+        assert.ok(action.filters.some(x=>x.column==="stripe_subscription_id"&&x.match==="sub_fixture"));
+      }
+      if(scenario.kind==="insert")assert.equal(addonWrites[0].operation,"insert");
+      const webhookFinal=writes.filter(x=>x.table==="stripe_webhook_events"&&x.value?.status=== (scenario.expected===200?"processed":"failed"));
+      assert.ok(webhookFinal.length>=1,"delivery status must be persisted");
+    }
+  } finally {
+    chosenExistingAddon=null;chosenAddonInsertConflict=false;
+    chosenPrices=[];chosenSubscriptionStatus="active";chosenSubscriptionCustomer="cus_fixture";chosenSubscriptionOwner="fixture-user";
+    if(oldKey===undefined)delete process.env[signingKeyName];else process.env[signingKeyName]=oldKey;
+    if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
+    if(oldPrice===undefined)delete process.env[nextPriceName];else process.env[nextPriceName]=oldPrice;
+  }
+});
