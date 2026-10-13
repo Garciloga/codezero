@@ -322,10 +322,13 @@ export async function POST(req: Request) {
           const tutorItem=subscription.items.data.find(item=>aiTutorPrices.has(item.price.id));
           const {data:previous,error:previousError}=await admin.from("account_addons").select("status,cancel_at_period_end").eq("user_id",addonOwner).eq("addon_key","ai_tutor").eq("stripe_subscription_id",subscription.id).maybeSingle();
           if(previousError)throw previousError;
-          if(tutorItem&&event.type!=="customer.subscription.deleted"){
+          // Only the profile currently linked to this subscription may receive
+          // a new tutor entitlement. Metadata is insufficient when a newer
+          // subscription has replaced this one.
+          if(tutorItem&&event.type!=="customer.subscription.deleted"&&owner?.id===addonOwner){
             const status=subscription.status==='active'?(previous?.status==='active'?'active':'incomplete'):['past_due','unpaid'].includes(subscription.status)?'past_due':'incomplete';
             const saved=await admin.from('account_addons').upsert({user_id:addonOwner,addon_key:'ai_tutor',catalog_key:'ai_tutor',status,stripe_customer_id:customerId,stripe_subscription_id:subscription.id,stripe_subscription_item_id:tutorItem.id,current_price_id:tutorItem.price.id,cancel_at_period_end:previous?.cancel_at_period_end??false,updated_at:nowIso},{onConflict:'user_id,addon_key'});if(saved.error)throw saved.error;
-          }else if(previous){const saved=await admin.from('account_addons').update({status:'canceled',stripe_subscription_item_id:null,cancel_at_period_end:false,updated_at:nowIso}).eq('user_id',addonOwner).eq('addon_key','ai_tutor').eq('stripe_subscription_id',subscription.id);if(saved.error)throw saved.error;}
+          }else if(previous&&(event.type==="customer.subscription.deleted"||!tutorItem)){const saved=await admin.from('account_addons').update({status:'canceled',stripe_subscription_item_id:null,cancel_at_period_end:false,updated_at:nowIso}).eq('user_id',addonOwner).eq('addon_key','ai_tutor').eq('stripe_subscription_id',subscription.id);if(saved.error)throw saved.error;}
         }
       }
     }
