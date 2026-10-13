@@ -180,7 +180,7 @@ Abrir **solo** Supabase Studio local en `http://127.0.0.1:54323` y pegar la cons
 
 **Política:** no habilitar migraciones en `supabase/config.toml`, no aplicar correcciones ni crear usuarios sin el baseline local validado; conservar piloto 0/8 y comercial 0/17 E2E. Este es un desarrollo de QA en PR #68, no una validación comercial.
 
-### Paso 4C.4 · Fase A: primeras pruebas reales en Windows, sin usuarios
+### Paso 4C.5 · Fase A: primeras pruebas reales en Windows, sin usuarios
 
 Después de confirmar `safe_local_bindings=true` con Docker Desktop en `Localhost only`, la base de pruebas local activa y `[db.migrations] enabled=false`, ejecutar desde la carpeta de Garciloga:
 
@@ -195,6 +195,20 @@ Los tests de Node son de regresión sintética. El último comando realiza **pru
 Resultado esperado `phase_a_transport_pass=true` con tres checks `pass=true`. Aunque pase, `e2e_certified=false`, `account_flows_certified=false` y `production_approved=false` deben permanecer falsos. Es legítimo que `blocked_gates` enumere `LOCAL_MVP_SCHEMA_MISSING_15_CHECKS` y `VECTOR_HEALTH_UNVERIFIED` hasta completar baseline/permisos. Un fallo `LOCAL_SERVICE_UNREACHABLE` o `UNSAFE_REDIRECT` obliga a revisar y no iniciar pruebas de cuentas.
 
 **Alcance crucial:** Auth HTTP 200 prueba solo disponibilidad del servicio. El registro completo, trigger de perfil, confirmación, login, reset, políticas RLS, academy, tenants y soporte **siguen sin certificarse**. No introducir credenciales reales. La prueba no necesita `.env.local`, `npm ci` ni la web de Next.js, por lo que es apropiada como primera tanda en Lenovo.
+
+### Paso 4C.6 · Auditoría COMPLETA de UPDATE y remediación propuesta (sin ejecución)
+
+**Complemento del Paso 4C.4, no sustitución:** `garciloga-local-effective-privileges.mjs` comprueba cinco campos sensibles y el estado RLS; el nuevo `garciloga-local-profile-privileges.mjs` comprueba la capacidad efectiva de UPDATE de `authenticated` y `anon` sobre **todas** las columnas existentes. Ambos generan únicamente SQL SELECT y jamás lo ejecutan.
+
+```powershell
+git pull --ff-only
+node --test tests/garciloga-local-profile-privileges.test.mjs tests/garciloga-local-profile-remediation-draft.test.mjs
+node scripts/garciloga-local-profile-privileges.mjs | Set-Clipboard
+```
+
+Pegar la consulta **solo** en Supabase Studio local después de pasar la auditoría de puertos Docker `safe_local_bindings=true` y verificar `127.0.0.1:54323`. Si los puertos están expuestos, detener Supabase: no abrir Studio. `CLIENT_UPDATE_REQUIRES_REVIEW` indica que el cliente puede modificar una columna y **bloquea ACC-01**; `MISSING_LOCAL_ROLE`, `MISSING_PROFILE_COLUMNS` y `MISSING_PROFILE_TABLE` indican infraestructura insuficiente. `CLIENT_UPDATE_DENIED` no equivale a QA aprobado.
+
+[Propuesta de remediación `garciloga-profile-client-update-remediation.DRAFT.sql`](./garciloga-profile-client-update-remediation.DRAFT.sql): permanece deliberadamente en `docs/operations/drafts`, **NO** en `supabase/migrations`. Retiraría UPDATE directo de clientes y dejaría escrituras autorizadas al servidor. **NO ejecutarla** sin reconstruir el esquema completo en base descartable, comprobar las rutas legítimas de nombre/foto/planes, obtener aprobación humana y asegurar rollback. No hay evidencia de vulnerabilidad productiva. Puertas invariables: 0/8 piloto y 0/17 comercial E2E.
 
 ### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
 
