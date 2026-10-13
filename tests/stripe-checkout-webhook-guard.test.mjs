@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import ts from "typescript";
 import * as classification from "../lib/subscription-classification.ts";
+import {basePriceToPlan as actualBasePriceToPlan} from "../lib/billing-interval.ts";
 
 // Isolated route contract: no network, Stripe calls, emails, database writes or real signatures.
 // This is deliberately NOT evidence of a Stripe Test E2E purchase.
@@ -46,7 +47,11 @@ const deps = {
   "../../../../lib/subscription-classification": classification,
   "next/headers": {headers:async()=>new Headers({"stripe-signature":"fixture"})},
   "../../../../lib/admin": {createAdminSupabase:()=>db},
-  "../../../../lib/billing-interval": {basePriceToPlan:()=>({price_starter:"starter",price_pro:"pro",price_enterprise:"enterprise"})}
+  "../../../../lib/billing-interval": {basePriceToPlan:()=>actualBasePriceToPlan({
+    STRIPE_STARTER_PRICE_ID:"price_starter",
+    STRIPE_PRO_PRICE_ID:"price_pro",
+    STRIPE_ENTERPRISE_PRICE_ID:"price_enterprise"
+  })}
 };
 const code = ts.transpileModule(fs.readFileSync("app/api/stripe/webhook/route.ts","utf8"), {
   compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
