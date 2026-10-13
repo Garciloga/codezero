@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # CI ONLY. Disposable PostgreSQL17 with no host ports or network.
 set -euo pipefail
-if [[ "\${GITHUB_ACTIONS:-}" != "true" || "\${GARCILOGA_DISPOSABLE_PG_REHEARSAL:-}" != "1" ]]; then
+if [[ "${GITHUB_ACTIONS:-}" != "true" || "${GARCILOGA_DISPOSABLE_PG_REHEARSAL:-}" != "1" ]]; then
  echo "CI_ONLY_NO_LOCAL_DATABASE_RUN" >&2; exit 2
 fi
-name="garciloga-accounts-qa-\${GITHUB_RUN_ID:-manual}"
+name="garciloga-accounts-qa-${GITHUB_RUN_ID:-manual}"
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 docker run -d --rm --network none --tmpfs /var/lib/postgresql/data:rw,size=512m \
  --name "$name" -e POSTGRES_PASSWORD=qa_disposable_only postgres:17-alpine >/dev/null
@@ -61,14 +61,14 @@ set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
 select count(*) from public.profiles;
 SQL
 )"
-[[ "\${own_count##*$'\n'}" == "1" ]] || { echo "OWN_RLS_FAILED" >&2; exit 1; }
+[[ "${own_count##*$'\n'}" == "1" ]] || { echo "OWN_RLS_FAILED" >&2; exit 1; }
 other_count="$(docker exec "$name" psql -XAt -U postgres -d postgres <<'SQL'
 set role authenticated;
 set request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 select count(*) from public.profiles;
 SQL
 )"
-[[ "\${other_count##*$'\n'}" == "0" ]] || { echo "OTHER_USER_VISIBLE" >&2; exit 1; }
+[[ "${other_count##*$'\n'}" == "0" ]] || { echo "OTHER_USER_VISIBLE" >&2; exit 1; }
 if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
 set role authenticated;
 set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
