@@ -117,6 +117,36 @@ Pegar exclusivamente en el SQL Editor del Studio **LOCAL**, comprobar `127.0.0.1
 
 **Diagnóstico observado en Windows 12/oct:** 15 filas devueltas; en captura son visibles cinco tablas ausentes de academia, tres de organizaciones y el trigger `auth.users:on_auth_user_created` ausente. Las seis filas restantes no eran visibles, por lo que su estado aún no está confirmado. Este sandbox no está listo para los recorridos de perfiles, progreso, empresas o soporte. `001_initial.sql` conserva definición de perfiles y trigger; `002_learning_schema.sql` conserva academia, pero los archivos en GitHub no prueban existencia ni validez de un esquema aplicado. Primero reconciliar dependencias y RLS en una base descartable; no activar `[db.migrations]` ni ejecutar SQL de esquema a mano todavía.
 
+### Paso 4C.2 · Diagnóstico confirmado 15/15 ausentes y reconciliación segura
+
+El propietario ejecutó el resumen desde Studio LOCAL y obtuvo exactamente:
+
+| Gate | Diagnóstico | Comprobaciones |
+|---|---|---:|
+| ACA-01 | MISSING_TABLE | 5 |
+| ACA-02 | MISSING_TABLE | 3 |
+| ACC-01 | MISSING_TABLE | 3 |
+| ACC-01 | MISSING_TRIGGER | 1 |
+| ACC-05 | MISSING_TABLE | 1 |
+| SUP-01 | MISSING_TABLE | 2 |
+| **Total** | **Pendiente en base LOCAL** | **15** |
+
+**No es una pérdida de tablas productivas** ni un fallo del equipo. Es el resultado esperado de una base Supabase local nueva con `[db.migrations] enabled = false`. Los 15 son 14 tablas/objetos de datos y un trigger. La consulta no autoriza aplicar SQL.
+
+Se preparó un nuevo paso de análisis OFFLINE para vincular los objetos faltantes con la fuente histórica que *contiene su definición*:
+
+```powershell
+git pull --ff-only
+node --test tests/garciloga-local-baseline-crosswalk.test.mjs
+node scripts/garciloga-local-baseline-crosswalk.mjs
+```
+
+Este comando **no se conecta** a Docker, PostgreSQL ni Supabase remoto. Solo lee cinco archivos SQL versionados y `supabase/config.toml`, y comprueba que sus declaraciones se encuentren. Devuelve `ready_for_manual_reconciliation` cuando pueden revisarse los archivos, y **siempre** devuelve `safe_to_apply_migrations=false`, `e2e_certified=false` y `production_approved=false`.
+
+Orden previsto de **revisión técnica, no de ejecución automática**: (1) cuentas, perfiles, uso y trigger mediante `001_initial.sql`; (2) academia mediante `002_learning_schema.sql`; (3) límites de solicitudes mediante `034_add_api_rate_limits.sql`; (4) soporte mediante `040_add_support_system_s1.sql`; (5) organizaciones y accesos mediante `20261007170319_production_workspace_activation.sql`. **Este último nombre incluye 'production', pero NO debe ejecutarse en ninguna base remota ni aplicarse ciegamente al sandbox**. Son migraciones históricas, con dependencias, datos de referencia, RLS y potenciales cambios acumulativos; antes de reconstruir habrá que establecer baseline íntegro, probar compatibilidad SQL, permisos efectivos y un rollback en base local descartable.
+
+Requisitos obligatorios previos a crear tablas: confirmar conexión a `127.0.0.1:54323`, archivo de migraciones deshabilitado, sin variables de producción, sin datos de clientes, auditoría de puertos `safe_local_bindings=true`; preparar fixtures sintéticos y contrato de restauración con pruebas de RLS cruzadas. Ningún gate pasa a APPROVED_E2E por la presencia de una declaración histórica.
+
 ### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
 
 Una vez terminado el Paso 4 y con `npm run dev` ya funcionando en **otra ventana PowerShell**, abre una segunda ventana en la misma carpeta. Repite el preflight y comprueba respuestas de los tres servicios, sin iniciar sesión, alterar datos o activar migraciones:
