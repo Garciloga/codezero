@@ -14,8 +14,9 @@ function loadTs(file, requireStub = () => { throw new Error("Unexpected import")
 }
 const {readWorkspacePages} = loadTs("lib/workspace-pages.ts");
 
-function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
+function mockRoute({brokenPage = null, workspaceActive = false, authorized = true, rateAllowed = true} = {}) {
   const calls = new Map();
+  const queriedTables = [];
   const rows = {
     profiles: [{id:"user-a",email:"a@example.test",status:"active"}],
     progress: Array.from({length:1201}, (_,i)=>({user_id:"user-a",level:i+1,completed:i%2===0})),
@@ -40,6 +41,7 @@ function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
   rows.certificate_publications.push({certificate_id:"99999",user_id:"user-b",public_id:"NEVER_EXPORT"});
   rows.organization_memberships.push({organization_id:"org-99999",user_id:"user-b",role:"owner"});
   function query(name) {
+    queriedTables.push(name);
     const table = rows[name] ?? [];
     const filters = [];
     const ordering = [];
@@ -71,14 +73,14 @@ function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
     };
     return builder;
   }
-  const db = {auth:{getUser:async()=>({data:{user:{id:"user-a",email:"a@example.test",user_metadata:{}}}})},from:query};
+  const db = {auth:{getUser:async()=>({data:{user:authorized ? {id:"user-a",email:"a@example.test",user_metadata:{}} : null}})},from:query};
   const requireStub = name => {
     const stubs = {
       "../../../../lib/admin": {createAdminSupabase:()=>db},
       "next/server": {NextResponse:{json:(body,opts={})=>Response.json(body,{status:opts.status??200,headers:opts.headers})}},
       "../../../../lib/supabase-server": {createServerSupabase:async()=>db},
       "../../../../lib/workspace-sandbox": {workspaceEnabled:()=>workspaceActive},
-      "../../../../lib/rate-limit": {consumeRateLimit:async()=>({allowed:true})},
+      "../../../../lib/rate-limit": {consumeRateLimit:async()=>({allowed:rateAllowed,retry_after_seconds:61})},
       "../../../../lib/role-training-policy": {roleTrainingEnabled:()=>false},
       "../../../../lib/workspace-pages": {readWorkspacePages},
     };
@@ -86,8 +88,28 @@ function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
     return stubs[name];
   };
   const route = loadTs("app/api/profile/export/route.ts",requireStub);
-  return {GET:route.GET,calls};
+  return {GET:route.GET,calls,queriedTables};
 }
+
+
+test("profile export refuses unauthenticated requests before reading any table", async () => {
+  const {GET,calls,queriedTables} = mockRoute({authorized:false,workspaceActive:true});
+  const response = await GET();
+  assert.equal(response.status,401);
+  assert.deepEqual(await response.json(),{error:"UNAUTHENTICATED"});
+  assert.equal(queriedTables.length,0);
+  assert.equal(calls.size,0);
+});
+
+test("profile export rate limiting returns 429 without querying personal data", async () => {
+  const {GET,calls,queriedTables} = mockRoute({rateAllowed:false,workspaceActive:true});
+  const response = await GET();
+  assert.equal(response.status,429);
+  assert.equal(response.headers.get("Retry-After"),"61");
+  assert.deepEqual(await response.json(),{error:"RATE_LIMITED"});
+  assert.equal(queriedTables.length,0);
+  assert.equal(calls.size,0);
+});
 
 test("profile export collects every page of exercise/exam and other high-volume records", async () => {
   const {GET,calls} = mockRoute();
