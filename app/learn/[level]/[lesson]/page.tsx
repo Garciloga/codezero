@@ -93,12 +93,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
       ? lessons[currentIndex + 1]
       : null;
 
-  const { data: progressRows } = await supabase
+  const { data: progressRows, error: progressError } = await supabase
     .from("lesson_progress")
     .select("lesson_id, status, verified_at")
     .eq("user_id", user.id)
     .in("lesson_id", lessons.map((item: any) => item.id));
 
+  if (progressError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
   const completedLessons = new Set<number>(
     (progressRows ?? []).filter((row: any) => row.status === "completed").map((row: any) => Number(row.lesson_id))
   );
@@ -122,13 +123,14 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
   let attempts: any[] = [];
 
   if (exerciseIds.length > 0) {
-    const { data } = await supabase
+    const { data, error: attemptError } = await supabase
       .from("exercise_attempts")
       .select("exercise_id, answer, is_correct, created_at")
       .eq("user_id", user.id)
       .in("exercise_id", exerciseIds)
       .order("created_at", { ascending: false });
 
+    if (attemptError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
     attempts = data ?? [];
   }
 
