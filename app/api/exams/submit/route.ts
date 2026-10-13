@@ -4,7 +4,7 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 import { createAdminSupabase } from "../../../../lib/admin";
 import {gradeNumericVariant} from "../../../../lib/assessment-variants";
 import { resolveSittingAnswers } from "../../../../lib/exam-sitting";
-import { hasCompletedEveryPublishedLesson } from "../../../../lib/academic-exam-eligibility";
+import { hasCompletedEveryPublishedLesson, matchesRecordedExamOutcome } from "../../../../lib/academic-exam-eligibility";
 import { isUuid } from "../../../../lib/workspace-sandbox";
 import { canAccessLevel, getExamLevel } from "../../../../lib/access";
 import { isTrustedBrowserRequest } from "../../../../lib/security";
@@ -181,7 +181,7 @@ export async function POST(req: Request) {
     .select("id,score,passed").eq("id",finished.attempt_id).eq("user_id",user.id).eq("exam_id",examId).maybeSingle();
   if(recordedError||!recorded)
     return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
-  if(recorded.score!==score || recorded.passed!==passed)
+  if(!matchesRecordedExamOutcome({attemptId:finished.attempt_id,score,passed},recorded))
     return NextResponse.json({error:"EXAM_RESULT_MISMATCH"},{status:503});
 
   // Only the matching, persisted exam attempt can unlock a diploma.
