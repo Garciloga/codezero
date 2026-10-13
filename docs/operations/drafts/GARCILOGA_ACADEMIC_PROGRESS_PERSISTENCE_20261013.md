@@ -1,0 +1,37 @@
+# Garciloga · persistencia del progreso académico · desarrollo en borrador
+
+**Fecha:** 13/oct/2026 (CDMX) · **rama:** `draft/garciloga-academic-progress-20261013` · **base:** `draft/garciloga-local-qa-windows-20261012`.
+
+**Estado:** implementación de checkpoint de lectura en código; NO aplicada en Supabase, NO E2E certificada, NO fusionada, NO desplegada, NO activada en producción. Sin cambios a Stripe, certificados, calificaciones o aprobaciones humanas.
+
+## Contrato de persistencia
+
+La academia técnica ya conserva ejercicios calificados en `exercise_attempts`, finalizaciones verificadas en `lesson_progress`, evaluaciones en `exam_attempts` y proyectos en `project_submissions`. La vista académica reconstituye su progreso después de iniciar sesión con Supabase Auth. Este cambio agrega un **marcador complementario** para estudiar y retomar una lección, incluso cuando aún no se han completado ejercicios.
+
+- `academic_lesson_checkpoints`: clave primaria `(user_id,lesson_id)`, lectura monotónica 0–99, primer acceso, último acceso y actualización; referencias con borrado en cascada de usuario/lección.
+- `record_academic_lesson_checkpoint`: RPC transaccional invoker, grant exclusivamente a `service_role`, valida usuario activo y cadena de publicación curso/nivel/lección; un reintento de lectura más baja no reduce la última marca. Rechaza 100 y cualquier marca inválida.
+- `POST /api/lessons/checkpoint`: usuario real obtenido de Supabase Auth, mismo origen, validaciones numéricas, control de acceso al nivel, cuota de peticiones, asignación de identidad server-side, `no-store`, respuesta positiva únicamente ante persistencia confirmada.
+- La pantalla carga el marcador de la misma cuenta y permite avanzar el registro a 25/50/75/99%; un intento fallido se informa. Abrir la lección registra un acceso si la función está habilitada.
+- La lectura registrada **nunca** aprueba actividades, modifica `lesson_progress`, emite diplomas, incrementa cuotas ni desbloquea niveles.
+- El aprendizaje técnico es personal por `user_id`; las prácticas profesionales conservan su alcance por `user_id + organization_id` en su sistema existente. No mezclar ambas rutas ni usar datos sintéticos para certificar.
+
+## Protección de lanzamiento
+
+La función se ejecuta solo cuando `CODEZERO_ACADEMIC_PROGRESS_DRAFT=1` **y** `workspaceSandboxEnabled()` devuelve verdadero (entorno sandbox explícito, Supabase local/preview permitido, nunca `VERCEL_ENV=production`). La tabla SQL vive exclusivamente en `supabase/local_qa_drafts/070_academic_progress_checkpoints.sql`: NO mover a `supabase/migrations/`, NO activar migraciones ni semillas automáticas, NO ejecutar en Supabase remoto.
+
+La futura promoción exige revisión formal de migración aditiva, test de respaldo/recuperación, verificación de RLS en entorno aislado y aprobación de despliegue. Sin tabla o con RPC ausente, la API responde fallo; no comunica éxito falso.
+
+## QA preparado
+
+`tests/garciloga-academic-progress-checkpoint.test.mjs` cubre las salvaguardas estáticas. El runner `scripts/qa-full-foundation-postgres-ci.sh`, que se ejecuta únicamente en CI con PostgreSQL 17 descartable sin red, añade prueba de rechazo sin guard local, privilegios, identidad, lectura monotónica, separación de usuarios y ausencia de modificaciones a `lesson_progress`. No se requiere instalar servicios ni proporcionar credenciales.
+
+### E2E pendientes antes de declarar 100%
+
+1. Aplicar **solo en el PostgreSQL local descartable** el SQL 070 mediante transacción con `SET LOCAL garciloga.local_qa_explicit='garciloga-codezero-workspace-sandbox'`. No reejecutar el constructor completo de 14 tablas sobre bases existentes.
+2. Ejecutar CI PG17 y `npm run typecheck`, pruebas estáticas, build y la navegación real en local/Preview con un usuario sintético.
+3. Probar sesión A: abrir lección → guardar 50% → cerrar sesión → iniciar sesión → recuperar 50% → escribir 25% → sigue 50% → escribir 75% → 75%.
+4. Probar sesión B en otro navegador/dispositivo; comprobar usuario/empresa ajenos (sin lectura/escritura cruzada), usuario suspendido, lección no publicada, reintentos y red desconectada.
+5. Verificar que lecciones, exámenes, diplomas, plan de empresa y estadísticas profesionales permanezcan sin alteraciones.
+6. Auditar accesibilidad, traducciones y backup/restauración. Obtener autorización separada antes de cualquier migración productiva o despliegue.
+
+**Criterio de cierre:** backend + frontend + DB aislada + RLS multiusuario + recuperación entre sesiones + QA de regresión en verde, sin falsos positivos de certificación. Hasta entonces, no marcar `ready for production` ni inventar porcentajes de pruebas aprobadas.
