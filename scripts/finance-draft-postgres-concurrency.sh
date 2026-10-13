@@ -3,7 +3,7 @@
 # No Stripe, Supabase, customer data, Vercel, PAC, or production calls.
 set -Eeuo pipefail
 export PGHOST=127.0.0.1 PGPORT=55433 PGUSER=postgres
-export PGPASSWORD=finance_disposable_local_only PGDATABASE=postgres
+export PGDATABASE=postgres
 psql -v ON_ERROR_STOP=1 -q <<'SQL'
 CREATE ROLE anon;
 CREATE ROLE authenticated;
