@@ -461,5 +461,15 @@
   "Correo electrónico": "Email address",
   "Solicitar enlace de recuperación": "Request recovery link",
   "Si no recibes instrucciones, revisa spam o contacta a soporte. Evita enviar solicitudes repetidas.": "If you do not receive instructions, check spam or contact support. Avoid repeated requests.",
-  "Usa una contraseña de al menos {0} caracteres.": "Use a password of at least {0} characters."
+  "Usa una contraseña de al menos {0} caracteres.": "Use a password of at least {0} characters.",
+  "Suscripción": "Subscription",
+  "Terminó tu periodo de acceso premium": "Your premium access period has ended",
+  "Necesitamos verificar tu acceso premium": "We need to verify your premium access",
+  "Tu cuenta, tus evidencias y tu progreso siguen guardados. El contenido gratuito continúa disponible. Para volver a las actividades premium, revisa tu suscripción o renueva tu plan.": "Your account, learning evidence and progress remain saved. Free content is still available. To resume premium activities, check your subscription or renew your plan.",
+  "Ver planes y renovar": "View plans and renew",
+  "Administrar pago": "Manage billing",
+  "Tu pago necesita atención; revisa tu método de pago": "Your payment needs attention; check your payment method",
+  "Tu periodo pagado terminó; tu progreso sigue guardado": "Your paid period has ended; your progress is saved",
+  "Tu próxima renovación está cerca": "Your next renewal is approaching",
+  "Tu suscripción está programada para finalizar": "Your subscription is scheduled to end"
 }
