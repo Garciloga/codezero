@@ -21,6 +21,10 @@ on:
       - tests/garciloga-local-auth-and-academy-gates.test.mjs
       - tests/account-recovery-guard.test.mjs
       - tests/commercial-account-access.test.mjs
+      - tests/garciloga-registration-recovery-completion.test.mjs
+      - app/recuperar-acceso/page.tsx
+      - lib/account-recovery-request.ts
+      - lib/account-password-policy.ts
       - app/api/auth/signout/route.ts
       - app/(public)/login/page.tsx
       - app/reset-password/page.tsx
@@ -120,7 +124,7 @@ jobs:
       - name: QA Content Security Policy exact-loopback browser connections only
         run: node --test tests/garciloga-local-csp.test.mjs
       - name: Autonomous security gates for signout, login, recovery, protected pages, curriculum (offline)
-        run: node --test tests/garciloga-local-auth-and-academy-gates.test.mjs tests/account-recovery-guard.test.mjs tests/commercial-account-access.test.mjs
+        run: node --test tests/garciloga-local-auth-and-academy-gates.test.mjs tests/account-recovery-guard.test.mjs tests/commercial-account-access.test.mjs tests/garciloga-registration-recovery-completion.test.mjs
       - name: Dashboard only reports completion when certified (offline)
         run: node --test tests/garciloga-local-empty-dashboard.test.mjs
       - name: Sanitized local signup log classifier regression (offline)
