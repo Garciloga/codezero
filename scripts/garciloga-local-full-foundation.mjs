@@ -44,6 +44,9 @@ BEGIN
    IF to_regclass(v_relation) IS NULL
       OR NOT (SELECT c.relrowsecurity FROM pg_catalog.pg_class c
               WHERE c.oid=to_regclass(v_relation))
+      OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_policies p
+           WHERE p.schemaname=split_part(v_relation,'.',1)
+             AND p.tablename=split_part(v_relation,'.',2))
    THEN RAISE EXCEPTION 'LOCAL_CONVERSION_TABLE_RLS_MISSING: %',v_relation; END IF;
  END LOOP;
  IF has_table_privilege('anon','public.profiles','SELECT')
@@ -52,6 +55,9 @@ BEGIN
  OR has_table_privilege('authenticated','public.exam_attempts','INSERT')
  OR has_table_privilege('authenticated','public.api_rate_limits','SELECT')
  OR has_table_privilege('authenticated','public.organizations','INSERT')
+ OR has_table_privilege('authenticated','public.organization_memberships','UPDATE')
+ OR has_table_privilege('authenticated','public.lesson_progress','INSERT')
+ OR has_table_privilege('authenticated','public.project_submissions','INSERT')
  THEN RAISE EXCEPTION 'LOCAL_CONVERSION_UNSAFE_GRANTS'; END IF;
 END
 $postflight_all$;`;
