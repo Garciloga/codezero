@@ -47,7 +47,18 @@ and has_column_privilege('authenticated','public.profiles','full_name','UPDATE')
 and (select relrowsecurity from pg_class where oid='public.profiles'::regclass);
 SQL
 )"
-[[ "$privileges" == "t" ]] || { echo "SENSITIVE_COLUMN_GRANT_FAILED" >&2; exit 1; }
+if [[ "$privileges" != "t" ]]; then
+  echo "SENSITIVE_COLUMN_GRANT_FAILED. Non-sensitive boolean audit:" >&2
+  docker exec "$name" psql -XAt -U postgres -d postgres -c \
+   "select 'role_update='||has_column_privilege('authenticated','public.profiles','role','UPDATE')||
+   ',status_update='||has_column_privilege('authenticated','public.profiles','status','UPDATE')||
+   ',plan_update='||has_column_privilege('authenticated','public.profiles','plan_name','UPDATE')||
+   ',stripe_customer_update='||has_column_privilege('authenticated','public.profiles','stripe_customer_id','UPDATE')||
+   ',stripe_subscription_update='||has_column_privilege('authenticated','public.profiles','stripe_subscription_id','UPDATE')||
+   ',full_name_update='||has_column_privilege('authenticated','public.profiles','full_name','UPDATE')||
+   ',rls='||(select relrowsecurity from pg_class where oid='public.profiles'::regclass)" >&2
+  exit 1
+fi
 docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
 insert into auth.users(id,email,raw_user_meta_data) values
 ('11111111-1111-4111-8111-111111111111','synthetic@example.invalid','{"full_name":"QA Synthetic"}'::jsonb);
