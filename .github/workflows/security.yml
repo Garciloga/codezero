@@ -2,8 +2,7 @@ name: CodeZero Security
 
 on:
   push:
-    # Temporary draft-only test trigger; remove before merging into main.
-    branches: [main, draft/garciloga-stripe-stale-subscription-guard-20261013]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
