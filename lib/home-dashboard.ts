@@ -144,7 +144,9 @@ export function returnSummary(people: ReportPerson[]) {
   const assigned = people.filter((p) => p.total > 0);
   const completed = people.reduce((n, p) => n + p.completed, 0);
   const total = people.reduce((n, p) => n + p.total, 0);
-  const average = assigned.length ? Math.round(assigned.reduce((n, p) => n + (p.percent ?? 0), 0) / assigned.length) : null;
+  // Missing progress is unknown, never a 0% observation in an enterprise report.
+  const measured = assigned.filter((p) => p.percent !== null && Number.isFinite(p.percent) && p.percent >= 0 && p.percent <= 100);
+  const average = measured.length ? Math.round(measured.reduce((n, p) => n + (p.percent as number), 0) / measured.length) : null;
   const byName = new Map<string, number[]>();
   for (const p of people)
     for (const c of p.competencies)
@@ -158,8 +160,8 @@ export function returnSummary(people: ReportPerson[]) {
   if (assigned.length)
     parts.push(
       assigned.length === 1
-        ? `1 persona tiene formación asignada y ${completed} de ${total} actividades están completas (${average ?? 0}% de avance promedio).`
-        : `${assigned.length} personas tienen formación asignada y ${completed} de ${total} actividades están completas (${average ?? 0}% de avance promedio).`,
+        ? `1 persona tiene formación asignada y ${completed} de ${total} actividades están completas (${average === null ? "avance promedio aún no disponible" : `${average}% de avance promedio`}).`
+        : `${assigned.length} personas tienen formación asignada y ${completed} de ${total} actividades están completas (${average === null ? "avance promedio aún no disponible" : `${average}% de avance promedio`}).`,
     );
   if (strongest) parts.push(`La competencia más sólida es ${strongest.name.toLowerCase()} (${strongest.average}/100).`);
   if (weakest) parts.push(`La mayor oportunidad está en ${weakest.name.toLowerCase()} (${weakest.average}/100).`);
