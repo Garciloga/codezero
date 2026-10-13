@@ -15,6 +15,9 @@ on:
       - scripts/garciloga-local-env-prepare.mjs
       - tests/garciloga-local-env-prepare.test.mjs
       - scripts/garciloga-local-account-convert.mjs
+      - scripts/garciloga-local-profile-parity.mjs
+      - supabase/local_qa_drafts/060_profile_parity_additive.sql
+      - tests/garciloga-local-profile-parity.test.mjs
       - scripts/garciloga-local-full-foundation.mjs
       - scripts/qa-full-foundation-postgres-ci.sh
       - supabase/local_qa_drafts/020_academy_foundation.sql
@@ -120,6 +123,8 @@ jobs:
         run: node --test tests/garciloga-local-effective-privileges.test.mjs
       - name: Data API effective grants inventory for local public tables (offline)
         run: node --test tests/garciloga-local-data-api-access.test.mjs
+      - name: Additive profile schema compatibility, no account writes (offline)
+        run: node --test tests/garciloga-local-profile-parity.test.mjs
       - name: Local account conversion static safety and SQL guard contracts
         run: node --test tests/garciloga-local-account-convert.test.mjs
       - name: Full local foundation 15-object static gates (no database)
