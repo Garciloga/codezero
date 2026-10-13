@@ -12,6 +12,8 @@ import { readWorkspacePages } from "../../../../lib/workspace-pages";
 import {roleTrainingEnabled} from '../../../../lib/role-training-server';
 import TrainingTeam from '../../../components/enterprise/training-team';
 import DraftCourseAssignment from '../../../components/enterprise/draft-course-assignment';
+import DraftCourseAssignmentLedger, {type DraftAssignmentRow} from '../../../components/enterprise/draft-course-assignment-ledger';
+import {createAdminSupabase} from "../../../../lib/admin";
 import {draftCourseAssignmentsEnabled} from '../../../../lib/draft-course-assignment-policy';
 import {workspaceSandboxEnabled} from '../../../../lib/workspace-sandbox';
 const actions: Record<string, string> = {
@@ -41,7 +43,7 @@ export default async function TeamSection({
   searchParams,
 }: {
   params: Promise<{ organizationId: string; section: string }>;
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string; draft_assignment?: string; assignment_page?: string }>;
 }) {
   const { organizationId: org, section } = await params;
   if (!titles[section]) redirect("/dashboard");
@@ -115,7 +117,20 @@ export default async function TeamSection({
       </select>
     </label>
   );
-  const result = (await searchParams).result;
+  const query=await searchParams;
+  const result=query.result;
+  const assignmentPage=/^[1-9]\d{0,2}$/.test(query.assignment_page??"1")?
+    Math.min(101,Number(query.assignment_page??"1")):1;
+  const showDraftLedger=section==="assign"&&draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled();
+  const assignmentLedger=showDraftLedger?await createAdminSupabase().rpc("list_draft_course_assignments",{
+    p_org:org,p_actor:d.user.id,p_limit:100,p_offset:(assignmentPage-1)*100
+  }):null;
+  const draftCourseTasks=section==="tasks"&&draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled()
+    ?await d.supabase.from("organization_course_assignment_drafts")
+       .select("id,course_key,competency,emphasis,due_at,status")
+       .eq("organization_id",org).eq("user_id",d.user.id).eq("status","draft")
+       .order("due_at",{ascending:true}).limit(100)
+    :null;
   let catalog: { id: number; title: string; type: string }[] = [];
   let catalogError = false;
   if (["assign", "modules"].includes(section)) {
@@ -381,6 +396,17 @@ export default async function TeamSection({
             )}
           </section>
         )}
+        {draftCourseTasks&&<section className="card draft-course-assignment" aria-label="Mis planes de cursos en borrador">
+          <span className="pill">Borrador · sin activación</span>
+          <h2>Mis planes de cursos de prueba</h2>
+          <p>Estos planes son simulaciones de la empresa. No desbloquean cursos, no modifican tu avance ni generan certificados.</p>
+          {draftCourseTasks.error?<p role="alert">No fue posible consultar los planes asignados.</p>:
+           !draftCourseTasks.data?.length?<p>No tienes planes de cursos en borrador.</p>:
+           <ul>{draftCourseTasks.data.map(a=><li key={a.id}>
+             <strong>{a.course_key.replaceAll("_"," ")}</strong> · {a.competency} · {a.emphasis} ·
+             <span> Fecha objetivo: </span><time dateTime={a.due_at}>{a.due_at}</time>
+           </li>)}</ul>}
+         </section>}
         {section === "assign" && (
           <section className="card">
             <form action="/api/teams/manage" method="post">
@@ -432,7 +458,16 @@ export default async function TeamSection({
             </p>
           </section>
         )}
-        {section==='assign'&&draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled()&&<DraftCourseAssignment org={org} target={null} teams={(await d.supabase.from('organization_teams').select('id,name').eq('organization_id',org)).data??[]}/>}
+        {query.draft_assignment&&showDraftLedger&&<p role="status">{({
+ prepared:"Plan de prueba guardado. Los cursos no se han activado.",
+ revoked:"Plan de prueba cancelado.",
+ unchanged:"Este plan ya estaba cancelado."
+ } as Record<string,string>)[query.draft_assignment]??"No hay cambios confirmados."}</p>}
+        {showDraftLedger&&<DraftCourseAssignment org={org} target={null} teams={(await d.supabase.from('organization_teams').select('id,name').eq('organization_id',org)).data??[]}/>}
+        {showDraftLedger&&<DraftCourseAssignmentLedger org={org} page={assignmentPage}
+          rows={(assignmentLedger?.data??[]) as DraftAssignmentRow[]}
+          error={Boolean(assignmentLedger?.error)}/>}
+
         {section === "invite" && (
           <section className="card">
             <p>
