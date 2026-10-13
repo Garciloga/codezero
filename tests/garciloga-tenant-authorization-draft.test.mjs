@@ -87,7 +87,7 @@ test('draft SQL restricts both RPCs to visible target rows in active organizatio
   const part=sql.split('CREATE OR REPLACE FUNCTION public.'+fn)[1];
   assert.ok(part);
   const body=part.split('END\n$fn$;')[0];
-  for(const pattern of [/visible\.target_id\s*=\s*target\.user_id/,/visible\.viewer_id\s*=\s*p_actor/,/visible\.organization_id\s*=\s*p_org/,/actor\.active AND org\.active AND profile\.status\s*=\s*'active'/,/target\.active AND target_profile\.status\s*=\s*'active'/])assert.match(body,pattern);
+  for(const pattern of [/(?:visible\.target_id\s*=\s*target\.user_id|target\.user_id\s*=\s*visible\.target_id)/,/visible\.viewer_id\s*=\s*p_actor/,/visible\.organization_id\s*=\s*p_org/,/actor\.active AND org\.active AND profile\.status\s*=\s*'active'/,/target\.active AND target_profile\.status\s*=\s*'active'/])assert.match(body,pattern);
   assert.match(sql,new RegExp('REVOKE ALL ON FUNCTION public\\.'+fn+'\\(uuid,uuid\\) FROM PUBLIC, anon, authenticated'));
   assert.match(sql,new RegExp('GRANT EXECUTE ON FUNCTION public\\.'+fn+'\\(uuid,uuid\\) TO service_role'));
  }
