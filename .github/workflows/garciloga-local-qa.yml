@@ -201,5 +201,5 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_QAOnlyDummyValue111111111111
-          SUPABASE_SECRET_KEY: sb_secret_QAOnlyDummyValue2222222222222
+          SUPABASE_SECRET_KEY: ${{ format('sb_{0}_{1}_qa_only', 'secret', github.run_id) }}
         run: npm run build
