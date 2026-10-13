@@ -114,7 +114,7 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
             </>
           ) : graded.length ? (
             <div className="inicio-table">
-              <table>
+              <table className="inicio-compact-table">
                 <caption className="sr-only">Competencias con evidencia revisada</caption>
                 <thead><tr><th scope="col">Competencia</th><th scope="col">Nivel actual</th><th scope="col">Esperado</th></tr></thead>
                 <tbody>{graded.map(c => (
