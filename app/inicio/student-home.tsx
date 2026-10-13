@@ -93,7 +93,7 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
         <div className="inicio-kpi">
           <span className="inicio-kpi-label">Por reforzar</span>
           <span className="inicio-kpi-value">{data.gaps.length}</span>
-          <span className="inicio-kpi-note">{data.gaps[0]?.name ?? 'Sin brechas contra tu puesto'}</span>
+          <span className="inicio-kpi-note">{data.gaps[0]?.name ?? (graded.length ? 'Sin brechas medidas contra tu puesto' : 'Aún sin competencias evaluadas')}</span>
         </div>
       </div>
 
@@ -128,7 +128,7 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
             <h2 id="reforzar-title">Por reforzar</h2>
             {data.gaps.length ? data.gaps.map(g => (
               <div className="inicio-tag gap" key={g.name}><span style={{fontWeight: 600}}>{g.name}</span><span className="inicio-pill warn">{g.level} de {g.expected}</span></div>
-            )) : <p className="inicio-empty">Sin brechas contra el nivel esperado de tu puesto.</p>}
+            )) : <p className="inicio-empty">{graded.length ? 'Sin brechas medidas contra el nivel esperado de tu puesto.' : 'Aún no hay evidencia revisada para evaluar brechas frente a tu puesto.'}</p>}
             <Link prefetch={false} className="inicio-btn ghost" href="/role-training/reinforcements">Armar mi plan de refuerzo</Link>
           </section>
         </div>
