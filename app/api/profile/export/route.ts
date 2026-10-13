@@ -39,21 +39,21 @@ export async function GET() {
     supabase.from("progress")
       .select("*")
       .eq("user_id", user.id),
-    supabase.from("lesson_progress")
+    readWorkspacePages((a,b)=>supabase.from("lesson_progress")
       .select("lesson_id,status,completed_at,created_at,updated_at")
-      .eq("user_id", user.id),
-    supabase.from("exercise_attempts")
+      .eq("user_id", user.id).order("id").range(a,b)),
+    readWorkspacePages((a,b)=>supabase.from("exercise_attempts")
       .select("exercise_id,answer,is_correct,created_at")
-      .eq("user_id", user.id),
-    supabase.from("exam_attempts")
+      .eq("user_id", user.id).order("id").range(a,b)),
+    readWorkspacePages((a,b)=>supabase.from("exam_attempts")
       .select("exam_id,score,passed,answers,created_at")
-      .eq("user_id", user.id),
-    supabase.from("project_submissions")
+      .eq("user_id", user.id).order("id").range(a,b)),
+    readWorkspacePages((a,b)=>supabase.from("project_submissions")
       .select("project_id,submission_text,status,score,feedback,created_at,updated_at")
-      .eq("user_id", user.id),
-    supabase.from("certificates")
+      .eq("user_id", user.id).order("id").range(a,b)),
+    readWorkspacePages((a,b)=>supabase.from("certificates")
       .select("id,certificate_type,title,issued_at,metadata")
-      .eq("user_id", user.id),
+      .eq("user_id", user.id).order("id").range(a,b)),
     supabase.from("usage_monthly")
       .select("period_start,exercises,exams,ai_queries,projects")
       .eq("user_id", user.id)
@@ -84,9 +84,9 @@ export async function GET() {
     supabase.from("organization_memberships").select("organization_id,display_name,role,reports_to,active").eq("user_id",user.id),
     supabase.from("certificate_publications").select("certificate_id,public_id,display_name,title,issued_on,status,consented_at,updated_at").eq("user_id",user.id),
     supabase.from("cs_course_units").select("unit_index,choice,draft,version,updated_at").eq("user_id",user.id),
-    supabase.from("cs_course_attempts").select("id,score,passed,version,created_at").eq("user_id",user.id),
-    supabase.from("cs_course_projects").select("id,draft,status,score,feedback,rubric,created_at,reviewed_at").eq("user_id",user.id),
-    supabase.from("addon_billing_operations").select("addon_key,action,status,created_at,updated_at").eq("user_id",user.id),
+    readWorkspacePages((a,b)=>supabase.from("cs_course_attempts").select("id,score,passed,version,created_at").eq("user_id",user.id).order("id").range(a,b)),
+    readWorkspacePages((a,b)=>supabase.from("cs_course_projects").select("id,draft,status,score,feedback,rubric,created_at,reviewed_at").eq("user_id",user.id).order("id").range(a,b)),
+    readWorkspacePages((a,b)=>supabase.from("addon_billing_operations").select("addon_key,action,status,created_at,updated_at").eq("user_id",user.id).order("id").range(a,b)),
   ]) : [];
   if(workspace.some(query=>query.error)) return NextResponse.json({error:"EXPORT_FAILED"},{status:500});
   const training=roleTrainingEnabled()?await Promise.all([
