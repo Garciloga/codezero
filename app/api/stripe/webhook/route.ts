@@ -1,4 +1,6 @@
 import Stripe from "stripe";
+import {billingEnforcementEnabled,baseSubscriptionPeriodEnd} from "../../../../lib/garciloga-billing-policy";
+import {decideRenewal} from "../../../../lib/garciloga4-renewal-reconciliation";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -20,6 +22,28 @@ function isAiTutorSubscription(subscription: Stripe.Subscription) {
 }
 function getPlanFromSubscription(subscription: Stripe.Subscription) {
  return classifySubscription(subscription.items.data,priceToPlan,aiTutorPrices).basePlan;
+}
+
+const basePriceIds = Object.keys(priceToPlan);
+function paidPeriodFromSubscription(subscription: Stripe.Subscription) {
+  if (!getPlanFromSubscription(subscription)) return null;
+  return baseSubscriptionPeriodEnd(
+    subscription.items.data.map(item => ({
+      price: {id: item.price.id},
+      current_period_end: item.current_period_end,
+    })),
+    basePriceIds,
+  );
+}
+async function verifiedPaidPeriod(stripe: Stripe, subscription: Stripe.Subscription) {
+  const until=paidPeriodFromSubscription(subscription);
+  if (!until) return null;
+  if (subscription.status === "trialing") return until;
+  if (subscription.status !== "active") return null;
+  const ref=subscription.latest_invoice;
+  if (!ref) return null;
+  const invoice=typeof ref==="string" ? await stripe.invoices.retrieve(ref) : ref;
+  return invoice.status==="paid" ? until : null;
 }
 
 function customerIdOf(value: Stripe.Subscription["customer"] | Stripe.Invoice["customer"] | Stripe.Checkout.Session["customer"]) {
@@ -52,54 +76,72 @@ export async function POST(req: Request) {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
-    .from("stripe_webhook_events")
-    .select("event_id,status,attempts,updated_at")
-    .eq("event_id", event.id)
-    .maybeSingle();
-
-  if (existing?.status === "processed") {
-    return Response.json({ received: true, duplicate: true });
-  }
-
-  if (
-    existing?.status === "processing" &&
-    existing.updated_at &&
-    now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
-  ) {
-    return Response.json({ received: true, processing: true });
-  }
-
-  if (existing) {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (error) return new Response("Webhook claim failed", { status: 500 });
+  let claimAttempt: number | null = null;
+  if (billingEnforcementEnabled()) {
+    // This atomic RPC exists only in the ISOLATED DRAFT SQL. Fail closed
+    // if the draft schema has not passed QA and been explicitly approved.
+    const {data,error}=await admin.rpc('claim_billing_webhook_event',{
+      p_event_id:event.id,p_event_type:event.type
+    });
+    if(error)return new Response('Billing webhook claim unavailable',{status:503});
+    if(data?.state==='processed')return Response.json({received:true,duplicate:true});
+    if(data?.state==='busy')
+      return new Response('Billing event processing',{status:503,
+        headers:{'Retry-After':'60'}});
+    if(data?.state!=='claimed'||!Number.isSafeInteger(data.attempt)||data.attempt<1)
+      return new Response('Invalid billing claim',{status:503});
+    claimAttempt=data.attempt;
   } else {
-    const { error } = await admin
+    const { data: existing } = await admin
       .from("stripe_webhook_events")
-      .insert({
-        event_id: event.id,
-        event_type: event.type,
-        status: "processing",
-        attempts: 1,
-        processed_at: null,
-        updated_at: nowIso,
-      });
-
-    if (error) {
-      if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
-      }
-      return new Response("Webhook claim failed", { status: 500 });
+      .select("event_id,status,attempts,updated_at")
+      .eq("event_id", event.id)
+      .maybeSingle();
+  
+    if (existing?.status === "processed") {
+      return Response.json({ received: true, duplicate: true });
     }
+  
+    if (
+      existing?.status === "processing" &&
+      existing.updated_at &&
+      now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
+    ) {
+      return Response.json({ received: true, processing: true });
+    }
+  
+    if (existing) {
+      const { error } = await admin
+        .from("stripe_webhook_events")
+        .update({
+          status: "processing",
+          attempts: Number(existing.attempts ?? 0) + 1,
+          last_error: null,
+          updated_at: nowIso,
+        })
+        .eq("event_id", event.id);
+  
+      if (error) return new Response("Webhook claim failed", { status: 500 });
+    } else {
+      const { error } = await admin
+        .from("stripe_webhook_events")
+        .insert({
+          event_id: event.id,
+          event_type: event.type,
+          status: "processing",
+          attempts: 1,
+          processed_at: null,
+          updated_at: nowIso,
+        });
+  
+      if (error) {
+        if ((error as any).code === "23505") {
+          return Response.json({ received: true, duplicate: true });
+        }
+        return new Response("Webhook claim failed", { status: 500 });
+      }
+    }
+  
   }
 
   try {
@@ -171,6 +213,13 @@ export async function POST(req: Request) {
           if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
+        let paidUntil: string | null = null;
+        if (billingEnforcementEnabled()) {
+          const id=typeof session.subscription==="string" ? session.subscription : session.subscription?.id;
+          if (!id) throw Error("BILLING_SUBSCRIPTION_MISSING");
+          paidUntil=await verifiedPaidPeriod(stripe,await stripe.subscriptions.retrieve(id));
+          if (!paidUntil) throw Error("BILLING_PAYMENT_NOT_VERIFIED");
+        }
         const { error } = await admin
           .from("profiles")
           .update({
@@ -181,6 +230,7 @@ export async function POST(req: Request) {
                 ? session.subscription
                 : session.subscription?.id ?? null,
             billing_status: "active",
+            ...(billingEnforcementEnabled() ? {paid_access_until: paidUntil} : {}),
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
           })
@@ -254,8 +304,14 @@ export async function POST(req: Request) {
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
         }
         const combinedTutor = subscription.items.data.some(item=>aiTutorPrices.has(item.price.id));
-        const usable = ["active", "trialing", "past_due"].includes(subscription.status) || (combinedTutor && subscription.status === "unpaid");
+        const usable = ["active", "trialing", "past_due"].includes(subscription.status)
+          || (combinedTutor && subscription.status === "unpaid")
+          // F02: an invoice failure changes collection status, not the verified
+          // paid-through time. Keep this subscription linked for recovery.
+          || (billingEnforcementEnabled() && subscription.status === "unpaid");
 
+        const verifiedUntil = billingEnforcementEnabled() && event.type!=="customer.subscription.deleted"
+          ? await verifiedPaidPeriod(stripe,subscription) : null;
         let query = admin.from("profiles").update({
           plan_name:
             event.type === "customer.subscription.deleted"
@@ -273,11 +329,15 @@ export async function POST(req: Request) {
               : Boolean(subscription.cancel_at_period_end),
           stripe_customer_id: customerId,
           stripe_subscription_id: usable ? subscription.id : null,
+          ...(billingEnforcementEnabled() && event.type==="customer.subscription.deleted" ? {paid_access_until:null}
+              : verifiedUntil ? {paid_access_until:verifiedUntil} : {}),
           updated_at: nowIso,
         });
 
         if (metadataUserId) {
-          query = query.eq("id", metadataUserId);
+          // A stale event cannot take over a newer subscription for this user.
+          query = query.eq("id", metadataUserId)
+            .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
         } else if (customerId) {
           query = query.eq("stripe_customer_id", customerId);
         } else {
@@ -318,41 +378,89 @@ export async function POST(req: Request) {
       const invoiceSubscriptionId=typeof subscriptionRef==='string'?subscriptionRef:subscriptionRef?.id;
       if(customerId&&invoiceSubscriptionId){
         const current=await stripe.subscriptions.retrieve(invoiceSubscriptionId);
+        // A verified invoice for one customer cannot affect another customer.
+        if(customerIdOf(current.customer)!==customerId)throw Error('RENEWAL_CUSTOMER_MISMATCH');
         await syncSeatSubscription(stripe,current);
         const latest=typeof current.latest_invoice==='string'?current.latest_invoice:current.latest_invoice?.id;
-        if(latest===invoice.id && (event.type!=='invoice.paid'||invoice.status==='paid')){
-        if(aiTutorInvoice && current.items.data.some(item=>aiTutorPrices.has(item.price.id))){
-          const saved=await admin.from('account_addons').update({status:event.type==='invoice.paid'?'active':'past_due',updated_at:nowIso}).eq('stripe_subscription_id',invoiceSubscriptionId).eq('stripe_customer_id',customerId).eq('addon_key','ai_tutor');if(saved.error)throw saved.error;
-        }
-        const saved=await admin.from('profiles').update({billing_status:event.type==='invoice.paid'?'active':'past_due',updated_at:nowIso}).eq('stripe_subscription_id',invoiceSubscriptionId).eq('stripe_customer_id',customerId);if(saved.error)throw saved.error;
+        // Ignore late failure notifications after Stripe already recovered.
+        const isPaid=event.type==='invoice.paid'&&invoice.status==='paid'&&current.status==='active';
+        const isFailed=event.type==='invoice.payment_failed'&&invoice.status!=='paid'&&
+          ['past_due','unpaid'].includes(current.status);
+        if(latest===invoice.id&&(isPaid||isFailed)){
+          if(aiTutorInvoice&&current.items.data.some(item=>aiTutorPrices.has(item.price.id))){
+            const saved=await admin.from('account_addons')
+              .update({status:isPaid?'active':'past_due',updated_at:nowIso})
+              .eq('stripe_subscription_id',invoiceSubscriptionId)
+              .eq('stripe_customer_id',customerId).eq('addon_key','ai_tutor');
+            if(saved.error)throw saved.error;
+          }
+          if(billingEnforcementEnabled()){
+            // Candidate code: do not enable before isolated SQL and Stripe Test.
+            const owner=await admin.from('profiles')
+              .select('id,stripe_customer_id,stripe_subscription_id,paid_access_until')
+              .eq('stripe_subscription_id',invoiceSubscriptionId)
+              .eq('stripe_customer_id',customerId).maybeSingle();
+            if(owner.error)throw owner.error;
+            if(owner.data){
+              const baseItems=current.items.data.filter(item=>Boolean(priceToPlan[item.price.id]));
+              const base=baseItems.length===1?baseItems[0]:null;
+              const prices=invoiceLines.map(line=>{
+                const id=line?.pricing?.price_details?.price ??
+                  (line as unknown as {price?:{id?:string}})?.price?.id ?? null;
+                return typeof id==='string'?id:id?.id??'';
+              });
+              const decision=decideRenewal({
+                eventType:event.type,
+                invoice:{id:invoice.id!,status:invoice.status??'draft',customerId,
+                  subscriptionId:invoiceSubscriptionId,billedPriceIds:prices},
+                subscription:{id:current.id,customerId,
+                  latestInvoiceId:latest??null,status:current.status,
+                  basePriceId:base?.price.id??null,
+                  basePeriodStart:base?new Date(base.current_period_start*1000).toISOString():null,
+                  basePeriodEnd:base?new Date(base.current_period_end*1000).toISOString():null},
+                account:{stripeSubscriptionId:owner.data.stripe_subscription_id,
+                  stripeCustomerId:owner.data.stripe_customer_id,
+                  paidAccessUntil:owner.data.paid_access_until},
+                allowedBasePriceIds:basePriceIds
+              });
+              if(decision.action!=='ignore'){
+                const saved=await admin.from('profiles')
+                  .update({billing_status:decision.billingStatus,
+                    paid_access_until:decision.paidAccessUntil,updated_at:nowIso})
+                  .eq('id',owner.data.id).eq('stripe_subscription_id',invoiceSubscriptionId)
+                  .eq('stripe_customer_id',customerId);
+                if(saved.error)throw saved.error;
+              }
+            }
+          }else{
+            const saved=await admin.from('profiles')
+              .update({billing_status:isPaid?'active':'past_due',updated_at:nowIso})
+              .eq('stripe_subscription_id',invoiceSubscriptionId)
+              .eq('stripe_customer_id',customerId);
+            if(saved.error)throw saved.error;
+          }
         }
       }
     }
 
-    const { error: completeError } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processed",
-        processed_at: nowIso,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (completeError) throw completeError;
+    let completion=admin.from("stripe_webhook_events").update({
+      status:"processed",processed_at:nowIso,last_error:null,updated_at:nowIso
+    }).eq("event_id",event.id);
+    if(claimAttempt!==null)completion=completion.eq("attempts",claimAttempt);
+    const {data:completed,error:completeError}=await completion.select("event_id");
+    if(completeError||claimAttempt!==null&&!completed?.length)
+      throw completeError??Error("WEBHOOK_LEASE_LOST");
 
     return Response.json({ received: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Webhook processing failed";
 
-    await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "failed",
-        last_error: message.slice(0, 1000),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("event_id", event.id);
+    let failure=admin.from("stripe_webhook_events").update({
+      status:"failed",last_error:message.slice(0,1000),
+      updated_at:new Date().toISOString()
+    }).eq("event_id",event.id);
+    if(claimAttempt!==null)failure=failure.eq("attempts",claimAttempt);
+    await failure;
 
     return new Response("Webhook processing failed", { status: 500 });
   }

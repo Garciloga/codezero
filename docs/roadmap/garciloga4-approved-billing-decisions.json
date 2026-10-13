@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "ownerDecisionDate": "2026-10-11",
+  "module": "garciloga4_billing",
+  "explicitApprovalCount": 10,
+  "excludesWithoutFurtherApproval": [
+    "P01..P11",
+    "O01..O12",
+    "Stripe Live mutations",
+    "production deploy",
+    "production DB migrations",
+    "paid email sends"
+  ],
+  "otherApprovedScope": "E01..E08 and N01..N16 remain approved separately, per PR #60, but not included in this billing release.",
+  "noProductionDeployment": true,
+  "noLiveStripeAccess": true,
+  "featureFlag": "GARCILOGA_BILLING_PERIOD_ENFORCEMENT",
+  "status": "approved_for_draft_and_test_only",
+  "decisions": [
+    {
+      "id": "F01",
+      "choice": "B",
+      "selection": "Bloqueo premium validado en servidor",
+      "phase": 0,
+      "dependencies": [],
+      "developmentStatus": "preexisting_prototype_needs_full_QA",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F02",
+      "choice": "B",
+      "selection": "Respetar el periodo previamente pagado",
+      "phase": 0,
+      "dependencies": [
+        "F01"
+      ],
+      "developmentStatus": "preexisting_prototype_needs_full_QA",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F03",
+      "choice": "C",
+      "selection": "Automática con recordatorios y recuperación de pagos",
+      "phase": 2,
+      "dependencies": [
+        "F01",
+        "F02"
+      ],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F04",
+      "choice": "B",
+      "selection": "Aviso persistente y acceso al portal de pago",
+      "phase": 2,
+      "dependencies": [
+        "F01"
+      ],
+      "developmentStatus": "preexisting_prototype_needs_full_QA",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F05",
+      "choice": "B",
+      "selection": "Diagnóstico y muestra limitada de cada ruta",
+      "phase": 3,
+      "dependencies": [
+        "F01"
+      ],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F06",
+      "choice": "B",
+      "selection": "Suspender premium y conservar datos e informes históricos",
+      "phase": 2,
+      "dependencies": [
+        "F01"
+      ],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F07",
+      "choice": "B",
+      "selection": "Reinicio conforme al ciclo contratado",
+      "phase": 1,
+      "dependencies": [
+        "F01"
+      ],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F08",
+      "choice": "C",
+      "selection": "Mensual, anual y contratos corporativos personalizados",
+      "phase": 1,
+      "dependencies": [
+        "F01",
+        "F07"
+      ],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F09",
+      "choice": "C",
+      "selection": "Sandbox totalmente separado de clientes y cobros",
+      "phase": 0,
+      "dependencies": [],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    },
+    {
+      "id": "F10",
+      "choice": "C",
+      "selection": "Controles completos, auditoría y pruebas de fraude",
+      "phase": 0,
+      "dependencies": [
+        "F09"
+      ],
+      "developmentStatus": "approved_require_implementation_or_validation",
+      "qa": "not_complete",
+      "production": "not_authorized"
+    }
+  ]
+}

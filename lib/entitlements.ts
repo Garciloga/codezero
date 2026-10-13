@@ -1,4 +1,6 @@
 ﻿import { createServerSupabase } from "./supabase-server";
+import {billingEnforcementEnabled,resolvePersonalBillingAccess} from "./garciloga-billing-policy";
+import {effectiveLearningPlan} from "./company-learning-server";
 import { createAdminSupabase } from "./admin";
 
 export async function getEntitlements(userId: string) {
@@ -10,7 +12,21 @@ export async function getEntitlements(userId: string) {
     .single();
 
   if (error) throw error;
-  return data;
+  if (!billingEnforcementEnabled()) return data;
+  // This is a display/server quota snapshot only; the database quota RPC needs
+  // a separate atomic subscription-period gate before production activation.
+  const {data:profile,error:profileError}=await supabase
+    .from("profiles")
+    .select("status, role, plan_name, billing_status, stripe_subscription_id, paid_access_until" as "status, role, plan_name, billing_status, stripe_subscription_id")
+    .eq("id",userId).single();
+  if(profileError || !profile)throw new Error("BILLING_ENTITLEMENT_UNAVAILABLE");
+  const personal=resolvePersonalBillingAccess(profile).effectivePlan;
+  const effective=await effectiveLearningPlan(userId,personal);
+  const {data:plan,error:planError}=await supabase.from("plans")
+    .select("exercise_limit, exam_limit, ai_query_limit, project_limit")
+    .eq("name",effective).single();
+  if(planError||!plan)throw new Error("PLAN_LIMITS_UNAVAILABLE");
+  return {...data,plan_name:effective,...plan};
 }
 
 /**

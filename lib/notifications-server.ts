@@ -1,4 +1,7 @@
 import 'server-only';
+import {billingEnforcementEnabled} from './garciloga-billing-policy';
+import {billingInAppNotice} from './garciloga4-renewal-notices';
+import {localeContext,translationForLocale} from './localization/server';
 import {workspaceUser} from './workspace-server';
 import {createAdminSupabase} from './admin';
 import {RELEASE_NOTES} from './release-notes';
@@ -20,6 +23,22 @@ export async function loadNotices(){
  s.user.email_confirmed_at&&s.user.email?createAdminSupabase().from('organization_invitations').select('id,expires_at').ilike('email',s.user.email.replace(/[\\%_]/g,'\\$&')).is('accepted_at',null).is('revoked_at',null).gt('expires_at',new Date().toISOString()).limit(30):Promise.resolve({data:[],error:null}),
  ]);if(results.some(r=>r.error))throw Error('NOTIFICATIONS_UNAVAILABLE');
  const add=(id:string,type:NoticeType,title:string,href:string,at:string)=>events.push({id,type,title,href,at});
+ // Premium billing reminders are opt-in, RLS-owned and never leave this app.
+ if(billingEnforcementEnabled()){
+  const billing=await s.supabase.from('profiles')
+   .select('plan_name,billing_status,stripe_subscription_id,paid_access_until,stripe_cancel_at_period_end')
+   .eq('id',s.user.id).maybeSingle();
+  if(billing.error)throw Error('BILLING_NOTICE_UNAVAILABLE');
+  if(billing.data){
+   const {locale}=await localeContext();
+   const translate=await translationForLocale(locale);
+   const n=billingInAppNotice({
+    planName:billing.data.plan_name,subscriptionId:billing.data.stripe_subscription_id,
+    billingStatus:billing.data.billing_status,paidAccessUntil:billing.data.paid_access_until,
+    cancelAtPeriodEnd:Boolean(billing.data.stripe_cancel_at_period_end)},Date.now(),translate);
+   if(n)add(n.id,'billing',n.title,n.href,n.at);
+  }
+ }
  for(const a of results[0].data??[]){const due=a.due_at&&Date.parse(a.due_at)-Date.now()<7*86400000;add('assignment:'+a.organization_id+':'+a.activity_key+(due?':due':''),'assignment',due?'Asignación próxima a vencer':'Nueva asignación','/role-training?organization_id='+a.organization_id,a.created_at);}
  for(const r of results[1].data??[])add('review:'+r.id,'review','Tu entrega recibió revisión','/role-training'+(r.organization_id?'?organization_id='+r.organization_id:''),r.observed_at);
  for(const r of results[2].data??[])if(r.snapshot?.[r.current_stage]?.reviewers?.some((p:{id:string})=>p.id===s.user.id))add('review-pending:'+r.submission_id+':'+r.current_stage,'review','Entrega pendiente de tu revisión','/role-training/review'+(r.organization_id?'?organization_id='+r.organization_id:''),r.created_at);
