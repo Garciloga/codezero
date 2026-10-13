@@ -59,6 +59,18 @@ BEGIN
   AND v.status='published' AND c.status='published'
  ) THEN RAISE EXCEPTION 'UNPUBLISHED_LESSON'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(p_user::text||':'||p_lesson::text,71));
+ -- Duplicate published sort_order values make learning order ambiguous.
+ -- Refuse a write until the course editor repairs the affected level.
+ IF EXISTS (
+   SELECT 1 FROM public.lessons first
+   JOIN public.lessons second
+     ON second.level_id=first.level_id
+    AND second.id > first.id
+    AND second.sort_order=first.sort_order
+    AND second.status='published'
+   JOIN public.lessons target ON target.level_id=first.level_id
+   WHERE target.id=p_lesson AND first.status='published'
+ ) THEN RAISE EXCEPTION 'AMBIGUOUS_LESSON_ORDER'; END IF;
  -- Verify the same sequential lesson prerequisites enforced by the HTTP route.
  -- Ignore drafts; only graded lesson_progress can satisfy prerequisites.
  IF EXISTS (
