@@ -173,8 +173,10 @@ test("subscription lifecycle events preserve a newer linked subscription",async(
         assert.equal(response.status,200);
         const profileUpdate=writes.find(w=>w.table==="profiles"&&w.operation==="update");
         assert.ok(profileUpdate,"should attempt the guarded update");
-        assert.ok(profileUpdate.filters.some(f=>f.or==="stripe_subscription_id.is.null,stripe_subscription_id.eq.sub_older"),
-          "an old subscription must not overwrite the profile linked to a different subscription");
+        assert.ok(profileUpdate.filters.some(f=>f.column==="stripe_subscription_id" && f.match==="sub_older"),
+          "subscription lifecycle must require an exact subscription ID match, including when profile ID is null");
+        assert.ok(!profileUpdate.filters.some(f=>f.or && f.or.includes("stripe_subscription_id.is.null")),
+          "subscription events must never claim a profile without an already linked subscription");
         assert.ok(profileUpdate.filters.some(f=>f.column===(withMetadata?"id":"stripe_customer_id")),
           "must bind the user or customer as well as the subscription");
         if(withMetadata) assert.equal(writes.filter(w=>w.table==="account_addons"&&w.operation==="upsert").length,0,
