@@ -58,6 +58,7 @@ export async function POST(req: Request) {
     if (!isUuid(target) || !selected || !competency || competency.length>80) return new Response(null,{status:400});
     failed = Boolean((await admin.rpc("assign_workspace_activity",{p_org:org,p_actor:context.user.id,p_user:target,p_type:type,p_id:activity,p_competency:competency})).error);
   } else {return new Response(null,{status:403});}
-  return NextResponse.redirect(new URL(`/teams/${org}?result=${failed?"failed":"saved"}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
+  const target = action === "member" && form.get("return_to") === "employees" ? "/teams/" + org + "/employees" : "/teams/" + org;
+  return NextResponse.redirect(new URL(target + "?result=" + (failed ? "failed" : "saved"),process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
 }
 

@@ -1,0 +1,40 @@
+# QA only for the isolated company/employee draft. No hosted infrastructure or billing.
+name: Garciloga Company Employees Draft QA
+on:
+  push:
+    branches:
+      - draft/garciloga-company-employee-admin-20261013
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: company-employees-draft-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  draft-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout draft
+        uses: actions/checkout@v4
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Targeted roster and CSV regressions
+        run: node --test tests/company-employee-roster.test.mjs
+      - name: Two-company permissions and seat-capacity checks in disposable PostgreSQL
+        run: CODEZERO_OWNER_SEATS_CHECK=1 node scripts/company-teams-db-check.mjs
+      - name: Verify TypeScript
+        run: npm run typecheck
+      - name: Full regression suite
+        run: npm test
+      - name: Production-mode compilation with inert fixtures
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+        run: npm run build
