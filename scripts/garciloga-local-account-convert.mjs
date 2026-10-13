@@ -34,8 +34,32 @@ export function buildGuardedSql(sql) {
   if(typeof sql!=='string'||!sql.includes('LOCAL_QA_EXPLICIT_GUARD_REQUIRED') ||
      !sql.includes('LOCAL_ACCOUNT_BASELINE_NOT_EMPTY') ||
      /\b(?:COMMIT|ROLLBACK)\s*;/i.test(sql)) throw Error('INVALID_LOCAL_SQL_SOURCE');
-  return 'BEGIN;\nSET LOCAL garciloga.local_qa_explicit = \'garciloga-codezero-workspace-sandbox\';\n' +
-    sql + '\nCOMMIT;\n';
+  const postflight = `
+DO $postflight$
+BEGIN
+  IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_trigger t
+      JOIN pg_catalog.pg_class c ON c.oid=t.tgrelid
+      JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+      WHERE n.nspname='auth' AND c.relname='users'
+        AND t.tgname='on_auth_user_created' AND NOT t.tgisinternal)
+    OR NOT (SELECT relrowsecurity FROM pg_catalog.pg_class
+      WHERE oid='public.profiles'::regclass)
+    OR has_column_privilege('authenticated','public.profiles','role','UPDATE')
+    OR has_column_privilege('authenticated','public.profiles','status','UPDATE')
+    OR has_column_privilege('authenticated','public.profiles','plan_name','UPDATE')
+    OR has_column_privilege('authenticated','public.profiles','stripe_customer_id','UPDATE')
+    OR has_column_privilege('authenticated','public.profiles','stripe_subscription_id','UPDATE')
+    OR NOT has_column_privilege('authenticated','public.profiles','full_name','UPDATE')
+    OR has_table_privilege('anon','public.profiles','SELECT')
+    OR has_table_privilege('authenticated','public.usage_monthly','INSERT')
+  THEN
+    RAISE EXCEPTION 'LOCAL_ACCOUNT_POSTFLIGHT_SECURITY_GATE_FAILED';
+  END IF;
+END
+$postflight$;
+`;
+  return 'BEGIN;\\nSET LOCAL garciloga.local_qa_explicit = \\'garciloga-codezero-workspace-sandbox\\';\\n' +
+    sql + '\\n' + postflight + '\\nCOMMIT;\\n';
 }
 
 export function validateHost(host) {
