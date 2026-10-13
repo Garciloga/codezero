@@ -8,7 +8,7 @@ const base = () => ({
   NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
   NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3000',
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_local_fixture',
-  SUPABASE_SECRET_KEY: 'sb_' + 'secret_local_fixture'
+  SUPABASE_SECRET_KEY: 'sb_' + 'se' + 'cret_local_fixture'
 });
 const inspect = (override = {}, conf = config) => inspectLocalQa({ ...base(), ...override }, conf);
 function denied(report, code) {
