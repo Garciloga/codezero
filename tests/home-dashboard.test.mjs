@@ -83,6 +83,28 @@ test('return summary never invents money or projections', () => {
   assert.match(returnSummary([]).summary, /Aún no hay/);
 });
 
+test('company average excludes missing progress instead of reporting false 0%', () => {
+  const missing = {total: 4, completed: 0, percent: null, competencies: []};
+  const measured = {total: 4, completed: 2, percent: 50, competencies: []};
+  const report = returnSummary([measured, missing]);
+  assert.equal(report.peopleWithAssignments, 2);
+  assert.equal(report.average, 50);
+  assert.match(report.summary, /50% de avance promedio/);
+  assert.doesNotMatch(report.summary, /25% de avance promedio/);
+
+  const unknown = returnSummary([missing]);
+  assert.equal(unknown.average, null);
+  assert.match(unknown.summary, /avance promedio aún no disponible/);
+  assert.doesNotMatch(unknown.summary, /0% de avance promedio/);
+
+  const trulyZero = returnSummary([{...missing, percent: 0}]);
+  assert.equal(trulyZero.average, 0);
+  assert.match(trulyZero.summary, /0% de avance promedio/);
+
+  const invalid = returnSummary([{...missing, percent: Number.NaN}, {...missing, percent: Infinity}]);
+  assert.equal(invalid.average, null);
+});
+
 test('progress groups by job title', () => {
   assert.deepEqual(progressByGroup([
     {job_title: 'CSM', percent: 50, total: 2},
