@@ -14,6 +14,7 @@ on:
       - tests/garciloga-local-db-readiness.test.mjs
       - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
+      - tests/garciloga-windows-network-contract.test.mjs
       - scripts/windows/garciloga-local-qa.ps1
       - supabase/config.toml
       - docs/operations/drafts/GARCILOGA_LOCAL_QA_WINDOWS_RUNBOOK_20261012.md
@@ -44,6 +45,8 @@ jobs:
         run: node --test tests/garciloga-local-db-readiness.test.mjs
       - name: Local transport smoke mocked regressions (NO network)
         run: node --test tests/garciloga-local-smoke.test.mjs
+      - name: Windows Docker network bootstrap contracts (static, no Docker)
+        run: node --test tests/garciloga-windows-network-contract.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
