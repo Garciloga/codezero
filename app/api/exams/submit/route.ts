@@ -166,16 +166,27 @@ export async function POST(req: Request) {
   const passed = score >= Number(exam.passing_score);
 
   const {data:finished,error}=await admin.rpc("finish_exam_sitting",{p_user:user.id,p_sitting:sittingId,p_score:score,p_passed:passed,p_answers:answerMap});
-  if(finished?.status==='limit')return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=limit`,req.url),303);
   if(error||!finished)return NextResponse.json({error:"EXAM_NOT_SAVED"},{status:500});
+  if(finished.status==='limit')return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=limit`,req.url),303);
   if(finished.status==='replay'){
     const {data:previous,error:previousError}=await supabase.from('exam_attempts').select('passed').eq('id',finished.attempt_id).eq('user_id',user.id).maybeSingle();
     if(previousError||!previous)return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
     return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=${previous.passed?'passed':'failed'}`,req.url),303);
   }
+  // The existing PostgreSQL RPC declares only submitted, replay and limit.
+  // Unknown outcomes must never be treated as a successful exam or trigger awards.
+  if(finished.status!=='submitted' || !Number.isSafeInteger(finished.attempt_id) || finished.attempt_id<=0)
+    return NextResponse.json({error:"EXAM_NOT_SAVED"},{status:503});
+  const {data:recorded,error:recordedError}=await admin.from("exam_attempts")
+    .select("id,score,passed").eq("id",finished.attempt_id).eq("user_id",user.id).eq("exam_id",examId).maybeSingle();
+  if(recordedError||!recorded)
+    return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
+  if(recorded.score!==score || recorded.passed!==passed)
+    return NextResponse.json({error:"EXAM_RESULT_MISMATCH"},{status:503});
 
-  if (passed) await maybeIssueWorkspaceDiploma(user.id,levelNumber);
-  if (passed && levelNumber === 15) {
+  // Only the matching, persisted exam attempt can unlock a diploma.
+  if (recorded.passed) await maybeIssueWorkspaceDiploma(user.id,levelNumber);
+  if (recorded.passed && levelNumber === 15) {
     await admin.from("certificates").upsert(
       {
         user_id: user.id,
