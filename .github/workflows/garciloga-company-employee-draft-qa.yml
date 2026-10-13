@@ -26,6 +26,8 @@ jobs:
         run: npm ci
       - name: Targeted roster and CSV regressions
         run: node --test tests/company-employee-roster.test.mjs
+      - name: Two-company permissions and seat-capacity checks in disposable PostgreSQL
+        run: CODEZERO_OWNER_SEATS_CHECK=1 node scripts/company-teams-db-check.mjs
       - name: Verify TypeScript
         run: npm run typecheck
       - name: Full regression suite
