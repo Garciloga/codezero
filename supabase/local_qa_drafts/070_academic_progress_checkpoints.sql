@@ -19,7 +19,8 @@ CREATE TABLE public.academic_lesson_checkpoints (
  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
  lesson_id bigint NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
  reading_percent smallint NOT NULL DEFAULT 0 CHECK (reading_percent BETWEEN 0 AND 99),
- opened_at timestamptz NOT NULL DEFAULT now(),
+ first_opened_at timestamptz NOT NULL DEFAULT now(),
+ last_opened_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY (user_id,lesson_id)
 );
@@ -62,7 +63,7 @@ BEGIN
  VALUES(p_user,p_lesson,p_percent)
  ON CONFLICT(user_id,lesson_id) DO UPDATE
  SET reading_percent=GREATEST(public.academic_lesson_checkpoints.reading_percent,EXCLUDED.reading_percent),
-     opened_at=now(),updated_at=now()
+     last_opened_at=now(),updated_at=now()
  RETURNING reading_percent INTO v_saved;
  RETURN v_saved;
 END
