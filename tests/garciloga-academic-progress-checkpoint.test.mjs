@@ -166,6 +166,10 @@ test("disposable checkpoint RPC enforces certified earlier lessons independently
  assert.match(sql,/prior\.sort_order < target\.sort_order/);
  assert.match(sql,/done\.user_id=p_user AND done\.lesson_id=prior\.id/);
  assert.match(sql,/done\.status='completed'/);
+ assert.match(sql,/current_completion\.user_id=p_user AND current_completion\.lesson_id=p_lesson/);
+ assert.match(sql,/current_completion\.status='completed'/);
+ assert.match(rehearsal,/ACADEMIC_CHECKPOINT_LEGACY_COMPLETED_REVIEW_BLOCKED/);
+ assert.match(rehearsal,/ACADEMIC_CHECKPOINT_LEGACY_QA_CLEANUP_FAILED/);
  assert.ok(sql.indexOf("RAISE EXCEPTION 'LESSON_LOCKED'") < sql.indexOf("INSERT INTO public.academic_lesson_checkpoints"));
  for (const signal of [
   "ACADEMIC_CHECKPOINT_LOCKED_LESSON_WRITABLE",
