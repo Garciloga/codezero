@@ -1,0 +1,62 @@
+name: Garciloga Disposable Auth Tenant HTTP E2E
+
+on:
+  push:
+    branches:
+      - draft/garciloga-qa-security-hardening-20261013
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garciloga-disposable-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  real-local-auth-rls-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    env:
+      GARCILOGA_QA_SCOPE: isolated-local
+    steps:
+      - name: Checkout draft source only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Setup disposable Supabase CLI
+        uses: supabase/setup-cli@v3.0.1
+        with:
+          version: 2.84.2
+      - name: Confirm Docker and local sandbox config
+        run: |
+          docker info >/dev/null
+          node --check scripts/garciloga-isolated-auth-tenant-http-e2e.mjs
+          grep -q 'project_id = "codezero-workspace-sandbox"' supabase/config.toml
+          grep -A 3 '\[db.migrations\]' supabase/config.toml | grep -q 'enabled = false'
+      - name: Start local Auth, PostgreSQL, PostgREST and Mailpit
+        run: supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Auth preflight without cloud access
+        run: node scripts/garciloga-local-auth-qa.mjs --preflight
+      - name: Existing real local Auth signup, confirmation and recovery checks
+        run: node scripts/garciloga-local-auth-qa.mjs --run
+      - name: Real JWT/PostgREST tenant isolation and live Next HTTP CSRF
+        run: node scripts/garciloga-isolated-auth-tenant-http-e2e.mjs --run
+      - name: Destroy all disposable containers without backup
+        if: always()
+        run: |
+          if command -v supabase >/dev/null 2>&1; then
+            supabase stop --no-backup
+          else
+            echo 'Supabase CLI not installed; no sandbox containers created by this job.'
+          fi
+
+# No external Supabase project, Vercel, paid services, live Stripe, SMTP or production migration.
+# The fixture tests local infrastructure, not the full production schema.
