@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {isTrustedBrowserRequest} from "../lib/security.ts";
-import {workspaceSandboxEnabled, workspaceProductionEnabled} from "../lib/workspace-sandbox.ts";
+import {trustedWorkspaceMutation, workspaceSandboxEnabled, workspaceProductionEnabled} from "../lib/workspace-sandbox.ts";
 
 const app = "https://app.example.test";
 const endpoint = app + "/api/action";
@@ -23,6 +23,24 @@ test("SEC-01: accept same-origin POST, deny missing and foreign Origin", () => {
     if (original === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
     else process.env.NEXT_PUBLIC_APP_URL = original;
   }
+});
+
+
+test("SEC-01: workspace mutation helper rejects missing, malformed and forwarded Origin", () => {
+  assert.equal(trustedWorkspaceMutation(new Request(endpoint, {method:"POST", headers:{origin:app}})), true);
+  assert.equal(trustedWorkspaceMutation(new Request(endpoint, {method:"POST"})), false);
+  for (const origin of ["null", "https://foreign.invalid", "https://app.example.test.evil.invalid"]) {
+    const request = new Request(endpoint, {method:"POST", headers:{
+      origin, "x-forwarded-host":new URL(origin === "null" ? "https://foreign.invalid" : origin).host,
+      "x-forwarded-proto":"https"
+    }});
+    assert.equal(trustedWorkspaceMutation(request), false, origin);
+  }
+  const proxied = "http://127.0.0.1:3000/api/action";
+  assert.equal(trustedWorkspaceMutation(new Request(proxied, {method:"POST", headers:{origin:app}}), app), true);
+  assert.equal(trustedWorkspaceMutation(new Request(proxied, {method:"POST", headers:{
+    origin:"https://foreign.invalid", "x-forwarded-host":"foreign.invalid", "x-forwarded-proto":"https"
+  }}), app), false);
 });
 
 test("SEC-01: forwarded host/proto are never an alternative trusted Origin", () => {
