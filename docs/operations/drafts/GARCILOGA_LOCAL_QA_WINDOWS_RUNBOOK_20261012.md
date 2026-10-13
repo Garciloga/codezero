@@ -104,6 +104,19 @@ El segundo comando **solo genera SQL de lectura de catálogos** y lo copia al po
 
 Lectura de resultados: `MISSING_TABLE`, `MISSING_RLS`, `NO_POLICY_FOUND` y `MISSING_TRIGGER` significan bloqueo técnico, pero `PRESENT_NEEDS_E2E` **no significa PASS**; existencia o conteo de políticas no prueba aislamiento ni corrección. El SQL nunca muestra filas de usuarios, correos ni contraseñas y siempre retorna `e2e_certified=false`, `production_approved=false`. **No apliques migraciones ni restaures datos productivos para intentar convertirlo en verde.** Comparte únicamente códigos de diagnóstico y nombres de objetos, sin credenciales. Conserva la matriz de 0/8 E2E hasta ensayos reales.
 
+### Paso 4C.1 · Resumen por puerta del diagnóstico SQL (no crea tablas)
+
+Cuando el SQL detallado devuelva 15 indicadores y se observen `MISSING_TABLE` o `MISSING_TRIGGER`, generar una consulta agregada equivalente desde PowerShell:
+
+```powershell
+node --test tests/garciloga-local-db-summary.test.mjs
+node scripts/garciloga-local-db-summary.mjs | Set-Clipboard
+```
+
+Pegar exclusivamente en el SQL Editor del Studio **LOCAL**, comprobar `127.0.0.1:54323` y ejecutar. El resultado devuelve únicamente `gate`, `diagnostic`, `checks`, `e2e_certified=false` y `production_approved=false`. No consulta filas de personas, no ejecuta migraciones, no aplica `CREATE TABLE` ni modifica permisos. El número total de `checks` debe sumar 15; si difiere, no aprobar ninguna puerta. La consulta agrupa los mismos 14 indicadores de tablas y un trigger de Auth ya definidos; no inventa criterios nuevos.
+
+**Diagnóstico observado en Windows 12/oct:** 15 filas devueltas; en captura son visibles cinco tablas ausentes de academia, tres de organizaciones y el trigger `auth.users:on_auth_user_created` ausente. Las seis filas restantes no eran visibles, por lo que su estado aún no está confirmado. Este sandbox no está listo para los recorridos de perfiles, progreso, empresas o soporte. `001_initial.sql` conserva definición de perfiles y trigger; `002_learning_schema.sql` conserva academia, pero los archivos en GitHub no prueban existencia ni validez de un esquema aplicado. Primero reconciliar dependencias y RLS en una base descartable; no activar `[db.migrations]` ni ejecutar SQL de esquema a mano todavía.
+
 ### Paso 4D · Smoke real de servicios LOCAL (opcional; sin usuarios ni contraseñas)
 
 Una vez terminado el Paso 4 y con `npm run dev` ya funcionando en **otra ventana PowerShell**, abre una segunda ventana en la misma carpeta. Repite el preflight y comprueba respuestas de los tres servicios, sin iniciar sesión, alterar datos o activar migraciones:
