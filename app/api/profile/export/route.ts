@@ -83,7 +83,7 @@ export async function GET() {
     readWorkspacePages((a,b)=>supabase.from("issued_block_diplomas").select("id,level_number,learner_name,block_title,issued_at").eq("user_id",user.id).order("id").range(a,b)),
     readWorkspacePages((a,b)=>supabase.from("organization_memberships").select("organization_id,display_name,role,reports_to,active").eq("user_id",user.id).order("organization_id").range(a,b)),
     readWorkspacePages((a,b)=>supabase.from("certificate_publications").select("certificate_id,public_id,display_name,title,issued_on,status,consented_at,updated_at").eq("user_id",user.id).order("certificate_id").range(a,b)),
-    supabase.from("cs_course_units").select("unit_index,choice,draft,version,updated_at").eq("user_id",user.id),
+    readWorkspacePages((a,b)=>supabase.from("cs_course_units").select("unit_index,choice,draft,version,updated_at").eq("user_id",user.id).order("unit_index").range(a,b)),
     readWorkspacePages((a,b)=>supabase.from("cs_course_attempts").select("id,score,passed,version,created_at").eq("user_id",user.id).order("id").range(a,b)),
     readWorkspacePages((a,b)=>supabase.from("cs_course_projects").select("id,draft,status,score,feedback,rubric,created_at,reviewed_at").eq("user_id",user.id).order("id").range(a,b)),
     readWorkspacePages((a,b)=>supabase.from("addon_billing_operations").select("addon_key,action,status,created_at,updated_at").eq("user_id",user.id).order("id").range(a,b)),
