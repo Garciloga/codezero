@@ -83,12 +83,16 @@ test('F09 and F10 reject any live key or production database in Stripe Test sand
    'http://127.0.0.1:3000','http://localhost:54322',
    'http://127.0.0.1:54321/other',
    'http://127.0.0.1:54321?debug=true',
-   'http://user:pass@127.0.0.1:54321/',
    'https://127.0.0.1:54321/'
  ]){
    assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:unsafe}),
      /ISOLATED_SUPABASE_REQUIRED/,unsafe);
  }
+ const credentialedLocal=new URL('http://127.0.0.1:54321/');
+ credentialedLocal.username='synthetic';
+ credentialedLocal.password='placeholder';
+ assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:credentialedLocal.href}),
+   /ISOLATED_SUPABASE_REQUIRED/);
  assert.equal(assertBillingSandboxConfig({...safe,SUPABASE_URL:'http://localhost:54321'}),true);
  assert.throws(()=>assertBillingSandboxConfig({...safe,
    NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:54321/alternate'}),
@@ -102,11 +106,16 @@ test('F09 and F10 reject any live key or production database in Stripe Test sand
    'http://sandbox.example.invalid',
    'https://sandbox.example.invalid/tenant',
    'https://sandbox.example.invalid?token=secret',
-   'https://user:pass@sandbox.example.invalid'
+   'https://sandbox.example.invalid/#unsafe'
  ]){
    assert.throws(()=>assertBillingSandboxConfig({...remote,SUPABASE_URL:unsafe}),
      /ISOLATED_SUPABASE_REQUIRED/,unsafe);
  }
+ const credentialedRemote=new URL(remote.SUPABASE_URL);
+ credentialedRemote.username='synthetic';
+ credentialedRemote.password='placeholder';
+ assert.throws(()=>assertBillingSandboxConfig({...remote,SUPABASE_URL:credentialedRemote.href}),
+   /ISOLATED_SUPABASE_REQUIRED/);
  assert.throws(()=>assertBillingSandboxConfig({...remote,
    GARCILOGA_PRODUCTION_SUPABASE_URL:'https://sandbox.example.invalid'}),
    /ISOLATED_SUPABASE_REQUIRED/);
