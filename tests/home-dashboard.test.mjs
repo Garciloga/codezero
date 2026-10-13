@@ -64,6 +64,21 @@ test('unmeasured assignments cannot masquerade as no assignments or zero progres
   );
 });
 
+test('unknown progress ordering ignores non-finite and out-of-range values', () => {
+  const people = [
+    {display_name: 'Zeta', total: 2, percent: -5, alert: null},
+    {display_name: 'Beta', total: 2, percent: Infinity, alert: null},
+    {display_name: 'Gamma', total: 2, percent: NaN, alert: null},
+    {display_name: 'Delta', total: 2, percent: null, alert: null},
+    {display_name: 'Alpha', total: 2, percent: 150, alert: null},
+  ];
+  assert.ok(people.every(person => personStatus(person) === 'unknown'));
+  assert.deepEqual(sortByAttention(people).map(person => person.display_name),
+    ['Alpha', 'Beta', 'Delta', 'Gamma', 'Zeta']);
+  assert.deepEqual(people.map(person => person.display_name),
+    ['Zeta', 'Beta', 'Gamma', 'Delta', 'Alpha']);
+});
+
 test('company and manager share one measured-progress denominator', () => {
   const team = [
     {total: 4, percent: null},
