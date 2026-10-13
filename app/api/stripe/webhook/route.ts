@@ -67,7 +67,11 @@ export async function POST(req: Request) {
     existing.updated_at &&
     now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
   ) {
-    return Response.json({ received: true, processing: true });
+    // Another worker owns this event. A 2xx acknowledgement would cause
+    // Stripe to stop retrying even if that worker crashes before committing.
+    return new Response("Webhook processing in progress", {
+      status: 503, headers: { "Retry-After": "60" },
+    });
   }
 
   if (existing) {
@@ -96,7 +100,11 @@ export async function POST(req: Request) {
 
     if (error) {
       if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
+        // Unique conflict is not proof of completion: the winner may still
+        // be processing. Ask Stripe to retry, then read the persisted status.
+        return new Response("Webhook claim in progress", {
+          status: 503, headers: { "Retry-After": "60" },
+        });
       }
       return new Response("Webhook claim failed", { status: 500 });
     }
