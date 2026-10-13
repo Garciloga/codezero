@@ -15,6 +15,8 @@ let chosenSubscriptionOwner = "fixture-user";
 let chosenProfileRows = 1;
 let chosenWebhookClaim = null;
 let chosenWebhookInsertConflict = false;
+let chosenWebhookClaimRows = 1;
+let chosenWebhookCompletionRows = 1;
 const writes = [];
 const subscriptionsRequested = [];
 
@@ -46,7 +48,8 @@ const db = {
           or(expression) {filters.push({or:expression});return query;},
           then(resolve,reject) {
             writes.push({table,operation:"update",value,options,filters});
-            return Promise.resolve({error:null,count:table==="profiles" ? chosenProfileRows : null}).then(resolve,reject);
+            const rows = table==="profiles" ? chosenProfileRows : table==="stripe_webhook_events" ? (value.status==="processing" ? chosenWebhookClaimRows : value.status==="processed" ? chosenWebhookCompletionRows : 1) : null;
+            return Promise.resolve({error:null,count:rows}).then(resolve,reject);
           }
         };
         return query;
