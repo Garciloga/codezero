@@ -36,10 +36,18 @@ const db = {
       async maybeSingle() {return {data:null,error:null};},
       async insert(value) {writes.push({table,operation:"insert",value});return {error:null};},
       update(value, options) {
-        return {eq:async()=>{
-          writes.push({table,operation:"update",value,options});
-          return {error:null,count:table==="profiles" ? chosenProfileRows : null};
-        }};
+        // Model PostgREST query chaining, including the subscription ownership
+        // predicate. These are isolated fixture calls, not real DB writes.
+        const filters=[];
+        const query={
+          eq(column,match) {filters.push({column,match});return query;},
+          or(expression) {filters.push({or:expression});return query;},
+          then(resolve,reject) {
+            writes.push({table,operation:"update",value,options,filters});
+            return Promise.resolve({error:null,count:table==="profiles" ? chosenProfileRows : null}).then(resolve,reject);
+          }
+        };
+        return query;
       }
     };
   }
@@ -117,9 +125,52 @@ test("checkout webhook refuses tier upgrades without a matching real subscriptio
       if (scenario.stored) {
         assert.equal(profileWrites[0].value.plan_name,scenario.stored);
         assert.equal(profileWrites[0].options?.count,"exact");
+        assert.ok(profileWrites[0].filters.some(f=>f.or==="stripe_subscription_id.is.null,stripe_subscription_id.eq.sub_fixture"),"checkout must use the current subscription guard");
         const eventStatus=scenario.profileRows===0?"failed":"processed";
         assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status===eventStatus));
       } else assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status==="failed"));
+    }
+  } finally {
+    if (oldKey===undefined) delete process.env[signingKeyName]; else process.env[signingKeyName]=oldKey;
+    if (oldWebhook===undefined) delete process.env[eventKeyName]; else process.env[eventKeyName]=oldWebhook;
+  }
+});
+
+
+test("subscription lifecycle events preserve a newer linked subscription",async()=>{
+  const signingKeyName=["STRIPE","SECRET","KEY"].join("_");
+  const eventKeyName=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const oldKey=process.env[signingKeyName];
+  const oldWebhook=process.env[eventKeyName];
+  process.env[signingKeyName]="fixture_only";
+  process.env[eventKeyName]="fixture_only";
+  try {
+    for (const eventType of ["customer.subscription.created","customer.subscription.updated","customer.subscription.deleted"]) {
+      for (const withMetadata of [true,false]) {
+        writes.length=0;
+        subscriptionsRequested.length=0;
+        chosenPrices=["price_pro"];
+        chosenSubscriptionStatus="active";
+        chosenSubscriptionCustomer="cus_fixture";
+        chosenSubscriptionOwner=withMetadata?"fixture-user":null;
+        chosenProfileRows=0; // an existing profile is linked to a newer subscription
+        events.push({
+          id:"evt_older_"+eventType+"_"+withMetadata,
+          type:eventType,
+          created:1791920000,
+          data:{object:{id:"sub_older",status:"active",customer:"cus_fixture",
+            metadata:withMetadata?{user_id:"fixture-user"}:{},cancel_at_period_end:false,
+            items:{data:[{price:{id:"price_pro"}}]}}}
+        });
+        const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+        assert.equal(response.status,200);
+        const profileUpdate=writes.find(w=>w.table==="profiles"&&w.operation==="update");
+        assert.ok(profileUpdate,"should attempt the guarded update");
+        assert.ok(profileUpdate.filters.some(f=>f.or==="stripe_subscription_id.is.null,stripe_subscription_id.eq.sub_older"),
+          "an old subscription must not overwrite the profile linked to a different subscription");
+        assert.ok(profileUpdate.filters.some(f=>f.column===(withMetadata?"id":"stripe_customer_id")),
+          "must bind the user or customer as well as the subscription");
+      }
     }
   } finally {
     if (oldKey===undefined) delete process.env[signingKeyName]; else process.env[signingKeyName]=oldKey;
