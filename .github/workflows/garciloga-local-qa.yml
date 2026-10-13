@@ -40,6 +40,11 @@ on:
       - lib/local-qa-csp.d.mts
       - next.config.ts
       - tests/garciloga-local-csp.test.mjs
+      - lib/next-step-empty.mjs
+      - lib/next-step-empty.d.mts
+      - app/components/next-step.tsx
+      - app/dashboard/page.tsx
+      - tests/garciloga-local-empty-dashboard.test.mjs
       - scripts/garciloga-local-signup-diagnostic.mjs
       - tests/garciloga-local-signup-diagnostic.test.mjs
       - scripts/garciloga-local-phase-a.mjs
@@ -101,6 +106,8 @@ jobs:
         run: node --test tests/garciloga-local-smoke.test.mjs
       - name: QA Content Security Policy exact-loopback browser connections only
         run: node --test tests/garciloga-local-csp.test.mjs
+      - name: Dashboard only reports completion when certified (offline)
+        run: node --test tests/garciloga-local-empty-dashboard.test.mjs
       - name: Sanitized local signup log classifier regression (offline)
         run: node --test tests/garciloga-local-signup-diagnostic.test.mjs
       - name: Phase A authenticated-service reachability mock contracts (no network)
