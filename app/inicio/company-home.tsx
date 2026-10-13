@@ -11,6 +11,7 @@ export type CompanyHomeData = {
   isOwner: boolean;
   people: TeamPerson[];
   contract: {seat_limit: number; plan_name: string | null; valid_until: string | null} | null;
+  contractState: 'active' | 'inactive' | 'unavailable';
 };
 
 function dateLabel(iso: string | null) {
@@ -44,7 +45,12 @@ export default function CompanyHome({data}: {data: CompanyHomeData}) {
         </div>
         <div className="inicio-next">
           <span className="inicio-next-label">Licencias</span>
-          {limit ? (
+          {data.contractState === 'unavailable' ? (
+            <>
+              <h2>Licencias no disponibles</h2>
+              <p className="inicio-muted" role="status">No pudimos consultar las licencias de esta empresa. Intenta de nuevo más tarde.</p>
+            </>
+          ) : limit ? (
             <>
               <h2>{`${used} de ${limit} en uso`}</h2>
               <div className="inicio-bar" role="img" aria-label={`${used} de ${limit} licencias en uso`}><i style={{width: `${seatPct}%`}}/></div>
@@ -53,7 +59,7 @@ export default function CompanyHome({data}: {data: CompanyHomeData}) {
           ) : (
             <>
               <h2>{used} {used === 1 ? 'persona' : 'personas'}</h2>
-              <p className="inicio-muted">No hay un contrato de licencias registrado para esta empresa.</p>
+              <p className="inicio-muted">No hay un contrato de licencias activo para esta empresa.</p>
             </>
           )}
           {data.isOwner && <Link prefetch={false} className="inicio-btn ghost" href={data.base + '/billing'}>Facturación y licencias</Link>}
