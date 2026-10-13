@@ -1,0 +1,39 @@
+# Financial draft verification only. No deployment, secrets, Stripe, SAT or remote Supabase.
+name: Garciloga Finance Draft QA
+on:
+  push:
+    branches:
+      - draft/garciloga-finance-billing-20261013
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: finance-draft-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  finance-pure-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Verify financial modules compile
+        run: npm run typecheck
+      - name: Finance pure and security unit tests
+        run: >
+          node --test
+          tests/finance-reconciliation.test.mjs
+          tests/finance-cfdi.test.mjs
+          tests/finance-export-security.test.mjs
+          tests/finance-integration-guards.test.mjs
+      - name: Preserve inherited accounting regressions
+        run: >
+          node --test
+          tests/finance-mx.test.mjs
+          tests/finance-planning.test.mjs
+          tests/finance-atomic-audit.test.mjs
