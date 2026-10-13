@@ -9,7 +9,8 @@
 export type RenewalEventType = "invoice.paid" | "invoice.payment_failed";
 export type RenewalInvoice = {
   id: string;
-  status: "paid" | "open" | "draft" | "void" | "uncollectible";
+  /** Stripe may add statuses; ONLY the literal paid grants renewal. */
+  status: string;
   customerId: string;
   subscriptionId: string;
   /** Found in the invoice lines, not just in subscription metadata. */
