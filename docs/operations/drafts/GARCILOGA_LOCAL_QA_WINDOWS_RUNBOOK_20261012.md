@@ -180,6 +180,28 @@ Abrir **solo** Supabase Studio local en `http://127.0.0.1:54323` y pegar la cons
 
 **Política:** no habilitar migraciones en `supabase/config.toml`, no aplicar correcciones ni crear usuarios sin el baseline local validado; conservar piloto 0/8 y comercial 0/17 E2E. Este es un desarrollo de QA en PR #68, no una validación comercial.
 
+### Paso 4C.4a · Inventario Data API y permisos explícitos (30/oct/2026)
+
+**Cambio de Supabase verificado:** desde el 30 de octubre de 2026, los proyectos existentes adoptan el modelo de **no exposición automática de nuevas tablas `public`**. Las tablas ya existentes conservan sus permisos previos; nuevas tablas requieren `GRANT` deliberado antes de acceder por Data API. Ver [changelog oficial](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically). El archivo histórico `002_learning_schema.sql` no establece por sí solo todos los GRANT del flujo académico: conciliar con migraciones posteriores y privilegios **efectivos** locales antes de inferir rutas accesibles. No conceder `ALL` a clientes por conveniencia.
+
+Se incorporó generador **sin conexión** `scripts/garciloga-local-data-api-access.mjs` y su contrato de regresión. Inspecciona las **13 tablas públicas** del conjunto de 15 indicadores original, tres roles (`anon`, `authenticated`, `service_role`) y cuatro verbos (SELECT, INSERT, UPDATE, DELETE). La tabla `codezero_private.organization_access` queda excluida expresamente porque no forma parte del esquema `public` expuesto en el sandbox. Son **39 filas del catálogo** cuando existen roles/objetos, y cada fila mantiene banderas de no certificación.
+
+En PowerShell, desde una copia limpia y únicamente para **generar SQL**:
+
+```powershell
+git pull --ff-only
+node --test tests/garciloga-local-data-api-access.test.mjs
+node scripts/garciloga-local-data-api-access.mjs | Set-Clipboard
+```
+
+Verificar manualmente el origen del SQL Editor **127.0.0.1:54323**, nunca dashboard remoto, y pegar exclusivamente allí. La consulta solo inspecciona `pg_catalog` y permisos PostgreSQL. **No hace grants, no altera RLS, no lee filas personales y no migra esquemas.**
+
+- `MISSING_LOCAL_TABLE` / `MISSING_LOCAL_ROLE`: infraestructura incompleta; no aprobar el caso.
+- `RLS_DISABLED_REVIEW`: bloquear cualquier operación client-side antes de revisión.
+- `EFFECTIVE_ACCESS_NEEDS_REVIEW`: el permiso efectivo está observado, pero NO se sabe si existe `GRANT` explícito en todas las migraciones, si la política es correcta o si los flujos funcionan.
+
+**Importante:** el repositorio puede contener GRANT en otros archivos y el inventario no demuestra procedencia histórica ni ejecución del esquema. No aplicar migraciones ni alterar permisos en esta fase, y mantener `safe_to_apply_migrations=false`, 0/8 E2E piloto y 0/17 E2E comercial hasta pruebas con identidades ficticias y revisión separada.
+
 ### Paso 4C.5 · Fase A: primeras pruebas reales en Windows, sin usuarios
 
 Después de confirmar `safe_local_bindings=true` con Docker Desktop en `Localhost only`, la base de pruebas local activa y `[db.migrations] enabled=false`, ejecutar desde la carpeta de Garciloga:
