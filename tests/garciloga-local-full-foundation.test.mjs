@@ -46,3 +46,11 @@ test('CLI requires explicit local flags',()=>{
     err.status===2&&err.stdout.includes('EXPLICIT_LOCAL_FLAG_REQUIRED'));
   assert.throws(()=>buildFullFoundationSql([]),/MISSING_LOCAL_SQL_MODULE/);
 });
+
+test('only local Supabase Studio snippets are ignored; audited schema stays versioned',()=>{
+  const ignore=readFileSync(root+'/.gitignore','utf8');
+  const rules=ignore.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
+  assert.equal(rules.filter(x=>x==='/supabase/snippets/').length,1);
+  assert.ok(!rules.some(x=>x.includes('supabase/migrations') ||
+    x.includes('supabase/local_qa_drafts') || x==='/supabase/'));
+});
