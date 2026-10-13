@@ -12,6 +12,7 @@ let chosenPrices = [];
 let chosenSubscriptionStatus = "active";
 let chosenSubscriptionCustomer = "cus_fixture";
 let chosenSubscriptionOwner = "fixture-user";
+let chosenProfileRows = 1;
 const writes = [];
 const subscriptionsRequested = [];
 
@@ -34,8 +35,11 @@ const db = {
       eq() {return this;},
       async maybeSingle() {return {data:null,error:null};},
       async insert(value) {writes.push({table,operation:"insert",value});return {error:null};},
-      update(value) {
-        return {eq:async()=>{writes.push({table,operation:"update",value});return {error:null};}};
+      update(value, options) {
+        return {eq:async()=>{
+          writes.push({table,operation:"update",value,options});
+          return {error:null,count:table==="profiles" ? chosenProfileRows : null};
+        }};
       }
     };
   }
@@ -78,6 +82,7 @@ test("checkout webhook refuses tier upgrades without a matching real subscriptio
       {claim:"starter",prices:["price_starter","price_pro"],status:500,stored:null},
       {claim:"enterprise",prices:["price_unknown"],status:500,stored:null},
       {claim:"starter",prices:["price_starter"],status:200,stored:"starter"},
+      {claim:"starter",prices:["price_starter"],profileRows:0,status:500,stored:"starter"},
       {claim:"pro",prices:["price_pro"],status:200,stored:"pro"},
       {claim:"starter",prices:["price_starter"],subscriptionStatus:"canceled",status:500,stored:null},
       {claim:"pro",prices:["price_pro"],subscriptionStatus:"incomplete",status:500,stored:null},
@@ -93,6 +98,7 @@ test("checkout webhook refuses tier upgrades without a matching real subscriptio
       chosenSubscriptionStatus=scenario.subscriptionStatus ?? "active";
       chosenSubscriptionCustomer=scenario.subscriptionCustomer ?? "cus_fixture";
       chosenSubscriptionOwner=Object.hasOwn(scenario,"subscriptionUser") ? scenario.subscriptionUser : "fixture-user";
+      chosenProfileRows=scenario.profileRows ?? 1;
       events.push({
         id:"evt_fixture_"+scenario.claim+"_"+scenario.prices.join("_"),
         type:"checkout.session.completed",
@@ -110,7 +116,9 @@ test("checkout webhook refuses tier upgrades without a matching real subscriptio
       assert.equal(profileWrites.length,scenario.stored?1:0);
       if (scenario.stored) {
         assert.equal(profileWrites[0].value.plan_name,scenario.stored);
-        assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status==="processed"));
+        assert.equal(profileWrites[0].options?.count,"exact");
+        const eventStatus=scenario.profileRows===0?"failed":"processed";
+        assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status===eventStatus));
       } else assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.operation==="update"&&x.value.status==="failed"));
     }
   } finally {
