@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - scripts/garciloga-local-qa-preflight.mjs
+      - scripts/garciloga-local-port-audit.mjs
       - scripts/garciloga-local-schema-inventory.mjs
       - scripts/garciloga-local-db-readiness.mjs
       - scripts/garciloga-local-smoke.mjs
@@ -15,6 +16,7 @@ on:
       - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
       - tests/garciloga-windows-network-contract.test.mjs
+      - tests/garciloga-local-port-audit.test.mjs
       - scripts/windows/garciloga-local-qa.ps1
       - supabase/config.toml
       - docs/operations/drafts/GARCILOGA_LOCAL_QA_WINDOWS_RUNBOOK_20261012.md
@@ -47,6 +49,8 @@ jobs:
         run: node --test tests/garciloga-local-smoke.test.mjs
       - name: Windows Docker network bootstrap contracts (static, no Docker)
         run: node --test tests/garciloga-windows-network-contract.test.mjs
+      - name: Reject published Docker ports on non-loopback interfaces
+        run: node --test tests/garciloga-local-port-audit.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
