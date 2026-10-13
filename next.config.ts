@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { codeRuntimeConfiguration } from "./lib/code-runtime-policy";
+import { localQaConnectSources } from "./lib/local-qa-csp.mjs";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -17,7 +18,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self' data:",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      `connect-src 'self' https://*.supabase.co wss://*.supabase.co${localQaConnectSources(process.env)}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "object-src 'none'",
