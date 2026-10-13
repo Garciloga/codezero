@@ -97,4 +97,28 @@ process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/01
 ' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
  echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
 fi
-echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
+# Additive profile parity rehearsal on a disposable DB with a synthetic user.
+# Real user records and Windows are NOT touched by this CI job.
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  < supabase/local_qa_drafts/060_profile_parity_additive.sql >/dev/null 2>&1; then
+  :
+else
+  echo "PROFILE_PARITY_SQL_FAILED" >&2; exit 1
+fi
+parity="$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "select (p.full_name='QA Synthetic' and p.plan_name='free' and p.status='active' and
+ p.avatar_version is null and p.billing_status is null and
+ p.learning_position_key is null and p.stripe_cancel_at_period_end=false and
+ not has_column_privilege('authenticated','public.profiles','avatar_version','UPDATE') and
+ not has_column_privilege('authenticated','public.profiles','billing_status','UPDATE') and
+ not has_column_privilege('authenticated','public.profiles','learning_position_key','UPDATE') and
+ not has_column_privilege('authenticated','public.profiles','stripe_cancel_at_period_end','UPDATE') and
+ (select count(*) from public.usage_monthly u where u.user_id=p.id)=1)::text
+ from public.profiles p")"
+[[ "$parity" == "t" || "$parity" == "true" ]] ||
+ { echo "PROFILE_PARITY_DATA_OR_GRANTS_FAILED" >&2; exit 1; }
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  < supabase/local_qa_drafts/060_profile_parity_additive.sql >/dev/null 2>&1; then
+  echo "PROFILE_PARITY_DUPLICATE_SQL_ALLOWED" >&2; exit 1
+fi
+echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"profile_parity_additive_pass":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
