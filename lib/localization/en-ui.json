@@ -1989,5 +1989,9 @@
   "No pudimos consultar las visitas de este periodo.": "We couldn't load visit counts for this period.",
   "sin evaluación": "not assessed",
   "{0} de 100": "{0} out of 100",
-  "+{0} en 30 días": "+{0} in 30 days"
+  "+{0} en 30 días": "+{0} in 30 days",
+  "Licencias no disponibles": "Licenses unavailable",
+  "No pudimos consultar las licencias de esta empresa. Intenta de nuevo más tarde.": "We couldn't load this company's licenses. Please try again later.",
+  "No hay un contrato de licencias activo para esta empresa.": "There is no active license contract for this company.",
+  "No. Puedes comenzar desde cero con programas por puesto, como Customer Success, Onboarding o Soporte. Practicarás procesos, situaciones laborales y decisiones; programación e integraciones son especializaciones opcionales.": "No. You can start from scratch with role-based programs such as Customer Success, Onboarding or Support. You'll practice workflows, workplace scenarios and decisions; programming and integrations are optional specializations."
 }
