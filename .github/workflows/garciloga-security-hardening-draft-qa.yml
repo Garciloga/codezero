@@ -29,8 +29,10 @@ jobs:
       - name: All unit regressions
         run: npm test
       - name: TypeScript
+        if: success() || failure()
         run: npm run typecheck
       - name: Build (dummy public values, no remote connections)
+        if: success() || failure()
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
