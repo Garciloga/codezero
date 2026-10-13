@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../lib/supabase";
 import { updatePasswordForVerifiedRecovery } from "../../lib/account-recovery-guard";
+import { MINIMUM_NEW_PASSWORD_LENGTH } from "../../lib/account-password-policy";
 import { useRouter } from "next/navigation";
 
 type LinkStatus = "checking" | "ready" | "invalid";
@@ -115,8 +116,8 @@ export default function ResetPasswordPage() {
       setMsg("El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo desde Iniciar sesión.");
       return;
     }
-    if (password.length < 8) {
-      setMsg("Usa una contraseña de al menos 8 caracteres.");
+    if (password.length < MINIMUM_NEW_PASSWORD_LENGTH) {
+      setMsg(`Usa una contraseña de al menos ${MINIMUM_NEW_PASSWORD_LENGTH} caracteres.`);
       return;
     }
     if (password !== confirm) {
@@ -162,10 +163,10 @@ export default function ResetPasswordPage() {
         {linkStatus === "ready" && (
           <form onSubmit={submit} className="grid" aria-busy={busy}>
             <label htmlFor="new-password">Nueva contraseña</label>
-            <input id="new-password" type="password" autoComplete="new-password" minLength={8}
+            <input id="new-password" type="password" autoComplete="new-password" minLength={MINIMUM_NEW_PASSWORD_LENGTH}
               value={password} onChange={event => setPassword(event.target.value)} required disabled={busy} />
             <label htmlFor="confirm-password">Confirmar contraseña</label>
-            <input id="confirm-password" type="password" autoComplete="new-password" minLength={8}
+            <input id="confirm-password" type="password" autoComplete="new-password" minLength={MINIMUM_NEW_PASSWORD_LENGTH}
               value={confirm} onChange={event => setConfirm(event.target.value)} required disabled={busy} />
             <button className="btn" type="submit" disabled={busy}>{busy ? "Guardando..." : "Guardar contraseña"}</button>
           </form>
