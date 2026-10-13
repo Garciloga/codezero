@@ -32,9 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Setup disposable Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3.0.1
         with:
-          version: latest
+          version: 2.84.2
       - name: Confirm Docker and local sandbox config
         run: |
           docker info >/dev/null
@@ -51,7 +51,12 @@ jobs:
         run: node scripts/garciloga-isolated-auth-tenant-http-e2e.mjs --run
       - name: Destroy all disposable containers without backup
         if: always()
-        run: supabase stop --no-backup
+        run: |
+          if command -v supabase >/dev/null 2>&1; then
+            supabase stop --no-backup
+          else
+            echo 'Supabase CLI not installed; no sandbox containers created by this job.'
+          fi
 
 # No external Supabase project, Vercel, paid services, live Stripe, SMTP or production migration.
 # The fixture tests local infrastructure, not the full production schema.
