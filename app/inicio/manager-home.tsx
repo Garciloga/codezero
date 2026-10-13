@@ -107,7 +107,7 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
           <h2 id="calor-title">Mapa de calor de brechas</h2>
           <p className="inicio-muted">Calificación promedio (0 a 100) de cada persona por competencia. Las celdas claras con número rojo son las brechas.</p>
           {heat.names.length ? (
-            <div className="inicio-table">
+            <div className="inicio-table" role="region" aria-label="Tabla de competencias desplazable" tabIndex={0}>
               <div className="inicio-heat" role="table" aria-label="Competencias por persona">
                 <div className="inicio-heat-row" role="row" style={{gridTemplateColumns: cols}}>
                   <span role="columnheader"><span className="sr-only">Persona</span></span>
@@ -116,12 +116,12 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
                 {heat.rows.map(r => (
                   <div key={r.user_id} className="inicio-heat-row" role="row" style={{gridTemplateColumns: cols}}>
                     <span role="rowheader" style={{fontWeight: 600, fontSize: 14}} translate="no">{r.display_name}</span>
-                    {r.cells.map(c => <span key={c.name} role="cell" aria-label={`${c.name}: ${c.score === null ? 'sin evaluación' : `${c.score} de 100`}`} className={`inicio-cell ${c.band}`}>{c.score ?? '—'}</span>)}
+                    {r.cells.map(c => <span key={c.name} role="cell" aria-label={`${r.display_name}, ${c.name}: ${c.score === null ? 'sin evaluación' : `${c.score} de 100`}`} className={`inicio-cell ${c.band}`}>{c.score ?? '—'}</span>)}
                   </div>
                 ))}
                 <div className="inicio-heat-row" role="row" style={{gridTemplateColumns: cols, borderTop: '1px dashed var(--i-line)', paddingTop: 6}}>
                   <span role="rowheader" style={{fontWeight: 700, fontSize: 14}}>Promedio</span>
-                  {heat.averages.map(a => <span key={a.name} role="cell" style={{textAlign: 'center', fontWeight: 700, color: a.average !== null && a.average < 50 ? 'var(--i-bad)' : undefined}}>{a.average ?? '—'}</span>)}
+                  {heat.averages.map(a => <span key={a.name} role="cell" aria-label={`${a.name}: ${a.average === null ? 'sin evaluación' : `${a.average} de 100`}`} style={{textAlign: 'center', fontWeight: 700, color: a.average !== null && a.average < 50 ? 'var(--i-bad)' : undefined}}>{a.average ?? '—'}</span>)}
                 </div>
               </div>
             </div>

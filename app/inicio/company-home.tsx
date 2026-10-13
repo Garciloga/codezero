@@ -79,7 +79,9 @@ export default function CompanyHome({data}: {data: CompanyHomeData}) {
           {groups.length ? groups.map(g => (
             <div className="inicio-meter" key={g.name}>
               <div className="inicio-stack"><span style={{fontWeight: 700}}>{g.name}</span><small>{g.people} {g.people === 1 ? 'persona' : 'personas'}</small></div>
-              <div className={`inicio-bar ${g.percent !== null && g.percent < 40 ? 'bad' : ''}`}><i style={{width: `${g.percent ?? 0}%`}}/></div>
+              {g.percent === null
+                ? <span className="inicio-meter-unknown">Avance pendiente de medición</span>
+                : <div className={`inicio-bar ${g.percent < 40 ? 'bad' : ''}`} role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.percent}><i style={{width: `${g.percent}%`}}/></div>}
               <b>{g.percent === null ? '—' : `${g.percent}%`}</b>
             </div>
           )) : <p className="inicio-empty">Todavía no hay personas en la empresa.</p>}
@@ -111,7 +113,7 @@ export default function CompanyHome({data}: {data: CompanyHomeData}) {
             {top.length ? top.map(c => (
               <div className="inicio-meter" key={c.name}>
                 <div className="inicio-stack"><span style={{fontWeight: 600, fontSize: 14}}>{c.name}</span><small>{c.people} {c.people === 1 ? 'persona' : 'personas'}</small></div>
-                <div className={`inicio-bar ${c.average < 50 ? 'bad' : ''}`}><i style={{width: `${c.average}%`}}/></div>
+                <div className={`inicio-bar ${c.average < 50 ? 'bad' : ''}`} role="progressbar" aria-label={c.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={c.average}><i style={{width: `${c.average}%`}}/></div>
                 <b>{c.average}</b>
               </div>
             )) : <p className="inicio-empty">Las competencias aparecen cuando haya actividades calificadas.</p>}

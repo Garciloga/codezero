@@ -332,3 +332,22 @@ test('role summaries never claim team health or certificates without evidence', 
   assert.match(student, /data\.certificates === 1 \? 'Certificado obtenido/);
   assert.match(student, /data\.certificates === null \? 'No pudimos consultar tus certificados/);
 });
+
+test('company charts expose numeric evidence and do not render unknown values as zero', () => {
+  const company = readFileSync('app/inicio/company-home.tsx','utf8');
+  const css = readFileSync('app/inicio/inicio.css','utf8');
+  assert.match(company, /g\.percent === null[\s\S]*?Avance pendiente de medición/);
+  assert.match(company, /role="progressbar" aria-label=\{g\.name\} aria-valuemin=\{0\} aria-valuemax=\{100\} aria-valuenow=\{g\.percent\}/);
+  assert.match(company, /role="progressbar" aria-label=\{c\.name\} aria-valuemin=\{0\} aria-valuemax=\{100\} aria-valuenow=\{c\.average\}/);
+  assert.doesNotMatch(company, /width: `\$\{g\.percent \?\? 0\}%`/);
+  assert.match(css, /\.inicio-meter>\.inicio-bar,\.inicio-meter>\.inicio-meter-unknown/);
+});
+
+test('competency heatmap scrolling and scores have keyboard and screen reader affordances', () => {
+  const manager = readFileSync('app/inicio/manager-home.tsx','utf8');
+  const css = readFileSync('app/inicio/inicio.css','utf8');
+  assert.match(manager, /className="inicio-table" role="region" aria-label="Tabla de competencias desplazable" tabIndex=\{0\}/);
+  assert.match(manager, /aria-label=\{`\$\{r\.display_name\}, \$\{c\.name\}:/);
+  assert.match(manager, /aria-label=\{`\$\{a\.name\}: \$\{a\.average === null/);
+  assert.match(css, /\.inicio \[tabindex="0"\]:focus-visible/);
+});

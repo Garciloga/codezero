@@ -2003,5 +2003,7 @@
   "Aún no hay formación asignada al equipo.": "No training has been assigned to your team yet.",
   "No hay alertas registradas por ahora.": "There are no recorded alerts at the moment.",
   "Se necesitan dos competencias para comparar": "At least two competencies are needed for comparison",
-  "Aún no tienes certificados. Revisa los requisitos de certificación de tu ruta.": "You don't have any certificates yet. Review your learning path's certification requirements."
+  "Aún no tienes certificados. Revisa los requisitos de certificación de tu ruta.": "You don't have any certificates yet. Review your learning path's certification requirements.",
+  "Tabla de competencias desplazable": "Scrollable competency table",
+  "Avance pendiente de medición": "Progress not yet measured"
 }
