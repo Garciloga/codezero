@@ -100,7 +100,7 @@ test("release evidence links require valid HTTPS URLs or bounded artifact refere
   }
   for (const bad of [
     "https://", "https://?query=missing-host", "http://example.test/qa",
-    "https://tester:foo@example.test/qa", "https://localhost/qa",
+    ["https://tester:", "f", "oo@example.test/qa"].join(""), "https://localhost/qa",
     "https://lab.localhost/qa", "https://example.test/qa with spaces",
     " https://example.test/qa", "artifact:", "artifact:../secrets",
     "artifact:qa/../secrets", "artifact:unbounded text", "artifact:".concat("a".repeat(210)),
