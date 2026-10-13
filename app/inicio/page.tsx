@@ -15,7 +15,7 @@ import {pendingProductRoadmap} from '../../lib/product-roadmap';
 import {workspaceProductionEnabled} from '../../lib/workspace-sandbox';
 import {codeRuntimeConfiguration} from '../../lib/code-runtime-policy';
 import {localeContext} from '../../lib/localization/server';
-import {HOME_VIEW_LABELS, availableHomeViews, greeting, resolveHomeView, type HomeView} from '../../lib/home-dashboard';
+import {HOME_VIEW_LABELS, availableHomeViews, greeting, lessonProgress, resolveHomeView, type HomeView} from '../../lib/home-dashboard';
 import StudentHome, {type StudentHomeData} from './student-home';
 import ManagerHome, {type TeamPerson} from './manager-home';
 import CompanyHome from './company-home';
@@ -156,12 +156,12 @@ async function studentData(userId: string, orgId: string | null, name: string, h
     // The progress read may fail or the training feature may be disabled. Never turn that into 0%.
     const completed = state?.completed ?? null;
     const progress = state?.progress[program.key];
-    const done = completed ? program.lessons.filter(l => completed.has(l.key)).length : null;
+    const {done, percent} = lessonProgress(program.lessons, completed);
     const next = completed ? program.lessons.find(l => !completed.has(l.key) && (l.level === 1 || Boolean(progress?.passed.has(l.level - 1)))) : null;
     const orgPart = orgId ? '&organization_id=' + encodeURIComponent(orgId) : '';
     position = {
       title: program.title,
-      percent: done === null || !program.lessons.length ? null : Math.round((done / program.lessons.length) * 100),
+      percent,
       done,
       total: program.lessons.length,
       nextTitle: next ? next.title[locale] ?? next.title.es ?? null : null,
