@@ -99,6 +99,7 @@ jobs:
         run: |
           node --check scripts/garciloga-local-qa-preflight.mjs
           node --check scripts/garciloga-local-smoke.mjs
+          node --check scripts/garciloga-local-env-prepare.mjs
       - name: Local-only guard safety regressions
         run: node --test tests/garciloga-local-qa-preflight.test.mjs
       - name: Secret-safe local Supabase environment preparation contracts (offline)

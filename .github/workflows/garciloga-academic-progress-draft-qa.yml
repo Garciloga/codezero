@@ -1,0 +1,48 @@
+name: Garciloga Academic Progress Draft QA
+on:
+  push:
+    branches:
+      - draft/garciloga-reconciliacion-academica-20261013
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academic-progress-draft-qa
+  cancel-in-progress: true
+
+jobs:
+  academic-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run predev
+      - name: Persistence security regressions (offline)
+        run: node --test tests/garciloga-academic-progress-checkpoint.test.mjs tests/garciloga-academic-progress-promotion.test.mjs
+      - name: Compile-time contract
+        run: npm run typecheck
+      - name: Bundled site compilation with local-only dummy values
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_QAOnlyDummyValue111111111111
+          SUPABASE_SECRET_KEY: ${{ format('sb_{0}_{1}_qa_only', 'secret', github.run_id) }}
+        run: npm run build
+
+  academic-postgres-rehearsal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Disposable, no-network Postgres 17 guarded SQL and cross-user RLS
+        env:
+          GARCILOGA_DISPOSABLE_PG_REHEARSAL: "1"
+        run: bash scripts/qa-full-foundation-postgres-ci.sh

@@ -80,18 +80,20 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
     .eq("status", "published")
     .order("sort_order", { ascending: true });
 
+  if (lessonsError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
   const lessonList = (lessons ?? []) as Lesson[];
   const lessonIds = lessonList.map((lesson) => lesson.id);
 
   let completedLessonIds = new Set<number>();
 
   if (lessonIds.length > 0) {
-    const { data: progressRows } = await supabase
+    const { data: progressRows, error: progressError } = await supabase
       .from("lesson_progress")
       .select("lesson_id, status")
       .eq("user_id", user.id)
       .in("lesson_id", lessonIds);
 
+    if (progressError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
     completedLessonIds = new Set(
       (progressRows ?? [])
         .filter((row: any) => row.status === "completed")
@@ -270,13 +272,6 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
                 </li>
               ))}
             </ul>
-          </div>
-        )}
-
-        {lessonsError && (
-          <div className="card" style={{ marginBottom: 16 }}>
-            <b>No se pudieron cargar las lecciones.</b>
-            <p className="muted">{lessonsError.message}</p>
           </div>
         )}
 

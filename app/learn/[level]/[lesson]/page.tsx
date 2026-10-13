@@ -1,6 +1,7 @@
 import {effectiveLearningPlan} from "../../../../lib/company-learning-server";
 import LearningCompanion from "../../../components/learning-companion";
 import StudyGuide from "../../../components/study-guide";
+import LessonCheckpoint from "../../../components/lesson-checkpoint";
 import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -92,12 +93,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
       ? lessons[currentIndex + 1]
       : null;
 
-  const { data: progressRows } = await supabase
+  const { data: progressRows, error: progressError } = await supabase
     .from("lesson_progress")
     .select("lesson_id, status, verified_at")
     .eq("user_id", user.id)
     .in("lesson_id", lessons.map((item: any) => item.id));
 
+  if (progressError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
   const completedLessons = new Set<number>(
     (progressRows ?? []).filter((row: any) => row.status === "completed").map((row: any) => Number(row.lesson_id))
   );
@@ -121,13 +123,14 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
   let attempts: any[] = [];
 
   if (exerciseIds.length > 0) {
-    const { data } = await supabase
+    const { data, error: attemptError } = await supabase
       .from("exercise_attempts")
       .select("exercise_id, answer, is_correct, created_at")
       .eq("user_id", user.id)
       .in("exercise_id", exerciseIds)
       .order("created_at", { ascending: false });
 
+    if (attemptError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
     attempts = data ?? [];
   }
 
@@ -139,6 +142,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
       latestAttemptByExercise.set(exerciseId, attempt);
     }
   }
+
+  // Draft-only reading checkpoint, deliberately separate from graded evidence.
+  const checkpointEnabled = process.env.CODEZERO_ACADEMIC_PROGRESS_DRAFT === "1" && workspaceSandboxEnabled();
+  const { data: readingCheckpoint, error: checkpointError } = checkpointEnabled
+    ? await supabase.from("academic_lesson_checkpoints").select("reading_percent")
+      .eq("user_id", user.id).eq("lesson_id", currentLesson.id).maybeSingle()
+    : { data: null, error: null };
 
   const isCompleted = progress?.status === "completed";
   const passedExercises = new Set<number>(attempts.filter((item) => item.is_correct === true).map((item) => Number(item.exercise_id)));
@@ -248,6 +258,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
           <p style={{ lineHeight: 1.75, whiteSpace: "pre-wrap" }}>
             {currentLesson.content}
           </p>
+          {checkpointEnabled && !checkpointError && (
+            <LessonCheckpoint lessonId={Number(currentLesson.id)}
+              initialPercent={Number(readingCheckpoint?.reading_percent ?? 0)} />
+          )}
+          {checkpointEnabled && checkpointError && (
+            <p role="alert" className="muted">Tu punto de lectura no está disponible todavía. El progreso verificado se conserva aparte.</p>
+          )}
 
           <div style={{ marginTop: 28 }}>
             {isCompleted ? (

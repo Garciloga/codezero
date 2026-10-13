@@ -70,26 +70,29 @@ export default async function Dashboard({ searchParams }: PageProps) {
     .select("id, level_number, slug, title, description, estimated_hours")
     .order("level_number", { ascending: true });
 
+  if (levelsError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
   const learningLevels = (levels ?? []) as Level[];
 
-  const { data: lessons } = await supabase
+  const { data: lessons, error: lessonsError } = await supabase
     .from("lessons")
     .select("id, level_id, slug, title, estimated_minutes, sort_order")
     .eq("status", "published").order("sort_order");
 
+  if (lessonsError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
   const lessonRows = lessons ?? [];
   const lessonIds = lessonRows.map((lesson: any) => lesson.id);
 
   let completedLessonIds = new Set<number>();
 
   if (lessonIds.length > 0) {
-    const { data: progressRows } = await supabase
+    const { data: progressRows, error: progressError } = await supabase
       .from("lesson_progress")
       .select("lesson_id, status")
       .eq("user_id", user.id)
       .eq("status", "completed")
       .in("lesson_id", lessonIds);
 
+    if (progressError) throw new Error("ACADEMIC_PROGRESS_UNAVAILABLE");
     completedLessonIds = new Set(
       (progressRows ?? []).map((row: any) => Number(row.lesson_id))
     );
@@ -231,13 +234,6 @@ export default async function Dashboard({ searchParams }: PageProps) {
           <div className="stat">{overallProgress}%</div>
         </div>
       </div>
-
-      {levelsError && (
-        <div className="card" style={{ marginTop: 18 }}>
-          <b>No se pudieron cargar los niveles.</b>
-          <p className="muted">{levelsError.message}</p>
-        </div>
-      )}
 
       <section id="my-learning-path" style={{ marginTop: 32,scrollMarginTop:100 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 16, marginBottom: 16 }}>
