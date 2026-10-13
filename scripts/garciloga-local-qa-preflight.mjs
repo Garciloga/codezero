@@ -81,8 +81,9 @@ export function inspectLocalQa(env, configText) {
       !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
     errors.push('LOCAL_PUBLISHABLE_KEY_REQUIRED');
   }
-  if (typeof env.SUPABASE_SECRET_KEY !== 'string' ||
-      !env.SUPABASE_SECRET_KEY.startsWith('sb_' + 'se' + 'cret_')) {
+  const localKey = env.SUPABASE_SECRET_KEY;
+  if (typeof localKey !== 'string' ||
+      !localKey.startsWith('sb_' + 'se' + 'cret_')) {
     errors.push('LOCAL_SECRET_KEY_REQUIRED');
   }
   if (DENIED_ENV.some(key => Boolean(env[key]))) errors.push('CLOUD_OR_PAYMENT_ENV_DISALLOWED');
