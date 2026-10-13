@@ -23,7 +23,7 @@ Este documento describe implementación en código, no disponibilidad para clien
 | Objetivos internos | `first_response_due_at`, `resolution_due_at` | Horas corridas por prioridad, vencimientos en bandeja, sin promesas comerciales |
 | Seguridad | API / SQL / RLS | Origen + sesión + perfil + cuotas + columnas públicas limitadas |
 | Concurrencia y rollback | RPC SQL + PGlite | Bloqueo `FOR UPDATE`, todo o nada con auditoría transaccional |
-| Idiomas | `lib/support-ops-copy.ts` | ES, EN, PT, FR con etiquetas de estados, acciones e historial |
+| Idiomas | `lib/localization/support-ops-copy.ts` | ES, EN, PT, FR con etiquetas de estados, acciones e historial |
 | Legacy | `app/api/admin/support/tickets/update/route.ts` | Inactivo cuando nuevo módulo sandbox está habilitado |
 | Automatización QA | `scripts/support-operator-db-check.mjs` + workflow | PostgreSQL efímero; no toca proyectos alojados ni usuarios reales |
 
