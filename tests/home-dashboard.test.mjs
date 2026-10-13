@@ -260,3 +260,20 @@ test('new home is private, counted as dashboard usage and linked from navigation
   assert.match(readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Inicio", "\/inicio", "home"\]/);
   assert.match(readFileSync('app/(public)/login/page.tsx', 'utf8'), /router\.push\("\/inicio"\)/);
 });
+
+test('student home distinguishes unreadable counts from verified zero', () => {
+  const loader = readFileSync('app/inicio/page.tsx', 'utf8');
+  const student = readFileSync('app/inicio/student-home.tsx', 'utf8');
+
+  // A failed notice query is not equivalent to zero unread notices.
+  assert.match(loader, /optional\(loadNotices, null\)/);
+  assert.match(loader, /unread: notices === null \? null : unread\.length/);
+  assert.match(student, /data\.unread === null \? 'Avisos no disponibles'/);
+  assert.match(student, /data\.unread === null \? 'No pudimos consultar tus avisos/);
+
+  // A successful zero count remains zero, but a failed certificate read remains unknown.
+  assert.match(loader, /return count \?\? 0;\s*\}, null\)/);
+  assert.match(student, /data\.certificates === null \? 'Certificados no disponibles'/);
+  assert.match(student, /data\.certificates \?\? '—'/);
+  assert.match(student, /data\.certificates === null \? 'No pudimos consultar tus certificados/);
+});
