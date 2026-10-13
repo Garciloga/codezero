@@ -14,7 +14,7 @@ function loadTs(file, requireStub = () => { throw new Error("Unexpected import")
 }
 const {readWorkspacePages} = loadTs("lib/workspace-pages.ts");
 
-function mockRoute({brokenPage = null} = {}) {
+function mockRoute({brokenPage = null, workspaceActive = false} = {}) {
   const calls = new Map();
   const rows = {
     profiles: [{id:"user-a",email:"a@example.test",status:"active"}],
@@ -23,8 +23,12 @@ function mockRoute({brokenPage = null} = {}) {
     lesson_progress: Array.from({length:1001}, (_,i)=>({id:i+1,user_id:"user-a",lesson_id:i+1})),
     project_submissions: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a",project_id:i+1})),
     certificates: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a"})),
+    cs_course_attempts: Array.from({length:1201}, (_,i)=>({id:i+1,user_id:"user-a",score:i})),
+    cs_course_projects: Array.from({length:1001}, (_,i)=>({id:i+1,user_id:"user-a",status:"draft"})),
+    addon_billing_operations: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a",action:"synthetic"})),
   };
   rows.exercise_attempts.push({id:2000,user_id:"user-b",exercise_id:"private",answer:"NEVER_EXPORT"});
+  rows.cs_course_attempts.push({id:2000,user_id:"user-b",score:99999});
   function query(name) {
     const table = rows[name] ?? [];
     const filters = [];
@@ -63,7 +67,7 @@ function mockRoute({brokenPage = null} = {}) {
       "../../../../lib/admin": {createAdminSupabase:()=>db},
       "next/server": {NextResponse:{json:(body,opts={})=>Response.json(body,{status:opts.status??200,headers:opts.headers})}},
       "../../../../lib/supabase-server": {createServerSupabase:async()=>db},
-      "../../../../lib/workspace-sandbox": {workspaceEnabled:()=>false},
+      "../../../../lib/workspace-sandbox": {workspaceEnabled:()=>workspaceActive},
       "../../../../lib/rate-limit": {consumeRateLimit:async()=>({allowed:true})},
       "../../../../lib/role-training-policy": {roleTrainingEnabled:()=>false},
       "../../../../lib/workspace-pages": {readWorkspacePages},
@@ -103,4 +107,25 @@ test("pagination helper detects non-terminating results instead of silently trun
   const result = await readWorkspacePages(async()=>({data:Array.from({length:500},()=>1),error:null}));
   assert.equal(result.data,null);
   assert.equal(result.error.message,"ROSTER_TOO_LARGE");
+});
+
+test("profile export pages high-volume Customer Success and addon records in active workspace", async () => {
+  const {GET,calls} = mockRoute({workspaceActive:true});
+  const response = await GET();
+  assert.equal(response.status,200);
+  const body = await response.json();
+  assert.equal(body.workspace.customer_success.attempts.length,1201);
+  assert.equal(body.workspace.customer_success.projects.length,1001);
+  assert.equal(body.workspace.billing_operations.length,501);
+  assert.equal(body.workspace.customer_success.attempts.some(x=>x.score===99999),false);
+  for(const name of ["cs_course_attempts","cs_course_projects"])
+    assert.equal(calls.get(name),3,name+" must read all 3 pages");
+  assert.equal(calls.get("addon_billing_operations"),2);
+});
+
+test("workspace export also fails closed after a later page fails", async () => {
+  const {GET} = mockRoute({workspaceActive:true,brokenPage:"cs_course_attempts"});
+  const response = await GET();
+  assert.equal(response.status,500);
+  assert.deepEqual(await response.json(),{error:"EXPORT_FAILED"});
 });
