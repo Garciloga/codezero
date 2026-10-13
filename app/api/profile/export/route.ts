@@ -36,9 +36,9 @@ export async function GET() {
       .select("id,email,full_name,role,plan_name,status,billing_status,stripe_cancel_at_period_end,created_at,updated_at,avatar_version")
       .eq("id", user.id)
       .maybeSingle(),
-    supabase.from("progress")
+    readWorkspacePages((a,b)=>supabase.from("progress")
       .select("*")
-      .eq("user_id", user.id),
+      .eq("user_id", user.id).order("level").range(a,b)),
     readWorkspacePages((a,b)=>supabase.from("lesson_progress")
       .select("lesson_id,status,completed_at,created_at,updated_at")
       .eq("user_id", user.id).order("id").range(a,b)),
@@ -54,10 +54,10 @@ export async function GET() {
     readWorkspacePages((a,b)=>supabase.from("certificates")
       .select("id,certificate_type,title,issued_at,metadata")
       .eq("user_id", user.id).order("id").range(a,b)),
-    supabase.from("usage_monthly")
+    readWorkspacePages((a,b)=>supabase.from("usage_monthly")
       .select("period_start,exercises,exams,ai_queries,projects")
       .eq("user_id", user.id)
-      .order("period_start", { ascending: true }),
+      .order("period_start", { ascending: true }).range(a,b)),
   ]);
 
   const queries = [
