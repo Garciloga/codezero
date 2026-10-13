@@ -142,6 +142,13 @@ type ReportPerson = {
   competencies: { name: string; score: number | null }[];
 };
 
+/** Missing academic evidence must not be interpreted as zero lessons completed. */
+export function lessonProgress(lessons: ReadonlyArray<{key: string}>, completed: ReadonlySet<string> | null) {
+  if (!completed) return {done: null, percent: null};
+  const done = lessons.filter((lesson) => completed.has(lesson.key)).length;
+  return {done, percent: lessons.length ? Math.round(done / lessons.length * 100) : null};
+}
+
 /** Assigned progress is measured only when a real percentage is present. */
 export function assignedProgressSummary(people: ReadonlyArray<{total: number; percent: number | null}>) {
   const assigned = people.filter((p) => Number.isFinite(p.total) && p.total > 0);
