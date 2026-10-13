@@ -263,6 +263,32 @@ SQL
  "SELECT count(*) FROM public.academic_lesson_checkpoints")" == "1" ]] ||
  { echo "ACADEMIC_CHECKPOINT_PREREQUISITE_QA_CLEANUP_FAILED" >&2; exit 1; }
 
+# Historical completed lessons stay open for review even with gaps in earlier
+# imported progression records. The server gate and SQL policy must agree.
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+INSERT INTO public.lesson_progress(user_id,lesson_id,status,progress_percent)
+ SELECT '11111111-1111-4111-8111-111111111111'::uuid,id,'completed',100
+ FROM public.lessons WHERE slug='qa-checkpoint-second';
+SQL
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '11111111-1111-4111-8111-111111111111'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-second'),60);
+SQL
+[[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "SELECT c.reading_percent FROM public.academic_lesson_checkpoints c JOIN public.lessons l ON l.id=c.lesson_id WHERE l.slug='qa-checkpoint-second'")" == "60" ]] ||
+ { echo "ACADEMIC_CHECKPOINT_LEGACY_COMPLETED_REVIEW_BLOCKED" >&2; exit 1; }
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+DELETE FROM public.academic_lesson_checkpoints WHERE lesson_id =
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-second');
+DELETE FROM public.lesson_progress WHERE lesson_id =
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-second');
+SQL
+[[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "SELECT count(*) FROM public.lesson_progress")" == "0" ]] ||
+ { echo "ACADEMIC_CHECKPOINT_LEGACY_QA_CLEANUP_FAILED" >&2; exit 1; }
+
 # Editorial fixture: two published lessons cannot share sort_order in one level.
 docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
 INSERT INTO public.lessons(level_id,slug,title,sort_order)
