@@ -3,7 +3,7 @@ import {notFound,redirect} from 'next/navigation';
 import {createServerSupabase} from '../../../../lib/supabase-server';
 import {createAdminSupabase,requireAdmin} from '../../../../lib/admin';
 import {localeContext} from '../../../../lib/localization/server';
-import {supportOpsCopy,ticketPriorities} from '../../../../lib/support-ops-copy';
+import {supportOpsCopy,ticketPriorities} from '../../../../lib/localization/support-ops-copy';
 
 type Props={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
