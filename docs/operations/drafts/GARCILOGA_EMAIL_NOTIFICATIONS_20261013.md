@@ -5,7 +5,7 @@
 - Propuesta adicional: preferencias de correo independientes, consentimiento opt-in por defecto desactivado, ES/EN/PT/FR, plantilla mínima sin datos personales, dirección verificada desde Supabase Auth, estado activo, lista explícita de destinatarios QA.
 - Cola Postgres: deduplicación por (usuario, evento), claiming concurrente con SKIP LOCKED, máximo 5 intentos, recuperación de locks de 15 min, backoff exponencial, registro de aceptación de proveedor ≠ entrega a inbox, estados de simulación y supresión.
 - API interna POST protegida con secreto de al menos 32 bytes enviado en encabezado, no en query string. Frecuencia del worker queda a cargo de un programador **futuro**, no configurado.
-- Integración inicial: cambios de estado/respuesta de tickets realizados por administradores. Los demás productores deberán conectarse individualmente a sus mutaciones autorizadas; *no* se declara cobertura completa de todos los eventos.
+- Integraciones iniciales de correo: actualizaciones de tickets por administrador; asignaciones semanales y refuerzos al alumno; revisiones de entregas al alumno; y cambios verificados de mentoría. El procesador sólo encola tras mutaciones RPC autorizadas; la entrega permanece apagada. Los productores de noticias, mensajes de equipos y otros eventos aún necesitan conectarse; *no* se declara cobertura completa de todos los eventos.
 - Registro, verificación de correo, restablecimiento de contraseña y contraseñas pertenecen a Supabase Auth; no se duplican con esta cola. El envío de invitaciones existente conserva su protección/flujo independiente.
 
 ## Protección efectiva

@@ -125,3 +125,15 @@ test('existing in-app notices and Supabase auth mails stay separate from optiona
  assert.match(config,/\[auth\.email\]/);
  assert.match(config,/migrations\][\s\S]*?enabled = false/);
 });
+
+test('academic and mentoring email producers run after authorized successful mutations',()=>{
+ const training=read('app/api/role-training/route.ts');
+ const review=read('app/api/role-training/review/route.ts');
+ const mentoring=read('app/api/mentoring/route.ts');
+ assert.ok(training.indexOf("if(error)return Response.json")<training.indexOf("queueNotificationEmail(recipient,'assignment'"));
+ assert.ok(review.indexOf("if(error)return Response.json")<review.indexOf("queueNotificationEmail(s.user_id,'review'"));
+ assert.match(training,/createHash\('sha256'\)/);
+ assert.match(mentoring,/!r\.error&&isUuid\(target\)/);
+ assert.match(mentoring,/record\?\.status===expectedStatus/);
+ assert.match(mentoring,/queueNotificationEmail\(record\.learner_id,'mentoring'/);
+});
