@@ -252,19 +252,21 @@ export async function POST(req: Request) {
         }
 
         if (addonUserId) {
-          const { error } = await admin.from("account_addons").upsert({
-            user_id: addonUserId,
-            addon_key: "ai_tutor",
+          // Checkout is the only flow allowed to attach a standalone tutor
+          // subscription. A delayed lifecycle webhook must not upsert a new
+          // row or replace a newer subscription based on Stripe metadata.
+          const { error } = await admin.from("account_addons").update({
             status,
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscription.id,
             current_price_id: currentPriceId,
             cancel_at_period_end:
               event.type === "customer.subscription.deleted"
                 ? false
                 : Boolean(subscription.cancel_at_period_end),
             updated_at: nowIso,
-          }, { onConflict: "user_id,addon_key" });
+          })
+            .eq("user_id", addonUserId)
+            .eq("addon_key", "ai_tutor")
+            .eq("stripe_subscription_id", subscription.id);
 
           if (error) throw error;
         }
