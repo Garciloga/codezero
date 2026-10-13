@@ -4,7 +4,7 @@ import Link from "next/link";
 const faqs = [
   {
     q: "¿Necesito experiencia previa?",
-    a: "No. Garciloga comienza con pensamiento computacional y avanza de forma progresiva hacia programación, web, backend e integraciones SaaS.",
+    a: "No. Puedes comenzar desde cero con programas por puesto, como Customer Success, Onboarding o Soporte. Practicarás procesos, situaciones laborales y decisiones; programación e integraciones son especializaciones opcionales.",
   },
   {
     q: "¿Qué incluye el plan Free?",
