@@ -6,7 +6,6 @@ import {createAdminSupabase} from "../../../../lib/admin";
 import {draftCourseAssignmentsEnabled,validDraftAssignment} from "../../../../lib/draft-course-assignment-policy";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
 
-const featureEnabled=()=>workspaceSandboxEnabled()&&draftCourseAssignmentsEnabled();
 const manageRoles=new Set(["owner","admin","manager","supervisor"]);
 type LedgerEntry={
  assignment_id:string;user_id:string;display_name:string;team_id:string|null;team_name:string|null;
@@ -23,7 +22,7 @@ function redirectResult(req:Request,org:string,outcome:string){
  return NextResponse.redirect(new URL("/teams/"+org+"/assign?draft_assignment="+outcome,process.env.NEXT_PUBLIC_APP_URL??req.url),303);
 }
 export async function POST(req:Request){
- if(!featureEnabled())return new Response(null,{status:404});
+ if(!workspaceSandboxEnabled()||!draftCourseAssignmentsEnabled())return new Response(null,{status:404});
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
  const ctx=await workspaceUser();if(!ctx)return new Response(null,{status:401});
  const rate=await consumeRateLimit("course-assign:"+ctx.user.id,10,600);
@@ -59,7 +58,7 @@ export async function POST(req:Request){
 }
 
 export async function GET(req:Request){
- if(!featureEnabled())return new Response(null,{status:404});
+ if(!workspaceSandboxEnabled()||!draftCourseAssignmentsEnabled())return new Response(null,{status:404});
  const url=new URL(req.url),org=url.searchParams.get("organization_id")??"";
  if(url.searchParams.get("export")!=="csv"||!isUuid(org))return new Response(null,{status:400});
  const ctx=await workspaceUser();if(!ctx)return new Response(null,{status:401});
