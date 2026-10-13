@@ -14,7 +14,9 @@ on:
       - scripts/garciloga-local-baseline-crosswalk.mjs
       - scripts/garciloga-local-security-review.mjs
       - scripts/garciloga-local-smoke.mjs
+      - scripts/garciloga-local-phase-a.mjs
       - tests/garciloga-local-smoke.test.mjs
+      - tests/garciloga-local-phase-a.test.mjs
       - tests/garciloga-local-db-readiness.test.mjs
       - tests/garciloga-local-db-summary.test.mjs
       - tests/garciloga-local-baseline-crosswalk.test.mjs
@@ -61,6 +63,8 @@ jobs:
         run: node --test tests/garciloga-local-security-review.test.mjs
       - name: Local transport smoke mocked regressions (NO network)
         run: node --test tests/garciloga-local-smoke.test.mjs
+      - name: Phase A authenticated-service reachability mock contracts (no network)
+        run: node --test tests/garciloga-local-phase-a.test.mjs
       - name: Windows Docker network bootstrap contracts (static, no Docker)
         run: node --test tests/garciloga-windows-network-contract.test.mjs
       - name: Reject published Docker ports on non-loopback interfaces
