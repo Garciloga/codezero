@@ -49,5 +49,5 @@ test("team assignment ledger has server-paginated, editable and exportable resul
  assert.match(component,/assignment_id/);
  assert.match(component,/Cancelar plan/);
  assert.match(component,/Siguiente página/);
- assert.match(component,/Fases/); 
+ assert.match(component,/fases/); 
 });
