@@ -76,54 +76,72 @@ export async function POST(req: Request) {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
-    .from("stripe_webhook_events")
-    .select("event_id,status,attempts,updated_at")
-    .eq("event_id", event.id)
-    .maybeSingle();
-
-  if (existing?.status === "processed") {
-    return Response.json({ received: true, duplicate: true });
-  }
-
-  if (
-    existing?.status === "processing" &&
-    existing.updated_at &&
-    now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
-  ) {
-    return Response.json({ received: true, processing: true });
-  }
-
-  if (existing) {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (error) return new Response("Webhook claim failed", { status: 500 });
+  let claimAttempt: number | null = null;
+  if (billingEnforcementEnabled()) {
+    // This atomic RPC exists only in the ISOLATED DRAFT SQL. Fail closed
+    // if the draft schema has not passed QA and been explicitly approved.
+    const {data,error}=await admin.rpc('claim_billing_webhook_event',{
+      p_event_id:event.id,p_event_type:event.type
+    });
+    if(error)return new Response('Billing webhook claim unavailable',{status:503});
+    if(data?.state==='processed')return Response.json({received:true,duplicate:true});
+    if(data?.state==='busy')
+      return new Response('Billing event processing',{status:503,
+        headers:{'Retry-After':'60'}});
+    if(data?.state!=='claimed'||!Number.isSafeInteger(data.attempt)||data.attempt<1)
+      return new Response('Invalid billing claim',{status:503});
+    claimAttempt=data.attempt;
   } else {
-    const { error } = await admin
+    const { data: existing } = await admin
       .from("stripe_webhook_events")
-      .insert({
-        event_id: event.id,
-        event_type: event.type,
-        status: "processing",
-        attempts: 1,
-        processed_at: null,
-        updated_at: nowIso,
-      });
-
-    if (error) {
-      if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
-      }
-      return new Response("Webhook claim failed", { status: 500 });
+      .select("event_id,status,attempts,updated_at")
+      .eq("event_id", event.id)
+      .maybeSingle();
+  
+    if (existing?.status === "processed") {
+      return Response.json({ received: true, duplicate: true });
     }
+  
+    if (
+      existing?.status === "processing" &&
+      existing.updated_at &&
+      now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
+    ) {
+      return Response.json({ received: true, processing: true });
+    }
+  
+    if (existing) {
+      const { error } = await admin
+        .from("stripe_webhook_events")
+        .update({
+          status: "processing",
+          attempts: Number(existing.attempts ?? 0) + 1,
+          last_error: null,
+          updated_at: nowIso,
+        })
+        .eq("event_id", event.id);
+  
+      if (error) return new Response("Webhook claim failed", { status: 500 });
+    } else {
+      const { error } = await admin
+        .from("stripe_webhook_events")
+        .insert({
+          event_id: event.id,
+          event_type: event.type,
+          status: "processing",
+          attempts: 1,
+          processed_at: null,
+          updated_at: nowIso,
+        });
+  
+      if (error) {
+        if ((error as any).code === "23505") {
+          return Response.json({ received: true, duplicate: true });
+        }
+        return new Response("Webhook claim failed", { status: 500 });
+      }
+    }
+  
   }
 
   try {
@@ -424,30 +442,24 @@ export async function POST(req: Request) {
         }
     }
 
-    const { error: completeError } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processed",
-        processed_at: nowIso,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (completeError) throw completeError;
+    let completion=admin.from("stripe_webhook_events").update({
+      status:"processed",processed_at:nowIso,last_error:null,updated_at:nowIso
+    }).eq("event_id",event.id);
+    if(claimAttempt!==null)completion=completion.eq("attempts",claimAttempt);
+    const {data:completed,error:completeError}=await completion.select("event_id");
+    if(completeError||claimAttempt!==null&&!completed?.length)
+      throw completeError??Error("WEBHOOK_LEASE_LOST");
 
     return Response.json({ received: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Webhook processing failed";
 
-    await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "failed",
-        last_error: message.slice(0, 1000),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("event_id", event.id);
+    let failure=admin.from("stripe_webhook_events").update({
+      status:"failed",last_error:message.slice(0,1000),
+      updated_at:new Date().toISOString()
+    }).eq("event_id",event.id);
+    if(claimAttempt!==null)failure=failure.eq("attempts",claimAttempt);
+    await failure;
 
     return new Response("Webhook processing failed", { status: 500 });
   }
