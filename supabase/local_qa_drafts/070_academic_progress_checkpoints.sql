@@ -1,0 +1,71 @@
+-- LOCAL QA DRAFT ONLY. NOT in supabase/migrations; never run on hosted Supabase.
+-- Requires the existing guarded local account + academy foundation.
+DO $guard$
+BEGIN
+ IF current_setting('garciloga.local_qa_explicit',true)
+      IS DISTINCT FROM 'garciloga-codezero-workspace-sandbox'
+ OR current_database() <> 'postgres'
+ OR to_regclass('auth.users') IS NULL
+ OR to_regclass('public.profiles') IS NULL
+ OR to_regclass('public.lesson_progress') IS NULL
+ OR to_regclass('public.academic_lesson_checkpoints') IS NOT NULL
+ THEN RAISE EXCEPTION 'LOCAL_ACADEMIC_PROGRESS_GUARD_FAILED'; END IF;
+END
+$guard$;
+
+-- Reading progress is explicitly NON-ACADEMIC: it does not contribute to
+-- lesson_progress, exercise_attempts, exam_attempts, certificates or unlocks.
+CREATE TABLE public.academic_lesson_checkpoints (
+ user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+ lesson_id bigint NOT NULL REFERENCES public.lessons(id) ON DELETE CASCADE,
+ reading_percent smallint NOT NULL DEFAULT 0 CHECK (reading_percent BETWEEN 0 AND 99),
+ opened_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY (user_id,lesson_id)
+);
+CREATE INDEX academic_lesson_checkpoints_lesson_idx ON public.academic_lesson_checkpoints(lesson_id);
+ALTER TABLE public.academic_lesson_checkpoints ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.academic_lesson_checkpoints FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.academic_lesson_checkpoints TO authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.academic_lesson_checkpoints TO service_role;
+CREATE POLICY academic_checkpoint_own_read ON public.academic_lesson_checkpoints
+ FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
+-- The local PG17 runner defines service_role without BYPASSRLS. The policy
+-- makes the internal service explicit; never grant service_role to a browser.
+CREATE POLICY academic_checkpoint_service_write ON public.academic_lesson_checkpoints
+ FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+-- The authenticated user's identity is supplied ONLY by the trusted server.
+-- Monotonic reading checkpoints cannot overwrite real graded completion.
+CREATE FUNCTION public.record_academic_lesson_checkpoint(
+ p_user uuid,p_lesson bigint,p_percent integer
+) RETURNS integer LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $function$
+DECLARE v_saved integer;
+BEGIN
+ IF p_user IS NULL OR p_lesson IS NULL OR p_percent IS NULL
+    OR p_percent NOT BETWEEN 0 AND 99 THEN
+   RAISE EXCEPTION 'INVALID_CHECKPOINT';
+ END IF;
+ IF NOT EXISTS (
+   SELECT 1 FROM public.profiles p
+   WHERE p.id=p_user AND p.status='active'
+ ) THEN RAISE EXCEPTION 'FORBIDDEN'; END IF;
+ IF NOT EXISTS (
+  SELECT 1 FROM public.lessons l
+  JOIN public.levels v ON v.id=l.level_id
+  JOIN public.courses c ON c.id=v.course_id
+  WHERE l.id=p_lesson AND l.status='published'
+  AND v.status='published' AND c.status='published'
+ ) THEN RAISE EXCEPTION 'UNPUBLISHED_LESSON'; END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended(p_user::text||':'||p_lesson::text,71));
+ INSERT INTO public.academic_lesson_checkpoints(user_id,lesson_id,reading_percent)
+ VALUES(p_user,p_lesson,p_percent)
+ ON CONFLICT(user_id,lesson_id) DO UPDATE
+ SET reading_percent=GREATEST(public.academic_lesson_checkpoints.reading_percent,EXCLUDED.reading_percent),
+     opened_at=now(),updated_at=now()
+ RETURNING reading_percent INTO v_saved;
+ RETURN v_saved;
+END
+$function$;
+REVOKE ALL ON FUNCTION public.record_academic_lesson_checkpoint(uuid,bigint,integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.record_academic_lesson_checkpoint(uuid,bigint,integer) TO service_role;
