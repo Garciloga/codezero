@@ -78,6 +78,38 @@ test('F09 and F10 reject any live key or production database in Stripe Test sand
  assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:"https://prod.supabase.co",
     GARCILOGA_ISOLATED_SUPABASE_APPROVED:"1",GARCILOGA_ISOLATED_SUPABASE_URL:"https://prod.supabase.co",
     GARCILOGA_PRODUCTION_SUPABASE_URL:"https://prod.supabase.co"}),/ISOLATED_SUPABASE_REQUIRED/);
+ // Loopback is only safe when it is the exact disposable Supabase API port.
+ for(const unsafe of [
+   'http://127.0.0.1:3000','http://localhost:54322',
+   'http://127.0.0.1:54321/other',
+   'http://127.0.0.1:54321?debug=true',
+   'http://user:pass@127.0.0.1:54321/',
+   'https://127.0.0.1:54321/'
+ ]){
+   assert.throws(()=>assertBillingSandboxConfig({...safe,SUPABASE_URL:unsafe}),
+     /ISOLATED_SUPABASE_REQUIRED/,unsafe);
+ }
+ assert.equal(assertBillingSandboxConfig({...safe,SUPABASE_URL:'http://localhost:54321'}),true);
+ assert.throws(()=>assertBillingSandboxConfig({...safe,
+   NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:54321/alternate'}),
+   /FRONTEND_SUPABASE_ORIGIN_MISMATCH/);
+ const remote={...safe,SUPABASE_URL:'https://sandbox.example.invalid',
+   GARCILOGA_ISOLATED_SUPABASE_APPROVED:'1',
+   GARCILOGA_ISOLATED_SUPABASE_URL:'https://sandbox.example.invalid',
+   GARCILOGA_PRODUCTION_SUPABASE_URL:'https://production.example.invalid'};
+ assert.equal(assertBillingSandboxConfig(remote),true);
+ for(const unsafe of [
+   'http://sandbox.example.invalid',
+   'https://sandbox.example.invalid/tenant',
+   'https://sandbox.example.invalid?token=secret',
+   'https://user:pass@sandbox.example.invalid'
+ ]){
+   assert.throws(()=>assertBillingSandboxConfig({...remote,SUPABASE_URL:unsafe}),
+     /ISOLATED_SUPABASE_REQUIRED/,unsafe);
+ }
+ assert.throws(()=>assertBillingSandboxConfig({...remote,
+   GARCILOGA_PRODUCTION_SUPABASE_URL:'https://sandbox.example.invalid'}),
+   /ISOLATED_SUPABASE_REQUIRED/);
  assert.throws(()=>assertBillingSandboxConfig({...safe,GARCILOGA_BILLING_SANDBOX:'0'}),/BILLING_SANDBOX_OFF/);
 });
 test('malformed or impossible periods and invoices fail closed',()=>{
