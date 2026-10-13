@@ -184,7 +184,7 @@ function LoginForm() {
           </form>
           {msg && <p className="public-form-message" role="status" aria-live="polite">{msg}</p>}
           {mode === "login" && <><button className="btn secondary public-forgot" type="button" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>
-            <p className="public-field-help"><Link href="/recuperar-acceso">Recuperar acceso con tu correo, sin contraseña anterior</Link></p></>}
+            <p className="public-field-help"><Link prefetch={false} href="/recuperar-acceso">Recuperar acceso con tu correo, sin contraseña anterior</Link></p></>}
           <p className="public-field-help">Al crear una cuenta aceptas los <Link prefetch={false} href="/terms">Términos</Link> y el <Link prefetch={false} href="/privacy">Aviso de privacidad</Link>.</p>
         </div>
       </>}
