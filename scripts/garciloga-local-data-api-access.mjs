@@ -68,7 +68,7 @@ export function buildLocalDataApiAccessSql(requirements = LOCAL_DB_REQUIREMENTS)
     "      else pg_catalog.has_table_privilege(role_oid, table_oid, 'DELETE') end as can_delete",
     '  from observed',
     ')',
-    'select gate, schema_name || \'.\" || table_name as resource, role_name,',
+    "select gate, schema_name || '.' || table_name as resource, role_name,",
     '  role_oid is not null as role_exists, table_oid is not null as table_exists,',
     '  rls_enabled, can_select, can_insert, can_update, can_delete,',
     "  case when role_oid is null then 'MISSING_LOCAL_ROLE'",
