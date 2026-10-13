@@ -59,17 +59,22 @@ export async function POST(req: Request) {
   }
   if(!Number.isFinite(Date.parse(sitting.expires_at)) || Date.parse(sitting.expires_at)<=Date.now())return NextResponse.json({error:"RELOAD_EXAM"},{status:409});
 
+  // Level numbers repeat across professional courses. Bind all evidence to the
+  // exact published level attached to the authenticated exam, never a number-only
+  // lookup that might resolve a different course.
   const { data: currentLevel, error: currentLevelError } = await admin
     .from("levels")
     .select("id")
-    .eq("level_number", levelNumber)
+    .eq("id", exam.level_id)
+    .eq("status", "published")
     .single();
-  if(currentLevelError||!currentLevel)return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
+  if(currentLevelError || !currentLevel || Number(currentLevel.id) !== Number(exam.level_id))
+    return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
   const { data: lessons, error: lessonsError } = await admin
     .from("lessons")
     .select("id")
-    .eq("level_id", currentLevel?.id)
+    .eq("level_id", currentLevel.id)
     .eq("status", "published");
   if(lessonsError||!Array.isArray(lessons))return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
@@ -93,7 +98,7 @@ export async function POST(req: Request) {
   const { data: project, error: projectError } = await admin
     .from("level_projects")
     .select("id")
-    .eq("level_id", currentLevel?.id)
+    .eq("level_id", currentLevel.id)
     .eq("status", "published")
     .maybeSingle();
   // A failed project read must never mean the exam has no mandatory project.
