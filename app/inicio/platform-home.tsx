@@ -31,7 +31,7 @@ export default function PlatformHome({data}: {data: PlatformHomeData}) {
           <div className="inicio-chips">
             <Link prefetch={false} className="inicio-btn" href="/admin">Panel de control</Link>
             <Link prefetch={false} className="inicio-btn ghost" href="/admin/metrics">Visitas</Link>
-            <Link prefetch={false} className="inicio-btn ghost" href="/admin/marketing">Marketing</Link>
+            {data.isOwner && <Link prefetch={false} className="inicio-btn ghost" href="/admin/marketing/news-drafts">Borradores de marketing</Link>}
           </div>
         </div>
         <div className="inicio-kpis">

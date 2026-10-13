@@ -351,3 +351,11 @@ test('competency heatmap scrolling and scores have keyboard and screen reader af
   assert.match(manager, /aria-label=\{`\$\{a\.name\}: \$\{a\.average === null/);
   assert.match(css, /\.inicio \[tabindex="0"\]:focus-visible/);
 });
+
+test('admin marketing shortcut points to an existing owner-only draft and never to a missing route', () => {
+  const home = readFileSync('app/inicio/platform-home.tsx','utf8');
+  const draft = readFileSync('app/admin/marketing/news-drafts/page.tsx','utf8');
+  assert.match(home, /data\.isOwner && <Link prefetch=\{false\} className="inicio-btn ghost" href="\/admin\/marketing\/news-drafts">/);
+  assert.doesNotMatch(home, /href="\/admin\/marketing"/);
+  assert.match(draft, /await requireOwner\(user\.id\)/);
+});
