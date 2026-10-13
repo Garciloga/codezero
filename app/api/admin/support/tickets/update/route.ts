@@ -9,6 +9,10 @@ const statuses = new Set(["open","in_progress","waiting_user","resolved","closed
 const priorities = new Set(["low","normal","high","urgent"]);
 
 export async function POST(req: Request) {
+  // The existing unrestricted operator endpoint must not bypass the sandbox lifecycle FSM.
+  if (process.env.CODEZERO_ENVIRONMENT === 'sandbox' && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === '1') {
+    return NextResponse.json({ error: 'USE_OPERATOR_DESK' }, { status: 409 });
+  }
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
