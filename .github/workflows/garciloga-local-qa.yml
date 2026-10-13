@@ -53,7 +53,7 @@ jobs:
             import fs from "node:fs";
             const config=fs.readFileSync("supabase/config.toml","utf8");
             const section = config.split("[db.migrations]")[1]?.split("[db.seed]")[0];
-            const directive = section?.split("\\n").map(x => x.trim()).find(x => x.startsWith("enabled "));
+            const directive = section?.split("\n").map(x => x.trim()).find(x => x.startsWith("enabled "));
             if (directive !== "enabled = false") process.exit(2);
             console.log("PASS local migrations stay disabled; this is not an E2E certification");
           '
