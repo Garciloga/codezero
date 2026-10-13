@@ -29,9 +29,28 @@ supabase start --help
 supabase status
 ```
 
-El script crea `garciloga-local-loopback` con puerto ligado a `127.0.0.1` y pasa la red a `supabase start --network-id`. Puede descargar imágenes de Docker; no contrata recursos cloud. En tu PC, los servicios esperados son API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323` y buzón Mailpit `http://127.0.0.1:54324`. Mantén la red local privada; no expongas Docker mediante puertos externos.
+El script crea `garciloga-local-loopback` con la opción de binding predeterminado `127.0.0.1` y pasa la red a `supabase start --network-id`. **IMPORTANTE:** esta opción por sí sola NO garantiza el aislamiento: en Windows se observaron contenedores Supabase publicados en `0.0.0.0` y `[::]`. La versión corregida ejecuta **auditoría obligatoria de asignaciones reales** en `docker inspect`; si detecta un puerto no loopback, ejecuta `supabase stop` y falla cerrado. No vuelvas a levantar el stack hasta solucionar su binding. Puede descargar imágenes de Docker; no contrata recursos cloud. En tu PC, los servicios esperados son API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323` y buzón Mailpit `http://127.0.0.1:54324`. Mantén la red local privada; no expongas Docker mediante puertos externos.
 
 Si PowerShell impide ejecutar scripts por políticas corporativas, usa únicamente los comandos manuales de la documentación y ajusta la política con tu administrador; no desactives controles de seguridad para ejecutar el script.
+
+### Incidencia real · puertos Docker abiertos (12/oct/2026)
+
+El primer arranque Windows mostró `0.0.0.0:54321`, `0.0.0.0:54322` y `0.0.0.0:54327` (más equivalentes IPv6 `[::]`); el contenedor vector se encontraba reiniciando. Esto significa que **no se puede certificar aislamiento local aunque la red Docker tenga opción de loopback**. Detener inmediatamente desde la carpeta del proyecto:
+
+```powershell
+supabase stop
+```
+
+Sin levantar contenedores ni revelar secretos, actualizar el checkout y ejecutar las regresiones:
+
+```powershell
+git pull --ff-only
+node --test tests/garciloga-local-port-audit.test.mjs
+```
+
+Para auditar un stack ya iniciado sin modificarlo, ejecutar `node scripts/garciloga-local-port-audit.mjs --run` y compartir exclusivamente el reporte sanitizado (no `supabase status` ni sus claves). Un resultado `safe_local_bindings: false` prohíbe login/registro/QA y requiere detener la pila. El script de arranque verificará automáticamente después de `supabase start` y detendrá la pila local si falla. **Nunca dar por seguro el equipo por el mero hecho de que el motor Docker tenga un bridge loopback.**
+
+La configuración apropiada debe lograr que los puertos publicados aparezcan en `127.0.0.1` o `::1` exclusivamente. Cambiar la opción de binding predeterminado de Docker Desktop podría ayudar cuando los puertos no se fijan explícitamente; no garantiza el resultado, y solo el reporte real de Docker lo confirma. Ver [Docker Desktop networking](https://docs.docker.com/desktop/features/networking/) y [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/). No alterar firewall, daemon ni producción automáticamente.
 
 ## Paso 3 · Crear `.env.local` sin valores remotos
 
