@@ -2,7 +2,8 @@ name: CodeZero CI
 
 on:
   push:
-    branches: [main]
+    # Temporary draft-only test trigger; remove before merging into main.
+    branches: [main, draft/garciloga-stripe-stale-subscription-guard-20261013]
   pull_request:
     branches: [main]
 
