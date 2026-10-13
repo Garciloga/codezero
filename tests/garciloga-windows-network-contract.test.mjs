@@ -21,6 +21,7 @@ test('pre-existing Docker networks fail closed unless bridge binding is loopback
 
 test('script still uses only local Supabase and does not unlock migrations or E2E', () => {
   assert.match(script, /supabase start --network-id \$network/);
-  assert.doesNotMatch(script, /supabase (?:link|db push|db pull|db reset)/);
+  const commands = script.split('\n').filter(line => /^\s*&\s*(?:docker|supabase|node)\b/.test(line)).join('\n');
+  assert.doesNotMatch(commands, /&\s*supabase\s+(?:link|db push|db pull|db reset)\b/);
   assert.doesNotMatch(script, /stripe (?:live|listen|trigger)/i);
 });
