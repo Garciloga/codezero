@@ -74,6 +74,7 @@
 .inicio-pill.ok{background:color-mix(in srgb,var(--i-good) 16%,var(--i-surface));color:var(--i-good)}
 .inicio-pill.warn{background:color-mix(in srgb,#B27C00 18%,var(--i-surface));color:color-mix(in srgb,#B27C00 70%,var(--i-text))}
 .inicio-pill.risk{background:var(--i-alert-bg);color:var(--i-alert-text)}
+.inicio-pill.unknown{background:color-mix(in srgb,#B27C00 10%,var(--i-surface));color:var(--i-muted)}
 .inicio-pill.none{background:var(--i-soft);color:var(--i-muted)}
 .inicio-meter{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 48px;gap:12px;align-items:center}
 .inicio-meter b{text-align:right;font-variant-numeric:tabular-nums}
