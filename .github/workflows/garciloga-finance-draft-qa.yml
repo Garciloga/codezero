@@ -1,0 +1,86 @@
+# Financial draft verification only. No deployment, secrets, Stripe, SAT or remote Supabase.
+name: Garciloga Finance Draft QA
+on:
+  push:
+    branches:
+      - draft/garciloga-finance-billing-20261013
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: finance-draft-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  finance-pure-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Verify financial modules compile
+        run: npm run typecheck
+      - name: Finance pure and security unit tests
+        run: >
+          node --test
+          tests/finance-reconciliation.test.mjs
+          tests/finance-cfdi.test.mjs
+          tests/finance-export-security.test.mjs
+          tests/finance-integration-guards.test.mjs
+      - name: Real in-memory PostgreSQL financial migrations and access controls
+        run: >
+          node --test
+          tests/finance-postgres-integration.test.mjs
+          tests/finance-reconciliation-postgres.test.mjs
+      - name: Preserve inherited accounting regressions
+        run: >
+          node --test
+          tests/finance-mx.test.mjs
+          tests/finance-planning.test.mjs
+          tests/finance-atomic-audit.test.mjs
+
+  finance-real-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: finance_disposable_local_only
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure local PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Test two-session payment collision, rollback and security
+        run: bash scripts/finance-draft-postgres-concurrency.sh
+
+  finance-full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install from lockfile
+        run: npm ci
+      - name: Complete unit regression suite without deployment
+        run: npm test
