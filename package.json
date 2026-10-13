@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/localization-sections.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -10,9 +11,11 @@
     "lint": "npm run typecheck",
     "smoke": "node scripts/smoke.mjs",
     "audit:curriculum": "node scripts/audit-published-positions.mjs",
+    "pretest": "node scripts/localization-sections.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:database": "node scripts/workspace-db-check.mjs && node scripts/practice-progress-db-check.mjs",
-    "prebuild": "node scripts/localization-sections.mjs"
+    "prebuild": "node scripts/localization-sections.mjs",
+    "test:grc:sandbox": "node scripts/grc-draft-db-check.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

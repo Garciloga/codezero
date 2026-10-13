@@ -8,6 +8,8 @@ import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../../lib/supabase";
 import { registrationDetails, validRegistrationAge } from "../../../lib/registration-details";
+import { MINIMUM_NEW_PASSWORD_LENGTH } from "../../../lib/account-password-policy";
+import { accountEmailFailureMessage, accountRecoveryNeutralConfirmation, accountSignupNeutralConfirmation } from "../../../lib/account-email-feedback";
 import { useLanguage } from "../../components/localization/provider";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -53,7 +55,7 @@ function LoginForm() {
     const nextErrors: Partial<Record<Field, string>> = {};
     if (!email || !(event.currentTarget.elements.namedItem("email") as HTMLInputElement).validity.valid) nextErrors.email = "Escribe un correo válido, como nombre@ejemplo.com.";
     // This is validation copy, not a credential. Reviewed false positive for Secret Keyword.
-    if (password.length < 8) nextErrors.password = "Escribe una contraseña de al menos 8 caracteres."; // pragma: allowlist secret
+    if (password.length < (mode === "signup" ? MINIMUM_NEW_PASSWORD_LENGTH : 8)) nextErrors.password = mode === "signup" ? `Escribe una contraseña de al menos ${MINIMUM_NEW_PASSWORD_LENGTH} caracteres.` : "Escribe tu contraseña de al menos 8 caracteres."; // pragma: allowlist secret
     if (mode === "signup") {
       if (fullName.trim().length < 2 || fullName.trim().length > 100) nextErrors.full_name = "Escribe tu nombre, entre 2 y 100 caracteres.";
       if (!validRegistrationAge(age)) nextErrors.age = "Escribe tu edad en años completos o deja el campo vacío.";
@@ -69,11 +71,11 @@ function LoginForm() {
       if (mode === "login") {
         const result = await supabase.auth.signInWithPassword({ email, password });
         if (result.error) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
-        router.push("/dashboard"); router.refresh(); return;
+        router.push("/inicio"); router.refresh(); return;
       }
       const result = await supabase.auth.signUp({
         email, password,
-        options: { data: {
+        options: { emailRedirectTo: `${window.location.origin}/login`, data: {
           ...registrationDetails(fullName, age),
           locale,
           learning_position_key: position,
@@ -82,7 +84,7 @@ function LoginForm() {
           age_or_guardian_authorization_confirmed: true,
         } },
       });
-      if (result.error) return setMsg("No pudimos crear tu cuenta. Revisa tus datos e intenta de nuevo. Si ya tienes cuenta, entra o restablece tu contraseña.");
+      if (result.error) return setMsg(accountEmailFailureMessage(result.error, "signup"));
       if (!result.data.session) {
         setPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
       }
@@ -95,23 +97,39 @@ function LoginForm() {
   }
 
   async function resetPassword() {
-    if (!email) { setErrors({ email: "Escribe primero tu correo para enviar el enlace." }); document.getElementById("email")?.focus(); return; }
+    if (!email.trim() || !(document.getElementById("email") as HTMLInputElement | null)?.validity.valid) { setErrors({ email: "Escribe un correo válido para solicitar la recuperación." }); document.getElementById("email")?.focus(); return; }
     setBusy(true); setMsg("");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-      setMsg(error ? "No pudimos enviar el correo de recuperación." : "Te enviamos un enlace para restablecer tu contraseña.");
+      setMsg(error ? accountEmailFailureMessage(error, "recovery") : accountRecoveryNeutralConfirmation);
     } catch { setMsg("No pudimos conectar. Intenta de nuevo en unos momentos."); }
     finally { setBusy(false); }
+  }
+
+  async function resendConfirmation() {
+    if (!confirmationEmail || busy) return;
+    setBusy(true); setMsg("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup", email: confirmationEmail,
+        options: { emailRedirectTo: `${window.location.origin}/login` },
+      });
+      setMsg(error ? accountEmailFailureMessage(error, "signup") : accountSignupNeutralConfirmation);
+    } catch {
+      setMsg("No pudimos conectar. Intenta de nuevo en unos momentos.");
+    } finally { setBusy(false); }
   }
 
   return <LocalizedContent><main className="wrap">
     <div className="card public-login">
       <p className="document-brand"><BrandLogo /></p>
       {confirmationEmail ? <section aria-labelledby="confirmation-title">
-        <h1 id="confirmation-title">Revisa tu correo</h1>
-        <p role="status">Revisa <b>{confirmationEmail}</b> y sigue las instrucciones de confirmación para continuar.</p>
-        <p className="muted">Si no ves el mensaje, revisa la carpeta de spam. Después vuelve para iniciar sesión.</p>
+        <h1 id="confirmation-title">Verifica tu acceso</h1>
+        <p role="status">Si se requiere confirmar tu correo, revisa <b>{confirmationEmail}</b> para continuar. La solicitud no confirma que se haya entregado un mensaje.</p>
+        <p className="muted">{accountSignupNeutralConfirmation}</p>
         <button className="btn" type="button" onClick={() => changeMode("login")}>Volver a Entrar</button>
+        <button className="btn secondary" type="button" disabled={busy} onClick={resendConfirmation}>Volver a solicitar confirmación</button>
+        {msg && <p className="public-form-message" role="status" aria-live="polite">{msg}</p>}
       </section> : <>
         <div className="public-login-tabs" role="tablist" aria-label="Acceso a Garciloga">
           {(["login", "signup"] as const).map(tab => <button key={tab} id={tab + "-tab"} type="button" role="tab"
@@ -149,10 +167,10 @@ function LoginForm() {
               {fieldError("email")}
             </div>
             <div><label htmlFor="password"><b>Contraseña</b></label>
-              <div className="public-password"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={e => { setPassword(e.target.value); clearError("password"); }} minLength={8} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-help password-error" : "password-help"} />
+              <div className="public-password"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={e => { setPassword(e.target.value); clearError("password"); }} minLength={mode === "signup" ? MINIMUM_NEW_PASSWORD_LENGTH : 8} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-help password-error" : "password-help"} />
                 <button className="btn secondary" type="button" disabled={busy} aria-controls="password" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? "Ocultar" : "Mostrar"}</button>
               </div>
-              <p id="password-help" className="public-field-help">{mode === "signup" ? (password.length >= 8 ? "Cumple: al menos 8 caracteres." : "Requisito: al menos 8 caracteres.") : "Usa la contraseña de tu cuenta."}</p>{fieldError("password")}
+              <p id="password-help" className="public-field-help">{mode === "signup" ? (password.length >= MINIMUM_NEW_PASSWORD_LENGTH ? `Cumple: al menos ${MINIMUM_NEW_PASSWORD_LENGTH} caracteres.` : `Requisito: al menos ${MINIMUM_NEW_PASSWORD_LENGTH} caracteres.`) : "Usa la contraseña de tu cuenta."}</p>{fieldError("password")}
             </div>
             {mode === "signup" && <>
               <div><label className="public-checkbox" htmlFor="eligibility"><input id="eligibility" type="checkbox" checked={eligibilityConfirmed} onChange={e => { setEligibilityConfirmed(e.target.checked); clearError("eligibility"); }} required disabled={busy} aria-invalid={!!errors.eligibility} aria-describedby={errors.eligibility ? "eligibility-error" : undefined} />
@@ -165,7 +183,8 @@ function LoginForm() {
             <button className="btn" type="submit" disabled={busy}>{busy ? "Procesando..." : mode === "login" ? "Entrar" : "Crear cuenta"}</button>
           </form>
           {msg && <p className="public-form-message" role="status" aria-live="polite">{msg}</p>}
-          {mode === "login" && <button className="btn secondary public-forgot" type="button" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>}
+          {mode === "login" && <><button className="btn secondary public-forgot" type="button" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>
+            <p className="public-field-help"><Link prefetch={false} href="/recuperar-acceso">Recuperar acceso con tu correo, sin contraseña anterior</Link></p></>}
           <p className="public-field-help">Al crear una cuenta aceptas los <Link prefetch={false} href="/terms">Términos</Link> y el <Link prefetch={false} href="/privacy">Aviso de privacidad</Link>.</p>
         </div>
       </>}

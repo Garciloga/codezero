@@ -32,6 +32,12 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: GRC isolated sandbox migration, two-tenant integrity and denied public access
+        run: npm run test:grc:sandbox
+
+      - name: GRC isolated reviewed progress ledger security and idempotency
+        run: node scripts/grc-draft-progress-db-check.mjs
+
       - name: Enterprise scope database checks
         run: node scripts/workspace-db-check.mjs
 
@@ -85,6 +91,9 @@ jobs:
 
       - name: Support workflow database checks
         run: node scripts/support-workflow-db-check.mjs
+
+      - name: Support operator draft lifecycle checks on disposable PostgreSQL
+        run: node scripts/support-operator-db-check.mjs
 
       - name: Learning route and database checks
         run: node scripts/learning-flow-route-check.mjs && node scripts/learning-integrations-db-check.mjs

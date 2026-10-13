@@ -89,7 +89,19 @@ try{
  await page.addScriptTag({path:'sandbox-runtime/node_modules/axe-core/axe.min.js'});for(const [mode,colors]of Object.entries({light:['#2346d8','#09634d','#7133ae','#983d12'],dark:['#a5b4fc','#6ee7b7','#d8b4fe','#fdba74']})){for(const accent of colors){await page.evaluate(({mode,accent})=>{const r=document.documentElement;r.dataset.appearance=mode;r.style.setProperty('--user-accent',accent);r.style.setProperty('--user-accent-foreground',mode==='dark'?'#101828':'#fff');},{mode,accent});await page.waitForTimeout(200);const violations=await page.evaluate(async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));assert.deepEqual(violations,[],'invalid login form '+mode+' '+accent);}}assert.equal(await page.locator('#password').getAttribute('aria-invalid'),'true');assert.ok((await page.locator('#password').getAttribute('aria-describedby')).includes('password-error'));console.log('PASS invalid-form semantics and contrast for all four accents in light/dark');
 
  await context.addCookies([{name:'sb-127-auth-token',value:'base64-'+Buffer.from(JSON.stringify(session)).toString('base64url'),url:origin}]);
- await page.goto('about:blank');authReads=0;await context.request.get(origin+'/profile');console.log('MEASURE Auth reads for one profile HTTP render',authReads);assert.equal(authReads,1,'locale and profile must share verified Auth for one render');await page.goto(origin+'/profile');
+ await page.goto('about:blank');authReads=0;
+ // Retry only idempotent GET on transient socket reset; never swallow HTTP or assertion failures.
+ let profileRequestSucceeded=false;
+ for(let attempt=0;attempt<3;attempt++){
+  try{const response=await context.request.get(origin+'/profile');assert.ok(response.status()<400,'profile probe returned '+response.status());profileRequestSucceeded=true;break;}
+  catch(error){
+   if(attempt===2||!/socket hang up|ECONNRESET/i.test(String(error)))throw error;
+   console.warn('Retrying transient profile-probe connection reset, attempt '+(attempt+1));
+   await pause((attempt+1)*400);
+  }
+ }
+ assert.ok(profileRequestSucceeded,'profile GET never completed');
+ console.log('MEASURE Auth reads for one profile HTTP render',authReads);assert.equal(authReads,1,'locale and profile must share verified Auth for one render');await page.goto(origin+'/profile');
  // Complete custom palette + profile photo journey through real handlers and fixture storage.
  await page.locator('#codezero-language').selectOption('es');await page.waitForFunction(()=>document.documentElement.lang==='es-MX');
 

@@ -7,9 +7,11 @@ import {advancedCopyFor,advancedScenarioText} from "../../lib/localization/advan
 import type {AdvancedInput,AdvancedMetrics} from "../../lib/advanced-assessment";
 import type {DevelopmentFeedback} from "../../lib/assessment-development-feedback";
 import AssessmentDevelopmentReport from "./assessment-development-report";
+import AssessmentDebriefView from "./assessment-debrief-view";
+import type {AssessmentDebrief} from "../../lib/assessment-debrief";
 type ResponseState={step:number;scene:string;metrics:AdvancedMetrics;complete:boolean;
  summary?:{objective:number;critical:number;readyForHumanReview:boolean;signals:Record<string,{count:number;indicative:number|null}>};
- recommendations?:string[];developmentFeedback?:DevelopmentFeedback};
+ recommendations?:string[];developmentFeedback?:DevelopmentFeedback;debrief?:AssessmentDebrief};
 const start:ResponseState={step:0,scene:"intake",complete:false,metrics:{trust:44,adoption:42,risk:68,budget:12000,days:45}};
 const metrics:["trust","adoption","risk","budget","days"]=["trust","adoption","risk","budget","days"];
 
@@ -101,6 +103,7 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
    </div>
    <p className="muted">{t.notice}</p>
    {progress.developmentFeedback&&<AssessmentDevelopmentReport feedback={progress.developmentFeedback} locale={locale}/> }
+   {progress.debrief&&<AssessmentDebriefView report={progress.debrief} locale={locale} canSave={canSave} organizationId={org}/>}
    <h3>{t.focus}</h3>
    {(progress.recommendations??[]).length>0?<ul>{(progress.recommendations??[]).map(k=><li key={k}>{t.skills[k as keyof typeof t.skills]}</li>)}</ul>:<p>{t.review}</p>}
    {canSave?<>{org&&<label style={{display:"flex",alignItems:"flex-start",gap:10}}><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{t.consent}</span></label>}<button className="btn" type="button" onClick={()=>void save()} disabled={busy||saved||(org!==null&&!consent)}>{saved?t.saved:t.submit}</button>

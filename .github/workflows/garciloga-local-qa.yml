@@ -1,0 +1,205 @@
+name: Garciloga Local QA Guard
+
+on:
+  push:
+    branches:
+      - draft/garciloga-local-qa-windows-20261012
+  pull_request:
+    paths:
+      - scripts/garciloga-local-qa-preflight.mjs
+      - scripts/localization-sections.mjs
+      - tests/garciloga-local-dev-localization.test.mjs
+      - package.json
+      - app/layout.tsx
+      - .gitignore
+      - scripts/garciloga-local-env-prepare.mjs
+      - tests/garciloga-local-env-prepare.test.mjs
+      - scripts/garciloga-local-account-convert.mjs
+      - scripts/garciloga-local-profile-parity.mjs
+      - supabase/local_qa_drafts/060_profile_parity_additive.sql
+      - tests/garciloga-local-profile-parity.test.mjs
+      - tests/garciloga-local-auth-and-academy-gates.test.mjs
+      - tests/account-recovery-guard.test.mjs
+      - tests/commercial-account-access.test.mjs
+      - app/api/auth/signout/route.ts
+      - app/(public)/login/page.tsx
+      - app/reset-password/page.tsx
+      - app/profile/page.tsx
+      - app/inicio/page.tsx
+      - lib/account-recovery-guard.ts
+      - lib/role-training-policy.ts
+      - scripts/garciloga-local-full-foundation.mjs
+      - scripts/qa-full-foundation-postgres-ci.sh
+      - supabase/local_qa_drafts/020_academy_foundation.sql
+      - supabase/local_qa_drafts/030_rate_limit_foundation.sql
+      - supabase/local_qa_drafts/040_support_foundation.sql
+      - supabase/local_qa_drafts/050_organization_foundation.sql
+      - supabase/local_qa_drafts/070_mvp_qa_acceptance.sql
+      - tests/garciloga-mvp-qa-acceptance.test.mjs
+      - tests/garciloga-local-full-foundation.test.mjs
+      - scripts/qa-account-postgres-ci.sh
+      - supabase/local_qa_drafts/010_account_foundation.sql
+      - tests/garciloga-local-account-convert.test.mjs
+      - scripts/garciloga-local-port-audit.mjs
+      - scripts/garciloga-local-schema-inventory.mjs
+      - scripts/garciloga-local-db-readiness.mjs
+      - scripts/garciloga-local-db-summary.mjs
+      - scripts/garciloga-local-baseline-crosswalk.mjs
+      - scripts/garciloga-local-security-review.mjs
+      - scripts/garciloga-local-profile-privileges.mjs
+      - tests/garciloga-local-profile-privileges.test.mjs
+      - tests/garciloga-local-profile-remediation-draft.test.mjs
+      - docs/operations/drafts/garciloga-profile-client-update-remediation.DRAFT.sql
+      - scripts/garciloga-local-smoke.mjs
+      - lib/local-qa-csp.mjs
+      - lib/local-qa-csp.d.mts
+      - next.config.ts
+      - tests/garciloga-local-csp.test.mjs
+      - lib/next-step-empty.mjs
+      - lib/next-step-empty.d.mts
+      - app/components/next-step.tsx
+      - app/dashboard/page.tsx
+      - tests/garciloga-local-empty-dashboard.test.mjs
+      - scripts/garciloga-local-signup-diagnostic.mjs
+      - tests/garciloga-local-signup-diagnostic.test.mjs
+      - scripts/garciloga-local-phase-a.mjs
+      - tests/garciloga-local-smoke.test.mjs
+      - tests/garciloga-local-phase-a.test.mjs
+      - tests/garciloga-local-db-readiness.test.mjs
+      - tests/garciloga-local-db-summary.test.mjs
+      - tests/garciloga-local-baseline-crosswalk.test.mjs
+      - tests/garciloga-local-security-review.test.mjs
+      - tests/garciloga-local-schema-inventory.test.mjs
+      - tests/garciloga-local-qa-preflight.test.mjs
+      - tests/garciloga-windows-network-contract.test.mjs
+      - tests/garciloga-local-port-audit.test.mjs
+      - scripts/garciloga-local-data-api-access.mjs
+      - tests/garciloga-local-data-api-access.test.mjs
+      - scripts/garciloga-local-effective-privileges.mjs
+      - tests/garciloga-local-effective-privileges.test.mjs
+      - scripts/windows/garciloga-local-qa.ps1
+      - supabase/config.toml
+      - docs/operations/drafts/GARCILOGA_LOCAL_QA_WINDOWS_RUNBOOK_20261012.md
+      - .github/workflows/garciloga-local-qa.yml
+
+permissions:
+  contents: read
+
+jobs:
+  local-qa-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify local guard and smoke syntax
+        run: |
+          node --check scripts/garciloga-local-qa-preflight.mjs
+          node --check scripts/garciloga-local-smoke.mjs
+      - name: Local-only guard safety regressions
+        run: node --test tests/garciloga-local-qa-preflight.test.mjs
+      - name: Secret-safe local Supabase environment preparation contracts (offline)
+        run: node --test tests/garciloga-local-env-prepare.test.mjs
+      - name: Read-only schema inventory regressions
+        run: node --test tests/garciloga-local-schema-inventory.test.mjs
+      - name: Local DB catalog diagnostic regression tests (no DB connection)
+        run: node --test tests/garciloga-local-db-readiness.test.mjs
+      - name: SQL catalog summary generator (no DB connection)
+        run: node --test tests/garciloga-local-db-summary.test.mjs
+      - name: Offline baseline crosswalk references (never execute migrations)
+        run: node --test tests/garciloga-local-baseline-crosswalk.test.mjs
+      - name: Historical account grants static security review (offline)
+        run: node --test tests/garciloga-local-security-review.test.mjs
+      - name: Local effective profile privileges and remediation contracts (SQL generation only)
+        run: |
+          node --check scripts/garciloga-local-profile-privileges.mjs
+          node --test tests/garciloga-local-profile-privileges.test.mjs tests/garciloga-local-profile-remediation-draft.test.mjs
+      - name: Local transport smoke mocked regressions (NO network)
+        run: node --test tests/garciloga-local-smoke.test.mjs
+      - name: QA Content Security Policy exact-loopback browser connections only
+        run: node --test tests/garciloga-local-csp.test.mjs
+      - name: Autonomous security gates for signout, login, recovery, protected pages, curriculum (offline)
+        run: node --test tests/garciloga-local-auth-and-academy-gates.test.mjs tests/account-recovery-guard.test.mjs tests/commercial-account-access.test.mjs
+      - name: Dashboard only reports completion when certified (offline)
+        run: node --test tests/garciloga-local-empty-dashboard.test.mjs
+      - name: Sanitized local signup log classifier regression (offline)
+        run: node --test tests/garciloga-local-signup-diagnostic.test.mjs
+      - name: Phase A authenticated-service reachability mock contracts (no network)
+        run: node --test tests/garciloga-local-phase-a.test.mjs
+      - name: Windows Docker network bootstrap contracts (static, no Docker)
+        run: node --test tests/garciloga-windows-network-contract.test.mjs
+      - name: Reject published Docker ports on non-loopback interfaces
+        run: node --test tests/garciloga-local-port-audit.test.mjs
+      - name: Read-only effective profile column privilege gate (offline SQL)
+        run: node --test tests/garciloga-local-effective-privileges.test.mjs
+      - name: Data API effective grants inventory for local public tables (offline)
+        run: node --test tests/garciloga-local-data-api-access.test.mjs
+      - name: Additive profile schema compatibility, no account writes (offline)
+        run: node --test tests/garciloga-local-profile-parity.test.mjs
+      - name: Local account conversion static safety and SQL guard contracts
+        run: node --test tests/garciloga-local-account-convert.test.mjs
+      - name: Full local foundation 15-object static gates (no database)
+        run: node --test tests/garciloga-local-full-foundation.test.mjs
+      - name: MVP acceptance guard test (static, no database or credentials)
+        run: node --test tests/garciloga-mvp-qa-acceptance.test.mjs
+      - name: Ensure migrations stay disabled
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const config=fs.readFileSync("supabase/config.toml","utf8");
+            const section = config.split("[db.migrations]")[1]?.split("[db.seed]")[0];
+            const directive = section?.split("\n").map(x => x.trim()).find(x => x.startsWith("enabled "));
+            if (directive !== "enabled = false") process.exit(2);
+            console.log("PASS local migrations stay disabled; this is not an E2E certification");
+          '
+
+  disposable-account-pg17:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout local QA draft
+        uses: actions/checkout@v7
+      - name: Verify account SQL with disposable isolated Postgres 17
+        env:
+          GARCILOGA_DISPOSABLE_PG_REHEARSAL: "1"
+        run: bash scripts/qa-account-postgres-ci.sh
+
+  disposable-full-foundation-pg17:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout local QA draft
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Rehearse all 15 scope gates in disposable no-network Postgres 17
+        env:
+          GARCILOGA_DISPOSABLE_PG_REHEARSAL: "1"
+        run: bash scripts/qa-full-foundation-postgres-ci.sh
+
+  local-dev-localization:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout QA draft
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Generate section dictionaries exactly as dev startup does
+        run: npm run predev
+      - name: Verify all 18 generated dictionaries and lifecycle contract
+        run: node --test tests/garciloga-local-dev-localization.test.mjs
+      - name: Check Next.js localization compilation
+        env:
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_QAOnlyDummyValue111111111111
+          SUPABASE_SECRET_KEY: ${{ format('sb_{0}_{1}_qa_only', 'secret', github.run_id) }}
+        run: npm run build

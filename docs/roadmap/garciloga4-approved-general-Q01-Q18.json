@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-12",
+  "name": "Garciloga · decisiones globales Q01–Q18",
+  "approvedCount": 18,
+  "approvalType": "development_and_isolated_validation_only",
+  "releaseAuthorized": false,
+  "unchangedExistingApprovals": [
+    "E01-E08",
+    "N01-N16",
+    "F01-F10",
+    "T01-T05"
+  ],
+  "notImplicitlyApproved": [
+    "P01-P11",
+    "O01-O12",
+    "other unanswered decisions"
+  ],
+  "safety": {
+    "noProductionDeploy": true,
+    "noMergeToMain": true,
+    "noStripeLive": true,
+    "noProductionMigration": true,
+    "noPaidServices": true,
+    "noExternalPublications": true,
+    "noRealUserData": true,
+    "hiddenFeaturesDefaultOff": true
+  },
+  "groups": {
+    "pilot": [
+      "Q01",
+      "Q04",
+      "Q05",
+      "Q08"
+    ],
+    "permissions": [
+      "Q06",
+      "Q07",
+      "Q15"
+    ],
+    "academy": [
+      "Q09",
+      "Q10",
+      "Q11",
+      "Q12",
+      "Q13",
+      "Q14"
+    ],
+    "operations": [
+      "Q02",
+      "Q03",
+      "Q16",
+      "Q17",
+      "Q18"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "Q01",
+      "option": "A",
+      "selected": "Un alumno recorre seis etapas conectadas",
+      "group": "pilot",
+      "dependency": "Q05",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q02",
+      "option": "A",
+      "selected": "Publicar solo lo verificado y dejar el resto desactivado",
+      "group": "release",
+      "dependency": "Q01",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q03",
+      "option": "B",
+      "selected": "Preparar APK beta tras pruebas físicas y firma segura",
+      "group": "mobile",
+      "dependency": "Q02",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q04",
+      "option": "A",
+      "selected": "Seguridad, finalización, evidencia y comentarios de usuarios",
+      "group": "pilot",
+      "dependency": "Q01",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q05",
+      "option": "C",
+      "selected": "Individual primero; colaboración entre equipos en segunda fase",
+      "group": "pilot",
+      "dependency": "Q01",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q06",
+      "option": "B",
+      "selected": "Evidencias y competencias de personas asignadas mediante permisos explícitos",
+      "group": "auth",
+      "dependency": "Q05",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q07",
+      "option": "C",
+      "selected": "El manager autoriza cada reinicio",
+      "group": "auth",
+      "dependency": "Q06",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q08",
+      "option": "B",
+      "selected": "Escenarios comparativos, costos, backlog y análisis educativo",
+      "group": "pilot",
+      "dependency": "Q01",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q09",
+      "option": "A",
+      "selected": "Customer Success, Onboarding y Soporte",
+      "group": "academy",
+      "dependency": "Q10",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q10",
+      "option": "A",
+      "selected": "Una matriz común con criterios adicionales por puesto, y revisión individual",
+      "group": "academy",
+      "dependency": "Q09",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q11",
+      "option": "B",
+      "selected": "Calificación objetiva en servidor y revisión humana de escritos y decisiones críticas",
+      "group": "academy",
+      "dependency": "Q10",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q12",
+      "option": "A",
+      "selected": "Indicador privado de actividad completada, sin presentarlo como certificado",
+      "group": "academy",
+      "dependency": "Q11",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q13",
+      "option": "C",
+      "selected": "Priorizar ES e inglés; portugués y francés protegidos hasta su revisión",
+      "group": "academy",
+      "dependency": "Q10",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q14",
+      "option": "C",
+      "selected": "Ambas modalidades, sin inferir automáticamente empleabilidad",
+      "group": "diagnostic",
+      "dependency": "Q11",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q15",
+      "option": "A",
+      "selected": "Primero plantillas con datos ficticios",
+      "group": "enterprise",
+      "dependency": "Q06",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q16",
+      "option": "A",
+      "selected": "Publicaciones escritas para LinkedIn y Facebook",
+      "group": "marketing",
+      "dependency": "Q02",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q17",
+      "option": "A",
+      "selected": "Centro de ayuda y registro interno de incidencias",
+      "group": "support",
+      "dependency": "Q06",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    },
+    {
+      "id": "Q18",
+      "option": "A",
+      "selected": "Proyecciones internas sin cálculos fiscales personalizados",
+      "group": "finance",
+      "dependency": "Q06",
+      "approved": true,
+      "delivery": "draft_not_published",
+      "needsQa": true
+    }
+  ],
+  "scopeNote": "One learner/one isolated synthetic Faro run through six connected stages, manager-approved resets, read only explicit assignments, and fail-closed release flags. Any live manager data, shared org collaboration, certificates or prices require new QA and launch approval."
+}

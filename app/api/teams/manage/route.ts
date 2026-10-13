@@ -4,6 +4,7 @@ import { createAdminSupabase } from "../../../../lib/admin";
 import { workspaceUser } from "../../../../lib/workspace-server";
 import { isUuid, isTestInvitationEmail, validInvitationEmail, workspaceProductionEnabled, trustedWorkspaceMutation, workspaceEnabled } from "../../../../lib/workspace-sandbox";
 import { parseAssignedActivity } from "../../../../lib/team-report";
+import { hasOrganizationCapability } from "../../../../lib/organization-permissions";
 import { boundedForm } from "../../../../lib/bounded-form";
 export async function POST(req: Request) {
   if (!workspaceEnabled()) return new Response(null,{status:404});
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   if (!isUuid(org)) return new Response(null,{status:400});
   const {data:membership,error:memberError} = await context.supabase.from("organization_memberships").select("role").eq("organization_id",org).eq("user_id",context.user.id).eq("active",true).single();
   if (memberError || !membership) return new Response(null,{status:403});
-  const manager = ["owner","admin"].includes(membership.role);
+  const manager = hasOrganizationCapability(membership.role,'members.manage');
   let failed = false;
   if (action === "refresh") {
     failed = Boolean((await admin.rpc("refresh_workspace_evidence",{p_org:org,p_actor:context.user.id})).error);
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
       return NextResponse.redirect(new URL(`/teams/${org}?result=${result.error ? "mail_failed" : "mail_requested"}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
     }
     if (!error){const delivery=await deliverCompanyInvitation(invite,context.user.id);return NextResponse.redirect(new URL(`/teams/${org}/invite?result=${delivery==='queued'?'mail_queued':delivery==='failed'?'mail_failed':'invitation_pending'}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);}
-  } else if (action === "assign" && ["owner","admin","manager","supervisor"].includes(membership.role)) {
+  } else if (action === "assign" && hasOrganizationCapability(membership.role,"learning.assign")) {
     const target = String(form.get("user_id"));
     const selected = parseAssignedActivity(form.get("activity_key"));
     const type = selected?.type;
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
     if (!isUuid(target) || !selected || !competency || competency.length>80) return new Response(null,{status:400});
     failed = Boolean((await admin.rpc("assign_workspace_activity",{p_org:org,p_actor:context.user.id,p_user:target,p_type:type,p_id:activity,p_competency:competency})).error);
   } else {return new Response(null,{status:403});}
-  return NextResponse.redirect(new URL(`/teams/${org}?result=${failed?"failed":"saved"}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
+  const target = action === "member" && form.get("return_to") === "employees" ? "/teams/" + org + "/employees" : "/teams/" + org;
+  return NextResponse.redirect(new URL(target + "?result=" + (failed ? "failed" : "saved"),process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
 }
 

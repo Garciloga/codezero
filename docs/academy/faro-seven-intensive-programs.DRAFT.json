@@ -1,0 +1,2014 @@
+{
+  "schemaVersion": 1,
+  "createdDate": "2026-10-12",
+  "release": "DRAFT_PROTECTED",
+  "title": "R01 C · Laboratorios intensivos Faro, 7 módulos × 5 etapas",
+  "generalPolicy": {
+    "fictionalOnly": true,
+    "public": false,
+    "certificateIssued": false,
+    "realHiringAssessment": false,
+    "realCustomerDataAllowed": false,
+    "autoAdvance": false,
+    "scoreOnlyOnOptionSelection": false,
+    "minimumIndependentEvidence": 2,
+    "publicBadge": false
+  },
+  "sharedRubric": {
+    "evidence": 25,
+    "reasoning": 25,
+    "risk": 20,
+    "communication": 15,
+    "execution": 15
+  },
+  "programs": [
+    {
+      "id": "engineering_escalation",
+      "title": "Escalación técnica con prueba reproducible",
+      "role": "customer_support",
+      "skillGoal": "Distinguir impacto confirmado, hipótesis y evidencia reproducible antes de solicitar intervención de ingeniería.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "engineering_escalation",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "18 usuarios del cliente ficticio, 2 afectados por 401",
+        "Objetivo de actualización: 60 minutos, no SLA contractual",
+        "Error en exportación con perfil limitado, no en perfil owner"
+      ],
+      "downstreamHandoff": "support → engineering → support",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "engineering_escalation-s1",
+          "stage": 1,
+          "name": "Triage y delimitación",
+          "scenario": "Dos de dieciocho usuarios ven 401 al exportar mientras el resto continúa. La mesa de ayuda atribuye inicialmente el error al servicio completo.",
+          "learnerTask": "Identifica población, permisos, endpoint y hora del síntoma; diseña una prueba que no necesite credenciales privadas.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Apagar exportaciones a todos"
+            },
+            {
+              "id": "choice2",
+              "label": "Comparar cuentas de prueba con grants distintos"
+            },
+            {
+              "id": "choice3",
+              "label": "Declarar indisponibilidad global"
+            }
+          ],
+          "evidenceRequirements": [
+            "Tabla de afectados/no afectados",
+            "Pasos de reproducción",
+            "Primer aviso sin afirmar causa"
+          ],
+          "criticalMisstep": "Escalar severidad sin evaluar alcance",
+          "reviewerChallenge": "¿Qué hallazgo demostraría que no es un incidente general?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "engineering_escalation-s2",
+          "stage": 2,
+          "name": "Causa y falsación",
+          "scenario": "La exportación funciona con permisos elevados; el mismo archivo falla en un perfil de solo lectura. Un compañero propone dar owner a todos.",
+          "learnerTask": "Formula hipótesis rivales: permiso, configuración del cliente y error de token. Describe prueba negativa y criterio para rechazar cada una.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Elevar privilegios indefinidamente"
+            },
+            {
+              "id": "choice2",
+              "label": "Ejecutar matriz de acceso con cuentas sintéticas"
+            },
+            {
+              "id": "choice3",
+              "label": "Pedir tokens reales por chat"
+            }
+          ],
+          "evidenceRequirements": [
+            "Matriz de roles y resultados",
+            "Diferencia expected/actual",
+            "Hipótesis descartadas"
+          ],
+          "criticalMisstep": "Usar secretos reales o privilegios universales",
+          "reviewerChallenge": "¿Qué prueba distinguiría autorización de autenticación?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "engineering_escalation-s3",
+          "stage": 3,
+          "name": "Escalación a ingeniería",
+          "scenario": "Ingeniería pide evidencia. El registro contiene IDs ficticios, una traza con correlación y un posible cambio de roles reciente.",
+          "learnerTask": "Redacta issue mínimo reproducible: pasos, resultado esperado/observado, impacto, hipótesis, regresión y rollback.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Enviar captura sin contexto"
+            },
+            {
+              "id": "choice2",
+              "label": "Preparar ticket reproducible y propietario"
+            },
+            {
+              "id": "choice3",
+              "label": "Cambiar prod para experimentar"
+            }
+          ],
+          "evidenceRequirements": [
+            "Issue estructurado",
+            "Prueba negativa sin secretos",
+            "Reversión propuesta"
+          ],
+          "criticalMisstep": "Omitir permisos al equipo receptor",
+          "reviewerChallenge": "¿Qué información necesita ingeniería para replicar sin ver datos de cliente?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "engineering_escalation-s4",
+          "stage": 4,
+          "name": "Incidente y comunicación",
+          "scenario": "El fix propuesto elimina el 401, pero en el ensayo un rol accede a reportes de otra organización ficticia.",
+          "learnerTask": "Decide no-go o mitigación proporcional, prepara actualización al cliente y notificación a seguridad; describe cuándo revertir.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Publicar fix sin QA cruzada"
+            },
+            {
+              "id": "choice2",
+              "label": "Bloquear fix y reportar fuga simulada"
+            },
+            {
+              "id": "choice3",
+              "label": "Ocultar hallazgo hasta siguiente sprint"
+            }
+          ],
+          "evidenceRequirements": [
+            "Matriz de acceso interempresa",
+            "Aviso sin datos sensibles",
+            "Decisión go/no-go"
+          ],
+          "criticalMisstep": "Aceptar exposición cruzada por urgencia",
+          "reviewerChallenge": "¿Cuál sería el costo de resolver el síntoma creando una fuga?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "engineering_escalation-s5",
+          "stage": 5,
+          "name": "Transferencia y cierre",
+          "scenario": "Una corrección restringe la autorización sin crear nuevos privilegios. El síntoma desaparece en ambos perfiles ficticios.",
+          "learnerTask": "Entrega postmortem conciso, paquete de verificación, artículo KB y plan de vigilancia sin convertir una prueba en garantía eterna.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Cerrar sin seguimiento"
+            },
+            {
+              "id": "choice2",
+              "label": "Handoff con verificación y control de recaída"
+            },
+            {
+              "id": "choice3",
+              "label": "Publicar tokens en KB"
+            }
+          ],
+          "evidenceRequirements": [
+            "Resultado antes/después",
+            "KB accesible sin secretos",
+            "Propietario y fecha de revisión"
+          ],
+          "criticalMisstep": "Cerrar solo porque alguien escribió «terminé»",
+          "reviewerChallenge": "¿Qué evidencia permitiría revisar el cierre seis semanas después?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "Dos perfiles ficticios siguen bloqueados y el fix propuesto puede crear fuga cross-tenant. La ventana de cambio es de dos horas y el impacto no es global.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Revertir la regla reciente y observar",
+            "benefit": "Restaura una configuración conocida",
+            "cost": "Puede deshacer mejoras previas de permisos",
+            "risk": "El rollback también exige prueba cross-tenant"
+          },
+          {
+            "title": "Hotfix mínimo bajo flag y pruebas negativas",
+            "benefit": "Conserva el cambio y reduce la superficie afectada",
+            "cost": "Consume tiempo de ingeniería y QA",
+            "risk": "Un caso no probado puede filtrar información"
+          },
+          {
+            "title": "Contingencia manual controlada con aprobación",
+            "benefit": "Permite continuidad limitada sin tocar ACL",
+            "cost": "Costo operativo y tiempo de respuesta mayor",
+            "risk": "El proceso manual necesita registro y caducidad"
+          }
+        ],
+        "requiredCalculations": [
+          "Calcular proporción observada 2/18 y explicar límites de esa muestra",
+          "Comparar ventanas de recuperación y costos estimados sin inventar SLA"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué alternativa descartaste y bajo qué condición cambiarías de decisión?",
+          "¿Qué evidencia específica bloquea un hotfix inseguro?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    },
+    {
+      "id": "risky_implementation",
+      "title": "Implementación de alto riesgo y salida controlada",
+      "role": "onboarding",
+      "skillGoal": "Preparar una liberación con segregación por empresa, validación de aceptación y reversión medible.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "risky_implementation",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "Dos sucursales ficticias y 40 usuarios",
+        "Un manager debe acceder solo a su equipo",
+        "Ventana de pruebas estimada: 2 horas, no compromiso comercial"
+      ],
+      "downstreamHandoff": "onboarding → security → operations",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "risky_implementation-s1",
+          "stage": 1,
+          "name": "Matriz de acceso",
+          "scenario": "Faro incorpora 40 usuarios en dos sucursales y pide un solo rol «administrador» para ahorrar configuración.",
+          "learnerTask": "Mapea tareas a privilegios mínimos, separa perfiles por organización y explicita excepciones sujetas a aprobación.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Dar admin a todos"
+            },
+            {
+              "id": "choice2",
+              "label": "Dibujar matriz rol/recurso/organización"
+            },
+            {
+              "id": "choice3",
+              "label": "Compartir una cuenta genérica"
+            }
+          ],
+          "evidenceRequirements": [
+            "Matriz RACI y RBAC",
+            "Pruebas de acceso permitido/denegado",
+            "Dueño de aprobación"
+          ],
+          "criticalMisstep": "Conceder privilegios universales",
+          "reviewerChallenge": "¿Qué operación quedaría prohibida aunque el usuario esté autenticado?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "risky_implementation-s2",
+          "stage": 2,
+          "name": "Datos y migración",
+          "scenario": "La lista de usuarios contiene duplicados y un manager con pertenencia a dos unidades; 12 filas carecen de responsable.",
+          "learnerTask": "Diseña mapeo de IDs, deduplicación e idempotencia; bloquea altas ambiguas antes de cualquier importación.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Importar y arreglar luego"
+            },
+            {
+              "id": "choice2",
+              "label": "Conciliar datos en sandbox"
+            },
+            {
+              "id": "choice3",
+              "label": "Desactivar controles de duplicados"
+            }
+          ],
+          "evidenceRequirements": [
+            "Inventario de entradas",
+            "Reglas de rechazo",
+            "Reconciliación previa"
+          ],
+          "criticalMisstep": "Modificar identidad por inferencia sin confirmación",
+          "reviewerChallenge": "¿Cómo detectas repetición segura al reintentar importación?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "risky_implementation-s3",
+          "stage": 3,
+          "name": "Ensayo de despliegue",
+          "scenario": "En staging todas las rutas funcionan para el owner, pero un alumno ve el progreso de otra persona mediante URL alterada.",
+          "learnerTask": "Elabora prueba IDOR/tenant, define condiciones go/no-go y rollback de schema/flags que preserve evidencias.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Aceptar el riesgo por ser beta"
+            },
+            {
+              "id": "choice2",
+              "label": "Fallar el gate y crear ticket de seguridad"
+            },
+            {
+              "id": "choice3",
+              "label": "Publicar y ocultar la vista"
+            }
+          ],
+          "evidenceRequirements": [
+            "Prueba cross-tenant",
+            "Plan de reversa",
+            "Aprobaciones separadas"
+          ],
+          "criticalMisstep": "Desplegar con violación RLS confirmada",
+          "reviewerChallenge": "¿Qué evidencia exige el manager antes de la salida?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "risky_implementation-s4",
+          "stage": 4,
+          "name": "Cambio bajo presión",
+          "scenario": "Ventas prometió una fecha que no figura en el contrato; dirección pide activar sin firma de QA.",
+          "learnerTask": "Presenta tres escenarios: despliegue parcial, aplazamiento o piloto controlado. Cuantifica impactos y comunica sin prometer fechas imposibles.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Saltarse firma"
+            },
+            {
+              "id": "choice2",
+              "label": "Publicar solo lo verificado con autorización"
+            },
+            {
+              "id": "choice3",
+              "label": "Asumir compromiso sin escrito"
+            }
+          ],
+          "evidenceRequirements": [
+            "Mapa de dependencias",
+            "Recomendación y costo",
+            "Mensaje al patrocinador"
+          ],
+          "criticalMisstep": "Confundir autorización editorial con aprobación productiva",
+          "reviewerChallenge": "¿Qué partes puedes aislar sin comprometer datos?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "risky_implementation-s5",
+          "stage": 5,
+          "name": "Aceptación y handoff",
+          "scenario": "La operación ficticia pasa pruebas de dos roles y una sucursal, pero aún falta la segunda; nadie firmó aceptación.",
+          "learnerTask": "Diseña acta por criterios verificables, responsables post go-live, checklist de monitoreo y plan de rollback.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Marcar completo por capacitación"
+            },
+            {
+              "id": "choice2",
+              "label": "Conservar pendiente hasta acta válida"
+            },
+            {
+              "id": "choice3",
+              "label": "Emitir certificado al implementador"
+            }
+          ],
+          "evidenceRequirements": [
+            "Pruebas por sucursal",
+            "Acta y excepciones",
+            "Runbook y comunicación"
+          ],
+          "criticalMisstep": "Cerrar implementación sin aceptación demostrable",
+          "reviewerChallenge": "¿Quién acepta y con qué prueba una condición crítica?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "La sucursal 1 pasa las pruebas, la 2 mantiene un incidente RLS. Un sponsor propone liberar ambas para cumplir un plazo no contractual.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Liberar solo sucursal 1 previa autorización y segmentación",
+            "benefit": "Obtiene aprendizaje real del flujo validado",
+            "cost": "Operación partida y soporte doble",
+            "risk": "La segmentación debe resistir acceso entre sucursales"
+          },
+          {
+            "title": "Aplazar ambas y repetir QA conjunta",
+            "benefit": "Reduce divergencia entre sucursales",
+            "cost": "Demora y costo de oportunidad",
+            "risk": "Puede afectar confianza si no se comunica"
+          },
+          {
+            "title": "Habilitar vista de solo lectura en sandbox",
+            "benefit": "Demuestra valor sin escrituras comerciales",
+            "cost": "No satisface todos los objetivos de implementación",
+            "risk": "Incluso lectura debe contar con aislamiento RLS"
+          }
+        ],
+        "requiredCalculations": [
+          "Estimar exposición máxima en usuarios de cada sucursal",
+          "Cuantificar horas de doble soporte vs retraso, aclarando supuestos"
+        ],
+        "humanReviewerQuestions": [
+          "¿Cómo compruebas que un piloto parcial no comparte permisos?",
+          "¿Qué evidencia exigirías antes de cambiar de sandbox a producción?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    },
+    {
+      "id": "business_integration",
+      "title": "Integraciones y conciliación sin programar",
+      "role": "onboarding",
+      "skillGoal": "Mapear datos sintéticos de origen a destino, detectar fallos y decidir reintentos seguros sin APIs reales.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "business_integration",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "100 filas sintéticas de origen",
+        "97 registros visibles en destino",
+        "3 ausentes, de los cuales 2 son duplicados hipotéticos por investigar"
+      ],
+      "downstreamHandoff": "onboarding → data_owner → support",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "business_integration-s1",
+          "stage": 1,
+          "name": "Contrato de datos",
+          "scenario": "Un CSV ficticio tiene 100 registros; el destino registra 97 y marca importación «correcta». No existe contrato de campos.",
+          "learnerTask": "Define ID canónico, tipos, nulos, formato horario y ownership. No asumas que tres filas perdidas son todas errores.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Confiar en indicador verde"
+            },
+            {
+              "id": "choice2",
+              "label": "Especificar contrato de entrada/salida"
+            },
+            {
+              "id": "choice3",
+              "label": "Probar con tabla real del cliente"
+            }
+          ],
+          "evidenceRequirements": [
+            "Diccionario de campos",
+            "Reglas de validación",
+            "Inventario de filas"
+          ],
+          "criticalMisstep": "Usar datos reales sin permiso",
+          "reviewerChallenge": "¿Qué significa exactamente «registro importado»?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "business_integration-s2",
+          "stage": 2,
+          "name": "Conciliación numérica",
+          "scenario": "Dos IDs parecen duplicados y una fila tiene fecha ilegible; destino puede descartar filas válidas.",
+          "learnerTask": "Calcula conteos bruto/neto, acepta diferencias sólo documentadas y genera tabla de rechazos con causa.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Forzar count a 100"
+            },
+            {
+              "id": "choice2",
+              "label": "Conciliar por ID y checksum sintético"
+            },
+            {
+              "id": "choice3",
+              "label": "Borrar filas sin registro"
+            }
+          ],
+          "evidenceRequirements": [
+            "Tabla 100/97",
+            "Reporte de diferencias",
+            "Causa por registro"
+          ],
+          "criticalMisstep": "Ocultar pérdidas en agregados",
+          "reviewerChallenge": "¿Qué controles impedirían contabilizar dos veces un duplicado?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "business_integration-s3",
+          "stage": 3,
+          "name": "Reintentos idempotentes",
+          "scenario": "Una importación se interrumpe tras 60 filas, pero la respuesta no confirma cuáles quedaron grabadas.",
+          "learnerTask": "Propón clave idempotente, política de reintento acotada y verificación post-reintento, sin tocar sistemas remotos.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Reenviar sin clave"
+            },
+            {
+              "id": "choice2",
+              "label": "Usar IDs idempotentes y diff"
+            },
+            {
+              "id": "choice3",
+              "label": "Crear 100 entradas nuevas"
+            }
+          ],
+          "evidenceRequirements": [
+            "Plan de reintento",
+            "Prueba de duplicidad",
+            "Criterio de parada"
+          ],
+          "criticalMisstep": "Generar registros duplicados por reintento",
+          "reviewerChallenge": "¿Qué diferencia hay entre at-least-once y exactly-once en este contexto?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "business_integration-s4",
+          "stage": 4,
+          "name": "Error con cliente",
+          "scenario": "La cuenta reporta que su dashboard subestima ventas; todavía no se sabe si la diferencia viene del CSV o de las fórmulas.",
+          "learnerTask": "Separa incidencia de datos y de visualización, comunica incertidumbre y plantea alternativas de continuidad.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Prometer reparación instantánea"
+            },
+            {
+              "id": "choice2",
+              "label": "Reconocer hipótesis y pruebas"
+            },
+            {
+              "id": "choice3",
+              "label": "Acusar al cliente por formato"
+            }
+          ],
+          "evidenceRequirements": [
+            "Mensaje de impacto",
+            "Árbol de diagnóstico",
+            "Responsable y próxima actualización"
+          ],
+          "criticalMisstep": "Afirmar causa raíz sin verificar",
+          "reviewerChallenge": "¿Cómo informar la diferencia sin atribuir culpa?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "business_integration-s5",
+          "stage": 5,
+          "name": "Validación final",
+          "scenario": "Tras corregir formato de una fila, la muestra ficticia concilia. El sistema aún no tiene mecanismo de alerta automática.",
+          "learnerTask": "Diseña control periódico, evidencia de aceptación, rollback y lección de capacitación para el equipo.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Cerrar por número igual"
+            },
+            {
+              "id": "choice2",
+              "label": "Verificar integridad por muestra y aceptación"
+            },
+            {
+              "id": "choice3",
+              "label": "Publicar como integración certificada"
+            }
+          ],
+          "evidenceRequirements": [
+            "Conciliación repetible",
+            "Acta y controles",
+            "Artículo KB de fallo"
+          ],
+          "criticalMisstep": "Llamar «sincronización automática» a un CSV manual",
+          "reviewerChallenge": "¿Qué prueba faltaría antes de prometer integración en tiempo real?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "La importación muestra 97/100 filas esperadas, pero un reintento no idempotente puede duplicar registros y el reporte del cliente se acerca a cierre.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Detener importaciones hasta reconciliar completamente",
+            "benefit": "Evita acumulación de inconsistencias",
+            "cost": "Demora el reporte, exige gestionar expectativas del cliente y reprogramar el cierre operativo.",
+            "risk": "La pausa necesita comunicación y plan de recuperación"
+          },
+          {
+            "title": "Importación parcial con cuarentena de excepciones",
+            "benefit": "Permite reportar subconjunto validado",
+            "cost": "Requiere conciliación manual y disclaimers",
+            "risk": "No se debe presentar cobertura parcial como total"
+          },
+          {
+            "title": "Reproceso sintético con clave idempotente y doble control",
+            "benefit": "Permite aislar causa y validar recuperabilidad",
+            "cost": "Esfuerzo de prueba y diseño",
+            "risk": "Doble conteo si la clave no es verdaderamente estable"
+          }
+        ],
+        "requiredCalculations": [
+          "Comparar 97/100 de cobertura observada y explicar por qué no prueba integridad",
+          "Separar duplicados, ausentes y filas rechazadas con doble control"
+        ],
+        "humanReviewerQuestions": [
+          "¿Cómo probarías un reintento exactamente una vez a nivel lógico?",
+          "¿Qué reporte puede mostrarse honestamente mientras hay excepciones?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    },
+    {
+      "id": "product_gap",
+      "title": "Brechas de producto, expectativas y voz del cliente",
+      "role": "customer_success",
+      "skillGoal": "Manejar capacidades inexistentes sin prometerlas ni atribuir intenciones; estructurar evidencia útil para producto.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "product_gap",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "30 licencias ficticias",
+        "Reporte objetivo en 2 días; resultado actual en 5 días",
+        "Promesa comercial no documentada de exportación automática"
+      ],
+      "downstreamHandoff": "customer_success → product → account_manager",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "product_gap-s1",
+          "stage": 1,
+          "name": "Descubrimiento de la brecha",
+          "scenario": "El sponsor afirma que «ventas prometió la exportación». Solo existe CSV manual y no hay registro del alcance.",
+          "learnerTask": "Separa contrato, promesa verbal y objetivo de negocio; recupera evidencia autorizada sin crear compromisos.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Confirmar la función inexistente"
+            },
+            {
+              "id": "choice2",
+              "label": "Distinguir hecho/hipótesis/alcance"
+            },
+            {
+              "id": "choice3",
+              "label": "Negar el problema sin investigar"
+            }
+          ],
+          "evidenceRequirements": [
+            "Cronología y fuentes",
+            "Mapa de stakeholders",
+            "Preguntas de validación"
+          ],
+          "criticalMisstep": "Vender función no existente",
+          "reviewerChallenge": "¿Cuál es el costo de tratar una expectativa como contrato?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "product_gap-s2",
+          "stage": 2,
+          "name": "Alternativas y costo",
+          "scenario": "Preparar el reporte manualmente cuesta tres horas semanales. Una integración futura no tiene fecha ni estimación.",
+          "learnerTask": "Compara mitigación CSV, rediseño del flujo y solicitud a producto; marca costos de implementación y dependencia.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Garantizar fecha de roadmap"
+            },
+            {
+              "id": "choice2",
+              "label": "Ofrecer opciones con costos y límites"
+            },
+            {
+              "id": "choice3",
+              "label": "Prometer reembolso no autorizado"
+            }
+          ],
+          "evidenceRequirements": [
+            "Comparativa con supuestos",
+            "Decision log",
+            "Alcance provisional"
+          ],
+          "criticalMisstep": "Inventar plazo de desarrollo",
+          "reviewerChallenge": "¿Qué supuestos deben confirmarse para valorar cada opción?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "product_gap-s3",
+          "stage": 3,
+          "name": "Priorización con Producto",
+          "scenario": "Producto recibe 22 solicitudes en 60 conversaciones ficticias, pero la muestra no es representativa.",
+          "learnerTask": "Redacta problema observable, oportunidad, requisitos mínimos y criterios de aceptación; evita confundir solicitudes con mercado.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Declarar demanda universal"
+            },
+            {
+              "id": "choice2",
+              "label": "Documentar muestra y prueba"
+            },
+            {
+              "id": "choice3",
+              "label": "Clasificar cliente como problemático"
+            }
+          ],
+          "evidenceRequirements": [
+            "Problem statement",
+            "Muestra y sesgos",
+            "Historia con aceptación"
+          ],
+          "criticalMisstep": "Presentar muestra sesgada como estadística de mercado",
+          "reviewerChallenge": "¿Cuál es la diferencia entre frecuencia de solicitud e impacto económico?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "product_gap-s4",
+          "stage": 4,
+          "name": "Negociación de expectativa",
+          "scenario": "El patrocinador pide descuento como compensación, y el equipo de cuentas no aprobó ninguna concesión.",
+          "learnerTask": "Explica límites de decisión, prueba valor parcial, ruta de escalación y actualización al cliente.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Conceder descuento"
+            },
+            {
+              "id": "choice2",
+              "label": "Escalar aprobación y reconocer brecha"
+            },
+            {
+              "id": "choice3",
+              "label": "Callar hasta renovación"
+            }
+          ],
+          "evidenceRequirements": [
+            "Alternativas autorizadas",
+            "Mensaje honesto",
+            "Plan con límites"
+          ],
+          "criticalMisstep": "Comprometer descuentos sin autorización",
+          "reviewerChallenge": "¿Cómo evitar que el incidente condicione el contrato?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "product_gap-s5",
+          "stage": 5,
+          "name": "Cierre de aprendizaje",
+          "scenario": "CSV ficticio funciona temporalmente, pero requiere doble revisión de datos. La función automática continúa sin fecha.",
+          "learnerTask": "Diseña registro de seguimiento, señal de resultado y handoff que no transforme un workaround en promesa.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Marcar la brecha como resuelta"
+            },
+            {
+              "id": "choice2",
+              "label": "Registrar solución parcial y condición de cierre"
+            },
+            {
+              "id": "choice3",
+              "label": "Afirmar disponibilidad general"
+            }
+          ],
+          "evidenceRequirements": [
+            "Evidencia de trabajo manual",
+            "Limitación documentada",
+            "Criterio futuro"
+          ],
+          "criticalMisstep": "Publicar como disponible una función simulada",
+          "reviewerChallenge": "¿Cuándo «mitigado» no equivale a «resuelto»?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "El cliente necesita reporte en dos días y hoy tarda cinco. CSV manual funciona pero requiere tres horas de trabajo semanal; producto no aprobó fechas.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Mitigación CSV con aceptación y límite temporal",
+            "benefit": "Reduce riesgo a corto plazo sin prometer roadmap",
+            "cost": "Tres horas semanales de operación",
+            "risk": "El workaround puede convertirse en deuda permanente"
+          },
+          {
+            "title": "Rediseño del proceso con el equipo del cliente",
+            "benefit": "Puede mejorar el resultado sin software nuevo",
+            "cost": "Formación y gestión del cambio",
+            "risk": "No elimina una brecha funcional documentada"
+          },
+          {
+            "title": "Piloto de especificación con Producto sin compromiso de entrega",
+            "benefit": "Produce evidencia para priorización",
+            "cost": "Tiempo de descubrimiento y desarrollo potencial",
+            "risk": "Cliente puede interpretar piloto como promesa contractual"
+          }
+        ],
+        "requiredCalculations": [
+          "Comparar costo mensual de tres horas semanales con alternativas",
+          "Separar diferencia 5 a 2 días del impacto comprobado por cohortes"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué condiciones harían preferible una alternativa más costosa?",
+          "¿Qué mensaje evita crear una obligación que producto no aceptó?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    },
+    {
+      "id": "adoption_change",
+      "title": "Adopción y gestión del cambio basada en resultados",
+      "role": "customer_success",
+      "skillGoal": "Medir impacto de tareas útiles y formar administradores sin inferir productividad o rasgos de personas.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "adoption_change",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "30 licencias, activos pasan de 12 a 21",
+        "Reporte tarda 5 días al inicio y 3 en semana 4",
+        "Semana 4 tiene muestra depurada; no comparable por defecto"
+      ],
+      "downstreamHandoff": "customer_success → onboarding → manager",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "adoption_change-s1",
+          "stage": 1,
+          "name": "Línea base y cohortes",
+          "scenario": "Los logins crecen 75%, pero no hay definición estable de usuario activo ni tarea clave.",
+          "learnerTask": "Distingue adopción de resultado; diseña cohorts comparables y baseline antes de atribuir mejora.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Declarar éxito por logins"
+            },
+            {
+              "id": "choice2",
+              "label": "Definir tarea y cohorte"
+            },
+            {
+              "id": "choice3",
+              "label": "Usar tiempos en pantalla de empleados"
+            }
+          ],
+          "evidenceRequirements": [
+            "Plan de medición",
+            "Criterio de comparabilidad",
+            "Dueño del indicador"
+          ],
+          "criticalMisstep": "Inferir desempeño personal por uso",
+          "reviewerChallenge": "¿Qué cambia si la población activa se redefinió?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "adoption_change-s2",
+          "stage": 2,
+          "name": "Formación de administradores",
+          "scenario": "Los administradores saben iniciar sesión, pero no pueden reconciliar el reporte CSV sin ayuda.",
+          "learnerTask": "Diseña sesión con tarea demostrable, verificación y plan de respaldo; separa asistencia de competencia.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Marcar capacitados por asistencia"
+            },
+            {
+              "id": "choice2",
+              "label": "Verificar tarea completa con rúbrica"
+            },
+            {
+              "id": "choice3",
+              "label": "Obligar a compartir datos reales"
+            }
+          ],
+          "evidenceRequirements": [
+            "Guion de práctica",
+            "Rúbrica de éxito",
+            "Plan de refuerzo"
+          ],
+          "criticalMisstep": "Certificar por presencia",
+          "reviewerChallenge": "¿Qué evidencia de autonomía vale más que asistir al taller?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "adoption_change-s3",
+          "stage": 3,
+          "name": "Experimento responsable",
+          "scenario": "Se puede comparar dos flujos ficticios en grupos pequeños, pero los casos de prueba no tienen idéntico volumen.",
+          "learnerTask": "Diseña control, métrica de calidad, selección transparente y criterio para detener el piloto si empeora.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Concluir causalidad por correlación"
+            },
+            {
+              "id": "choice2",
+              "label": "Explicitar sesgos y comparar"
+            },
+            {
+              "id": "choice3",
+              "label": "Publicar ranking de empleados"
+            }
+          ],
+          "evidenceRequirements": [
+            "Diseño de experimento",
+            "Riesgos y consentimiento",
+            "Criterios de parada"
+          ],
+          "criticalMisstep": "Evaluar personas automáticamente con cohortes sesgadas",
+          "reviewerChallenge": "¿Cuál confusión impediría atribuir efecto al cambio?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "adoption_change-s4",
+          "stage": 4,
+          "name": "Resistencia organizativa",
+          "scenario": "Un equipo no usa el flujo porque tiene turnos y permisos distintos; dirección propone sancionar a sus integrantes.",
+          "learnerTask": "Evalúa fricción técnica, carga y adaptación accesible. Propón apoyo, no penalización automatizada.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Ordenar sanciones por logins"
+            },
+            {
+              "id": "choice2",
+              "label": "Investigar barreras y permisos"
+            },
+            {
+              "id": "choice3",
+              "label": "Aumentar mensajes masivos sin solución"
+            }
+          ],
+          "evidenceRequirements": [
+            "Mapa de fricción",
+            "Plan de formación",
+            "Medidas por proceso no por persona"
+          ],
+          "criticalMisstep": "Concluir desinterés sin evidencia",
+          "reviewerChallenge": "¿Qué barrera es de producto y cuál de capacitación?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "adoption_change-s5",
+          "stage": 5,
+          "name": "Valor y sostenibilidad",
+          "scenario": "El tiempo del reporte baja de cinco a tres días en la semana 4, pero cambió la muestra y falta conciliación.",
+          "learnerTask": "Formula conclusión limitada, seguimiento 30/60/90 y responsabilidades sin prometer causalidad.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Anunciar 40 % de éxito garantizado"
+            },
+            {
+              "id": "choice2",
+              "label": "Declarar mejora observada no causal"
+            },
+            {
+              "id": "choice3",
+              "label": "Ocultar cambio de población"
+            }
+          ],
+          "evidenceRequirements": [
+            "Comparativo con límites",
+            "Plan 30/60/90",
+            "Feedback y aceptación"
+          ],
+          "criticalMisstep": "Atribuir causalidad sin grupo comparable",
+          "reviewerChallenge": "¿Qué dato pedirías para sostener una afirmación de valor?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "En Faro suben usuarios activos de 12 a 21 de 30 licencias, pero la semana 4 cambió la muestra y los reportes siguen con errores de conciliación.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Piloto de formación en tarea clave",
+            "benefit": "Ataca competencias operativas observables",
+            "cost": "Tiempo del instructor y usuario",
+            "risk": "Puede fracasar si la causa principal es técnica"
+          },
+          {
+            "title": "Corregir fricción de permisos y errores de reporte primero",
+            "benefit": "Reduce barreras reales al uso útil",
+            "cost": "Retrasa la formación programada",
+            "risk": "No garantiza mayor adopción posterior"
+          },
+          {
+            "title": "Experimento escalonado por cohortes comparables",
+            "benefit": "Aporta evidencia causal más sólida",
+            "cost": "Diseño, tamaño muestral y seguimiento",
+            "risk": "Muestra puede ser insuficiente para conclusiones"
+          }
+        ],
+        "requiredCalculations": [
+          "Calcular 12/30 y 21/30 sin atribuir causalidad",
+          "Explicar por qué bajar de 5 a 3 días no prueba efecto del entrenamiento"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué factor confusor invalidaría tu hipótesis?",
+          "¿Cómo evitas convertir la métrica en ranking laboral?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    },
+    {
+      "id": "renewal_roi",
+      "title": "Renovación, ROI y concesiones cuantitativas",
+      "role": "account_manager",
+      "skillGoal": "Comprobar margen y valor sin inventar ROI ni ceder descuentos fuera de autoridad.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "renewal_roi",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "Contrato ficticio 450,000 unidades monetarias/año",
+        "Costo directo sintético 310,000/año",
+        "Descuento solicitado 30 % deja ingresos de 315,000 y contribución de 5,000"
+      ],
+      "downstreamHandoff": "account_manager → finance → executive",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "renewal_roi-s1",
+          "stage": 1,
+          "name": "Construir baseline de valor",
+          "scenario": "El cliente dice ahorrar «mucho tiempo» pero solo mide horas de capacitación, no resultado operativo.",
+          "learnerTask": "Separa inputs, outcomes y ahorro atribuible. Define supuestos, fórmula y datos que faltan.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Inventar ahorro confirmado"
+            },
+            {
+              "id": "choice2",
+              "label": "Solicitar datos y reportar límites"
+            },
+            {
+              "id": "choice3",
+              "label": "Usar satisfacción como retorno financiero"
+            }
+          ],
+          "evidenceRequirements": [
+            "Modelo de valor",
+            "Supuestos y fuentes",
+            "Ventana de medición"
+          ],
+          "criticalMisstep": "Dar ROI sin línea base",
+          "reviewerChallenge": "¿Qué costo operativo se omite cuando solo cuentas licencias?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "renewal_roi-s2",
+          "stage": 2,
+          "name": "Margen sin ficción",
+          "scenario": "Finanzas ficticias estima 310,000 de costo, con ingreso 450,000. El comprador exige 30 % menos.",
+          "learnerTask": "Calcula contribución sin/con descuento; prueba sensibilidad por uso y costos antes de prometer viabilidad.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Aceptar 30 % de inmediato"
+            },
+            {
+              "id": "choice2",
+              "label": "Evaluar caída a 5,000 de contribución"
+            },
+            {
+              "id": "choice3",
+              "label": "Cambiar tarifa sin aprobación"
+            }
+          ],
+          "evidenceRequirements": [
+            "Modelo 450k/310k/315k",
+            "Sensibilidad de escenarios",
+            "Punto de autorización"
+          ],
+          "criticalMisstep": "Prometer descuento ignorando margen",
+          "reviewerChallenge": "¿Qué significa contribución y qué otros costos falta incluir?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "renewal_roi-s3",
+          "stage": 3,
+          "name": "Paquetes y alcance",
+          "scenario": "El comprador propone quitar soporte de alto contacto, pero el contrato exige tiempos y responsables definidos.",
+          "learnerTask": "Rediseña paquetes y entregables sin vulnerar obligaciones actuales. Presenta dos opciones con costos y riesgos.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Quitar soporte contractual unilateralmente"
+            },
+            {
+              "id": "choice2",
+              "label": "Proponer variantes sujetas a revisión"
+            },
+            {
+              "id": "choice3",
+              "label": "Esconder límites en anexos"
+            }
+          ],
+          "evidenceRequirements": [
+            "Comparativa de paquetes",
+            "Alcance y exclusiones",
+            "Cambio formal de contrato"
+          ],
+          "criticalMisstep": "Vender complemento sin informar costo total",
+          "reviewerChallenge": "¿Cómo diferenciar ahorro real de costo trasladado al cliente?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "renewal_roi-s4",
+          "stage": 4,
+          "name": "Comité de aprobación",
+          "scenario": "El champion apoya renovación pero el decisor económico es nuevo y la concesión excede facultades del AM.",
+          "learnerTask": "Prepara comité con casos, evidencia, riesgos, autorización financiera y escenarios de no renovación.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Afirmar que champion firmó"
+            },
+            {
+              "id": "choice2",
+              "label": "Registrar quién tiene poder de compra"
+            },
+            {
+              "id": "choice3",
+              "label": "Activar descuento por presión"
+            }
+          ],
+          "evidenceRequirements": [
+            "Mapa de poder",
+            "Matriz de autorización",
+            "Escenario base/alternativo"
+          ],
+          "criticalMisstep": "Tratar intención de champion como pago confirmado",
+          "reviewerChallenge": "¿Qué evidencia legal y financiera activa un descuento autorizado?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "renewal_roi-s5",
+          "stage": 5,
+          "name": "Handoff y recuperación",
+          "scenario": "El equipo perdió el acuerdo verbal y soporte teme que se prometiera SLA premium.",
+          "learnerTask": "Construye minuta versionada, checklist contractual, observaciones abiertas y renovación sin sorpresas.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Cerrar por conversación verbal"
+            },
+            {
+              "id": "choice2",
+              "label": "Exigir aceptación verificable y seguimiento"
+            },
+            {
+              "id": "choice3",
+              "label": "Facturar paquete distinto"
+            }
+          ],
+          "evidenceRequirements": [
+            "Minuta y criterios",
+            "Validación de alcance",
+            "Indicadores 30/60/90"
+          ],
+          "criticalMisstep": "Cambiar plan y cuotas sin factura confirmada",
+          "reviewerChallenge": "¿Qué parte del valor no puedes asegurar con los datos actuales?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "Contrato sintético 450,000; costo directo 310,000; descuento 30% deja contribución 5,000 antes de gastos generales. El buyer no confirmó alcance.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Conservar tarifa y demostrar valor con nuevos indicadores",
+            "benefit": "Protege margen base y permite defender un precio con evidencias verificables de valor.",
+            "cost": "Podría aumentar el riesgo de no renovación",
+            "risk": "No inventar ROI ni ocultar brechas"
+          },
+          {
+            "title": "Descuento condicionado a aprobación y contrapartida",
+            "benefit": "Puede facilitar continuidad temporal",
+            "cost": "Reduce contribución directa",
+            "risk": "Sin firma financiera no hay oferta"
+          },
+          {
+            "title": "Paquete de menor alcance con adenda válida",
+            "benefit": "Ajusta precio y servicio de forma transparente",
+            "cost": "Reducción de prestaciones y trabajo contractual",
+            "risk": "Nunca retirar servicios obligatorios unilateralmente"
+          }
+        ],
+        "requiredCalculations": [
+          "Cuantificar contribución base de 140,000 vs 5,000 con descuento 30%",
+          "Comparar sensibilidad de costo variable, fees y horas de soporte sin usar rentabilidad neta ficticia"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué concesión necesita autorización y cuál es su oportunidad económica?",
+          "¿En qué punto una renovación pierde sentido comercial?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    },
+    {
+      "id": "multi_country_support",
+      "title": "Atención multipaís, zonas horarias y cumplimiento prudente",
+      "role": "customer_success",
+      "skillGoal": "Diseñar soporte entre regiones sin dar asesoría legal ni cruzar datos personales fuera de permisos.",
+      "fictionalAccount": "Faro",
+      "status": "DRAFT_ONLY",
+      "intendedLocale": "es",
+      "translationsHumanReviewed": false,
+      "proposedRuntimeMinutes": 90,
+      "sourceModuleId": "multi_country_support",
+      "prerequisites": [
+        "rol definido",
+        "empresa sintética Faro"
+      ],
+      "inputMetrics": [
+        "Regiones ficticias Ciudad de México y Lisboa",
+        "Disponibilidad en UTC; offset y cambios DST deben verificarse por fecha",
+        "Un incidente de acceso afecta dos organizaciones ficticias separadas"
+      ],
+      "downstreamHandoff": "support_mx → support_pt → compliance",
+      "learnerCannotPassByTypingFinished": true,
+      "requiresIndependentHumanReview": true,
+      "stages": [
+        {
+          "id": "multi_country_support-s1",
+          "stage": 1,
+          "name": "Mapa de cobertura por fecha",
+          "scenario": "El equipo escribe «9:00 Lisboa = 3:00 México» como regla permanente, ignorando cambios de horario.",
+          "learnerTask": "Construye agenda con IANA zones y fechas concretas; identifica huecos y responsable durante el traspaso.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Usar offset fijo todo el año"
+            },
+            {
+              "id": "choice2",
+              "label": "Validar zona y fecha con fuente de verdad"
+            },
+            {
+              "id": "choice3",
+              "label": "Dejar llamadas sin cobertura"
+            }
+          ],
+          "evidenceRequirements": [
+            "Tabla UTC por fecha",
+            "Responsable por turno",
+            "Plan de ausencia"
+          ],
+          "criticalMisstep": "Prometer cobertura horaria sin verificación",
+          "reviewerChallenge": "¿Por qué cambia la equivalencia entre regiones según la estación?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "multi_country_support-s2",
+          "stage": 2,
+          "name": "Privacidad y jurisdicción",
+          "scenario": "Dos sucursales usan distinta entidad contratante; alguien propone un dashboard global de fichas individuales.",
+          "learnerTask": "Define clasificación y mínimo necesario por entidad; pide revisión jurídica en vez de asumir equivalencia de normas.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Mezclar datos por conveniencia"
+            },
+            {
+              "id": "choice2",
+              "label": "Mantener aislamiento y consultar al área legal"
+            },
+            {
+              "id": "choice3",
+              "label": "Publicar export público de personal"
+            }
+          ],
+          "evidenceRequirements": [
+            "Mapa de datos",
+            "Matriz permisos",
+            "Preguntas a especialista"
+          ],
+          "criticalMisstep": "Afirmar cumplimiento legal automático en otro país",
+          "reviewerChallenge": "¿Qué dato puede viajar como agregado sin identificar personas?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "multi_country_support-s3",
+          "stage": 3,
+          "name": "Handoff asincrónico",
+          "scenario": "El equipo de México termina turno con error abierto; Lisboa empieza dos horas después, sin contexto completo.",
+          "learnerTask": "Diseña registro canónico UTC, prueba siguiente, impacto y condición de escalación fuera de horario.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Delegar sin responsable"
+            },
+            {
+              "id": "choice2",
+              "label": "Enviar handoff estructurado y seguro"
+            },
+            {
+              "id": "choice3",
+              "label": "Transferir tokens por chat"
+            }
+          ],
+          "evidenceRequirements": [
+            "Registro UTC",
+            "Responsable de aceptación",
+            "Límites sin secretos"
+          ],
+          "criticalMisstep": "Compartir autenticación para ahorrar contexto",
+          "reviewerChallenge": "¿Cómo sabes que el receptor aceptó el caso?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "multi_country_support-s4",
+          "stage": 4,
+          "name": "Incidente entre regiones",
+          "scenario": "El equipo de Lisboa cree que la política mexicana de retención es suficiente y elimina evidencias.",
+          "learnerTask": "Evita decisiones legales automáticas, preserva mínimo necesario en sandbox y eleva cuestión al asesor local.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Borrar todo por intuición"
+            },
+            {
+              "id": "choice2",
+              "label": "Consultar alcance y retención legal"
+            },
+            {
+              "id": "choice3",
+              "label": "Copiar expedientes a una cuenta personal"
+            }
+          ],
+          "evidenceRequirements": [
+            "Registro de riesgo",
+            "Cadena de custodia ficticia",
+            "Escalación legal"
+          ],
+          "criticalMisstep": "Afirmar régimen de retención sin asesor",
+          "reviewerChallenge": "¿Qué puede resolverse operativamente antes de confirmar ley aplicable?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        },
+        {
+          "id": "multi_country_support-s5",
+          "stage": 5,
+          "name": "SLA y lecciones",
+          "scenario": "Dos equipos miden tiempos distintos porque uno usa hora local y otro UTC; el contrato real no ha sido revisado.",
+          "learnerTask": "Establece definiciones de reloj y ventanas aplicables, hipótesis de SLA, acciones y revisión editorial legal.",
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "Anunciar SLA global sin contrato"
+            },
+            {
+              "id": "choice2",
+              "label": "Documentar supuestos y exigir revisión"
+            },
+            {
+              "id": "choice3",
+              "label": "Alterar incidentes históricos"
+            }
+          ],
+          "evidenceRequirements": [
+            "Definiciones temporales",
+            "Reporte ilustrativo",
+            "Plan 30/60/90"
+          ],
+          "criticalMisstep": "Prometer obligación comercial sin validar contrato",
+          "reviewerChallenge": "¿Qué parte del reporte es demostración, no compromiso?",
+          "learnerSubmission": {
+            "format": "reasoned_artifact",
+            "minCharacters": 320,
+            "maxCharacters": 4000,
+            "mustInclude": [
+              "fact_vs_hypothesis",
+              "alternatives",
+              "decision_and_risk",
+              "evidence",
+              "owner_and_next_step"
+            ]
+          },
+          "approvedCorrectAnswer": null,
+          "autogradingPermitted": false,
+          "transitionRequiresHumanSignoff": true,
+          "feedbackRule": "Evaluar calidad del razonamiento y evidencia, no escoger una letra."
+        }
+      ],
+      "integratedCapstone": {
+        "title": "Decisión integradora con alternativas defendibles",
+        "scenario": "Dos regiones ficticias atienden una cuenta que opera entre Ciudad de México y Lisboa; los cambios estacionales generan ventanas huecas y no existe validación legal transfronteriza.",
+        "objective": "Escoger una estrategia bajo incertidumbre, justificar compensaciones y aportar pruebas, no resolver un test obvio.",
+        "strategies": [
+          {
+            "title": "Handoff follow-the-sun documentado en UTC",
+            "benefit": "Cubre más ventanas operativas con turnos existentes",
+            "cost": "Coordinación y aceptación estricta",
+            "risk": "Horarios DST y límites de acceso pueden fallar"
+          },
+          {
+            "title": "Cobertura limitada con horario explicitado por fecha",
+            "benefit": "Hace expectativas honestas y previsibles",
+            "cost": "Mayor espera fuera de horas",
+            "risk": "Requiere escalación especial para incidentes críticos"
+          },
+          {
+            "title": "Guardia adicional sujeta a presupuesto y consulta legal",
+            "benefit": "Mejora respuesta si existe demanda suficiente",
+            "cost": "Costo adicional, carga de personal y necesidades de respaldo, supervisión y rotación.",
+            "risk": "No contratar ni activar sin aprobación"
+          }
+        ],
+        "requiredCalculations": [
+          "Preparar horarios UTC para dos fechas concretas con timezone verificable",
+          "Estimar horas no cubiertas por semana según turnos de prueba"
+        ],
+        "humanReviewerQuestions": [
+          "¿Qué regla de retención no puedes asumir para ambas jurisdicciones?",
+          "¿Qué dato no debería pasar de una empresa a la otra?"
+        ],
+        "signoff": "independent_human_review_required",
+        "autoBestAnswer": null,
+        "privateOnly": true,
+        "certificateIssued": false,
+        "criticalSafetyCondition": "Toda estrategia debe cumplir aislamiento, consentimiento, alcance contractual y revisión humana aplicables."
+      }
+    }
+  ]
+}

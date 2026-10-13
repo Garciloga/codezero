@@ -1,0 +1,61 @@
+# Draft-only QA for the master approvals worktree. No cloud API, deployment or billing.
+name: Garciloga Master 45 Draft QA
+on:
+  push:
+    branches:
+      - feature/garciloga4-master-45-draft-20261012
+permissions:
+  contents: read
+concurrency:
+  group: master-45-draft-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Focused synthetic-only tests including disposable PostgreSQL
+        run: >
+          node --test
+          tests/garciloga4-master-decisions.test.mjs
+          tests/garciloga4-synthetic-workbench.test.mjs
+          tests/garciloga4-preview-gate.test.mjs
+          tests/garciloga4-draft-fixture-isolation.test.mjs
+          tests/garciloga4-intensive-content.test.mjs
+          tests/garciloga4-academic-calibration.test.mjs
+          tests/garciloga4-draft-governance.test.mjs
+          tests/garciloga4-manager-reset-policy.test.mjs
+          tests/garciloga4-draft-academic-policy.test.mjs
+          tests/garciloga4-draft-operations.test.mjs
+          tests/garciloga4-longitudinal-pilot.test.mjs
+          tests/garciloga4-cross-course-integration.test.mjs
+          tests/garciloga4-simulation-rls-pg.test.mjs
+
+  full-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Full regression unit suite
+        run: npm test
+      - name: Verify production-style Next build with inert local fixtures
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+        run: npm run build

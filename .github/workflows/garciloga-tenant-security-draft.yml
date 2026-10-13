@@ -1,0 +1,44 @@
+name: Garciloga Tenant Authorization Draft QA
+
+on:
+  push:
+    branches:
+      - draft/garciloga-tenant-authorization-20261013
+  pull_request:
+    paths:
+      - lib/organization-permissions.ts
+      - lib/organization-server.ts
+      - lib/company-server.ts
+      - app/api/teams/manage/route.ts
+      - supabase/drafts/2026-10/tenant_workspace_access_remediation.DRAFT.sql
+      - tests/garciloga-tenant-authorization-draft.test.mjs
+      - tests/garciloga-tenant-rpc-pg.test.mjs
+      - .github/workflows/garciloga-tenant-security-draft.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tenant-auth-draft-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  isolated-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout draft branch
+        uses: actions/checkout@v4
+      - name: Setup Node (current CI baseline)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install lockfile dependencies only
+        run: npm ci --ignore-scripts
+      - name: Role matrix, tenant-scope contracts and PostgreSQL sandbox tests
+        run: node --test tests/garciloga-tenant-authorization-draft.test.mjs tests/garciloga-tenant-rpc-pg.test.mjs
+      - name: TypeScript static validation
+        run: npm run typecheck
+
+  # No Vercel deploys, Supabase credentials, cloud migrations, real emails or charges.
