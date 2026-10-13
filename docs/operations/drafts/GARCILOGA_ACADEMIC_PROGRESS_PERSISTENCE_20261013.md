@@ -35,3 +35,9 @@ La futura promoción exige revisión formal de migración aditiva, test de respa
 6. Auditar accesibilidad, traducciones y backup/restauración. Obtener autorización separada antes de cualquier migración productiva o despliegue.
 
 **Criterio de cierre:** backend + frontend + DB aislada + RLS multiusuario + recuperación entre sesiones + QA de regresión en verde, sin falsos positivos de certificación. Hasta entonces, no marcar `ready for production` ni inventar porcentajes de pruebas aprobadas.
+
+## Robustecimiento de lecturas y automatización (13/oct/2026)
+- `lib/learning.ts`, `app/dashboard/page.tsx`, `app/learn/[level]/page.tsx` y `app/learn/[level]/[lesson]/page.tsx` fallan explícitamente ante errores de lectura de notas, lecciones, actividades o progreso, en lugar de mostrar un falso 0 % o perder la evidencia del alumno.
+- CI limitada a la rama `draft/garciloga-academic-progress-20261013`: workflow `.github/workflows/garciloga-academic-progress-draft-qa.yml` con regresiones offline, chequeo TypeScript/build y aislamiento PostgreSQL17. Que el workflow esté definido no implica que los jobs hayan terminado o pasado.
+- La prueba PostgreSQL17 comprueba negativa a cliente directo, estado suspendido, lección no publicada, marcador 100 % no permitido, usuario ajeno sin visibilidad, escritura monotónica y ausencia de cambios a `lesson_progress`.
+- Al consultar un commit durante este trabajo, GitHub mostró el estado externo `Vercel – codezero-practice-engine: failure` asociado a `build-rate-limit`. Esto NO certifica compilación ni es autorización para reintentar despliegues. No se verificó ejecución exitosa de CI.
