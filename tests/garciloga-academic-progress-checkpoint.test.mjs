@@ -79,3 +79,20 @@ test("isolated PostgreSQL 17 QA covers no direct write, owner isolation and mono
  assert.match(sh,/ACADEMIC_CHECKPOINT_INTEGRITY_FAILED/);
  assert.match(sh,/verified_progress_unchanged/);
 });
+
+test("academic dashboards and route gates cannot mislabel failed reads as zero progress",()=>{
+ const learning=read("lib/learning.ts");
+ const dashboard=read("app/dashboard/page.tsx");
+ const level=read("app/learn/[level]/page.tsx");
+ const lesson=read("app/learn/[level]/[lesson]/page.tsx");
+ for(const code of [learning,dashboard,level,lesson]){
+  assert.match(code,/ACADEMIC_PROGRESS_UNAVAILABLE/);
+ }
+ assert.match(learning,/if \(examsError\) throw/);
+ assert.match(learning,/if \(levelsError\) throw/);
+ assert.match(learning,/if \(attemptsError\) throw/);
+ assert.match(dashboard,/if \(progressError\) throw/);
+ assert.match(level,/if \(progressError\) throw/);
+ assert.match(lesson,/if \(progressError\) throw/);
+ assert.match(lesson,/if \(attemptError\) throw/);
+});
