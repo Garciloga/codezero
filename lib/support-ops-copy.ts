@@ -94,3 +94,19 @@ const messages = {es,en,pt,fr};
 export function supportOpsCopy(locale:Locale):OpsCopy {return messages[locale] ?? es;}
 export const ticketStatuses=['open','in_progress','waiting_user','resolved','closed'] as const;
 export const ticketPriorities=['low','normal','high','urgent'] as const;
+
+const eventLabels = {
+ es:{created:'Ticket creado',status_changed:'Cambio de estado',priority_changed:'Cambio de prioridad',
+      assigned:'Agente asignado',unassigned:'Agente retirado',customer_replied:'Respuesta del usuario',agent_replied:'Respuesta de soporte'},
+ en:{created:'Ticket created',status_changed:'Status changed',priority_changed:'Priority changed',
+      assigned:'Agent assigned',unassigned:'Agent unassigned',customer_replied:'Customer replied',agent_replied:'Support replied'},
+ pt:{created:'Ticket criado',status_changed:'Estado alterado',priority_changed:'Prioridade alterada',
+      assigned:'Agente atribuído',unassigned:'Agente removido',customer_replied:'Resposta do usuário',agent_replied:'Resposta do suporte'},
+ fr:{created:'Ticket créé',status_changed:'Statut modifié',priority_changed:'Priorité modifiée',
+      assigned:'Agent affecté',unassigned:'Agent retiré',customer_replied:'Réponse du client',agent_replied:'Réponse du support'}
+};
+export function supportEventLabel(locale:Locale,type:string){
+ const dictionary:eventLabelsType=eventLabels[locale]??eventLabels.es;
+ return dictionary[type as keyof eventLabelsType]??type;
+}
+type eventLabelsType=Record<keyof typeof eventLabels.es,string>;
