@@ -62,7 +62,8 @@ if [[ "$privileges" != "t" && "$privileges" != "true" ]]; then
 fi
 docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
 insert into auth.users(id,email,raw_user_meta_data) values
-('11111111-1111-4111-8111-111111111111','synthetic@example.invalid','{"full_name":"QA Synthetic"}'::jsonb);
+('11111111-1111-4111-8111-111111111111','synthetic@example.invalid','{"full_name":"QA Synthetic"}'::jsonb),
+('22222222-2222-4222-8222-222222222222','synthetic-other@example.invalid','{"full_name":"QA Other"}'::jsonb);
 SQL
 [[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
  "select count(*) from public.profiles p join public.usage_monthly u on u.user_id=p.id where p.role='user' and p.full_name='QA Synthetic'")" == "1" ]] ||
@@ -80,7 +81,97 @@ set request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 select count(*) from public.profiles;
 SQL
 )"
-[[ "${other_count##*$'\n'}" == "0" ]] || { echo "OTHER_USER_VISIBLE" >&2; exit 1; }
+[[ "${other_count##*
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+update public.profiles set role='owner' where id='11111111-1111-4111-8111-111111111111';
+SQL
+then echo "PRIVILEGED_UPDATE_ALLOWED" >&2; exit 1; fi
+updated_name="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+update public.profiles set full_name='QA Updated' where id='11111111-1111-4111-8111-111111111111' returning full_name;
+SQL
+)"
+[[ "${updated_name##*
+if node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
+ echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
+fi
+echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
+\n'}" == "1" ]] || { echo "OTHER_USER_SCOPE_BROKEN" >&2; exit 1; }
+isolated_count="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+select count(*) from public.profiles where id='11111111-1111-4111-8111-111111111111';
+SQL
+)"
+[[ "${isolated_count##*
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+update public.profiles set role='owner' where id='11111111-1111-4111-8111-111111111111';
+SQL
+then echo "PRIVILEGED_UPDATE_ALLOWED" >&2; exit 1; fi
+if node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
+ echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
+fi
+echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
+\n'}" == "0" ]] || { echo "CROSS_USER_PROFILE_LEAK" >&2; exit 1; }
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+update public.profiles set role='owner' where id='11111111-1111-4111-8111-111111111111';
+SQL
+then echo "PRIVILEGED_UPDATE_ALLOWED" >&2; exit 1; fi
+if node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
+ echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
+fi
+echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
+\n'}" == "QA Updated" ]] || { echo "SAFE_SELF_NAME_UPDATE_FAILED" >&2; exit 1; }
+if node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
+ echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
+fi
+echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
+\n'}" == "1" ]] || { echo "OTHER_USER_SCOPE_BROKEN" >&2; exit 1; }
+isolated_count="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+select count(*) from public.profiles where id='11111111-1111-4111-8111-111111111111';
+SQL
+)"
+[[ "${isolated_count##*
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+update public.profiles set role='owner' where id='11111111-1111-4111-8111-111111111111';
+SQL
+then echo "PRIVILEGED_UPDATE_ALLOWED" >&2; exit 1; fi
+if node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
+ echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
+fi
+echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
+\n'}" == "0" ]] || { echo "CROSS_USER_PROFILE_LEAK" >&2; exit 1; }
 if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
 set role authenticated;
 set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
