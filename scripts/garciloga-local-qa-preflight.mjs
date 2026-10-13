@@ -100,6 +100,7 @@ export function inspectLocalQa(env, configText) {
   const approvedRedirects = [
     'http://127.0.0.1:3000/auth/invite**',
     'http://127.0.0.1:3000/inicio',
+    'http://127.0.0.1:3000/login',
     'http://127.0.0.1:3000/reset-password',
     'http://localhost:3000/reset-password'
   ];
