@@ -277,3 +277,14 @@ test('student home distinguishes unreadable counts from verified zero', () => {
   assert.match(student, /data\.certificates \?\? '—'/);
   assert.match(student, /data\.certificates === null \? 'No pudimos consultar tus certificados/);
 });
+
+test('role dashboards distinguish unavailable evidence and expose heat-map values to assistive technology', () => {
+  const student = readFileSync('app/inicio/student-home.tsx', 'utf8');
+  const manager = readFileSync('app/inicio/manager-home.tsx', 'utf8');
+  const admin = readFileSync('app/inicio/platform-home.tsx', 'utf8');
+  assert.ok(student.includes("graded.length ? 'Sin brechas medidas contra tu puesto'"));
+  assert.ok(student.includes("'Aún no hay evidencia revisada para evaluar brechas frente a tu puesto.'"));
+  assert.ok(manager.includes("aria-label={`\u0024{c.name}: \u0024{c.score === null ? 'sin evaluación'"));
+  assert.ok(admin.includes("data.visits === null ? 'No pudimos consultar las visitas"));
+  assert.ok(admin.includes("data.newUsers === null ? 'Nuevos usuarios: dato no disponible'"));
+});
