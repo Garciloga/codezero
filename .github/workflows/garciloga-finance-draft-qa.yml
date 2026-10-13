@@ -52,7 +52,7 @@ jobs:
         env:
           POSTGRES_DB: postgres
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: finance_disposable_local_only
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
         ports:
           - 55433:5432
         options: >-
@@ -69,6 +69,8 @@ jobs:
             sudo apt-get install -y postgresql-client
           fi
       - name: Test two-session payment collision, rollback and security
+        env:
+          PGPASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
         run: bash scripts/finance-draft-postgres-concurrency.sh
 
   finance-full-regression:
