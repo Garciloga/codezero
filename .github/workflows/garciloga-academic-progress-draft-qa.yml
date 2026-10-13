@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - draft/garciloga-reconciliacion-academica-20261013
+      - feature/garciloga-academico
   workflow_dispatch:
 
 permissions:
