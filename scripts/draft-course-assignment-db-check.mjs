@@ -13,7 +13,7 @@ const create=[
  "create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;",
  "create table public.profiles(id uuid primary key,status text not null);",
  "create table public.organizations(id uuid primary key);",
- "create table public.organization_memberships(organization_id uuid not null references public.organizations(id),user_id uuid not null references public.profiles(id),role text not null,active boolean not null,reports_to uuid,primary key(organization_id,user_id),foreign key(organization_id,reports_to) references public.organization_memberships(organization_id,user_id));",
+ "create table public.organization_memberships(organization_id uuid not null references public.organizations(id),user_id uuid not null references public.profiles(id),role text not null,display_name text not null default 'Persona de prueba',active boolean not null,reports_to uuid,primary key(organization_id,user_id),foreign key(organization_id,reports_to) references public.organization_memberships(organization_id,user_id));",
  "create table public.organization_teams(id uuid primary key,organization_id uuid not null references public.organizations(id),name text not null,unique(organization_id,id));",
  "create table public.organization_team_members(organization_id uuid not null,team_id uuid not null,user_id uuid not null,primary key(organization_id,team_id,user_id),foreign key(organization_id,team_id) references public.organization_teams(organization_id,id),foreign key(organization_id,user_id) references public.organization_memberships(organization_id,user_id));",
  "create table public.organization_team_grants(organization_id uuid not null,team_id uuid not null,user_id uuid not null,can_view boolean not null default false,can_invite boolean not null default false,primary key(organization_id,team_id,user_id),foreign key(organization_id,team_id) references public.organization_teams(organization_id,id),foreign key(organization_id,user_id) references public.organization_memberships(organization_id,user_id));",
@@ -33,6 +33,7 @@ const withRole=async(role,uid,fn)=>{
 try {
  await db.exec(create);
  await db.exec(readFileSync("supabase/sandbox/migrations/20261011110000_course_assignment_drafts.sql","utf8"));
+ await db.exec(readFileSync("supabase/sandbox/migrations/20261013010000_team_course_assignment_management.sql","utf8"));
  for(const n of [1,2,3,4,5,6,7,8,9]){
    await db.query("insert into public.profiles(id,status) values($1,$2)",[id(n),n===8?"suspended":"active"]);
  }
@@ -152,6 +153,59 @@ try {
    assert.equal(ownReviews.rows.length,3);
    await db.query("update public.organization_course_assignment_drafts set status='revoked' where id=$1",[a]);
    await denied(()=>submit(3,a,1,1,3));
+   assert.equal((await db.query("select count(*)::int as n from public.learning_assignments")).rows[0].n,0);
+ });
+
+
+ const overview=(actor,org=10,limit=100,offset=0)=>withRole("service_role",id(actor),()=>
+  db.query("select * from public.list_draft_course_assignments($1,$2,$3,$4)",
+   [id(org),id(actor),limit,offset]));
+ const revoke=(actor,assignment,org=10)=>withRole("service_role",id(actor),()=>
+  db.query("select public.revoke_draft_course_assignment($1,$2,$3) as changed",
+   [id(org),id(actor),assignment]));
+ await check("assignment ledger and cancellation are privileged server-only capabilities",async()=>{
+   for(const sig of [
+     "public.list_draft_course_assignments(uuid,uuid,int,int)",
+     "public.revoke_draft_course_assignment(uuid,uuid,uuid)"]){
+     const r=await db.query("select has_function_privilege('authenticated',$1,'EXECUTE') as allowed",[sig]);
+     assert.equal(r.rows[0].allowed,false,sig);
+   }
+   const events=await db.query("select has_table_privilege('authenticated','public.organization_course_assignment_events_drafts','SELECT') as allowed");
+   assert.equal(events.rows[0].allowed,false);
+ });
+ await check("assignment list is scoped to company, direct reports and explicit grants",async()=>{
+   const owner=(await overview(1)).rows;
+   const manager=(await overview(2)).rows;
+   const otherOrg=(await overview(9,20)).rows;
+   assert.ok(owner.length>=2);
+   assert.ok(manager.length>=1&&manager.every(x=>x.user_id===id(3)));
+   assert.equal(otherOrg.length,0);
+   await denied(()=>overview(3));
+   await denied(()=>overview(1,20));
+   await denied(()=>overview(1,10,0));
+   await denied(()=>overview(1,10,100,-1));
+   assert.equal((await overview(1,10,1,0)).rows.length,1);
+ });
+ await check("cancel only authorized assignments; repeats are idempotent",async()=>{
+   await denied(()=>revoke(2,learner4));
+   await denied(()=>revoke(9,learner4));
+   await denied(()=>revoke(1,learner4,20));
+   await denied(()=>revoke(3,learner4));
+   await db.query("update public.organization_team_grants set can_assign_courses=true where user_id=$1",[id(6)]);
+   assert.equal((await revoke(6,learner4)).rows[0].changed,true);
+   assert.equal((await revoke(6,learner4)).rows[0].changed,false);
+   assert.equal((await db.query("select status from public.organization_course_assignment_drafts where id=$1",[learner4])).rows[0].status,"revoked");
+   const events=await db.query("select event_type,actor_id from public.organization_course_assignment_events_drafts where assignment_id=$1 order by created_at",[learner4]);
+   assert.ok(events.rows.some(e=>e.event_type==="revoked"&&e.actor_id===id(6)));
+   assert.equal((await db.query("select count(*)::int as n from public.learning_assignments")).rows[0].n,0);
+ });
+ await check("reassignment reactivates the same plan, without granting production progress",async()=>{
+   assert.equal((await assign(1,4,null)).rows[0].saved,1);
+   const plan=await db.query("select id,status from public.organization_course_assignment_drafts where user_id=$1 and organization_id=$2",[id(4),id(10)]);
+   assert.equal(plan.rows[0].id,learner4);
+   assert.equal(plan.rows[0].status,"draft");
+   const events=await db.query("select event_type from public.organization_course_assignment_events_drafts where assignment_id=$1",[learner4]);
+   assert.ok(events.rows.some(e=>e.event_type==="updated"));
    assert.equal((await db.query("select count(*)::int as n from public.learning_assignments")).rows[0].n,0);
  });
 
