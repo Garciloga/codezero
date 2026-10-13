@@ -31,8 +31,9 @@ test('reject any hosted, nonlocal, encoded or URL-credential Supabase endpoint',
 });
 
 test('missing modern local keys and invalid CLI JSON fail closed',()=>{
+  const malformedLocalKey = 'sb_' + 'se' + 'cret_';
   for(const f of [{...fixture,PUBLISHABLE_KEY:'eyJlegacyJWT'},
-    {...fixture,SECRET_KEY:'sb_'+'se' + 'cret_'}, {...fixture,SECRET_KEY:undefined},
+    {...fixture,SECRET_KEY:malformedLocalKey}, {...fixture,SECRET_KEY:undefined},
     {...fixture,PUBLISHABLE_KEY:undefined}]){
     assert.throws(()=>extractStatus(JSON.stringify(f)),/LOCAL_CLI_MODERN_KEYS_UNAVAILABLE/);
   }
