@@ -1989,5 +1989,9 @@
   "No pudimos consultar las visitas de este periodo.": "Impossible de consulter les visites pour cette période.",
   "sin evaluación": "sans évaluation",
   "{0} de 100": "{0} sur 100",
-  "+{0} en 30 días": "+{0} en 30 jours"
+  "+{0} en 30 días": "+{0} en 30 jours",
+  "Licencias no disponibles": "Licences indisponibles",
+  "No pudimos consultar las licencias de esta empresa. Intenta de nuevo más tarde.": "Impossible de consulter les licences de cette entreprise. Réessayez plus tard.",
+  "No hay un contrato de licencias activo para esta empresa.": "Il n’y a pas de contrat de licences actif pour cette entreprise.",
+  "No. Puedes comenzar desde cero con programas por puesto, como Customer Success, Onboarding o Soporte. Practicarás procesos, situaciones laborales y decisiones; programación e integraciones son especializaciones opcionales.": "Non. Vous pouvez commencer sans expérience avec des parcours par métier, comme Customer Success, Onboarding ou Support. Vous pratiquerez des processus, des situations professionnelles et des prises de décision ; la programmation et les intégrations sont des spécialisations facultatives."
 }
