@@ -92,6 +92,9 @@ jobs:
       - name: Support workflow database checks
         run: node scripts/support-workflow-db-check.mjs
 
+      - name: Support operator draft lifecycle checks on disposable PostgreSQL
+        run: node scripts/support-operator-db-check.mjs
+
       - name: Learning route and database checks
         run: node scripts/learning-flow-route-check.mjs && node scripts/learning-integrations-db-check.mjs
 
