@@ -1,0 +1,39 @@
+name: Support operator draft QA
+
+on:
+  push:
+    branches:
+      - draft/support-full-ticket-lifecycle-20261013
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: support-operator-draft-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Support static contract suite
+        run: node --test tests/support-operator-lifecycle.test.mjs tests/support-customer-lifecycle.test.mjs
+      - name: Support lifecycle on disposable PostgreSQL
+        run: node scripts/support-operator-db-check.mjs
+      - name: TypeScript contract
+        run: npm run typecheck
+      - name: Translation coverage
+        run: node scripts/localization-audit.mjs
+      - name: Build with support flags OFF
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+        run: npm run build

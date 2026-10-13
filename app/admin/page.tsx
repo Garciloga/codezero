@@ -32,6 +32,7 @@ export default async function Admin({ searchParams }: PageProps) {
     redirect("/dashboard");
   }
 
+  const supportOpsDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1";
   const admin = createAdminSupabase();
 
   const [
@@ -127,6 +128,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo">{ownerDemoCopy(locale).title}</a>}
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
+        {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
         <a className="btn secondary" href="/customer-success/review">Revisar proyectos Customer Success</a>
@@ -194,7 +196,7 @@ export default async function Admin({ searchParams }: PageProps) {
 
       <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
 
-      <div className="card" style={{ marginTop: 18 }}>
+      {!supportOpsDraftEnabled&&<div className="card" style={{ marginTop: 18 }}>
         <span className="pill">GARCILOGA SUPPORT</span>
         <h2>Bandeja de soporte</h2>
         <p className="muted">Responde tickets, cambia prioridad y controla el estado desde el mismo panel.</p>
@@ -234,7 +236,7 @@ export default async function Admin({ searchParams }: PageProps) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       <div className="card" style={{ marginTop: 18 }}>
         <h2>Sugerencias recientes</h2>
