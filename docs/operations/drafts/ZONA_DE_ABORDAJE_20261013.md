@@ -46,3 +46,51 @@ Inventario inicial: **20 PR abiertos y 3 PR cerrados fusionados en ramas interme
 - [ ] Un único despliegue coordinado ejecutado y verificado.
 
 **Nota:** este primer commit crea la fuente de verdad del abordaje, sin «subir» funcionalidades automáticamente. La incorporación de código empezará tras revisar su procedencia, evitando arrastrar trabajo no validado.
+
+
+---
+
+## Corte de migración efectiva · 13/oct/2026
+
+**Esta sección prevalece sobre la fotografía de apertura**: ahora SÍ hay archivos de funcionalidades realmente incorporados a la rama, pero todavía no están certificados ni autorizados para producción.
+
+### Baseline de producción / main que NO debe volver a migrarse
+- PR #57 está **merged** en `main`, commit `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`. Incluye el paquete protegido de bajo riesgo de #51 y el diseño táctil / fuente Android de #55. #51 y #55 siguen Draft como fuentes históricas; no tratarlos como ausentes en `main`.
+- Para esa SHA, la comprobación Vercel `codezero` reportó SUCCESS, pero `codezero-practice-engine` reportó FAILURE por límite de compilaciones. No confundir merge con entrega confirmada en todos los proyectos/alias; verificar entorno y dominio reales separadamente.
+- PR #52 ya quedó incluido en la rama de #51 antes del merge de #57. No volver a incorporarlo.
+
+### Transferencias de código realizadas (no solo documentación)
+
+| Transferencia | Fuente | Commit en Zona | Alcance |
+| --- | --- | --- | --- |
+| Inicio por rol / nuevo menú y dashboard | PR #58, origen `665fc6ad0bfd0612b66e03f59a68d4e2522b058a` | `a207a15e1f2c0a2eac76efcd95c352a8a204aaa7` | 20 archivos de la aplicación, estilos, locales EN/PT/FR, rutas y test de home |
+| Protección de activación | PR #64 | `6c296df663f297b87f699e592100995cb3a7588b` | Sobre `app/inicio/page.tsx`: requiere `GARCILOGA_ROLE_HOME=1`, o devuelve al dashboard actual |
+| Motores académicos inertes y QA seguro | Lista blanca K01-K16 de PR #64 | `70d3078653392c1e3422ef363755b12adf5bdd7a` | 21 archivos adicionales seleccionados: simulación Faro, conexión de cursos, WFM, laboratorio sintético, políticas de gobernanza/feedback/rúbrica en Draft, decisiones de 9 rúbricas, y comprobador QA de dos tenants de solo lectura; con tests seleccionados |
+
+**Comparación verificada con `main` en commit `70d3078653392c1e3422ef363755b12adf5bdd7a`: 42 archivos distintos, 4 commits por delante y 0 por detrás.** Incluye manifiesto, 20 archivos del origen #58 y 21 del origen #64. Esta comparación es prueba de presencia en Git, no prueba de compatibilidad o de funcionamiento end-to-end.
+
+**Desglose de whitelist:** K01–K11: motores/fixtures y políticas sintetizadas transferidos como código protegido (K04 fixture-isolation test diferido por su dependencia de K14); K12: solo política académica de borrador y prueba propia (debrief UI/rutas NO transferidos), NO considerar completado; K13: Inicio por rol transferido y protegido OFF; K14: NO migrado, preview privada y test requieren integración específica; K15: documentos de rúbricas migrados sin certificación automática de pruebas documentales dependientes; K16: comprobador QA read-only y su test migrados. Las 9 calibraciones siguen pendientes.
+
+### Estado técnico de corte
+- `INTEGRADO_EN_GIT = verdadero` para los archivos anteriores.
+- `QA_DE_SHA_FINAL = pendiente`; la ejecución CI/Security de `70d307...` estaba iniciándose al consultar (PENDING). Los resultados de #58/#64 en otras SHA NO certifican esta integración.
+- `DEPLOYABLE_PUBLICO = falso`; `MERGE_MAIN_AUTORIZADO = falso`; `PRODUCCION_AUTORIZADA = falso`.
+- El check Vercel de la Zona reporta límite gratuito `build-rate-limit`, **no** evidencia de build válida de la Zona; evitar reintentos que consuman cuota.
+- No se han hecho merges de Zona a `main`, cambios de variables, bases remotas, envíos, Stripe Live, APK firmado ni activación de módulos.
+
+### Próximos paquetes de revisión, NO despliegues automáticos
+
+1. **Candidato D1 — Zona actual / cambios protegidos:** Inicio por rol apagado + simulaciones/QA inertes + documentación de rúbricas, una sola revisión de CI/seguridad, idiomas, vistas por rol, rollback y flags. Se publica solo mediante autorización posterior.
+2. **Candidato D2 — operaciones esenciales / clientes:** PR #68/#69/#70/#73/#74/#75 con Auth, RLS multiempresa, base QA, persistencia, empresas, asignaciones y soporte. Aunque hay desarrollo y QA por ramas, falta SHA conjunta y E2E con roles reales. Integrar aquí tras resolver dependencias, o posponer la salida sin alterar el lote D1.
+3. **Candidato D3 — monetización, mensajería y nueva academia pública:** PR #59/#71/#72 y debrief/contenido #56/#60/#62/#63/#65/#66/#67, con Stripe Test, correo QA, fiscal, rúbricas y Android físico. No activar ni anunciar sin pruebas y autorizaciones correspondientes.
+
+Estos candidatos son **orden sugerido de habilitación y revisión**; el propietario mantiene su decisión de hacer una única publicación coordinada. Si decide esperar a todas las validaciones, D1–D3 formarán **un solo despliegue final**, no tres merges independientes. Se podrán abrir Zonas nuevas únicamente después de una salida completada.
+
+### Gates aún abiertos para D1
+- [ ] CI unitarias / typecheck / build / Security / browser en HEAD exacto de Zona.
+- [ ] Revisar nueva navegación de login y menú con roles, flag OFF y ON en preview seguro.
+- [ ] Revisar QA de locales ES/EN/PT/FR y accesibilidad / Android aplicable.
+- [ ] Confirmar que no hay funcionalidades públicas o datos sintéticos habilitados accidentalmente.
+- [ ] Verificar despliegue único, target Vercel, rollback y autorización humana de publicación.
+
+**No confundir esta incorporación de código al PR con estar listo para operar con clientes.**
