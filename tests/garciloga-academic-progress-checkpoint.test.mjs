@@ -157,3 +157,20 @@ test("academic reading gate respects sequence and keeps completed lessons open",
  assert.equal(isLessonUnlocked(ordered,new Set([103]),103),true);
  assert.equal(isLessonUnlocked(ordered,new Set([101,102,103]),999),false);
 });
+
+test("disposable checkpoint RPC enforces certified earlier lessons independently of the HTTP gate", () => {
+ const sql=read("supabase/local_qa_drafts/070_academic_progress_checkpoints.sql");
+ const rehearsal=read("scripts/qa-full-foundation-postgres-ci.sh");
+ assert.match(sql,/RAISE EXCEPTION 'LESSON_LOCKED'/);
+ assert.match(sql,/prior\.level_id=target\.level_id/);
+ assert.match(sql,/prior\.sort_order < target\.sort_order/);
+ assert.match(sql,/done\.user_id=p_user AND done\.lesson_id=prior\.id/);
+ assert.match(sql,/done\.status='completed'/);
+ assert.ok(sql.indexOf("RAISE EXCEPTION 'LESSON_LOCKED'") < sql.indexOf("INSERT INTO public.academic_lesson_checkpoints"));
+ for (const signal of [
+  "ACADEMIC_CHECKPOINT_LOCKED_LESSON_WRITABLE",
+  "ACADEMIC_CHECKPOINT_LOCKED_LESSON_PERSISTED",
+  "ACADEMIC_CHECKPOINT_UNLOCKED_LESSON_NOT_PERSISTED",
+  "ACADEMIC_CHECKPOINT_PREREQUISITE_QA_CLEANUP_FAILED",
+ ]) assert.ok(rehearsal.includes(signal), signal);
+});
