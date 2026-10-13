@@ -14,6 +14,9 @@ for i in $(seq 1 40); do
  sleep 1
 done
 [[ "$ready" == 1 ]] || { echo "PG_NOT_READY" >&2; exit 1; }
+# Wait for the official image to finish its init-time temporary server shutdown.
+sleep 3
+
 docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
 CREATE ROLE anon;
 CREATE ROLE authenticated;
