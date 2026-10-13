@@ -1987,5 +1987,7 @@
   "Sin brechas medidas contra el nivel esperado de tu puesto.": "Aucun écart mesuré par rapport au niveau attendu pour votre poste.",
   "Nuevos usuarios: dato no disponible": "Nouveaux utilisateurs : donnée indisponible",
   "No pudimos consultar las visitas de este periodo.": "Impossible de consulter les visites pour cette période.",
-  "sin evaluación": "sans évaluation"
+  "sin evaluación": "sans évaluation",
+  "{0} de 100": "{0} sur 100",
+  "+{0} en 30 días": "+{0} en 30 jours"
 }
