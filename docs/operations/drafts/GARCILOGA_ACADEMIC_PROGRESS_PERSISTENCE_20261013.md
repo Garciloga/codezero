@@ -56,3 +56,15 @@ La futura promoción exige revisión formal de migración aditiva, test de respa
 - `scripts/qa-full-foundation-postgres-ci.sh` ejecuta dentro del contenedor descartable: rollback sin guardia denegado; rollback con datos rechazado sin pérdida; limpieza exclusiva de un dato ficticio; rollback vacío aprobado; promoción sin guardia denegada; promoción controlada aprobada; repetición bloqueada; invariantes de RLS y progreso verificado.
 - Procedimiento para una futura promoción real: **NO usar estos SQL tal cual**. Revisión de esquema y firmas en Supabase QA separado, creación de migración productiva nueva tras decisión explícita, captura de backup con restauración comprobada, estrategia de rollback sin pérdida de datos, E2E multisesión, revisión de seguridad/idiomas, aprobación del propietario. El feature flag continúa OFF.
 - La construcción del artefacto de migración/rollback cierra el **quinto entregable de desarrollo** del submódulo, sujeto a su CI exacta; no acredita controles E2E reales ni autoriza Zona de abordaje.
+
+## Checkpoint académico · bloqueo por prerrequisitos (Frente 2, 13/oct/2026)
+
+**Desarrollo añadido en `feature/garciloga-academico` (apilada sobre PR #77):** `POST /api/lessons/checkpoint` reutiliza `lessonGate` ya usado para completar lecciones y enviar ejercicios. El acceso al nivel por plan/rol no basta: si la lección publicada permanece bloqueada por lecciones previas sin completar, responde `403 LESSON_LOCKED` **antes** de invocar `record_academic_lesson_checkpoint`.
+
+**Criterios de aceptación y evidencias de regresión:**
+- Primera lección abierta; segunda bloqueada si la primera está incompleta; desbloqueo al certificar todas las anteriores.
+- Lección completada continúa abierta para repaso; identificador ausente en el orden de la lección siempre se rechaza.
+- No hay campos de usuario de cliente que otorguen privilegios; no se emiten calificaciones, diplomas ni desbloqueos, ni se edita SQL productivo.
+- `tests/garciloga-academic-progress-checkpoint.test.mjs` añade contratos de ruta y escenarios deterministas con `isLessonUnlocked`. Su ejecución local o remota debe verificarse para el HEAD exacto; los tests estáticos no sustituyen pruebas HTTP con sesiones y SQL reales.
+
+**Alcance de QA y dependencias:** desarrollo en DRAFT; workflow académico configurado para la rama especializada. Quedan pendientes integración/QA de dos sesiones y lecciones previas, Supabase QA separado, navegadores/Android, seguridad integrada y revisión final del Frente 1. No se ha movido a Zona #76, no hay merge ni despliegue.
