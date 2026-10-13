@@ -461,5 +461,15 @@
   "Correo electrónico": "Adresse e-mail",
   "Solicitar enlace de recuperación": "Demander un lien de récupération",
   "Si no recibes instrucciones, revisa spam o contacta a soporte. Evita enviar solicitudes repetidas.": "Si vous ne recevez pas d’instructions, vérifiez les indésirables ou contactez l’assistance. Évitez les demandes répétées.",
-  "Usa una contraseña de al menos {0} caracteres.": "Utilisez un mot de passe d’au moins {0} caractères."
+  "Usa una contraseña de al menos {0} caracteres.": "Utilisez un mot de passe d’au moins {0} caractères.",
+  "Suscripción": "Abonnement",
+  "Terminó tu periodo de acceso premium": "Votre période d'accès premium est terminée",
+  "Necesitamos verificar tu acceso premium": "Nous devons vérifier votre accès premium",
+  "Tu cuenta, tus evidencias y tu progreso siguen guardados. El contenido gratuito continúa disponible. Para volver a las actividades premium, revisa tu suscripción o renueva tu plan.": "Votre compte, vos preuves d'apprentissage et votre progression restent enregistrés. Le contenu gratuit reste accessible. Pour reprendre les activités premium, vérifiez votre abonnement ou renouvelez votre formule.",
+  "Ver planes y renovar": "Voir les offres et renouveler",
+  "Administrar pago": "Gérer le paiement",
+  "Tu pago necesita atención; revisa tu método de pago": "Votre paiement nécessite votre attention ; vérifiez votre moyen de paiement",
+  "Tu periodo pagado terminó; tu progreso sigue guardado": "Votre période payante est terminée ; votre progression reste enregistrée",
+  "Tu próxima renovación está cerca": "Votre prochain renouvellement approche",
+  "Tu suscripción está programada para finalizar": "Votre abonnement est programmé pour prendre fin"
 }
