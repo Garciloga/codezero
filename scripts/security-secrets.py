@@ -23,23 +23,6 @@ except (ValueError, KeyError):
 # credential placeholder only. Exact hashes,
 # file and detector type; changed text or any other finding remains a failure.
 allowlist = json.loads((Path(__file__).parent / "localization-secret-allowlist.json").read_text())
-# Diagnostic mode only reports irreversible fingerprints of four reviewed
-# synthetic QA fixtures. This does not alter the default scan or approvals.
-if sys.argv[1:] == ["--review-fixture-hashes"]:
-    reviewed = {
-        "scripts/garciloga-local-env-prepare.mjs": 43,
-        "scripts/garciloga-local-qa-preflight.mjs": 84,
-        "tests/garciloga-local-env-prepare.test.mjs": 35,
-        "tests/garciloga-local-qa-preflight.test.mjs": 11,
-    }
-    for filename, findings in sorted(results.items()):
-        for finding in findings:
-            if filename in reviewed and finding["line_number"] == reviewed[filename] and finding["type"] == "Secret Keyword":
-                print(json.dumps({"file": filename, "type": finding["type"], "hashed_secret": finding["hashed_secret"]}))
-    sys.exit(0)
-if len(sys.argv) != 1:
-    print("Unsupported scanner argument.", file=sys.stderr)
-    sys.exit(2)
 count = 0
 for filename, findings in sorted(results.items()):
     for finding in findings:
