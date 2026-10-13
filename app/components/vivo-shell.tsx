@@ -101,13 +101,13 @@ export default function VivoShell({
   const base = org ? "/teams/" + org.organization_id : "";
   const team = role && (role !== "learner" || org?.can_view_teams),
     company = role === "owner" || role === "admin";
-  const home = "/inicio";
+  const home = team ? base + "/people" : "/dashboard";
   const groups = [
     ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning']]:[])]}] : []),
     {
       title: "YO APRENDO",
       items: [
-        ["Inicio", "/inicio", "home"],
+        ["Inicio", "/dashboard", "home"],
         ["Mi ruta", roleTrainingActive?"/positions"+(org?"?organization_id="+org.organization_id:""):"/dashboard?view=learning#my-learning-path", "learning"],
         ...(org ? [["Mis tareas", base + "/tasks", "task"]] : []),
         ["Mis competencias", "/competencies", "learning"],

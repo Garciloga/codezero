@@ -42,7 +42,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/admin/:path*", headers: privateHeaders },
       { source: "/dashboard/:path*", headers: privateHeaders },
-      { source: "/inicio/:path*", headers: privateHeaders },
       { source: "/learn/:path*", headers: privateHeaders },
       { source: "/profile/:path*", headers: privateHeaders },
       ...["practice", "modules", "teams", "diplomas", "role-training", "community", "mentoring"].map(path => ({ source: `/${path}/:path*`, headers: privateHeaders })),
