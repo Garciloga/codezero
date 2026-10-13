@@ -37,7 +37,7 @@ fi
  cat supabase/local_qa_drafts/010_account_foundation.sql
  printf "\nCOMMIT;\n"
 } | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
-privileges="$(docker exec "$name" psql -XAt -U postgres -d postgres <<'SQL'
+privileges="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
 select not has_column_privilege('authenticated','public.profiles','role','UPDATE')
 and not has_column_privilege('authenticated','public.profiles','status','UPDATE')
 and not has_column_privilege('authenticated','public.profiles','plan_name','UPDATE')
@@ -67,14 +67,14 @@ SQL
 [[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
  "select count(*) from public.profiles p join public.usage_monthly u on u.user_id=p.id where p.role='user' and p.full_name='QA Synthetic'")" == "1" ]] ||
  { echo "PROFILE_TRIGGER_FAILED" >&2; exit 1; }
-own_count="$(docker exec "$name" psql -XAt -U postgres -d postgres <<'SQL'
+own_count="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
 set role authenticated;
 set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
 select count(*) from public.profiles;
 SQL
 )"
 [[ "${own_count##*$'\n'}" == "1" ]] || { echo "OWN_RLS_FAILED" >&2; exit 1; }
-other_count="$(docker exec "$name" psql -XAt -U postgres -d postgres <<'SQL'
+other_count="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
 set role authenticated;
 set request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 select count(*) from public.profiles;
