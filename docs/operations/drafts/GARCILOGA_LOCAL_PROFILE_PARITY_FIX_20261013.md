@@ -73,6 +73,14 @@ Con `Ready`, abrir `http://127.0.0.1:3000/profile`, refrescar. Deben reaparecer 
 
 **Siguiente comprobación humana:** Si la web local ya responde en `http://127.0.0.1:3000`, simplemente refrescar `http://127.0.0.1:3000/profile` y luego `/dashboard`; no abrir otro servidor que provoque `EADDRINUSE`. Si la web está detenida, iniciar una sola instancia: `npm run dev -- --hostname 127.0.0.1 --port 3000`, esperar `Ready`, abrir esas dos páginas y ocultar email y tokens en capturas. Si aparecen advertencias sobre archivos generados (`next-env.d.ts`, `docs/localization-section-sizes.json`), no hacer `reset` ni eliminar el stash previamente guardado sin examinarlo.
 
+## Validación visual de perfil: APROBADA (Lenovo, 13/oct/2026)
+
+**Evidencia directa: captura aportada por el propietario en `http://127.0.0.1:3000/profile`.** Tras aplicar paridad, el panel muestra el usuario de pruebas de forma coherente: `Nombre: Prueba Garciloga 01`, `Rol: user`, `Plan: Free`, `Estado de cuenta: Activo`, campo de nombre precargado, avatar iniciales PG y Free en menú lateral. El anterior mensaje engañoso `Estado de facturación: pendiente` ya no aparece. **Dictamen: recuperación visual de perfil APROBADA.** Los datos del perfil permanecían guardados desde el registro original; el desajuste de columnas impedía mostrarlos.
+
+**No certificado todavía:** guardado de cambios de perfil, carga de avatar, logout/login, persistencia después de cerrar sesión, recuperación de contraseña, controles de acceso cross-user, ruta de aprendizaje post-actualización ni cobros. El enlace para administrar seats está visible para `role=user`, pero no implica que esa persona tenga permisos para completar operaciones. No concluir riesgo/seguridad sin recorrer autorización y RLS. `e2e_certified=false`, `production_approved=false`. No repetir migración local.
+
+**Siguiente comprobación segura:** abrir `http://127.0.0.1:3000/dashboard`, verificar saludo con el nombre correcto y que no se muestre ruta completada con progreso 0 %. Posteriormente, con contraseña QA disponible y sin compartirla, usar botón Salir, revisar redirección de ruta protegida e ingresar otra vez como el mismo usuario sintético.
+
 ## Límites de certificación
 
 La existencia del usuario, confirmación de correo y sesión local están sustentadas; **no** se ha comprobado aún un cierre de sesión seguido de nuevo acceso, recuperación de contraseña, aislamiento entre dos identidades ni los recorridos completos. Se conserva `e2e_certified=false`, `production_approved=false`; sin despliegue ni permisos de pago. La compatibilidad del conjunto de módulos del producto sigue incompleta.
