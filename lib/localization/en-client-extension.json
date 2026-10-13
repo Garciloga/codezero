@@ -388,5 +388,8 @@
   "Guardar rol, puesto y estado": "Save role, job title and status",
   "Páginas de empleados": "Employee pages",
   "Las altas requieren correo verificado y asientos disponibles. Para cambiar jefaturas, utiliza Roles y jerarquías.": "New employees need a verified email and an available seat. To change reporting lines, use Roles and reporting structure.",
-  "Administrar empleados": "Manage employees"
+  "Administrar empleados": "Manage employees",
+  "Mesa de soporte · sandbox": "Support desk · sandbox",
+  "SANDBOX · #": "SANDBOX · #",
+  "SANDBOX · GARCILOGA SUPPORT": "SANDBOX · GARCILOGA SUPPORT"
 }
