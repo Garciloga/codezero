@@ -18,6 +18,7 @@ let chosenWebhookInsertConflict = false;
 let chosenWebhookClaimRows = 1;
 let chosenWebhookCompletionRows = 1;
 let chosenExistingAddon = null;
+let chosenBaseOwner = null;
 let chosenAddonInsertConflict = false;
 const writes = [];
 const subscriptionsRequested = [];
@@ -39,7 +40,7 @@ const db = {
     return {
       select() {return this;},
       eq() {return this;},
-      async maybeSingle() {return {data:table==="stripe_webhook_events" ? chosenWebhookClaim : table==="account_addons" ? chosenExistingAddon : null,error:null};},
+      async maybeSingle() {return {data:table==="stripe_webhook_events" ? chosenWebhookClaim : table==="account_addons" ? chosenExistingAddon : table==="profiles" ? chosenBaseOwner : null,error:null};},
       async insert(value) {writes.push({table,operation:"insert",value});return {error:(table==="stripe_webhook_events"&&chosenWebhookInsertConflict)||(table==="account_addons"&&chosenAddonInsertConflict)?{code:"23505"}:null};},
       update(value, options) {
         // Model PostgREST query chaining, including the subscription ownership
