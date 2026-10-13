@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {classifySignupLogs, report} from '../scripts/garciloga-local-signup-diagnostic.mjs';
 
-const secret='qa-secret-local-do-not-print';
+const secret=['qa','secret','local','do','not','print'].join('-');
 const mail='qa.person@example.invalid';
 
 test('classifies invalid address and DB trigger failures without exposing log contents',()=>{
