@@ -174,6 +174,46 @@ test('progress groups by job title', () => {
   ]), [{name: 'CSM', people: 2, percent: 75}, {name: 'Sin puesto', people: 1, percent: null}]);
 });
 
+test('invalid competency grades are unknown, not false averages or chart values', () => {
+  for (const invalid of [-1, 101, NaN, Infinity, -Infinity]) assert.equal(heatBand(invalid), 'empty');
+  assert.equal(heatBand(0), 'gap');
+  assert.equal(heatBand(100), 'high');
+  const people = [
+    {user_id: '1', display_name: 'Ana', competencies: [{name: 'Calidad', score: 80}, {name: 'Proceso', score: 0}]},
+    {user_id: '2', display_name: 'Beto', competencies: [{name: 'Calidad', score: NaN}, {name: 'Proceso', score: Infinity}]},
+    {user_id: '3', display_name: 'Caro', competencies: [{name: 'Calidad', score: 101}, {name: 'Proceso', score: -30}]},
+  ];
+  const heat = competencyHeatmap(people);
+  assert.deepEqual(heat.averages, [{name: 'Calidad', average: 80, count: 1}, {name: 'Proceso', average: 0, count: 1}]);
+  assert.deepEqual(heat.rows[1].cells.map(c => c.score), [null, null]);
+  assert.deepEqual(heat.rows[2].cells.map(c => c.score), [null, null]);
+  const report = returnSummary(people.map((p) => ({
+    total: 1, completed: 0, percent: 0, competencies: p.competencies,
+  })));
+  assert.deepEqual(report.competencies.map(c => [c.name, c.average, c.people]), [['Calidad', 80, 1], ['Proceso', 0, 1]]);
+  assert.doesNotMatch(report.summary, /NaN|Infinity/);
+});
+
+test('progress by job excludes invalid measurements and retains genuine zero', () => {
+  const report = progressByGroup([
+    {job_title: 'CSM', total: 2, percent: 0},
+    {job_title: 'CSM', total: 2, percent: 100},
+    {job_title: 'CSM', total: 3, percent: NaN},
+    {job_title: 'CSM', total: 1, percent: Infinity},
+    {job_title: 'CSM', total: 1, percent: 105},
+    {job_title: 'Analista', total: 1, percent: -5},
+  ]);
+  assert.deepEqual(report, [
+    {name: 'CSM', people: 5, percent: 50},
+    {name: 'Analista', people: 1, percent: null},
+  ]);
+  const unmeasured = oneOnOneScript({
+    display_name: 'Ana', percent: 150, completed: 0, pending: 0,
+    strongest: null, weakest: null, alert: null,
+  });
+  assert.deepEqual(unmeasured.topics, ['Acuerden la primera actividad y una fecha para revisarla.']);
+});
+
 test('radar geometry is bounded and starts at the top', () => {
   assert.equal(radarPoints([1, 1, 1, 1], 10, 50, 50), '50,40 60,50 50,60 40,50');
   assert.equal(radarPoints([2, -1], 10, 0, 0), '0,-10 0,0');
