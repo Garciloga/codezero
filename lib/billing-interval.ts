@@ -25,9 +25,9 @@ export function basePriceId(plan: PaidPlan, interval: BillingInterval, env: Env)
   return env[PRICE_VARIABLES[plan][interval]]?.trim() || null;
 }
 
-/** Annual is offered only when both paid plans have an annual price, never one alone. */
+/** Annual is offered only when both paid plans have distinct, unambiguous annual prices. */
 export function annualBillingConfigured(env: Env): boolean {
-  return Boolean(basePriceId("starter", "year", env) && basePriceId("pro", "year", env));
+  return Boolean(verifiedBasePriceId("starter", "year", env) && verifiedBasePriceId("pro", "year", env));
 }
 
 /** Price ID → plan for webhooks. Unset variables are skipped instead of sharing an empty key. */
