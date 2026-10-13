@@ -13,10 +13,22 @@ if ($StartStack) {
   & docker info --format '{{.ServerVersion}}' | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Inicia Docker Desktop en modo Linux containers.' }
   $network = 'garciloga-local-loopback'
-  & docker network inspect $network 2>$null | Out-Null
-  if ($LASTEXITCODE -ne 0) {
+  # Enumerate first: docker network inspect on a missing network writes to stderr,
+  # which Windows PowerShell 5.1 treats as terminating with ErrorActionPreference=Stop.
+  $existingNetworks = @(& docker network ls --format '{{.Name}}')
+  if ($LASTEXITCODE -ne 0) { throw 'No se pudieron listar las redes locales de Docker.' }
+  if ($existingNetworks -notcontains $network) {
     & docker network create -o 'com.docker.network.bridge.host_binding_ipv4=127.0.0.1' $network | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear la red local de Docker.' }
+  }
+  # Never silently reuse a network with the expected name but unsafe binding.
+  $networkJson = & docker network inspect $network
+  if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar la red local de Docker.' }
+  $networkDetails = @($networkJson | ConvertFrom-Json)
+  if ($networkDetails.Count -ne 1 -or
+      $networkDetails[0].Driver -ne 'bridge' -or
+      $networkDetails[0].Options.'com.docker.network.bridge.host_binding_ipv4' -ne '127.0.0.1') {
+    throw 'NETWORK_LOOPBACK_BINDING_REQUIRED: revisa la red Docker local; no se inicia Supabase.'
   }
   & supabase start --network-id $network
   if ($LASTEXITCODE -ne 0) { throw 'Supabase local no pudo iniciarse; revisa supabase start --help.' }
