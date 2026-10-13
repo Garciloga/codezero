@@ -263,6 +263,26 @@ SQL
  "SELECT count(*) FROM public.academic_lesson_checkpoints")" == "1" ]] ||
  { echo "ACADEMIC_CHECKPOINT_PREREQUISITE_QA_CLEANUP_FAILED" >&2; exit 1; }
 
+# Editorial fixture: two published lessons cannot share sort_order in one level.
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+INSERT INTO public.lessons(level_id,slug,title,sort_order)
+ SELECT id,'qa-checkpoint-duplicate','Ambiguous position',3
+ FROM public.levels WHERE slug='qa-checkpoint-level';
+SQL
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '11111111-1111-4111-8111-111111111111'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-lesson'),60);
+SQL
+then echo "ACADEMIC_CHECKPOINT_DUPLICATE_ORDER_ALLOWED" >&2; exit 1; fi
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+DELETE FROM public.lessons WHERE slug='qa-checkpoint-duplicate';
+SQL
+[[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "SELECT count(*) FROM public.academic_lesson_checkpoints")" == "1" ]] ||
+ { echo "ACADEMIC_CHECKPOINT_DUPLICATE_ORDER_CLEANUP_FAILED" >&2; exit 1; }
+
 # Release rehearsal: two-gate migration + strictly non-destructive rollback,
 # in the same disposable postgres:17 container, still without network or host ports.
 # Unapproved SQL must not be promoted to supabase/migrations.
