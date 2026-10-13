@@ -1987,5 +1987,7 @@
   "Sin brechas medidas contra el nivel esperado de tu puesto.": "No measured gaps against the expected level for your role.",
   "Nuevos usuarios: dato no disponible": "New users: data unavailable",
   "No pudimos consultar las visitas de este periodo.": "We couldn't load visit counts for this period.",
-  "sin evaluación": "not assessed"
+  "sin evaluación": "not assessed",
+  "{0} de 100": "{0} out of 100",
+  "+{0} en 30 días": "+{0} in 30 days"
 }
