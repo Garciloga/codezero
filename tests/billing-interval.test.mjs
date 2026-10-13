@@ -6,7 +6,7 @@ import ts from 'typescript';
 const compiled = ts.transpileModule(fs.readFileSync('lib/billing-interval.ts', 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText;
 const loaded = {exports: {}};
 new Function('module', 'exports', compiled)(loaded, loaded.exports);
-const {parseBillingInterval, basePriceId, annualBillingConfigured, basePriceToPlan} = loaded.exports;
+const {parseBillingInterval, basePriceId, annualBillingConfigured, basePriceToPlan, verifiedBasePriceId} = loaded.exports;
 
 const monthly = {STRIPE_STARTER_PRICE_ID: 'price_s_m', STRIPE_PRO_PRICE_ID: 'price_p_m', STRIPE_ENTERPRISE_PRICE_ID: 'price_e'};
 const annual = {...monthly, STRIPE_STARTER_ANNUAL_PRICE_ID: 'price_s_y', STRIPE_PRO_ANNUAL_PRICE_ID: 'price_p_y'};
@@ -31,4 +31,26 @@ test('webhook map resolves monthly and annual prices to the same plan and skips 
   assert.deepEqual(basePriceToPlan(annual), {price_s_m: 'starter', price_s_y: 'starter', price_p_m: 'pro', price_p_y: 'pro', price_e: 'enterprise'});
   assert.deepEqual(basePriceToPlan({STRIPE_PRO_PRICE_ID: 'price_p_m'}), {price_p_m: 'pro'});
   assert.equal(Object.hasOwn(basePriceToPlan({}), ''), false);
+});
+
+test('conflicting price IDs across tiers fail closed, including enterprise collisions', () => {
+  const collision = {...annual, STRIPE_PRO_PRICE_ID: 'price_s_m'};
+  const map = basePriceToPlan(collision);
+  assert.equal(Object.hasOwn(map, 'price_s_m'), false);
+  assert.equal(map.price_p_y, 'pro');
+  assert.equal(verifiedBasePriceId('starter', 'month', collision), null);
+  assert.equal(verifiedBasePriceId('pro', 'month', collision), null);
+  assert.equal(verifiedBasePriceId('pro', 'year', collision), 'price_p_y');
+
+  const enterpriseCollision = {...annual, STRIPE_ENTERPRISE_PRICE_ID: 'price_s_y'};
+  assert.equal(Object.hasOwn(basePriceToPlan(enterpriseCollision), 'price_s_y'), false);
+  assert.equal(verifiedBasePriceId('starter', 'year', enterpriseCollision), null);
+  assert.equal(verifiedBasePriceId('starter', 'month', enterpriseCollision), 'price_s_m');
+});
+
+test('monthly and annual IDs may agree within one tier, without upgrading access', () => {
+  const sameTier = {...annual, STRIPE_STARTER_ANNUAL_PRICE_ID: 'price_s_m'};
+  assert.equal(basePriceToPlan(sameTier).price_s_m, 'starter');
+  assert.equal(verifiedBasePriceId('starter', 'year', sameTier), 'price_s_m');
+  assert.equal(verifiedBasePriceId('pro', 'month', sameTier), 'price_p_m');
 });
