@@ -22,6 +22,12 @@ test('annual stays dormant until both annual prices exist', () => {
   assert.equal(annualBillingConfigured({...monthly, STRIPE_STARTER_ANNUAL_PRICE_ID: 'price_s_y'}), false);
   assert.equal(annualBillingConfigured({...annual, STRIPE_PRO_ANNUAL_PRICE_ID: '  '}), false);
   assert.equal(annualBillingConfigured(annual), true);
+  // Annual availability must not advertise a plan that checkout rejects.
+  assert.equal(annualBillingConfigured({...annual, STRIPE_PRO_ANNUAL_PRICE_ID: 'price_s_y'}), false);
+  assert.equal(annualBillingConfigured({...annual, STRIPE_PRO_ANNUAL_PRICE_ID: 'price_s_m'}), false);
+  assert.equal(annualBillingConfigured({...annual, STRIPE_ENTERPRISE_PRICE_ID: 'price_p_y'}), false);
+  // A collision confined to a monthly ID does not hide valid, independent annual prices.
+  assert.equal(annualBillingConfigured({...annual, STRIPE_PRO_PRICE_ID: 'price_s_m'}), true);
   assert.equal(basePriceId('starter', 'year', monthly), null);
   assert.equal(basePriceId('pro', 'year', annual), 'price_p_y');
   assert.equal(basePriceId('starter', 'month', annual), 'price_s_m');
