@@ -31,6 +31,7 @@ function mockRoute({brokenPage = null, workspaceActive = false, authorized = tru
     lesson_progress: Array.from({length:1001}, (_,i)=>({id:i+1,user_id:"user-a",lesson_id:i+1})),
     project_submissions: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a",project_id:i+1})),
     certificates: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a"})),
+    cs_course_units: Array.from({length:1201}, (_,i)=>({unit_index:i+1,user_id:"user-a",choice:"selected-"+i})),
     cs_course_attempts: Array.from({length:1201}, (_,i)=>({id:i+1,user_id:"user-a",score:i})),
     cs_course_projects: Array.from({length:1001}, (_,i)=>({id:i+1,user_id:"user-a",status:"draft"})),
     addon_billing_operations: Array.from({length:501}, (_,i)=>({id:i+1,user_id:"user-a",action:"synthetic"})),
@@ -42,6 +43,7 @@ function mockRoute({brokenPage = null, workspaceActive = false, authorized = tru
   rows.exercise_attempts.push({id:2000,user_id:"user-b",exercise_id:"private",answer:"NEVER_EXPORT"});
   rows.progress.push({user_id:"user-b",level:9999,completed:true});
   rows.usage_monthly.push({user_id:"user-b",period_start:"9999",exercises:99999});
+  rows.cs_course_units.push({unit_index:9999,user_id:"user-b",choice:"NEVER_EXPORT"});
   rows.cs_course_attempts.push({id:2000,user_id:"user-b",score:99999});
   rows.issued_block_diplomas.push({id:"99999",user_id:"user-b",level_number:9999});
   rows.certificate_publications.push({certificate_id:"99999",user_id:"user-b",public_id:"NEVER_EXPORT"});
@@ -179,6 +181,9 @@ test("profile export pages high-volume Customer Success and addon records in act
   const response = await GET();
   assert.equal(response.status,200);
   const body = await response.json();
+  assert.equal(body.workspace.customer_success.units.length,1201);
+  assert.equal(body.workspace.customer_success.units.at(-1).unit_index,1201);
+  assert.equal(body.workspace.customer_success.units.some(x=>x.choice==="NEVER_EXPORT"),false);
   assert.equal(body.workspace.customer_success.attempts.length,1201);
   assert.equal(body.workspace.customer_success.projects.length,1001);
   assert.equal(body.workspace.billing_operations.length,501);
@@ -192,13 +197,20 @@ test("profile export pages high-volume Customer Success and addon records in act
     assert.equal(calls.get(name),3,name+" must page records instead of truncating");
   assert.equal(calls.get("organization_memberships"),2);
   assert.equal(body.workspace.customer_success.attempts.some(x=>x.score===99999),false);
-  for(const name of ["cs_course_attempts","cs_course_projects"])
+  for(const name of ["cs_course_units","cs_course_attempts","cs_course_projects"])
     assert.equal(calls.get(name),3,name+" must read all 3 pages");
   assert.equal(calls.get("addon_billing_operations"),2);
 });
 
 test("workspace certificate publication export fails closed after a later page fails", async () => {
   const {GET} = mockRoute({workspaceActive:true,brokenPage:"certificate_publications"});
+  const response = await GET();
+  assert.equal(response.status,500);
+  assert.deepEqual(await response.json(),{error:"EXPORT_FAILED"});
+});
+
+test("workspace export fails closed when a later course-unit history page is missing", async () => {
+  const {GET} = mockRoute({workspaceActive:true,brokenPage:"cs_course_units"});
   const response = await GET();
   assert.equal(response.status,500);
   assert.deepEqual(await response.json(),{error:"EXPORT_FAILED"});
