@@ -32,14 +32,30 @@ if ($StartStack) {
   }
   & supabase start --network-id $network
   if ($LASTEXITCODE -ne 0) { throw 'Supabase local no pudo iniciarse; revisa supabase start --help.' }
+  # Supabase may publish explicit 0.0.0.0/[::] ports even on a loopback-bound
+  # bridge. Inspect the ACTUAL container port mappings, not network options.
+  & node scripts/garciloga-local-port-audit.mjs --run
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning 'UNSAFE_DOCKER_PORT_BINDINGS: deteniendo Supabase local; no ejecutes pruebas.'
+    & supabase stop | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      throw 'STOP_FAILED: detén Supabase manualmente con supabase stop; no continúes.'
+    }
+    throw 'UNSAFE_DOCKER_PORT_BINDINGS: exige puertos publicados SOLO en 127.0.0.1 o ::1.'
+  }
+  Write-Host 'Port bindings solo loopback verificados. Nunca equivale a pruebas E2E.'
   Write-Host 'Usa SOLO claves locales de supabase status en .env.local; no las compartas.'
 }
 if ($CheckApp) {
+  & node scripts/garciloga-local-port-audit.mjs --run
+  if ($LASTEXITCODE -ne 0) { throw 'UNSAFE_DOCKER_PORT_BINDINGS: no inicies Next.js.' }
   & node scripts/garciloga-local-qa-preflight.mjs
   if ($LASTEXITCODE -ne 0) { throw 'Guard rechazo el entorno. NO inicies Next.js.' }
   Write-Host 'Guard OK para preparar Auth local. E2E aun sin certificar; esquema MVP pendiente.'
 }
 if ($Smoke) {
+  & node scripts/garciloga-local-port-audit.mjs --run
+  if ($LASTEXITCODE -ne 0) { throw 'UNSAFE_DOCKER_PORT_BINDINGS: no hacer smoke.' }
   # Checks the preflight again before any GET. Only fixed loopback URLs.
   # Use after npm run dev is running in another PowerShell window.
   & node scripts/garciloga-local-smoke.mjs --run
