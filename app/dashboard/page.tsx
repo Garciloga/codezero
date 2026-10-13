@@ -235,13 +235,6 @@ export default async function Dashboard({ searchParams }: PageProps) {
         </div>
       </div>
 
-      {levelsError && (
-        <div className="card" style={{ marginTop: 18 }}>
-          <b>No se pudieron cargar los niveles.</b>
-          <p className="muted">{levelsError.message}</p>
-        </div>
-      )}
-
       <section id="my-learning-path" style={{ marginTop: 32,scrollMarginTop:100 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 16, marginBottom: 16 }}>
           <div>

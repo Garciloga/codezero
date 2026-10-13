@@ -217,7 +217,7 @@ SET request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 SELECT count(*) FROM public.academic_lesson_checkpoints;
 SQL
 )"
-[[ "$(printf '%s\\n' "$one" | tail -n 1)" == "1" && "$(printf '%s\\n' "$two" | tail -n 1)" == "0" ]] ||
+[[ "$(printf '%s\n' "$one" | tail -n 1)" == "1" && "$(printf '%s\n' "$two" | tail -n 1)" == "0" ]] ||
  { echo "ACADEMIC_CHECKPOINT_CROSS_USER_LEAK" >&2; exit 1; }
 echo '{"kind":"ACADEMIC_CHECKPOINT_PG17","result":"PASS","monotonic":true,"owner_rls":true,"verified_progress_unchanged":true,"production_approved":false}'
 echo '{"kind":"DISPOSABLE_PG17_FULL_FOUNDATION_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'

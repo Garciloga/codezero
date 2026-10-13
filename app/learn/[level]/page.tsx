@@ -275,13 +275,6 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
           </div>
         )}
 
-        {lessonsError && (
-          <div className="card" style={{ marginBottom: 16 }}>
-            <b>No se pudieron cargar las lecciones.</b>
-            <p className="muted">{lessonsError.message}</p>
-          </div>
-        )}
-
         <div style={{ display: "grid", gap: 14 }}>
           {lessonList.map((lesson, index) => {
             const completed = completedLessonIds.has(lesson.id);
