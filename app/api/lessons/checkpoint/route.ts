@@ -30,8 +30,15 @@ export async function POST(req: Request) {
   }
   // A level entitlement does not unlock every lesson in that level.
   // Reuse the same server-side prerequisite gate as graded submissions.
-  const gate = await lessonGate(user.id, lessonId, Number(lesson.lesson.level_id));
-  if (!gate.unlocked) {
+  let unlocked: boolean;
+  try {
+    const gate = await lessonGate(user.id, lessonId, Number(lesson.lesson.level_id));
+    unlocked = gate.unlocked;
+  } catch {
+    // Broken evidence must not be described as zero progress or a locked lesson.
+    return NextResponse.json({ error: "ACADEMIC_PROGRESS_UNAVAILABLE" }, { status: 503 });
+  }
+  if (!unlocked) {
     return NextResponse.json({ error: "LESSON_LOCKED" }, { status: 403 });
   }
   const rate = await consumeRateLimit(`academic-checkpoint:${user.id}`, 30, 60);
