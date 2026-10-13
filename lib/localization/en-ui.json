@@ -1976,5 +1976,16 @@
   "Las tres alternativas requieren justificación; ninguna demuestra por sí sola una competencia.": "All three options require justification; none proves competence on its own.",
   "· Costo:": "· Cost:",
   "· Riesgo:": "· Risk:",
-  "· Autorización:": "· Authorization:"
+  "· Autorización:": "· Authorization:",
+  "Avisos no disponibles": "Notices unavailable",
+  "Certificados no disponibles": "Certificates unavailable",
+  "No pudimos consultar tus avisos. Intenta abrir el centro de notificaciones.": "We couldn't load your notices. Try opening the notification center.",
+  "No pudimos consultar tus certificados en este momento.": "We couldn't load your certificates right now.",
+  "Sin brechas medidas contra tu puesto": "No measured gaps for your role",
+  "Aún sin competencias evaluadas": "No competencies assessed yet",
+  "Aún no hay evidencia revisada para evaluar brechas frente a tu puesto.": "There is no reviewed evidence yet to assess gaps for your role.",
+  "Sin brechas medidas contra el nivel esperado de tu puesto.": "No measured gaps against the expected level for your role.",
+  "Nuevos usuarios: dato no disponible": "New users: data unavailable",
+  "No pudimos consultar las visitas de este periodo.": "We couldn't load visit counts for this period.",
+  "sin evaluación": "not assessed"
 }
