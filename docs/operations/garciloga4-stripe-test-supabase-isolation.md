@@ -61,3 +61,23 @@ Referencia oficial: [Supabase CLI local](https://supabase.com/docs/guides/local-
 - **Riesgos no resueltos:** creación de ciclos confiables atómicamente desde Stripe, reconciliación fuera de orden, coste/bolsa por plan, permisos reales, mensajería interna persistente, quotas corporativas y seguridad de todos los RPC antiguos.
 
 **Criterio:** Sin Stripe Test E2E + Supabase real aislado + pruebas de seguridad/roles + QA académica + aprobación final del propietario, no se activa el flag ni se publica.
+
+
+## Extensión de suscripciones y renovaciones · 13 octubre 2026 (borrador)
+
+- Conciliador de renovaciones `lib/garciloga4-renewal-reconciliation.ts`: exige invoice `paid`, relación customer/subscription, factura más reciente, precio base presente en renglones facturados, periodo cronológicamente válido y `active` en estado actual del proveedor. Un pago fallido no prolonga la fecha previamente pagada. Eventos antiguos/repetidos no retroceden un periodo recuperado. *No es prueba de cargo real*.
+- Integración candidata en `app/api/stripe/webhook/route.ts`: cuando `GARCILOGA_BILLING_PERIOD_ENFORCEMENT=1` se usa el conciliador; el flag sigue **OFF**. `customer.subscription.updated` filtra el ID de suscripción para mitigar sobrescritura de otra suscripción.
+- Avisos internos en `lib/garciloga4-renewal-notices.ts`, `lib/notifications-server.ts`, `lib/notification-types.ts` y catálogo de traducciones ES/EN/PT/FR. Avisos de próximo vencimiento, reintento de cobro, expiración y cancelación programada. No se envían emails, SMS, push ni se ejecuta un programador externo; aparecen al abrir el centro de notificaciones.
+- Borrador SQL **NO MIGRACIÓN**: `docs/drafts/2026-10/garciloga4-webhook-claim-isolated.DRAFT.sql` propone claim atómico de eventos, lease de cinco minutos, reintentos, estado ocupado HTTP 503 y cercado por `attempts`. No aplicar en producción. La instrumentación permanece tras la bandera OFF; con flag ON sin SQL aprobado falla cerrada.
+- Nuevas pruebas: `tests/garciloga4-renewal-reconciliation.test.mjs`, `tests/garciloga4-renewal-notices.test.mjs`, `tests/garciloga4-webhook-claim-pg.test.mjs`. Las pruebas PGlite validan únicamente comportamiento SQL local desechable, no escenarios de Stripe real.
+
+### Criterios adicionales de aceptación / riesgos no cerrados
+- [ ] CI de la última SHA: TypeScript, unit tests, traducciones, PGlite, build y seguridad; el Vercel build-rate-limit no se interpreta como aprobación.
+- [ ] Ejecutar firma real de Stripe TEST, session checkout, renewal mensual/anual mediante Test Clock, failure/dunning, payment recovery, replay/out-of-order, price validation y customer identity.
+- [ ] Probar en Supabase aislado Auth/RLS/roles/tenant, migraciones/rollback, reclamos concurrentes y webhooks con procesamiento que falle a la mitad.
+- [ ] Bloqueos premium en cada API/RPC, ciclo real de cuota F07 y contratos de equipos/anuales; el ledger de cuotas actual está sin conectar y producción continúa por mes calendario.
+- [ ] Pruebas multi-dispositivo, ES/EN/PT/FR nativo, UI accesible, portal, aviso y persistencia.
+- [ ] Revisar contabilidad/IVA, precio y bolsa anual aprobados por humano; no hay nuevos precios ni uso Live.
+- [ ] Auditar `checkout.session.completed`, `customer.subscription.*`, facturas, cancelación, reactivación, plan manual y addons bajo escenario de intento adversarial antes de habilitar flag.
+
+**Estado:** candidato implementado únicamente en PR Draft #59. No está al 100%, no hay certificación E2E, no merge, no deploy, no Stripe Live, no cambios de DB producción.
