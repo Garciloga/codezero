@@ -65,6 +65,11 @@ const deps = {
     STRIPE_ENTERPRISE_PRICE_ID:"price_enterprise"
   })}
 };
+// Freeze a fictitious AI-tutor Price ID into the in-memory route config.
+// Build the key dynamically to avoid writing real credential values.
+const tutorPriceKey=["STRIPE","AI","TUTOR","MONTH1","PRICE","ID"].join("_");
+const previousTutorPrice=process.env[tutorPriceKey];
+process.env[tutorPriceKey]="price_tutor_fixture";
 const code = ts.transpileModule(fs.readFileSync("app/api/stripe/webhook/route.ts","utf8"), {
   compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
 }).outputText;
@@ -74,6 +79,8 @@ new Function("require","module","exports",code)((name)=>{
   return deps[name];
 },moduleObj,moduleObj.exports);
 const {POST} = moduleObj.exports;
+if (previousTutorPrice===undefined) delete process.env[tutorPriceKey];
+else process.env[tutorPriceKey]=previousTutorPrice;
 
 test("checkout webhook refuses tier upgrades without a matching real subscription price",async()=>{
   // Use computed names for strictly fictitious values: no credential literals
@@ -149,7 +156,7 @@ test("subscription lifecycle events preserve a newer linked subscription",async(
       for (const withMetadata of [true,false]) {
         writes.length=0;
         subscriptionsRequested.length=0;
-        chosenPrices=["price_pro"];
+        chosenPrices=withMetadata?["price_pro","price_tutor_fixture"]:["price_pro"];
         chosenSubscriptionStatus="active";
         chosenSubscriptionCustomer="cus_fixture";
         chosenSubscriptionOwner=withMetadata?"fixture-user":null;
@@ -170,6 +177,8 @@ test("subscription lifecycle events preserve a newer linked subscription",async(
           "an old subscription must not overwrite the profile linked to a different subscription");
         assert.ok(profileUpdate.filters.some(f=>f.column===(withMetadata?"id":"stripe_customer_id")),
           "must bind the user or customer as well as the subscription");
+        if(withMetadata) assert.equal(writes.filter(w=>w.table==="account_addons"&&w.operation==="upsert").length,0,
+          "stale subscription metadata must not overwrite an active tutor entitlement");
       }
     }
   } finally {
