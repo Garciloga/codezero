@@ -33,7 +33,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const label=(value:string)=>t[value as keyof typeof t]??value;
   const action='/api/admin/support/tickets/action';
-  const hidden=(name:string)=><input type="hidden" name="ticket_id" value={ticket.id} />;
+  const hidden=()=><input type="hidden" name="ticket_id" value={ticket.id} />;
   const staffName=(id:string|null)=>staff?.find(p=>p.id===id)?.full_name||staff?.find(p=>p.id===id)?.email||id||t.unassigned;
   return <main className="wrap">
     <div className="nav"><div><span className="pill">SANDBOX · #{ticket.id}</span>
@@ -64,20 +64,20 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
     <section className="card" style={{marginTop:18}}>
       <h2>{t.assign}</h2>
       {ticket.status!=='closed'&&<form action={action} method="post" style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'end'}}>
-        {hidden('assign')}<input type="hidden" name="action" value="assign"/>
+        {hidden()}<input type="hidden" name="action" value="assign"/>
         <label>{t.assigned}<select name="assignee_id" defaultValue={ticket.assigned_to??''} style={fieldStyle}>
           <option value="">{t.unassigned}</option>
           {(staff??[]).map(p=><option key={p.id} value={p.id}>{p.full_name||p.email||p.id}</option>)}
         </select></label><button className="btn secondary" type="submit">{t.save}</button>
       </form>}
       {ticket.status!=='closed'&&<form action={action} method="post" style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:16}}>
-        {hidden('priority')}<input type="hidden" name="action" value="priority"/>
+        {hidden()}<input type="hidden" name="action" value="priority"/>
         <label>{t.priority}<select name="priority" defaultValue={ticket.priority} style={fieldStyle}>
           {ticketPriorities.map(p=><option key={p} value={p}>{t[p]}</option>)}
         </select></label><button className="btn secondary" type="submit">{t.save}</button>
       </form>}
       {!['resolved','closed'].includes(ticket.status)&&<form action={action} method="post" style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:16}}>
-        {hidden('transition')}<input type="hidden" name="action" value="transition"/>
+        {hidden()}<input type="hidden" name="action" value="transition"/>
         <label>{t.transition}<select name="status" defaultValue={ticket.status} style={fieldStyle}>
           {(['open','in_progress','waiting_user'] as const).map(s=><option key={s} value={s}>{t[s]}</option>)}
         </select></label><button className="btn secondary" type="submit">{t.save}</button>
@@ -95,7 +95,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
           </div>)}
       </div>
       {!['closed','resolved'].includes(ticket.status)&&<form action={action} method="post" style={{display:'grid',gap:10,marginTop:20}}>
-        {hidden('reply')}<input type="hidden" name="action" value="reply"/>
+        {hidden()}<input type="hidden" name="action" value="reply"/>
         <h3>{t.reply}</h3><label htmlFor="support-reply">{t.body}</label>
         <textarea id="support-reply" name="body" required rows={5} maxLength={8000} style={fieldStyle}/>
         <label>{t.status}<select name="status" defaultValue="waiting_user" style={fieldStyle}>
@@ -112,7 +112,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
           <small>{stamp(n.created_at)} · <span translate="no">{staffName(n.author_id)}</span></small>
         </div>)}
       <form action={action} method="post" style={{display:'grid',gap:10,marginTop:12}}>
-        {hidden('note')}<input type="hidden" name="action" value="note"/>
+        {hidden()}<input type="hidden" name="action" value="note"/>
         <label htmlFor="support-note">{t.note}</label>
         <textarea id="support-note" name="body" rows={3} maxLength={8000} required style={fieldStyle}/>
         <button className="btn secondary" type="submit">{t.save}</button>
@@ -122,17 +122,17 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
     <section className="card" style={{marginTop:18}}>
       <h2>{t.resolution_action}</h2>
       {!['closed','resolved'].includes(ticket.status)&&<form action={action} method="post" style={{display:'grid',gap:10}}>
-        {hidden('resolve')}<input type="hidden" name="action" value="resolve"/>
+        {hidden()}<input type="hidden" name="action" value="resolve"/>
         <label htmlFor="support-resolution">{t.resolution_summary}</label>
         <textarea id="support-resolution" name="body" rows={3} minLength={8} maxLength={2000} required style={fieldStyle}/>
         <button className="btn" type="submit">{t.resolution_action}</button>
       </form>}
       {ticket.status==='resolved'&&<form action={action} method="post">
-        {hidden('close')}<input type="hidden" name="action" value="close"/>
+        {hidden()}<input type="hidden" name="action" value="close"/>
         <button className="btn secondary" type="submit">{t.close}</button>
       </form>}
       {['resolved','closed'].includes(ticket.status)&&<form action={action} method="post" style={{marginTop:12}}>
-        {hidden('reopen')}<input type="hidden" name="action" value="reopen"/>
+        {hidden()}<input type="hidden" name="action" value="reopen"/>
         <button className="btn secondary" type="submit">{t.reopen}</button>
       </form>}
     </section>
