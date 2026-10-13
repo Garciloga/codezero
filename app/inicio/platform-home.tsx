@@ -35,7 +35,7 @@ export default function PlatformHome({data}: {data: PlatformHomeData}) {
           </div>
         </div>
         <div className="inicio-kpis">
-          <div className="inicio-kpi"><span className="inicio-kpi-label">Usuarios</span><span className="inicio-kpi-value">{fmt(data.users)}</span><span className="inicio-kpi-note">+{fmt(data.newUsers)} en 30 días</span></div>
+          <div className="inicio-kpi"><span className="inicio-kpi-label">Usuarios</span><span className="inicio-kpi-value">{fmt(data.users)}</span><span className="inicio-kpi-note">{data.newUsers === null ? 'Nuevos usuarios: dato no disponible' : `+${fmt(data.newUsers)} en 30 días`}</span></div>
           <div className="inicio-kpi"><span className="inicio-kpi-label">Con plan de pago</span><span className="inicio-kpi-value">{fmt(data.paying)}</span><span className="inicio-kpi-note">{conversion === null ? 'Sin datos' : `${conversion}% del total`}</span></div>
           <div className="inicio-kpi"><span className="inicio-kpi-label">Empresas activas</span><span className="inicio-kpi-value">{fmt(data.organizations)}</span><span className="inicio-kpi-note">con espacio de equipo</span></div>
           <div className="inicio-kpi"><span className="inicio-kpi-label">Certificados emitidos</span><span className="inicio-kpi-value">{fmt(data.certificates)}</span><span className="inicio-kpi-note">en 30 días</span></div>
@@ -55,7 +55,7 @@ export default function PlatformHome({data}: {data: PlatformHomeData}) {
               <div className="inicio-bar"><i style={{width: `${Math.round((p.visits / maxVisits) * 100)}%`}}/></div>
               <b>{fmt(p.visits)}</b>
             </div>
-          )) : <p className="inicio-empty">Aún no hay visitas registradas en este periodo.</p>}
+          )) : <p className="inicio-empty">{data.visits === null ? 'No pudimos consultar las visitas de este periodo.' : 'Aún no hay visitas registradas en este periodo.'}</p>}
         </section>
 
         <section className="inicio-card board" aria-labelledby="roadmap-title">
