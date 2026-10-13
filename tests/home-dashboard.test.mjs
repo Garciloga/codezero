@@ -308,7 +308,10 @@ test('student competency dashboard handles fewer than three measured axes access
   assert.match(student, /axes=\{graded\.map/);
   assert.doesNotMatch(student, /axes=\{data\.competencies\.map/);
   assert.match(student, /\) : graded\.length \? \(/);
+  assert.match(student, /<table className="inicio-compact-table">/);
   assert.match(student, /<caption className="sr-only">Competencias con evidencia revisada<\/caption>/);
+  const css = readFileSync('app/inicio/inicio.css', 'utf8');
+  assert.match(css, /\.inicio-table table\.inicio-compact-table\{min-width:0;table-layout:fixed\}/);
   assert.match(student, /<th scope="row">\{c\.name\}<\/th>/);
   assert.match(student, /c\.expected === null \? '—'/);
 });
