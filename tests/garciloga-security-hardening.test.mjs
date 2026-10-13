@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {isTrustedBrowserRequest} from "../lib/security.ts";
-import {workspaceSandboxEnabled} from "../lib/workspace-sandbox.ts";
+import {workspaceSandboxEnabled, workspaceProductionEnabled} from "../lib/workspace-sandbox.ts";
 
 const app = "https://app.example.test";
 const endpoint = app + "/api/action";
@@ -100,4 +100,30 @@ test("SEC-02: remote QA target requires exact ref, origin and empty base path", 
   assert.equal(workspaceSandboxEnabled({...hosted, VERCEL_ENV: "production"}), false);
   assert.equal(workspaceSandboxEnabled({...hosted, CODEZERO_SANDBOX_PROJECT_REF: "kwfzhpapvpdatdfwhouf",
     NEXT_PUBLIC_SUPABASE_URL: "https://kwfzhpapvpdatdfwhouf.supabase.co"}), false);
+});
+
+
+test("SEC-03: production workspace requires canonical Supabase API origin", () => {
+  const host = "kwfzhpapvpdatdfwhouf.supabase.co";
+  const configured = {
+    CODEZERO_WORKSPACE_PRODUCTION: "1",
+    CODEZERO_ENVIRONMENT: "production",
+    VERCEL_ENV: "production",
+    NEXT_PUBLIC_SUPABASE_URL: `https://${host}`
+  };
+  assert.equal(workspaceProductionEnabled(configured), true);
+  assert.equal(workspaceProductionEnabled({...configured, NEXT_PUBLIC_SUPABASE_URL: `https://${host}/`}), true);
+  for (const unsafe of [
+    `http://${host}`,
+    `https://${host}/auth/v1`,
+    `https://${host}/?redirect=attacker`,
+    `https://${host}/#fragment`,
+    `https://user:pass@${host}`,
+    `https://${host}.evil.invalid`,
+    `https://${host}:8443`,
+    `https://${host}\\@evil.invalid`
+  ]) {
+    assert.equal(workspaceProductionEnabled({...configured, NEXT_PUBLIC_SUPABASE_URL: unsafe}), false, unsafe);
+  }
+  assert.equal(workspaceProductionEnabled({...configured, VERCEL_ENV: "preview"}), false);
 });
