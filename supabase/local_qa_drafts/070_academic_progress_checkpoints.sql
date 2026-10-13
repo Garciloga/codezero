@@ -31,8 +31,8 @@ GRANT SELECT ON public.academic_lesson_checkpoints TO authenticated;
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.academic_lesson_checkpoints TO service_role;
 CREATE POLICY academic_checkpoint_own_read ON public.academic_lesson_checkpoints
  FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
--- The local PG17 runner defines service_role without BYPASSRLS. The policy
--- makes the internal service explicit; never grant service_role to a browser.
+-- Service role is privileged and never exposed to browsers. The explicit
+-- service policy also documents the intended trusted internal access path.
 CREATE POLICY academic_checkpoint_service_write ON public.academic_lesson_checkpoints
  FOR ALL TO service_role USING (true) WITH CHECK (true);
 
