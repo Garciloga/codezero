@@ -4,7 +4,7 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedBrowserRequest } from "../../../../lib/security";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
-import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
+import { verifiedBasePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
 
 export async function POST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
@@ -64,7 +64,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "INVALID_INTERVAL" }, { status: 400 });
   }
 
-  const price = basePriceId(plan as PaidPlan, interval, process.env);
+  // Reject ambiguous configuration before creating any Stripe session.
+  const price = verifiedBasePriceId(plan as PaidPlan, interval, process.env);
 
   if (!price) {
     return NextResponse.json({ error: "PRICE_NOT_CONFIGURED" }, { status: 400 });
