@@ -55,7 +55,4 @@ jobs:
         run: semgrep scan --config .security/semgrep.yml --metrics off --disable-version-check --error --strict app lib
       - name: Scan current files for embedded secrets
         run: python scripts/security-secrets.py
-      - name: Review only known synthetic QA fixture fingerprints (no values)
-        if: failure()
-        run: python scripts/security-secrets.py --review-fixture-hashes
 # The workflow never calls Vercel, a hosted Supabase instance, Stripe or an email provider.
