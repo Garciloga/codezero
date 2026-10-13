@@ -34,6 +34,8 @@ on:
       - supabase/local_qa_drafts/030_rate_limit_foundation.sql
       - supabase/local_qa_drafts/040_support_foundation.sql
       - supabase/local_qa_drafts/050_organization_foundation.sql
+      - supabase/local_qa_drafts/070_mvp_qa_acceptance.sql
+      - tests/garciloga-mvp-qa-acceptance.test.mjs
       - tests/garciloga-local-full-foundation.test.mjs
       - scripts/qa-account-postgres-ci.sh
       - supabase/local_qa_drafts/010_account_foundation.sql
@@ -141,6 +143,8 @@ jobs:
         run: node --test tests/garciloga-local-account-convert.test.mjs
       - name: Full local foundation 15-object static gates (no database)
         run: node --test tests/garciloga-local-full-foundation.test.mjs
+      - name: MVP acceptance guard test (static, no database or credentials)
+        run: node --test tests/garciloga-mvp-qa-acceptance.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
