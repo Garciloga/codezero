@@ -51,8 +51,12 @@ export function basePriceToPlan(env: Env): Record<string, "starter" | "pro" | "e
   return map;
 }
 
-/** Never start checkout with a price ID shared by different plan tiers. */
+/** Never start checkout with a price shared by tiers, or sell a monthly
+ * recurring Price as an annual plan. A Stripe Price has one billing interval.
+ */
 export function verifiedBasePriceId(plan: PaidPlan, interval: BillingInterval, env: Env): string | null {
   const id = basePriceId(plan, interval, env);
-  return id && basePriceToPlan(env)[id] === plan ? id : null;
+  if (!id) return null;
+  if (interval === "year" && id === basePriceId(plan, "month", env)) return null;
+  return basePriceToPlan(env)[id] === plan ? id : null;
 }
