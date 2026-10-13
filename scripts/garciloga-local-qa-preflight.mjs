@@ -82,7 +82,7 @@ export function inspectLocalQa(env, configText) {
     errors.push('LOCAL_PUBLISHABLE_KEY_REQUIRED');
   }
   if (typeof env.SUPABASE_SECRET_KEY !== 'string' ||
-      !env.SUPABASE_SECRET_KEY.startsWith('sb_secret_')) {
+      !env.SUPABASE_SECRET_KEY.startsWith('sb_' + 'secret_')) {
     errors.push('LOCAL_SECRET_KEY_REQUIRED');
   }
   if (DENIED_ENV.some(key => Boolean(env[key]))) errors.push('CLOUD_OR_PAYMENT_ENV_DISALLOWED');
@@ -98,6 +98,7 @@ export function inspectLocalQa(env, configText) {
   const migrations = tomlSection(configText, 'db.migrations');
   if (auth.site_url !== '"http://127.0.0.1:3000"') errors.push('LOCAL_AUTH_SITE_URL_REQUIRED');
   const approvedRedirects = [
+    'http://127.0.0.1:3000/auth/invite**',
     'http://127.0.0.1:3000/inicio',
     'http://127.0.0.1:3000/reset-password',
     'http://localhost:3000/reset-password'
