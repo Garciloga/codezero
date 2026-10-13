@@ -1,7 +1,7 @@
 import 'server-only';
 import {billingEnforcementEnabled} from './garciloga-billing-policy';
 import {billingInAppNotice} from './garciloga4-renewal-notices';
-import {localeContext} from './localization/server';
+import {localeContext,translationForLocale} from './localization/server';
 import {workspaceUser} from './workspace-server';
 import {createAdminSupabase} from './admin';
 import {RELEASE_NOTES} from './release-notes';
@@ -31,10 +31,11 @@ export async function loadNotices(){
   if(billing.error)throw Error('BILLING_NOTICE_UNAVAILABLE');
   if(billing.data){
    const {locale}=await localeContext();
+   const translate=await translationForLocale(locale);
    const n=billingInAppNotice({
     planName:billing.data.plan_name,subscriptionId:billing.data.stripe_subscription_id,
     billingStatus:billing.data.billing_status,paidAccessUntil:billing.data.paid_access_until,
-    cancelAtPeriodEnd:Boolean(billing.data.stripe_cancel_at_period_end)},Date.now(),locale);
+    cancelAtPeriodEnd:Boolean(billing.data.stripe_cancel_at_period_end)},Date.now(),translate);
    if(n)add(n.id,'billing',n.title,n.href,n.at);
   }
  }
