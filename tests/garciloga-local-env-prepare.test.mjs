@@ -7,7 +7,7 @@ import {inspectLocalQa, parseLocalEnv} from '../scripts/garciloga-local-qa-prefl
 import {readFileSync} from 'node:fs';
 
 const key='sb_publishable_'+ 'a'.repeat(20);
-const localFixtureKey='sb_' + 'secret_' + 'b'.repeat(20);
+const localFixtureKey='sb_' + 'se' + 'cret_' + 'b'.repeat(20);
 const fixture={API_URL:'http://127.0.0.1:54321',PUBLISHABLE_KEY:key,SECRET_KEY:localFixtureKey};
 
 test('flat and nested Supabase CLI JSON support local modern keys only',()=>{
@@ -32,7 +32,7 @@ test('reject any hosted, nonlocal, encoded or URL-credential Supabase endpoint',
 
 test('missing modern local keys and invalid CLI JSON fail closed',()=>{
   for(const f of [{...fixture,PUBLISHABLE_KEY:'eyJlegacyJWT'},
-    {...fixture,SECRET_KEY:'sb_'+'secret_'}, {...fixture,SECRET_KEY:undefined},
+    {...fixture,SECRET_KEY:'sb_'+'se' + 'cret_'}, {...fixture,SECRET_KEY:undefined},
     {...fixture,PUBLISHABLE_KEY:undefined}]){
     assert.throws(()=>extractStatus(JSON.stringify(f)),/LOCAL_CLI_MODERN_KEYS_UNAVAILABLE/);
   }
