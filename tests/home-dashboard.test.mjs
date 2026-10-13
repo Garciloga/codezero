@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
-  availableHomeViews, resolveHomeView, personStatus, sortByAttention, statusCounts, assignedProgressSummary,
+  availableHomeViews, resolveHomeView, personStatus, sortByAttention, statusCounts, assignedProgressSummary, lessonProgress,
   heatBand, competencyHeatmap, oneOnOneScript, returnSummary, progressByGroup,
   radarPoints, radarAxis, greeting,
 } from '../lib/home-dashboard.ts';
@@ -86,6 +86,20 @@ test('home does not misreport authorization or data failures as empty enterprise
   assert.match(page, /content = team \? \(\s*<ManagerHome/);
   assert.match(page, /content = team \? \(\s*<CompanyHome/);
   assert.doesNotMatch(page, /people: team \? toTeamPeople\(team\.people\) : \[\]/);
+});
+
+test('student progress reports unknown instead of fabricating 0% on a read failure', () => {
+  const lessons = [{key: 'L1'}, {key: 'L2'}, {key: 'L3'}];
+  assert.deepEqual(lessonProgress(lessons, null), {done: null, percent: null});
+  assert.deepEqual(lessonProgress(lessons, new Set()), {done: 0, percent: 0});
+  assert.deepEqual(lessonProgress(lessons, new Set(['L1', 'L3'])), {done: 2, percent: 67});
+  assert.deepEqual(lessonProgress([], new Set()), {done: 0, percent: null});
+  const loader = readFileSync('app/inicio/page.tsx', 'utf8');
+  const student = readFileSync('app/inicio/student-home.tsx', 'utf8');
+  assert.match(loader, /lessonProgress\(program\.lessons, completed\)/);
+  assert.match(student, /data\.position\.percent === null/);
+  assert.match(student, /data\.position\.done === null/);
+  assert.doesNotMatch(student, /\$\{data\.position\.percent\}% de la ruta[^\n]*\? /);
 });
 
 test('heat map keeps empty cells empty and averages only real scores', () => {
