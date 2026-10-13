@@ -52,11 +52,13 @@ export async function POST(req: Request) {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
+  const { data: existing, error: lookupError } = await admin
     .from("stripe_webhook_events")
     .select("event_id,status,attempts,updated_at")
     .eq("event_id", event.id)
     .maybeSingle();
+
+  if (lookupError) return new Response("Webhook lookup failed", { status: 500 });
 
   if (existing?.status === "processed") {
     return Response.json({ received: true, duplicate: true });
@@ -74,18 +76,29 @@ export async function POST(req: Request) {
     });
   }
 
+  // This claim version fences out expired/replaced workers. The conditional
+  // update is one PostgREST statement, so only one competing retry may win.
+  const claimedAttempt = existing ? Number(existing.attempts ?? 0) + 1 : 1;
   if (existing) {
-    const { error } = await admin
+    const { error, count } = await admin
       .from("stripe_webhook_events")
       .update({
         status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
+        attempts: claimedAttempt,
         last_error: null,
         updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
+      }, { count: "exact" })
+      .eq("event_id", event.id)
+      .eq("status", existing.status)
+      .eq("attempts", existing.attempts)
+      .eq("updated_at", existing.updated_at);
 
     if (error) return new Response("Webhook claim failed", { status: 500 });
+    if (count !== 1) {
+      return new Response("Webhook claim changed; retry delivery", {
+        status: 503, headers: { "Retry-After": "60" },
+      });
+    }
   } else {
     const { error } = await admin
       .from("stripe_webhook_events")
@@ -372,17 +385,21 @@ export async function POST(req: Request) {
       }
     }
 
-    const { error: completeError } = await admin
+    const { error: completeError, count: completedRows } = await admin
       .from("stripe_webhook_events")
       .update({
         status: "processed",
         processed_at: nowIso,
         last_error: null,
         updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
+      }, { count: "exact" })
+      .eq("event_id", event.id)
+      .eq("status", "processing")
+      .eq("attempts", claimedAttempt)
+      .eq("updated_at", nowIso);
 
     if (completeError) throw completeError;
+    if (completedRows !== 1) throw new Error("WEBHOOK_CLAIM_LOST");
 
     return Response.json({ received: true });
   } catch (error) {
@@ -395,7 +412,11 @@ export async function POST(req: Request) {
         last_error: message.slice(0, 1000),
         updated_at: new Date().toISOString(),
       })
-      .eq("event_id", event.id);
+      // Never mark a newer worker's claim as failed when this lease expires.
+      .eq("event_id", event.id)
+      .eq("status", "processing")
+      .eq("attempts", claimedAttempt)
+      .eq("updated_at", nowIso);
 
     return new Response("Webhook processing failed", { status: 500 });
   }
