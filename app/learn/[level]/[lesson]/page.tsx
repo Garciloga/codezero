@@ -1,6 +1,7 @@
 import {effectiveLearningPlan} from "../../../../lib/company-learning-server";
 import LearningCompanion from "../../../components/learning-companion";
 import StudyGuide from "../../../components/study-guide";
+import LessonCheckpoint from "../../../components/lesson-checkpoint";
 import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -140,6 +141,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
     }
   }
 
+  // Draft-only reading checkpoint, deliberately separate from graded evidence.
+  const checkpointEnabled = process.env.CODEZERO_ACADEMIC_PROGRESS_DRAFT === "1" && workspaceSandboxEnabled();
+  const { data: readingCheckpoint, error: checkpointError } = checkpointEnabled
+    ? await supabase.from("academic_lesson_checkpoints").select("reading_percent")
+      .eq("user_id", user.id).eq("lesson_id", currentLesson.id).maybeSingle()
+    : { data: null, error: null };
+
   const isCompleted = progress?.status === "completed";
   const passedExercises = new Set<number>(attempts.filter((item) => item.is_correct === true).map((item) => Number(item.exercise_id)));
   const evidence = {
@@ -248,6 +256,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
           <p style={{ lineHeight: 1.75, whiteSpace: "pre-wrap" }}>
             {currentLesson.content}
           </p>
+          {checkpointEnabled && !checkpointError && (
+            <LessonCheckpoint lessonId={Number(currentLesson.id)}
+              initialPercent={Number(readingCheckpoint?.reading_percent ?? 0)} />
+          )}
+          {checkpointEnabled && checkpointError && (
+            <p role="alert" className="muted">Tu punto de lectura no está disponible todavía. El progreso verificado se conserva aparte.</p>
+          )}
 
           <div style={{ marginTop: 28 }}>
             {isCompleted ? (
