@@ -302,13 +302,14 @@ export async function POST(req: Request) {
         });
 
         if (metadataUserId) {
-          // Reuse the ownership guard already developed in billing PR #59:
-          // stale subscription events cannot overwrite a newer subscription.
+          // Checkout links the subscription first. Lifecycle notifications must
+          // only update that exact link; NULL permits stale events to restore or
+          // revoke entitlements after a subscription has been unlinked.
           query = query.eq("id", metadataUserId)
-            .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
+            .eq("stripe_subscription_id", subscription.id);
         } else if (customerId) {
           query = query.eq("stripe_customer_id", customerId)
-            .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
+            .eq("stripe_subscription_id", subscription.id);
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
