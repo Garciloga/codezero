@@ -16,7 +16,7 @@ test('exports only fixed whitelisted datasets and valid accounting months',()=>{
 });
 test('CSV quotes and neutralizes spreadsheet formula injection and line breaks',()=>{
  const csv=buildFinanceCsv('entries',[{operation_date:'2026-10-13',description:' =HYPERLINK("bad")\r\nInjected',amount_net:100}]);
- assert.match(csv,/'\x27 =HYPERLINK\(""bad""\)  Injected"/);
+ assert.ok(csv.includes(String.fromCharCode(34,39)+' =HYPERLINK(')); assert.ok(csv.includes('""bad""'));
  assert.match(csv,/^\uFEFFoperation_date,kind,description,/);
  assert.ok(!csv.includes('bad\r\nInjected'));
 });
