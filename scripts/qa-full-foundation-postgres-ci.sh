@@ -173,6 +173,38 @@ BEGIN
  THEN RAISE EXCEPTION 'ACADEMIC_CHECKPOINT_INTEGRITY_FAILED'; END IF;
 END $test$;
 SQL
+# Invalid percentages cannot masquerade as verified 100% completion.
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '11111111-1111-4111-8111-111111111111'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-lesson'),100);
+SQL
+then echo "CHECKPOINT_100_PERCENT_ALLOWED" >&2; exit 1; fi
+
+# Draft lessons and suspended accounts can never acquire a fresh checkpoint.
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+INSERT INTO public.lessons(level_id,slug,title,sort_order,status)
+ SELECT id,'qa-unpublished-lesson','QA Draft',2,'draft'
+ FROM public.levels WHERE slug='qa-checkpoint-level';
+UPDATE public.profiles SET status='suspended'
+ WHERE id='22222222-2222-4222-8222-222222222222';
+SQL
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '11111111-1111-4111-8111-111111111111'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-unpublished-lesson'),50);
+SQL
+then echo "DRAFT_CHECKPOINT_ALLOWED" >&2; exit 1; fi
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '22222222-2222-4222-8222-222222222222'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-lesson'),50);
+SQL
+then echo "SUSPENDED_CHECKPOINT_ALLOWED" >&2; exit 1; fi
+
 one="$(docker exec -i "$name" psql -XAt -v ON_ERROR_STOP=1 -U postgres -d postgres <<'SQL'
 SET ROLE authenticated;
 SET request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
