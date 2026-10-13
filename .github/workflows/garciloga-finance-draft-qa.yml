@@ -42,3 +42,31 @@ jobs:
           tests/finance-mx.test.mjs
           tests/finance-planning.test.mjs
           tests/finance-atomic-audit.test.mjs
+
+  finance-real-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: finance_disposable_local_only
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure local PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Test two-session payment collision, rollback and security
+        run: bash scripts/finance-draft-postgres-concurrency.sh
