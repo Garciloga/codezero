@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import {localeContext} from "../../../../lib/localization/server";
-import {supportOpsCopy,supportEventLabel} from "../../../../lib/support-ops-copy";
+import {supportOpsCopy,supportEventLabel} from "../../../../lib/localization/support-ops-copy";
 
 type PageProps = {
   params: Promise<{ id: string }>;
