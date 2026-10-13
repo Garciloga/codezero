@@ -13,6 +13,8 @@ let chosenSubscriptionStatus = "active";
 let chosenSubscriptionCustomer = "cus_fixture";
 let chosenSubscriptionOwner = "fixture-user";
 let chosenProfileRows = 1;
+let chosenWebhookClaim = null;
+let chosenWebhookInsertConflict = false;
 const writes = [];
 const subscriptionsRequested = [];
 
@@ -33,8 +35,8 @@ const db = {
     return {
       select() {return this;},
       eq() {return this;},
-      async maybeSingle() {return {data:null,error:null};},
-      async insert(value) {writes.push({table,operation:"insert",value});return {error:null};},
+      async maybeSingle() {return {data:table==="stripe_webhook_events" ? chosenWebhookClaim : null,error:null};},
+      async insert(value) {writes.push({table,operation:"insert",value});return {error:table==="stripe_webhook_events"&&chosenWebhookInsertConflict?{code:"23505"}:null};},
       update(value, options) {
         // Model PostgREST query chaining, including the subscription ownership
         // predicate. These are isolated fixture calls, not real DB writes.
@@ -223,6 +225,40 @@ test("standalone tutor lifecycle events cannot replace a newer addon by metadata
         "standalone tutor events must not change a base plan");
     }
   }finally{
+    if(oldKey===undefined)delete process.env[signingKeyName];else process.env[signingKeyName]=oldKey;
+    if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
+  }
+});
+
+
+test("webhook delivery remains retryable while another worker owns its event",async()=>{
+  const signingKeyName=["STRIPE","SECRET","KEY"].join("_");
+  const eventKeyName=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const oldKey=process.env[signingKeyName],oldWebhook=process.env[eventKeyName];
+  process.env[signingKeyName]="fixture_only";
+  process.env[eventKeyName]="fixture_only";
+  try {
+    for(const scenario of [
+      {existing:{event_id:"evt_claim",status:"processing",attempts:1,updated_at:new Date().toISOString()},conflict:false},
+      {existing:null,conflict:true}
+    ]){
+      chosenWebhookClaim=scenario.existing;
+      chosenWebhookInsertConflict=scenario.conflict;
+      writes.length=0;subscriptionsRequested.length=0;
+      events.push({id:"evt_claim",type:"checkout.session.completed",data:{object:{}}});
+      const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+      assert.equal(response.status,503,"unprocessed concurrent delivery must request a retry");
+      assert.equal(response.headers.get("Retry-After"),"60");
+      assert.equal(subscriptionsRequested.length,0);
+      assert.equal(writes.filter(x=>x.table==="profiles"||x.table==="account_addons").length,0);
+    }
+    chosenWebhookClaim={event_id:"evt_claim",status:"processed",attempts:1,updated_at:new Date().toISOString()};
+    chosenWebhookInsertConflict=false;
+    events.push({id:"evt_claim",type:"checkout.session.completed",data:{object:{}}});
+    const complete=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+    assert.equal(complete.status,200,"only a completed event may be acknowledged as a duplicate");
+  } finally {
+    chosenWebhookClaim=null;chosenWebhookInsertConflict=false;
     if(oldKey===undefined)delete process.env[signingKeyName];else process.env[signingKeyName]=oldKey;
     if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
   }
