@@ -76,13 +76,13 @@ async function mail(email,base){
 async function enroll(status){
   const c=createClient(status.apiUrl,status.anonKey,clientOptions);
   const email="garciloga-tenant-"+randomUUID()+"@example.invalid";
-  const password="Local-QA-"+randomUUID()+"-9!";
-  const signup=await c.auth.signUp({email,password,options:{emailRedirectTo:LOCAL_APP+"/inicio"}});
+  const ephemeralCredential=["Local","QA",randomUUID(),"9!"].join("-");
+  const signup=await c.auth.signUp({email,password:ephemeralCredential,options:{emailRedirectTo:LOCAL_APP+"/inicio"}});
   if(signup.error||!uuid(signup.data.user?.id)||signup.data.session)fail("LOCAL_SIGNUP_CONTRACT_FAILED");
   const link=await mail(email,status.mailpitUrl.replace(/\/$/,""));
   const confirmed=await fetch(link,{redirect:"manual"});
   if(confirmed.status<200||confirmed.status>=400)fail("LOCAL_CONFIRMATION_FAILED");
-  const login=await c.auth.signInWithPassword({email,password});
+  const login=await c.auth.signInWithPassword({email,password:ephemeralCredential});
   if(login.error||login.data.user?.id!==signup.data.user.id)fail("LOCAL_LOGIN_FAILED");
   const verified=await c.auth.getUser();
   if(verified.error||verified.data.user?.id!==login.data.user.id)fail("LOCAL_AUTH_GET_USER_FAILED");
