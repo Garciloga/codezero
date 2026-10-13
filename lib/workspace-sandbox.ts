@@ -35,8 +35,17 @@ export function isTestInvitationEmail(email: string) {
 /** Production activation is separate from review flags and validates the database target. */
 export function workspaceProductionEnabled(env: SandboxEnvironment = process.env): boolean {
   if (env.CODEZERO_WORKSPACE_PRODUCTION !== "1" || env.CODEZERO_ENVIRONMENT !== "production" || env.VERCEL_ENV !== "production") return false;
-  try { return new URL(env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin === `https://${PRODUCTION_REF}.supabase.co`; }
-  catch { return false; }
+  try {
+    const rawUrl = env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+    const url = new URL(rawUrl);
+    // Production must use the exact API origin, not a URL with embedded
+    // credentials, alternate paths, query flags or fragment overrides.
+    return url.protocol === "https:"
+      && url.hostname === `${PRODUCTION_REF}.supabase.co`
+      && !url.port && !url.username && !url.password
+      && url.pathname === "/" && !url.search && !url.hash
+      && !rawUrl.includes("\\");
+  } catch { return false; }
 }
 export function workspaceEnabled(env: SandboxEnvironment = process.env): boolean {
   return workspaceSandboxEnabled(env) || workspaceProductionEnabled(env);
