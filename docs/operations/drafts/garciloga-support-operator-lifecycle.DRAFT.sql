@@ -52,7 +52,7 @@ create policy "Ticket owner may read public history"
 revoke all on public.support_ticket_events, public.support_ticket_internal_notes from public,anon,authenticated;
 grant select on public.support_ticket_events to authenticated;
 grant all on public.support_ticket_events, public.support_ticket_internal_notes to service_role;
-grant usage,select on all sequences in schema public to service_role;
+grant usage,select on sequence public.support_ticket_events_id_seq, public.support_ticket_internal_notes_id_seq to service_role;
 
 -- Calendar-hour targets are INTERNAL operational targets, not promised SLAs.
 create or replace function public.support_sla_hours(p_priority text)
@@ -160,9 +160,8 @@ set first_response_at=(select min(m.created_at) from public.support_ticket_messa
                        where m.ticket_id=t.id and m.sender_role='admin'),
     last_customer_reply_at=(select max(m.created_at) from public.support_ticket_messages m
                             where m.ticket_id=t.id and m.sender_role='user'),
-    first_response_due_at=t.created_at+make_interval(hours=>s.response_hours),
-    resolution_due_at=t.created_at+make_interval(hours=>s.resolution_hours)
-from lateral public.support_sla_hours(t.priority) s
+    first_response_due_at=t.created_at+make_interval(hours=>case t.priority when 'urgent' then 2 when 'high' then 8 when 'normal' then 24 else 48 end),
+    resolution_due_at=t.created_at+make_interval(hours=>case t.priority when 'urgent' then 24 when 'high' then 72 when 'normal' then 120 else 240 end)
 where t.first_response_due_at is null and t.resolution_due_at is null;
 
 -- Atomic operator actions: actor is the authenticated server session, NEVER a form field.
