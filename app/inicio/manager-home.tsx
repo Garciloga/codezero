@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import LocalizedContent from '../components/localization/server';
 import {
-  PERSON_STATUS_LABELS, competencyHeatmap, oneOnOneScript, personStatus, sortByAttention, statusCounts,
+  PERSON_STATUS_LABELS, assignedProgressSummary, competencyHeatmap, oneOnOneScript, personStatus, sortByAttention, statusCounts,
 } from '../../lib/home-dashboard';
 
 export type TeamPerson = {
@@ -34,14 +34,14 @@ function initials(name: string) {
 export default function ManagerHome({data}: {data: ManagerHomeData}) {
   const people = sortByAttention(data.people);
   const counts = statusCounts(people);
-  const assigned = people.filter(p => p.total > 0);
-  const average = assigned.length ? Math.round(assigned.reduce((n, p) => n + (p.percent ?? 0), 0) / assigned.length) : null;
+  const progress = assignedProgressSummary(people);
+  const average = progress.average;
   const pending = people.reduce((n, p) => n + p.pending, 0);
-  const alerts = people.filter(p => p.alert || personStatus(p) === 'risk');
+  const alerts = people.filter(p => p.alert || ['risk', 'unknown'].includes(personStatus(p)));
   const heat = competencyHeatmap(people);
   const focus = people.find(p => p.user_id === data.selected) ?? people[0] ?? null;
   const script = focus ? oneOnOneScript(focus) : null;
-  const attention = counts.risk + counts.warn;
+  const attention = counts.risk + counts.warn + counts.unknown;
   const cols = `minmax(110px,150px) repeat(${Math.max(heat.names.length, 1)},minmax(0,1fr))`;
 
   return (
@@ -58,8 +58,8 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
           </div>
         </div>
         <div className="inicio-kpis">
-          <div className="inicio-kpi"><span className="inicio-kpi-label">Avance promedio</span><span className="inicio-kpi-value">{average === null ? '—' : `${average}%`}</span><span className="inicio-kpi-note">{assigned.length} con asignaciones</span></div>
-          <div className="inicio-kpi"><span className="inicio-kpi-label">En riesgo</span><span className="inicio-kpi-value" style={{color: 'var(--i-coral)'}}>{counts.risk}</span><span className="inicio-kpi-note">{counts.warn} más en atención</span></div>
+          <div className="inicio-kpi"><span className="inicio-kpi-label">Avance promedio</span><span className="inicio-kpi-value">{average === null ? '—' : `${average}%`}</span><span className="inicio-kpi-note">{progress.measured} de {progress.assigned} con datos</span></div>
+          <div className="inicio-kpi"><span className="inicio-kpi-label">En riesgo</span><span className="inicio-kpi-value" style={{color: 'var(--i-coral)'}}>{counts.risk}</span><span className="inicio-kpi-note">{counts.warn} más en atención · {counts.unknown} sin avance disponible</span></div>
           <div className="inicio-kpi"><span className="inicio-kpi-label">Actividades pendientes</span><span className="inicio-kpi-value">{pending}</span><span className="inicio-kpi-note">de todo el equipo</span></div>
           <div className="inicio-kpi"><span className="inicio-kpi-label">En ritmo</span><span className="inicio-kpi-value">{counts.ok}</span><span className="inicio-kpi-note">{counts.none} sin asignaciones</span></div>
         </div>
@@ -72,6 +72,7 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
             <span className="inicio-pill ok">{counts.ok} en ritmo</span>
             <span className="inicio-pill warn">{counts.warn} atención</span>
             <span className="inicio-pill risk">{counts.risk} en riesgo</span>
+            <span className="inicio-pill unknown">{counts.unknown} sin avance disponible</span>
           </div>
         </div>
         {people.length ? (
@@ -85,7 +86,7 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
                     <tr key={p.user_id}>
                       <td><div style={{display: 'flex', alignItems: 'center', gap: 12}}><span className="inicio-avatar" aria-hidden="true">{initials(p.display_name)}</span><span style={{fontWeight: 700}} translate="no">{p.display_name}</span></div></td>
                       <td className="inicio-muted">{p.job_title ?? '—'}</td>
-                      <td style={{minWidth: 180}}>{p.percent === null ? <span className="inicio-muted">Sin asignaciones</span> : <div style={{display: 'flex', alignItems: 'center', gap: 10}}><div className={`inicio-bar ${status === 'risk' ? 'bad' : ''}`} style={{flex: 1}}><i style={{width: `${p.percent}%`}}/></div><b>{p.percent}%</b></div>}</td>
+                      <td style={{minWidth: 180}}>{p.percent === null || !Number.isFinite(p.percent) || p.percent < 0 || p.percent > 100 ? <span className="inicio-muted">{p.total > 0 ? 'Avance no disponible' : 'Sin asignaciones'}</span> : <div style={{display: 'flex', alignItems: 'center', gap: 10}}><div className={`inicio-bar ${status === 'risk' ? 'bad' : ''}`} style={{flex: 1}}><i style={{width: `${p.percent}%`}}/></div><b>{p.percent}%</b></div>}</td>
                       <td><span className={`inicio-pill ${status}`}>{PERSON_STATUS_LABELS[status]}</span></td>
                       <td className="inicio-muted">{p.alert ?? (p.pending ? `${p.pending} ${p.pending === 1 ? 'actividad' : 'actividades'}` : '—')}</td>
                       <td style={{textAlign: 'right', whiteSpace: 'nowrap'}}>
@@ -133,7 +134,7 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
             <ul className="inicio-list">
               {alerts.slice(0, 5).map(p => (
                 <li key={p.user_id}>
-                  <div className="inicio-stack"><span style={{fontWeight: 700}} translate="no">{p.display_name}</span><small style={{color: 'inherit'}}>{p.alert ?? `Avance de ${p.percent ?? 0}%`}</small></div>
+                  <div className="inicio-stack"><span style={{fontWeight: 700}} translate="no">{p.display_name}</span><small style={{color: 'inherit'}}>{p.alert ?? (p.percent === null || !Number.isFinite(p.percent) ? 'Avance no disponible' : `Avance de ${p.percent}%`)}</small></div>
                   <Link prefetch={false} className="inicio-btn" style={{minHeight: 40, padding: '0 14px', fontSize: 14}} href={data.base + '/assign'}>Asignar refuerzo</Link>
                 </li>
               ))}
