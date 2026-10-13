@@ -32,11 +32,11 @@ fi
 [[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
  "select count(*) from pg_tables where schemaname='public' and tablename='profiles'")" == "0" ]] ||
  { echo "SQL_GUARD_DID_NOT_ROLLBACK" >&2; exit 1; }
-{
- printf "BEGIN;\nSET LOCAL garciloga.local_qa_explicit = 'garciloga-codezero-workspace-sandbox';\n"
- cat supabase/local_qa_drafts/010_account_foundation.sql
- printf "\nCOMMIT;\n"
-} | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
+node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
 privileges="$(docker exec -i "$name" psql -XAt -U postgres -d postgres <<'SQL'
 select not has_column_privilege('authenticated','public.profiles','role','UPDATE')
 and not has_column_privilege('authenticated','public.profiles','status','UPDATE')
@@ -87,11 +87,11 @@ set request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
 update public.profiles set role='owner' where id='11111111-1111-4111-8111-111111111111';
 SQL
 then echo "PRIVILEGED_UPDATE_ALLOWED" >&2; exit 1; fi
-if {
- printf "BEGIN;\nSET LOCAL garciloga.local_qa_explicit = 'garciloga-codezero-workspace-sandbox';\n"
- cat supabase/local_qa_drafts/010_account_foundation.sql
- printf "\nCOMMIT;\n"
-} | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
+if node --input-type=module -e '
+import {readFileSync} from "node:fs";
+import {buildGuardedSql} from "./scripts/garciloga-local-account-convert.mjs";
+process.stdout.write(buildGuardedSql(readFileSync("./supabase/local_qa_drafts/010_account_foundation.sql","utf8")));
+' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
  echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
 fi
 echo '{"kind":"DISPOSABLE_PG17_ACCOUNT_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
