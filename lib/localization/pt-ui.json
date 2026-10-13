@@ -1987,5 +1987,7 @@
   "Sin brechas medidas contra el nivel esperado de tu puesto.": "Nenhuma lacuna medida em relação ao nível esperado para seu cargo.",
   "Nuevos usuarios: dato no disponible": "Novos usuários: dado indisponível",
   "No pudimos consultar las visitas de este periodo.": "Não foi possível consultar as visitas deste período.",
-  "sin evaluación": "sem avaliação"
+  "sin evaluación": "sem avaliação",
+  "{0} de 100": "{0} de 100",
+  "+{0} en 30 días": "+{0} em 30 dias"
 }
