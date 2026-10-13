@@ -13,6 +13,10 @@ on:
       - scripts/garciloga-local-db-summary.mjs
       - scripts/garciloga-local-baseline-crosswalk.mjs
       - scripts/garciloga-local-security-review.mjs
+      - scripts/garciloga-local-profile-privileges.mjs
+      - tests/garciloga-local-profile-privileges.test.mjs
+      - tests/garciloga-local-profile-remediation-draft.test.mjs
+      - docs/operations/drafts/garciloga-profile-client-update-remediation.DRAFT.sql
       - scripts/garciloga-local-smoke.mjs
       - scripts/garciloga-local-phase-a.mjs
       - tests/garciloga-local-smoke.test.mjs
@@ -61,6 +65,10 @@ jobs:
         run: node --test tests/garciloga-local-baseline-crosswalk.test.mjs
       - name: Historical account grants static security review (offline)
         run: node --test tests/garciloga-local-security-review.test.mjs
+      - name: Local effective profile privileges and remediation contracts (SQL generation only)
+        run: |
+          node --check scripts/garciloga-local-profile-privileges.mjs
+          node --test tests/garciloga-local-profile-privileges.test.mjs tests/garciloga-local-profile-remediation-draft.test.mjs
       - name: Local transport smoke mocked regressions (NO network)
         run: node --test tests/garciloga-local-smoke.test.mjs
       - name: Phase A authenticated-service reachability mock contracts (no network)
