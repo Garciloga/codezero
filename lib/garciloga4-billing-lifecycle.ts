@@ -104,12 +104,18 @@ export function assertBillingSandboxConfig(env:Record<string,string|undefined>):
    const loopback=["localhost","127.0.0.1","[::1]"].includes(backend.hostname);
    const local=loopback&&backend.protocol==="http:"&&backend.port==="54321"&&clean(backend);
    let remoteApproved=false;
-   if(env.GARCILOGA_ISOLATED_SUPABASE_APPROVED==="1"&&env.GARCILOGA_ISOLATED_SUPABASE_URL){
+   // A remote QA project is never trusted without the real, explicit
+   // production origin to exclude. Empty/malformed references fail closed.
+   if(env.GARCILOGA_ISOLATED_SUPABASE_APPROVED==="1"&&
+      env.GARCILOGA_ISOLATED_SUPABASE_URL&&
+      env.GARCILOGA_PRODUCTION_SUPABASE_URL){
      const approved=new URL(env.GARCILOGA_ISOLATED_SUPABASE_URL);
-     const production=new URL(env.GARCILOGA_PRODUCTION_SUPABASE_URL??"https://invalid.production.invalid");
-     remoteApproved=!loopback&&backend.protocol==="https:"&&approved.protocol==="https:"&&
-       clean(backend)&&clean(approved)&&backend.origin===approved.origin&&
-       backend.origin!==production.origin;
+     const production=new URL(env.GARCILOGA_PRODUCTION_SUPABASE_URL);
+     const validProduction=production.protocol==="https:"&&
+       clean(production)&&!["localhost","127.0.0.1","[::1]"].includes(production.hostname);
+     remoteApproved=validProduction&&!loopback&&backend.protocol==="https:"&&
+       approved.protocol==="https:"&&clean(backend)&&clean(approved)&&
+       backend.origin===approved.origin&&backend.origin!==production.origin;
    }
    isolated=local||remoteApproved;
  } catch {isolated=false;}
