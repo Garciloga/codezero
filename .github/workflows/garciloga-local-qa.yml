@@ -36,6 +36,8 @@ on:
       - tests/garciloga-local-profile-remediation-draft.test.mjs
       - docs/operations/drafts/garciloga-profile-client-update-remediation.DRAFT.sql
       - scripts/garciloga-local-smoke.mjs
+      - scripts/garciloga-local-signup-diagnostic.mjs
+      - tests/garciloga-local-signup-diagnostic.test.mjs
       - scripts/garciloga-local-phase-a.mjs
       - tests/garciloga-local-smoke.test.mjs
       - tests/garciloga-local-phase-a.test.mjs
@@ -93,6 +95,8 @@ jobs:
           node --test tests/garciloga-local-profile-privileges.test.mjs tests/garciloga-local-profile-remediation-draft.test.mjs
       - name: Local transport smoke mocked regressions (NO network)
         run: node --test tests/garciloga-local-smoke.test.mjs
+      - name: Sanitized local signup log classifier regression (offline)
+        run: node --test tests/garciloga-local-signup-diagnostic.test.mjs
       - name: Phase A authenticated-service reachability mock contracts (no network)
         run: node --test tests/garciloga-local-phase-a.test.mjs
       - name: Windows Docker network bootstrap contracts (static, no Docker)
