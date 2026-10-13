@@ -86,7 +86,16 @@
       "environment": null,
       "commit_sha": null,
       "observed_result": null,
-      "ready_for_deployment": false
+      "ready_for_deployment": false,
+      "owner_report_2026_10_13": {
+        "reported_by": "Propietario de Garciloga",
+        "date": "2026-10-13",
+        "selection": "PROBÉ: CONFORME",
+        "reported_flow": "Registro de cuenta Free",
+        "verification_scope": "SELF_REPORTED_ONLY",
+        "independent_e2e_evidence_verified": false,
+        "notes": "No se adjuntó evidencia completa de entorno/SHA/logs/navegadores para certificar todos los criterios de salida."
+      }
     },
     {
       "id": "ACC-02",
@@ -100,7 +109,16 @@
       "environment": null,
       "commit_sha": null,
       "observed_result": null,
-      "ready_for_deployment": false
+      "ready_for_deployment": false,
+      "owner_report_2026_10_13": {
+        "reported_by": "Propietario de Garciloga",
+        "date": "2026-10-13",
+        "selection": "PROBÉ: CONFORME",
+        "reported_flow": "Correo de confirmación",
+        "verification_scope": "SELF_REPORTED_ONLY",
+        "independent_e2e_evidence_verified": false,
+        "notes": "No se adjuntó evidencia completa de entorno/SHA/logs/navegadores para certificar todos los criterios de salida."
+      }
     },
     {
       "id": "ACC-03",
@@ -114,7 +132,16 @@
       "environment": null,
       "commit_sha": null,
       "observed_result": null,
-      "ready_for_deployment": false
+      "ready_for_deployment": false,
+      "owner_report_2026_10_13": {
+        "reported_by": "Propietario de Garciloga",
+        "date": "2026-10-13",
+        "selection": "PROBÉ: CONFORME",
+        "reported_flow": "Inicio y cierre de sesión",
+        "verification_scope": "SELF_REPORTED_ONLY",
+        "independent_e2e_evidence_verified": false,
+        "notes": "No se adjuntó evidencia completa de entorno/SHA/logs/navegadores para certificar todos los criterios de salida."
+      }
     },
     {
       "id": "ACC-04",
@@ -296,7 +323,16 @@
       "environment": null,
       "commit_sha": null,
       "observed_result": null,
-      "ready_for_deployment": false
+      "ready_for_deployment": false,
+      "owner_report_2026_10_13": {
+        "reported_by": "Propietario de Garciloga",
+        "date": "2026-10-13",
+        "selection": "PROBÉ: CONFORME",
+        "reported_flow": "Android · validación de publicación",
+        "verification_scope": "SELF_REPORTED_ONLY",
+        "independent_e2e_evidence_verified": false,
+        "notes": "El visto bueno informado incluye Android; no permite inferir APK/AAB firmado, deep links y matriz de publicación completos."
+      }
     },
     {
       "id": "L10N-01",
@@ -312,5 +348,44 @@
       "observed_result": null,
       "ready_for_deployment": false
     }
-  ]
+  ],
+  "owner_dependencies_2026_10_13": [
+    {
+      "id": "H01",
+      "name": "Dominio y remitente verificado",
+      "owner_selection": "NECESITO_INSTRUCCIONES",
+      "next_action": "Explicar cómo controlar DNS, verificar remitente y completar SPF/DKIM/DMARC; sin cambios reales ni compras."
+    },
+    {
+      "id": "H02",
+      "name": "Correo transaccional de prueba",
+      "owner_selection": "REQUISITO_DISPONIBLE",
+      "next_action": "Confirmar configuración y evidencia de entrega sin efectuar envíos todavía."
+    },
+    {
+      "id": "H04",
+      "name": "Base de QA separada",
+      "owner_selection": "REQUISITO_DISPONIBLE",
+      "next_action": "Verificar aislamiento y prueba de dos organizaciones, sin tocar base productiva."
+    },
+    {
+      "id": "H05",
+      "name": "Revisión fiscal y legal",
+      "owner_selection": "REQUISITO_DISPONIBLE",
+      "next_action": "Solicitar dictamen externo verificable, sin asumir régimen SAT ni CFDI validados."
+    },
+    {
+      "id": "H06",
+      "name": "Revisión académica e idiomática",
+      "owner_selection": "REQUISITO_DISPONIBLE",
+      "next_action": "Revisar cursos y traducciones concretas con evidencia; mantener aprobaciones históricas 9/9 intactas."
+    },
+    {
+      "id": "H07",
+      "name": "Validación de Android para lanzamiento",
+      "owner_selection": "REQUISITO_DISPONIBLE",
+      "next_action": "Validar build release firmado, deep links y matriz de dispositivos según alcance."
+    }
+  ],
+  "owner_report_disclaimer_2026_10_13": "Solo se registran respuestas expresas. No se modifica certified_end_to_end_count, approval, status de los gates, producción, Stripe Live, correos reales, merge ni despliegue."
 }
