@@ -177,6 +177,18 @@ export async function POST(req: Request) {
           ? session.subscription : session.subscription?.id ?? null;
         if (!subscriptionId) throw new Error("CHECKOUT_BASE_SUBSCRIPTION_MISSING");
         const purchased = await stripe.subscriptions.retrieve(subscriptionId);
+        // A delayed Checkout event must not restore access after cancellation,
+        // nor grant access for a subscription belonging to a different customer.
+        if (purchased.status !== "active" && purchased.status !== "trialing") {
+          throw new Error("CHECKOUT_BASE_SUBSCRIPTION_INACTIVE");
+        }
+        const sessionCustomerId = customerIdOf(session.customer);
+        if (!sessionCustomerId || customerIdOf(purchased.customer) !== sessionCustomerId) {
+          throw new Error("CHECKOUT_BASE_CUSTOMER_MISMATCH");
+        }
+        if (purchased.metadata?.user_id !== userId) {
+          throw new Error("CHECKOUT_BASE_USER_MISMATCH");
+        }
         const verifiedPlan = verifiedCheckoutPlan(plan, purchased.items.data, priceToPlan, aiTutorPrices);
         if (!verifiedPlan) throw new Error("CHECKOUT_BASE_PRICE_PLAN_MISMATCH");
         const { error } = await admin
