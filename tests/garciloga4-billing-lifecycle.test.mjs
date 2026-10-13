@@ -102,6 +102,17 @@ test('F09 and F10 reject any live key or production database in Stripe Test sand
    GARCILOGA_ISOLATED_SUPABASE_URL:'https://sandbox.example.invalid',
    GARCILOGA_PRODUCTION_SUPABASE_URL:'https://production.example.invalid'};
  assert.equal(assertBillingSandboxConfig(remote),true);
+ // Missing or forged production references are never authorization for a
+ // remote QA endpoint, even if the QA allowlist and Stripe Test keys match.
+ for(const productionReference of [undefined,"", "not-a-url",
+   "http://production.example.invalid",
+   "https://production.example.invalid/other",
+   "https://127.0.0.1:54321"]){
+   assert.throws(()=>assertBillingSandboxConfig({...remote,
+     GARCILOGA_PRODUCTION_SUPABASE_URL:productionReference}),
+     /ISOLATED_SUPABASE_REQUIRED/,String(productionReference));
+ }
+
  for(const unsafe of [
    'http://sandbox.example.invalid',
    'https://sandbox.example.invalid/tenant',
