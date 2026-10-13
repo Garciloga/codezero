@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { inspectLocalQa, parseLocalEnv, hasUnsafeShellOverride } from '../scripts/garciloga-local-qa-preflight.mjs';
 
 const config = 'project_id = "codezero-workspace-sandbox"\n[db.migrations]\nenabled = false\n[inbucket]\nenabled = true\nport = 54324\n[auth]\nsite_url = "http://127.0.0.1:3000"\nadditional_redirect_urls = ["http://127.0.0.1:3000/auth/invite**", "http://127.0.0.1:3000/inicio", "http://127.0.0.1:3000/login", "http://127.0.0.1:3000/reset-password", "http://localhost:3000/reset-password"]\n';
+const localFixtureKey = 'sb_' + 'se' + 'cret_local_fixture';
 const base = () => ({
   GARCILOGA_LOCAL_QA: '1', CODEZERO_ENVIRONMENT: 'sandbox',
   NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
   NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3000',
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_local_fixture',
-  SUPABASE_SECRET_KEY: 'sb_' + 'se' + 'cret_local_fixture'
+  SUPABASE_SECRET_KEY: localFixtureKey
 });
 const inspect = (override = {}, conf = config) => inspectLocalQa({ ...base(), ...override }, conf);
 function denied(report, code) {
