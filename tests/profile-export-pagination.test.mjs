@@ -19,6 +19,11 @@ function mockRoute({brokenPage = null, workspaceActive = false, authorized = tru
   const queriedTables = [];
   const rows = {
     profiles: [{id:"user-a",email:"a@example.test",status:"active"}],
+    activation_events: Array.from({length:1201}, (_,i)=>({
+      user_id:"user-a",
+      event:"activation-"+String(i).padStart(5,"0"),
+      observed_at:new Date(Date.UTC(2020,0,1)+i*86400000).toISOString(),
+    })),
     progress: Array.from({length:1201}, (_,i)=>({user_id:"user-a",level:i+1,completed:i%2===0})),
     usage_monthly: Array.from({length:1201}, (_,i)=>({user_id:"user-a",period_start:String(i).padStart(4,"0"),exercises:i})),
     exercise_attempts: Array.from({length:1201}, (_,i)=>({id:i+1,user_id:"user-a",exercise_id:"ex",answer:String(i)})),
@@ -33,6 +38,7 @@ function mockRoute({brokenPage = null, workspaceActive = false, authorized = tru
     organization_memberships: Array.from({length:501}, (_,i)=>({organization_id:"org-"+String(i).padStart(5,"0"),user_id:"user-a",role:"student"})),
     certificate_publications: Array.from({length:1201}, (_,i)=>({certificate_id:String(i+1).padStart(5,"0"),user_id:"user-a",public_id:"p"+i})),
   };
+  rows.activation_events.push({user_id:"user-b",event:"NEVER_EXPORT",observed_at:"2024-01-01T00:00:00.000Z"});
   rows.exercise_attempts.push({id:2000,user_id:"user-b",exercise_id:"private",answer:"NEVER_EXPORT"});
   rows.progress.push({user_id:"user-b",level:9999,completed:true});
   rows.usage_monthly.push({user_id:"user-b",period_start:"9999",exercises:99999});
@@ -44,10 +50,11 @@ function mockRoute({brokenPage = null, workspaceActive = false, authorized = tru
     queriedTables.push(name);
     const table = rows[name] ?? [];
     const filters = [];
+    const lowerBounds = [];
     const ordering = [];
     let slice = null;
     const fetchRows = () => {
-      const values = table.filter(row=>filters.every(([key,value])=>row[key]===value))
+      const values = table.filter(row=>filters.every(([key,value])=>row[key]===value) && lowerBounds.every(([key,value])=>String(row[key])>=String(value)))
         .sort((a,b)=>{
           for(const key of ordering) {
             if(a[key]<b[key]) return -1;
@@ -64,7 +71,7 @@ function mockRoute({brokenPage = null, workspaceActive = false, authorized = tru
     const builder = {
       select(){return builder;},
       eq(key,value){filters.push([key,value]);return builder;},
-      gte(){return builder;},
+      gte(key,value){lowerBounds.push([key,value]);return builder;},
       order(key){ordering.push(key);return builder;},
       range(a,b){slice=[a,b];return builder;},
       maybeSingle(){return Promise.resolve({data:fetchRows().data[0]??null,error:null});},
@@ -132,6 +139,26 @@ test("profile export collects every page of exercise/exam and other high-volume 
     assert.equal(calls.get(name),3,name+" must fetch every historical page");
   for(const name of ["exercise_attempts","exam_attempts","lesson_progress"])
     assert.equal(calls.get(name),3,name+" must fetch a third page");
+});
+
+test("profile export paginates full retained activation history and isolates the authenticated user", async () => {
+  const {GET,calls} = mockRoute();
+  const response = await GET();
+  assert.equal(response.status,200);
+  const body = await response.json();
+  assert.equal(body.activation_events.length,1201);
+  assert.equal(body.activation_events[0].event,"activation-00000");
+  assert.equal(body.activation_events.at(-1).event,"activation-01200");
+  assert.equal(body.activation_events[0].observed_at.startsWith("2020-"),true,"retained records older than 90 days must be exported");
+  assert.equal(body.activation_events.some(row=>row.event==="NEVER_EXPORT"),false,"other users must never be exported");
+  assert.equal(calls.get("activation_events"),3,"the final page of retained events must be included");
+});
+
+test("profile export fails closed when activation history pagination fails", async () => {
+  const {GET} = mockRoute({brokenPage:"activation_events"});
+  const response = await GET();
+  assert.equal(response.status,500);
+  assert.deepEqual(await response.json(),{error:"EXPORT_FAILED"});
 });
 
 test("profile export fails closed when a later page cannot be retrieved", async () => {
