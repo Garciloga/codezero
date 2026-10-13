@@ -7,8 +7,14 @@ export async function POST(req: Request) {
     return new Response("Invalid request origin", { status: 403 });
   }
 
-  const supabase = await createServerSupabase();
-  await supabase.auth.signOut();
+  try {
+    const supabase = await createServerSupabase();
+    const { error } = await supabase.auth.signOut();
+    // Never claim successful logout if the provider could not invalidate the session.
+    if (error) return new Response("SIGNOUT_UNAVAILABLE", { status: 503 });
+  } catch {
+    return new Response("SIGNOUT_UNAVAILABLE", { status: 503 });
+  }
 
   return NextResponse.redirect(
     new URL("/login", process.env.NEXT_PUBLIC_APP_URL ?? req.url),
