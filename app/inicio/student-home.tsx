@@ -104,16 +104,26 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
             <Link prefetch={false} href="/competencies">Ver detalle</Link>
           </div>
           <p className="inicio-muted">Tu nivel actual (0 a 4) contra lo esperado para tu puesto. Solo cuenta evidencia revisada.</p>
-          {graded.length ? (
+          {graded.length >= 3 ? (
             <>
-              <Radar label="Radar de competencias" axes={data.competencies.map(c => ({name: c.name, value: c.level, target: c.expected}))}/>
+              <Radar label="Radar de competencias" axes={graded.map(c => ({name: c.name, value: c.level, target: c.expected}))}/>
               <div className="inicio-legend">
                 <span><i className="inicio-swatch"/>Tu nivel hoy</span>
-                {data.competencies.some(c => c.expected !== null) && <span><i className="inicio-swatch dash"/>Esperado para el puesto</span>}
+                {graded.some(c => c.expected !== null) && <span><i className="inicio-swatch dash"/>Esperado para el puesto</span>}
               </div>
             </>
+          ) : graded.length ? (
+            <div className="inicio-table">
+              <table>
+                <caption className="sr-only">Competencias con evidencia revisada</caption>
+                <thead><tr><th scope="col">Competencia</th><th scope="col">Nivel actual</th><th scope="col">Esperado</th></tr></thead>
+                <tbody>{graded.map(c => (
+                  <tr key={c.name}><th scope="row">{c.name}</th><td>{c.level}/4</td><td>{c.expected === null ? '—' : `${c.expected}/4`}</td></tr>
+                ))}</tbody>
+              </table>
+            </div>
           ) : (
-            <p className="inicio-empty">Tu radar aparece cuando tengas tus primeras evidencias revisadas. Completa una lección práctica para empezar.</p>
+            <p className="inicio-empty">El radar aparece a partir de tres competencias evaluadas. Completa actividades para obtener evidencias revisadas.</p>
           )}
         </section>
 
