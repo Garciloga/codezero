@@ -12,11 +12,13 @@ on:
       - scripts/garciloga-local-db-readiness.mjs
       - scripts/garciloga-local-db-summary.mjs
       - scripts/garciloga-local-baseline-crosswalk.mjs
+      - scripts/garciloga-local-security-review.mjs
       - scripts/garciloga-local-smoke.mjs
       - tests/garciloga-local-smoke.test.mjs
       - tests/garciloga-local-db-readiness.test.mjs
       - tests/garciloga-local-db-summary.test.mjs
       - tests/garciloga-local-baseline-crosswalk.test.mjs
+      - tests/garciloga-local-security-review.test.mjs
       - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
       - tests/garciloga-windows-network-contract.test.mjs
@@ -53,6 +55,8 @@ jobs:
         run: node --test tests/garciloga-local-db-summary.test.mjs
       - name: Offline baseline crosswalk references (never execute migrations)
         run: node --test tests/garciloga-local-baseline-crosswalk.test.mjs
+      - name: Historical account grants static security review (offline)
+        run: node --test tests/garciloga-local-security-review.test.mjs
       - name: Local transport smoke mocked regressions (NO network)
         run: node --test tests/garciloga-local-smoke.test.mjs
       - name: Windows Docker network bootstrap contracts (static, no Docker)
