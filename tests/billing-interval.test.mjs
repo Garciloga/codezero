@@ -54,9 +54,17 @@ test('conflicting price IDs across tiers fail closed, including enterprise colli
   assert.equal(verifiedBasePriceId('starter', 'month', enterpriseCollision), 'price_s_m');
 });
 
-test('monthly and annual IDs may agree within one tier, without upgrading access', () => {
+test('annual checkout never reuses the same plan\'s monthly Stripe Price ID', () => {
   const sameTier = {...annual, STRIPE_STARTER_ANNUAL_PRICE_ID: 'price_s_m'};
   assert.equal(basePriceToPlan(sameTier).price_s_m, 'starter');
-  assert.equal(verifiedBasePriceId('starter', 'year', sameTier), 'price_s_m');
+  assert.equal(verifiedBasePriceId('starter', 'month', sameTier), 'price_s_m');
+  assert.equal(verifiedBasePriceId('starter', 'year', sameTier), null);
+  assert.equal(annualBillingConfigured(sameTier), false);
+  assert.equal(verifiedBasePriceId('pro', 'year', sameTier), 'price_p_y');
   assert.equal(verifiedBasePriceId('pro', 'month', sameTier), 'price_p_m');
+
+  const other = {...annual, STRIPE_PRO_ANNUAL_PRICE_ID: 'price_p_m'};
+  assert.equal(verifiedBasePriceId('pro', 'year', other), null);
+  assert.equal(verifiedBasePriceId('pro', 'month', other), 'price_p_m');
+  assert.equal(annualBillingConfigured(other), false);
 });
