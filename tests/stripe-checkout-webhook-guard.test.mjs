@@ -260,8 +260,32 @@ test("webhook delivery remains retryable while another worker owns its event",as
     events.push({id:"evt_claim",type:"checkout.session.completed",data:{object:{}}});
     const complete=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
     assert.equal(complete.status,200,"only a completed event may be acknowledged as a duplicate");
+    const stale=new Date(Date.now()-600000).toISOString();
+    chosenWebhookClaim={event_id:"evt_claim",status:"failed",attempts:2,updated_at:stale};
+    chosenWebhookClaimRows=0;
+    writes.length=0;
+    events.push({id:"evt_claim",type:"checkout.session.completed",data:{object:{}}});
+    const lost=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+    assert.equal(lost.status,503,"a competing retry must not be acknowledged");
+    const attempt=writes.find(x=>x.table==="stripe_webhook_events"&&x.value.status==="processing");
+    assert.equal(attempt.options.count,"exact");
+    for(const [column,match] of [["event_id","evt_claim"],["status","failed"],["attempts",2],["updated_at",stale]])
+      assert.ok(attempt.filters.some(x=>x.column===column&&x.match===match),"CAS guard missing: "+column);
+    assert.ok(!writes.some(x=>x.value.status==="processed"));
+
+    chosenWebhookClaimRows=1;
+    chosenWebhookCompletionRows=0;
+    writes.length=0;
+    events.push({id:"evt_claim",type:"checkout.session.completed",data:{object:{}}});
+    const fenced=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+    assert.equal(fenced.status,500,"lost completion must not acknowledge the event");
+    const completed=writes.find(x=>x.table==="stripe_webhook_events"&&x.value.status==="processed");
+    assert.equal(completed.options.count,"exact");
+    assert.ok(completed.filters.some(x=>x.column==="attempts"&&x.match===3));
+    const failed=writes.find(x=>x.table==="stripe_webhook_events"&&x.value.status==="failed");
+    assert.ok(failed.filters.some(x=>x.column==="attempts"&&x.match===3));
   } finally {
-    chosenWebhookClaim=null;chosenWebhookInsertConflict=false;
+    chosenWebhookClaim=null;chosenWebhookInsertConflict=false;chosenWebhookClaimRows=1;chosenWebhookCompletionRows=1;
     if(oldKey===undefined)delete process.env[signingKeyName];else process.env[signingKeyName]=oldKey;
     if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
   }
