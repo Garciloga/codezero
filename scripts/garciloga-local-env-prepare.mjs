@@ -40,8 +40,7 @@ export function extractStatus(raw) {
   const publishable=env.PUBLISHABLE_KEY ?? parsed.PUBLISHABLE_KEY;
   const secret=env.SECRET_KEY ?? parsed.SECRET_KEY;
   if(typeof publishable!=='string' || !/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(publishable) ||
-     typeof secret!=='string' || !new RegExp('^sb_' + 'secret_' + '[A-Za-z0-9_-]{10,})
-    throw Error('LOCAL_CLI_MODERN_KEYS_UNAVAILABLE');
+     typeof secret!=='string' || !new RegExp('^sb_' + 'secret_' + '[A-Za-z0-9_-]{10,}
   return {
     GARCILOGA_LOCAL_QA:'1',
     CODEZERO_ENVIRONMENT:'sandbox',
@@ -120,8 +119,7 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
       process.exitCode=2;
     }
   }
-}
-).test(secret))
+}).test(secret))
     throw Error('LOCAL_CLI_MODERN_KEYS_UNAVAILABLE');
   return {
     GARCILOGA_LOCAL_QA:'1',
