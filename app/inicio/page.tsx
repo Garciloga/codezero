@@ -147,7 +147,7 @@ async function studentData(userId: string, orgId: string | null, name: string, h
       const {count, error} = await supabase.from('certificates').select('id', {count: 'exact', head: true}).eq('user_id', userId);
       if (error) throw error;
       return count ?? 0;
-    }, 0),
+    }, null),
   ]);
 
   const program = positionProgram(state?.position ?? profile?.learning_position_key);
@@ -186,7 +186,7 @@ async function studentData(userId: string, orgId: string | null, name: string, h
     strengths,
     gaps,
     notices: unread.slice(0, 4).map(n => ({id: n.id, title: n.title, href: n.href, at: n.at})),
-    unread: unread.length,
+    unread: notices === null ? null : unread.length,
     portfolio: {
       published: Boolean(portfolio?.published),
       shareHref: portfolio?.published && portfolio.share_token ? `${appUrl}/portfolio/share/${portfolio.share_token}` : null,
