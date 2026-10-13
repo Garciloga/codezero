@@ -440,6 +440,7 @@ export async function POST(req: Request) {
             if(saved.error)throw saved.error;
           }
         }
+      }
     }
 
     let completion=admin.from("stripe_webhook_events").update({
