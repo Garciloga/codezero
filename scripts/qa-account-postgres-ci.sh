@@ -47,7 +47,8 @@ and has_column_privilege('authenticated','public.profiles','full_name','UPDATE')
 and (select relrowsecurity from pg_class where oid='public.profiles'::regclass);
 SQL
 )"
-if [[ "$privileges" != "t" ]]; then
+if [[ "$privileges" != "t" && "$privileges" != "true" ]]; then
+  printf "COMBINED_BOOLEAN=%q\\n" "$privileges" >&2
   echo "SENSITIVE_COLUMN_GRANT_FAILED. Non-sensitive boolean audit:" >&2
   docker exec "$name" psql -XAt -U postgres -d postgres -c \
    "select 'role_update='||has_column_privilege('authenticated','public.profiles','role','UPDATE')||
