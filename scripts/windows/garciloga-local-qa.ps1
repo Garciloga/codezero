@@ -24,7 +24,7 @@ if ($StartStack) {
   # Never silently reuse a network with the expected name but unsafe binding.
   $networkJson = & docker network inspect $network
   if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar la red local de Docker.' }
-  $networkDetails = @($networkJson | ConvertFrom-Json)
+  $networkDetails = @(($networkJson -join [Environment]::NewLine) | ConvertFrom-Json)
   if ($networkDetails.Count -ne 1 -or
       $networkDetails[0].Driver -ne 'bridge' -or
       $networkDetails[0].Options.'com.docker.network.bridge.host_binding_ipv4' -ne '127.0.0.1') {
