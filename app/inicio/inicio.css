@@ -88,6 +88,9 @@
 .inicio-tag.gap{background:color-mix(in srgb,#B27C00 10%,var(--i-surface))}
 .inicio-table{overflow-x:auto}
 .inicio-table table{width:100%;min-width:720px;border-collapse:collapse}
+.inicio-table table.inicio-compact-table{min-width:0;table-layout:fixed}
+.inicio-compact-table th,.inicio-compact-table td{overflow-wrap:anywhere}
+.inicio-compact-table th:first-child{width:50%}
 .inicio-table th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--i-muted);padding:0 10px 10px;border-bottom:1px solid var(--i-line)}
 .inicio-table td{padding:12px 10px;border-bottom:1px solid var(--i-line);vertical-align:middle}
 .inicio-avatar{flex:0 0 38px;width:38px;height:38px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:var(--i-soft);color:var(--i-text)}
