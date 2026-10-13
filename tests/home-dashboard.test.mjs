@@ -301,3 +301,14 @@ test('enterprise license lookup fails visibly rather than inventing an inactive 
   assert.match(enterprise, /role="status">No pudimos consultar las licencias/);
   assert.match(enterprise, /No hay un contrato de licencias activo para esta empresa/);
 });
+
+test('student competency dashboard handles fewer than three measured axes accessibly', () => {
+  const student = readFileSync('app/inicio/student-home.tsx', 'utf8');
+  assert.match(student, /graded\.length >= 3/);
+  assert.match(student, /axes=\{graded\.map/);
+  assert.doesNotMatch(student, /axes=\{data\.competencies\.map/);
+  assert.match(student, /\) : graded\.length \? \(/);
+  assert.match(student, /<caption className="sr-only">Competencias con evidencia revisada<\/caption>/);
+  assert.match(student, /<th scope="row">\{c\.name\}<\/th>/);
+  assert.match(student, /c\.expected === null \? '—'/);
+});
