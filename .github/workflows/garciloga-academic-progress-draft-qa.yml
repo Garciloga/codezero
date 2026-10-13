@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - draft/garciloga-reconciliacion-academica-20261013
+      - feature/garciloga-academico
+  pull_request:
+    branches:
+      - draft/garciloga-reconciliacion-academica-20261013
   workflow_dispatch:
 
 permissions:
@@ -25,9 +29,13 @@ jobs:
       - run: npm run predev
       - name: Persistence security regressions (offline)
         run: node --test tests/garciloga-academic-progress-checkpoint.test.mjs tests/garciloga-academic-progress-promotion.test.mjs
+      - name: Whole Node unit regression suite
+        run: npm test
       - name: Compile-time contract
+        if: always()
         run: npm run typecheck
       - name: Bundled site compilation with local-only dummy values
+        if: always()
         env:
           NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321

@@ -7,6 +7,7 @@ import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
 import { boundedForm, FORM_LIMIT_BYTES } from "../../../../lib/bounded-form";
 import { parseAcademicCheckpointForm } from "../../../../lib/academic-checkpoint-input.mjs";
+import { lessonGate } from "../../../../lib/lesson-gate";
 
 export async function POST(req: Request) {
   // Explicit opt-in in local/preview only. Never write to production by default.
@@ -26,6 +27,19 @@ export async function POST(req: Request) {
   if (!lesson) return NextResponse.json({ error: "LESSON_NOT_FOUND" }, { status: 404 });
   if (!(await canAccessLevel(user.id, lesson.levelNumber))) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  }
+  // A level entitlement does not unlock every lesson in that level.
+  // Reuse the same server-side prerequisite gate as graded submissions.
+  let unlocked: boolean;
+  try {
+    const gate = await lessonGate(user.id, lessonId, Number(lesson.lesson.level_id));
+    unlocked = gate.unlocked;
+  } catch {
+    // Broken evidence must not be described as zero progress or a locked lesson.
+    return NextResponse.json({ error: "ACADEMIC_PROGRESS_UNAVAILABLE" }, { status: 503 });
+  }
+  if (!unlocked) {
+    return NextResponse.json({ error: "LESSON_LOCKED" }, { status: 403 });
   }
   const rate = await consumeRateLimit(`academic-checkpoint:${user.id}`, 30, 60);
   if (!rate.allowed) return NextResponse.json({ error: "RATE_LIMITED" }, {

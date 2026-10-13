@@ -62,6 +62,36 @@ BEGIN
   AND v.status='published' AND c.status='published'
  ) THEN RAISE EXCEPTION 'UNPUBLISHED_LESSON'; END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended(p_user::text||':'||p_lesson::text,71));
+ -- Duplicate published sort_order values make learning order ambiguous.
+ -- Refuse a write until the course editor repairs the affected level.
+ IF EXISTS (
+   SELECT 1 FROM public.lessons first
+   JOIN public.lessons second
+     ON second.level_id=first.level_id
+    AND second.id > first.id
+    AND second.sort_order=first.sort_order
+    AND second.status='published'
+   JOIN public.lessons target ON target.level_id=first.level_id
+   WHERE target.id=p_lesson AND first.status='published'
+ ) THEN RAISE EXCEPTION 'AMBIGUOUS_LESSON_ORDER'; END IF;
+ -- Completed historical lessons remain accessible for review even when
+ -- older prerequisites are missing; this matches isLessonUnlocked().
+ -- For a new/incomplete lesson, verify every earlier published lesson.
+ IF NOT EXISTS (
+   SELECT 1 FROM public.lesson_progress current_completion
+   WHERE current_completion.user_id=p_user AND current_completion.lesson_id=p_lesson
+     AND current_completion.status='completed'
+ ) AND EXISTS (
+   SELECT 1 FROM public.lessons target
+   JOIN public.lessons prior ON prior.level_id=target.level_id
+   WHERE target.id=p_lesson AND prior.status='published'
+     AND prior.sort_order < target.sort_order
+     AND NOT EXISTS (
+       SELECT 1 FROM public.lesson_progress done
+       WHERE done.user_id=p_user AND done.lesson_id=prior.id
+         AND done.status='completed'
+     )
+ ) THEN RAISE EXCEPTION 'LESSON_LOCKED'; END IF;
  INSERT INTO public.academic_lesson_checkpoints(user_id,lesson_id,reading_percent)
  VALUES(p_user,p_lesson,p_percent)
  ON CONFLICT(user_id,lesson_id) DO UPDATE

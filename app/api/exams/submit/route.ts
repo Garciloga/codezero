@@ -4,6 +4,7 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 import { createAdminSupabase } from "../../../../lib/admin";
 import {gradeNumericVariant} from "../../../../lib/assessment-variants";
 import { resolveSittingAnswers } from "../../../../lib/exam-sitting";
+import { hasCompletedEveryPublishedLesson, matchesRecordedExamOutcome } from "../../../../lib/academic-exam-eligibility";
 import { isUuid } from "../../../../lib/workspace-sandbox";
 import { canAccessLevel, getExamLevel } from "../../../../lib/access";
 import { isTrustedBrowserRequest } from "../../../../lib/security";
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
   if (!formData) return new Response(null, { status: 413 });
   const examId = Number(formData.get("exam_id"));
 
-  if (!Number.isInteger(examId)) {
+  if (!Number.isSafeInteger(examId) || examId <= 0) {
     return NextResponse.json({ error: "INVALID_EXAM" }, { status: 400 });
   }
 
@@ -51,46 +52,60 @@ export async function POST(req: Request) {
   if (!isUuid(sittingId)) return NextResponse.json({error:"RELOAD_EXAM"},{status:400});
   const {data:sitting,error:sittingError}=await admin.from("exam_sittings").select("id,exam_id,variant,expires_at,attempt_id").eq("id",sittingId).eq("user_id",user.id).eq("exam_id",examId).maybeSingle();
   if(sittingError||!sitting)return NextResponse.json({error:"SITTING_UNAVAILABLE"},{status:409});
-  if(sitting.attempt_id){const {data:previous}=await supabase.from("exam_attempts").select("passed").eq("id",sitting.attempt_id).eq("user_id",user.id).maybeSingle();return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=${previous?.passed?'passed':'failed'}`,req.url),303);}
-  if(Date.parse(sitting.expires_at)<Date.now())return NextResponse.json({error:"RELOAD_EXAM"},{status:409});
+  if(sitting.attempt_id){
+    const {data:previous,error:previousError}=await supabase.from("exam_attempts").select("passed").eq("id",sitting.attempt_id).eq("user_id",user.id).maybeSingle();
+    if(previousError||!previous)return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
+    return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=${previous.passed?'passed':'failed'}`,req.url),303);
+  }
+  if(!Number.isFinite(Date.parse(sitting.expires_at)) || Date.parse(sitting.expires_at)<=Date.now())return NextResponse.json({error:"RELOAD_EXAM"},{status:409});
 
-  const { data: currentLevel } = await admin
+  // Level numbers repeat across professional courses. Bind all evidence to the
+  // exact published level attached to the authenticated exam, never a number-only
+  // lookup that might resolve a different course.
+  const { data: currentLevel, error: currentLevelError } = await admin
     .from("levels")
     .select("id")
-    .eq("level_number", levelNumber)
+    .eq("id", exam.level_id)
+    .eq("status", "published")
     .single();
+  if(currentLevelError || !currentLevel || Number(currentLevel.id) !== Number(exam.level_id))
+    return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
-  const { data: lessons } = await admin
+  const { data: lessons, error: lessonsError } = await admin
     .from("lessons")
     .select("id")
-    .eq("level_id", currentLevel?.id)
+    .eq("level_id", currentLevel.id)
     .eq("status", "published");
+  if(lessonsError||!Array.isArray(lessons))return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
   const lessonIds = (lessons ?? []).map((x: any) => Number(x.id));
   if (lessonIds.length === 0) {
     return NextResponse.json({ error: "NO_LESSONS" }, { status: 409 });
   }
 
-  const { data: completedRows } = await supabase
+  const { data: completedRows, error: completedError } = await supabase
     .from("lesson_progress")
     .select("lesson_id")
     .eq("user_id", user.id)
     .eq("status", "completed")
     .in("lesson_id", lessonIds);
 
-  if ((completedRows?.length ?? 0) < lessonIds.length) {
+  if(completedError||!Array.isArray(completedRows))return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
+  if (!hasCompletedEveryPublishedLesson(lessonIds,completedRows.map(row=>Number(row.lesson_id)))) {
     return NextResponse.json({ error: "LESSONS_INCOMPLETE" }, { status: 409 });
   }
 
-  const { data: project } = await admin
+  const { data: project, error: projectError } = await admin
     .from("level_projects")
     .select("id")
-    .eq("level_id", currentLevel?.id)
+    .eq("level_id", currentLevel.id)
     .eq("status", "published")
     .maybeSingle();
+  // A failed project read must never mean the exam has no mandatory project.
+  if(projectError)return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
   if (project) {
-    const { data: approved } = await supabase
+    const { data: approved, error: approvedError } = await supabase
       .from("project_submissions")
       .select("id")
       .eq("user_id", user.id)
@@ -99,25 +114,28 @@ export async function POST(req: Request) {
       .limit(1)
       .maybeSingle();
 
+    if(approvedError)return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
     if (!approved) {
       return NextResponse.json({ error: "PROJECT_NOT_APPROVED" }, { status: 409 });
     }
   }
 
-  const { data: questions } = await admin
+  const { data: questions, error: questionsError } = await admin
     .from("exam_questions")
     .select("id")
     .eq("exam_id", examId);
+  if(questionsError||!Array.isArray(questions))return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
   const questionIds = (questions ?? []).map((q: any) => Number(q.id));
   if (questionIds.length === 0) {
     return NextResponse.json({ error: "NO_QUESTIONS" }, { status: 409 });
   }
 
-  const { data: solutions } = await admin
+  const { data: solutions, error: solutionsError } = await admin
     .from("exam_solutions")
     .select("question_id, correct_answer")
     .in("question_id", questionIds);
+  if(solutionsError||!Array.isArray(solutions))return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
 
   const solutionMap = new Map<number, string>(
     (solutions ?? []).map((s: any) => [Number(s.question_id), String(s.correct_answer)])
@@ -148,12 +166,27 @@ export async function POST(req: Request) {
   const passed = score >= Number(exam.passing_score);
 
   const {data:finished,error}=await admin.rpc("finish_exam_sitting",{p_user:user.id,p_sitting:sittingId,p_score:score,p_passed:passed,p_answers:answerMap});
-  if(finished?.status==='limit')return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=limit`,req.url),303);
   if(error||!finished)return NextResponse.json({error:"EXAM_NOT_SAVED"},{status:500});
-  if(finished.status==='replay'){const {data:previous}=await supabase.from('exam_attempts').select('passed').eq('id',finished.attempt_id).eq('user_id',user.id).maybeSingle();return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=${previous?.passed?'passed':'failed'}`,req.url),303);}
+  if(finished.status==='limit')return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=limit`,req.url),303);
+  if(finished.status==='replay'){
+    const {data:previous,error:previousError}=await supabase.from('exam_attempts').select('passed').eq('id',finished.attempt_id).eq('user_id',user.id).maybeSingle();
+    if(previousError||!previous)return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
+    return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=${previous.passed?'passed':'failed'}`,req.url),303);
+  }
+  // The existing PostgreSQL RPC declares only submitted, replay and limit.
+  // Unknown outcomes must never be treated as a successful exam or trigger awards.
+  if(finished.status!=='submitted' || !Number.isSafeInteger(finished.attempt_id) || finished.attempt_id<=0)
+    return NextResponse.json({error:"EXAM_NOT_SAVED"},{status:503});
+  const {data:recorded,error:recordedError}=await admin.from("exam_attempts")
+    .select("id,score,passed").eq("id",finished.attempt_id).eq("user_id",user.id).eq("exam_id",examId).maybeSingle();
+  if(recordedError||!recorded)
+    return NextResponse.json({error:"ACADEMIC_PROGRESS_UNAVAILABLE"},{status:503});
+  if(!matchesRecordedExamOutcome({attemptId:finished.attempt_id,score,passed},recorded))
+    return NextResponse.json({error:"EXAM_RESULT_MISMATCH"},{status:503});
 
-  if (passed) await maybeIssueWorkspaceDiploma(user.id,levelNumber);
-  if (passed && levelNumber === 15) {
+  // Only the matching, persisted exam attempt can unlock a diploma.
+  if (recorded.passed) await maybeIssueWorkspaceDiploma(user.id,levelNumber);
+  if (recorded.passed && levelNumber === 15) {
     await admin.from("certificates").upsert(
       {
         user_id: user.id,
