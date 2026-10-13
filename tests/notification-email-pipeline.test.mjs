@@ -137,3 +137,15 @@ test('academic and mentoring email producers run after authorized successful mut
  assert.match(mentoring,/record\?\.status===expectedStatus/);
  assert.match(mentoring,/queueNotificationEmail\(record\.learner_id,'mentoring'/);
 });
+
+test('team messages enqueue only for bounded active authorized audience after RPC',()=>{
+ const route=read('app/api/company/messages/route.ts');
+ assert.ok(route.indexOf("result=await admin.rpc('send_company_message'")<route.indexOf("queueNotificationEmail(id,'message'"));
+ assert.match(route,/action==='send'&&!result\.error&&isUuid\(result\.data\)/);
+ assert.match(route,/organization_team_members/);
+ assert.match(route,/organization_memberships/);
+ assert.match(route,/\.eq\('active',true\)/);
+ assert.match(route,/audience\.data\.length<=50/);
+ assert.match(route,/id!==session\.user\.id/);
+ assert.match(route,/Promise\.allSettled/);
+});
