@@ -65,7 +65,7 @@ test('operator screen keeps private notes away from client and allows all cycle 
 });
 
 test('four language operator dictionary covers same keys',()=>{
-  const content=read('lib/support-ops-copy.ts');
+  const content=read('lib/localization/support-ops-copy.ts');
   assert.match(content,/const es =/);
   for(const language of ['en','pt','fr'])assert.match(content,new RegExp('const '+language+':OpsCopy'));
   assert.match(content,/ticketPriorities/);
