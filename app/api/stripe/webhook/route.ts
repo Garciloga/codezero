@@ -173,7 +173,7 @@ export async function POST(req: Request) {
             status: "active",
             stripe_customer_id: customerId,
             current_price_id: actualTutorPrice,
-            cancel_at_period_end: false,
+            cancel_at_period_end: Boolean(purchased.cancel_at_period_end),
             updated_at: nowIso,
           };
           if (linked) {
