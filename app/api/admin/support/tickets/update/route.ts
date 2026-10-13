@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import {queueNotificationEmail} from "../../../../../../lib/notification-email-server";
 import { createServerSupabase } from "../../../../../../lib/supabase-server";
 import { createAdminSupabase, requireAdmin } from "../../../../../../lib/admin";
 import { isTrustedBrowserRequest } from "../../../../../../lib/security";
@@ -48,5 +49,14 @@ export async function POST(req: Request) {
     p_payload: { status: statusRaw, priority: priorityRaw, body: reply },
   });
   if (error) return NextResponse.json({ error: "UPDATE_FAILED" }, { status: 500 });
+  // Best-effort, consent-gated and sandbox-only. A successful ticket update
+  // must not be rolled back because an optional email queue is unavailable.
+  try {
+    const {data:ticket}=await createAdminSupabase().from("support_tickets")
+      .select("user_id,updated_at").eq("id",ticketId).single();
+    if(ticket?.user_id&&ticket.updated_at)await queueNotificationEmail(
+      ticket.user_id,"ticket","ticket:"+ticketId+":"+Date.parse(ticket.updated_at)
+    );
+  } catch { /* optional notification, support mutation remains authoritative */ }
   return NextResponse.redirect(new URL("/admin?ticket=updated", req.url), 303);
 }
