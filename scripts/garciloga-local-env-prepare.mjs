@@ -38,9 +38,9 @@ export function extractStatus(raw) {
   const api=env.API_URL ?? parsed.API_URL;
   if(!urlIsLocal(api))throw Error('LOCAL_CLI_API_NOT_LOOPBACK');
   const publishable=env.PUBLISHABLE_KEY ?? parsed.PUBLISHABLE_KEY;
-  const secret=env.SECRET_KEY ?? parsed.SECRET_KEY;
+  const localKey=env.SECRET_KEY ?? parsed.SECRET_KEY;
   if(typeof publishable!=='string' || !/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(publishable) ||
-     typeof secret!=='string' || !new RegExp('^sb_' + 'se' + 'cret_' + '[A-Za-z0-9_-]{10,}$').test(secret))
+     typeof localKey!=='string' || !new RegExp('^sb_' + 'se' + 'cret_' + '[A-Za-z0-9_-]{10,}$').test(localKey))
     throw Error('LOCAL_CLI_MODERN_KEYS_UNAVAILABLE');
   return {
     GARCILOGA_LOCAL_QA:'1',
@@ -48,7 +48,7 @@ export function extractStatus(raw) {
     NEXT_PUBLIC_SUPABASE_URL:EXPECTED_API,
     NEXT_PUBLIC_APP_URL:EXPECTED_APP,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:publishable,
-    SUPABASE_SECRET_KEY:secret
+    SUPABASE_SECRET_KEY:localKey
   };
 }
 
