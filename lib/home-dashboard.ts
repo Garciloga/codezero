@@ -76,9 +76,14 @@ export function statusCounts(people: { total: number; percent: number | null; al
 
 export type HeatBand = "high" | "mid" | "low" | "gap" | "empty";
 
+/** Unknown, non-finite or out-of-range percentages are not graded evidence. */
+function validPercent(value: number | null | undefined): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+}
+
 /** Score bands for the competency heat map (scores are 0–100). */
 export function heatBand(score: number | null | undefined): HeatBand {
-  if (typeof score !== "number" || !Number.isFinite(score)) return "empty";
+  if (!validPercent(score)) return "empty";
   if (score >= 80) return "high";
   if (score >= 65) return "mid";
   if (score >= 50) return "low";
@@ -95,11 +100,11 @@ export function competencyHeatmap(people: ScoredPerson[], limit = 8) {
     display_name: p.display_name,
     cells: names.map((name) => {
       const score = p.competencies.find((c) => c.name === name)?.score ?? null;
-      return { name, score, band: heatBand(score) };
+      return { name, score: validPercent(score) ? score : null, band: heatBand(score) };
     }),
   }));
   const averages = names.map((name) => {
-    const scores = rows.map((r) => r.cells.find((c) => c.name === name)?.score).filter((s): s is number => typeof s === "number");
+    const scores = rows.map((r) => r.cells.find((c) => c.name === name)?.score).filter(validPercent);
     return { name, average: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null, count: scores.length };
   });
   return { names, rows, averages };
@@ -127,7 +132,7 @@ export function oneOnOneScript(p: OneOnOneInput) {
   if (p.alert) topics.push(`${p.alert}: revisen juntos qué faltó y qué apoyo necesita.`);
   if (p.weakest && p.weakest !== p.strongest) topics.push(`Competencia por reforzar: ${p.weakest.toLowerCase()}.`);
   if (p.pending > 0) topics.push(p.pending === 1 ? "1 actividad pendiente: acuerden prioridad y fecha." : `${p.pending} actividades pendientes: acuerden prioridad y fecha.`);
-  if (p.percent !== null && p.percent >= 80) topics.push("Va muy avanzado: conversen sobre el siguiente reto o una ruta adicional.");
+  if (validPercent(p.percent) && p.percent >= 80) topics.push("Va muy avanzado: conversen sobre el siguiente reto o una ruta adicional.");
   if (!topics.length) topics.push("Acuerden la primera actividad y una fecha para revisarla.");
   const question = p.weakest
     ? `¿Qué te ayudaría a practicar ${p.weakest.toLowerCase()} en tu trabajo de esta semana?`
@@ -152,7 +157,7 @@ export function lessonProgress(lessons: ReadonlyArray<{key: string}>, completed:
 /** Assigned progress is measured only when a real percentage is present. */
 export function assignedProgressSummary(people: ReadonlyArray<{total: number; percent: number | null}>) {
   const assigned = people.filter((p) => Number.isFinite(p.total) && p.total > 0);
-  const measured = assigned.filter((p) => p.percent !== null && Number.isFinite(p.percent) && p.percent >= 0 && p.percent <= 100);
+  const measured = assigned.filter((p) => validPercent(p.percent));
   return {
     assigned: assigned.length,
     measured: measured.length,
@@ -176,7 +181,7 @@ export function returnSummary(people: ReportPerson[]) {
   const byName = new Map<string, number[]>();
   for (const p of people)
     for (const c of p.competencies)
-      if (typeof c.score === "number") byName.set(c.name, [...(byName.get(c.name) ?? []), c.score]);
+      if (validPercent(c.score)) byName.set(c.name, [...(byName.get(c.name) ?? []), c.score]);
   const competencies = [...byName.entries()]
     .map(([name, scores]) => ({ name, average: Math.round(scores.reduce((a, b) => a + b, 0) / scores.length), people: scores.length }))
     .sort((a, b) => b.average - a.average || a.name.localeCompare(b.name));
@@ -208,7 +213,7 @@ export function progressByGroup(people: { job_title?: string | null; percent: nu
     const key = p.job_title?.trim() || "Sin puesto";
     const g = groups.get(key) ?? { people: 0, sum: 0, graded: 0 };
     g.people++;
-    if (p.total > 0 && p.percent !== null) {
+    if (Number.isFinite(p.total) && p.total > 0 && validPercent(p.percent)) {
       g.sum += p.percent;
       g.graded++;
     }
