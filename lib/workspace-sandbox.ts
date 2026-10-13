@@ -29,7 +29,7 @@ export function isUuid(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }
 export function isTestInvitationEmail(email: string) {
-  return /^[a-z0-9._+-]+@codezero\\.example\\.test$/.test(email);
+  return /^[a-z0-9._+-]+@codezero\.example\.test$/.test(email);
 }
 
 /** Production activation is separate from review flags and validates the database target. */
@@ -45,5 +45,5 @@ export function workspaceWaitlistEnabled(env: SandboxEnvironment = process.env):
   return workspaceProductionEnabled(env) || (workspaceSandboxEnabled(env) && env.CODEZERO_MODULAR_PREVIEW === "1");
 }
 export function validInvitationEmail(email: string): boolean {
-  return email.length <= 200 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+  return email.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
