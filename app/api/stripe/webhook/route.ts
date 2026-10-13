@@ -191,7 +191,7 @@ export async function POST(req: Request) {
         }
         const verifiedPlan = verifiedCheckoutPlan(plan, purchased.items.data, priceToPlan, aiTutorPrices);
         if (!verifiedPlan) throw new Error("CHECKOUT_BASE_PRICE_PLAN_MISMATCH");
-        const { error } = await admin
+        const { error, count } = await admin
           .from("profiles")
           .update({
             plan_name: verifiedPlan,
@@ -203,10 +203,13 @@ export async function POST(req: Request) {
             billing_status: "active",
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
-          })
+          }, { count: "exact" })
           .eq("id", userId);
 
         if (error) throw error;
+        // A signed, paid Checkout event is not complete if no account was updated.
+        // Keep the event retryable rather than falsely recording a successful upgrade.
+        if (count !== 1) throw new Error("CHECKOUT_BASE_PROFILE_WRITE_NOT_CONFIRMED");
       }
     }
 
