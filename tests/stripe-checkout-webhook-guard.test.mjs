@@ -356,3 +356,51 @@ test("Tutor Checkout verifies current Stripe identity and cannot replace another
     if(oldPrice===undefined)delete process.env[nextPriceName];else process.env[nextPriceName]=oldPrice;
   }
 });
+
+
+test("combined base subscriptions never overwrite a separately purchased Tutor",async()=>{
+  const signingKeyName=["STRIPE","SECRET","KEY"].join("_");
+  const eventKeyName=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const oldKey=process.env[signingKeyName],oldWebhook=process.env[eventKeyName];
+  process.env[signingKeyName]="fixture_only";
+  process.env[eventKeyName]="fixture_only";
+  try{
+    chosenBaseOwner="fixture-user";
+    chosenProfileRows=1;
+    for(const scenario of [
+      {prior:null,conflict:true,expected:500,operation:"insert"},
+      {prior:null,conflict:false,expected:200,operation:"insert"},
+      {prior:{status:"active",cancel_at_period_end:false,stripe_subscription_id:"sub_fixture"},conflict:false,expected:200,operation:"update"}
+    ]){
+      chosenPrices=["price_pro","price_tutor_fixture"];
+      chosenSubscriptionStatus="active";
+      chosenSubscriptionCustomer="cus_fixture";
+      chosenSubscriptionOwner="fixture-user";
+      chosenExistingAddon=scenario.prior;
+      chosenAddonInsertConflict=scenario.conflict;
+      writes.length=0;
+      events.push({id:"evt_combined_guard_"+scenario.expected+"_"+scenario.operation+"_"+scenario.conflict,
+        type:"customer.subscription.updated",created:1791920000,
+        data:{object:{id:"sub_fixture",customer:"cus_fixture",metadata:{user_id:"fixture-user"},
+          status:"active",cancel_at_period_end:false,
+          items:{data:[{price:{id:"price_pro"}},{price:{id:"price_tutor_fixture"}}]}}}});
+      const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+      assert.equal(response.status,scenario.expected);
+      const changes=writes.filter(x=>x.table==="account_addons");
+      assert.equal(changes.length,1);
+      assert.equal(changes[0].operation,scenario.operation);
+      assert.equal(changes.filter(x=>x.operation==="upsert").length,0);
+      if(scenario.operation==="update"){
+        assert.equal(changes[0].options.count,"exact");
+        assert.ok(changes[0].filters.some(x=>x.column==="stripe_subscription_id"&&x.match==="sub_fixture"));
+      }
+      if(scenario.conflict)assert.ok(writes.some(x=>x.table==="stripe_webhook_events"&&x.value.status==="failed"),
+        "a conflicting Tutor order cannot be silently considered processed");
+    }
+  }finally{
+    chosenBaseOwner=null;chosenExistingAddon=null;chosenAddonInsertConflict=false;
+    chosenPrices=[];chosenSubscriptionStatus="active";chosenSubscriptionCustomer="cus_fixture";chosenSubscriptionOwner="fixture-user";
+    if(oldKey===undefined)delete process.env[signingKeyName];else process.env[signingKeyName]=oldKey;
+    if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
+  }
+});
