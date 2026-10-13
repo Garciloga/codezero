@@ -133,7 +133,7 @@ begin
  if not found then raise exception 'ASSIGNMENT_NOT_FOUND';end if;
  if actor_role not in ('owner','admin') and (
      not target.active or target.profile_status<>'active'
-     or not (target.reports_to=p_actor or exists(
+     or not (coalesce(target.reports_to=p_actor,false) or exists(
       select 1 from public.organization_team_members tm
       join public.organization_team_grants g on g.organization_id=tm.organization_id and g.team_id=tm.team_id
       where tm.organization_id=p_org and tm.user_id=target.user_id
