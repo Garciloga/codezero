@@ -373,5 +373,12 @@
   "Los permisos se verifican de nuevo en el servidor para cada lectura, asignación y cancelación. No se envían correos ni se modifican calificaciones.": "Les autorisations sont vérifiées à nouveau côté serveur pour chaque lecture, affectation et annulation. Aucun e-mail n'est envoyé et aucune note n'est modifiée.",
   "Plan de prueba guardado. Los cursos no se han activado.": "Plan de test enregistré. Les cours n'ont pas été activés.",
   "Plan de prueba cancelado.": "Plan de test annulé.",
-  "No hay cambios confirmados.": "Aucune modification confirmée."
+  "No hay cambios confirmados.": "Aucune modification confirmée.",
+  "Mis planes de cursos en borrador": "Mes plans de cours en brouillon",
+  "Borrador · sin activación": "Brouillon · non activé",
+  "Mis planes de cursos de prueba": "Mes plans de cours de test",
+  "Estos planes son simulaciones de la empresa. No desbloquean cursos, no modifican tu avance ni generan certificados.": "Ces plans sont des simulations de l'entreprise. Ils ne débloquent aucun cours, ne modifient pas votre progression et ne délivrent aucun certificat.",
+  "No fue posible consultar los planes asignados.": "Impossible de consulter les plans attribués.",
+  "No tienes planes de cursos en borrador.": "Vous n'avez aucun plan de cours en brouillon.",
+  "Fecha objetivo:": "Date cible :"
 }
