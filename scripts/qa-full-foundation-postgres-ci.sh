@@ -220,6 +220,49 @@ SQL
 [[ "$(printf '%s\n' "$one" | tail -n 1)" == "1" && "$(printf '%s\n' "$two" | tail -n 1)" == "0" ]] ||
  { echo "ACADEMIC_CHECKPOINT_CROSS_USER_LEAK" >&2; exit 1; }
 
+# Checkpoint DB-level prerequisite gate. Reuse the same disposable database;
+# restore the fixture to one marker and zero graded rows before rollback tests.
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+INSERT INTO public.lessons(level_id,slug,title,sort_order)
+ SELECT id,'qa-checkpoint-second','Second published lesson',3
+ FROM public.levels WHERE slug='qa-checkpoint-level';
+SQL
+if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '11111111-1111-4111-8111-111111111111'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-second'),65);
+SQL
+then echo "ACADEMIC_CHECKPOINT_LOCKED_LESSON_WRITABLE" >&2; exit 1; fi
+[[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "SELECT count(*) FROM public.academic_lesson_checkpoints c JOIN public.lessons l ON l.id=c.lesson_id WHERE l.slug='qa-checkpoint-second'")" == "0" ]] ||
+ { echo "ACADEMIC_CHECKPOINT_LOCKED_LESSON_PERSISTED" >&2; exit 1; }
+
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+INSERT INTO public.lesson_progress(user_id,lesson_id,status,progress_percent)
+ SELECT '11111111-1111-4111-8111-111111111111'::uuid,id,'completed',100
+ FROM public.lessons WHERE slug='qa-checkpoint-lesson';
+SQL
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+SET ROLE service_role;
+SELECT public.record_academic_lesson_checkpoint(
+ '11111111-1111-4111-8111-111111111111'::uuid,
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-second'),65);
+SQL
+[[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "SELECT c.reading_percent FROM public.academic_lesson_checkpoints c JOIN public.lessons l ON l.id=c.lesson_id WHERE l.slug='qa-checkpoint-second'")" == "65" ]] ||
+ { echo "ACADEMIC_CHECKPOINT_UNLOCKED_LESSON_NOT_PERSISTED" >&2; exit 1; }
+
+docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
+DELETE FROM public.academic_lesson_checkpoints WHERE lesson_id =
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-second');
+DELETE FROM public.lesson_progress WHERE lesson_id =
+ (SELECT id FROM public.lessons WHERE slug='qa-checkpoint-lesson');
+SQL
+[[ "$(docker exec "$name" psql -XAt -U postgres -d postgres -c \
+ "SELECT count(*) FROM public.academic_lesson_checkpoints")" == "1" ]] ||
+ { echo "ACADEMIC_CHECKPOINT_PREREQUISITE_QA_CLEANUP_FAILED" >&2; exit 1; }
+
 # Release rehearsal: two-gate migration + strictly non-destructive rollback,
 # in the same disposable postgres:17 container, still without network or host ports.
 # Unapproved SQL must not be promoted to supabase/migrations.
