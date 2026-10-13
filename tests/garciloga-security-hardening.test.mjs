@@ -105,6 +105,9 @@ test("SEC-02: remote QA target requires exact ref, origin and empty base path", 
 
 test("SEC-03: production workspace requires canonical Supabase API origin", () => {
   const host = "kwfzhpapvpdatdfwhouf.supabase.co";
+  const credentialedUrl = new URL(`https://${host}`);
+  credentialedUrl.username = "fixture-user";
+  credentialedUrl.password = "fixture-password";
   const configured = {
     CODEZERO_WORKSPACE_PRODUCTION: "1",
     CODEZERO_ENVIRONMENT: "production",
@@ -118,7 +121,7 @@ test("SEC-03: production workspace requires canonical Supabase API origin", () =
     `https://${host}/auth/v1`,
     `https://${host}/?redirect=attacker`,
     `https://${host}/#fragment`,
-    `https://user:pass@${host}`,
+    credentialedUrl.href,
     `https://${host}.evil.invalid`,
     `https://${host}:8443`,
     `https://${host}\\@evil.invalid`
