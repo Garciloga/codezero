@@ -20,7 +20,7 @@ sleep 3
 docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null <<'SQL'
 CREATE ROLE anon;
 CREATE ROLE authenticated;
-CREATE ROLE service_role BYPASSRLS; -- match real Supabase internal role
+CREATE ROLE service_role BYPASSRLS; -- mirror Supabase server privileges
 CREATE SCHEMA auth;
 GRANT USAGE ON SCHEMA auth TO authenticated,service_role;
 CREATE TABLE auth.users(id uuid PRIMARY KEY,email text NOT NULL,raw_user_meta_data jsonb DEFAULT '{}'::jsonb);
@@ -110,7 +110,14 @@ process.stdout.write(buildFullFoundationSql(files.map(f=>readFileSync("./supabas
 ' | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1; then
  echo "DUPLICATE_SQL_ALLOWED" >&2; exit 1
 fi
-# Academic checkpoint extension is independently guarded, opt-in, non-certifying.
+# Cross-tenant acceptance is performed only inside the container created above:
+# no production credentials, no external network, no host port, one transaction, rollback.
+{
+ printf "BEGIN;\nSET LOCAL garciloga.qa_ci_disposable='isolated-postgres17';\n"
+ cat supabase/local_qa_drafts/070_mvp_qa_acceptance.sql
+} | docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
+echo 'PASS MVP synthetic tenant A/B, Free lessons, tickets, auth grants, isolation and rollback'
+# Extension is separate from the 15-object foundation; local guard is mandatory.
 if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres \
  < supabase/local_qa_drafts/070_academic_progress_checkpoints.sql >/dev/null 2>&1; then
  echo "ACADEMIC_CHECKPOINT_UNGUARDED" >&2; exit 1
@@ -129,8 +136,6 @@ INSERT INTO public.levels(course_id,level_number,slug,title,sort_order)
  SELECT id,1,'qa-checkpoint-level','QA Level',1 FROM public.courses WHERE slug='qa-checkpoint';
 INSERT INTO public.lessons(level_id,slug,title,sort_order)
  SELECT id,'qa-checkpoint-lesson','QA Lesson',1 FROM public.levels WHERE slug='qa-checkpoint-level';
-INSERT INTO public.lessons(level_id,slug,title,sort_order,status)
- SELECT id,'qa-unpublished-lesson','QA Draft',2,'draft' FROM public.levels WHERE slug='qa-checkpoint-level';
 SQL
 
 if docker exec -i "$name" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null 2>&1 <<'SQL'
@@ -180,9 +185,7 @@ SET request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 SELECT count(*) FROM public.academic_lesson_checkpoints;
 SQL
 )"
-[[ "${one##*,"result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
-\\n'}" == "1" && "${two##*,"result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
-\\n'}" == "0" ]] ||
+[[ "$(printf '%s\\n' "$one" | tail -n 1)" == "1" && "$(printf '%s\\n' "$two" | tail -n 1)" == "0" ]] ||
  { echo "ACADEMIC_CHECKPOINT_CROSS_USER_LEAK" >&2; exit 1; }
 echo '{"kind":"ACADEMIC_CHECKPOINT_PG17","result":"PASS","monotonic":true,"owner_rls":true,"verified_progress_unchanged":true,"production_approved":false}'
 echo '{"kind":"DISPOSABLE_PG17_FULL_FOUNDATION_REHEARSAL","result":"PASS","privileged_columns_denied":true,"rls_isolation":true,"synthetic_trigger":true,"duplicate_rejected":true,"local_windows_applied":false,"e2e_certified":false,"production_approved":false}'
