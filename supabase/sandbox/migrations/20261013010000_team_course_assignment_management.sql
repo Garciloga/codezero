@@ -44,7 +44,8 @@ begin
    else 'updated' end;
  insert into public.organization_course_assignment_events_drafts
   (assignment_id,organization_id,user_id,actor_id,event_type,old_status,new_status,course_key,competency,emphasis,due_at)
- values(new.id,new.organization_id,new.user_id,coalesce(new.updated_by,new.created_by),
+ values(new.id,new.organization_id,new.user_id,
+   case when new.status='revoked' then coalesce(new.updated_by,new.created_by) else new.created_by end,
    event_action,case when tg_op='INSERT' then null else old.status end,
    new.status,new.course_key,new.competency,new.emphasis,new.due_at);
  return new;
