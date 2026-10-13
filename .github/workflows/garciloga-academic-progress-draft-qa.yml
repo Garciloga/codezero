@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run predev
       - name: Persistence security regressions (offline)
-        run: node --test tests/garciloga-academic-progress-checkpoint.test.mjs
+        run: node --test tests/garciloga-academic-progress-checkpoint.test.mjs tests/garciloga-academic-progress-promotion.test.mjs
       - name: Compile-time contract
         run: npm run typecheck
       - name: Bundled site compilation with local-only dummy values

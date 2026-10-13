@@ -47,3 +47,12 @@ La futura promoción exige revisión formal de migración aditiva, test de respa
 - Parser aislado del formulario: exactamente una pareja `lesson_id` y `reading_percent`; solo enteros decimales canónicos, sin coerción de espacios, hexadecimales, exponentes, campos repetidos, campos ajenos, archivos ni valores fuera de límites seguros de JavaScript.
 - La API valida además que la respuesta de la RPC sea un entero persistido entre la marca solicitada y 99; respuestas inesperadas no se notifican como guardadas.
 - Regresiones Node con casos positivos, negativos y ataques sintéticos; su mera inclusión en GitHub no implica que CI o E2E estén aprobados. Mantener separado desarrollo/QA, no activar en producción.
+
+## Paquete de promoción reversible · BORRADOR, 13/oct/2026
+
+- `docs/operations/drafts/academic-checkpoint-promotion-20261013.DRAFT.sql`: plan SQL DDL revisable con el mismo esquema que la fundación local; exige **dos banderas transaccionales** exclusivas del ensayo PostgreSQL 17 sin red. Nunca ejecutar como migración de producción.
+- `docs/operations/drafts/academic-checkpoint-rollback-20261013.DRAFT.sql`: reversión deliberadamente limitada a un checkpoint **sin registros**; si existe aunque sea una posición de lectura, aborta sin eliminarla. Solo retira la tabla y su RPC propias y utiliza `RESTRICT`, jamás `CASCADE`.
+- `tests/garciloga-academic-progress-promotion.test.mjs`: controla paridad DDL, guardias, rutas no productivas y contratos de reversión.
+- `scripts/qa-full-foundation-postgres-ci.sh` ejecuta dentro del contenedor descartable: rollback sin guardia denegado; rollback con datos rechazado sin pérdida; limpieza exclusiva de un dato ficticio; rollback vacío aprobado; promoción sin guardia denegada; promoción controlada aprobada; repetición bloqueada; invariantes de RLS y progreso verificado.
+- Procedimiento para una futura promoción real: **NO usar estos SQL tal cual**. Revisión de esquema y firmas en Supabase QA separado, creación de migración productiva nueva tras decisión explícita, captura de backup con restauración comprobada, estrategia de rollback sin pérdida de datos, E2E multisesión, revisión de seguridad/idiomas, aprobación del propietario. El feature flag continúa OFF.
+- La construcción del artefacto de migración/rollback cierra el **quinto entregable de desarrollo** del submódulo, sujeto a su CI exacta; no acredita controles E2E reales ni autoriza Zona de abordaje.
