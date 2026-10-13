@@ -315,3 +315,20 @@ test('student competency dashboard handles fewer than three measured axes access
   assert.match(student, /<th scope="row">\{c\.name\}<\/th>/);
   assert.match(student, /c\.expected === null \? '—'/);
 });
+
+test('role summaries never claim team health or certificates without evidence', () => {
+  const manager = readFileSync('app/inicio/manager-home.tsx', 'utf8');
+  const company = readFileSync('app/inicio/company-home.tsx', 'utf8');
+  const student = readFileSync('app/inicio/student-home.tsx', 'utf8');
+  // Empty teams and teams without assignments must not be called healthy.
+  assert.match(manager, /people\.length === 0 \? 'Todavía no hay personas en tu equipo\.'/);
+  assert.match(manager, /counts\.none === people\.length \? 'Aún no hay formación asignada al equipo\.'/);
+  assert.match(manager, /counts\.none > 0 \? 'No hay alertas registradas por ahora\.'/);
+  // A single competency cannot prove which competency has the greatest gap.
+  assert.match(company, /report\.competencies\.length > 1 \? report\.competencies\.at\(-1\)!\.name : '—'/);
+  assert.match(company, /report\.competencies\.length === 1 \? 'Se necesitan dos competencias para comparar'/);
+  // Zero, one, multiple and unavailable certificates have distinct UX copy.
+  assert.match(student, /data\.certificates === 0 \? 'Aún no tienes certificados\./);
+  assert.match(student, /data\.certificates === 1 \? 'Certificado obtenido/);
+  assert.match(student, /data\.certificates === null \? 'No pudimos consultar tus certificados/);
+});

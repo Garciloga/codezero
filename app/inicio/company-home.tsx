@@ -70,7 +70,7 @@ export default function CompanyHome({data}: {data: CompanyHomeData}) {
         <div className="inicio-kpi"><span className="inicio-kpi-label">Avance promedio</span><span className="inicio-kpi-value">{report.average === null ? '—' : `${report.average}%`}</span><span className="inicio-kpi-note">{report.peopleWithAssignments} con formación asignada</span></div>
         <div className="inicio-kpi"><span className="inicio-kpi-label">Actividades completas</span><span className="inicio-kpi-value">{report.completed}</span><span className="inicio-kpi-note">{`de ${report.total} asignadas`}</span></div>
         <div className="inicio-kpi"><span className="inicio-kpi-label">Competencias medidas</span><span className="inicio-kpi-value">{report.competencies.length}</span><span className="inicio-kpi-note">con al menos una calificación</span></div>
-        <div className="inicio-kpi accent"><span className="inicio-kpi-label">Mayor oportunidad</span><span className="inicio-kpi-value" style={{fontSize: 22}}>{report.competencies.at(-1)?.name ?? '—'}</span><span className="inicio-kpi-note">{report.competencies.length > 1 ? `${report.competencies.at(-1)!.average}/100 en promedio` : 'Aún sin datos suficientes'}</span></div>
+        <div className="inicio-kpi accent"><span className="inicio-kpi-label">Mayor oportunidad</span><span className="inicio-kpi-value" style={{fontSize: 22}}>{report.competencies.length > 1 ? report.competencies.at(-1)!.name : '—'}</span><span className="inicio-kpi-note">{report.competencies.length > 1 ? `${report.competencies.at(-1)!.average}/100 en promedio` : report.competencies.length === 1 ? 'Se necesitan dos competencias para comparar' : 'Aún sin competencias evaluadas'}</span></div>
       </div>
 
       <div className="inicio-row">

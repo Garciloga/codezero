@@ -178,7 +178,7 @@ export default function StudentHome({data}: {data: StudentHomeData}) {
         <section className="inicio-card board" aria-labelledby="logros-title">
           <h2 id="logros-title">Logros y certificados</h2>
           <p className="inicio-kpi-value" style={{color: '#fff'}}>{data.certificates ?? '—'}</p>
-          <p className="inicio-muted">{data.certificates === null ? 'No pudimos consultar tus certificados en este momento.' : data.certificates === 1 ? 'Certificado obtenido. Tiene un código que cualquiera puede verificar.' : 'Certificados obtenidos. Cada uno tiene un código que cualquiera puede verificar.'}</p>
+          <p className="inicio-muted">{data.certificates === null ? 'No pudimos consultar tus certificados en este momento.' : data.certificates === 0 ? 'Aún no tienes certificados. Revisa los requisitos de certificación de tu ruta.' : data.certificates === 1 ? 'Certificado obtenido. Tiene un código que cualquiera puede verificar.' : 'Certificados obtenidos. Cada uno tiene un código que cualquiera puede verificar.'}</p>
           <Link prefetch={false} className="inicio-btn" href="/certificates">Ver mis certificados</Link>
         </section>
       </div>

@@ -1998,5 +1998,10 @@
   "Competencia": "Competency",
   "Nivel actual": "Current level",
   "Esperado": "Expected",
-  "El radar aparece a partir de tres competencias evaluadas. Completa actividades para obtener evidencias revisadas.": "The radar appears once three competencies have been assessed. Complete activities to build reviewed evidence."
+  "El radar aparece a partir de tres competencias evaluadas. Completa actividades para obtener evidencias revisadas.": "The radar appears once three competencies have been assessed. Complete activities to build reviewed evidence.",
+  "Todavía no hay personas en tu equipo.": "There are no people on your team yet.",
+  "Aún no hay formación asignada al equipo.": "No training has been assigned to your team yet.",
+  "No hay alertas registradas por ahora.": "There are no recorded alerts at the moment.",
+  "Se necesitan dos competencias para comparar": "At least two competencies are needed for comparison",
+  "Aún no tienes certificados. Revisa los requisitos de certificación de tu ruta.": "You don't have any certificates yet. Review your learning path's certification requirements."
 }

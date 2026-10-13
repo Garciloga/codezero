@@ -1998,5 +1998,10 @@
   "Competencia": "Competência",
   "Nivel actual": "Nível atual",
   "Esperado": "Esperado",
-  "El radar aparece a partir de tres competencias evaluadas. Completa actividades para obtener evidencias revisadas.": "O radar aparece a partir de três competências avaliadas. Conclua atividades para obter evidências revisadas."
+  "El radar aparece a partir de tres competencias evaluadas. Completa actividades para obtener evidencias revisadas.": "O radar aparece a partir de três competências avaliadas. Conclua atividades para obter evidências revisadas.",
+  "Todavía no hay personas en tu equipo.": "Ainda não há pessoas na sua equipe.",
+  "Aún no hay formación asignada al equipo.": "Ainda não há formação atribuída à sua equipe.",
+  "No hay alertas registradas por ahora.": "Não há alertas registrados no momento.",
+  "Se necesitan dos competencias para comparar": "São necessárias pelo menos duas competências para comparar",
+  "Aún no tienes certificados. Revisa los requisitos de certificación de tu ruta.": "Você ainda não tem certificados. Consulte os requisitos de certificação da sua trilha."
 }

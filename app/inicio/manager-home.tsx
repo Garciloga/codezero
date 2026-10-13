@@ -50,7 +50,7 @@ export default function ManagerHome({data}: {data: ManagerHomeData}) {
         <div className="inicio-hero-main">
           <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
             <p className="inicio-eyebrow"><span translate="no">{data.organizationName}</span> · {people.length} {people.length === 1 ? 'persona' : 'personas'}</p>
-            <h1>{data.greeting}, <span translate="no">{data.name}</span>. {attention === 0 ? 'Tu equipo va en ritmo.' : attention === 1 ? '1 persona necesita tu atención.' : `${attention} personas necesitan tu atención.`}</h1>
+            <h1>{data.greeting}, <span translate="no">{data.name}</span>. {people.length === 0 ? 'Todavía no hay personas en tu equipo.' : attention === 0 ? (counts.none === people.length ? 'Aún no hay formación asignada al equipo.' : counts.none > 0 ? 'No hay alertas registradas por ahora.' : 'Tu equipo va en ritmo.') : attention === 1 ? '1 persona necesita tu atención.' : `${attention} personas necesitan tu atención.`}</h1>
           </div>
           <div className="inicio-chips">
             <Link prefetch={false} className="inicio-btn" href={data.base + '/assign'}>Asignar aprendizaje</Link>
