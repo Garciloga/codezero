@@ -7,6 +7,10 @@ on:
   pull_request:
     paths:
       - scripts/garciloga-local-qa-preflight.mjs
+      - scripts/garciloga-local-account-convert.mjs
+      - scripts/qa-account-postgres-ci.sh
+      - supabase/local_qa_drafts/010_account_foundation.sql
+      - tests/garciloga-local-account-convert.test.mjs
       - scripts/garciloga-local-port-audit.mjs
       - scripts/garciloga-local-schema-inventory.mjs
       - scripts/garciloga-local-db-readiness.mjs
@@ -83,6 +87,8 @@ jobs:
         run: node --test tests/garciloga-local-effective-privileges.test.mjs
       - name: Data API effective grants inventory for local public tables (offline)
         run: node --test tests/garciloga-local-data-api-access.test.mjs
+      - name: Local account conversion static safety and SQL guard contracts
+        run: node --test tests/garciloga-local-account-convert.test.mjs
       - name: Ensure migrations stay disabled
         run: |
           node --input-type=module -e '
@@ -93,3 +99,13 @@ jobs:
             if (directive !== "enabled = false") process.exit(2);
             console.log("PASS local migrations stay disabled; this is not an E2E certification");
           '
+
+  disposable-account-pg17:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout local QA draft
+        uses: actions/checkout@v7
+      - name: Verify account SQL with disposable isolated Postgres 17
+        env:
+          GARCILOGA_DISPOSABLE_PG_REHEARSAL: "1"
+        run: bash scripts/qa-account-postgres-ci.sh
