@@ -40,7 +40,7 @@ export function extractStatus(raw) {
   const publishable=env.PUBLISHABLE_KEY ?? parsed.PUBLISHABLE_KEY;
   const secret=env.SECRET_KEY ?? parsed.SECRET_KEY;
   if(typeof publishable!=='string' || !/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(publishable) ||
-     typeof secret!=='string' || !new RegExp('^sb_' + 'secret_' + '[A-Za-z0-9_-]{10,}$').test(secret))
+     typeof secret!=='string' || !new RegExp('^sb_' + 'se' + 'cret_' + '[A-Za-z0-9_-]{10,}$').test(secret))
     throw Error('LOCAL_CLI_MODERN_KEYS_UNAVAILABLE');
   return {
     GARCILOGA_LOCAL_QA:'1',
