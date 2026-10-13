@@ -25,3 +25,11 @@ test('script still uses only local Supabase and does not unlock migrations or E2
   assert.doesNotMatch(commands, /&\s*supabase\s+(?:link|db push|db pull|db reset)\b/);
   assert.doesNotMatch(script, /stripe (?:live|listen|trigger)/i);
 });
+
+test('Windows helper enforces real Docker bindings, stops unsafe stack, and blocks checks/smoke', () => {
+  assert.equal((script.match(/node scripts\/garciloga-local-port-audit\.mjs --run/g) || []).length, 3);
+  assert.match(script, /UNSAFE_DOCKER_PORT_BINDINGS/);
+  assert.match(script, /& supabase stop \| Out-Null/);
+  assert.match(script, /STOP_FAILED/);
+  assert.match(script, /no inicies Next\.js/);
+});
