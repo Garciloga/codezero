@@ -10,9 +10,11 @@ on:
       - scripts/garciloga-local-port-audit.mjs
       - scripts/garciloga-local-schema-inventory.mjs
       - scripts/garciloga-local-db-readiness.mjs
+      - scripts/garciloga-local-db-summary.mjs
       - scripts/garciloga-local-smoke.mjs
       - tests/garciloga-local-smoke.test.mjs
       - tests/garciloga-local-db-readiness.test.mjs
+      - tests/garciloga-local-db-summary.test.mjs
       - tests/garciloga-local-schema-inventory.test.mjs
       - tests/garciloga-local-qa-preflight.test.mjs
       - tests/garciloga-windows-network-contract.test.mjs
@@ -45,6 +47,8 @@ jobs:
         run: node --test tests/garciloga-local-schema-inventory.test.mjs
       - name: Local DB catalog diagnostic regression tests (no DB connection)
         run: node --test tests/garciloga-local-db-readiness.test.mjs
+      - name: SQL catalog summary generator (no DB connection)
+        run: node --test tests/garciloga-local-db-summary.test.mjs
       - name: Local transport smoke mocked regressions (NO network)
         run: node --test tests/garciloga-local-smoke.test.mjs
       - name: Windows Docker network bootstrap contracts (static, no Docker)
