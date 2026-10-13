@@ -48,8 +48,9 @@ language sql security invoker set search_path='' as $fn$
   select id from public.notification_email_outbox
   where attempts < 5 and next_attempt_at <= now() and
    (status='pending' or (status='sending' and locked_at < now()-interval '15 minutes'))
-  order by created_at,id for update skip locked
+  order by created_at,id
   limit least(greatest(coalesce(p_limit,0),0),20)
+  for update skip locked
  )
  update public.notification_email_outbox q
  set status='sending', attempts=attempts+1, locked_at=now(), last_error_code=null
