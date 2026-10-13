@@ -81,6 +81,12 @@ Con `Ready`, abrir `http://127.0.0.1:3000/profile`, refrescar. Deben reaparecer 
 
 **Siguiente comprobación segura:** abrir `http://127.0.0.1:3000/dashboard`, verificar saludo con el nombre correcto y que no se muestre ruta completada con progreso 0 %. Posteriormente, con contraseña QA disponible y sin compartirla, usar botón Salir, revisar redirección de ruta protegida e ingresar otra vez como el mismo usuario sintético.
 
+## Reingreso reportado y dashboard restaurado · evidencia humana posterior
+
+El propietario informó **«Lo logramos»** tras la instrucción de cerrar sesión y volver a entrar; aportó captura del dashboard `http://127.0.0.1:3000/dashboard` donde aparecen el nombre sintético `Prueba Garciloga 01`, plan `free`, navegación, `0` niveles, `0h`, `0%` y el mensaje corregido **«Aún no hay actividades disponibles»**. **Aprobado:** renderizado del dashboard y consulta del perfil/plan en sesión autenticada, con reingreso reportado por el responsable. La imagen no demuestra por sí sola que la ruta estuviera bloqueada al cerrar sesión; ese control y el flujo de recuperación de contraseña requieren ensayos explícitos antes de certificación.
+
+**No listo todavía para clientes:** catálogo de lecciones local aparece sin actividades publicadas/asignadas; hay que diagnosticar si faltan datos o permisos (sin extrapolar a producción). `e2e_certified=false`, `production_approved=false`.
+
 ## Límites de certificación
 
 La existencia del usuario, confirmación de correo y sesión local están sustentadas; **no** se ha comprobado aún un cierre de sesión seguido de nuevo acceso, recuperación de contraseña, aislamiento entre dos identidades ni los recorridos completos. Se conserva `e2e_certified=false`, `production_approved=false`; sin despliegue ni permisos de pago. La compatibilidad del conjunto de módulos del producto sigue incompleta.
