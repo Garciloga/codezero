@@ -8,6 +8,9 @@ import * as classification from "../lib/subscription-classification.ts";
 // This is deliberately NOT evidence of a Stripe Test E2E purchase.
 const events = [];
 let chosenPrices = [];
+let chosenSubscriptionStatus = "active";
+let chosenSubscriptionCustomer = "cus_fixture";
+let chosenSubscriptionOwner = "fixture-user";
 const writes = [];
 const subscriptionsRequested = [];
 
@@ -16,7 +19,9 @@ class StripeStub {
     this.webhooks = {constructEvent: () => events.shift()};
     this.subscriptions = {retrieve: async (id) => {
       subscriptionsRequested.push(id);
-      return {id,items:{data:chosenPrices.map(id=>({price:{id}}))}};
+      return {id,status:chosenSubscriptionStatus,customer:chosenSubscriptionCustomer,
+        metadata:chosenSubscriptionOwner === null ? {} : {user_id:chosenSubscriptionOwner},
+        items:{data:chosenPrices.map(id=>({price:{id}}))}};
     }};
   }
 }
@@ -68,17 +73,29 @@ test("checkout webhook refuses tier upgrades without a matching real subscriptio
       {claim:"starter",prices:["price_starter","price_pro"],status:500,stored:null},
       {claim:"enterprise",prices:["price_unknown"],status:500,stored:null},
       {claim:"starter",prices:["price_starter"],status:200,stored:"starter"},
-      {claim:"pro",prices:["price_pro"],status:200,stored:"pro"}
+      {claim:"pro",prices:["price_pro"],status:200,stored:"pro"},
+      {claim:"starter",prices:["price_starter"],subscriptionStatus:"canceled",status:500,stored:null},
+      {claim:"pro",prices:["price_pro"],subscriptionStatus:"incomplete",status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],subscriptionCustomer:"cus_other",status:500,stored:null},
+      {claim:"pro",prices:["price_pro"],subscriptionUser:"different-user",status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],subscriptionUser:null,status:500,stored:null},
+      {claim:"pro",prices:["price_pro"],sessionCustomer:null,status:500,stored:null},
+      {claim:"starter",prices:["price_starter"],subscriptionStatus:"trialing",status:200,stored:"starter"}
     ]) {
       writes.length=0;
       subscriptionsRequested.length=0;
       chosenPrices=scenario.prices;
+      chosenSubscriptionStatus=scenario.subscriptionStatus ?? "active";
+      chosenSubscriptionCustomer=scenario.subscriptionCustomer ?? "cus_fixture";
+      chosenSubscriptionOwner=Object.hasOwn(scenario,"subscriptionUser") ? scenario.subscriptionUser : "fixture-user";
       events.push({
         id:"evt_fixture_"+scenario.claim+"_"+scenario.prices.join("_"),
         type:"checkout.session.completed",
         data:{object:{
           metadata:{user_id:"fixture-user",plan_name:scenario.claim},
-          payment_status:"paid",customer:"cus_fixture",subscription:"sub_fixture"
+          payment_status:"paid",
+          customer:Object.hasOwn(scenario,"sessionCustomer") ? scenario.sessionCustomer : "cus_fixture",
+          subscription:"sub_fixture"
         }}
       });
       const result=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"test"}));
