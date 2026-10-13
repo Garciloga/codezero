@@ -68,3 +68,25 @@ La futura promoción exige revisión formal de migración aditiva, test de respa
 - `tests/garciloga-academic-progress-checkpoint.test.mjs` añade contratos de ruta y escenarios deterministas con `isLessonUnlocked`. Su ejecución local o remota debe verificarse para el HEAD exacto; los tests estáticos no sustituyen pruebas HTTP con sesiones y SQL reales.
 
 **Alcance de QA y dependencias:** desarrollo en DRAFT; workflow académico configurado para la rama especializada. Quedan pendientes integración/QA de dos sesiones y lecciones previas, Supabase QA separado, navegadores/Android, seguridad integrada y revisión final del Frente 1. No se ha movido a Zona #76, no hay merge ni despliegue.
+
+## Frente académico · integridad de la evidencia, orden editorial y repaso histórico · 13/oct/2026
+
+**Objetivo:** que no exista avance por deducción cuando falla una lectura y que la definición de prerrequisitos sea verificable incluso ante contenido editorial incoherente. Cambios en el mismo [PR #83](https://github.com/Garciloga/codezero/pull/83) (base PR #77).
+
+### Contrato técnico consolidado
+
+1. `lib/lesson-gate.ts`: resultados de `lessons`, `lesson_progress`, `exercises` y `exercise_attempts` son obligatorios y deben carecer de errores; cualquier lectura fallida aborta con `ACADEMIC_PROGRESS_UNAVAILABLE` sin fabricar un estado 0 %. Todas las rutas que usan este control quedan protegidas contra evidencia parcial.
+2. Posiciones duplicadas de `sort_order` entre lecciones publicadas de un mismo nivel son **error editorial bloqueante** (`ACADEMIC_LESSON_ORDER_INVALID`); la consulta añade orden `id` secundario para reproducibilidad, sin convertir colisiones en prerrequisitos arbitrarios.
+3. `POST /api/lessons/checkpoint`: si falla el lector de evidencia, devuelve `503 ACADEMIC_PROGRESS_UNAVAILABLE` antes de invocar la RPC; si la lección está bloqueada devuelve `403 LESSON_LOCKED`.
+4. RPC `record_academic_lesson_checkpoint` en SQL local/paquete de ensayo: rechaza colisiones de posiciones publicadas (`AMBIGUOUS_LESSON_ORDER`); en lecciones sin completar exige todas las anteriores aprobadas; respeta el repaso de lecciones **ya completadas** aun con lagunas heredadas de progresión. Se preserva la lectura monotónica 0–99 y no se alteran aprobaciones ni diplomas.
+5. La suite `tests/garciloga-academic-progress-checkpoint.test.mjs` verifica los contratos, mientras `scripts/qa-full-foundation-postgres-ci.sh` prueba rechazo por posiciones duplicadas y repaso histórico con datos sintéticos en PostgreSQL17 descartable.
+6. El workflow académico cubre PR apiladas contra la rama Draft, prueba Node focal y suite completa, TypeScript, Next build y PG17. **Resultados de CI se acreditan solo con el run y SHA final**.
+
+### Fronteras y riesgos
+
+- **Frente 1:** revisión de permiso del RPC, multiusuario Auth/RLS con Supabase QA separado y compatibilidad con migraciones reales; no mover SQL de esta rama a `supabase/migrations` ni activar flags.
+- **Frente 3:** si una edición introduce `sort_order` duplicado en lecciones publicadas, mostrar un error editorial y no representar un nivel como completado. Confirmar UX en tres navegadores/Android y traducciones.
+- **Frente 2:** calificación en actividades/exámenes, revisión pedagógica de rutas y criterio humano de certificación siguen independientes del marcador de lectura.
+- **QA:** los controles offline y el build de GitHub Actions no sustituyen el recorrido HTTP+SQL real de dos usuarios con reingreso en entorno separado ni la autorización de release.
+
+**Estatus:** cambios de código en borrador. Sin merge a main, activación, migración remota, cambios a Zona de abordaje #76 o despliegue.
