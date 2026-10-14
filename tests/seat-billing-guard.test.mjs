@@ -130,6 +130,37 @@ test("pending Stripe update preserves previously paid seat capacity",async()=>{
   assert.equal(await syncSeatSubscription(stripe,{...subscription(),pending_update:{}}),true);
   assert.equal(operations.length,0);
 });
+test("deleted subscription revokes paid seat access even with pending quantity update",async()=>{
+  currentOrder=order({linked:true});operations.length=0;
+  const snapshot={...subscription(),pending_update:{items:[]},status:"canceled"};
+  assert.equal(await syncSeatSubscription(stripe,snapshot,true),true);
+  const calls=operations.filter(x=>x.operation==="rpc");
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].args.p_active,false);
+  assert.equal(calls[0].args.p_paid,true);
+});
+
+test("canceled subscription without a deletion event cannot bypass revocation with pending_update",async()=>{
+  currentOrder=order({linked:true});operations.length=0;
+  const snapshot={...subscription(),pending_update:{items:[]},status:"canceled"};
+  assert.equal(await syncSeatSubscription(stripe,snapshot),true);
+  const calls=operations.filter(x=>x.operation==="rpc");
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].args.p_active,false);
+});
+
+test("deleted subscription with pending_update and invalid items revokes organization directly",async()=>{
+  currentOrder=order({linked:true});operations.length=0;
+  const snapshot={...subscription([]),pending_update:{items:[]},status:"canceled"};
+  assert.equal(await syncSeatSubscription(stripe,snapshot,true),true);
+  assert.equal(operations.filter(x=>x.operation==="rpc").length,0);
+  const revoked=operations.filter(x=>x.operation==="update");
+  assert.equal(revoked.length,1);
+  assert.equal(revoked[0].table,"organization_contracts");
+  assert.equal(revoked[0].values.active,false);
+  assert.equal(revoked[0].filters.organization_id,"org_fixture");
+});
+
 test.after(()=>{
   if(envStarter===undefined)delete process.env.STRIPE_STARTER_PRICE_ID;
   else process.env.STRIPE_STARTER_PRICE_ID=envStarter;
