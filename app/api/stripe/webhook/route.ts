@@ -170,6 +170,7 @@ export async function POST(req: Request) {
           }
 
           const grant = {
+            catalog_key: "ai_tutor",
             status: "active",
             stripe_customer_id: customerId,
             current_price_id: actualTutorPrice,
