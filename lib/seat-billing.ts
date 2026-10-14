@@ -18,6 +18,16 @@ export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Sub
  if(!order)return false;
  const customer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
  if(order.stripe_subscription_id&&order.stripe_subscription_id!==subscription.id||order.stripe_customer_id&&order.stripe_customer_id!==customer)throw Error('SEAT_OWNER_MISMATCH');
+ // A delayed Stripe event for a replaced subscription must not modify a
+ // newer enterprise contract. This read guard is defense in depth; the
+ // matching draft RPC migration enforces this invariant under row lock.
+ if(order.organization_id){
+  const linked=await admin.from('organization_contracts').select('reference')
+   .eq('organization_id',order.organization_id).maybeSingle();
+  if(linked.error)throw linked.error;
+  if(!linked.data||linked.data.reference!==subscription.id)
+   throw Error('SEAT_CONTRACT_SUBSCRIPTION_MISMATCH');
+ }
  // Preserve paid capacity only while an ACTIVE subscription awaits a
  // quantity-change payment. A deleted/canceled subscription must never retain
  // organizational access just because its snapshot carries pending_update.
@@ -29,7 +39,13 @@ export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Sub
  if(!base||!validSeatQuantity(base.quantity)||!validSeatPrice(base.price,BASE_PRICES[plan])){
   // A metadata-only event during first migration still has the personal quantity.
   // An existing company with invalid billing must lose access instead of retaining old capacity.
-  if(order.organization_id){const revoked=await admin.from('organization_contracts').update({active:false,updated_at:new Date().toISOString()}).eq('organization_id',order.organization_id);if(revoked.error)throw revoked.error;}
+  if(order.organization_id){
+   const revoked=await admin.from('organization_contracts')
+    .update({active:false,updated_at:new Date().toISOString()},{count:'exact'})
+    .eq('organization_id',order.organization_id).eq('reference',subscription.id);
+   if(revoked.error)throw revoked.error;
+   if(revoked.count!==1)throw Error('SEAT_CONTRACT_LINK_CHANGED');
+  }
   return true;
  }
  const latest=typeof subscription.latest_invoice==='string'?await stripe.invoices.retrieve(subscription.latest_invoice):subscription.latest_invoice;
