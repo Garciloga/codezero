@@ -25,12 +25,12 @@ const db={
         );
         return {data:found?currentOrder:null,error:null};
       },
-      update(values){
+      update(values,options){
         const scoped={};
         const query={
           eq(field,value){scoped[field]=value;return query;},
           then(resolve,reject){
-            operations.push({operation:"update",table,values,filters:scoped});
+            operations.push({operation:"update",table,values,options,filters:scoped});
             return Promise.resolve({error:null,count:table==="organization_contracts"?contractRevocationRows:null}).then(resolve,reject);
           }
         };
