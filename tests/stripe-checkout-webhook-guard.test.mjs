@@ -423,3 +423,56 @@ test("combined base subscriptions never overwrite a separately purchased Tutor",
     if(oldWebhook===undefined)delete process.env[eventKeyName];else process.env[eventKeyName]=oldWebhook;
   }
 });
+
+
+test("Tutor scheduling preserves the purchased phase, existing schedules and cancellation",async()=>{
+  const key=["STRIPE","SECRET","KEY"].join("_");
+  const webhookKey=["STRIPE","WEBHOOK","SECRET"].join("_");
+  const laterKey=["STRIPE","AI","TUTOR","MONTH3PLUS","PRICE","ID"].join("_");
+  const originalKey=process.env[key], originalWebhook=process.env[webhookKey];
+  const originalLater=process.env[laterKey];
+  process.env[key]="fixture_only";process.env[webhookKey]="fixture_only";
+  process.env[laterKey]="price_tutor_phase3_fixture";
+  try {
+    const cases=[
+      {price:"price_tutor_fixture",schedule:null,cancel:false,linked:null,calls:2},
+      {price:"price_tutor_phase3_fixture",schedule:null,cancel:false,linked:null,calls:0},
+      {price:"price_tutor_fixture",schedule:null,cancel:true,linked:null,calls:0},
+      {price:"price_tutor_fixture",schedule:"sched_existing",cancel:false,linked:null,calls:0},
+      {price:"price_tutor_fixture",schedule:null,cancel:false,linked:"sched_linked",calls:0}
+    ];
+    for(const [i,scenario] of cases.entries()){
+      chosenPrices=[scenario.price];chosenSubscriptionStatus="active";
+      chosenSubscriptionCustomer="cus_fixture";chosenSubscriptionOwner="fixture-user";
+      chosenSubscriptionSchedule=scenario.schedule;
+      chosenSubscriptionCancel=scenario.cancel;
+      chosenExistingAddon=scenario.linked?{stripe_subscription_id:"sub_fixture",stripe_schedule_id:scenario.linked}:null;
+      tutorScheduleCalls.length=0;writes.length=0;
+      events.push({id:"evt_tutor_schedule_guard_"+i,type:"checkout.session.completed",
+        data:{object:{metadata:{user_id:"fixture-user",addon_key:"ai_tutor"},
+          payment_status:"paid",customer:"cus_fixture",subscription:"sub_fixture"}}});
+      const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
+      assert.equal(response.status,200,JSON.stringify(scenario));
+      assert.equal(tutorScheduleCalls.length,scenario.calls,JSON.stringify(scenario));
+      if(scenario.calls){
+        const [create,update]=tutorScheduleCalls;
+        assert.equal(create.operation,"create");
+        assert.equal(create.data.from_subscription,"sub_fixture");
+        assert.ok(create.opts.idempotencyKey.includes("sub_fixture"));
+        assert.equal(update.operation,"update");
+        assert.equal(update.data.phases[0].items[0].price,"price_tutor_fixture");
+        assert.equal(update.data.phases[1].items[0].price,"price_tutor_phase3_fixture");
+        assert.ok(update.opts.idempotencyKey.includes("sub_fixture"));
+        const assigned=writes.find(w=>w.table==="account_addons"&&w.value?.stripe_schedule_id==="sub_sched_fixture");
+        assert.ok(assigned,"persist schedule only for the currently linked subscription");
+        assert.ok(assigned.filters.some(x=>x.column==="stripe_subscription_id"&&x.match==="sub_fixture"));
+      }
+    }
+  } finally {
+    chosenSubscriptionSchedule=null;chosenSubscriptionCancel=false;chosenExistingAddon=null;
+    chosenPrices=[];chosenSubscriptionStatus="active";chosenSubscriptionCustomer="cus_fixture";chosenSubscriptionOwner="fixture-user";
+    if(originalKey===undefined)delete process.env[key];else process.env[key]=originalKey;
+    if(originalWebhook===undefined)delete process.env[webhookKey];else process.env[webhookKey]=originalWebhook;
+    if(originalLater===undefined)delete process.env[laterKey];else process.env[laterKey]=originalLater;
+  }
+});
