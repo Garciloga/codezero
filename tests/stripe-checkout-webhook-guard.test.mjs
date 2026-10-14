@@ -441,6 +441,8 @@ test("Tutor scheduling preserves the purchased phase, existing schedules and can
       {price:"price_tutor_phase3_fixture",schedule:null,cancel:false,linked:null,calls:0},
       {price:"price_tutor_fixture",schedule:null,cancel:true,linked:null,calls:0},
       {price:"price_tutor_fixture",schedule:"sched_existing",cancel:false,linked:null,calls:0},
+      {price:"price_tutor_fixture",schedule:{id:"sched_expanded"},cancel:false,linked:null,calls:0},
+      {price:"price_tutor_fixture",schedule:"sched_existing",cancel:false,linked:"sched_linked",calls:0},
       {price:"price_tutor_fixture",schedule:null,cancel:false,linked:"sched_linked",calls:0}
     ];
     for(const [i,scenario] of cases.entries()){
@@ -456,6 +458,19 @@ test("Tutor scheduling preserves the purchased phase, existing schedules and can
       const response=await POST(new Request("https://example.test/api/stripe/webhook",{method:"POST",body:"fixture"}));
       assert.equal(response.status,200,JSON.stringify(scenario));
       assert.equal(tutorScheduleCalls.length,scenario.calls,JSON.stringify(scenario));
+      if(scenario.schedule){
+        const id=typeof scenario.schedule==="string"?scenario.schedule:scenario.schedule.id;
+        const saved=writes.find(x=>x.table==="account_addons"&&x.value?.stripe_schedule_id===id);
+        assert.ok(saved,"the already-linked Stripe schedule must be persisted locally");
+        if(saved.operation==="update")
+          assert.ok(saved.filters.some(x=>x.column==="stripe_subscription_id"&&x.match==="sub_fixture"));
+      }
+      if(scenario.linked && !scenario.schedule){
+        const update=writes.find(x=>x.table==="account_addons"&&x.operation==="update");
+        assert.ok(update,"existing addon must be updated without creating schedule");
+        assert.ok(!Object.hasOwn(update.value,"stripe_schedule_id"),
+          "without a provider schedule, an existing local schedule must be retained");
+      }
       if(scenario.calls){
         const [create,update]=tutorScheduleCalls;
         assert.equal(create.operation,"create");
