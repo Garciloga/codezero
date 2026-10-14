@@ -364,6 +364,8 @@ test("Tutor Checkout verifies current Stripe identity and cannot replace another
         assert.ok(action.filters.some(x=>x.column==="stripe_subscription_id"&&x.match==="sub_fixture"));
       }
       if(scenario.kind==="insert")assert.equal(addonWrites[0].operation,"insert");
+      if(scenario.kind)assert.equal(addonWrites[0].value.catalog_key,"ai_tutor",
+        "all verified Tutor grants must map to the configured addon catalog");
       const webhookFinal=writes.filter(x=>x.table==="stripe_webhook_events"&&x.value?.status=== (scenario.expected===200?"processed":"failed"));
       assert.ok(webhookFinal.length>=1,"delivery status must be persisted");
     }
