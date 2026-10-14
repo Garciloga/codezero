@@ -1,0 +1,150 @@
+/* Garciloga Android / narrow WebView polish (2026-10-14).
+   Responsive presentation only: no session, billing, course or role logic. */
+@media (max-width: 639px) {
+  html[data-design="vivo"] .public-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 9px;
+    padding: 10px 16px 12px;
+  }
+  html[data-design="vivo"] .public-brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    max-width: 172px;
+    width: 100%;
+    margin: 0;
+  }
+  html[data-design="vivo"] .public-brand .brand-logo {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+  }
+  /* Signed-in users have one panel CTA; keep it beside the logo. */
+  html[data-design="vivo"] .public-header[data-authenticated="true"] .public-auth {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    justify-content: flex-end;
+    justify-self: end;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  html[data-design="vivo"] .public-auth .btn {
+    min-height: 44px;
+    max-width: 155px;
+    padding: 10px 13px;
+    font-size: .875rem;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+    border-radius: 999px;
+  }
+  html[data-design="vivo"] .public-mobile-menu,
+  html[data-design="vivo"] .public-mobile-menu[open] {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    width: 100% !important;
+    margin: 0;
+  }
+  html[data-design="vivo"] .public-mobile-menu summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 46px;
+    max-width: 100%;
+    padding: 10px 13px;
+    font-size: clamp(.8125rem, 3.3vw, .9375rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  html[data-design="vivo"] .public-mobile-menu .public-nav {
+    max-height: min(66dvh, 460px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html[data-design="vivo"] .public-header-inner .language-selector,
+  html[data-design="vivo"] .public-header-inner:has(.public-mobile-menu[open]) .language-selector {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    width: min(31vw, 112px);
+    min-width: 0;
+    max-width: 112px;
+    margin: 0;
+    padding: 0;
+  }
+  html[data-design="vivo"] .public-header-inner .language-selector select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 9px;
+    font-size: .8125rem;
+    border-radius: 14px;
+  }
+  /* Two account actions (guests) need their own row. Never squeeze or hide login. */
+  html[data-design="vivo"] .public-header[data-authenticated="false"] .public-auth {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    justify-self: stretch;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  html[data-design="vivo"] .public-header[data-authenticated="false"] .public-mobile-menu,
+  html[data-design="vivo"] .public-header[data-authenticated="false"] .public-mobile-menu[open],
+  html[data-design="vivo"] .public-header[data-authenticated="false"] .language-selector,
+  html[data-design="vivo"] .public-header[data-authenticated="false"] .public-header-inner:has(.public-mobile-menu[open]) .language-selector {
+    grid-row: 3;
+  }
+  /* Large desktop headline was effectively 80px in Android WebView.
+     Reclaim the first viewport without shrinking touch targets. */
+  html[data-design="vivo"] .public-site .public-home .public-hero {
+    padding-block: 28px 38px;
+    gap: 20px;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-hero h1 {
+    font-size: clamp(2rem, 8.8vw, 2.85rem);
+    line-height: 1.09;
+    letter-spacing: -.035em;
+    text-wrap: pretty;
+    margin-bottom: 15px;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-hero > div > p {
+    font-size: 1rem;
+    line-height: 1.55;
+    margin-block: 0 12px;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-hero > div > p.muted {
+    font-size: .9375rem;
+  }
+  html[data-design="vivo"] .public-home .public-actions {
+    margin-top: 20px;
+    gap: 10px;
+  }
+  html[data-design="vivo"] .public-home .public-hero .public-actions .btn {
+    flex: 1 1 140px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: .9375rem;
+    border-radius: 16px;
+  }
+}
+@media (max-width: 359px) {
+  html[data-design="vivo"] .public-brand { max-width: 140px; }
+  html[data-design="vivo"] .public-auth .btn { padding-inline: 10px; font-size: .8125rem; }
+  html[data-design="vivo"] .public-mobile-menu summary { padding-inline: 9px; }
+  html[data-design="vivo"] .public-header-inner { column-gap: 8px; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .public-mobile-menu summary { transition: none; }
+}
