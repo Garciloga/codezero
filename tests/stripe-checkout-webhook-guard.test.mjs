@@ -12,6 +12,9 @@ let chosenPrices = [];
 let chosenSubscriptionStatus = "active";
 let chosenSubscriptionCustomer = "cus_fixture";
 let chosenSubscriptionOwner = "fixture-user";
+let chosenSubscriptionSchedule = null;
+let chosenSubscriptionCancel = false;
+const tutorScheduleCalls = [];
 let chosenProfileRows = 1;
 let chosenWebhookClaim = null;
 let chosenWebhookInsertConflict = false;
@@ -29,9 +32,20 @@ class StripeStub {
     this.subscriptions = {retrieve: async (id) => {
       subscriptionsRequested.push(id);
       return {id,status:chosenSubscriptionStatus,customer:chosenSubscriptionCustomer,
+        schedule:chosenSubscriptionSchedule,cancel_at_period_end:chosenSubscriptionCancel,
         metadata:chosenSubscriptionOwner === null ? {} : {user_id:chosenSubscriptionOwner},
         items:{data:chosenPrices.map(id=>({price:{id}}))}};
     }};
+    this.subscriptionSchedules = {
+      create: async (data,opts) => {
+        tutorScheduleCalls.push({operation:"create",data,opts});
+        return {id:"sub_sched_fixture",current_phase:{start_date:1790000000,end_date:1792600000}};
+      },
+      update: async (id,data,opts) => {
+        tutorScheduleCalls.push({operation:"update",id,data,opts});
+        return {id};
+      }
+    };
   }
 }
 const nextResponse = {json:(value,init={})=>Response.json(value,{status:init.status||200,headers:init.headers})};
@@ -77,6 +91,9 @@ const deps = {
 // Build the key dynamically to avoid writing real credential values.
 const tutorPriceKey=["STRIPE","AI","TUTOR","MONTH1","PRICE","ID"].join("_");
 const previousTutorPrice=process.env[tutorPriceKey];
+const laterPriceKey=["STRIPE","AI","TUTOR","MONTH3PLUS","PRICE","ID"].join("_");
+const previousLaterPrice=process.env[laterPriceKey];
+process.env[laterPriceKey]="price_tutor_phase3_fixture";
 process.env[tutorPriceKey]="price_tutor_fixture";
 const code = ts.transpileModule(fs.readFileSync("app/api/stripe/webhook/route.ts","utf8"), {
   compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,esModuleInterop:true}
@@ -89,6 +106,8 @@ new Function("require","module","exports",code)((name)=>{
 const {POST} = moduleObj.exports;
 if (previousTutorPrice===undefined) delete process.env[tutorPriceKey];
 else process.env[tutorPriceKey]=previousTutorPrice;
+if(previousLaterPrice===undefined) delete process.env[laterPriceKey];
+else process.env[laterPriceKey]=previousLaterPrice;
 
 test("checkout webhook refuses tier upgrades without a matching real subscription price",async()=>{
   // Use computed names for strictly fictitious values: no credential literals
@@ -365,7 +384,7 @@ test("combined base subscriptions never overwrite a separately purchased Tutor",
   process.env[signingKeyName]="fixture_only";
   process.env[eventKeyName]="fixture_only";
   try{
-    chosenBaseOwner="fixture-user";
+    chosenBaseOwner={id:"fixture-user"};
     chosenProfileRows=1;
     for(const scenario of [
       {prior:null,conflict:true,expected:500,operation:"insert"},
