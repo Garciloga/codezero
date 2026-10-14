@@ -588,7 +588,40 @@ class MainActivity : Activity() {
         }
     }
 
+    private var backActionPending = false
+
+    /**
+     * Atrás cierra primero un menú expandido, como en una app Android.
+     * Evita abandonar por accidente una lección al cerrar el menú móvil.
+     * El resultado JS es solo un booleano de interfaz: no autoriza operaciones.
+     */
     private fun navigateBack() {
+        if (backActionPending) return
+        val url = browser.url
+        if (url == null || !isTrustedOrigin(Uri.parse(url))) {
+            navigateInHistory()
+            return
+        }
+        backActionPending = true
+        val script = """
+            (function() {
+              var publicMenu = document.querySelector('.public-mobile-menu[open]');
+              var appMenu = matchMedia('(max-width:900px)').matches
+                ? document.querySelector('.vivo-mobile-navigation[open]') : null;
+              var menu = publicMenu || appMenu;
+              if (!menu) return false;
+              menu.open = false;
+              return true;
+            })()
+        """.trimIndent()
+        browser.evaluateJavascript(script) { closed ->
+            backActionPending = false
+            if (isFinishing || isDestroyed) return@evaluateJavascript
+            if (closed != "true") navigateInHistory()
+        }
+    }
+
+    private fun navigateInHistory() {
         if (browser.canGoBack()) browser.goBack() else finish()
     }
 
