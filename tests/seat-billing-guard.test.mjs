@@ -7,6 +7,8 @@ import {validSeatPrice, validSeatQuantity} from "../lib/seat-policy.ts";
 // Isolated server handler contract. No Stripe API, user records, email,
 // production database, charges, or remote SQL are used by these fixtures.
 let currentOrder=null;
+let currentContractReference="sub_seats_fixture";
+let contractRevocationRows=1;
 const operations=[];
 const db={
   from(table){
@@ -15,6 +17,7 @@ const db={
       select(){return this;},
       eq(field,value){filters[field]=value;return this;},
       async maybeSingle(){
+        if(table==="organization_contracts")return {data:currentContractReference===null?null:{reference:currentContractReference},error:null};
         if(table!=="company_seat_orders")throw Error("Unexpected select "+table);
         const found=currentOrder && (
           filters.id===currentOrder.id ||
@@ -28,7 +31,7 @@ const db={
           eq(field,value){scoped[field]=value;return query;},
           then(resolve,reject){
             operations.push({operation:"update",table,values,filters:scoped});
-            return Promise.resolve({error:null}).then(resolve,reject);
+            return Promise.resolve({error:null,count:table==="organization_contracts"?contractRevocationRows:null}).then(resolve,reject);
           }
         };
         return query;
@@ -161,6 +164,36 @@ test("deleted subscription with pending_update and invalid items revokes organiz
   assert.equal(revoked[0].filters.organization_id,"org_fixture");
 });
 
+test("stale enterprise subscription events cannot alter a newer contract reference",async()=>{
+  for(const reference of ["sub_newer",null]){
+    currentOrder=order({linked:true});currentContractReference=reference;
+    operations.length=0;
+    await assert.rejects(
+      ()=>syncSeatSubscription(stripe,{...subscription(),status:"canceled"},true),
+      /SEAT_CONTRACT_SUBSCRIPTION_MISMATCH/
+    );
+    assert.equal(operations.length,0);
+  }
+  currentContractReference="sub_seats_fixture";
+});
+test("invalid seat revocation is scoped to the same Stripe contract reference",async()=>{
+  currentOrder=order({linked:true});currentContractReference="sub_seats_fixture";
+  contractRevocationRows=1;operations.length=0;
+  assert.equal(await syncSeatSubscription(stripe,subscription([]),true),true);
+  const revoked=operations.find(x=>x.operation==="update");
+  assert.equal(revoked?.options?.count,"exact");
+  assert.equal(revoked?.filters?.organization_id,"org_fixture");
+  assert.equal(revoked?.filters?.reference,"sub_seats_fixture");
+  assert.equal(revoked?.values.active,false);
+});
+test("contract replacement race on revoke raises retryable error",async()=>{
+  currentOrder=order({linked:true});currentContractReference="sub_seats_fixture";
+  contractRevocationRows=0;operations.length=0;
+  await assert.rejects(()=>syncSeatSubscription(stripe,subscription([]),true),
+    /SEAT_CONTRACT_LINK_CHANGED/);
+  assert.equal(operations.filter(x=>x.operation==="rpc").length,0);
+  contractRevocationRows=1;
+});
 test.after(()=>{
   if(envStarter===undefined)delete process.env.STRIPE_STARTER_PRICE_ID;
   else process.env.STRIPE_STARTER_PRICE_ID=envStarter;
