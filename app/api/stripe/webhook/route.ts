@@ -52,11 +52,13 @@ export async function POST(req: Request) {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
+  const { data: existing, error: lookupError } = await admin
     .from("stripe_webhook_events")
     .select("event_id,status,attempts,updated_at")
     .eq("event_id", event.id)
     .maybeSingle();
+
+  if (lookupError) return new Response("Webhook lookup failed", { status: 500 });
 
   if (existing?.status === "processed") {
     return Response.json({ received: true, duplicate: true });
@@ -67,21 +69,36 @@ export async function POST(req: Request) {
     existing.updated_at &&
     now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
   ) {
-    return Response.json({ received: true, processing: true });
+    // Another worker owns this event. A 2xx acknowledgement would cause
+    // Stripe to stop retrying even if that worker crashes before committing.
+    return new Response("Webhook processing in progress", {
+      status: 503, headers: { "Retry-After": "60" },
+    });
   }
 
+  // This claim version fences out expired/replaced workers. The conditional
+  // update is one PostgREST statement, so only one competing retry may win.
+  const claimedAttempt = existing ? Number(existing.attempts ?? 0) + 1 : 1;
   if (existing) {
-    const { error } = await admin
+    const { error, count } = await admin
       .from("stripe_webhook_events")
       .update({
         status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
+        attempts: claimedAttempt,
         last_error: null,
         updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
+      }, { count: "exact" })
+      .eq("event_id", event.id)
+      .eq("status", existing.status)
+      .eq("attempts", existing.attempts)
+      .eq("updated_at", existing.updated_at);
 
     if (error) return new Response("Webhook claim failed", { status: 500 });
+    if (count !== 1) {
+      return new Response("Webhook claim changed; retry delivery", {
+        status: 503, headers: { "Retry-After": "60" },
+      });
+    }
   } else {
     const { error } = await admin
       .from("stripe_webhook_events")
@@ -96,7 +113,11 @@ export async function POST(req: Request) {
 
     if (error) {
       if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
+        // Unique conflict is not proof of completion: the winner may still
+        // be processing. Ask Stripe to retry, then read the persisted status.
+        return new Response("Webhook claim in progress", {
+          status: 503, headers: { "Retry-After": "60" },
+        });
       }
       return new Response("Webhook claim failed", { status: 500 });
     }
@@ -117,26 +138,88 @@ export async function POST(req: Request) {
       }
 
       if (userId && addonKey === "ai_tutor") {
-        const subscriptionId =
-          typeof session.subscription === "string"
-            ? session.subscription
-            : session.subscription?.id ?? null;
+        const subscriptionId = typeof session.subscription === "string"
+          ? session.subscription : session.subscription?.id ?? null;
         const customerId = customerIdOf(session.customer);
-        const paymentConfirmed = session.payment_status === "paid";
 
-        if (subscriptionId && paymentConfirmed) {
-          let scheduleId: string | null = null;
-          const month1 = process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID;
-          const month2 = process.env.STRIPE_AI_TUTOR_MONTH2_PRICE_ID;
-          const month3 = process.env.STRIPE_AI_TUTOR_MONTH3PLUS_PRICE_ID;
+        if (subscriptionId && session.payment_status === "paid") {
+          // Checkout metadata is not entitlement authority. A signed paid
+          // session must match the current Stripe subscription, purchaser and
+          // a single configured standalone Tutor price before any side effect.
+          const purchased = await stripe.subscriptions.retrieve(subscriptionId);
+          const classification = classifySubscription(purchased.items.data, priceToPlan, aiTutorPrices);
+          const actualTutorPrice = purchased.items.data[0]?.price?.id ?? null;
+          if (!["active", "trialing"].includes(purchased.status)
+            || !customerId || customerIdOf(purchased.customer) !== customerId
+            || purchased.metadata?.user_id !== userId
+            || !classification.legacyTutor || classification.ambiguousBase
+            || purchased.items.data.length !== 1 || !actualTutorPrice
+            || !aiTutorPrices.has(actualTutorPrice)) {
+            throw new Error("CHECKOUT_TUTOR_SUBSCRIPTION_UNVERIFIED");
+          }
 
-          if (month1 && month3) {
-            const schedule = await stripe.subscriptionSchedules.create({
-              from_subscription: subscriptionId,
+          // Do not let an old Checkout session replace a newer Tutor purchase.
+          // A one-row insert is race-safe because (user_id, addon_key) is PK.
+          const { data: linked, error: lookupError } = await admin
+            .from("account_addons")
+            .select("stripe_subscription_id,stripe_schedule_id")
+            .eq("user_id", userId).eq("addon_key", "ai_tutor").maybeSingle();
+          if (lookupError) throw lookupError;
+          if (linked && linked.stripe_subscription_id !== subscriptionId) {
+            throw new Error("CHECKOUT_TUTOR_ALREADY_LINKED");
+          }
+
+          // Reuse the provider's already attached schedule instead of losing
+          // its ID in our local entitlement record. Stripe may return either
+          // the schedule ID string or an expanded Schedule object.
+          const providerScheduleId = typeof purchased.schedule === "string"
+            ? purchased.schedule : purchased.schedule?.id ?? null;
+          const grant = {
+            catalog_key: "ai_tutor",
+            status: "active",
+            stripe_customer_id: customerId,
+            current_price_id: actualTutorPrice,
+            cancel_at_period_end: Boolean(purchased.cancel_at_period_end),
+            ...(providerScheduleId ? { stripe_schedule_id: providerScheduleId } : {}),
+            updated_at: nowIso,
+          };
+          if (linked) {
+            const { error, count } = await admin.from("account_addons")
+              .update(grant, { count: "exact" })
+              .eq("user_id", userId).eq("addon_key", "ai_tutor")
+              .eq("stripe_subscription_id", subscriptionId);
+            if (error) throw error;
+            if (count !== 1) throw new Error("CHECKOUT_TUTOR_LINK_CHANGED");
+          } else {
+            const { error } = await admin.from("account_addons").insert({
+              user_id: userId,
+              addon_key: "ai_tutor",
+              stripe_subscription_id: subscriptionId,
+              stripe_schedule_id: providerScheduleId,
+              started_at: nowIso,
+              ...grant,
             });
+            // A concurrent checkout that wins the unique PK claim must never
+            // be overwritten with an unconditional upsert.
+            if (error) throw error;
+          }
 
-            if (schedule.current_phase) {
-              const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
+          const month1 = process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID;
+          const month3 = process.env.STRIPE_AI_TUTOR_MONTH3PLUS_PRICE_ID;
+          // Only initiate the approved introductory Tutor schedule at its first
+          // configured price. A replay in a later phase or a pending
+          // cancellation must not reprice or reschedule the subscription.
+          if (month1 && month3 && actualTutorPrice === month1
+            && !purchased.cancel_at_period_end && !linked?.stripe_schedule_id
+            && !purchased.schedule) {
+            const schedule = await stripe.subscriptionSchedules.create(
+              { from_subscription: subscriptionId },
+              { idempotencyKey: `codezero-tutor-schedule-${subscriptionId}` },
+            );
+            if (!schedule.current_phase) throw new Error("TUTOR_SCHEDULE_PHASE_MISSING");
+            const updatedSchedule = await stripe.subscriptionSchedules.update(
+              schedule.id,
+              {
                 end_behavior: "release",
                 phases: [
                   {
@@ -150,25 +233,16 @@ export async function POST(req: Request) {
                     metadata: { user_id: userId, addon_key: "ai_tutor", phase: "2+" },
                   },
                 ],
-              });
-              scheduleId = updatedSchedule.id;
-            }
+              },
+              { idempotencyKey: `codezero-tutor-schedule-phases-${subscriptionId}` },
+            );
+            const { error, count } = await admin.from("account_addons")
+              .update({ stripe_schedule_id: updatedSchedule.id, updated_at: nowIso }, { count: "exact" })
+              .eq("user_id", userId).eq("addon_key", "ai_tutor")
+              .eq("stripe_subscription_id", subscriptionId);
+            if (error) throw error;
+            if (count !== 1) throw new Error("TUTOR_SCHEDULE_LINK_CHANGED");
           }
-
-          const { error } = await admin.from("account_addons").upsert({
-            user_id: userId,
-            addon_key: "ai_tutor",
-            status: "active",
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscriptionId,
-            stripe_schedule_id: scheduleId,
-            current_price_id: process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID ?? null,
-            cancel_at_period_end: false,
-            started_at: nowIso,
-            updated_at: nowIso,
-          }, { onConflict: "user_id,addon_key" });
-
-          if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
         // A signed Stripe event still cannot promote an account based solely on
@@ -204,7 +278,9 @@ export async function POST(req: Request) {
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
           }, { count: "exact" })
-          .eq("id", userId);
+          .eq("id", userId)
+          // Refuse a delayed Checkout event when another subscription is linked.
+          .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscriptionId}`);
 
         if (error) throw error;
         // A signed, paid Checkout event is not complete if no account was updated.
@@ -250,19 +326,21 @@ export async function POST(req: Request) {
         }
 
         if (addonUserId) {
-          const { error } = await admin.from("account_addons").upsert({
-            user_id: addonUserId,
-            addon_key: "ai_tutor",
+          // Checkout is the only flow allowed to attach a standalone tutor
+          // subscription. A delayed lifecycle webhook must not upsert a new
+          // row or replace a newer subscription based on Stripe metadata.
+          const { error } = await admin.from("account_addons").update({
             status,
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscription.id,
             current_price_id: currentPriceId,
             cancel_at_period_end:
               event.type === "customer.subscription.deleted"
                 ? false
                 : Boolean(subscription.cancel_at_period_end),
             updated_at: nowIso,
-          }, { onConflict: "user_id,addon_key" });
+          })
+            .eq("user_id", addonUserId)
+            .eq("addon_key", "ai_tutor")
+            .eq("stripe_subscription_id", subscription.id);
 
           if (error) throw error;
         }
@@ -271,7 +349,7 @@ export async function POST(req: Request) {
         const cancellation=cancellationAction(event.type,Boolean(subscription.cancel_at_period_end),event.data.previous_attributes);
         if(cancellation){
           let target=admin.from('profiles').select('id').eq('stripe_subscription_id',subscription.id);
-          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId);
+          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId).eq('stripe_subscription_id',subscription.id);
           const {data:cancelOwner,error:cancelOwnerError}=await target.maybeSingle();
           if(cancelOwnerError)throw cancelOwnerError;
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
@@ -300,9 +378,14 @@ export async function POST(req: Request) {
         });
 
         if (metadataUserId) {
-          query = query.eq("id", metadataUserId);
+          // Checkout links the subscription first. Lifecycle notifications must
+          // only update that exact link; NULL permits stale events to restore or
+          // revoke entitlements after a subscription has been unlinked.
+          query = query.eq("id", metadataUserId)
+            .eq("stripe_subscription_id", subscription.id);
         } else if (customerId) {
-          query = query.eq("stripe_customer_id", customerId);
+          query = query.eq("stripe_customer_id", customerId)
+            .eq("stripe_subscription_id", subscription.id);
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
@@ -316,10 +399,18 @@ export async function POST(req: Request) {
           const tutorItem=subscription.items.data.find(item=>aiTutorPrices.has(item.price.id));
           const {data:previous,error:previousError}=await admin.from("account_addons").select("status,cancel_at_period_end").eq("user_id",addonOwner).eq("addon_key","ai_tutor").eq("stripe_subscription_id",subscription.id).maybeSingle();
           if(previousError)throw previousError;
-          if(tutorItem&&event.type!=="customer.subscription.deleted"){
+          // Only the profile currently linked to this subscription may receive
+          // a new tutor entitlement. Metadata is insufficient when a newer
+          // subscription has replaced this one.
+          if(tutorItem&&event.type!=="customer.subscription.deleted"&&owner?.id===addonOwner){
             const status=subscription.status==='active'?(previous?.status==='active'?'active':'incomplete'):['past_due','unpaid'].includes(subscription.status)?'past_due':'incomplete';
-            const saved=await admin.from('account_addons').upsert({user_id:addonOwner,addon_key:'ai_tutor',catalog_key:'ai_tutor',status,stripe_customer_id:customerId,stripe_subscription_id:subscription.id,stripe_subscription_item_id:tutorItem.id,current_price_id:tutorItem.price.id,cancel_at_period_end:previous?.cancel_at_period_end??false,updated_at:nowIso},{onConflict:'user_id,addon_key'});if(saved.error)throw saved.error;
-          }else if(previous){const saved=await admin.from('account_addons').update({status:'canceled',stripe_subscription_item_id:null,cancel_at_period_end:false,updated_at:nowIso}).eq('user_id',addonOwner).eq('addon_key','ai_tutor').eq('stripe_subscription_id',subscription.id);if(saved.error)throw saved.error;}
+            const payload={user_id:addonOwner,addon_key:'ai_tutor',catalog_key:'ai_tutor',status,stripe_customer_id:customerId,stripe_subscription_id:subscription.id,stripe_subscription_item_id:tutorItem.id,current_price_id:tutorItem.price.id,cancel_at_period_end:previous?.cancel_at_period_end??false,updated_at:nowIso};
+            const saved=previous
+              ? await admin.from('account_addons').update(payload,{count:'exact'}).eq('user_id',addonOwner).eq('addon_key','ai_tutor').eq('stripe_subscription_id',subscription.id)
+              : await admin.from('account_addons').insert(payload);
+            if(saved.error)throw saved.error;
+            if(previous&&saved.count!==1)throw new Error('COMBINED_TUTOR_LINK_CHANGED');
+          }else if(previous&&(event.type==="customer.subscription.deleted"||!tutorItem)){const saved=await admin.from('account_addons').update({status:'canceled',stripe_subscription_item_id:null,cancel_at_period_end:false,updated_at:nowIso}).eq('user_id',addonOwner).eq('addon_key','ai_tutor').eq('stripe_subscription_id',subscription.id);if(saved.error)throw saved.error;}
         }
       }
     }
@@ -352,17 +443,21 @@ export async function POST(req: Request) {
       }
     }
 
-    const { error: completeError } = await admin
+    const { error: completeError, count: completedRows } = await admin
       .from("stripe_webhook_events")
       .update({
         status: "processed",
         processed_at: nowIso,
         last_error: null,
         updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
+      }, { count: "exact" })
+      .eq("event_id", event.id)
+      .eq("status", "processing")
+      .eq("attempts", claimedAttempt)
+      .eq("updated_at", nowIso);
 
     if (completeError) throw completeError;
+    if (completedRows !== 1) throw new Error("WEBHOOK_CLAIM_LOST");
 
     return Response.json({ received: true });
   } catch (error) {
@@ -375,7 +470,11 @@ export async function POST(req: Request) {
         last_error: message.slice(0, 1000),
         updated_at: new Date().toISOString(),
       })
-      .eq("event_id", event.id);
+      // Never mark a newer worker's claim as failed when this lease expires.
+      .eq("event_id", event.id)
+      .eq("status", "processing")
+      .eq("attempts", claimedAttempt)
+      .eq("updated_at", nowIso);
 
     return new Response("Webhook processing failed", { status: 500 });
   }
