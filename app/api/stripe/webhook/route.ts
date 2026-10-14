@@ -199,7 +199,12 @@ export async function POST(req: Request) {
 
           const month1 = process.env.STRIPE_AI_TUTOR_MONTH1_PRICE_ID;
           const month3 = process.env.STRIPE_AI_TUTOR_MONTH3PLUS_PRICE_ID;
-          if (month1 && month3 && !linked?.stripe_schedule_id) {
+          // Only initiate the approved introductory Tutor schedule at its first
+          // configured price. A replay in a later phase or a pending
+          // cancellation must not reprice or reschedule the subscription.
+          if (month1 && month3 && actualTutorPrice === month1
+            && !purchased.cancel_at_period_end && !linked?.stripe_schedule_id
+            && !purchased.schedule) {
             const schedule = await stripe.subscriptionSchedules.create(
               { from_subscription: subscriptionId },
               { idempotencyKey: `codezero-tutor-schedule-${subscriptionId}` },
