@@ -5,16 +5,24 @@ import {BASE_PRICES} from './modular-offers';
 import {validSeatPrice,validSeatQuantity} from './seat-policy';
 export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Subscription,deleted=false){
  const admin=createAdminSupabase();
- let {data:order,error}=await admin.from('company_seat_orders').select('id,organization_id,stripe_subscription_id,stripe_customer_id').eq('stripe_subscription_id',subscription.id).maybeSingle();if(error)throw error;
+ let {data:order,error}=await admin.from('company_seat_orders').select('id,requester_id,organization_id,stripe_subscription_id,stripe_customer_id').eq('stripe_subscription_id',subscription.id).maybeSingle();if(error)throw error;
  if(!order&&subscription.metadata?.garciloga_seat_order){
-  const lookup=await admin.from('company_seat_orders').select('id,organization_id,stripe_subscription_id,stripe_customer_id').eq('id',subscription.metadata.garciloga_seat_order).maybeSingle();if(lookup.error)throw lookup.error;order=lookup.data;
+  const lookup=await admin.from('company_seat_orders').select('id,requester_id,organization_id,stripe_subscription_id,stripe_customer_id').eq('id',subscription.metadata.garciloga_seat_order).maybeSingle();if(lookup.error)throw lookup.error;
+  // The order ID alone is not proof that this subscription belongs to its
+  // original requester: enforce the identity sent by server-side Checkout.
+  if(lookup.data && (!subscription.metadata.user_id ||
+      lookup.data.requester_id!==subscription.metadata.user_id))
+    throw Error('SEAT_ORDER_REQUESTER_MISMATCH');
+  order=lookup.data;
  }
  if(!order)return false;
  const customer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
  if(order.stripe_subscription_id&&order.stripe_subscription_id!==subscription.id||order.stripe_customer_id&&order.stripe_customer_id!==customer)throw Error('SEAT_OWNER_MISMATCH');
  // Preserve already paid capacity while Stripe awaits a quantity-change payment.
  if(subscription.pending_update)return true;
- const base=subscription.items.data.find(item=>[process.env.STRIPE_STARTER_PRICE_ID,process.env.STRIPE_PRO_PRICE_ID].includes(item.price.id));
+ // Multiple base prices make the paid plan and seat entitlement ambiguous.
+ const baseItems=subscription.items.data.filter(item=>[process.env.STRIPE_STARTER_PRICE_ID,process.env.STRIPE_PRO_PRICE_ID].includes(item.price.id));
+ const base=baseItems.length===1?baseItems[0]:null;
  const plan=base?.price.id===process.env.STRIPE_STARTER_PRICE_ID?'starter':'pro';
  if(!base||!validSeatQuantity(base.quantity)||!validSeatPrice(base.price,BASE_PRICES[plan])){
   // A metadata-only event during first migration still has the personal quantity.
