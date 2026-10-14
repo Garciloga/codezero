@@ -137,3 +137,11 @@ Por probar en un dispositivo antes de compartir el APK: inicio de sesión, escri
 5. Revalidar control de dominios, descargas y flujo de evaluación con datos de prueba. Solo considerar Zona de abordaje tras QA, sin merges ni despliegues automáticos.
 
 **Estado:** cambio implementado en fuente y aislado; validación de compilación, pruebas automatizadas ejecutadas y pruebas físicas aún pendientes.
+
+
+### Evidencia QA real · 14 octubre 2026, 17:29 CDMX (seguimiento)
+
+- **17/17 verificaciones estáticas ejecutadas directamente sobre los archivos de esta rama:** reglas Android de fondo para barra de gestos, estado visual del tema, origen HTTPS, ausencia de puente JS, Atrás, coherencia 1.0.4, integridad de CSS, importación del estilo, accesos público/autenticado y presencia de pruebas automatizadas/banco sintético. Este chequeo inspecciona fuente, **no ejecuta Kotlin ni Chromium**.
+- **GitHub Actions, intento 1:** [run 38654370239](https://github.com/Garciloga/codezero/actions/runs/38654370239), conclusión `failure` para los jobs Android y web. El proveedor reporta los jobs sin pasos ejecutados; no hay evidencia de que `:app:assembleDebug`, lint, `node --test` o Playwright hayan comenzado. No interpretar como fallo del código. Investigar motivo de disponibilidad de runner/cuenta antes de reintentar; no consumir reintentos a ciegas.
+- **Vercel:** se creó **automáticamente** una vista previa de rama `dpl_9bNo4tmRc2yHpmVZ9iUpKpdqMpms` (estado `READY`, sin target de producción). Esta evidencia acredita disponibilidad de preview, no QA visual ni certificación nativa. No se solicitó despliegue manual ni se modificó producción.
+- **Resultado actual:** QA estática satisfactoria; QA de compilación, navegador real, gestos y dispositivo físico **bloqueada/no ejecutada**. Conserva condición de **DRAFT/NO LISTO PARA LIBERAR** hasta obtener logs, compilación y pruebas reales.
