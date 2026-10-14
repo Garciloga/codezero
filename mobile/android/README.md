@@ -116,3 +116,24 @@ Cambio nativo: `versionCode=4`, `versionName=1.0.3`, agente `GarcilogaAndroid/1.
 - **Icono temático** (Android 13+) y corrección del error de lint `windowLightNavigationBar` (API 27 con mínimo 26).
 
 Por probar en un dispositivo antes de compartir el APK: inicio de sesión, escribir en un formulario largo con el teclado abierto, rotación, modo oscuro del sistema, tema claro forzado desde Ajustes con el teléfono en oscuro, subida de foto y la pantalla sin conexión (modo avión).
+
+
+## Android 1.0.4 · revisión visual por captura del propietario (14 octubre 2026)
+
+**Solo código en borrador, NO APK distribuido.** Rama `draft/android-mobile-polish-20261014`. Las correcciones responden a una captura física con navegación inferior blanca, encabezado extendido y titular sobredimensionado. **La app instalada no ha cambiado**; se necesita compilar e instalar 1.0.4 cuando corresponda.
+
+- **Android 15+:** la zona de gestos inferior usa verde de marca en páginas públicas y se iguala a las pestañas de aprendizaje cuando estas son visibles. Se desactiva la capa automática de contraste opaco; los iconos cambian de contraste conforme al fondo. La zona de estado conserva la tinta oscura de marca.
+- **Navegación:** la acción nativa Atrás cierra primero el menú público o la navegación de alumno si está expandida; de otro modo mantiene historial o salida normal.
+- **WebView en móviles:** portada con titular proporcional, encabezado de dos filas para la sesión iniciada, botones accesibles y menú/idioma alineados sin desbordar. Visitas sin sesión conservan las dos acciones de acceso. Aplicable también en navegador móvil tras publicación web.
+- **Regresión estática:** `tests/android-mobile-ui.test.mjs`, integrado en `npm test` para futuros CI. Se revisaron manualmente invariantes de rutas, guardas HTTPS, paleta, menú, versión y CSS. **No equivale a compilar Kotlin ni a certificar la pantalla física.**
+- **Versión de fuente:** `versionCode=5`, `versionName=1.0.4`. No se añaden permisos, servicios de pago, puentes JavaScript ni cambios de datos.
+
+### Validación requerida antes de promover
+
+1. Compilar `:app:assembleDebug` y ejecutar `npm test` en un checkout de la rama (sin publicar ni firmar); conservar resultados y el SHA del artefacto.
+2. Probar en Android 15/16 con navegación por gestos y de tres botones; abrir inicio público y panel autenticado en claro/oscuro, desplazarse y verificar que **no aparece franja blanca de alto contraste**.
+3. Comprobar pantalla estrecha (320–360 CSS px) y texto del sistema ampliado: logo, panel, menú, idioma y botones sin recorte, toque 44px o más.
+4. Abrir un menú y pulsar Atrás (debe cerrarse primero); verificar Atrás normal, historial, formularios con teclado, rotación, inicio/cierre de sesión, organización y accesibilidad TalkBack.
+5. Revalidar control de dominios, descargas y flujo de evaluación con datos de prueba. Solo considerar Zona de abordaje tras QA, sin merges ni despliegues automáticos.
+
+**Estado:** cambio implementado en fuente y aislado; validación de compilación, pruebas automatizadas ejecutadas y pruebas físicas aún pendientes.
