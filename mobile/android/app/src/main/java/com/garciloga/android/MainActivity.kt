@@ -111,6 +111,11 @@ class MainActivity : Activity() {
             @Suppress("DEPRECATION")
             window.navigationBarColor = palette.ink
         }
+        // Android puede agregar una capa de contraste opaca y blanquecina sobre
+        // nuestra barra de gestos. El scrim propio garantiza el contraste visual.
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+        }
 
         root = FrameLayout(this).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(
@@ -145,7 +150,7 @@ class MainActivity : Activity() {
             root.addView(bottom, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM))
             topScrim = top
             bottomScrim = bottom
-            applyPageTheme(systemNight)
+            applyPageTheme(systemNight, hasBottomTabs = false)
             root.setOnApplyWindowInsetsListener { _, insets ->
                 val bars = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
@@ -207,7 +212,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.0.3"
+            userAgentString = userAgentString + " GarcilogaAndroid/1.0.4"
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
@@ -368,29 +373,48 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Android 15+: la franja inferior toma el tema que la página muestra de verdad (la
-     * persona puede elegir claro u oscuro en Ajustes sin importar el del teléfono).
-     * Lectura de un solo atributo de presentación desde el origen propio; no es un puente
-     * JavaScript ni permite que la página llame a código Android.
+     * Android 15+: igualar la zona de navegación al contenido visible.
+     * - Páginas públicas: verde profundo, sin franja blanca.
+     * - Cuenta autenticada con pestañas inferiores: mismo fondo de las pestañas.
+     * Solo se lee estado de presentación del propio origen HTTPS.
+     * No hay addJavascriptInterface ni permisos adicionales.
      */
     private fun syncChromeWithPage(view: WebView, url: String) {
         if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
-        view.evaluateJavascript("document.documentElement.getAttribute('data-appearance')") { value ->
-            applyPageTheme(
-                when (value?.trim('"')) {
-                    "dark" -> true
-                    "light" -> false
-                    else -> systemNight
-                }
-            )
+        val script = """
+            (function() {
+              var tabs = document.querySelector('.garciloga-mobile-tabs');
+              var hasTabs = !!tabs && getComputedStyle(tabs).display !== 'none';
+              return (document.documentElement.getAttribute('data-appearance') || 'system')
+                + '|' + (hasTabs ? 'tabs' : 'public');
+            })()
+        """.trimIndent()
+        view.evaluateJavascript(script) { value ->
+            val flags = value?.trim('"')?.split('|') ?: return@evaluateJavascript
+            val dark = when (flags.firstOrNull()) {
+                "dark" -> true
+                "light" -> false
+                else -> systemNight
+            }
+            applyPageTheme(dark, hasBottomTabs = flags.getOrNull(1) == "tabs")
         }
     }
 
-    private fun applyPageTheme(dark: Boolean) {
+    private fun applyPageTheme(dark: Boolean, hasBottomTabs: Boolean) {
         if (Build.VERSION.SDK_INT < 35) return
-        bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
+        val navigationColor = when {
+            !hasBottomTabs -> palette.ink
+            dark -> palette.surfaceNight
+            else -> palette.surfaceDay
+        }
+        bottomScrim?.setBackgroundColor(navigationColor)
+        // El indicador de gestos se ilumina sobre la marca oscura, y permanece
+        // oscuro sobre las pestañas claras del alumno. Los iconos de estado
+        // siempre son claros porque su fondo es el verde de la cabecera.
         window.insetsController?.setSystemBarsAppearance(
-            if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            if (hasBottomTabs && !dark)
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            else 0,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         )
@@ -609,6 +633,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        // Volver de Ajustes o del navegador externo puede cambiar la apariencia.
+        browser.url?.let { syncChromeWithPage(browser, it) }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
