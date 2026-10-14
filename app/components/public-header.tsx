@@ -31,7 +31,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
   }, []);
   const navigation = <LocalizedContent><>{links.map(link => <Link prefetch={false} href={link.href} key={link.href}
     aria-current={pathname === link.href ? "page" : undefined}>{link.label}</Link>)}</></LocalizedContent>;
-  return <LocalizedContent><header className="public-header">
+  return <LocalizedContent><header className="public-header" data-authenticated={authenticated ? "true" : "false"}>
     <div className="public-header-inner">
       <Link prefetch={false} className="public-brand" href="/" aria-label="Garciloga · Inicio"><BrandLogo/></Link>
       <nav className="public-nav public-desktop-nav" aria-label="Navegación pública">{navigation}</nav>
