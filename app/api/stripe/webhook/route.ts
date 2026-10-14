@@ -169,12 +169,18 @@ export async function POST(req: Request) {
             throw new Error("CHECKOUT_TUTOR_ALREADY_LINKED");
           }
 
+          // Reuse the provider's already attached schedule instead of losing
+          // its ID in our local entitlement record. Stripe may return either
+          // the schedule ID string or an expanded Schedule object.
+          const providerScheduleId = typeof purchased.schedule === "string"
+            ? purchased.schedule : purchased.schedule?.id ?? null;
           const grant = {
             catalog_key: "ai_tutor",
             status: "active",
             stripe_customer_id: customerId,
             current_price_id: actualTutorPrice,
             cancel_at_period_end: Boolean(purchased.cancel_at_period_end),
+            ...(providerScheduleId ? { stripe_schedule_id: providerScheduleId } : {}),
             updated_at: nowIso,
           };
           if (linked) {
@@ -189,7 +195,7 @@ export async function POST(req: Request) {
               user_id: userId,
               addon_key: "ai_tutor",
               stripe_subscription_id: subscriptionId,
-              stripe_schedule_id: null,
+              stripe_schedule_id: providerScheduleId,
               started_at: nowIso,
               ...grant,
             });
