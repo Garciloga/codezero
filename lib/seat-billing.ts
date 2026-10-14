@@ -18,8 +18,10 @@ export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Sub
  if(!order)return false;
  const customer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
  if(order.stripe_subscription_id&&order.stripe_subscription_id!==subscription.id||order.stripe_customer_id&&order.stripe_customer_id!==customer)throw Error('SEAT_OWNER_MISMATCH');
- // Preserve already paid capacity while Stripe awaits a quantity-change payment.
- if(subscription.pending_update)return true;
+ // Preserve paid capacity only while an ACTIVE subscription awaits a
+ // quantity-change payment. A deleted/canceled subscription must never retain
+ // organizational access just because its snapshot carries pending_update.
+ if(subscription.pending_update&&!deleted&&['active','trialing'].includes(subscription.status))return true;
  // Multiple base prices make the paid plan and seat entitlement ambiguous.
  const baseItems=subscription.items.data.filter(item=>[process.env.STRIPE_STARTER_PRICE_ID,process.env.STRIPE_PRO_PRICE_ID].includes(item.price.id));
  const base=baseItems.length===1?baseItems[0]:null;
