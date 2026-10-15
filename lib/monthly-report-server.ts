@@ -20,7 +20,7 @@ export async function loadMonthlyReport(org:string,month:string,team:string|null
  const ids=[...new Set([...(assignments.data??[]).filter(a=>a.activity_key.startsWith('route_unit:')).map(a=>a.activity_id),...(legacy.data??[]).filter(e=>e.activity_key.startsWith('route_unit:')).map(e=>Number(e.activity_key.slice(11)))])].filter(Number.isSafeInteger);
  const {data:catalog,error}=ids.length?await d.supabase.from('learning_activity_catalog').select('id,content_key').in('id',ids):{data:[],error:null};if(error)throw Error('MONTHLY_REPORT_UNAVAILABLE');
  const mapped=(assignments.data??[]).map(a=>({...a,activity_key:catalog?.find(c=>c.id===a.activity_id)?.content_key??a.activity_key}));
- const report=monthlyReport(month,people,history.data??[],mapped),bounds=monthlyBounds(month),cutoff=Math.min(Date.now(),bounds.end.getTime()-1);
+ const now=new Date(),report=monthlyReport(month,people,history.data??[],mapped,now),bounds=monthlyBounds(month),cutoff=Math.min(now.getTime(),bounds.end.getTime()-1);
  for(const row of report.rows)Object.assign(row,monthlyCompletions(row.user_id,history.data??[],legacy.data??[],mapped,catalog??[],bounds.start.getTime(),cutoff));
  for(const row of report.rows){const goals=(plans.data??[]).filter(p=>p.user_id===row.user_id&&Date.parse(p.created_at)<=cutoff&&Date.parse(p.due_at)>=bounds.start.getTime());row.goalsMet=goals.reduce((n,p)=>n+p.goals.filter(g=>goalProgress(g,row.current).met).length,0);row.goalsOverdue=goals.filter(p=>Date.parse(p.due_at)<cutoff).reduce((n,p)=>n+p.goals.filter(g=>!goalProgress(g,row.current).met).length,0);}
  report.goalsMet=report.rows.reduce((n,r)=>n+r.goalsMet,0);report.goalsOverdue=report.rows.reduce((n,r)=>n+r.goalsOverdue,0);

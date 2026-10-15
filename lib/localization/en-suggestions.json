@@ -656,5 +656,9 @@
   "Empezar gratis con este programa": "Start free with this program",
   "Ver el temario completo": "See the full syllabus",
   "Volver a responder": "Answer again",
-  "¿No sabes por dónde empezar? Haz el diagnóstico inicial": "Not sure where to start? Take the starting-point check"
+  "¿No sabes por dónde empezar? Haz el diagnóstico inicial": "Not sure where to start? Take the starting-point check",
+  "Personas con evidencia": "People with evidence",
+  "Personas comparables": "Comparable people",
+  "Competencias con revisión humana": "Competencies with human review",
+  "Solo se comparan personas con evidencia revisada suficiente en ambos cortes. La falta de datos no representa falta de habilidad.": "Only people with sufficient reviewed evidence at both cutoffs are compared. Missing data does not mean a lack of skill."
 }
