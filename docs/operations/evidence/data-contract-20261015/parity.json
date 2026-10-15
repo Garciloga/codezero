@@ -1,0 +1,6178 @@
+{
+  "contract": {
+    "files": 414,
+    "source_fingerprint": "40498a591f0386061d47d1adde839593f7b27446cc0180fa4218119b0b24741a",
+    "relations": [
+      {
+        "schema": "public",
+        "name": "account_addons",
+        "columns": [
+          "addon_key",
+          "cancel_at_period_end",
+          "status",
+          "stripe_customer_id",
+          "stripe_subscription_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/ai/checkout/route.ts",
+            "line": 50
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 158
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 221
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 230
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 294
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 298
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 299
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 325
+          },
+          {
+            "file": "app/modules/page.tsx",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "account_cancellation_history",
+        "columns": [
+          "action",
+          "event_id",
+          "occurred_at",
+          "subscription_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 100
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 254
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "account_entitlements",
+        "columns": [
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "lib/entitlements.ts",
+            "line": 6
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "activation_events",
+        "columns": [
+          "event",
+          "observed_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 103
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "addon_billing_operations",
+        "columns": [
+          "action",
+          "addon_key",
+          "created_at",
+          "id",
+          "status",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/ai/checkout/route.ts",
+            "line": 52
+          },
+          {
+            "file": "app/api/ai/checkout/route.ts",
+            "line": 55
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 89
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "addon_waitlist",
+        "columns": [
+          "addon_key",
+          "created_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/(public)/modular-preview/page.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/api/addon-waitlist/route.ts",
+            "line": 16
+          },
+          {
+            "file": "app/api/addon-waitlist/route.ts",
+            "line": 19
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 82
+          },
+          {
+            "file": "app/modules/page.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/technical-addon/page.tsx",
+            "line": 14
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "addons",
+        "columns": [
+          "key",
+          "status"
+        ],
+        "references": [
+          {
+            "file": "app/api/addon-waitlist/route.ts",
+            "line": 13
+          },
+          {
+            "file": "app/api/ai/checkout/route.ts",
+            "line": 18
+          },
+          {
+            "file": "app/modules/page.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/technical-addon/page.tsx",
+            "line": 13
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "admin_audit_log",
+        "columns": [
+          "action",
+          "actor_user_id",
+          "created_at",
+          "id",
+          "metadata",
+          "target_id",
+          "target_type"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 77
+          },
+          {
+            "file": "app/api/admin/projects/review/route.ts",
+            "line": 81
+          },
+          {
+            "file": "app/api/admin/users/become/route.ts",
+            "line": 23
+          },
+          {
+            "file": "app/api/admin/users/invite/route.ts",
+            "line": 16
+          },
+          {
+            "file": "app/api/admin/users/return/route.ts",
+            "line": 20
+          },
+          {
+            "file": "app/api/admin/users/update/route.ts",
+            "line": 75
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "certificate_publications",
+        "columns": [
+          "certificate_id",
+          "consented_at",
+          "display_name",
+          "issued_on",
+          "public_id",
+          "status",
+          "title",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 85
+          },
+          {
+            "file": "app/certificate/page.tsx",
+            "line": 31
+          },
+          {
+            "file": "app/certificates/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/customer-success/page.tsx",
+            "line": 25
+          },
+          {
+            "file": "app/verify/[token]/page.tsx",
+            "line": 12
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "certificates",
+        "columns": [
+          "certificate_type",
+          "id",
+          "issued_at",
+          "metadata",
+          "title",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 157
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 54
+          },
+          {
+            "file": "app/certificate/page.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/certificates/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/customer-success/page.tsx",
+            "line": 22
+          },
+          {
+            "file": "app/dashboard/page.tsx",
+            "line": 61
+          },
+          {
+            "file": "app/profile/page.tsx",
+            "line": 25
+          },
+          {
+            "file": "app/role-training/page.tsx",
+            "line": 35
+          },
+          {
+            "file": "lib/portfolio-server.ts",
+            "line": 8
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "community_members",
+        "columns": [
+          "alias",
+          "blocked",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/social/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/community/[postId]/page.tsx",
+            "line": 13
+          },
+          {
+            "file": "app/community/page.tsx",
+            "line": 10
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "community_posts",
+        "columns": [
+          "body",
+          "created_at",
+          "id",
+          "parent_id",
+          "status",
+          "title"
+        ],
+        "references": [
+          {
+            "file": "app/admin/social/page.tsx",
+            "line": 8
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "community_reports",
+        "columns": [
+          "created_at",
+          "id",
+          "post_id",
+          "reason",
+          "resolved_at"
+        ],
+        "references": [
+          {
+            "file": "app/admin/social/page.tsx",
+            "line": 9
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "company_seat_orders",
+        "columns": [
+          "company_name",
+          "id",
+          "organization_id",
+          "plan_name",
+          "requested_seats",
+          "requester_id",
+          "status",
+          "stripe_customer_id",
+          "stripe_subscription_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/stripe/seats/route.ts",
+            "line": 35
+          },
+          {
+            "file": "app/api/stripe/seats/route.ts",
+            "line": 37
+          },
+          {
+            "file": "app/api/stripe/seats/route.ts",
+            "line": 38
+          },
+          {
+            "file": "app/api/stripe/seats/route.ts",
+            "line": 45
+          },
+          {
+            "file": "app/api/stripe/seats/route.ts",
+            "line": 47
+          },
+          {
+            "file": "app/teams/seats/page.tsx",
+            "line": 13
+          },
+          {
+            "file": "lib/seat-billing.ts",
+            "line": 8
+          },
+          {
+            "file": "lib/seat-billing.ts",
+            "line": 10
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "courses",
+        "columns": [
+          "id",
+          "status"
+        ],
+        "references": [
+          {
+            "file": "lib/access.ts",
+            "line": 35
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "cs_course_attempts",
+        "columns": [
+          "created_at",
+          "id",
+          "passed",
+          "score",
+          "user_id",
+          "version"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 87
+          },
+          {
+            "file": "app/customer-success/page.tsx",
+            "line": 20
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "cs_course_projects",
+        "columns": [
+          "created_at",
+          "draft",
+          "feedback",
+          "id",
+          "reviewed_at",
+          "rubric",
+          "score",
+          "status",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 88
+          },
+          {
+            "file": "app/customer-success/page.tsx",
+            "line": 21
+          },
+          {
+            "file": "app/customer-success/review/page.tsx",
+            "line": 11
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "cs_course_units",
+        "columns": [
+          "choice",
+          "draft",
+          "unit_index",
+          "updated_at",
+          "user_id",
+          "version"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 86
+          },
+          {
+            "file": "app/customer-success/page.tsx",
+            "line": 19
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "exam_attempts",
+        "columns": [
+          "answers",
+          "created_at",
+          "exam_id",
+          "id",
+          "passed",
+          "score",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 59
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 54
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 153
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 48
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 47
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 121
+          },
+          {
+            "file": "lib/learning.ts",
+            "line": 21
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 21
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "exam_questions",
+        "columns": [
+          "exam_id",
+          "id",
+          "options",
+          "prompt",
+          "sort_order"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 126
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 107
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 106
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "exam_sittings",
+        "columns": [
+          "attempt_id",
+          "exam_id",
+          "expires_at",
+          "id",
+          "user_id",
+          "variant"
+        ],
+        "references": [
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 52
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 117
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "exam_solutions",
+        "columns": [
+          "correct_answer",
+          "question_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 131
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 117
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "exercise_attempts",
+        "columns": [
+          "answer",
+          "created_at",
+          "exercise_id",
+          "id",
+          "is_correct",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 45
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 124
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 121
+          },
+          {
+            "file": "lib/lesson-gate.ts",
+            "line": 19
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 29
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "exercises",
+        "columns": [
+          "explanation",
+          "id",
+          "kind",
+          "lesson_id",
+          "options",
+          "prompt",
+          "sort_order",
+          "status"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 125
+          },
+          {
+            "file": "app/api/exercises/submit/route.ts",
+            "line": 48
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 111
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 108
+          },
+          {
+            "file": "lib/access.ts",
+            "line": 59
+          },
+          {
+            "file": "lib/lesson-gate.ts",
+            "line": 16
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "finance_entries",
+        "columns": [
+          "amount_net",
+          "description",
+          "iva_amount",
+          "iva_creditable",
+          "iva_rate",
+          "kind",
+          "operation_date",
+          "retention_code",
+          "status",
+          "withheld_isr",
+          "withheld_iva"
+        ],
+        "references": [
+          {
+            "file": "app/internal/finance/page.tsx",
+            "line": 20
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "finance_obligations",
+        "columns": [
+          "amount_paid",
+          "amount_total",
+          "counterparty",
+          "description",
+          "direction",
+          "due_date",
+          "id",
+          "state"
+        ],
+        "references": [
+          {
+            "file": "app/internal/finance/planning/page.tsx",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "issued_block_diplomas",
+        "columns": [
+          "block_title",
+          "id",
+          "issued_at",
+          "learner_name",
+          "level_number",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 83
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 29
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_activity_catalog",
+        "columns": [
+          "active",
+          "competencies",
+          "content_key",
+          "id",
+          "kind"
+        ],
+        "references": [
+          {
+            "file": "app/api/decisions/submit/route.ts",
+            "line": 22
+          },
+          {
+            "file": "app/api/role-training/review/route.ts",
+            "line": 20
+          },
+          {
+            "file": "app/api/role-training/route.ts",
+            "line": 24
+          },
+          {
+            "file": "app/api/role-training/route.ts",
+            "line": 49
+          },
+          {
+            "file": "app/api/role-training/route.ts",
+            "line": 55
+          },
+          {
+            "file": "app/components/next-step.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/role-training/review/page.tsx",
+            "line": 30
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 21
+          },
+          {
+            "file": "lib/position-server.ts",
+            "line": 17
+          },
+          {
+            "file": "lib/published-catalog-server.ts",
+            "line": 3
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_assignments",
+        "columns": [
+          "activity_id",
+          "activity_key",
+          "activity_type",
+          "competency",
+          "created_at",
+          "due_at",
+          "organization_id",
+          "reinforcement_after",
+          "reinforcement_before",
+          "title",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 95
+          },
+          {
+            "file": "app/api/teams/[organizationId]/report/route.ts",
+            "line": 17
+          },
+          {
+            "file": "app/components/next-step.tsx",
+            "line": 9
+          },
+          {
+            "file": "app/role-training/page.tsx",
+            "line": 40
+          },
+          {
+            "file": "app/teams/[organizationId]/person/[userId]/page.tsx",
+            "line": 50
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 13
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 11
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 124
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_development_plans",
+        "columns": [
+          "created_at",
+          "due_at",
+          "goals",
+          "id",
+          "organization_id",
+          "state",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 98
+          },
+          {
+            "file": "app/components/development-plan.tsx",
+            "line": 9
+          },
+          {
+            "file": "app/components/enterprise/competency-panel.tsx",
+            "line": 12
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 16
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "learning_errors",
+        "columns": [
+          "activity_key",
+          "category",
+          "organization_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "lib/organization-server.ts",
+            "line": 144
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_evidence",
+        "columns": [
+          "activity_key",
+          "completed",
+          "observed_at",
+          "organization_id",
+          "score",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/teams/[organizationId]/report/route.ts",
+            "line": 18
+          },
+          {
+            "file": "app/components/next-step.tsx",
+            "line": 10
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 15
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 135
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_evidence_history",
+        "columns": [
+          "activity_key",
+          "approval_submission_id",
+          "assistance",
+          "competency_scores",
+          "critical_errors",
+          "feedback",
+          "id",
+          "independent_key",
+          "kind",
+          "observed_at",
+          "organization_id",
+          "reevaluation_of",
+          "review_source",
+          "rubric_version",
+          "submission_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 94
+          },
+          {
+            "file": "app/api/role-training/review/route.ts",
+            "line": 32
+          },
+          {
+            "file": "app/api/role-training/route.ts",
+            "line": 35
+          },
+          {
+            "file": "app/components/enterprise/mixed-team.tsx",
+            "line": 14
+          },
+          {
+            "file": "app/components/enterprise/training-team.tsx",
+            "line": 15
+          },
+          {
+            "file": "app/role-training/review/page.tsx",
+            "line": 27
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 10
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 12
+          },
+          {
+            "file": "lib/portfolio-server.ts",
+            "line": 7
+          },
+          {
+            "file": "lib/role-training-server.ts",
+            "line": 16
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "learning_job_profiles",
+        "columns": [
+          "expected",
+          "position_key",
+          "version",
+          "weights"
+        ],
+        "references": [
+          {
+            "file": "app/api/role-training/review/route.ts",
+            "line": 34
+          },
+          {
+            "file": "app/components/enterprise/mixed-team.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/components/enterprise/training-team.tsx",
+            "line": 17
+          },
+          {
+            "file": "app/role-training/profiles/page.tsx",
+            "line": 9
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 11
+          },
+          {
+            "file": "lib/role-training-server.ts",
+            "line": 21
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "learning_mixed_release",
+        "columns": [
+          "enabled",
+          "id"
+        ],
+        "references": [
+          {
+            "file": "lib/mixed-role-server.ts",
+            "line": 9
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_mixed_submission_steps",
+        "columns": [
+          "payload",
+          "step_key",
+          "submission_id"
+        ],
+        "references": [
+          {
+            "file": "lib/mixed-role-server.ts",
+            "line": 15
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_practice_submissions",
+        "columns": [
+          "activity_id",
+          "answers",
+          "assistance",
+          "created_at",
+          "draft",
+          "id",
+          "organization_id",
+          "reevaluation_of",
+          "self_scores",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 93
+          },
+          {
+            "file": "app/api/role-training/review/route.ts",
+            "line": 18
+          },
+          {
+            "file": "app/role-training/page.tsx",
+            "line": 41
+          },
+          {
+            "file": "app/role-training/review/page.tsx",
+            "line": 26
+          },
+          {
+            "file": "lib/position-server.ts",
+            "line": 14
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_project_review_flows",
+        "columns": [
+          "audience",
+          "created_by",
+          "enabled",
+          "flow_key",
+          "id",
+          "name",
+          "organization_id",
+          "priority",
+          "stages",
+          "version"
+        ],
+        "references": [
+          {
+            "file": "app/role-training/approval-flow/page.tsx",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "learning_project_review_runs",
+        "columns": [
+          "authorizer_id",
+          "created_at",
+          "current_stage",
+          "learner_id",
+          "organization_id",
+          "snapshot",
+          "state",
+          "submission_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/role-training/review/route.ts",
+            "line": 27
+          },
+          {
+            "file": "app/role-training/page.tsx",
+            "line": 44
+          },
+          {
+            "file": "app/role-training/review/page.tsx",
+            "line": 28
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 13
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "learning_project_review_votes",
+        "columns": [
+          "decision",
+          "feedback",
+          "id",
+          "learner_id",
+          "observed_at",
+          "stage_index",
+          "submission_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/role-training/page.tsx",
+            "line": 45
+          },
+          {
+            "file": "app/role-training/review/page.tsx",
+            "line": 29
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "lesson_progress",
+        "columns": [
+          "completed_at",
+          "created_at",
+          "lesson_id",
+          "status",
+          "updated_at",
+          "user_id",
+          "verified_at"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 103
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 74
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 42
+          },
+          {
+            "file": "app/components/next-step.tsx",
+            "line": 11
+          },
+          {
+            "file": "app/dashboard/page.tsx",
+            "line": 86
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 46
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 95
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 63
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 89
+          },
+          {
+            "file": "lib/lesson-gate.ts",
+            "line": 13
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 27
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "lessons",
+        "columns": [
+          "content",
+          "description",
+          "estimated_minutes",
+          "id",
+          "level_id",
+          "slug",
+          "sort_order",
+          "status",
+          "title"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 114
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 63
+          },
+          {
+            "file": "app/dashboard/page.tsx",
+            "line": 75
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 43
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 70
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 80
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 53
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 76
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 146
+          },
+          {
+            "file": "app/tutor/page.tsx",
+            "line": 8
+          },
+          {
+            "file": "lib/access.ts",
+            "line": 42
+          },
+          {
+            "file": "lib/lesson-gate.ts",
+            "line": 10
+          },
+          {
+            "file": "lib/published-catalog-server.ts",
+            "line": 3
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 13
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "level_exams",
+        "columns": [
+          "description",
+          "id",
+          "level_id",
+          "passing_score",
+          "status",
+          "title"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 115
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 44
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 97
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 150
+          },
+          {
+            "file": "lib/access.ts",
+            "line": 72
+          },
+          {
+            "file": "lib/learning.ts",
+            "line": 6
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 18
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "level_projects",
+        "columns": [
+          "brief",
+          "id",
+          "level_id",
+          "requirements",
+          "status",
+          "title"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 116
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 85
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 45
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 76
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 168
+          },
+          {
+            "file": "app/learn/[level]/project/page.tsx",
+            "line": 47
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 154
+          },
+          {
+            "file": "lib/access.ts",
+            "line": 89
+          },
+          {
+            "file": "lib/published-catalog-server.ts",
+            "line": 3
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "levels",
+        "columns": [
+          "course_id",
+          "description",
+          "estimated_hours",
+          "id",
+          "level_number",
+          "slug",
+          "status",
+          "title"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/page.tsx",
+            "line": 108
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 57
+          },
+          {
+            "file": "app/api/health/route.ts",
+            "line": 11
+          },
+          {
+            "file": "app/dashboard/page.tsx",
+            "line": 68
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 39
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 62
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 45
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 68
+          },
+          {
+            "file": "app/learn/[level]/project/page.tsx",
+            "line": 39
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 145
+          },
+          {
+            "file": "lib/access.ts",
+            "line": 31
+          },
+          {
+            "file": "lib/learning.ts",
+            "line": 12
+          },
+          {
+            "file": "lib/published-catalog-server.ts",
+            "line": 3
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 14
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 16
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "mentoring_profiles",
+        "columns": [
+          "bio",
+          "created_at",
+          "display_name",
+          "languages",
+          "status",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/social/page.tsx",
+            "line": 10
+          },
+          {
+            "file": "app/mentoring/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/mentoring/page.tsx",
+            "line": 13
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "mentoring_requests",
+        "columns": [
+          "created_at",
+          "expires_at",
+          "id",
+          "learner_id",
+          "meeting_url",
+          "price_cents",
+          "slot_id",
+          "status",
+          "topic"
+        ],
+        "references": [
+          {
+            "file": "app/admin/social/page.tsx",
+            "line": 11
+          },
+          {
+            "file": "app/mentoring/page.tsx",
+            "line": 17
+          },
+          {
+            "file": "app/mentoring/page.tsx",
+            "line": 18
+          },
+          {
+            "file": "app/mentoring/page.tsx",
+            "line": 21
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 16
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "mentoring_slots",
+        "columns": [
+          "active",
+          "id",
+          "mentor_id",
+          "starts_at"
+        ],
+        "references": [
+          {
+            "file": "app/mentoring/page.tsx",
+            "line": 14
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "notice_preferences",
+        "columns": [
+          "disabled_types",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/notifications/route.ts",
+            "line": 29
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 98
+          },
+          {
+            "file": "app/components/notification-preferences.tsx",
+            "line": 6
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 18
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "notice_read_states",
+        "columns": [
+          "event_key",
+          "read_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/notifications/route.ts",
+            "line": 45
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 98
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_audit_log",
+        "columns": [
+          "action",
+          "created_at",
+          "id",
+          "organization_id"
+        ],
+        "references": [
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 182
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_contracts",
+        "columns": [
+          "active",
+          "organization_id",
+          "plan_name",
+          "seat_limit",
+          "valid_until"
+        ],
+        "references": [
+          {
+            "file": "lib/company-server.ts",
+            "line": 17
+          },
+          {
+            "file": "lib/seat-billing.ts",
+            "line": 22
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_course_assignment_drafts",
+        "columns": [
+          "competency",
+          "course_key",
+          "emphasis",
+          "id",
+          "organization_id",
+          "status",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/learn/draft-progress/page.tsx",
+            "line": 18
+          },
+          {
+            "file": "app/teams/[organizationId]/person/[userId]/page.tsx",
+            "line": 46
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_course_decision_drafts",
+        "columns": [
+          "assignment_id",
+          "evidence_reference",
+          "id",
+          "level_number",
+          "option_key",
+          "organization_id",
+          "phase_number",
+          "reasoning",
+          "revision",
+          "status",
+          "submitted_at",
+          "unit_number",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/teams/course-decision-review/route.ts",
+            "line": 29
+          },
+          {
+            "file": "app/learn/draft-progress/page.tsx",
+            "line": 19
+          },
+          {
+            "file": "app/teams/[organizationId]/person/[userId]/page.tsx",
+            "line": 41
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_invitations",
+        "columns": [
+          "accepted_at",
+          "created_by",
+          "email",
+          "email_attempts",
+          "email_started_at",
+          "email_status",
+          "expires_at",
+          "id",
+          "organization_id",
+          "reports_to",
+          "revoked_at",
+          "role",
+          "team_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/companies/[organizationId]/invite/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/admin/companies/setup/page.tsx",
+            "line": 14
+          },
+          {
+            "file": "app/api/company/manage/route.ts",
+            "line": 31
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 206
+          },
+          {
+            "file": "lib/company-invitation-delivery.ts",
+            "line": 7
+          },
+          {
+            "file": "lib/company-invitation-delivery.ts",
+            "line": 16
+          },
+          {
+            "file": "lib/company-invitation-delivery.ts",
+            "line": 22
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 20
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_memberships",
+        "columns": [
+          "active",
+          "can_brand",
+          "display_name",
+          "job_title",
+          "learning_position_key",
+          "organization_id",
+          "reports_to",
+          "role",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/companies/setup/page.tsx",
+            "line": 14
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 84
+          },
+          {
+            "file": "app/api/role-training/review/route.ts",
+            "line": 33
+          },
+          {
+            "file": "app/api/teams/[organizationId]/report/route.ts",
+            "line": 12
+          },
+          {
+            "file": "app/api/teams/[organizationId]/report/route.ts",
+            "line": 16
+          },
+          {
+            "file": "app/api/teams/course-assign/route.ts",
+            "line": 17
+          },
+          {
+            "file": "app/api/teams/manage/route.ts",
+            "line": 23
+          },
+          {
+            "file": "app/components/enterprise/mixed-team.tsx",
+            "line": 15
+          },
+          {
+            "file": "app/components/enterprise/training-team.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/components/weekly-case-card.tsx",
+            "line": 5
+          },
+          {
+            "file": "app/role-training/approval-flow/page.tsx",
+            "line": 14
+          },
+          {
+            "file": "app/role-training/approval-flow/page.tsx",
+            "line": 18
+          },
+          {
+            "file": "app/role-training/mixed/page.tsx",
+            "line": 22
+          },
+          {
+            "file": "app/role-training/page.tsx",
+            "line": 28
+          },
+          {
+            "file": "app/role-training/reinforcements/page.tsx",
+            "line": 11
+          },
+          {
+            "file": "app/role-training/review/page.tsx",
+            "line": 23
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 196
+          },
+          {
+            "file": "app/teams/[organizationId]/messages/page.tsx",
+            "line": 25
+          },
+          {
+            "file": "app/teams/[organizationId]/settings/page.tsx",
+            "line": 11
+          },
+          {
+            "file": "lib/advanced-assessment-server.ts",
+            "line": 30
+          },
+          {
+            "file": "lib/company-server.ts",
+            "line": 8
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 12
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 29
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 89
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 115
+          },
+          {
+            "file": "lib/position-server.ts",
+            "line": 11
+          },
+          {
+            "file": "lib/role-training-server.ts",
+            "line": 12
+          },
+          {
+            "file": "lib/role-training-server.ts",
+            "line": 19
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_messages",
+        "columns": [
+          "author_id",
+          "body",
+          "created_at",
+          "deleted_at",
+          "id",
+          "organization_id",
+          "team_id"
+        ],
+        "references": [
+          {
+            "file": "app/teams/[organizationId]/messages/page.tsx",
+            "line": 23
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 15
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_setup_drafts",
+        "columns": [
+          "organization_id",
+          "step"
+        ],
+        "references": [
+          {
+            "file": "app/admin/companies/setup/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/api/company/setup/route.ts",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_team_grants",
+        "columns": [
+          "can_invite",
+          "can_view",
+          "organization_id",
+          "team_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 58
+          },
+          {
+            "file": "app/teams/[organizationId]/messages/page.tsx",
+            "line": 17
+          },
+          {
+            "file": "app/teams/[organizationId]/person/[userId]/page.tsx",
+            "line": 35
+          },
+          {
+            "file": "app/teams/[organizationId]/settings/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 56
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 102
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_team_members",
+        "columns": [
+          "organization_id",
+          "team_id",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/components/enterprise/training-team.tsx",
+            "line": 18
+          },
+          {
+            "file": "app/teams/[organizationId]/messages/page.tsx",
+            "line": 16
+          },
+          {
+            "file": "app/teams/[organizationId]/person/[userId]/page.tsx",
+            "line": 34
+          },
+          {
+            "file": "app/teams/[organizationId]/settings/page.tsx",
+            "line": 13
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 14
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organization_teams",
+        "columns": [
+          "id",
+          "name",
+          "organization_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/companies/[organizationId]/invite/page.tsx",
+            "line": 11
+          },
+          {
+            "file": "app/components/enterprise/training-team.tsx",
+            "line": 19
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 61
+          },
+          {
+            "file": "app/teams/[organizationId]/[section]/page.tsx",
+            "line": 435
+          },
+          {
+            "file": "app/teams/[organizationId]/messages/page.tsx",
+            "line": 15
+          },
+          {
+            "file": "app/teams/[organizationId]/person/[userId]/page.tsx",
+            "line": 39
+          },
+          {
+            "file": "app/teams/[organizationId]/settings/page.tsx",
+            "line": 10
+          },
+          {
+            "file": "lib/monthly-report-server.ts",
+            "line": 27
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "organizations",
+        "columns": [
+          "active",
+          "cover_version",
+          "id",
+          "logo_version",
+          "name"
+        ],
+        "references": [
+          {
+            "file": "app/admin/companies/[organizationId]/invite/page.tsx",
+            "line": 11
+          },
+          {
+            "file": "app/admin/companies/page.tsx",
+            "line": 8
+          },
+          {
+            "file": "app/admin/companies/setup/page.tsx",
+            "line": 14
+          },
+          {
+            "file": "app/api/company/setup/route.ts",
+            "line": 12
+          },
+          {
+            "file": "app/teams/page.tsx",
+            "line": 16
+          },
+          {
+            "file": "lib/company-server.ts",
+            "line": 9
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 38
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 105
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "owner_lesson_editorial_reviews",
+        "columns": [
+          "content_hash",
+          "lesson_key",
+          "note",
+          "program_key",
+          "state"
+        ],
+        "references": [
+          {
+            "file": "app/admin/curriculum/reviews/export/route.ts",
+            "line": 11
+          },
+          {
+            "file": "app/admin/curriculum/reviews/page.tsx",
+            "line": 15
+          },
+          {
+            "file": "app/api/admin/curriculum/reviews/route.ts",
+            "line": 23
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "owner_support_sessions",
+        "columns": [
+          "owner_id",
+          "session_id",
+          "target_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/admin/users/become/route.ts",
+            "line": 31
+          },
+          {
+            "file": "app/api/admin/users/return/route.ts",
+            "line": 14
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "plans",
+        "columns": [
+          "active",
+          "exam_limit",
+          "exercise_limit",
+          "name",
+          "price_monthly_cents",
+          "project_limit",
+          "sort_order"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 58
+          },
+          {
+            "file": "lib/public-plans-server.ts",
+            "line": 10
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "platform_permission_overrides",
+        "columns": [
+          "effect",
+          "permission_key",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/internal/team/page.tsx",
+            "line": 23
+          },
+          {
+            "file": "lib/internal-access.ts",
+            "line": 43
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "platform_staff",
+        "columns": [
+          "active",
+          "role_key",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/internal/team/page.tsx",
+            "line": 21
+          },
+          {
+            "file": "lib/internal-access.ts",
+            "line": 34
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "platform_staff_role_grants",
+        "columns": [
+          "role_key",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/internal/team/page.tsx",
+            "line": 24
+          },
+          {
+            "file": "lib/internal-access.ts",
+            "line": 36
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "platform_usage_daily",
+        "columns": [
+          "clicks",
+          "day",
+          "last_seen",
+          "section",
+          "user_id",
+          "visits"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 103
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "platform_usage_start",
+        "columns": [
+          "singleton",
+          "started_at"
+        ],
+        "references": [
+          {
+            "file": "app/admin/usage/page.tsx",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "private_practice_progress",
+        "columns": [
+          "progress",
+          "revision",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/(public)/practice-preview/page.tsx",
+            "line": 28
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 81
+          },
+          {
+            "file": "app/practice/page.tsx",
+            "line": 17
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "profiles",
+        "columns": [
+          "avatar_version",
+          "billing_status",
+          "created_at",
+          "deleted_at",
+          "email",
+          "full_name",
+          "id",
+          "learning_position_key",
+          "plan_name",
+          "role",
+          "status",
+          "stripe_cancel_at_period_end",
+          "stripe_customer_id",
+          "stripe_subscription_id",
+          "updated_at"
+        ],
+        "references": [
+          {
+            "file": "app/(public)/pricing/page.tsx",
+            "line": 19
+          },
+          {
+            "file": "app/admin/page.tsx",
+            "line": 51
+          },
+          {
+            "file": "app/admin/page.tsx",
+            "line": 57
+          },
+          {
+            "file": "app/api/admin/users/become/route.ts",
+            "line": 19
+          },
+          {
+            "file": "app/api/admin/users/create/route.ts",
+            "line": 18
+          },
+          {
+            "file": "app/api/admin/users/invite/route.ts",
+            "line": 14
+          },
+          {
+            "file": "app/api/admin/users/update/route.ts",
+            "line": 48
+          },
+          {
+            "file": "app/api/admin/users/update/route.ts",
+            "line": 64
+          },
+          {
+            "file": "app/api/ai/checkout/route.ts",
+            "line": 14
+          },
+          {
+            "file": "app/api/internal/staff/route.ts",
+            "line": 28
+          },
+          {
+            "file": "app/api/internal/staff/route.ts",
+            "line": 50
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 35
+          },
+          {
+            "file": "app/api/profile/photo/route.ts",
+            "line": 44
+          },
+          {
+            "file": "app/api/profile/update/route.ts",
+            "line": 38
+          },
+          {
+            "file": "app/api/stripe/checkout/route.ts",
+            "line": 73
+          },
+          {
+            "file": "app/api/stripe/portal/route.ts",
+            "line": 33
+          },
+          {
+            "file": "app/api/stripe/seats/route.ts",
+            "line": 16
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 174
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 250
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 251
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 259
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 289
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 327
+          },
+          {
+            "file": "app/api/usage/route.ts",
+            "line": 20
+          },
+          {
+            "file": "app/certificate/page.tsx",
+            "line": 25
+          },
+          {
+            "file": "app/components/weekly-case-card.tsx",
+            "line": 5
+          },
+          {
+            "file": "app/dashboard/page.tsx",
+            "line": 55
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 42
+          },
+          {
+            "file": "app/internal/team/page.tsx",
+            "line": 22
+          },
+          {
+            "file": "app/learn/[level]/[lesson]/page.tsx",
+            "line": 47
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 30
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 48
+          },
+          {
+            "file": "app/learn/[level]/project/page.tsx",
+            "line": 24
+          },
+          {
+            "file": "app/profile/page.tsx",
+            "line": 19
+          },
+          {
+            "file": "app/teams/seats/page.tsx",
+            "line": 11
+          },
+          {
+            "file": "lib/access.ts",
+            "line": 8
+          },
+          {
+            "file": "lib/admin.ts",
+            "line": 13
+          },
+          {
+            "file": "lib/career-lab-owner.ts",
+            "line": 11
+          },
+          {
+            "file": "lib/internal-access.ts",
+            "line": 31
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 22
+          },
+          {
+            "file": "lib/organization-server.ts",
+            "line": 83
+          },
+          {
+            "file": "lib/portfolio-server.ts",
+            "line": 8
+          },
+          {
+            "file": "lib/role-training-server.ts",
+            "line": 20
+          },
+          {
+            "file": "lib/tutor-context-server.ts",
+            "line": 12
+          },
+          {
+            "file": "lib/workspace-session.ts",
+            "line": 8
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "progress",
+        "columns": [
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 39
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "project_submissions",
+        "columns": [
+          "created_at",
+          "feedback",
+          "id",
+          "project_id",
+          "score",
+          "status",
+          "submission_text",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 60
+          },
+          {
+            "file": "app/admin/page.tsx",
+            "line": 61
+          },
+          {
+            "file": "app/api/admin/projects/review/route.ts",
+            "line": 47
+          },
+          {
+            "file": "app/api/admin/projects/review/route.ts",
+            "line": 63
+          },
+          {
+            "file": "app/api/exams/submit/route.ts",
+            "line": 93
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 51
+          },
+          {
+            "file": "app/api/projects/submit/route.ts",
+            "line": 47
+          },
+          {
+            "file": "app/api/projects/submit/route.ts",
+            "line": 69
+          },
+          {
+            "file": "app/components/next-step.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/diplomas/[level]/page.tsx",
+            "line": 48
+          },
+          {
+            "file": "app/learn/[level]/exam/page.tsx",
+            "line": 84
+          },
+          {
+            "file": "app/learn/[level]/page.tsx",
+            "line": 179
+          },
+          {
+            "file": "app/learn/[level]/project/page.tsx",
+            "line": 56
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "public_portfolios",
+        "columns": [
+          "certificate_ids",
+          "competency_keys",
+          "consent_at",
+          "display_name",
+          "evidence_ids",
+          "published",
+          "share_token",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/portfolio/route.ts",
+            "line": 9
+          },
+          {
+            "file": "app/api/portfolio/route.ts",
+            "line": 13
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 103
+          },
+          {
+            "file": "app/portfolio/page.tsx",
+            "line": 12
+          },
+          {
+            "file": "lib/portfolio-server.ts",
+            "line": 15
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "site_daily_metrics",
+        "columns": [
+          "day",
+          "page_key",
+          "visits"
+        ],
+        "references": [
+          {
+            "file": "app/admin/metrics/page.tsx",
+            "line": 7
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "stripe_webhook_events",
+        "columns": [
+          "attempts",
+          "event_id",
+          "event_type",
+          "last_error",
+          "status",
+          "updated_at"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 67
+          },
+          {
+            "file": "app/admin/page.tsx",
+            "line": 71
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 55
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 74
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 86
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 332
+          },
+          {
+            "file": "app/api/stripe/webhook/route.ts",
+            "line": 348
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "support_faq_feedback",
+        "columns": [],
+        "references": [
+          {
+            "file": "app/api/support/feedback/route.ts",
+            "line": 46
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "support_faqs",
+        "columns": [
+          "answer",
+          "category",
+          "id",
+          "keywords",
+          "question",
+          "slug",
+          "sort_order",
+          "status"
+        ],
+        "references": [
+          {
+            "file": "app/api/support/feedback/route.ts",
+            "line": 37
+          },
+          {
+            "file": "app/help/page.tsx",
+            "line": 31
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "support_suggestions",
+        "columns": [
+          "category",
+          "created_at",
+          "detail",
+          "id",
+          "status",
+          "title",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 92
+          },
+          {
+            "file": "app/api/support/suggestions/route.ts",
+            "line": 40
+          },
+          {
+            "file": "app/help/suggestions/page.tsx",
+            "line": 19
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "support_ticket_messages",
+        "columns": [
+          "body",
+          "created_at",
+          "id",
+          "sender_role",
+          "sender_user_id",
+          "ticket_id"
+        ],
+        "references": [
+          {
+            "file": "app/help/tickets/[id]/page.tsx",
+            "line": 31
+          },
+          {
+            "file": "lib/notifications-server.ts",
+            "line": 14
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "support_tickets",
+        "columns": [
+          "category",
+          "created_at",
+          "description",
+          "id",
+          "priority",
+          "status",
+          "subject",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/admin/page.tsx",
+            "line": 82
+          },
+          {
+            "file": "app/admin/page.tsx",
+            "line": 86
+          },
+          {
+            "file": "app/help/tickets/[id]/page.tsx",
+            "line": 22
+          },
+          {
+            "file": "app/help/tickets/page.tsx",
+            "line": 14
+          }
+        ],
+        "wildcard": true
+      },
+      {
+        "schema": "public",
+        "name": "tutor_requests",
+        "columns": [
+          "period_start",
+          "request_id",
+          "state",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "lib/tutor-production-store.ts",
+            "line": 6
+          },
+          {
+            "file": "lib/tutor-production-store.ts",
+            "line": 9
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "usage_monthly",
+        "columns": [
+          "ai_queries",
+          "exams",
+          "exercises",
+          "period_start",
+          "projects",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 57
+          }
+        ],
+        "wildcard": false
+      },
+      {
+        "schema": "public",
+        "name": "user_preferences",
+        "columns": [
+          "accent",
+          "colors",
+          "mode",
+          "news_read",
+          "updated_at",
+          "user_id"
+        ],
+        "references": [
+          {
+            "file": "app/api/news/read/route.ts",
+            "line": 4
+          },
+          {
+            "file": "app/api/preferences/route.ts",
+            "line": 13
+          },
+          {
+            "file": "app/api/profile/export/route.ts",
+            "line": 80
+          },
+          {
+            "file": "app/layout.tsx",
+            "line": 61
+          },
+          {
+            "file": "app/profile/page.tsx",
+            "line": 35
+          }
+        ],
+        "wildcard": false
+      }
+    ],
+    "rpcs": [
+      {
+        "schema": "public",
+        "name": "activation_cohorts",
+        "parameters": [
+          "p_actor"
+        ],
+        "arguments_complete": true,
+        "file": "app/admin/activation/page.tsx",
+        "line": 5
+      },
+      {
+        "schema": "public",
+        "name": "platform_usage_report",
+        "parameters": [
+          "p_actor",
+          "p_days",
+          "p_order",
+          "p_page",
+          "p_search"
+        ],
+        "arguments_complete": true,
+        "file": "app/admin/usage/page.tsx",
+        "line": 16
+      },
+      {
+        "schema": "public",
+        "name": "owner_reset_own_learning",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_phrase",
+          "p_request"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/owner-self-reset/route.ts",
+        "line": 24
+      },
+      {
+        "schema": "public",
+        "name": "mutate_support_ticket",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_payload",
+          "p_ticket"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/support/tickets/update/route.ts",
+        "line": 46
+      },
+      {
+        "schema": "public",
+        "name": "owner_grant_user_access",
+        "parameters": [
+          "p_actor",
+          "p_name",
+          "p_plan",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/users/create/route.ts",
+        "line": 30
+      },
+      {
+        "schema": "public",
+        "name": "owner_archive_user",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/users/delete/route.ts",
+        "line": 14
+      },
+      {
+        "schema": "public",
+        "name": "owner_reset_learning",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_reference",
+          "p_request",
+          "p_scope",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/users/reset-progress/route.ts",
+        "line": 20
+      },
+      {
+        "schema": "public",
+        "name": "claim_addon_billing_operation",
+        "parameters": [
+          "p_action",
+          "p_id",
+          "p_subscription",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/ai/checkout/route.ts",
+        "line": 42
+      },
+      {
+        "schema": "public",
+        "name": "publish_awarded_certificate",
+        "parameters": [
+          "p_certificate",
+          "p_enabled",
+          "p_token",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/certificates/share/route.ts",
+        "line": 13
+      },
+      {
+        "schema": "public",
+        "name": "community_action",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_alias",
+          "p_body",
+          "p_category",
+          "p_consent",
+          "p_parent",
+          "p_request",
+          "p_target",
+          "p_title"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/community/route.ts",
+        "line": 13
+      },
+      {
+        "schema": "public",
+        "name": "update_company_brand",
+        "parameters": [
+          "p_actor",
+          "p_kind",
+          "p_org",
+          "p_version"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 33
+      },
+      {
+        "schema": "public",
+        "name": "provision_company_contract",
+        "parameters": [
+          "p_name",
+          "p_owner_email"
+        ],
+        "arguments_complete": false,
+        "file": "app/api/company/manage/route.ts",
+        "line": 21
+      },
+      {
+        "schema": "public",
+        "name": "set_company_contract",
+        "parameters": [
+          "p_active",
+          "p_org"
+        ],
+        "arguments_complete": false,
+        "file": "app/api/company/manage/route.ts",
+        "line": 22
+      },
+      {
+        "schema": "public",
+        "name": "create_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 37
+      },
+      {
+        "schema": "public",
+        "name": "configure_company_team",
+        "parameters": [
+          "p_actor",
+          "p_invite",
+          "p_member",
+          "p_name",
+          "p_org",
+          "p_team",
+          "p_user",
+          "p_view"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 43
+      },
+      {
+        "schema": "public",
+        "name": "revoke_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_invite",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 44
+      },
+      {
+        "schema": "public",
+        "name": "set_company_brand_permission",
+        "parameters": [
+          "p_actor",
+          "p_enabled",
+          "p_org",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 45
+      },
+      {
+        "schema": "public",
+        "name": "remove_company_message",
+        "parameters": [
+          "p_actor",
+          "p_id",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/messages/route.ts",
+        "line": 15
+      },
+      {
+        "schema": "public",
+        "name": "send_company_message",
+        "parameters": [
+          "p_actor",
+          "p_body",
+          "p_org",
+          "p_request",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/messages/route.ts",
+        "line": 16
+      },
+      {
+        "schema": "public",
+        "name": "provision_company_contract",
+        "parameters": [
+          "p_actor",
+          "p_name",
+          "p_owner_email",
+          "p_plan",
+          "p_reference",
+          "p_seats",
+          "p_until"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/setup/route.ts",
+        "line": 11
+      },
+      {
+        "schema": "public",
+        "name": "setup_company_member",
+        "parameters": [
+          "p_actor",
+          "p_job_title",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/setup/route.ts",
+        "line": 14
+      },
+      {
+        "schema": "public",
+        "name": "create_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/setup/route.ts",
+        "line": 15
+      },
+      {
+        "schema": "public",
+        "name": "review_cs_course_project",
+        "parameters": [
+          "p_actor",
+          "p_feedback",
+          "p_id",
+          "p_rubric",
+          "p_score"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/review/route.ts",
+        "line": 9
+      },
+      {
+        "schema": "public",
+        "name": "save_cs_course_unit",
+        "parameters": [
+          "p_choice",
+          "p_draft",
+          "p_unit",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/route.ts",
+        "line": 17
+      },
+      {
+        "schema": "public",
+        "name": "submit_cs_course_exam",
+        "parameters": [
+          "p_id",
+          "p_score",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/route.ts",
+        "line": 22
+      },
+      {
+        "schema": "public",
+        "name": "submit_cs_course_project",
+        "parameters": [
+          "p_draft",
+          "p_id",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/route.ts",
+        "line": 25
+      },
+      {
+        "schema": "public",
+        "name": "submit_training_practice",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_answers",
+          "p_assistance",
+          "p_auto_results",
+          "p_draft",
+          "p_org",
+          "p_reevaluation",
+          "p_request",
+          "p_scores"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/decisions/submit/route.ts",
+        "line": 40
+      },
+      {
+        "schema": "public",
+        "name": "propose_learning_development_plan",
+        "parameters": [
+          "p_actor",
+          "p_before",
+          "p_due",
+          "p_goals",
+          "p_id",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/development-plan/route.ts",
+        "line": 19
+      },
+      {
+        "schema": "public",
+        "name": "respond_learning_development_plan",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_comment",
+          "p_id",
+          "p_revision"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/development-plan/route.ts",
+        "line": 20
+      },
+      {
+        "schema": "public",
+        "name": "issue_workspace_diploma",
+        "parameters": [
+          "p_level",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/diplomas/issue/route.ts",
+        "line": 15
+      },
+      {
+        "schema": "public",
+        "name": "finish_exam_sitting",
+        "parameters": [
+          "p_answers",
+          "p_passed",
+          "p_score",
+          "p_sitting",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/exams/submit/route.ts",
+        "line": 150
+      },
+      {
+        "schema": "public",
+        "name": "submit_graded_lesson_attempt",
+        "parameters": [
+          "p_answer",
+          "p_exercise",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/exercises/submit/route.ts",
+        "line": 63
+      },
+      {
+        "schema": "public",
+        "name": "finance_create_manual_entry",
+        "parameters": [
+          "p_actor",
+          "p_amount_net",
+          "p_description",
+          "p_iva_amount",
+          "p_iva_creditable",
+          "p_iva_rate",
+          "p_kind",
+          "p_operation_date",
+          "p_retention_code",
+          "p_withheld_isr",
+          "p_withheld_iva"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/finance/entries/route.ts",
+        "line": 36
+      },
+      {
+        "schema": "public",
+        "name": "finance_create_manual_obligation",
+        "parameters": [
+          "p_actor",
+          "p_amount_total",
+          "p_counterparty",
+          "p_description",
+          "p_direction",
+          "p_due_date"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/finance/obligations/route.ts",
+        "line": 27
+      },
+      {
+        "schema": "public",
+        "name": "finance_record_manual_payment",
+        "parameters": [
+          "p_actor",
+          "p_amount",
+          "p_obligation",
+          "p_paid_on",
+          "p_request_key"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/finance/obligations/route.ts",
+        "line": 38
+      },
+      {
+        "schema": "public",
+        "name": "platform_complete_staff_invitation",
+        "parameters": [
+          "p_actor",
+          "p_name",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/staff/route.ts",
+        "line": 39
+      },
+      {
+        "schema": "public",
+        "name": "platform_apply_staff_change",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_effect",
+          "p_permission",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/staff/route.ts",
+        "line": 62
+      },
+      {
+        "schema": "public",
+        "name": "submit_draft_course_decision",
+        "parameters": [
+          "p_actor",
+          "p_assignment",
+          "p_evidence_reference",
+          "p_level",
+          "p_option",
+          "p_phase",
+          "p_reasoning",
+          "p_unit"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/learn/draft-decision/route.ts",
+        "line": 23
+      },
+      {
+        "schema": "public",
+        "name": "complete_verified_lesson",
+        "parameters": [
+          "p_lesson",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/lessons/complete/route.ts",
+        "line": 58
+      },
+      {
+        "schema": "public",
+        "name": "mentoring_action",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_bio",
+          "p_consent",
+          "p_languages",
+          "p_name",
+          "p_reference",
+          "p_request",
+          "p_start",
+          "p_target",
+          "p_topic",
+          "p_url"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/mentoring/route.ts",
+        "line": 17
+      },
+      {
+        "schema": "public",
+        "name": "record_site_visit",
+        "parameters": [
+          "p_page"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/metrics/visit/route.ts",
+        "line": 13
+      },
+      {
+        "schema": "public",
+        "name": "set_training_position",
+        "parameters": [
+          "p_actor",
+          "p_org",
+          "p_position",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/positions/route.ts",
+        "line": 17
+      },
+      {
+        "schema": "public",
+        "name": "submit_position_practice",
+        "parameters": [
+          "p_activity_key",
+          "p_actor",
+          "p_answers",
+          "p_assistance",
+          "p_draft",
+          "p_org",
+          "p_request"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/positions/route.ts",
+        "line": 23
+      },
+      {
+        "schema": "public",
+        "name": "save_private_practice_progress",
+        "parameters": [
+          "p_progress",
+          "p_revision"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/practice-progress/route.ts",
+        "line": 15
+      },
+      {
+        "schema": "public",
+        "name": "save_project_review_flow",
+        "parameters": [
+          "p_actor",
+          "p_audience",
+          "p_enabled",
+          "p_key",
+          "p_name",
+          "p_org",
+          "p_priority",
+          "p_stages",
+          "p_version"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/approval-flow/route.ts",
+        "line": 15
+      },
+      {
+        "schema": "public",
+        "name": "submit_mixed_training",
+        "parameters": [
+          "p_actor",
+          "p_assistance",
+          "p_auto_results",
+          "p_draft",
+          "p_org",
+          "p_payload",
+          "p_request",
+          "p_scores",
+          "p_step"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/mixed/route.ts",
+        "line": 42
+      },
+      {
+        "schema": "public",
+        "name": "review_training_practice",
+        "parameters": [
+          "p_actor",
+          "p_assistance",
+          "p_decision",
+          "p_errors",
+          "p_expected",
+          "p_feedback",
+          "p_scores",
+          "p_stage",
+          "p_submission"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/review/route.ts",
+        "line": 25
+      },
+      {
+        "schema": "public",
+        "name": "complete_training_reinforcement",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_after",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/review/route.ts",
+        "line": 40
+      },
+      {
+        "schema": "public",
+        "name": "submit_training_practice",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_answers",
+          "p_assistance",
+          "p_auto_results",
+          "p_draft",
+          "p_org",
+          "p_reevaluation",
+          "p_request",
+          "p_scores"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 36
+      },
+      {
+        "schema": "public",
+        "name": "issue_training_route_diploma",
+        "parameters": [
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 40
+      },
+      {
+        "schema": "public",
+        "name": "issue_professional_route_diploma",
+        "parameters": [
+          "p_org",
+          "p_route",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 41
+      },
+      {
+        "schema": "public",
+        "name": "set_training_position",
+        "parameters": [
+          "p_actor",
+          "p_org",
+          "p_position",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 45
+      },
+      {
+        "schema": "public",
+        "name": "assign_weekly_case",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_due",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 50
+      },
+      {
+        "schema": "public",
+        "name": "assign_training_reinforcement",
+        "parameters": [
+          "p_activities",
+          "p_actor",
+          "p_before",
+          "p_due",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 58
+      },
+      {
+        "schema": "public",
+        "name": "save_training_job_profile",
+        "parameters": [
+          "p_actor",
+          "p_expected",
+          "p_position",
+          "p_version",
+          "p_weights"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 62
+      },
+      {
+        "schema": "public",
+        "name": "company_seat_usage",
+        "parameters": [
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/stripe/seats/route.ts",
+        "line": 36
+      },
+      {
+        "schema": "public",
+        "name": "mutate_support_ticket",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_payload",
+          "p_ticket"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/support/tickets/[id]/reply/route.ts",
+        "line": 41
+      },
+      {
+        "schema": "public",
+        "name": "mutate_support_ticket",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_payload"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/support/tickets/route.ts",
+        "line": 43
+      },
+      {
+        "schema": "public",
+        "name": "log_monthly_report_download",
+        "parameters": [
+          "p_actor",
+          "p_format",
+          "p_month",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/[organizationId]/monthly/route.ts",
+        "line": 10
+      },
+      {
+        "schema": "public",
+        "name": "accept_workspace_invitation",
+        "parameters": [
+          "p_actor",
+          "p_invite",
+          "p_name",
+          "p_verified_email"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/accept/route.ts",
+        "line": 16
+      },
+      {
+        "schema": "public",
+        "name": "assign_draft_learning_route",
+        "parameters": [
+          "p_actor",
+          "p_competency",
+          "p_course",
+          "p_due",
+          "p_emphasis",
+          "p_org",
+          "p_team",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/course-assign/route.ts",
+        "line": 19
+      },
+      {
+        "schema": "public",
+        "name": "review_draft_course_decision",
+        "parameters": [
+          "p_accuracy",
+          "p_actor",
+          "p_analysis",
+          "p_critical_error",
+          "p_decision",
+          "p_decisions",
+          "p_evidence",
+          "p_feedback",
+          "p_privacy"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/course-decision-review/route.ts",
+        "line": 23
+      },
+      {
+        "schema": "public",
+        "name": "refresh_workspace_evidence",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/manage/route.ts",
+        "line": 28
+      },
+      {
+        "schema": "public",
+        "name": "update_workspace_member_details",
+        "parameters": [
+          "p_active",
+          "p_actor",
+          "p_job_title",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/manage/route.ts",
+        "line": 35
+      },
+      {
+        "schema": "public",
+        "name": "create_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/manage/route.ts",
+        "line": 43
+      },
+      {
+        "schema": "public",
+        "name": "assign_workspace_activity",
+        "parameters": [
+          "p_actor",
+          "p_competency",
+          "p_id",
+          "p_org",
+          "p_type",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/manage/route.ts",
+        "line": 59
+      },
+      {
+        "schema": "public",
+        "name": "record_platform_usage",
+        "parameters": [
+          "p_batch",
+          "p_clicks",
+          "p_section",
+          "p_user",
+          "p_visits"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/usage/route.ts",
+        "line": 25
+      },
+      {
+        "schema": "public",
+        "name": "community_feed",
+        "parameters": [
+          "p_actor",
+          "p_before",
+          "p_cursor",
+          "p_parent"
+        ],
+        "arguments_complete": true,
+        "file": "app/community/[postId]/page.tsx",
+        "line": 13
+      },
+      {
+        "schema": "public",
+        "name": "community_feed",
+        "parameters": [
+          "p_actor",
+          "p_before",
+          "p_cursor"
+        ],
+        "arguments_complete": true,
+        "file": "app/community/page.tsx",
+        "line": 12
+      },
+      {
+        "schema": "public",
+        "name": "record_activation_return",
+        "parameters": [
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/components/activation-return.tsx",
+        "line": 5
+      },
+      {
+        "schema": "public",
+        "name": "company_learning_plan",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/teams/[organizationId]/messages/page.tsx",
+        "line": 11
+      },
+      {
+        "schema": "public",
+        "name": "company_can_invite",
+        "parameters": [
+          "p_actor",
+          "p_org",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-invitation-delivery.ts",
+        "line": 9
+      },
+      {
+        "schema": "public",
+        "name": "claim_company_invitation_email",
+        "parameters": [
+          "p_actor",
+          "p_invite"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-invitation-delivery.ts",
+        "line": 15
+      },
+      {
+        "schema": "public",
+        "name": "company_learning_plan",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-learning-server.ts",
+        "line": 5
+      },
+      {
+        "schema": "public",
+        "name": "company_seat_usage",
+        "parameters": [
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-server.ts",
+        "line": 18
+      },
+      {
+        "schema": "public",
+        "name": "consume_quota",
+        "parameters": [
+          "p_amount",
+          "p_metric",
+          "p_user_id"
+        ],
+        "arguments_complete": true,
+        "file": "lib/entitlements.ts",
+        "line": 26
+      },
+      {
+        "schema": "public",
+        "name": "release_quota",
+        "parameters": [
+          "p_amount",
+          "p_metric",
+          "p_user_id"
+        ],
+        "arguments_complete": true,
+        "file": "lib/entitlements.ts",
+        "line": 43
+      },
+      {
+        "schema": "public",
+        "name": "workspace_directory",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/organization-server.ts",
+        "line": 152
+      },
+      {
+        "schema": "public",
+        "name": "workspace_current_levels",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/organization-server.ts",
+        "line": 156
+      },
+      {
+        "schema": "public",
+        "name": "consume_api_rate_limit",
+        "parameters": [
+          "p_bucket_key",
+          "p_limit",
+          "p_window_seconds"
+        ],
+        "arguments_complete": true,
+        "file": "lib/rate-limit.ts",
+        "line": 17
+      },
+      {
+        "schema": "public",
+        "name": "sync_company_seat_subscription",
+        "parameters": [
+          "p_active",
+          "p_customer",
+          "p_order",
+          "p_paid",
+          "p_plan",
+          "p_seats",
+          "p_subscription",
+          "p_until"
+        ],
+        "arguments_complete": true,
+        "file": "lib/seat-billing.ts",
+        "line": 29
+      },
+      {
+        "schema": "public",
+        "name": "reserve_tutor_request",
+        "parameters": [
+          "p_bound",
+          "p_fingerprint",
+          "p_request",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "lib/tutor-production-store.ts",
+        "line": 8
+      },
+      {
+        "schema": "public",
+        "name": "issue_workspace_diploma",
+        "parameters": [
+          "p_level",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "lib/workspace-diploma-server.ts",
+        "line": 8
+      }
+    ],
+    "storage_references": [
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 17
+      },
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 31
+      },
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 34
+      },
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 35
+      },
+      {
+        "bucket": null,
+        "file": "app/api/profile/photo/route.ts",
+        "line": 15
+      },
+      {
+        "bucket": null,
+        "file": "app/api/profile/photo/route.ts",
+        "line": 29
+      },
+      {
+        "bucket": null,
+        "file": "app/api/profile/photo/route.ts",
+        "line": 39
+      }
+    ],
+    "unresolved": [
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/admin/companies/page.tsx",
+        "line": 8
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/admin/social/page.tsx",
+        "line": 9
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/admin/social/page.tsx",
+        "line": 11
+      },
+      {
+        "kind": "dynamic_rpc_arguments",
+        "file": "app/api/company/manage/route.ts",
+        "line": 21
+      },
+      {
+        "kind": "dynamic_rpc_arguments",
+        "file": "app/api/company/manage/route.ts",
+        "line": 22
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/components/next-step.tsx",
+        "line": 11
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/components/next-step.tsx",
+        "line": 12
+      },
+      {
+        "kind": "indirect_database_method",
+        "file": "app/components/public-diagnostic.tsx",
+        "line": 27
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "app/mentoring/page.tsx",
+        "line": 12
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "app/mentoring/page.tsx",
+        "line": 12
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/mentoring/page.tsx",
+        "line": 12
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/mentoring/page.tsx",
+        "line": 17
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "app/mentoring/page.tsx",
+        "line": 18
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/mentoring/page.tsx",
+        "line": 18
+      },
+      {
+        "kind": "dynamic_relation",
+        "file": "app/teams/[organizationId]/[section]/page.tsx",
+        "line": 125
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "lib/mixed-role-server.ts",
+        "line": 15
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "lib/mixed-role-server.ts",
+        "line": 15
+      },
+      {
+        "kind": "indirect_database_method",
+        "file": "lib/public-diagnostic.ts",
+        "line": 29
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "lib/tutor-context-server.ts",
+        "line": 29
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "lib/tutor-context-server.ts",
+        "line": 29
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "lib/tutor-context-server.ts",
+        "line": 29
+      }
+    ]
+  },
+  "report": {
+    "report_kind": "READONLY_STRUCTURAL_RECONCILIATION",
+    "typescript_version": "5.9.3",
+    "project_ref": "lfbviwinvgcydgcpfezp",
+    "captured_at": "2026-10-15T21:11:37.078183+00:00",
+    "source_fingerprint": "40498a591f0386061d47d1adde839593f7b27446cc0180fa4218119b0b24741a",
+    "summary": {
+      "source_files": 414,
+      "referenced_relations": 85,
+      "rpc_calls": 83,
+      "observed_relations": 76,
+      "observed_functions": 23,
+      "missing_relations": 50,
+      "missing_columns": 17,
+      "rpc_issues": 78,
+      "security_warnings": 0,
+      "unresolved_references": 21
+    },
+    "missing_relations": [
+      "public.account_addons",
+      "public.account_cancellation_history",
+      "public.activation_events",
+      "public.addon_billing_operations",
+      "public.admin_audit_log",
+      "public.certificate_publications",
+      "public.community_members",
+      "public.community_posts",
+      "public.community_reports",
+      "public.company_seat_orders",
+      "public.cs_course_attempts",
+      "public.cs_course_projects",
+      "public.cs_course_units",
+      "public.exam_sittings",
+      "public.finance_entries",
+      "public.finance_obligations",
+      "public.learning_activity_catalog",
+      "public.learning_development_plans",
+      "public.learning_evidence_history",
+      "public.learning_job_profiles",
+      "public.learning_mixed_release",
+      "public.learning_mixed_submission_steps",
+      "public.learning_practice_submissions",
+      "public.learning_project_review_flows",
+      "public.learning_project_review_runs",
+      "public.learning_project_review_votes",
+      "public.mentoring_profiles",
+      "public.mentoring_requests",
+      "public.mentoring_slots",
+      "public.notice_preferences",
+      "public.notice_read_states",
+      "public.organization_contracts",
+      "public.organization_course_assignment_drafts",
+      "public.organization_course_decision_drafts",
+      "public.organization_messages",
+      "public.organization_setup_drafts",
+      "public.organization_team_grants",
+      "public.organization_team_members",
+      "public.organization_teams",
+      "public.owner_lesson_editorial_reviews",
+      "public.owner_support_sessions",
+      "public.platform_permission_overrides",
+      "public.platform_staff",
+      "public.platform_staff_role_grants",
+      "public.platform_usage_daily",
+      "public.platform_usage_start",
+      "public.public_portfolios",
+      "public.site_daily_metrics",
+      "public.stripe_webhook_events",
+      "public.tutor_requests"
+    ],
+    "missing_columns": [
+      {
+        "relation": "public.learning_assignments",
+        "column": "due_at"
+      },
+      {
+        "relation": "public.learning_assignments",
+        "column": "reinforcement_after"
+      },
+      {
+        "relation": "public.learning_assignments",
+        "column": "reinforcement_before"
+      },
+      {
+        "relation": "public.lesson_progress",
+        "column": "created_at"
+      },
+      {
+        "relation": "public.lesson_progress",
+        "column": "verified_at"
+      },
+      {
+        "relation": "public.organization_invitations",
+        "column": "email_attempts"
+      },
+      {
+        "relation": "public.organization_invitations",
+        "column": "email_started_at"
+      },
+      {
+        "relation": "public.organization_invitations",
+        "column": "email_status"
+      },
+      {
+        "relation": "public.organization_invitations",
+        "column": "team_id"
+      },
+      {
+        "relation": "public.organization_memberships",
+        "column": "can_brand"
+      },
+      {
+        "relation": "public.organization_memberships",
+        "column": "job_title"
+      },
+      {
+        "relation": "public.organization_memberships",
+        "column": "learning_position_key"
+      },
+      {
+        "relation": "public.organizations",
+        "column": "cover_version"
+      },
+      {
+        "relation": "public.organizations",
+        "column": "logo_version"
+      },
+      {
+        "relation": "public.profiles",
+        "column": "deleted_at"
+      },
+      {
+        "relation": "public.user_preferences",
+        "column": "colors"
+      },
+      {
+        "relation": "public.user_preferences",
+        "column": "news_read"
+      }
+    ],
+    "rpc_issues": [
+      {
+        "schema": "public",
+        "name": "activation_cohorts",
+        "parameters": [
+          "p_actor"
+        ],
+        "arguments_complete": true,
+        "file": "app/admin/activation/page.tsx",
+        "line": 5,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "platform_usage_report",
+        "parameters": [
+          "p_actor",
+          "p_days",
+          "p_order",
+          "p_page",
+          "p_search"
+        ],
+        "arguments_complete": true,
+        "file": "app/admin/usage/page.tsx",
+        "line": 16,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "owner_reset_own_learning",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_phrase",
+          "p_request"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/owner-self-reset/route.ts",
+        "line": 24,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "mutate_support_ticket",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_payload",
+          "p_ticket"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/support/tickets/update/route.ts",
+        "line": 46,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "owner_grant_user_access",
+        "parameters": [
+          "p_actor",
+          "p_name",
+          "p_plan",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/users/create/route.ts",
+        "line": 30,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "owner_archive_user",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/users/delete/route.ts",
+        "line": 14,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "owner_reset_learning",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_reference",
+          "p_request",
+          "p_scope",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/admin/users/reset-progress/route.ts",
+        "line": 20,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "claim_addon_billing_operation",
+        "parameters": [
+          "p_action",
+          "p_id",
+          "p_subscription",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/ai/checkout/route.ts",
+        "line": 42,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "publish_awarded_certificate",
+        "parameters": [
+          "p_certificate",
+          "p_enabled",
+          "p_token",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/certificates/share/route.ts",
+        "line": 13,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "community_action",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_alias",
+          "p_body",
+          "p_category",
+          "p_consent",
+          "p_parent",
+          "p_request",
+          "p_target",
+          "p_title"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/community/route.ts",
+        "line": 13,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "update_company_brand",
+        "parameters": [
+          "p_actor",
+          "p_kind",
+          "p_org",
+          "p_version"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 33,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "provision_company_contract",
+        "parameters": [
+          "p_name",
+          "p_owner_email"
+        ],
+        "arguments_complete": false,
+        "file": "app/api/company/manage/route.ts",
+        "line": 21,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "set_company_contract",
+        "parameters": [
+          "p_active",
+          "p_org"
+        ],
+        "arguments_complete": false,
+        "file": "app/api/company/manage/route.ts",
+        "line": 22,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "create_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 37,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "configure_company_team",
+        "parameters": [
+          "p_actor",
+          "p_invite",
+          "p_member",
+          "p_name",
+          "p_org",
+          "p_team",
+          "p_user",
+          "p_view"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 43,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "revoke_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_invite",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 44,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "set_company_brand_permission",
+        "parameters": [
+          "p_actor",
+          "p_enabled",
+          "p_org",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/manage/route.ts",
+        "line": 45,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "remove_company_message",
+        "parameters": [
+          "p_actor",
+          "p_id",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/messages/route.ts",
+        "line": 15,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "send_company_message",
+        "parameters": [
+          "p_actor",
+          "p_body",
+          "p_org",
+          "p_request",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/messages/route.ts",
+        "line": 16,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "provision_company_contract",
+        "parameters": [
+          "p_actor",
+          "p_name",
+          "p_owner_email",
+          "p_plan",
+          "p_reference",
+          "p_seats",
+          "p_until"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/setup/route.ts",
+        "line": 11,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "setup_company_member",
+        "parameters": [
+          "p_actor",
+          "p_job_title",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/setup/route.ts",
+        "line": 14,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "create_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/company/setup/route.ts",
+        "line": 15,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "review_cs_course_project",
+        "parameters": [
+          "p_actor",
+          "p_feedback",
+          "p_id",
+          "p_rubric",
+          "p_score"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/review/route.ts",
+        "line": 9,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "save_cs_course_unit",
+        "parameters": [
+          "p_choice",
+          "p_draft",
+          "p_unit",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/route.ts",
+        "line": 17,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_cs_course_exam",
+        "parameters": [
+          "p_id",
+          "p_score",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/route.ts",
+        "line": 22,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_cs_course_project",
+        "parameters": [
+          "p_draft",
+          "p_id",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/customer-success/route.ts",
+        "line": 25,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_training_practice",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_answers",
+          "p_assistance",
+          "p_auto_results",
+          "p_draft",
+          "p_org",
+          "p_reevaluation",
+          "p_request",
+          "p_scores"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/decisions/submit/route.ts",
+        "line": 40,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "propose_learning_development_plan",
+        "parameters": [
+          "p_actor",
+          "p_before",
+          "p_due",
+          "p_goals",
+          "p_id",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/development-plan/route.ts",
+        "line": 19,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "respond_learning_development_plan",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_comment",
+          "p_id",
+          "p_revision"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/development-plan/route.ts",
+        "line": 20,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "issue_workspace_diploma",
+        "parameters": [
+          "p_level",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/diplomas/issue/route.ts",
+        "line": 15,
+        "issue": "RPC_ARGUMENT_MISMATCH",
+        "candidates": [
+          {
+            "parameters": [
+              "p_user",
+              "p_level_id"
+            ],
+            "required_count": 2
+          }
+        ]
+      },
+      {
+        "schema": "public",
+        "name": "finish_exam_sitting",
+        "parameters": [
+          "p_answers",
+          "p_passed",
+          "p_score",
+          "p_sitting",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/exams/submit/route.ts",
+        "line": 150,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_graded_lesson_attempt",
+        "parameters": [
+          "p_answer",
+          "p_exercise",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/exercises/submit/route.ts",
+        "line": 63,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "finance_create_manual_entry",
+        "parameters": [
+          "p_actor",
+          "p_amount_net",
+          "p_description",
+          "p_iva_amount",
+          "p_iva_creditable",
+          "p_iva_rate",
+          "p_kind",
+          "p_operation_date",
+          "p_retention_code",
+          "p_withheld_isr",
+          "p_withheld_iva"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/finance/entries/route.ts",
+        "line": 36,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "finance_create_manual_obligation",
+        "parameters": [
+          "p_actor",
+          "p_amount_total",
+          "p_counterparty",
+          "p_description",
+          "p_direction",
+          "p_due_date"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/finance/obligations/route.ts",
+        "line": 27,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "finance_record_manual_payment",
+        "parameters": [
+          "p_actor",
+          "p_amount",
+          "p_obligation",
+          "p_paid_on",
+          "p_request_key"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/finance/obligations/route.ts",
+        "line": 38,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "platform_complete_staff_invitation",
+        "parameters": [
+          "p_actor",
+          "p_name",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/staff/route.ts",
+        "line": 39,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "platform_apply_staff_change",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_effect",
+          "p_permission",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/internal/staff/route.ts",
+        "line": 62,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_draft_course_decision",
+        "parameters": [
+          "p_actor",
+          "p_assignment",
+          "p_evidence_reference",
+          "p_level",
+          "p_option",
+          "p_phase",
+          "p_reasoning",
+          "p_unit"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/learn/draft-decision/route.ts",
+        "line": 23,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "complete_verified_lesson",
+        "parameters": [
+          "p_lesson",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/lessons/complete/route.ts",
+        "line": 58,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "mentoring_action",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_bio",
+          "p_consent",
+          "p_languages",
+          "p_name",
+          "p_reference",
+          "p_request",
+          "p_start",
+          "p_target",
+          "p_topic",
+          "p_url"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/mentoring/route.ts",
+        "line": 17,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "record_site_visit",
+        "parameters": [
+          "p_page"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/metrics/visit/route.ts",
+        "line": 13,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "set_training_position",
+        "parameters": [
+          "p_actor",
+          "p_org",
+          "p_position",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/positions/route.ts",
+        "line": 17,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_position_practice",
+        "parameters": [
+          "p_activity_key",
+          "p_actor",
+          "p_answers",
+          "p_assistance",
+          "p_draft",
+          "p_org",
+          "p_request"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/positions/route.ts",
+        "line": 23,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "save_project_review_flow",
+        "parameters": [
+          "p_actor",
+          "p_audience",
+          "p_enabled",
+          "p_key",
+          "p_name",
+          "p_org",
+          "p_priority",
+          "p_stages",
+          "p_version"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/approval-flow/route.ts",
+        "line": 15,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_mixed_training",
+        "parameters": [
+          "p_actor",
+          "p_assistance",
+          "p_auto_results",
+          "p_draft",
+          "p_org",
+          "p_payload",
+          "p_request",
+          "p_scores",
+          "p_step"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/mixed/route.ts",
+        "line": 42,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "review_training_practice",
+        "parameters": [
+          "p_actor",
+          "p_assistance",
+          "p_decision",
+          "p_errors",
+          "p_expected",
+          "p_feedback",
+          "p_scores",
+          "p_stage",
+          "p_submission"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/review/route.ts",
+        "line": 25,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "complete_training_reinforcement",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_after",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/review/route.ts",
+        "line": 40,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "submit_training_practice",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_answers",
+          "p_assistance",
+          "p_auto_results",
+          "p_draft",
+          "p_org",
+          "p_reevaluation",
+          "p_request",
+          "p_scores"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 36,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "issue_training_route_diploma",
+        "parameters": [
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 40,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "issue_professional_route_diploma",
+        "parameters": [
+          "p_org",
+          "p_route",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 41,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "set_training_position",
+        "parameters": [
+          "p_actor",
+          "p_org",
+          "p_position",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 45,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "assign_weekly_case",
+        "parameters": [
+          "p_activity",
+          "p_actor",
+          "p_due",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 50,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "assign_training_reinforcement",
+        "parameters": [
+          "p_activities",
+          "p_actor",
+          "p_before",
+          "p_due",
+          "p_org",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 58,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "save_training_job_profile",
+        "parameters": [
+          "p_actor",
+          "p_expected",
+          "p_position",
+          "p_version",
+          "p_weights"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/role-training/route.ts",
+        "line": 62,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "company_seat_usage",
+        "parameters": [
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/stripe/seats/route.ts",
+        "line": 36,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "mutate_support_ticket",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_payload",
+          "p_ticket"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/support/tickets/[id]/reply/route.ts",
+        "line": 41,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "mutate_support_ticket",
+        "parameters": [
+          "p_action",
+          "p_actor",
+          "p_payload"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/support/tickets/route.ts",
+        "line": 43,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "log_monthly_report_download",
+        "parameters": [
+          "p_actor",
+          "p_format",
+          "p_month",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/[organizationId]/monthly/route.ts",
+        "line": 10,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "assign_draft_learning_route",
+        "parameters": [
+          "p_actor",
+          "p_competency",
+          "p_course",
+          "p_due",
+          "p_emphasis",
+          "p_org",
+          "p_team",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/course-assign/route.ts",
+        "line": 19,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "review_draft_course_decision",
+        "parameters": [
+          "p_accuracy",
+          "p_actor",
+          "p_analysis",
+          "p_critical_error",
+          "p_decision",
+          "p_decisions",
+          "p_evidence",
+          "p_feedback",
+          "p_privacy"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/course-decision-review/route.ts",
+        "line": 23,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "update_workspace_member_details",
+        "parameters": [
+          "p_active",
+          "p_actor",
+          "p_job_title",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_target"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/manage/route.ts",
+        "line": 35,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "create_company_invitation",
+        "parameters": [
+          "p_actor",
+          "p_email",
+          "p_org",
+          "p_reports",
+          "p_role",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/teams/manage/route.ts",
+        "line": 43,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "record_platform_usage",
+        "parameters": [
+          "p_batch",
+          "p_clicks",
+          "p_section",
+          "p_user",
+          "p_visits"
+        ],
+        "arguments_complete": true,
+        "file": "app/api/usage/route.ts",
+        "line": 25,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "community_feed",
+        "parameters": [
+          "p_actor",
+          "p_before",
+          "p_cursor",
+          "p_parent"
+        ],
+        "arguments_complete": true,
+        "file": "app/community/[postId]/page.tsx",
+        "line": 13,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "community_feed",
+        "parameters": [
+          "p_actor",
+          "p_before",
+          "p_cursor"
+        ],
+        "arguments_complete": true,
+        "file": "app/community/page.tsx",
+        "line": 12,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "record_activation_return",
+        "parameters": [
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "app/components/activation-return.tsx",
+        "line": 5,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "company_learning_plan",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "app/teams/[organizationId]/messages/page.tsx",
+        "line": 11,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "company_can_invite",
+        "parameters": [
+          "p_actor",
+          "p_org",
+          "p_team"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-invitation-delivery.ts",
+        "line": 9,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "claim_company_invitation_email",
+        "parameters": [
+          "p_actor",
+          "p_invite"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-invitation-delivery.ts",
+        "line": 15,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "company_learning_plan",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-learning-server.ts",
+        "line": 5,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "company_seat_usage",
+        "parameters": [
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/company-server.ts",
+        "line": 18,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "consume_quota",
+        "parameters": [
+          "p_amount",
+          "p_metric",
+          "p_user_id"
+        ],
+        "arguments_complete": true,
+        "file": "lib/entitlements.ts",
+        "line": 26,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "release_quota",
+        "parameters": [
+          "p_amount",
+          "p_metric",
+          "p_user_id"
+        ],
+        "arguments_complete": true,
+        "file": "lib/entitlements.ts",
+        "line": 43,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "workspace_directory",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/organization-server.ts",
+        "line": 152,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "workspace_current_levels",
+        "parameters": [
+          "p_actor",
+          "p_org"
+        ],
+        "arguments_complete": true,
+        "file": "lib/organization-server.ts",
+        "line": 156,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "sync_company_seat_subscription",
+        "parameters": [
+          "p_active",
+          "p_customer",
+          "p_order",
+          "p_paid",
+          "p_plan",
+          "p_seats",
+          "p_subscription",
+          "p_until"
+        ],
+        "arguments_complete": true,
+        "file": "lib/seat-billing.ts",
+        "line": 29,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "reserve_tutor_request",
+        "parameters": [
+          "p_bound",
+          "p_fingerprint",
+          "p_request",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "lib/tutor-production-store.ts",
+        "line": 8,
+        "issue": "MISSING_RPC"
+      },
+      {
+        "schema": "public",
+        "name": "issue_workspace_diploma",
+        "parameters": [
+          "p_level",
+          "p_user"
+        ],
+        "arguments_complete": true,
+        "file": "lib/workspace-diploma-server.ts",
+        "line": 8,
+        "issue": "RPC_ARGUMENT_MISMATCH",
+        "candidates": [
+          {
+            "parameters": [
+              "p_user",
+              "p_level_id"
+            ],
+            "required_count": 2
+          }
+        ]
+      }
+    ],
+    "security_warnings": [],
+    "unresolved": [
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/admin/companies/page.tsx",
+        "line": 8
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/admin/social/page.tsx",
+        "line": 9
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/admin/social/page.tsx",
+        "line": 11
+      },
+      {
+        "kind": "dynamic_rpc_arguments",
+        "file": "app/api/company/manage/route.ts",
+        "line": 21
+      },
+      {
+        "kind": "dynamic_rpc_arguments",
+        "file": "app/api/company/manage/route.ts",
+        "line": 22
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/components/next-step.tsx",
+        "line": 11
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/components/next-step.tsx",
+        "line": 12
+      },
+      {
+        "kind": "indirect_database_method",
+        "file": "app/components/public-diagnostic.tsx",
+        "line": 27
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "app/mentoring/page.tsx",
+        "line": 12
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "app/mentoring/page.tsx",
+        "line": 12
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/mentoring/page.tsx",
+        "line": 12
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/mentoring/page.tsx",
+        "line": 17
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "app/mentoring/page.tsx",
+        "line": 18
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "app/mentoring/page.tsx",
+        "line": 18
+      },
+      {
+        "kind": "dynamic_relation",
+        "file": "app/teams/[organizationId]/[section]/page.tsx",
+        "line": 125
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "lib/mixed-role-server.ts",
+        "line": 15
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "lib/mixed-role-server.ts",
+        "line": 15
+      },
+      {
+        "kind": "indirect_database_method",
+        "file": "lib/public-diagnostic.ts",
+        "line": 29
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "lib/tutor-context-server.ts",
+        "line": 29
+      },
+      {
+        "kind": "dynamic_or_nested_column",
+        "file": "lib/tutor-context-server.ts",
+        "line": 29
+      },
+      {
+        "kind": "joined_or_aggregate_projection",
+        "file": "lib/tutor-context-server.ts",
+        "line": 29
+      }
+    ],
+    "storage_references": [
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 17
+      },
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 31
+      },
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 34
+      },
+      {
+        "bucket": "company-brand",
+        "file": "app/api/company/[organizationId]/brand/route.ts",
+        "line": 35
+      },
+      {
+        "bucket": null,
+        "file": "app/api/profile/photo/route.ts",
+        "line": 15
+      },
+      {
+        "bucket": null,
+        "file": "app/api/profile/photo/route.ts",
+        "line": 29
+      },
+      {
+        "bucket": null,
+        "file": "app/api/profile/photo/route.ts",
+        "line": 39
+      }
+    ],
+    "structurally_compatible": false,
+    "e2e_certified": false,
+    "production_approved": false,
+    "limitations": [
+      "Static references include disabled code; not an activation-aware release gate.",
+      "Only explicit scalar select/filter columns are compared; write payloads and wildcard results have no shape guarantee.",
+      "RLS/grants presence does not prove row isolation or effective permissions.",
+      "Storage references are inventoried, not permission-tested.",
+      "Syntax-based extraction does not resolve client provenance, aliases, cross-file dataflow or arbitrary wrappers.",
+      "Metadata files are operator evidence, not cryptographically authenticated snapshots."
+    ],
+    "source_sha": "c3c1f8fb7f55daf794e589efd75ec00feeb9ae98",
+    "declared_sql": {
+      "inventory_kind": "STATIC_SQL_DECLARATIONS_ONLY",
+      "scanned_files": [
+        "supabase/migrations/001_initial.sql",
+        "supabase/migrations/002_learning_schema.sql",
+        "supabase/migrations/003_curriculum_seed.sql",
+        "supabase/migrations/004_stripe_webhook_events.sql",
+        "supabase/migrations/005_billing_status_and_quota_security.sql",
+        "supabase/migrations/006_align_free_plan_access.sql",
+        "supabase/migrations/007_optimize_rls_auth_uid.sql",
+        "supabase/migrations/008_lock_learning_writes_to_server.sql",
+        "supabase/migrations/009_harden_stripe_webhook_events.sql",
+        "supabase/migrations/010_curriculum_quality_pass.sql",
+        "supabase/migrations/011_integrity_constraints.sql",
+        "supabase/migrations/012_curriculum_guided_practice.sql",
+        "supabase/migrations/013_expand_exam_bank.sql",
+        "supabase/migrations/014_repair_scenario_exam_solutions.sql",
+        "supabase/migrations/015_fix_server_quota_rpc.sql",
+        "supabase/migrations/016_assessment_integrity_constraints.sql",
+        "supabase/migrations/018_level_one_editorial_examples_a.sql",
+        "supabase/migrations/019_level_one_editorial_examples_b.sql",
+        "supabase/migrations/020_level_one_second_exercises.sql",
+        "supabase/migrations/021_enforce_plan_read_entitlements.sql",
+        "supabase/migrations/022_tighten_sensitive_privileges.sql",
+        "supabase/migrations/023_remove_exposed_rls_helper.sql",
+        "supabase/migrations/024_remove_duplicate_level_unique.sql",
+        "supabase/migrations/025_explicit_server_only_rls.sql",
+        "supabase/migrations/026_add_admin_audit_log.sql",
+        "supabase/migrations/027_add_second_exercises_levels_2_3.sql",
+        "supabase/migrations/028_add_second_exercises_levels_4_5.sql",
+        "supabase/migrations/029_add_second_exercises_levels_6_7.sql",
+        "supabase/migrations/030_add_second_exercises_levels_8_9.sql",
+        "supabase/migrations/031_add_second_exercises_levels_10_11.sql",
+        "supabase/migrations/032_add_second_exercises_levels_12_13.sql",
+        "supabase/migrations/033_add_second_exercises_levels_14_15.sql",
+        "supabase/migrations/034_add_api_rate_limits.sql",
+        "supabase/migrations/035_editorial_cases_levels_2_5.sql",
+        "supabase/migrations/036_editorial_cases_levels_6_9.sql",
+        "supabase/migrations/037_editorial_cases_levels_10_12.sql",
+        "supabase/migrations/038_editorial_cases_levels_13_15.sql",
+        "supabase/migrations/039_add_ai_tutor_addon.sql",
+        "supabase/migrations/039_deepen_capstone_requirements.sql",
+        "supabase/migrations/040_add_support_system_s1.sql",
+        "supabase/migrations/041_support_indexes_and_addon_rls_cleanup.sql",
+        "supabase/migrations/20261007170319_production_workspace_activation.sql",
+        "supabase/migrations/20261007174240_production_learning_integrations.sql",
+        "supabase/migrations/20261007184737_included_customer_success_course.sql",
+        "supabase/migrations/20261007204936_profile_registration_name.sql",
+        "supabase/migrations/20261007213241_support_atomic_workflow.sql",
+        "supabase/migrations/20261007222517_vivo_enterprise_workspace.sql",
+        "supabase/migrations/20261007225000_support_backend_only_writes.sql",
+        "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+        "supabase/migrations/20261008053713_account_palette_and_profile_photos.sql",
+        "supabase/migrations/20261008062034_company_teams_entitlements.sql",
+        "supabase/migrations/20261008063418_company_messages_and_metrics.sql",
+        "supabase/migrations/20261008065441_professional_routes_expansion.sql",
+        "supabase/migrations/20261008071824_company_contract_indexes.sql",
+        "supabase/migrations/20261008073155_company_active_scope_guards.sql",
+        "supabase/migrations/20261008081159_owner_and_seat_billing.sql",
+        "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql",
+        "supabase/migrations/20261008130141_company_invitation_retry_controls.sql",
+        "supabase/migrations/20261008142517_mixed_role_routes.sql",
+        "supabase/migrations/20261008162000_mixed_route_predecessor_consistency.sql",
+        "supabase/migrations/20261008173856_suggestions_product_workflows.sql",
+        "supabase/migrations/20261008202153_owner_support_sessions_and_mentoring.sql",
+        "supabase/migrations/20261008212753_learning_growth_and_notices.sql",
+        "supabase/migrations/20261008214606_grc_learning_catalog.sql",
+        "supabase/migrations/20261008225748_platform_usage.sql",
+        "supabase/migrations/20261008235031_position_curriculum.sql",
+        "supabase/migrations/20261009051500_position_programs.sql",
+        "supabase/migrations/20261009102500_onboarding_answer_positions.sql",
+        "supabase/migrations/20261009190000_account_manager_program.sql",
+        "supabase/migrations/20261009210000_customer_support_program.sql",
+        "supabase/migrations/20261009230000_tech_support_program.sql",
+        "supabase/migrations/20261010010000_key_account_manager_program.sql",
+        "supabase/migrations/20261010030000_product_specialist_program.sql",
+        "supabase/migrations/20261010050000_project_manager_program.sql",
+        "supabase/migrations/20261010070000_manager_team_lead_program.sql",
+        "supabase/migrations/20261010090000_verified_lesson_progress.sql",
+        "supabase/migrations/20261010110000_owner_learning_reset_and_sequences.sql",
+        "supabase/migrations/20261010130000_varied_lesson_activities.sql",
+        "supabase/migrations/20261010160000_professional_lesson_integrity.sql",
+        "supabase/migrations/20261010190000_advanced_decision_evidence.sql",
+        "supabase/migrations/20261010193000_owner_self_learning_reset.sql",
+        "supabase/migrations/20261010220000_technical_addons_waitlist_only.sql",
+        "supabase/migrations/20261010230000_owner_lesson_editorial_reviews.sql",
+        "supabase/migrations/20261011120000_setup_drafts_operator_index.sql",
+        "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql",
+        "supabase/sandbox/migrations/20261007071606_practice_progress_sandbox.sql",
+        "supabase/sandbox/migrations/20261007072107_addon_waitlist_sandbox.sql",
+        "supabase/sandbox/migrations/20261007130125_workspace_sandbox_foreign_key_indexes.sql",
+        "supabase/sandbox/migrations/20261007130913_private_practice_conflict_response.sql",
+        "supabase/sandbox/migrations/20261008032420_role_training_phases_0_1.sql",
+        "supabase/sandbox/migrations/20261008033010_role_training_included_diploma.sql",
+        "supabase/sandbox/migrations/20261008033350_role_training_review_foreign_key_index.sql",
+        "supabase/sandbox/migrations/20261008042551_project_approval_workflows.sql",
+        "supabase/sandbox/migrations/20261008042816_project_review_delegation_scope.sql",
+        "supabase/sandbox/migrations/20261011110000_course_assignment_drafts.sql"
+      ],
+      "observed_public_table_names": [
+        "account_addons",
+        "account_cancellation_history",
+        "activation_events",
+        "addon_billing_operations",
+        "addon_waitlist",
+        "addons",
+        "admin_audit_log",
+        "api_rate_limits",
+        "certificate_publications",
+        "certificates",
+        "community_members",
+        "community_posts",
+        "community_reports",
+        "company_seat_orders",
+        "courses",
+        "cs_course_attempts",
+        "cs_course_projects",
+        "cs_course_units",
+        "exam_attempts",
+        "exam_questions",
+        "exam_sittings",
+        "exam_solutions",
+        "exercise_attempts",
+        "exercise_solutions",
+        "exercises",
+        "issued_block_diplomas",
+        "learning_activity_catalog",
+        "learning_assignments",
+        "learning_development_plans",
+        "learning_errors",
+        "learning_evidence",
+        "learning_evidence_history",
+        "learning_job_profiles",
+        "learning_mixed_release",
+        "learning_mixed_steps",
+        "learning_mixed_submission_steps",
+        "learning_practice_submissions",
+        "learning_project_review_flows",
+        "learning_project_review_participants",
+        "learning_project_review_runs",
+        "learning_project_review_votes",
+        "lesson_progress",
+        "lessons",
+        "level_exams",
+        "level_projects",
+        "levels",
+        "mentoring_profiles",
+        "mentoring_requests",
+        "mentoring_slots",
+        "notice_preferences",
+        "notice_read_states",
+        "organization_audit_log",
+        "organization_contracts",
+        "organization_course_assignment_drafts",
+        "organization_course_decision_drafts",
+        "organization_course_decision_reviews_drafts",
+        "organization_invitations",
+        "organization_memberships",
+        "organization_messages",
+        "organization_setup_drafts",
+        "organization_team_grants",
+        "organization_team_members",
+        "organization_teams",
+        "organizations",
+        "owner_lesson_editorial_reviews",
+        "owner_support_sessions",
+        "plans",
+        "platform_usage_daily",
+        "platform_usage_receipts",
+        "platform_usage_start",
+        "private_practice_progress",
+        "profiles",
+        "progress",
+        "project_submissions",
+        "public_portfolios",
+        "site_daily_metrics",
+        "social_workflow_audit",
+        "stripe_webhook_events",
+        "support_faq_feedback",
+        "support_faqs",
+        "support_suggestions",
+        "support_ticket_messages",
+        "support_tickets",
+        "tutor_requests",
+        "usage_monthly",
+        "user_preferences"
+      ],
+      "table_source_paths": {
+        "plans": [
+          "supabase/migrations/001_initial.sql"
+        ],
+        "profiles": [
+          "supabase/migrations/001_initial.sql"
+        ],
+        "progress": [
+          "supabase/migrations/001_initial.sql"
+        ],
+        "usage_monthly": [
+          "supabase/migrations/001_initial.sql"
+        ],
+        "certificates": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "courses": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "exam_attempts": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "exam_questions": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "exam_solutions": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "exercise_attempts": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "exercise_solutions": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "exercises": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "lesson_progress": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "lessons": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "level_exams": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "level_projects": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "levels": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "project_submissions": [
+          "supabase/migrations/002_learning_schema.sql"
+        ],
+        "stripe_webhook_events": [
+          "supabase/migrations/004_stripe_webhook_events.sql"
+        ],
+        "admin_audit_log": [
+          "supabase/migrations/026_add_admin_audit_log.sql"
+        ],
+        "api_rate_limits": [
+          "supabase/migrations/034_add_api_rate_limits.sql"
+        ],
+        "account_addons": [
+          "supabase/migrations/039_add_ai_tutor_addon.sql"
+        ],
+        "support_faq_feedback": [
+          "supabase/migrations/040_add_support_system_s1.sql"
+        ],
+        "support_faqs": [
+          "supabase/migrations/040_add_support_system_s1.sql"
+        ],
+        "support_suggestions": [
+          "supabase/migrations/040_add_support_system_s1.sql"
+        ],
+        "support_ticket_messages": [
+          "supabase/migrations/040_add_support_system_s1.sql"
+        ],
+        "support_tickets": [
+          "supabase/migrations/040_add_support_system_s1.sql"
+        ],
+        "addon_waitlist": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007072107_addon_waitlist_sandbox.sql"
+        ],
+        "addons": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007072107_addon_waitlist_sandbox.sql"
+        ],
+        "issued_block_diplomas": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "learning_assignments": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "learning_errors": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "learning_evidence": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "organization_audit_log": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "organization_invitations": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "organization_memberships": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "organizations": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "private_practice_progress": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007071606_practice_progress_sandbox.sql"
+        ],
+        "user_preferences": [
+          "supabase/migrations/20261007170319_production_workspace_activation.sql",
+          "supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql"
+        ],
+        "addon_billing_operations": [
+          "supabase/migrations/20261007174240_production_learning_integrations.sql"
+        ],
+        "certificate_publications": [
+          "supabase/migrations/20261007174240_production_learning_integrations.sql"
+        ],
+        "exam_sittings": [
+          "supabase/migrations/20261007174240_production_learning_integrations.sql"
+        ],
+        "tutor_requests": [
+          "supabase/migrations/20261007174240_production_learning_integrations.sql"
+        ],
+        "cs_course_attempts": [
+          "supabase/migrations/20261007184737_included_customer_success_course.sql"
+        ],
+        "cs_course_projects": [
+          "supabase/migrations/20261007184737_included_customer_success_course.sql"
+        ],
+        "cs_course_units": [
+          "supabase/migrations/20261007184737_included_customer_success_course.sql"
+        ],
+        "learning_activity_catalog": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008032420_role_training_phases_0_1.sql"
+        ],
+        "learning_evidence_history": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008032420_role_training_phases_0_1.sql"
+        ],
+        "learning_job_profiles": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008032420_role_training_phases_0_1.sql"
+        ],
+        "learning_practice_submissions": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008032420_role_training_phases_0_1.sql"
+        ],
+        "learning_project_review_flows": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008042551_project_approval_workflows.sql"
+        ],
+        "learning_project_review_participants": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008042551_project_approval_workflows.sql"
+        ],
+        "learning_project_review_runs": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008042551_project_approval_workflows.sql"
+        ],
+        "learning_project_review_votes": [
+          "supabase/migrations/20261008044128_production_role_training_and_project_approval.sql",
+          "supabase/sandbox/migrations/20261008042551_project_approval_workflows.sql"
+        ],
+        "organization_contracts": [
+          "supabase/migrations/20261008062034_company_teams_entitlements.sql"
+        ],
+        "organization_team_grants": [
+          "supabase/migrations/20261008062034_company_teams_entitlements.sql"
+        ],
+        "organization_team_members": [
+          "supabase/migrations/20261008062034_company_teams_entitlements.sql"
+        ],
+        "organization_teams": [
+          "supabase/migrations/20261008062034_company_teams_entitlements.sql"
+        ],
+        "account_cancellation_history": [
+          "supabase/migrations/20261008063418_company_messages_and_metrics.sql"
+        ],
+        "organization_messages": [
+          "supabase/migrations/20261008063418_company_messages_and_metrics.sql"
+        ],
+        "site_daily_metrics": [
+          "supabase/migrations/20261008063418_company_messages_and_metrics.sql"
+        ],
+        "company_seat_orders": [
+          "supabase/migrations/20261008081159_owner_and_seat_billing.sql"
+        ],
+        "community_members": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "community_posts": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "community_reports": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "mentoring_profiles": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "mentoring_requests": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "mentoring_slots": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "social_workflow_audit": [
+          "supabase/migrations/20261008130124_community_and_mentoring_workflows.sql"
+        ],
+        "learning_mixed_release": [
+          "supabase/migrations/20261008142517_mixed_role_routes.sql"
+        ],
+        "learning_mixed_steps": [
+          "supabase/migrations/20261008142517_mixed_role_routes.sql"
+        ],
+        "learning_mixed_submission_steps": [
+          "supabase/migrations/20261008142517_mixed_role_routes.sql"
+        ],
+        "activation_events": [
+          "supabase/migrations/20261008173856_suggestions_product_workflows.sql"
+        ],
+        "organization_setup_drafts": [
+          "supabase/migrations/20261008173856_suggestions_product_workflows.sql"
+        ],
+        "public_portfolios": [
+          "supabase/migrations/20261008173856_suggestions_product_workflows.sql"
+        ],
+        "owner_support_sessions": [
+          "supabase/migrations/20261008202153_owner_support_sessions_and_mentoring.sql"
+        ],
+        "learning_development_plans": [
+          "supabase/migrations/20261008212753_learning_growth_and_notices.sql"
+        ],
+        "notice_preferences": [
+          "supabase/migrations/20261008212753_learning_growth_and_notices.sql"
+        ],
+        "notice_read_states": [
+          "supabase/migrations/20261008212753_learning_growth_and_notices.sql"
+        ],
+        "platform_usage_daily": [
+          "supabase/migrations/20261008225748_platform_usage.sql"
+        ],
+        "platform_usage_receipts": [
+          "supabase/migrations/20261008225748_platform_usage.sql"
+        ],
+        "platform_usage_start": [
+          "supabase/migrations/20261008225748_platform_usage.sql"
+        ],
+        "owner_lesson_editorial_reviews": [
+          "supabase/migrations/20261010230000_owner_lesson_editorial_reviews.sql"
+        ],
+        "organization_course_assignment_drafts": [
+          "supabase/sandbox/migrations/20261011110000_course_assignment_drafts.sql"
+        ],
+        "organization_course_decision_drafts": [
+          "supabase/sandbox/migrations/20261011110000_course_assignment_drafts.sql"
+        ],
+        "organization_course_decision_reviews_drafts": [
+          "supabase/sandbox/migrations/20261011110000_course_assignment_drafts.sql"
+        ]
+      },
+      "minimum_indicators": {
+        "accounts": {
+          "observed": [
+            "profiles",
+            "plans",
+            "usage_monthly"
+          ],
+          "not_observed": []
+        },
+        "academy": {
+          "observed": [
+            "levels",
+            "lessons",
+            "lesson_progress",
+            "exam_attempts",
+            "project_submissions"
+          ],
+          "not_observed": []
+        },
+        "organizations": {
+          "observed": [
+            "organizations",
+            "organization_memberships"
+          ],
+          "not_observed": []
+        },
+        "support": {
+          "observed": [
+            "support_tickets"
+          ],
+          "not_observed": []
+        }
+      },
+      "caveat": "SQL declaration does not prove applied schema, RLS, grants, triggers or app behavior.",
+      "safe_to_apply_migrations": false,
+      "local_e2e_certified": false,
+      "production_approved": false
+    }
+  }
+}
