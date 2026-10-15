@@ -1,5 +1,7 @@
 # Diplomas · contrato por número e ID
 
+Entrega: [PR #97](https://github.com/Garciloga/codezero/pull/97), implementación `69ff47d593b4c0a86c56e642b050867d7626f7e3`.
+
 ## Problema y corrección
 
 QA expone `issue_workspace_diploma(p_user uuid, p_level_id bigint)` y guarda diplomas por `(user_id, level_id)`. La aplicación enviaba `p_level`, el número de bloque 1–15 usado por el contrato anterior. Sustituir solo el nombre habría podido emitir el nivel equivocado cuando ID y número difieren.
@@ -33,6 +35,10 @@ La selección de QA se basa en el proyecto verificado y la firma observada, no e
 - [Logs y hashes](evidence/diploma-contract-20261015/).
 
 Pruebas: ID 1001 distinto de número 1, bigint exacto, selección de entorno, ambigüedad, errores de consulta/SDK/RPC, origen externo, falta de sesión, formulario excedido/duplicado/forjado, identidad de la respuesta, no fallback, evidencia incompleta, otros alumnos, examen bajo umbral, proyecto pendiente, usuario suspendido, curso/nivel no publicado, ejecución denegada a anon/authenticated, rollback y reintento idempotente. El SDK real de Supabase se conecta por HTTP a un servidor sintético que enlaza con la función capturada en PGlite; no es un servidor PostgREST/GoTrue real.
+
+## CI remota
+
+[CI 38811100178](https://github.com/Garciloga/codezero/actions/runs/38811100178) y [Security 38811100159](https://github.com/Garciloga/codezero/actions/runs/38811100159) fallaron en cinco jobs de 3 segundos con steps=[]: no ejecutaron compilación, navegadores ni seguridad. Causa no determinada. [Metadatos de jobs](evidence/diploma-contract-20261015/ci-runs.json). Sin reintentos. El cierre documental lleva [skip ci], sin alterar código validado. PR Draft.
 
 ## Límites y siguientes pasos
 
