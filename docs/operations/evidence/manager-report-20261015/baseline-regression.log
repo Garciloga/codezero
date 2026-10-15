@@ -1,0 +1,234 @@
+(node:14) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/codezero/lib/monthly-report-baseline.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ same-person comparison does not report a decline when a beginner joins (3.002232ms)
+✖ self and automatic practice do not establish a reviewed monthly level or completion (0.476337ms)
+✖ missing evidence is not a gap, and high observed levels are not weaknesses (7.355819ms)
+✖ a demonstrated gap below an editorial expectation is reported (0.5578ms)
+✖ reviewed low-scoring or critical-error evidence cannot hide an overdue assignment (1.005625ms)
+✖ legacy snapshots cannot override a failed human review even when newer or tied (0.214773ms)
+✖ opposing reviews at the same instant fail closed in every input order (0.276827ms)
+✔ newer human revision reopens and subsequent passing review closes once (0.299641ms)
+✔ invalid/future timestamps and other people do not contribute (0.304438ms)
+✖ calendar cutoff is shared with completion and historical months are bounded (0.502016ms)
+✖ numeric legacy keys merge through the catalog and duplicate assignments count once (0.518711ms)
+✔ legacy-only historic completions retain compatibility and later revocation (0.197758ms)
+✔ CSV shows missing evidence, protects formulas and matches reviewed per-person deltas (0.994958ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 4
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.398768
+
+✖ failing tests:
+
+test at tests/monthly-report-baseline-check.mjs:11:1
+✖ same-person comparison does not report a decline when a beginner joins (3.002232ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  -1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:14:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: -1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:16:1
+✖ self and automatic practice do not establish a reviewed monthly level or completion (0.476337ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:19:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:22:1
+✖ missing evidence is not a gap, and high observed levels are not weaknesses (7.355819ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:26:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:28:1
+✖ a demonstrated gap below an editorial expectation is reported (0.5578ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:31:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:33:1
+✖ reviewed low-scoring or critical-error evidence cannot hide an overdue assignment (1.005625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   completed: 1,
+  +   overdue: 0
+  -   completed: 0,
+  -   overdue: 1
+    }
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:36:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { completed: 1, overdue: 0 },
+    expected: { completed: 0, overdue: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:39:1
+✖ legacy snapshots cannot override a failed human review even when newer or tied (0.214773ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:41:55)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:43:1
+✖ opposing reviews at the same instant fail closed in every input order (0.276827ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:45:52)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:56:1
+✖ calendar cutoff is shared with completion and historical months are bounded (0.502016ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:59:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/monthly-report-baseline-check.mjs:62:1
+✖ numeric legacy keys merge through the catalog and duplicate assignments count once (0.518711ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      completed: 0,
+  +   overdue: 2
+  -   overdue: 1
+    }
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/1c8457e69250/codezero/tests/monthly-report-baseline-check.mjs:66:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { completed: 0, overdue: 2 },
+    expected: { completed: 0, overdue: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

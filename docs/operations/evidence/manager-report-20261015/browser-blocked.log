@@ -1,0 +1,30 @@
+(node:5) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/codezero/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS HTTP: real monthly page, reviewed CSV/PDF, role/anonymous/outsider denial, invalid format, fail-closed dependency . Synthetic data only.
+▲ Next.js 16.3.8
+- Local:         http://127.0.0.1:3277
+- Network:       http://127.0.0.1:3277
+✓ Ready in 121ms
+✓ Running next.config.ts took 46ms
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.launch: Executable doesn't exist at /root/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at /workspace/scratch/1c8457e69250/codezero/scripts/monthly-report-integration-check.mjs:58:26 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.19.0
