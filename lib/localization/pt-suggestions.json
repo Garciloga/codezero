@@ -829,5 +829,15 @@
   "Admin Garciloga": "Admin Garciloga",
   "Sin puesto": "Sem cargo",
   "persona": "pessoa",
-  "personas": "pessoas"
+  "personas": "pessoas",
+  "Escribe una contraseña de al menos {0} caracteres.": "Digite uma senha com pelo menos {0} caracteres.",
+  "Escribe tu contraseña de al menos 8 caracteres.": "Digite sua senha com pelo menos 8 caracteres.",
+  "Volver a solicitar confirmación": "Solicitar confirmação novamente",
+  "Recuperar acceso con tu correo, sin contraseña anterior": "Recupere o acesso com seu e-mail, sem a senha anterior",
+  "Recuperar acceso": "Recuperar acesso",
+  "Escribe el correo de tu cuenta. No necesitas la contraseña anterior.": "Digite o e-mail da sua conta. Você não precisa da senha anterior.",
+  "Correo electrónico": "E-mail",
+  "Solicitar enlace de recuperación": "Solicitar link de recuperação",
+  "Si no recibes instrucciones, revisa spam o contacta a soporte. Evita enviar solicitudes repetidas.": "Se não receber instruções, verifique o spam ou entre em contato com o suporte. Evite solicitações repetidas.",
+  "Usa una contraseña de al menos {0} caracteres.": "Use uma senha com pelo menos {0} caracteres."
 }

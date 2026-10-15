@@ -4,7 +4,9 @@ import LocalizedContent from "../components/localization/client";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../lib/supabase";
-import { updatePasswordForVerifiedRecovery } from "../../lib/account-recovery-guard";
+import { recoveryPasswordUpdater } from "../../lib/recovery-password-client";
+import { recoveryLocationWithoutSecrets } from "../../lib/recovery-location";
+import { updatePasswordForVerifiedRecovery, type VerifiedRecovery } from "../../lib/account-recovery-guard";
 import { MINIMUM_NEW_PASSWORD_LENGTH } from "../../lib/account-password-policy";
 import { useRouter } from "next/navigation";
 
@@ -14,7 +16,7 @@ export default function ResetPasswordPage() {
   const supabase = createBrowserSupabase();
   const router = useRouter();
   const [linkStatus, setLinkStatus] = useState<LinkStatus>("checking");
-  const [recoveredUserId, setRecoveredUserId] = useState<string | null>(null);
+  const [recovery, setRecovery] = useState<VerifiedRecovery | null>(null);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [msg, setMsg] = useState("");
@@ -27,18 +29,20 @@ export default function ResetPasswordPage() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       if (event === "PASSWORD_RECOVERY" && session?.user) {
-        setRecoveredUserId(session.user.id);
+        setRecovery({userId:session.user.id,accessToken:session.access_token});
         setLinkStatus("ready");
       } else if (event === "SIGNED_OUT") {
-        setRecoveredUserId(null);
+        setRecovery(null);
         setLinkStatus("invalid");
       }
     });
 
     void (async () => {
+      const cleanLocation=()=>window.history.replaceState(window.history.state, "",
+        recoveryLocationWithoutSecrets(window.location.pathname,window.location.search,window.location.hash));
       const params = new URLSearchParams(window.location.search);
       if (params.has("error") || new URLSearchParams(window.location.hash.slice(1)).has("error")) {
-        if (active) setLinkStatus("invalid");
+        if (active) { setRecovery(null);setLinkStatus("invalid");cleanLocation(); }
         return;
       }
       const hashParams = new URLSearchParams(window.location.hash.slice(1));
@@ -46,6 +50,9 @@ export default function ResetPasswordPage() {
       const tokenType = params.get("type") ?? hashParams.get("type");
       const code = params.get("code");
       try {
+        // Wait for the auth client's URL initialization before clearing credentials.
+        await supabase.auth.getSession();
+        if (!active) return;
         // A token hash must be verified specifically as a password recovery OTP.
         // Other OTP types (signup, magic link, invite) cannot authorize this form.
         if (tokenHash) {
@@ -55,7 +62,7 @@ export default function ResetPasswordPage() {
           }
           const verified = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
           if (!active) return;
-          if (verified.error || !verified.data.user) {
+          if (verified.error || !verified.data.user || !verified.data.session) {
             setLinkStatus("invalid");
             return;
           }
@@ -65,7 +72,7 @@ export default function ResetPasswordPage() {
             setLinkStatus("invalid");
             return;
           }
-          setRecoveredUserId(identity.data.user.id);
+          setRecovery({userId:identity.data.user.id,accessToken:verified.data.session.access_token});
           setLinkStatus("ready");
           return;
         }
@@ -97,9 +104,7 @@ export default function ResetPasswordPage() {
       } finally {
         // An exchanged or rejected one-time credential must not linger in the URL.
         // Clean only after the auth client has had the chance to process it.
-        if (active && (code || tokenHash)) {
-          window.history.replaceState(window.history.state, "", window.location.pathname);
-        }
+        if (active) cleanLocation();
       }
     })();
 
@@ -112,7 +117,7 @@ export default function ResetPasswordPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMsg("");
-    if (linkStatus !== "ready" || !recoveredUserId) {
+    if (linkStatus !== "ready" || !recovery) {
       setMsg("El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo desde Iniciar sesión.");
       return;
     }
@@ -129,9 +134,10 @@ export default function ResetPasswordPage() {
     try {
       // Runtime guard verifies that recovery and current session still refer
       // to the same user before issuing any password mutation.
-      const result = await updatePasswordForVerifiedRecovery(supabase.auth, recoveredUserId, password);
+      const result = await updatePasswordForVerifiedRecovery(supabase.auth, recovery, password,
+        recoveryPasswordUpdater(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!));
       if (result === "invalid-session") {
-        setRecoveredUserId(null);
+        setRecovery(null);
         setLinkStatus("invalid");
         setMsg("La sesión de recuperación cambió o expiró. Solicita un enlace nuevo.");
         return;

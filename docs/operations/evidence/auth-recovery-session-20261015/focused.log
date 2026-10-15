@@ -1,0 +1,32 @@
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/account-recovery-guard.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ verified token and identity update once through the frozen updater (1.512739ms)
+✔ missing proof and short password never contact the provider (0.19948ms)
+✔ different user, token, signed-out or expired session is denied before mutation (0.323998ms)
+✔ provider identity mismatch and errors cannot grant recovery (0.340453ms)
+✔ session switch or logout while getUser waits aborts before update (0.354594ms)
+✔ mutable caller proof and session cannot change the captured target after verification (0.473723ms)
+✔ provider rejection and thrown operations never falsely report success (0.494916ms)
+(node:23) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/account-recovery-guard.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real SDK keeps mutation bound to the recovered account after shared session switches (45.95748ms)
+✔ real SDK rejects an authenticated identity different from the captured target (9.710446ms)
+✔ real SDK reports provider update failure without exposing its response (9.030952ms)
+✔ expired snapshots and weak passwords do not call the isolated provider (0.350528ms)
+✔ account existence errors produce exactly the accepted-request response (0.528035ms)
+✔ rate limiting and service outages remain sanitized operational messages (0.233682ms)
+✔ query and fragment credentials are removed while preserving locale and anchors (0.414825ms)
+✔ rejected error links are scrubbed as completely as accepted links (0.206761ms)
+✔ all supported credential and provider parameters are removed, including duplicates (0.286722ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.604592

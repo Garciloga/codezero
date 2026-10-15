@@ -1,0 +1,1038 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> codezero-saas@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ academic drafts are unpublished, progressive, with distinct cases and objectives (1.731609ms)
+✔ all capstones require human review and sound scoring criteria (0.235735ms)
+✔ ISO metadata tracks 2026 edition and protects certification boundaries (0.304188ms)
+✔ draft content cannot leak via public curriculum module references (0.354805ms)
+✔ seven newly found Coming soon modules are drafts with human checks and original cases (4.71684ms)
+✔ owner-only inspector enumerates and reviews all 12 drafts without public imports (0.628727ms)
+(node:38) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ palettes reject CSS injection, unexpected keys, arrays and incomplete hex values (2.034854ms)
+✔ readability warnings detect custom collisions and preserve user choices (0.654035ms)
+✔ profile photo normalization decodes, crops, strips metadata and caps dimensions (125.984854ms)
+✔ preset accent replaces custom button colors while retaining independent borders and selection (0.960066ms)
+(node:41) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/account-recovery-guard.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ verified token and identity update once through the frozen updater (1.485598ms)
+✔ missing proof and short password never contact the provider (0.237077ms)
+✔ different user, token, signed-out or expired session is denied before mutation (0.429526ms)
+✔ provider identity mismatch and errors cannot grant recovery (0.347414ms)
+✔ session switch or logout while getUser waits aborts before update (0.414394ms)
+✔ mutable caller proof and session cannot change the captured target after verification (0.4648ms)
+✔ provider rejection and thrown operations never falsely report success (0.529868ms)
+(node:42) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ advanced simulation has eight reasoning stages, branching and cumulative business consequences (3.105758ms)
+✔ business crises branch after earlier mistakes and critical commitments never grant readiness (0.32501ms)
+✔ short rationales, altered choices, extra steps and unfinished cases are rejected (0.830861ms)
+✔ all supported languages contain nine branching scenes with four public choices each (0.448606ms)
+✔ students never receive scoring weights and manager review is authoritative (0.991564ms)
+✔ awaiting human review cannot reduce or increase previously validated competency levels (1.80567ms)
+✔ Android beta blocks HTTP, invalid certificates and permission prompts (1.618638ms)
+✔ Android enforces same-origin HTTPS and release cannot enable debugging (0.675807ms)
+✔ ten owner-approved administrative categories map to nine scoped staff roles (2.045522ms)
+✔ financial view does not present corporate ISR as an applicable personal tax (0.633054ms)
+(node:55) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/assessment-90day-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 90-day comparison needs two independently reviewed cases per period (1.795955ms)
+✔ fail-closed on tenant/user mix, reused scenario key and future sequence (1.907293ms)
+✔ one case, self review and missing independent cases are not evidence of weakness (0.231318ms)
+✔ draft has no new database, identity, payment, credential or API writes (0.417399ms)
+(node:90) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ debrief is blocked for unfinished assessments and never claims a certified level (1.97182ms)
+✔ debrief grounds strengths and exploration paths in repeated, observable decisions (0.923621ms)
+✔ critical decisions trigger review, training needs, and no automatic role assignment (0.207833ms)
+✔ only the authenticated server yields feedback; client never imports grading engine (0.962339ms)
+(node:91) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/assessment-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ five escalating challenge levels use a real decision chain and preserve clean initial state (4.190041ms)
+✔ bad choices create a different stage and critical errors cannot be averaged away (1.265096ms)
+✔ invalid rationale, long rationale and unknown options cannot register an attempt (0.328535ms)
+✔ every stage and alternative is localized in Spanish, English, Portuguese and French (2.498072ms)
+✔ owner-only advanced pilot remains guarded and cannot write directly to learner records (0.807877ms)
+(node:109) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ report cannot be generated for an unfinished assessment or malformed stage (1.841594ms)
+✔ strong signals cite their decision stages but never claim verified competence or hiring fit (2.561689ms)
+✔ critical decisions lead to humane support, not denial or automatic low job fit (0.410939ms)
+✔ supported locales have the complete narrative contract, no silent Spanish fallback for known locale (0.278759ms)
+✔ final feedback is server gated and never affects intermediate assessment steps (0.534044ms)
+(node:110) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/assessment-variants.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ numeric question grades its saved private snapshot and never exposes the solution (3.7246ms)
+(node:112) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/auth-invitation-error.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ classifies provider email-rate throttling without exposing raw messages (1.140969ms)
+✔ owner creation and invitation surface explicit HTTP 429, with no email retry (0.996661ms)
+✔ a missing interval means monthly and anything unknown is rejected (1.138064ms)
+✔ annual stays dormant until both annual prices exist (0.14662ms)
+✔ webhook map resolves monthly and annual prices to the same plan and skips unset ones (0.859375ms)
+(node:144) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/bounded-form.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ form byte limit rejects an oversized body even with a forged length header (6.65221ms)
+(node:151) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/career-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every pilot branch has a valid destination and an explained consequence; all nodes are reachable (1.482624ms)
+✔ a misconception opens support only after showing its consequence and does not count comprehension (0.400373ms)
+✔ learner can explore another branch and close without silently marking pending checks complete (0.276917ms)
+✔ three applied criteria are unique across retries; back, reflection and restart remain available (2.551954ms)
+✔ invalid choices do not mutate the pilot, and repeated exploration has bounded history (0.320673ms)
+✔ pilot stays separate from affinity and introductory progress, survives goal changes and resets with the module (0.33162ms)
+(node:152) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/career-guidance-adaptive.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ base activities always finish before discriminators (1.323203ms)
+✔ selects CSM vs AM discriminator for a practical tie (0.304228ms)
+✔ selects closest supported tie inside top five (0.247683ms)
+✔ does not repeat an already completed discriminator (0.198258ms)
+✔ stops after maximum three discriminators (0.160011ms)
+✔ returns clear result when top positions are sufficiently separated (0.159731ms)
+✔ findTiedPairs uses the practical five-point threshold (0.879886ms)
+✔ progress caps base and discriminator counts (0.241193ms)
+(node:153) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/career-guidance-results.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ career result exposes model version and top recommendations (2.973539ms)
+✔ career result marks practical ties (0.370518ms)
+✔ senior roles apply experience gates (4.646748ms)
+✔ result disclaimer avoids deterministic career claims (0.606413ms)
+(node:165) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/career-guidance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical profile ranks developer first (1.962126ms)
+✔ canonical profile ranks tech_support_l1 first (0.349096ms)
+✔ canonical profile ranks tech_support_l2 first (1.762745ms)
+✔ canonical profile ranks tech_support_l3 first (0.251829ms)
+✔ canonical profile ranks customer_support first (0.29868ms)
+✔ canonical profile ranks onboarding first (0.291699ms)
+✔ canonical profile ranks customer_success first (0.274323ms)
+✔ canonical profile ranks account_manager first (0.229506ms)
+✔ canonical profile ranks key_account_manager first (0.306682ms)
+✔ canonical profile ranks sdr_bdr first (0.346772ms)
+✔ canonical profile ranks account_executive first (0.229285ms)
+✔ canonical profile ranks pre_sales first (0.213702ms)
+✔ canonical profile ranks project_manager first (2.745405ms)
+✔ canonical profile ranks administrative_assistant first (0.203046ms)
+✔ canonical profile ranks executive_assistant first (0.201203ms)
+✔ canonical profile ranks manager_team_lead first (0.13314ms)
+✔ practical ties use five point threshold (0.16631ms)
+✔ confidence stays preliminary with sparse evidence (0.228184ms)
+✔ confidence grows with diverse behavioral evidence (0.237628ms)
+✔ manager requires progression evidence (0.220172ms)
+✔ tech support L3 requires more than affinity (0.11297ms)
+✔ detects strong capability preference tension (0.23242ms)
+✔ does not infer tension with insufficient evidence (0.101123ms)
+(node:185) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/career-lab.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only active owners have laboratory access (0.784391ms)
+✔ request validation rejects real input, missing opt-in, stale model and forged scoring (0.477379ms)
+✔ out of order, duplicated and out of range activity answers are rejected (2.86781ms)
+✔ guided transcripts finish after eight base and at most three nonrepeating comparisons (112.147678ms)
+✔ synthetic scenarios cover all positions and never return invalid numeric results (15.700088ms)
+✔ empty and sparse scenarios retain missing dimensions and preliminary confidence (0.399192ms)
+✔ experience affects gates but never affinity; management remains progression (1.047358ms)
+✔ conflicting capability and preference are visible without inventing other dimensions (0.151548ms)
+✔ each position has a task, deliverable, review criterion and example (4.97926ms)
+✔ hidden page and endpoint independently enforce access; no laboratory persistence (25.784085ms)
+(node:193) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/career-learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 16 positions have distinct introductory decisions, guided steps and challenge conditions (5.828258ms)
+✔ a learner can choose a challenge immediately and return to foundations without a diagnostic gate (0.350518ms)
+✔ a misconception gives corrective feedback without marking comprehension reviewed (0.412551ms)
+✔ comprehension and self-review support complete paths for every position (0.534535ms)
+✔ partial, missing or forged self-review cannot mark a mission reviewed (0.163657ms)
+✔ review progress survives goal changes while module state stays isolated (0.178539ms)
+✔ invalid answer indices and goals cannot mutate the path (0.246221ms)
+✔ long exploratory paths have bounded recent history (0.33823ms)
+(node:200) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/code-runtime-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ code execution requires an explicit local sandbox and different cookie hosts (1.738369ms)
+✔ parent accepts only bounded results for the current execution (0.209206ms)
+✔ production runtime is limited to the exact public app and isolated engine origin (0.240622ms)
+(node:206) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/account-email-feedback.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Supabase Auth email rate limits are handled without retry instructions (1.573039ms)
+✔ Account recovery messaging does not reveal existence or promise email delivery (0.255034ms)
+✔ Signup without a session neither asserts a new account nor email delivery (0.701757ms)
+✔ Recovery page requires verified link and avoids arbitrary password update (0.28542ms)
+✔ Only a typed recovery token or a PASSWORD_RECOVERY event can unlock reset (0.258059ms)
+✔ Recovery password update is tied to the verified identity and scrubs used links (0.541455ms)
+✔ Login uses neutral reset confirmation and avoids direct email status leaks (0.262075ms)
+✔ Existing Stripe recurring billing remains protected behind signed webhook and payment checks (0.210397ms)
+✔ Recovery success returns through role-aware home instead of learner-only dashboard (0.273052ms)
+(node:212) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/cancellation-history.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cancellation history observes transitions, not unrelated subscription updates (1.149791ms)
+✔ company logos retain aspect ratio and strip metadata; raster covers and invalid uploads are bounded (606.397029ms)
+✔ all route decisions have distinct localized alternatives; pilot numeric facts remain unchanged (104.093323ms)
+✔ professional route keys and reevaluations refer to unique activities and existing units (0.737701ms)
+(node:215) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ replays and corrections do not create three independent evidences (1.62691ms)
+✔ automatic grades never prove autonomy; self review remains provisional (1.956217ms)
+✔ critical errors and future records cannot grant a level (0.223787ms)
+✔ failed decisions do not prove recognition and self correction cannot erase a human critical error (0.266111ms)
+✔ role training requires explicit activation and the exact environment/database target (0.470809ms)
+✔ level four needs human capstone and linked recheck at least thirty days later (0.370217ms)
+✔ recent evidence doubles weight without automatically increasing demonstrated level (0.183627ms)
+✔ scores must declare one to three known competencies with integer rubric values (0.216216ms)
+✔ missing evidence does not invent three strengths or a trend (0.523419ms)
+✔ approved curriculum has 29 units, 87 decisions and a reconciled 165 hour estimate (1.02864ms)
+(node:233) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/customer-success-course.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course requires an active paid included plan or trusted administrative role (0.936931ms)
+✔ eight instructional units have original deliverables, decisions, examples and review criteria (0.270227ms)
+(node:239) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/customer-success-practical-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CS decisions give case-specific feedback and can be explored in any order (0.885313ms)
+✔ unknown or cross-stage choices cannot display feedback from another decision (0.121543ms)
+✔ dashboard career map only links when route enabled and never prefetches private RSC (1.560721ms)
+✔ branching curriculum is a tracked, unpublished Spanish editorial draft (0.986836ms)
+(node:266) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/draft-branch-scenarios.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all twelve scenarios produce unique domain-specific choices in three phases (2.080634ms)
+✔ different topics and competencies yield different choices (0.535717ms)
+✔ reviewed selections branch the next prompt and have different cumulative effects (0.620003ms)
+✔ missing or invalid choices cannot create imaginary approved progress (0.533593ms)
+✔ draft student sees consequence of prior approved choice and branch-specific pressure (1.056171ms)
+✔ manager reviews the actually chosen impact without automatic grading (0.213872ms)
+✔ editor shows scenario-specific choice tradeoffs, version and evidence (0.22573ms)
+(node:287) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/draft-course-assignment-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course assignment is disabled in production and by default (0.858433ms)
+✔ assignments require valid approved draft course, competency, intensity, future date (0.297998ms)
+✔ draft assignment endpoint is sandbox-only and never touches existing learning assignments (0.837832ms)
+✔ team viewing alone never confers course assignment permissions (0.283457ms)
+✔ reject calendar rollovers instead of accepting normalized impossible deadlines (0.214393ms)
+✔ twelve course extensions have fifteen domain-specific titles (1.331105ms)
+✔ expansion stays editor only and never registers draft as a released route (0.215635ms)
+✔ expanded cases offer defensible alternatives with three stages, never a trivial single answer (0.195224ms)
+✔ expanded 15-level viewer is owner protected, no student route (0.914528ms)
+✔ all twelve courses have unique and substantive five-format practice packs (5.98877ms)
+✔ answer keys remain in an authenticated owner-only module, not the public catalog (0.728948ms)
+✔ recruiting and people programs prohibit automatic hiring decisions (0.279871ms)
+(node:318) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/draft-review-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stage thresholds increase at higher levels (0.885994ms)
+✔ reviewed evidence meets first-level policy only after human review (0.703409ms)
+✔ no learner can pass with acknowledgement, duplicate evidence or unverified scores (0.230867ms)
+✔ every level has a valid monotone threshold and attainable boundary (0.969199ms)
+✔ invalid level and malformed rubric cannot authorize progression (0.536779ms)
+✔ D01: thresholds match five-integer-scores rubric and reject below-boundary grades (0.25928ms)
+✔ D01: academic curriculum, practice pack and reviewer policy agree at all 15 levels (5.36462ms)
+(node:332) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/editorial-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ editorial review fingerprints invalidate marks on edited content (1.514661ms)
+✔ missing review never implies approval (0.207392ms)
+(node:333) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/exam-sitting.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all shuffled options grade back to the original server answer without serializing solutions (4.915253ms)
+✔ foreign, missing and malformed displayed answers fail closed (0.421806ms)
+✔ finance creation uses atomic RPCs with service role-only execution (1.244855ms)
+✔ honorarios a persona fisica: retenciones sobre base e IVA (1.764678ms)
+✔ RESICO persona fisica: tasa de retencion ISR 1.25% (0.184087ms)
+✔ una venta nunca dispara retenciones de proveedor (0.361024ms)
+✔ IVA e ISR se presentan por separado (0.427053ms)
+✔ ignora movimientos anulados (0.481845ms)
+✔ partial receipts and outstanding values are not double-counted (2.15815ms)
+✔ future dates are transparent, overdue amounts prioritized (0.256336ms)
+✔ cancelled or settled items never inflate open obligations (0.174213ms)
+✔ date horizon is UTC calendar date based (0.096576ms)
+✔ insufficient history never triggers artificial price rise forecast (0.204027ms)
+✔ draft financial migrations: real PostgreSQL transactions, idempotency and RLS (2313.023463ms)
+(node:378) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga-annual-pricing-d06-draft.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ D06: annual proposal is only a cost simulation, never a live price (1.343614ms)
+✔ D06: evaluation costs increase required minimum price (0.194994ms)
+✔ D06: invalid fees or budget assumptions fail closed (0.586643ms)
+✔ D06: financially impossible annual offers are flagged and never activated (0.209886ms)
+✔ D06: assessments must be an integer count; all prices remain unapproved (0.268675ms)
+✔ B0 integrated login retains the role-home path and secure recovery (1.077733ms)
+✔ B0 commercial gates cannot be labeled ready without verifiable evidence (0.528165ms)
+✔ B0 keeps GRC draft implementation and client-access protections in one tree (0.310327ms)
+✔ the commercial readiness manifest covers exactly the 17 approved acceptance flows (1.668783ms)
+✔ all release batches have explicit dependencies, owner roles and a separate release state (0.177107ms)
+✔ never certify deployment through mere code existence or a synthetic test (0.361174ms)
+(node:408) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga-d02-capstone-gate-draft.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ D02 each approved rubric is gated by three unique evidence artifacts, not auto-graded (1.390184ms)
+✔ D02 unknown or malformed rubric fails closed (0.142715ms)
+✔ D02: nine human-approved calibration packets contain 27 distinct ungraded synthetic examples (1.609965ms)
+✔ D02: nine distinct approved RUBRICS have 27 synthetic ungraded probes (1.874874ms)
+✔ D02: synthetic cases cannot pass themselves or create employment decisions (2.985556ms)
+✔ D02 nine case-specific synthetic scoring anchors respect individual approved rubric, but never confer certification (1.091064ms)
+✔ D02: approvals change only the nine calibration packet decisions, not 27 probes, certificates or release (0.293803ms)
+✔ D05: Android stays a debug-only private beta without release secrets or misleading Play claims (1.118985ms)
+✔ D05: Android manifest fails closed on local backups, cleartext and dangerous permissions (0.294483ms)
+✔ D05: WebView retains HTTPS, origin, TLS, privacy and native permission guards (0.266441ms)
+✔ scope freeze: all 72 items dated, no accidental public/release approvals or hidden Tuesday payment changes (1.464917ms)
+✔ academic closure keeps nine owner-approved rubrics with all calibration probes pending, without credentials (3.543482ms)
+✔ new feedback and role navigation remain default OFF until real QA (0.793054ms)
+✔ documentation explicitly refuses publication without isolated Auth/RLS and individual expert verdicts (1.033136ms)
+✔ explicit one-transaction guarded sandbox SQL and three account gate relations (1.379497ms)
+✔ no client UPDATE on privileged profile fields (0.375957ms)
+✔ local runner refuses remote and payment shell settings (0.751061ms)
+✔ without opt-in the runner cannot alter local DB (79.924891ms)
+✔ conversion source stays outside automatic Supabase migrations (0.419232ms)
+✔ protected learner routes verify Supabase user and fail to login when absent (1.222381ms)
+✔ signout is POST-only, checks origin and refuses a false-success redirect (0.471239ms)
+✔ login signs in with provider, and recovery uses neutral messaging (0.241013ms)
+✔ reset cannot change password with ordinary login or untyped OTP (0.299251ms)
+✔ local academy installation is structural, not proof of published lessons (0.746604ms)
+✔ job-track modules still require an explicit gated activation (0.197507ms)
+✔ historical sources contain all 15 scoped local-gate definitions (3.685301ms)
+✔ gate count, exact source references and kinds cannot drift silently (1.004173ms)
+✔ missing source and commented-out CREATE TABLE fail closed (0.499202ms)
+✔ enabled or unparseable migrations prohibit manual reconciliation (0.786925ms)
+✔ CLI only reports references and cannot execute database changes (84.697479ms)
+✔ local QA authorizes only loopback Supabase HTTP + WS connections (1.152206ms)
+✔ production, preview and incomplete mode never expand CSP (0.250447ms)
+✔ Next security headers append guard output only to connect-src (0.474975ms)
+✔ 13 public tables are in scope; private organizations access excluded (1.638198ms)
+✔ SQL checks effective rights per role and local object without accessing rows (0.767316ms)
+✔ missing tables, roles and RLS disabled always require review (0.17278ms)
+✔ untrusted custom contract rejects SQL injection and duplicate public targets (0.666805ms)
+✔ CLI prints deterministic offline SQL; extra arguments forbidden (155.025635ms)
+✔ every DB-dependent pilot gate receives explicit local structure checks (1.564486ms)
+✔ SQL is catalog SELECT only: no destructive commands, data rows, or credentials (0.353462ms)
+✔ duplicate checks and malicious identifiers fail closed (0.44481ms)
+✔ generator CLI produces SQL only; no network or DB client is imported (88.497748ms)
+✔ summary uses identical read-only catalog CTEs and all 15 checks (1.861674ms)
+✔ summary SQL is read only and does not print user rows (0.566764ms)
+✔ generator refuses unexpected source query instead of silently modifying it (0.646924ms)
+✔ CLI emits the deterministic query and has no implicit database connection (109.347366ms)
+✔ Next.js dev lifecycle regenerates missing ignored section catalogs before compilation (1.380229ms)
+✔ all generated dictionaries for three supported non-Spanish locales exist before dev (32.45325ms)
+✔ generated sizes preserve documented budgets, including public payload (0.237798ms)
+✔ audits exactly the five privileged historical profile columns (1.815315ms)
+✔ inspects effective UPDATE grants from catalogs and never selects user data (0.515907ms)
+✔ missing role/table/column cannot be treated as safe; always blocks E2E (0.214623ms)
+✔ CLI produces stable offline SQL; rejects unexpected args (178.673603ms)
+✔ no activity and no certificate means NOT completed and no dead link (1.054579ms)
+✔ verified completion shows only real certified outcome (0.136926ms)
+✔ dashboard passes evidence to NextStep and no fallback to nonexistent /certificates (0.54483ms)
+✔ flat and nested Supabase CLI JSON support local modern keys only (2.090889ms)
+✔ reject any hosted, nonlocal, encoded or URL-credential Supabase endpoint (0.752984ms)
+✔ missing modern local keys and invalid CLI JSON fail closed (0.415396ms)
+✔ only six whitelisted safe variables are persisted and recognized by existing guard (1.489023ms)
+✔ invalid newline or shell-injection value cannot enter .env.local (0.283056ms)
+✔ no opt-in means no CLI run, no secret printing or file write (78.242427ms)
+✔ 15 gates are reconstructed in one transaction with fail-closed postflight (0.997712ms)
+✔ no unsupported auto migration and all 14 table targets are declared (2.708439ms)
+✔ academy, rate and support deny direct writes, organization access is viewer-scoped (0.188374ms)
+✔ CLI requires explicit local flags (83.438342ms)
+✔ only local Supabase Studio snippets are ignored; audited schema stays versioned (0.315495ms)
+✔ three service probes pass without credentials, bodies or writes (1.723296ms)
+✔ studio redirect is followed once only within the same loopback origin (1.21516ms)
+✔ unsafe redirect is never fetched and fails safely (0.394033ms)
+✔ missing stack and failed HTTP never count as authentication E2E (0.513813ms)
+✔ CLI without explicit --run is fail closed and never accesses services (95.036331ms)
+✔ real Windows docker ps wildcard IPv4 and IPv6 mappings fail closed (1.302472ms)
+✔ IPv4 and IPv6 loopback-only bindings pass structural port gate (0.227993ms)
+✔ private internal-only ports do not count as publicly published (0.302445ms)
+✔ empty stack, corrupt Docker metadata, and missing ports fail closed (0.219581ms)
+✔ invalid names, port format, malformed bindings and port range are rejected (0.134222ms)
+✔ CLI without --run never opens Docker or prints secrets (93.809759ms)
+✔ exactly four missing schema fields can be detected without user values (2.171721ms)
+✔ SQL preserves all records with atomic, additive changes and no billing writes (0.988108ms)
+✔ sensitive newly-added columns still deny all authenticated direct UPDATE (0.312621ms)
+✔ without explicit flag no Docker/DB inspection or mutation occurs (111.551026ms)
+✔ audits effective UPDATE privileges of all actual local profile columns (1.23488ms)
+✔ missing profiles or database roles cannot silently pass (0.184548ms)
+✔ generated SQL only interrogates catalogs and privileges, never mutates (0.497138ms)
+✔ CLI prints deterministic SQL and never takes connection parameters (142.809712ms)
+✔ remediation is intentionally outside executable migrations and marked proposal only (1.251214ms)
+✔ draft removes table and explicit column UPDATE permissions for untrusted clients (0.455577ms)
+✔ explicit requirements preserve human authorization and RLS acceptance (0.167322ms)
+✔ strictly local auth preflight never certifies E2E or learning schema (1.55318ms)
+✔ no local confirmation or sandbox mode must fail (0.301174ms)
+✔ rejects cloud URL, untrusted hosts, credentials and nonstandard API port (0.362576ms)
+✔ rejects production URLs, wrong frontend port and untrusted redirect origin (0.240883ms)
+✔ rejects missing publishable or local secret key (0.174733ms)
+✔ rejects accidentally copied cloud or Stripe configuration (0.285239ms)
+✔ refuses missing sandbox marker and migration enablement (0.208114ms)
+✔ ignores comment lines and normal quoted local values but rejects repeated names (1.021789ms)
+✔ reports no secrets even if invalid values are supplied (0.470639ms)
+✔ inherited production shell variables cannot override safe local file (3.049653ms)
+✔ local QA config rejects open wildcard redirects and cloud site URLs (1.077243ms)
+✔ rejects shadow client and remote service configuration from file or shell (0.20595ms)
+✔ ignores SQL comments and the auth schema (1.729515ms)
+✔ partial MVP never unlocks QA gates (0.414795ms)
+✔ merges duplicate declarations without counting duplicate tables (0.175824ms)
+✔ repository inventory is read-only and cannot certify production (27.776106ms)
+✔ finds potentially sensitive broad historical account update permission (2.419524ms)
+✔ does not treat comments as evidence of a broad grant (0.269846ms)
+✔ never implies safe migration or E2E even when no risk is found (0.130918ms)
+✔ removing migration stop flag prevents a clear environment result (0.137597ms)
+✔ CLI is offline and prints only risk IDs, names and flags, never user data (95.817082ms)
+✔ classifies invalid address and DB trigger failures without exposing log contents (2.111831ms)
+✔ constrains errors to enum labels and refuses arbitrary errors as response (0.546663ms)
+✔ categorizes rate limiting, mail delivery and invalid password (0.240753ms)
+✔ no CLI flag cannot inspect docker or leak data (78.031024ms)
+✔ only three hardcoded loopback URLs and safe GETs are probed (2.101926ms)
+✔ outage returns a sanitized noncertifying report (0.459031ms)
+✔ remote redirects are rejected and never followed (0.49804ms)
+✔ local redirect of WEB is allowed only for the same origin (0.590609ms)
+✔ auth and mail must not redirect, even to their own host (0.398931ms)
+✔ unhealthy HTTP statuses and malformed responses fail closed (1.402192ms)
+✔ caller cannot supply remote target, arbitrary timeout or broken fetch (0.777952ms)
+✔ CLI has no implicit network execution and requires explicit --run (126.099352ms)
+✔ script does not print raw env, credentials or response content (4.393728ms)
+✔ next release accepts only sixteen inert source/document candidates and never the whole PR (2.517182ms)
+✔ nine rubrics are owner-approved documents while nine answer calibrations remain blocked (0.247563ms)
+✔ disabled preview, role home and feedback stay protected until new authorization (0.45104ms)
+✔ both feedback generators remain and require separate explicit flags (0.786124ms)
+✔ assessment endpoint keeps origin, authentication and rate limits (0.17272ms)
+✔ new role home remains disabled by default, after authentication check (0.138408ms)
+✔ all advanced exam debrief views use the same default-off gate (0.108173ms)
+(node:782) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga-private-d03-d04-draft.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ D03: no opt-in means no analysis or results and no manager view (1.358115ms)
+✔ D03: recommendations require two distinct synthetic, voluntary evidences and are explainable (0.846315ms)
+✔ D04: templates are only fictional, have no side effects or enrollment (0.283107ms)
+✔ D04: real identifiers and invalid courses are rejected (0.194543ms)
+✔ auth sandbox preflight only checks config and never certifies E2E (2.438383ms)
+✔ billing and enterprise require only sk_test in the dedicated QA secret (0.892154ms)
+✔ rejects unknown target, missing isolation marker and missing project pins (0.302626ms)
+✔ rejects production Supabase and mismatched project references (0.468777ms)
+✔ rejects noncanonical endpoints, credentials and URL query or fragment (0.797441ms)
+✔ rejects production frontend, wrong preview alias and spoofed hostname (0.299902ms)
+✔ permits loopback app frontend only when pinned to the same exact origin (0.332781ms)
+✔ fails closed on live Stripe configuration even for auth-only test (0.294543ms)
+✔ rejects privileged database variables that could target production (0.679804ms)
+✔ never returns actual secret values or raw environment settings (0.696309ms)
+✔ real RLS acceptance requires dedicated sandbox flags, never Vercel production (1.948164ms)
+✔ real RLS check cannot run without two distinct auth sessions and two seeded assignments (0.454395ms)
+✔ sandbox real check is read-only and explicitly cannot certify CRUD or reset approvals (0.513733ms)
+(node:800) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/account-password-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration and recovery share the provider's minimum 12-character policy (5.917673ms)
+✔ standalone recovery is reachable without password or session and neutral about account existence (0.461255ms)
+✔ recovery normalizes addresses and uses only the same-origin allowlisted callback (1.271315ms)
+✔ invalid email/origin never send a link, provider errors are sanitized (0.442467ms)
+✔ rate limiting and network exceptions avoid false-delivery guarantees (0.374955ms)
+✔ signup confirmation has a callback and a recoverable resend state (0.359832ms)
+✔ current manifest is coherent and auditable without assuming a permanent 0/17 (2.551884ms)
+✔ cohort requirements contain all prerequisites and no missing member (4.613829ms)
+✔ a full evidence packet passes proof audit without ever authorizing deployment (1.110052ms)
+✔ rejects synthetically approved gates without evidence or with a stale count (0.445741ms)
+✔ does not accept incomplete, synthetic, production or malformed QA evidence (0.240893ms)
+✔ rejects duplicates, extra IDs, invalid statuses and missing gates (0.340623ms)
+✔ binds every approved E2E gate to the exact candidate SHA (5.444341ms)
+✔ fails closed with malformed candidate SHA, even when all evidence is syntactically complete (0.38511ms)
+✔ cohort evidence audit requires the exact clean locally checked-out commit (1.320609ms)
+✔ Windows QA creates a missing local network without expected Docker inspect stderr (1.090622ms)
+✔ pre-existing Docker networks fail closed unless bridge binding is loopback (0.341545ms)
+✔ script still uses only local Supabase and does not unlock migrations or E2E (0.554235ms)
+✔ Windows helper enforces real Docker bindings, stops unsafe stack, and blocks checks/smoke (0.266732ms)
+✔ A01-A09: all calibrations remain human-review-only and match existing role rubric drafts (1.663626ms)
+✔ A08: recovery math is correct and explicitly constrained by missing commitments (0.29189ms)
+✔ exact owner selections (8 strategy, 16 capabilities) are preserved, with no unauthorized F/P/O (1.617476ms)
+✔ cross-course consequence priority cannot be suppressed by later modules (0.215284ms)
+✔ dependency graph is closed and acyclic (0.736699ms)
+✔ pilot is private and marketing cannot publish by automatic date (0.210036ms)
+(node:836) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-simulation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ONBOARDING choices alter WFM backlog after six same-capacity intervals (8.130566ms)
+✔ CASE packets are role-filtered even when the global event log has other facts (1.567161ms)
+(node:855) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-simulation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ published rule registry only references existing controlled stages and courses (1.305536ms)
+✔ an onboarding shortcut becomes measurable workload in other courses (14.016682ms)
+✔ a bad support closure increases the queue in WFM; documented escalation reduces forecast (0.458991ms)
+✔ war room leaks neither role-restricted audit nor commercial fact into unrelated roles (1.817067ms)
+✔ deterministic replay and protected null next stage for completed course (1.377675ms)
+✔ tampered course history with reordered roles cannot issue a packet (0.220502ms)
+✔ fabricated company metrics are not accepted as cross-course evidence (0.228774ms)
+(node:857) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-draft-academic-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Q09: three focused specializations reused, no invented extra titles (1.32167ms)
+✔ Q11/Q12: server objectives alone cannot pass human-reviewed project or issue certificate (0.620114ms)
+✔ Q10: role-specific rubric and scope prevent spoofed reviews and scores (0.599212ms)
+✔ Q11: objective-only draft may complete privately, never claim verified badge (0.136396ms)
+✔ Q13: human locale review required separately for ES EN PT FR (0.198059ms)
+✔ Q14: quick and comprehensive plans do not infer employment or issue badges (0.197447ms)
+✔ Unreviewed Spanish Faro fixture is referenced only by disabled internal owner preview (17.591075ms)
+(node:875) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-draft-governance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ O07: least privilege blocks cross org and elevated roles on evidence (0.891142ms)
+✔ P05: peer review requires independent reviewer and human reviewer approval (0.554616ms)
+✔ P04/P08/R06: portfolio is private, owned and includes only independently reviewed permitted artifacts (0.797812ms)
+✔ R04: team challenge uses trusted membership, only aggregate private scoring (0.370999ms)
+(node:876) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-draft-operations.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Q02: only fully checked modules qualify for a future owner approval; nothing deploys (2.549841ms)
+✔ Q04: synthetic QA metrics are aggregated without learner identities or employment claims (0.47787ms)
+✔ Q15: all company templates contain demo-only deterministic data (0.341004ms)
+✔ Q17: internal incident intake is a non-persistent test fixture (0.36494ms)
+✔ Q18: internal projected margin never computes personal Mexican taxes (0.301875ms)
+(node:896) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-intensive-draft-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ R01=C seven intensive programs contain 35 distinct 5-stage reviewable challenges (1.403554ms)
+✔ Q11: option selection and an explanation cannot pass without independently verified evidence (0.751571ms)
+✔ Q11: human review cannot be student-authored, cross-submission or falsified (0.858914ms)
+✔ Q11: critical failure and weak rubric must require revision despite selected option (0.255154ms)
+✔ Q06: forged or duplicated evidence cannot complete stage (0.406092ms)
+✔ R01: seven advanced capstones contain 21 defensible strategies and reviewer checkpoints (0.327263ms)
+(node:902) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-learning-feedback.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ one review, self review or auto grade cannot establish a trend or higher difficulty (1.292056ms)
+✔ two separate successful human reviews permit complex variant and spaced followup (0.811943ms)
+✔ severe safety error requires follow-ups but is not permanent stigma (0.25233ms)
+✔ failed independent case schedules a short retry without touching past scores (0.92286ms)
+✔ future dates, duplicated records and foreign learners are never counted silently (0.575206ms)
+(node:911) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-simulation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ six-stage synthetic company retains cause/effect across programs and finance (11.862157ms)
+✔ course-to-course packet is role-redacted in six-stage timeline (0.703059ms)
+✔ last stage is stable and replaying an event cannot change historical simulation (0.267042ms)
+(node:918) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-manager-reset-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Q06: delegated manager sees evidence only with scoped active explicit grant (0.910481ms)
+✔ Q07: manager-authorized reset advances only the own synthetic run epoch, preserves audit (0.709298ms)
+✔ Q07: cross-tenant, revoked, unauthorized, self-manager and late approval all fail closed (0.542037ms)
+✔ 45 selections are exact and new O options are explicitly labelled, without implicit deployment (1.750106ms)
+✔ nine owner rubrics approved in draft, no automatic certification (0.703169ms)
+✔ Faro preview is owner-only, always OFF by default and not indexed (1.093036ms)
+✔ Faro preview has no writes, API key access, checkout, public exports or live Stripe (0.284829ms)
+✔ Only the OFF-by-default owner preview is warned for unfinished translations (1.189832ms)
+✔ RLS: learners see only their own simulation and events, not other organization (2128.057632ms)
+✔ RLS: direct authenticated writes and impersonating another run are denied (2266.795414ms)
+✔ append-only DB: even privileged role cannot edit or delete prior evidence (1553.105379ms)
+✔ database: duplicate sequence and identical idempotency key are rejected (1301.553484ms)
+(node:945) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-simulation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ six company-wide chapters persist their consequences with deterministic replay (2.411912ms)
+✔ a defective onboarding decision changes later operational risk (0.322806ms)
+✔ reject replay changes, wrong role, phase skip and empty evidence (0.655828ms)
+✔ WFM captures shrinkage and occupancy, but never advertises SLA guarantees (2.027394ms)
+✔ WFM rejects unbounded load or implausible occupancy (0.224668ms)
+(node:956) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-synthetic-workbench.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ P01/R08: fictitious desk, KB and tickets remain internally consistent (2.411532ms)
+✔ R01 C: all seven new teaching themes get detailed standalone fictional cases (0.309406ms)
+✔ P03: discounted KAM renewal is only an unapproved fictional estimate (0.327003ms)
+✔ P02: risk matrix has bounded inputs and cannot approve governance automatically (0.283487ms)
+✔ P06/P07: purely scripted roleplays and fake Git actions never connect networks (0.410078ms)
+✔ P11: three distinct fictitious postmortems contain evidence, causes and corrections (0.19942ms)
+(node:957) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/garciloga4-wfm.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ queue conservation and upper-bound occupancy hold across successive shifts (2.427416ms)
+✔ zero agents preserve incoming workload and never fabricate completions (2.966267ms)
+✔ shrinkage increases backlog under the same volume and staffing (0.219621ms)
+✔ interval distribution preserves cross-course forecast exactly (0.285149ms)
+✔ rejects impossible occupancy, negative cost, fractional staff and zero window (2.645995ms)
+(node:972) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/grc-draft-server-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ verified independent reviewer can assess a valid submission (1.260829ms)
+✔ identity, role and tenant cannot be supplied by untrusted request (0.220292ms)
+✔ missing evidence, incomplete exercises, future review and critical errors deny (0.336247ms)
+(node:981) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/grc-draft-trusted-boundary.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ GRC P0: an authenticated, independent reviewer may PREVIEW but cannot mutate progress (1.743466ms)
+✔ GRC P0: trusted server actor cannot be impersonated by client or foreign membership (0.343338ms)
+✔ GRC P0: missing session/evidence, critical error, future review and weak grade fail closed (0.340643ms)
+(node:996) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/development-plan.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public case summaries match the guarded learning catalog (1.336593ms)
+✔ development goals reject duplicate, oversized and unknown targets (0.337218ms)
+✔ development goals do not grant competency without reviewed independent evidence (1.275411ms)
+✔ GRC includes six subjects at every stage, examinations, capstone and primary sources (0.535737ms)
+(node:1002) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/home-dashboard.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ views follow organization and platform roles (2.171941ms)
+✔ requested view is honored only when allowed (0.281795ms)
+✔ traffic light uses progress and unresolved errors (0.432672ms)
+✔ heat map keeps empty cells empty and averages only real scores (9.810206ms)
+✔ 1:1 script is grounded in the person evidence (0.700195ms)
+✔ return summary never invents money or projections (0.57098ms)
+✔ progress groups by job title (0.42449ms)
+✔ radar geometry is bounded and starts at the top (0.324769ms)
+✔ greeting follows Mexico City time (10.005541ms)
+✔ home page uses only real data and keeps private links unprefetched (3.676998ms)
+✔ new home is private, counted as dashboard usage and linked from navigation (6.383685ms)
+(node:1008) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/role-practice-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every existing position has process, activities, acceptance, deliverable checklist and review rubric (1.752099ms)
+✔ each current exploration role has three lifecycle cases, choices, evidence and failure variants (0.313733ms)
+✔ personalized choices remain known persisted samples and omit resolved samples (1.630546ms)
+✔ runtime challenges cover filter, sum, invalid input and grouping without persisted quota IDs (0.283087ms)
+✔ evidence validates structure, bounds and exact fields without claiming correctness (0.556488ms)
+✔ server variants are stable per attempt, varied across attempts, and public projection excludes answer (1.896126ms)
+✔ Tutor unavailable never reserves queries or cost (0.806054ms)
+✔ Tutor replay does not dispatch twice and rejects different reservation cost (0.27201ms)
+✔ Tutor query and cost caps include pending calls (2.711444ms)
+✔ only never-dispatched reservations can release cost and query capacity (0.567555ms)
+✔ timeout after dispatch retains reservation until reconciliation; no free retry assumption (0.401364ms)
+✔ unexpected actual cost is retained and blocks further cost, rather than silently capped (0.174563ms)
+✔ refused, incomplete and malformed provider fixtures never produce a usable answer and still reconcile cost (1.186056ms)
+✔ invalid Tutor ledgers and usage fail closed (0.7502ms)
+✔ monthly add-ons reuse base subscription and preserve base item; unready and one-time cannot be appended (0.662928ms)
+✔ existing active price is frozen and cancellation removes only the chosen item (0.267183ms)
+✔ new Tutor phase intent contains only existing 50 and 100 IDs and all base items (0.654395ms)
+✔ Pro included launch add-ons have no extra item and future modules remain absent (0.335115ms)
+✔ certificates are a plan benefit independent of legacy payment; monthly and duplicate ownership remain guarded (0.332561ms)
+✔ joint invoice failure does not guess an add-on or change base plan (0.130817ms)
+✔ certificate needs trusted completion, paid/included ownership and operational readiness (0.180762ms)
+✔ public certificate projection omits email, account and private evidence and preserves revocation (0.875369ms)
+✔ controlled Tutor concurrent replay dispatches one mocked provider call and reconciles once (18.334975ms)
+✔ controlled Tutor blocks disabled provider before store operations (0.226722ms)
+✔ controlled Tutor refusal records billed usage without an answer (0.229416ms)
+✔ controlled Tutor missing usage or provider failure retains uncertain cost (0.438951ms)
+✔ controlled Tutor timeout holds cost, aborts transport, and reconciles late fixture completion (6.616616ms)
+✔ internal finance and staff stay disabled unless explicitly enabled on the server (1.342502ms)
+✔ draft assignments reject production and the connected Supabase production project (0.555957ms)
+✔ finance/RBAC drafts cannot become deployable migrations accidentally (2.364932ms)
+✔ RLS read policy consolidation stays isolated, with drift detection and no new grants (0.528756ms)
+(node:1023) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/learning-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ level 1 is always unlocked (0.687195ms)
+✔ later levels require every previous level (0.130847ms)
+✔ free access is limited to level 1 (0.108523ms)
+✔ paid plans can access all levels (0.110116ms)
+✔ owner and admin bypass plan limits (0.098278ms)
+(node:1036) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/lesson-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ lesson states follow evidence, never a declared status (0.809489ms)
+✔ completion needs every published activity passed; a lesson without activities cannot be verified (0.140552ms)
+✔ percentage is verifiable: activities weigh 90 and only completion reaches 100 (0.20525ms)
+✔ lessons open in order; completed lessons, including historical ones, stay open (0.149815ms)
+✔ minimum check is free only until the activity is passed (0.251749ms)
+✔ answers are normalised per kind; ordering needs four distinct positions (0.926406ms)
+✔ new visible labels and placeholders are detected, while form values and opaque code stay literal (7.787749ms)
+✔ all detected authored strings have three translations (890.297462ms)
+✔ every level has a complementary example, an error case, a variation and a primary resource (64.77364ms)
+✔ technical glossary preserves meaning and literal identifiers after catalog regeneration (7.868191ms)
+✔ UI catalog stays within its transfer budget and supplemental lessons remain server-only (3.689577ms)
+✔ localization audit handles Windows and POSIX separators consistently (0.271509ms)
+✔ no human review leaves beta and no empty manifest passes (1.122872ms)
+✔ independent full review marks only a verified draft (0.39808ms)
+✔ self review, invalid date, missing check or critical finding blocks approval (0.234062ms)
+✔ original or translated text change invalidates approval (0.223357ms)
+✔ missing locales and duplicated manifest or reviews fail closed (0.952504ms)
+(node:1057) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ en: all authored curriculum strings have translations and remain server-only (39.630951ms)
+✔ pt: all authored curriculum strings have translations and remain server-only (38.393708ms)
+✔ fr: all authored curriculum strings have translations and remain server-only (23.464441ms)
+✔ render localization preserves original form values, user data, code and security props (7.863634ms)
+✔ locale validation, whitespace and dynamic messages do not alter caller-owned variables (0.392541ms)
+✔ release handoff includes mission, vision and marketing synchronization without false publication (0.881488ms)
+(node:1076) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/mixed-role-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every case has a fictional dataset and every tool step has structured fields (1.236081ms)
+✔ code starters carry the actual previous artifact as inert JSON, including hostile text (2.089317ms)
+✔ six complete units reuse canonical activities without creating duplicate routes (4.929595ms)
+✔ all ten competencies have one type and existing scale is preserved (1.063581ms)
+✔ type calculations use validated competency levels, not self-assessment or weighted rubric (9.571507ms)
+✔ team aggregates the same per-person calculation and does not invent empty-team levels (0.473533ms)
+✔ invalid type mappings and interleaving are rejected (0.940156ms)
+✔ Mobile dashboard reads actual progress and routes instead of fabricated metrics (1.300839ms)
+✔ Mobile nav has five real links and accessible active state (0.186471ms)
+✔ Android marker is presentation-only; share is guarded by trusted HTTPS origin (0.346532ms)
+✔ Mobile CSS preserves nav safe area and keyboard focus (0.215595ms)
+✔ mobile notification panel is an independently sized overlay rather than compressed toolbar flex content (0.879164ms)
+✔ accessibility and custom brand palette are preserved (0.222976ms)
+(node:1100) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/modular-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ future career catalog cannot be sold or unlocked by Pro or launch readiness (1.608363ms)
+✔ Starter combines the tutor promotion and route on one monthly quote (0.745723ms)
+✔ Pro inclusions never charge twice and duplicate selections are idempotent (0.1332ms)
+✔ inactive products remain blocked even when Pro lists an inclusion (0.300283ms)
+✔ Free cannot generate a standalone 50-peso tutor charge and certificates have no separate charge (0.177337ms)
+✔ unknown modules fail closed and monthly and one-time prices remain separate (0.226842ms)
+✔ certificate fees never appear on any base plan and exam packs are not sold (0.257869ms)
+✔ Android announcement remains a nonpublic draft with no downloadable URL (0.975339ms)
+✔ owner-only preview requires authentication and authorization before rendering (0.473624ms)
+✔ copy distinguishes APK beta from unreleased code and supports all four languages (0.371309ms)
+✔ eleven Notion initiatives are documented as owner-only unapproved drafts (2.879026ms)
+✔ private inspector has owner gate and does not publish via roadmap (0.412972ms)
+✔ visual depth loads last, has mobile, reduced-motion and forced-color fallbacks (0.340092ms)
+✔ Android native and web visuals share versioned draft without altering origins or auth (0.319671ms)
+(node:1123) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/notice-preference-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ checked means receive notice; all enabled stores empty disabled list (1.201469ms)
+✔ saving preferences never reads the event feed first and remains owner scoped (0.465721ms)
+✔ visible checkboxes are positive and success or failure visible (0.514875ms)
+✔ new notice UI copy translated in beta locales (8.366311ms)
+✔ onboarding titles are distinct in every locale while stable ids remain (19.732105ms)
+✔ repeating a title blocks publication (14.362218ms)
+(node:1137) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/organization-metrics.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ team metrics ignore unassigned evidence and completed activity alerts (2.46318ms)
+✔ empty tasks and missing grades are unknown, never invented zero scores (0.224568ms)
+✔ alerts and competence extrema come from the same person and assignments (0.255745ms)
+✔ owner creation chooses exactly one invitation path and does not send when unchecked (78.339203ms)
+✔ owner deletion cannot run without owner role or archive authorization (14.735304ms)
+✔ become requires owner authorization and records only a short support session (24.013618ms)
+✔ curriculum inspector authenticates a verified owner before using privileged database access (1.110572ms)
+✔ owner inspection is read-only, never awards learning progress or certificates (0.344889ms)
+✔ inspector covers all currently published position programs and technical levels (3.648966ms)
+(node:1158) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/localization/owner-demo.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ owner-only control center guards every authenticated entry point (1.099396ms)
+✔ owner self reset is limited to personal education and retains billing, memberships, credentials and issued certificates (0.408104ms)
+✔ 100% generated data never persists or pollutes real companies or customer metrics (3.598289ms)
+✔ owner controls are provided in four supported languages (0.31228ms)
+(node:1168) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/platform-usage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ usage strips identifiers, queries and public token paths (1.42759ms)
+✔ usage only accepts bounded count batches, never identity or free text (0.633635ms)
+✔ usage byte bound checks actual streamed bytes even with absent content length (4.530283ms)
+(node:1180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/portfolio-evidence-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only approved personal evidence appears in opt-in portfolio (0.749319ms)
+(node:1186) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all nine existing curricula produce explanatory feedback grounded in saved exam answers (6.003482ms)
+✔ wrong decisions are mapped to exact question numbers without changing grading (0.420383ms)
+✔ incomplete, invalid and non-exam evidence cannot generate personal conclusions (0.182485ms)
+✔ roadmap UI is read-only, localized and gated to existing owner's submitted attempt (0.865513ms)
+(node:1189) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every role requires a final integrative project after level 14 (0.832904ms)
+✔ human-reviewed rubric must be 3/4+ and free of critical errors (0.223887ms)
+✔ launch language labels and full rubric exist for ES EN PT FR (0.138589ms)
+✔ a complete level produces no findings (1.813652ms)
+✔ scaffold signs are reported and the publishing blockers are marked (0.813134ms)
+✔ quality signs that do not block are still listed (0.553043ms)
+✔ single-level files and summaries are supported (1.417566ms)
+(node:1212) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ complete curriculum with source-backed lessons, formative feedback, keys and optional technical support (8.930011ms)
+✔ latest human review controls approval; self review, critical errors and other org cannot unlock (0.303667ms)
+✔ every position program has fifteen gated levels and totals derived from its content (11.060039ms)
+✔ Onboarding lessons carry their own scenario and a three-option decision in four languages (1.557867ms)
+✔ Onboarding exams and projects are gradable and reviewable like Customer Success (0.808368ms)
+✔ onboarding answer positions are not a fixed rotation and stay aligned across languages (0.556748ms)
+✔ sign-up offers exactly the connected position programs (0.970061ms)
+✔ Account Manager is a full, distinct program in four languages (13.08637ms)
+✔ Customer Support is a full, distinct program in four languages (11.221902ms)
+✔ Tech Support is a full, distinct program in four languages (10.759095ms)
+✔ Key Account Manager is a full, distinct program in four languages (10.730957ms)
+✔ Product Specialist is a full, distinct program in four languages (14.23811ms)
+✔ Project Manager is a full, distinct program in four languages (13.992776ms)
+✔ Managers y Team Leads is a full, distinct program in four languages (8.969399ms)
+✔ written deliverables are distinct, case-specific and localized across every professional role (3.694896ms)
+(node:1218) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/practice-learning.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordered practice rejects partial, duplicated and untrusted answers (2.153043ms)
+✔ written code practice normalizes only appropriate answers without evaluating code (0.254644ms)
+✔ each integration case distinguishes an observed failure from a correct diagnosis (1.276232ms)
+✔ simulator rejects external endpoints, incorrect methods, real tokens and broken contracts (4.99942ms)
+✔ competency coverage never counts duplicates or unknown evidence and distinguishes missing practice (0.426593ms)
+✔ weekly plan follows role-specific gaps and real calendar dates (10.540525ms)
+(node:1226) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/practice-progress.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ private progress rejects forged evidence, catalog versions and invalid calendar dates (1.848734ms)
+✔ workspace sandbox rejects production deployment even with loopback configuration (0.256826ms)
+✔ seven independent role-specific module drafts contain unique actionable branching (0.850621ms)
+✔ HR Tech extends industry product with nine domain-specific cases; no real brand (0.684951ms)
+✔ diagnostic design is voluntary, separate from Career Guidance and no progression shortcut (0.27211ms)
+✔ owner-only reviewer and explicit unpublished localization scope (0.37807ms)
+✔ dashboard uses saved professional role as default, preserves optional technical track (0.859074ms)
+✔ professional step cannot unlock lessons or override a dated team assignment (0.287443ms)
+(node:1250) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/public-diagnostic.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public diagnostic stays off unless explicitly enabled (2.263299ms)
+✔ stages group the published levels in order, three at a time (1.094828ms)
+✔ focus is the first stage the person cannot yet do alone (0.6572ms)
+✔ the public page never ships exam material, storage or network calls (0.411129ms)
+✔ sitemap lists the catalog and every published program (0.235435ms)
+(node:1251) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/public-plans.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pricing uses database cents and quotas in stable order and strips non-public fields (17.812148ms)
+✔ incomplete, duplicated or unsafe commercial data fails closed instead of publishing misleading prices (0.256987ms)
+(node:1263) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/account-recovery-guard.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real SDK keeps mutation bound to the recovered account after shared session switches (44.780236ms)
+✔ real SDK rejects an authenticated identity different from the captured target (13.143527ms)
+✔ real SDK reports provider update failure without exposing its response (9.681933ms)
+✔ expired snapshots and weak passwords do not call the isolated provider (0.27267ms)
+✔ account existence errors produce exactly the accepted-request response (0.554715ms)
+✔ rate limiting and service outages remain sanitized operational messages (0.197687ms)
+✔ query and fragment credentials are removed while preserving locale and anchors (0.242926ms)
+✔ rejected error links are scrubbed as completely as accepted links (0.131509ms)
+✔ all supported credential and provider parameters are removed, including duplicates (0.29236ms)
+(node:1276) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/registration-details.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration metadata is informational and does not invent an adult-only gate (1.917178ms)
+✔ registration rejects malformed age values without coercing them to an adult age (0.348234ms)
+(node:1283) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/seat-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a team requires one account and at least four extra seats; fractional and unbounded values fail (0.906075ms)
+✔ seat price must preserve the existing monthly MXN price and licensed quantity semantics (0.268114ms)
+✔ only activated releases leave coming soon; mentoring and community remain visible (0.297007ms)
+✔ brand history preserves CodeZero while current labels use Garciloga (0.462987ms)
+(node:1290) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/security.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ same-origin browser POST is trusted (3.103484ms)
+✔ cross-origin browser POST is rejected (0.483999ms)
+✔ missing Origin is rejected (0.296216ms)
+✔ staff invitation completes profile/staff/audit as one PostgreSQL transaction (2716.556119ms)
+✔ Auth-created invitation has compensation for failed staff transaction (1.458316ms)
+✔ staff permission/role updates are owner-only and audit-atomic in PGlite (2360.888374ms)
+(node:1314) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/stripe-test-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ billing test readiness fails closed without standalone test credentials (0.996982ms)
+✔ separate test credentials allow configuration checks without contacting Stripe (0.622037ms)
+✔ submission_read migration preserves owner, manager, reviewer, outsider and archived denials (2244.237785ms)
+(node:1328) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/subscription-classification.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ combined subscriptions remain a base plan regardless of item order (1.000026ms)
+✔ legacy Tutor, unrelated and ambiguous subscriptions cannot become a guessed base plan (0.155464ms)
+(node:1339) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/next-learning-step.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ next step respects dated assignments then partial then path and avoids invalid dates (0.912684ms)
+✔ scheduled cases remain unavailable until CDMX midnight, archive retains published cases (0.249576ms)
+✔ monthly report excludes future observations, does not fabricate no-evidence grades and CSV formulas are neutralized (1.537846ms)
+✔ PDF emits valid cross references and a bounded summary (0.837151ms)
+✔ only explicitly disabled exclusive module texts warn; visible shared text remains blocking (0.243627ms)
+✔ monthly completion merges legacy and human keys, excludes weak review and respects later changes (0.861438ms)
+✔ customer state changes require session, trusted origin and rate limit (1.28806ms)
+✔ SQL limits mutations to own active tickets and backend-only access (0.243287ms)
+✔ customer-facing ticket includes closing, reopening and outcome notices (0.243847ms)
+✔ support return state is authenticated, encrypted and bounded (6.718569ms)
+✔ tactile layer is the last sheet globals.css imports (3.984281ms)
+✔ shadows use an ink token that turns black in dark mode instead of the light text colour (0.268023ms)
+✔ colours derive from Vivo tokens so accents and custom palettes follow (0.763841ms)
+✔ keys press down, disabled keys lie flat, and slate panels keep outline keys see-through (0.256517ms)
+✔ native progress matches the brand instead of the browser default (0.568676ms)
+✔ only transform and box-shadow animate: colour and opacity never sit half-way (0.373522ms)
+✔ entrance animations never hold a transform after they finish and respect reduced motion (0.368385ms)
+✔ regressions fixed in the depth layer stay fixed (0.246671ms)
+✔ Android follows the system theme and keeps the keyboard clear of fields (1.037052ms)
+(node:1381) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/team-report.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ assignment selection accepts only bounded published catalog identifiers (1.303564ms)
+✔ CSV treats spreadsheet formulas as text and escapes embedded quotes, commas and lines (0.272521ms)
+✔ report includes only active visible roster and assigned activity evidence (0.449036ms)
+(node:1392) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/technical-addon-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approved technical prices are unique and purchase is fail-closed (1.975215ms)
+✔ team addon is per-seat with a hard minimum, no single-user upsell (0.314593ms)
+✔ existing technical benefits stay available with the existing paid plan (0.140992ms)
+(node:1399) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/tutor-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tutor input does not accept client context, identity, scores or invalid lesson IDs (1.813322ms)
+✔ authorized context contains a bounded lesson and only aggregated recent practice (0.622818ms)
+✔ inactive user never reaches course or private progress reads (0.471189ms)
+✔ unpublished, missing or mismatched lesson is rejected before private reads (0.249546ms)
+✔ unpublished or invalid level is never allowed (0.581526ms)
+✔ Free cannot get paid lessons and missing prerequisite denies even privileged roles (1.905109ms)
+✔ Free first level needs no invented prerequisites or practice evidence (0.339341ms)
+✔ database errors and malformed outcomes fail closed without optimistic progress (0.545251ms)
+✔ lesson excerpt and titles are bounded; completion comes from stored state (0.394785ms)
+✔ draft isolates data, has storage/output limits and cannot dispatch a provider or consume quotas (0.501916ms)
+✔ Responses extraction handles reasoning-first and multiple assistant text blocks without SDK helper (0.27239ms)
+✔ Responses extraction rejects incomplete, failed, refused, missing and oversized answers (0.18582ms)
+✔ cost estimate multiplies sessions by turns and separates tokens from FX assumption (0.247824ms)
+✔ cost estimate rejects invalid FX, fractions in counts and unsupported oversized assumptions (0.204709ms)
+(node:1406) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/tutor-internal-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ internal preview is fail-closed for the public even with a key configured (1.909546ms)
+✔ both providers receive exactly the same canonical fictional lesson content (0.629909ms)
+✔ Gemini OK, 429, denied and malformed replies are safe without network calls (1.473048ms)
+✔ server-only API cannot dispatch provider while feature is OFF (0.503418ms)
+(node:1416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/tutor-schedule.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Tutor starts at renewal, skips 75 and preserves every other item and grandfathered price (1.506729ms)
+✔ canceling Tutor removes only its item at renewal (0.349566ms)
+(node:1424) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ appearance rejects unsupported colors and separates signed-in accounts (1.696475ms)
+✔ diploma requires every lesson, exam and required project (0.2326ms)
+✔ enterprise visibility follows organization and reporting line (0.567214ms)
+✔ enterprise rejects cycles, cross-org parents, invalid roles and inactive memberships (0.287222ms)
+✔ progress counts assigned evidence once and preserves empty as no evidence (0.225509ms)
+(node:1430) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/workplace-practice-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ remote reinforcements and work-like projects reuse seven existing catalog activities (2.269898ms)
+✔ contract fixtures reconcile unique valid rows, reject missing currency and preserve unmatched records (0.971413ms)
+✔ webhook retry after uncertain response is reconciled instead of duplicated (0.261383ms)
+✔ batch recovery preserves the checkpoint and leaves invalid rows rejected on a second run (0.222515ms)
+✔ employment certificate translations retain the limits on official degrees and guaranteed employment (31.287784ms)
+(node:1440) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/workspace-sandbox.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sandbox guard cannot be enabled on the known production or a mismatched project (1.218255ms)
+✔ mutations reject cross-origin and spoofed forwarded hosts (5.394545ms)
+✔ invitation delivery accepts synthetic addresses only; preferences reject invalid inputs (0.295105ms)
+✔ pagination retains requirements after the first page and fails rather than presenting partial metrics (1.041779ms)
+✔ production workspace needs explicit activation and the exact production database (0.218589ms)
+✔ production waitlists are independent from commercial review flags (0.155905ms)
+(node:1448) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/auth-recovery/lib/workspace-session.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/auth-recovery/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production reaches verified Auth and own active profile; review flag is unnecessary (0.984422ms)
+✔ wrong environment, invalid session, suspended or mismatched profile cannot enter workspace (0.314754ms)
+ℹ tests 701
+ℹ suites 0
+ℹ pass 701
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10136.865169
