@@ -15,7 +15,7 @@
 - Instrucción actual del propietario autoriza GitHub/PR en este sprint y sustituye la pausa histórica de Notion. Desactivar despliegue automático de esta rama en vercel.json.
 
 ## Estado
-Cálculos implementados y probados; pantalla, CSV y PDF integrados. PR pendiente de creación.
+Cálculos implementados y probados; pantalla, CSV y PDF integrados. PR [#94](https://github.com/Garciloga/codezero/pull/94), Draft. Commit de implementación: `703adf459137f9c8b7d348b6f23e1bbf5c813e6e`.
 - PASS: 407/407 Node (13 nuevas); las nuevas detectan 9 fallos contra main original.
 - PASS: lint del repositorio (TypeScript), Next.js 16.3.8 production build y recorrido HTTP sobre Next real con Auth/REST sintéticos (pantalla, CSV, PDF, roles, dependencia caída).
 - Pendiente: validación visual/móvil 320/360/390/412/768/1280. Script completo entregado con opción --browser; su ejecución falla explícitamente porque falta Chromium y la descarga devuelve HTTP 403.
