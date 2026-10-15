@@ -386,5 +386,18 @@
   "Se muestran primero las entregas más antiguas. Una revisión registrada puede corresponder solo a un paso del flujo.": "Les travaux les plus anciens apparaissent en premier. Une évaluation enregistrée peut ne concerner qu’une étape du processus.",
   "Filtrar entregas para revisión": "Filtrer les travaux à évaluer",
   "Colaborador:": "Collaborateur :",
-  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "Aucun travail ne correspond à ce filtre. Vous pouvez consulter les autres vues de la file."
+  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "Aucun travail ne correspond à ce filtre. Vous pouvez consulter les autres vues de la file.",
+  "Mis actividades asignadas": "Mes activités assignées",
+  "Estas son las actividades que te asignó tu equipo. Las fechas se muestran en horario de Ciudad de México.": "Voici les activités assignées par votre équipe. Les dates utilisent le fuseau horaire de Mexico.",
+  "No pudimos cargar tus actividades asignadas. Recarga la página para volver a intentarlo.": "Impossible de charger vos activités assignées. Rechargez la page pour réessayer.",
+  "No tienes actividades asignadas en este equipo.": "Vous n’avez aucune activité assignée dans cette équipe.",
+  "Fecha de entrega:": "Date limite :",
+  "Sin fecha de entrega": "Sans date limite",
+  "Fecha vencida": "Échéance dépassée",
+  "Revisión registrada": "Évaluation enregistrée",
+  "Por entregar": "À remettre",
+  "Acceso por revisar": "Accès à vérifier",
+  "Abrir actividad asignada": "Ouvrir l’activité assignée",
+  "Esta actividad no está disponible para abrirla. Pide a tu manager que revise la asignación y el acceso.": "Cette activité ne peut pas être ouverte. Demandez à votre responsable de vérifier l’attribution et l’accès.",
+  "Registrar una entrega no equivale a aprobarla ni a validar una competencia.": "L’enregistrement d’un travail ne signifie pas son approbation ni la validation d’une compétence."
 }

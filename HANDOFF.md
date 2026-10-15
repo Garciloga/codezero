@@ -11,9 +11,13 @@ Implementado para el recorrido alumno → entrega → revisión manager:
 
 - Cola del manager: pendientes accionables primero, orden por antigüedad, filtros de cambios/revisión registrada/todas y nombre del colaborador cuando está disponible. Guardar conserva equipo y filtro.
 
+- El alumno ve sus actividades asignadas, fechas en horario de Ciudad de México, vencimientos y acceso directo a la actividad/ruta/equipo correctos. Entrega y revisión son estados distintos; actividades no disponibles piden comprobar acceso con el manager. Una reasignación exige evidencia posterior a su inicio.
+
+Decisión tomada: usar las asignaciones existentes y la evidencia completa del alumno para sus estados, sin confundir el historial visible limitado con la ausencia de entregas.
+
 Decisión tomada: conservar el trabajo solo en el formulario abierto, sin guardarlo en almacenamiento del navegador. Mantener controles existentes, diseño y formulario POST nativo. No cambiar base de datos ni producción. Desactivar autodeploy de esta rama.
 
-Verificación local: 434 pruebas, lint TypeScript y build aprobados. 14 pruebas de transporte/handlers y 16 de historial/feedback y 10 nuevas de cola, navegación y retorno del manager. Regresiones de navegador añadidas al ejecutor existente, sin ejecutar: Chromium ausente. No hay validación visual/móvil ni sesión Auth real de esta entrega. CI remota fallida; pendiente resolverla antes de incorporar el cambio.
+Verificación local: 450 pruebas, lint TypeScript y build aprobados. 14 pruebas de transporte/handlers y 16 de historial/feedback y 10 nuevas de cola, navegación y retorno del manager; 16 de asignaciones, aislamiento por usuario/equipo, estados, fechas y presentación. Regresiones de navegador añadidas al ejecutor existente, sin ejecutar: Chromium ausente. No hay validación visual/móvil ni sesión Auth real de esta entrega. CI remota fallida; pendiente resolverla antes de incorporar el cambio.
 
 Piloto: 0/8; ningún recorrido humano cerrado por este bloque. Pendiente despliegue privado validado, sesión real alumno/manager y dispositivo. De Isaac: participar en la sesión con roles distintos y comprobar el flujo en su teléfono; no hacen falta contraseñas por chat.
 

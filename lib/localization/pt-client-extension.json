@@ -386,5 +386,18 @@
   "Se muestran primero las entregas más antiguas. Una revisión registrada puede corresponder solo a un paso del flujo.": "As entregas mais antigas aparecem primeiro. Uma revisão registrada pode corresponder apenas a uma etapa do fluxo.",
   "Filtrar entregas para revisión": "Filtrar entregas para revisão",
   "Colaborador:": "Colaborador:",
-  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "Nenhuma entrega corresponde a este filtro. Você pode consultar as outras vistas da fila."
+  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "Nenhuma entrega corresponde a este filtro. Você pode consultar as outras vistas da fila.",
+  "Mis actividades asignadas": "Minhas atividades atribuídas",
+  "Estas son las actividades que te asignó tu equipo. Las fechas se muestran en horario de Ciudad de México.": "Estas são as atividades atribuídas pela sua equipe. As datas usam o horário da Cidade do México.",
+  "No pudimos cargar tus actividades asignadas. Recarga la página para volver a intentarlo.": "Não foi possível carregar suas atividades atribuídas. Recarregue a página para tentar novamente.",
+  "No tienes actividades asignadas en este equipo.": "Você não tem atividades atribuídas nesta equipe.",
+  "Fecha de entrega:": "Data de entrega:",
+  "Sin fecha de entrega": "Sem data de entrega",
+  "Fecha vencida": "Prazo vencido",
+  "Revisión registrada": "Revisão registrada",
+  "Por entregar": "A entregar",
+  "Acceso por revisar": "Acesso a verificar",
+  "Abrir actividad asignada": "Abrir atividade atribuída",
+  "Esta actividad no está disponible para abrirla. Pide a tu manager que revise la asignación y el acceso.": "Esta atividade não pode ser aberta. Peça ao seu gestor para verificar a atribuição e o acesso.",
+  "Registrar una entrega no equivale a aprobarla ni a validar una competencia.": "Registrar uma entrega não significa aprová-la nem validar uma competência."
 }

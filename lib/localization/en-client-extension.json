@@ -386,5 +386,18 @@
   "Se muestran primero las entregas más antiguas. Una revisión registrada puede corresponder solo a un paso del flujo.": "Oldest submissions appear first. A recorded review may cover only one workflow step.",
   "Filtrar entregas para revisión": "Filter submissions for review",
   "Colaborador:": "Learner:",
-  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "No submissions match this filter. You can check the other queue views."
+  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "No submissions match this filter. You can check the other queue views.",
+  "Mis actividades asignadas": "My assigned activities",
+  "Estas son las actividades que te asignó tu equipo. Las fechas se muestran en horario de Ciudad de México.": "These are the activities your team assigned to you. Dates use Mexico City time.",
+  "No pudimos cargar tus actividades asignadas. Recarga la página para volver a intentarlo.": "We could not load your assigned activities. Reload the page to try again.",
+  "No tienes actividades asignadas en este equipo.": "You have no assigned activities in this team.",
+  "Fecha de entrega:": "Due date:",
+  "Sin fecha de entrega": "No due date",
+  "Fecha vencida": "Past due",
+  "Revisión registrada": "Review recorded",
+  "Por entregar": "Not yet submitted",
+  "Acceso por revisar": "Access needs checking",
+  "Abrir actividad asignada": "Open assigned activity",
+  "Esta actividad no está disponible para abrirla. Pide a tu manager que revise la asignación y el acceso.": "This activity cannot be opened. Ask your manager to check the assignment and access.",
+  "Registrar una entrega no equivale a aprobarla ni a validar una competencia.": "Recording a submission does not mean it is approved or that a competency is validated."
 }
