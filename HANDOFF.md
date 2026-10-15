@@ -19,7 +19,9 @@ Cálculos implementados y probados; pantalla, CSV y PDF integrados. PR [#94](htt
 - PASS: 407/407 Node (13 nuevas); las nuevas detectan 9 fallos contra main original.
 - PASS: lint del repositorio (TypeScript), Next.js 16.3.8 production build y recorrido HTTP sobre Next real con Auth/REST sintéticos (pantalla, CSV, PDF, roles, dependencia caída).
 - Pendiente: validación visual/móvil 320/360/390/412/768/1280. Script completo entregado con opción --browser; su ejecución falla explícitamente porque falta Chromium y la descarga devuelve HTTP 403.
-- Pendiente: CI/Security remoto del SHA final y Auth/RLS cloud real. No reutilizar certificaciones de otros PR.
+- CI remoto de `45fbb20`: FAILURE, runs CI 38805270247 y Security 38805270214; todos los jobs terminaron en 2–3 segundos con steps=[] (ningún paso ejecutado). Causa no demostrada; no atribuir a código ni confirmar cuota. No se hicieron reintentos ciegos. Auth/RLS cloud real pendiente.
+- Vercel – codezero-practice-engine informó success; es otro proyecto y no acredita el sitio principal ni producción. No reutilizar certificaciones de otros PR.
+- Cierre documental posterior con [skip ci], sin cambios de fuente respecto al commit probado: no certifica remotamente la nueva SHA documental.
 - El sprint NO cumple todavía la definición de terminado del propietario por la puerta móvil pendiente. PR debe permanecer Draft, fuera de Zona #76.
 - Dependencias locales recuperadas de paquetes existentes; npm ls confirma versiones declaradas. No se hizo npm ci limpio. Build inicial falló por enlace externo a node_modules y falta de Inter; resueltos copiando dependencias completas y @fontsource/inter 5.2.8 sin tocar package.json/lock.
 - Evidencia durable y hashes: docs/operations/evidence/manager-report-20261015/.

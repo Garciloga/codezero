@@ -17,10 +17,12 @@
   "commercial_e2e_required": 17,
   "logs": {
     "baseline-regression.log": "f25a311c457e39c0f987798cf9db0bfc85ad463468a041abe4a8b1a4e0394caa",
-    "build.log": "73b2d57baf7fa48c09a626f1e9ce1ad444e249f80a59694e883668254aa41525",
+    "build.log": "0d2c62849e09740229e7b335c686f32f0f2e47afbb0836d87c84a34a0a588b70",
     "lint.log": "b8860b23840db0b2c8d98f942f64ba422174961c8b6bce6858812ccaf535aa0f",
     "browser-blocked.log": "d070519950cd09faaf606bda75315aff9725691144aafe47733571af85df17ff",
     "node-tests.log": "2f8a2f31d803155b559bca48b0eb42cd361f37e79a448ed64dc3b2facd9376b1",
     "http.log": "a8024cb12108bc80d260a3b3827768509241f806a296970bd326ea237a5596de"
-  }
+  },
+  "remote_final_code_sha": "45fbb20af9a2bf4112a1e06a58d7f6919cfbc74d",
+  "remote_ci": "FAILURE: CI 38805270247 and Security 38805270214, all jobs steps=[]; no code execution or established cause"
 }
