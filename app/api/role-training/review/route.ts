@@ -1,3 +1,4 @@
+import {trainingSavedResponse} from "../../../../lib/training-form";
 import {boundedForm} from '../../../../lib/bounded-form';
 import {roleTrainingEnabled,roleTrainingSession} from '../../../../lib/role-training-server';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
@@ -10,6 +11,7 @@ export async function POST(req:Request){
  const session=await roleTrainingSession();if(!session)return new Response(null,{status:401});
  const rate=await consumeRateLimit('training-review:'+session.user.id,30,600);if(!rate.allowed)return new Response(null,{status:429});
  let f:FormData;try{f=await boundedForm(req,20000);}catch{return new Response(null,{status:413});}
+ const filter=String(f.get('queue')??'pending'),queue=['pending','reviewed','changes','all'].includes(filter)?filter:'pending';
  const id=f.get('submission_id'),expected=String(f.get('expected')??'')||null;
  if(!isUuid(id)||(expected&&!isUuid(expected)))return new Response(null,{status:400});
  // Read through the user's RLS unless the verified platform administrator is reviewing.
@@ -26,7 +28,7 @@ export async function POST(req:Request){
  if(error)return Response.json({error:'REVIEW_FAILED',detail:'Revisa alcance, rúbrica y versión de la revisión.'},{status:409});
  const {data:run,error:runError}=await admin.from('learning_project_review_runs').select('state,authorizer_id').eq('submission_id',id).maybeSingle();
  if(runError)return Response.json({error:'REVIEW_SAVED_STATUS_PENDING'},{status:503});
- if(run&&run.state!=='approved')return Response.redirect(new URL('/role-training/review?organization_id='+s.organization_id,req.url),303);
+ if(run&&run.state!=='approved')return trainingSavedResponse(req,'/role-training/review?'+new URLSearchParams({organization_id:s.organization_id,result:'saved',queue}));
  if(s.organization_id){
   const [h,m,profiles]=await Promise.all([
    readWorkspacePages<CompetencyEvidence>((start,end)=>admin.from('learning_evidence_history').select('id,user_id,organization_id,activity_key,independent_key,kind,competency_scores,assistance,review_source,observed_at,reevaluation_of,critical_errors').eq('organization_id',s.organization_id).eq('user_id',s.user_id).order('observed_at').order('id').range(start,end)),
@@ -40,5 +42,6 @@ export async function POST(req:Request){
   const {error:snapshotError}=await admin.rpc('complete_training_reinforcement',{p_actor:run?.authorizer_id??session.user.id,p_org:s.organization_id,p_user:s.user_id,p_activity:s.activity_id,p_after:after});
   if(snapshotError)return Response.json({error:'REVIEW_SAVED_SNAPSHOT_PENDING'},{status:503});
  }
- return Response.redirect(new URL('/role-training/review'+(s.organization_id?'?organization_id='+s.organization_id:''),req.url),303);
+ const query=new URLSearchParams({result:'saved',queue});if(s.organization_id)query.set('organization_id',s.organization_id);
+ return trainingSavedResponse(req,'/role-training/review?'+query.toString());
 }
