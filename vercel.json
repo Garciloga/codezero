@@ -9,7 +9,8 @@
       "sandbox/company-learning-expansion": false,
       "fix/runtime-production-url": false,
       "release/notion-suggestions-20261008": false,
-      "work/mvp0-acc01-acc02-qa-20261015": false
+      "work/mvp0-acc01-acc02-qa-20261015": false,
+      "gpt-work/pilot-confirmation-errors-20261015": false
     }
   },
   "buildCommand": "node scripts/mvp0-qa-guard.mjs && npm run build"

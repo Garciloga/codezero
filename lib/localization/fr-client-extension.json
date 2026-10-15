@@ -341,5 +341,15 @@
   "Se alcanzó el límite de correos de Supabase. Espera antes de reenviar; no pulses repetidamente.": "La limite d'envoi d'e-mails de Supabase a été atteinte. Attendez avant de réessayer ; ne cliquez pas plusieurs fois pour renvoyer.",
   "Se alcanzó el límite de correos de invitación. No reintentes enviar por ahora. Si necesitas crear una cuenta nueva, desmarca «Enviar invitación por correo» para generar un enlace privado; no crees otra cuenta si el usuario ya existe.": "La limite d'invitations par e-mail a été atteinte. Ne réessayez pas pour le moment. Pour créer un nouveau compte, décochez « Envoyer l'invitation par e-mail » afin de générer un lien privé ; ne créez pas de doublon si le compte existe déjà.",
   "El proveedor no pudo enviar la invitación. Revisa la configuración de correo y el estado de la cuenta antes de reintentar. También puedes crear una cuenta nueva sin enviar correo.": "Le fournisseur n'a pas pu envoyer l'invitation. Vérifiez la configuration de la messagerie et l'état du compte avant de réessayer. Vous pouvez aussi créer un nouveau compte sans envoyer d'e-mail.",
-  "Si el usuario ya figura en la tabla, revisa su estado y acceso; no lo vuelvas a crear. El envío de invitaciones depende del límite y configuración de correo de Supabase.": "Si le compte figure déjà dans le tableau, vérifiez son état et ses accès ; ne le créez pas à nouveau. Les invitations dépendent du quota d'envoi et de la configuration de messagerie de Supabase."
+  "Si el usuario ya figura en la tabla, revisa su estado y acceso; no lo vuelvas a crear. El envío de invitaciones depende del límite y configuración de correo de Supabase.": "Si le compte figure déjà dans le tableau, vérifiez son état et ses accès ; ne le créez pas à nouveau. Les invitations dépendent du quota d'envoi et de la configuration de messagerie de Supabase.",
+  "Si corresponde, recibirás instrucciones en": "Le cas échéant, vous recevrez des instructions à",
+  "para continuar. Por seguridad, este mensaje no confirma si la dirección ya estaba registrada.": "pour continuer. Par sécurité, ce message ne confirme pas si cette adresse était déjà inscrite.",
+  "Correo verificado": "Adresse e-mail vérifiée",
+  "Este enlace no es válido o ya venció": "Ce lien est invalide ou a expiré",
+  "No pudimos confirmar el correo en este momento": "Nous ne pouvons pas confirmer votre adresse e-mail pour le moment",
+  "Tu correo ha sido verificado. Ya puedes iniciar sesión.": "Votre adresse e-mail a été vérifiée. Vous pouvez vous connecter.",
+  "Vuelve al registro para solicitar otro enlace.": "Revenez à l’inscription pour demander un autre lien.",
+  "No pudimos comprobar tu acceso. Intenta de nuevo en unos momentos.": "Nous ne pouvons pas vérifier votre accès. Réessayez dans quelques instants.",
+  "Iniciar sesión": "Se connecter",
+  "Volver al registro": "Revenir à l’inscription"
 }
