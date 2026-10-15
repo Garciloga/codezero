@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { isSupportModule } from "../../../../lib/support-modules.mjs";
 import { normalizeSupportEvidence, MAX_SUPPORT_EVIDENCE_BYTES, SUPPORT_EVIDENCE_BUCKET } from "../../../../lib/support-evidence";
 export const runtime = "nodejs";
@@ -39,6 +39,10 @@ export async function POST(req: Request) {
   const categoryRaw = String(form.get("category") ?? "otro");
   const category = categories.has(categoryRaw) ? categoryRaw : "otro";
   const affectedModule = String(form.get("affected_module") ?? "");
+  const requestId = String(form.get("request_id") ?? "");
+  if (requestId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) {
+    return NextResponse.json({ error: "INVALID_REQUEST_ID" }, { status: 400 });
+  }
   const file = form.get("evidence");
   const hasEvidence = file instanceof File && file.size > 0;
   if (hasEvidence && (file.size > MAX_SUPPORT_EVIDENCE_BYTES || !["image/jpeg","image/png","image/webp"].includes(file.type))) {
@@ -52,10 +56,12 @@ export async function POST(req: Request) {
   const admin = createAdminSupabase();
   let evidenceId: string | null = null;
   let evidencePath: string | null = null;
+  let imageHash: string | null = null;
   if (hasEvidence) {
     let image: Buffer;
     try { image = await normalizeSupportEvidence(new Uint8Array(await file.arrayBuffer()), file.type); }
     catch { return NextResponse.redirect(new URL("/help/tickets?created=image",req.url),303); }
+    imageHash = createHash("sha256").update(image).digest("hex");
     evidenceId = randomUUID();
     evidencePath = `${user.id}/${evidenceId}.webp`;
     const {error: uploadError} = await admin.storage.from(SUPPORT_EVIDENCE_BUCKET).upload(evidencePath,image,{
@@ -63,13 +69,54 @@ export async function POST(req: Request) {
     });
     if (uploadError) return NextResponse.redirect(new URL("/help/tickets?created=storage",req.url),303);
   }
-  const { data: ticketId, error } = await admin.rpc("mutate_support_ticket", {
-    p_actor: user.id, p_action: "create",
-    p_payload: { subject, description, category, original_query: originalQuery, affected_module: affectedModule, ...(evidenceId ? {evidence_id:evidenceId} : {}) },
-  });
-  if (error || !ticketId) {
-    if (evidencePath) await admin.storage.from(SUPPORT_EVIDENCE_BUCKET).remove([evidencePath]);
+  const requestFingerprint = createHash("sha256").update(JSON.stringify({
+    subject, description, category, originalQuery, affectedModule, imageHash
+  })).digest("hex");
+  let ticketId: number | null = null;
+  let failed = false;
+  let confirmedRollback = false;
+  try {
+    const result = await admin.rpc("mutate_support_ticket", {
+      p_actor: user.id, p_action: "create",
+      p_payload: { subject, description, category, original_query: originalQuery, affected_module: affectedModule, ...(evidenceId ? {evidence_id:evidenceId} : {}), ...(requestId ? {request_id:requestId,request_fingerprint:requestFingerprint} : {}) },
+    });
+    ticketId = result.data;
+    failed = Boolean(result.error) || !ticketId;
+    // Only a PostgreSQL SQLSTATE error proves rollback; transport/PostgREST failures can be ambiguous.
+    confirmedRollback = Boolean(result.error && /^(22|23|28|40|42|P0)[0-9A-Z]{3}$/.test(result.error.code ?? ""));
+  } catch {
+    // A lost response may follow a committed transaction. Reconcile before deleting evidence.
+    failed = true;
+  }
+  if (failed) {
+    if (evidencePath) {
+      try {
+        const { data: committed, error: lookupError } = await admin.from("support_tickets")
+          .select("id").eq("user_id", user.id).eq("evidence_path", evidencePath).maybeSingle();
+        if (lookupError) return NextResponse.json({ error: "SUPPORT_RECONCILIATION_PENDING" }, { status: 503 });
+        if (committed) return NextResponse.redirect(new URL(`/help/tickets/${committed.id}?created=1`, req.url), 303);
+        if (!confirmedRollback) return NextResponse.json({ error: "SUPPORT_RECONCILIATION_PENDING" }, { status: 503 });
+        const { error: cleanupError } = await admin.storage.from(SUPPORT_EVIDENCE_BUCKET).remove([evidencePath]);
+        if (cleanupError) return NextResponse.json({ error: "SUPPORT_CLEANUP_PENDING" }, { status: 503 });
+      } catch {
+        return NextResponse.json({ error: "SUPPORT_CLEANUP_PENDING" }, { status: 503 });
+      }
+    }
     return NextResponse.redirect(new URL("/help/tickets?created=error", req.url), 303);
+  }
+  if (requestId && evidencePath) {
+    // An idempotent replay may return the first ticket; remove only this request's unused upload.
+    try {
+      const { data: saved, error: savedError } = await admin.from("support_tickets")
+        .select("evidence_path").eq("id", ticketId).eq("user_id", user.id).maybeSingle();
+      if (savedError || !saved) return NextResponse.json({ error: "SUPPORT_RECONCILIATION_PENDING" }, { status: 503 });
+      if (saved.evidence_path !== evidencePath) {
+        const { error: cleanupError } = await admin.storage.from(SUPPORT_EVIDENCE_BUCKET).remove([evidencePath]);
+        if (cleanupError) return NextResponse.json({ error: "SUPPORT_CLEANUP_PENDING" }, { status: 503 });
+      }
+    } catch {
+      return NextResponse.json({ error: "SUPPORT_CLEANUP_PENDING" }, { status: 503 });
+    }
   }
   return NextResponse.redirect(new URL(`/help/tickets/${ticketId}?created=1`, req.url), 303);
 }

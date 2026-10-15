@@ -4,17 +4,24 @@ import Link from "next/link";
 import { supportModuleLabel } from "../../../../lib/support-modules.mjs";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
+import {localeContext} from "../../../../lib/localization/server";
+import {supportOpsCopy,supportEventLabel} from "../../../../lib/localization/support-ops-copy";
 
 type PageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; reply?: string }>;
+  searchParams: Promise<{ created?: string; reply?: string; state?: string }>;
 };
 
 export default async function TicketPage({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const { created, reply } = await searchParams;
+  const { created, reply, state } = await searchParams;
+  // Draft-only: no public controls until QA and the isolated SQL are ready.
+  const customerStateDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+    process.env.GARCILOGA_SUPPORT_CUSTOMER_STATE === "1";
+  const operatorHistoryDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+    process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1";
   const ticketId = Number(id);
-  if (!Number.isInteger(ticketId)) notFound();
+  if (!Number.isSafeInteger(ticketId) || ticketId <= 0) notFound();
 
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -35,6 +42,14 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
     .eq("ticket_id",ticketId)
     .order("created_at",{ascending:true});
 
+  const {locale}=await localeContext();
+  const operations=supportOpsCopy(locale);
+  const {data:history}=operatorHistoryDraftEnabled
+    ? await supabase.from('support_ticket_events')
+        .select('id,event_type,previous_value,new_value,created_at')
+        .eq('ticket_id',ticketId).order('id',{ascending:false}).limit(200)
+    : {data:[]};
+
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
@@ -52,7 +67,29 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
       {reply === "1" && <div className="card"><b>Respuesta enviada.</b></div>}
       {reply === "error" && <div role="alert" className="card">No fue posible guardar.</div>}
       {reply === "closed" && <div className="card"><b>Este ticket está cerrado.</b></div>}
+      {customerStateDraftEnabled && state === "closed" && ticket.status === "closed" && <div className="card" role="status"><b>Caso cerrado correctamente.</b></div>}
+      {customerStateDraftEnabled && state === "reopened" && ticket.status === "open" && <div className="card" role="status"><b>Caso reabierto. Puedes continuar la conversación.</b></div>}
+      {customerStateDraftEnabled && state === "stale" && <div className="card notice-error" role="alert">El estado cambió. Actualiza la página antes de intentarlo nuevamente.</div>}
+      {customerStateDraftEnabled && state === "error" && <div className="card notice-error" role="alert">No pudimos actualizar el caso. Inténtalo más tarde.</div>}
 
+      {customerStateDraftEnabled && (
+      <section className="card" style={{marginTop:18}}>
+        <h2>Estado de tu caso</h2>
+        <p className="muted">Puedes cerrar tu caso cuando esté resuelto y reabrirlo si necesitas ayuda adicional.</p>
+        {ticket.status !== "closed" && (
+          <form action={"/api/support/tickets/" + ticket.id + "/state"} method="post">
+            <input type="hidden" name="action" value="close" />
+            <button className="btn secondary" type="submit">Cerrar caso</button>
+          </form>
+        )}
+        {(ticket.status === "closed" || ticket.status === "resolved") && (
+          <form action={"/api/support/tickets/" + ticket.id + "/state"} method="post">
+            <input type="hidden" name="action" value="reopen" />
+            <button className="btn secondary" type="submit">Reabrir caso</button>
+          </form>
+        )}
+      </section>
+      )}
       <section className="card" style={{marginTop:18}}>
         <h2>Conversación</h2>
         <div style={{display:"grid",gap:12}}>
@@ -65,6 +102,15 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
           ))}
         </div>
       </section>
+
+      {operatorHistoryDraftEnabled&&<section className="card" style={{marginTop:18}}>
+        <h2>{operations.events}</h2>
+        {(history??[]).map(event=><p key={event.id} className="muted" style={{borderTop:"1px solid #e5e9f0",paddingTop:12}}>
+          {supportEventLabel(locale,event.event_type)} · <LocalizedDate value={event.created_at} includeTime />
+          {event.previous_value&&" · "+event.previous_value}
+          {event.new_value&&" → "+event.new_value}
+        </p>)}
+      </section>}
 
       {ticket.status !== "closed" && (
         <section className="card" style={{marginTop:18}}>
@@ -79,4 +125,3 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
     </main></LocalizedContent>
   );
 }
-

@@ -1,0 +1,146 @@
+▶ support integrated PostgreSQL order 91 → 67 → 75
+  ✔ module, image, SLA and private notes coexist (28.977628ms)
+  ✖ legacy update cannot bypass mandatory operator resolution (9.98339ms)
+  ✖ customer reply reopens resolution without stale summary and records actor (12.804948ms)
+  ✖ customer explicit reopen clears summary and attributes its event (12.485848ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (15.051648ms)
+  ✔ revoked profile and missing identity cannot operate (7.76397ms)
+  ✔ repeated close is idempotent without duplicated audit or history (12.343247ms)
+  ✔ audit failure rolls back message, state and history atomically (12.173678ms)
+✖ support integrated PostgreSQL order 91 → 67 → 75 (1657.995842ms)
+▶ support integrated PostgreSQL order 67 → 75 → 91
+  ✔ module, image, SLA and private notes coexist (29.870788ms)
+  ✖ legacy update cannot bypass mandatory operator resolution (9.254286ms)
+  ✖ customer reply reopens resolution without stale summary and records actor (16.494694ms)
+  ✖ customer explicit reopen clears summary and attributes its event (13.177887ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (19.285887ms)
+  ✔ revoked profile and missing identity cannot operate (17.405782ms)
+  ✔ repeated close is idempotent without duplicated audit or history (26.40752ms)
+  ✔ audit failure rolls back message, state and history atomically (16.001428ms)
+✖ support integrated PostgreSQL order 67 → 75 → 91 (1418.841818ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 10
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3274.678123
+
+✖ failing tests:
+
+test at tests/support-integration-postgres.test.mjs:49:10
+✖ legacy update cannot bypass mandatory operator resolution (9.98339ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:51:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:49:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /SUPPORT_OPERATOR_REQUIRED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:54:10
+✖ customer reply reopens resolution without stale summary and records actor (12.804948ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Synthetic issue resolved with evidence.'
+  - null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:57:61)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:54:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Synthetic issue resolved with evidence.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:61:10
+✖ customer explicit reopen clears summary and attributes its event (12.485848ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Synthetic resolution for customer reopen.'
+  - null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:63:34)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:61:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Synthetic resolution for customer reopen.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:49:10
+✖ legacy update cannot bypass mandatory operator resolution (9.254286ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:51:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:49:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /SUPPORT_OPERATOR_REQUIRED/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:54:10
+✖ customer reply reopens resolution without stale summary and records actor (16.494694ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Synthetic issue resolved with evidence.'
+  - null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:57:61)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:54:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Synthetic issue resolved with evidence.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/support-integration-postgres.test.mjs:61:10
+✖ customer explicit reopen clears summary and attributes its event (13.177887ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Synthetic resolution for customer reopen.'
+  - null
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:63:34)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///workspace/scratch/53c08f0fff13/w5/tests/support-integration-postgres.test.mjs:61:2)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Synthetic resolution for customer reopen.',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

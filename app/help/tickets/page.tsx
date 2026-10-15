@@ -1,5 +1,6 @@
 import LocalizedContent from "../../components/localization/server";
 import Link from "next/link";
+import { randomUUID } from "node:crypto";
 import { SUPPORT_MODULES } from "../../../lib/support-modules.mjs";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "../../../lib/supabase-server";
@@ -38,6 +39,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
       <section className="card" style={{marginTop:18}}>
         <h2>Abrir un ticket</h2>
         <form action="/api/support/tickets" method="post" encType="multipart/form-data" style={{display:"grid",gap:12,maxWidth:780}}>
+          <input type="hidden" name="request_id" value={randomUUID()} />
           <input type="hidden" name="original_query" value={q} />
           <label htmlFor="ticket-subject"><b>Asunto</b></label>
           <input id="ticket-subject" name="subject" minLength={3} maxLength={180} required style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
