@@ -1,5 +1,7 @@
 # Piloto privado · confirmación de registro
 
+Entrega: [PR #99](https://github.com/Garciloga/codezero/pull/99), Draft dependiente de la rama QA existente. Corrección sin desplegar.
+
 Rama: `gpt-work/pilot-confirmation-errors-20261015`, basada en la vista previa QA existente `work/mvp0-acc01-acc02-qa-20261015`. No se modifica esa rama ni sus variables.
 
 Implementado: distinguir errores temporales de Auth de un enlace inválido; rechazar parámetros ambiguos antes de llamar a Auth; exigir coincidencia entre usuario de la sesión intercambiada y usuario confirmado por el servidor. Pantalla de resultado con verde pizarrón, coral, controles redondos y área táctil mínima de 44px. Pruebas al final del bloque: 424 pruebas, lint TypeScript y compilación aprobados localmente. Sin validación visual/móvil; dependencias locales reutilizadas.
