@@ -95,15 +95,6 @@ function LoginForm() {
     } finally { setBusy(false); }
   }
 
-  async function resetPassword() {
-    if (!email) { setErrors({ email: "Escribe primero tu correo para enviar el enlace." }); document.getElementById("email")?.focus(); return; }
-    setBusy(true); setMsg("");
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-      setMsg(error ? "No pudimos enviar el correo de recuperación." : "Te enviamos un enlace para restablecer tu contraseña.");
-    } catch { setMsg("No pudimos conectar. Intenta de nuevo en unos momentos."); }
-    finally { setBusy(false); }
-  }
 
   return <LocalizedContent><main className="wrap">
     <div className="card public-login">
@@ -166,7 +157,7 @@ function LoginForm() {
             <button className="btn" type="submit" disabled={busy}>{busy ? "Procesando..." : mode === "login" ? "Entrar" : "Crear cuenta"}</button>
           </form>
           {msg && <p className="public-form-message" role="status" aria-live="polite">{msg}</p>}
-          {mode === "login" && <button className="btn secondary public-forgot" type="button" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>}
+          {mode === "login" && <Link className="btn secondary public-forgot" href="/recover-access">Olvidé mi contraseña</Link>}
           <p className="public-field-help">Al crear una cuenta aceptas los <Link prefetch={false} href="/terms">Términos</Link> y el <Link prefetch={false} href="/privacy">Aviso de privacidad</Link>.</p>
         </div>
       </>}
