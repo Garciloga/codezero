@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
           <p role="alert">El enlace es inválido o ha expirado. Solicita uno nuevo desde Iniciar sesión.</p>
         )}
         {linkStatus === "ready" && (
-          <form onSubmit={submit} className="grid" aria-busy={busy}>
+          <form method="post" action="/reset-password" onSubmit={submit} className="grid" aria-busy={busy}>
             <label htmlFor="new-password">Nueva contraseña</label>
             <input id="new-password" type="password" autoComplete="new-password" minLength={MINIMUM_NEW_PASSWORD_LENGTH}
               value={password} onChange={event => setPassword(event.target.value)} required disabled={busy} aria-invalid={fieldError === "password"} aria-describedby={fieldError === "password" ? "password-requirement reset-message" : "password-requirement"} />

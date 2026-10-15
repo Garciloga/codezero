@@ -26,7 +26,7 @@ export default function RecoverAccessPage() {
   return <LocalizedContent><main className="wrap"><section className="card public-login" aria-labelledby="recovery-title">
     <h1 id="recovery-title">Recupera tu acceso</h1>
     <p>Escribe tu correo. Si corresponde a una cuenta, recibirás instrucciones para establecer una nueva contraseña.</p>
-    <form className="grid" onSubmit={submit} noValidate aria-busy={busy}>
+    <form method="post" action="/recover-access" className="grid" onSubmit={submit} noValidate aria-busy={busy}>
       <label htmlFor="recovery-email">Correo electrónico</label>
       <input id="recovery-email" name="email" type="email" autoComplete="email" required maxLength={254}
         value={email} onChange={event => { setEmail(event.target.value); setInvalidEmail(false); }} disabled={busy}

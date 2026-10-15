@@ -121,7 +121,7 @@ function LoginForm() {
           <h1>{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h1>
           <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje." : "Empieza gratis con el Nivel 1. Puedes cambiar de plan después."}</p>
 
-          <form onSubmit={submit} className="grid" noValidate aria-busy={busy}>
+          <form method="post" action="/login" onSubmit={submit} className="grid" noValidate aria-busy={busy}>
             {mode === "signup" && <>
               <div><label htmlFor="full_name"><b>Nombre</b></label>
                 <input id="full_name" name="full_name" autoComplete="name" value={fullName} onChange={e => { setFullName(e.target.value); clearError("full_name"); }} required minLength={2} maxLength={100} disabled={busy} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? "full_name-error" : undefined} />

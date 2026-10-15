@@ -1,3 +1,4 @@
+import {trainingSavedResponse} from "../../../lib/training-form";
 import {boundedForm} from '../../../lib/bounded-form';
 import {roleTrainingEnabled,roleTrainingSession,trainingPerson} from '../../../lib/role-training-server';
 import {trustedWorkspaceMutation,isUuid} from '../../../lib/workspace-sandbox';
@@ -5,6 +6,7 @@ import {createAdminSupabase} from '../../../lib/admin';
 import {hasCustomerSuccessCourse} from '../../../lib/customer-success-course';
 import {findTrainingActivity,gradeTrainingDecisions} from '../../../lib/role-training-content';
 import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
+import {readTrainingScores} from '../../../lib/training-score-input';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
 
@@ -16,19 +18,18 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,60000);}catch{return new Response(null,{status:413});}
  const action=String(f.get('action')??''),orgRaw=String(f.get('organization_id')??''),org=orgRaw||null;
  if(org&&!isUuid(org))return new Response(null,{status:400});
- const admin=createAdminSupabase();let error;
+ const admin=createAdminSupabase();let error;let submittedActivity:string|null=null;
  if(action==='submit'){
   const activity=findTrainingActivity(String(f.get('activity')??'')),id=f.get('request_id');
   if(!activity||!isUuid(id))return new Response(null,{status:400});
+  submittedActivity=activity.key;
   if(activity.route!=='common'&&!hasCustomerSuccessCourse(session.profile))return new Response(null,{status:403});
   const {data:catalog,error:catalogError}=await session.supabase.from('learning_activity_catalog').select('id').eq('content_key',activity.key).eq('active',true).single();
   if(catalogError||!catalog)return new Response(null,{status:409});
   const answers=activity.decisions.map((_,i)=>{const v=f.get('decision_'+i);return typeof v==='string'&&/^[0-9]$/.test(v)?Number(v):NaN;});
   try{if(answers.length)gradeTrainingDecisions(activity,answers);}catch{return new Response(null,{status:400});}
-  if(activity.kind!=='exercise'&&activity.competencies.some(k=>!f.has('score_'+k)))return new Response(null,{status:400});
-  const scores=Object.fromEntries(activity.competencies.map(k=>[k,Number(f.get('score_'+k))]));
-  if(activity.kind==='exercise')for(const k of activity.competencies)scores[k]=1;
-  if(!validScores(scores))return new Response(null,{status:400});
+  const scores=activity.kind==='exercise'?Object.fromEntries(activity.competencies.map(k=>[k,1])):readTrainingScores(f,activity.competencies);
+  if(!scores||!validScores(scores))return new Response(null,{status:400});
   const draft=String(f.get('draft')??'').trim(),assistance=activity.kind==='exercise'?'recognition':String(f.get('assistance'));
   const reevaluation=String(f.get('reevaluation_of')??'')||null;
   if((activity.reevaluationOf&&!isUuid(reevaluation))||(!activity.reevaluationOf&&reevaluation)||draft.length>24000||!['recognition','guided','independent'].includes(assistance))return new Response(null,{status:400});
@@ -64,5 +65,7 @@ export async function POST(req:Request){
  if(error&&['INSUFFICIENT_REVIEWERS','FLOW_PRIORITY_CONFLICT'].some(code=>error.message?.includes(code)))return Response.json({error:'APPROVAL_CONFIG_BLOCKED',detail:'Tu manager debe ajustar la prioridad del flujo o el mínimo de revisores disponibles antes de enviar.'},{status:409});
  if(error)return Response.json({error:'TRAINING_SAVE_FAILED',detail:'Revisa permisos, fecha, rúbrica o conflicto de versión.'},{status:409});
  const destination=action==='reinforce'?`/teams/${org}/person/${String(f.get('user_id'))}`:'/role-training';
- return Response.redirect(new URL(destination+'?result='+(action==='diploma'?'diploma':'saved')+(destination==='/role-training'&&org?'&organization_id='+org:'')+(destination==='/role-training'&&PROFESSIONAL_ROUTES.some(r=>r.key===f.get('route'))?'&route='+String(f.get('route')):''),req.url),303);
+ const query=new URLSearchParams({result:action==='diploma'?'diploma':action==='submit'?'submitted':'saved'});
+ if(destination==='/role-training'){if(org)query.set('organization_id',org);if(PROFESSIONAL_ROUTES.some(r=>r.key===f.get('route')))query.set('route',String(f.get('route')));if(submittedActivity)query.set('activity',submittedActivity);}
+ return trainingSavedResponse(req,destination+'?'+query.toString()+(submittedActivity?'#'+encodeURIComponent(submittedActivity):''));
 }
