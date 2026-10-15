@@ -8,6 +8,7 @@ Captura real metadata-only de garciloga-qa; no datos de negocio. Fuente app/lib:
 - tests.log: npm test 416/416.
 - lint.log: npm run lint (TypeScript) PASS.
 - build.log: npm run build PASS.
+- ci-runs.json: jobs remotos fallidos sin pasos ejecutados; causa desconocida, PR Draft.
 - SHA256SUMS: hashes de código, pruebas, SQL y evidencia; no firma de un tercero.
 
 Pruebas/lint/build de la herramienta y del producto no certifican compatibilidad del esquema, CI remota, E2E, móvil ni despliegue. La captura caduca a las 24h para comprobaciones nuevas. Consultar ../../data-contract-parity.md para reproducir y límites.

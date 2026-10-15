@@ -1,5 +1,7 @@
 # DAT-01 · conciliación de contrato de datos
 
+Entrega: [PR #96](https://github.com/Garciloga/codezero/pull/96), commit de implementación `56b19526b2b2f50aa4c6c99b27602b9b292bff5c`.
+
 Este bloque entrega un diccionario QA observado y un analizador offline reproducible. No aplica migraciones. El contrato de main **no concuerda** con la captura QA; el informe termina con código 1 deliberadamente. DAT-01 completo continúa en curso.
 
 ## Evidencia y alcance
@@ -59,6 +61,10 @@ No hace inferencia de tipos de valores, procedencia del cliente, aliases, llamad
 - [Logs y hashes](evidence/data-contract-20261015/). Dependencias reutilizadas del entorno; no se acredita instalación limpia ni escaneo Semgrep/detect-secrets.
 
 El auxiliar de inventario y sus cuatro pruebas originales se reutilizan de PR #69, base `208ffcc5640a0bc31c468e9a314c910fd657e848`. Se corrige una regresión encontrada al integrarlo: IF NOT EXISTS en codezero_private podía retroceder en la regex e inventar una tabla public.if. Una quinta prueba cubre ese caso. No se importan cambios funcionales de aquella rama.
+
+## CI remota
+
+[CodeZero CI](https://github.com/Garciloga/codezero/actions/runs/38809280219) y [Security](https://github.com/Garciloga/codezero/actions/runs/38809280084) terminaron failure en jobs de 2–3 segundos sin pasos ejecutados (steps vacíos). Causa no determinada. [Metadatos de los jobs](evidence/data-contract-20261015/ci-runs.json). No se reintenta ni se afirma que los checks remotos pasaron. El PR permanece Draft.
 
 ## Próximos trabajos
 
