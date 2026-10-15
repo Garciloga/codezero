@@ -1,0 +1,32 @@
+{
+  "base_pr": 69,
+  "base_sha": "208ffcc5640a0bc31c468e9a314c910fd657e848",
+  "branch": "gpt-work/auth-recovery-session-20261015",
+  "node_tests": {
+    "pass": 701,
+    "fail": 0
+  },
+  "focused_guard_and_real_sdk_tests": {
+    "pass": 16,
+    "fail": 0
+  },
+  "lint": "PASS (TypeScript per repository configuration)",
+  "build": "PASS Next.js 16.3.8",
+  "provider": "Local HTTP fixture with actual Supabase SDK; synthetic JWTs, no GoTrue server or real accounts",
+  "baseline_race": "REPRODUCED: original guard updated the substituted account",
+  "mobile": "NOT EXECUTED: no local browser; cloud browser cannot access isolated loopback, and file protocol is prohibited. No workaround attempted.",
+  "secret_scan": "NOT EXECUTED: detect-secrets executable absent",
+  "remote_ci": "NOT CERTIFIED",
+  "npm_ci_clean": "NOT EXECUTED: existing dependency installation reused",
+  "commercial_e2e_certified": 0,
+  "commercial_e2e_required": 17,
+  "logs": {
+    "focused.log": "85ca59e29919616451a6d181ddd0ad451e9796f31d52cd17c5ebc67ee6357af6",
+    "security-tool-unavailable.log": "dd44b16b06c66bfa652d37d196b958f89af44326614c57347cb3403d093c14e2",
+    "build.log": "fc2c3bf7c993ac8b745470926c052b854b6c88895c9d9de96fa5215d54504e3e",
+    "tests.log": "aad1c1e50ebb0aed219bcc08f0e1fbcfee3b248ba18260582a49cf81e5ff7533",
+    "lint.log": "a8d643a5b3c33afa2bbd7d1c123c0f2702f5174918c4d86d774479f26c31e3e1",
+    "baseline.log": "e8469080d1f24fd53c16c7bdbe64efdc63965a60a565530d3cf6c67e4bdd16da"
+  },
+  "log_normalization": "UTF-8; LF; trailing whitespace removed"
+}

@@ -829,5 +829,15 @@
   "Admin Garciloga": "Garciloga admin",
   "Sin puesto": "No position",
   "persona": "person",
-  "personas": "people"
+  "personas": "people",
+  "Escribe una contraseña de al menos {0} caracteres.": "Enter a password with at least {0} characters.",
+  "Escribe tu contraseña de al menos 8 caracteres.": "Enter your password with at least 8 characters.",
+  "Volver a solicitar confirmación": "Request confirmation again",
+  "Recuperar acceso con tu correo, sin contraseña anterior": "Recover access with your email, without your old password",
+  "Recuperar acceso": "Recover access",
+  "Escribe el correo de tu cuenta. No necesitas la contraseña anterior.": "Enter your account email. You do not need your old password.",
+  "Correo electrónico": "Email address",
+  "Solicitar enlace de recuperación": "Request a recovery link",
+  "Si no recibes instrucciones, revisa spam o contacta a soporte. Evita enviar solicitudes repetidas.": "If you do not receive instructions, check spam or contact support. Avoid repeated requests.",
+  "Usa una contraseña de al menos {0} caracteres.": "Use a password with at least {0} characters."
 }

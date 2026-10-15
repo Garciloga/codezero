@@ -41,7 +41,7 @@ test("Recovery page requires verified link and avoids arbitrary password update"
   assert.match(source, /exchanged\.error/);
   assert.match(source, /getUser\(\)/);
   assert.match(source, /linkStatus !== "ready"/);
-  assert.match(source, /updatePasswordForVerifiedRecovery\(supabase\.auth, recoveredUserId, password\)/);
+  assert.match(source, /updatePasswordForVerifiedRecovery\(supabase\.auth, recovery, password,/);
   assert.match(source, /enlace.*expirado|enlace.*inválido/i);
 });
 
@@ -59,16 +59,16 @@ test("Only a typed recovery token or a PASSWORD_RECOVERY event can unlock reset"
 
 test("Recovery password update is tied to the verified identity and scrubs used links", () => {
   const source = readFileSync(new URL("../app/reset-password/page.tsx", import.meta.url), "utf8");
-  assert.match(source, /setRecoveredUserId\(session\.user\.id\)/);
-  assert.match(source, /setRecoveredUserId\(identity\.data\.user\.id\)/);
+  assert.match(source, /setRecovery\(\{userId:session\.user\.id,accessToken:session\.access_token\}\)/);
+  assert.match(source, /setRecovery\(\{userId:identity\.data\.user\.id,accessToken:verified\.data\.session\.access_token\}\)/);
   assert.match(source, /event === "SIGNED_OUT"/);
-  assert.match(source, /linkStatus !== "ready" \|\| !recoveredUserId/);
-  assert.match(source, /updatePasswordForVerifiedRecovery\(supabase\.auth, recoveredUserId, password\)/);
+  assert.match(source, /linkStatus !== "ready" \|\| !recovery/);
+  assert.match(source, /updatePasswordForVerifiedRecovery\(supabase\.auth, recovery, password,/);
   assert.match(source, /window\.history\.replaceState/);
-  assert.match(source, /finally \{[\s\S]*code \|\| tokenHash/);
+  assert.match(source, /finally \{[\s\S]*cleanLocation\(\)/);
   const guard = readFileSync(new URL("../lib/account-recovery-guard.ts", import.meta.url), "utf8");
-  const check = guard.indexOf("data.user.id !== recoveredUserId");
-  const update = guard.indexOf("auth.updateUser({ password: newPassword })");
+  const check = guard.indexOf("identity.data.user?.id!==snapshot.userId");
+  const update = guard.indexOf("updateFrozen(snapshot,newPassword)");
   assert.ok(check >= 0 && update > check, "current user must be checked before password mutation");
 });
 

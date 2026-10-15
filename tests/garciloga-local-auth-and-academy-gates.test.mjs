@@ -42,11 +42,11 @@ test('reset cannot change password with ordinary login or untyped OTP',()=>{
  assert.match(s,/event === "PASSWORD_RECOVERY"/);
  assert.match(s,/tokenType !== "recovery"/);
  assert.match(s,/verifyOtp\(\{ token_hash: tokenHash, type: "recovery" \}\)/);
- assert.match(s,/if \(linkStatus !== "ready" \|\| !recoveredUserId\)/);
+ assert.match(s,/if \(linkStatus !== "ready" \|\| !recovery\)/);
  assert.match(s,/window\.history\.replaceState/);
- assert.match(guard,/data\.user\.id !== recoveredUserId/);
- assert.match(guard,/auth\.updateUser\(\{ password: newPassword \}\)/);
- assert.ok(guard.indexOf('data.user.id !== recoveredUserId')<guard.indexOf('auth.updateUser({ password: newPassword })'));
+ assert.match(guard,/identity\.data\.user\?\.id!==snapshot\.userId/);
+ assert.doesNotMatch(guard,/auth\.updateUser\(/);
+ assert.ok(guard.indexOf('identity.data.user?.id!==snapshot.userId')<guard.indexOf('updateFrozen(snapshot,newPassword)'));
 });
 
 test('local academy installation is structural, not proof of published lessons',()=>{

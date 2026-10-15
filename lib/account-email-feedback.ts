@@ -25,6 +25,11 @@ export function accountEmailFailureMessage(
   if (accountEmailRateLimited(error)) {
     return "El servicio de correos llegó a su límite temporal. Evita intentarlo repetidamente y contacta a soporte si necesitas acceso.";
   }
+  // Existence-specific provider errors must be indistinguishable from acceptance.
+  const code=String(error?.code??'').toLowerCase();
+  if (['email_not_found','user_not_found','user_banned','user_already_exists','email_exists'].includes(code)) {
+    return action === 'recovery' ? accountRecoveryNeutralConfirmation : accountSignupNeutralConfirmation;
+  }
   return action === "signup"
     ? "No pudimos completar el registro. Revisa tus datos o solicita ayuda; si ya tienes cuenta, inicia sesión o recupera tu acceso."
     : "No pudimos procesar la solicitud de recuperación. Intenta más tarde o contacta a soporte.";
