@@ -1,0 +1,72 @@
+{
+  "tables": [
+    {
+      "rls": true,
+      "name": "learning_assignments",
+      "columns": [
+        "organization_id",
+        "user_id",
+        "activity_key",
+        "activity_type",
+        "activity_id",
+        "title",
+        "competency",
+        "created_at"
+      ],
+      "service_role_select": true,
+      "authenticated_select": true
+    },
+    {
+      "rls": true,
+      "name": "organization_memberships",
+      "columns": [
+        "organization_id",
+        "user_id",
+        "display_name",
+        "role",
+        "reports_to",
+        "active"
+      ],
+      "service_role_select": true,
+      "authenticated_select": true
+    },
+    {
+      "rls": true,
+      "name": "organizations",
+      "columns": [
+        "id",
+        "name",
+        "active",
+        "created_at"
+      ],
+      "service_role_select": true,
+      "authenticated_select": true
+    },
+    {
+      "rls": true,
+      "name": "profiles",
+      "columns": [
+        "id",
+        "email",
+        "full_name",
+        "role",
+        "status",
+        "plan_name",
+        "stripe_customer_id",
+        "stripe_subscription_id",
+        "avatar_version",
+        "billing_status",
+        "learning_position_key",
+        "stripe_cancel_at_period_end",
+        "created_at",
+        "updated_at"
+      ],
+      "service_role_select": true,
+      "authenticated_select": true
+    }
+  ],
+  "functions": [],
+  "project_ref": "lfbviwinvgcydgcpfezp",
+  "metadata_only": true,
+  "schema_version": 1
+}
