@@ -34,7 +34,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
   const appearance = cloudAppearance
     ? (await supabase.from("user_preferences").select("mode,accent,colors").eq("user_id",user.id).maybeSingle()).data : null;
   return (
-    <LocalizedContent><main className="wrap">
+    <LocalizedContent><main className="wrap profile-mobile-page">
       <div className="nav">
         <div>
           <span className="pill">PERFIL</span>
@@ -61,11 +61,11 @@ export default async function ProfilePage({ searchParams }: PageProps) {
       )}
 
       <div className="grid grid2">
-        <section className="card">
+        <section className="card profile-account-card">
           <h2>Datos</h2>
           <ProfilePhotoSettings userId={user.id} name={profile?.full_name || "Mi cuenta"} initialVersion={profile?.avatar_version}/>
           <p><b>Nombre:</b> {profile?.full_name ? <span translate="no">{profile.full_name}</span> : "Sin configurar"}</p>
-          <p><b>Email:</b> <span translate="no">{profile?.email || user.email}</span></p>
+          <p className="profile-email"><b>Email:</b> <span translate="no">{profile?.email || user.email}</span></p>
           <p><b>Rol:</b> {profile?.role}</p>
 
           <form action="/api/profile/update" method="post" style={{display:"grid",gap:10,marginTop:20}}>
