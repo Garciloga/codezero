@@ -25,7 +25,7 @@ Tres defensas implementadas: sesión fija con prueba de recuperación identidad+
 - Carrera reproducida en fuente original 208ffcc: getUser valida A y updateUser acaba sobre B. El test corregido usa SDK real contra HTTP sintético y la actualización queda ligada a A después de sustituir la sesión compartida por B.
 - Pendiente: móvil/navegador, GoTrue/SMTP reales y revocación efectiva, RLS cloud, instalación limpia y CI/Security final. El ejecutable detect-secrets falta; su fallo se conserva y NO se llama escaneo aprobado.
 - Sin cambios visuales a la pantalla: se conserva el formulario, etiquetas y estilo aprobado; esto NO acredita QA móvil.
-- PR pendiente. Entregar Draft dependiente de #69; no marcar SEC-AUTH-01 completo, ni integrar a Zona #76 o producción.
+- PR [#95](https://github.com/Garciloga/codezero/pull/95), implementación `df760038ba7c910372b182bbc0b6cbe1d2f381d2`. Draft dependiente de #69; no marcar SEC-AUTH-01 completo, ni integrar a Zona #76 o producción.
 - Logs completos y hashes: docs/operations/evidence/auth-recovery-session-20261015/.
 
 ## Siguientes 3 pendientes
