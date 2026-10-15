@@ -28,3 +28,6 @@ test('already saved review with failed status read is surfaced as saved/pending 
  const result=await sendTrainingForm('/api/role-training/review',body,async(url,init)=>route.POST(new Request('https://fixture.test'+url,{...init,headers:{...init.headers,origin:'https://fixture.test'}})));
  assert.equal(result.status,'saved');assert.match(result.message,/no vuelvas a enviar/);assert.equal(body.get('feedback'),reviewFields.feedback);
 });
+test('review save returns to the selected queue and team, sanitizing unknown filters',async()=>{
+ for(const filter of ['pending','reviewed','changes','all','https://outside.test']){const response=await reviewer({pending:true}).POST(request('/api/role-training/review',{...reviewFields,queue:filter}));const location=(await response.json()).redirectTo;const url=new URL(location,'https://fixture.test');assert.equal(url.pathname,'/role-training/review');assert.equal(url.searchParams.get('queue'),filter.startsWith('https:')?'pending':filter);assert.equal(url.searchParams.get('organization_id'),org);}
+});

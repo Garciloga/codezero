@@ -9,9 +9,11 @@ Implementado para el recorrido alumno → entrega → revisión manager:
 - El alumno abre sus últimas entregas del contexto actual, lee su respuesta y el feedback de esa entrega, y prepara otra versión con el texto/autoevaluación anteriores sin sobrescribir el original.
 - Una aprobación parcial no se presenta como revisión completada; la autoevaluación no se etiqueta como feedback humano. El historial conserva respuestas aunque la actividad deje de estar disponible.
 
+- Cola del manager: pendientes accionables primero, orden por antigüedad, filtros de cambios/revisión registrada/todas y nombre del colaborador cuando está disponible. Guardar conserva equipo y filtro.
+
 Decisión tomada: conservar el trabajo solo en el formulario abierto, sin guardarlo en almacenamiento del navegador. Mantener controles existentes, diseño y formulario POST nativo. No cambiar base de datos ni producción. Desactivar autodeploy de esta rama.
 
-Verificación local: 424 pruebas, lint TypeScript y build aprobados. 14 pruebas de transporte/handlers y 16 nuevas de historial, feedback y presentación. Regresiones de navegador añadidas al ejecutor existente, sin ejecutar: Chromium ausente. No hay validación visual/móvil ni sesión Auth real de esta entrega. CI remota fallida; pendiente resolverla antes de incorporar el cambio.
+Verificación local: 434 pruebas, lint TypeScript y build aprobados. 14 pruebas de transporte/handlers y 16 de historial/feedback y 10 nuevas de cola, navegación y retorno del manager. Regresiones de navegador añadidas al ejecutor existente, sin ejecutar: Chromium ausente. No hay validación visual/móvil ni sesión Auth real de esta entrega. CI remota fallida; pendiente resolverla antes de incorporar el cambio.
 
 Piloto: 0/8; ningún recorrido humano cerrado por este bloque. Pendiente despliegue privado validado, sesión real alumno/manager y dispositivo. De Isaac: participar en la sesión con roles distintos y comprobar el flujo en su teléfono; no hacen falta contraseñas por chat.
 

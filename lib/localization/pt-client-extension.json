@@ -378,5 +378,13 @@
   "· Revisión humana registrada": "· Revisão humana registrada",
   "Revisa las observaciones y prepara una nueva entrega. La anterior y su feedback se conservan.": "Confira as observações e prepare uma nova entrega. A anterior e seu feedback são mantidos.",
   "Preparar una nueva entrega con mi respuesta guardada": "Preparar uma nova entrega com minha resposta salva",
-  "Estás preparando una nueva entrega con tu respuesta anterior. La entrega y la revisión originales se conservan.": "Você está preparando uma nova entrega com sua resposta anterior. A entrega e a revisão originais são mantidas."
+  "Estás preparando una nueva entrega con tu respuesta anterior. La entrega y la revisión originales se conservan.": "Você está preparando uma nova entrega com sua resposta anterior. A entrega e a revisão originais são mantidas.",
+  "Necesitan mi revisión": "Precisam da minha revisão",
+  "Con revisión registrada": "Com revisão registrada",
+  "Todas las entregas visibles": "Todas as entregas visíveis",
+  "Cola de revisión": "Fila de revisão",
+  "Se muestran primero las entregas más antiguas. Una revisión registrada puede corresponder solo a un paso del flujo.": "As entregas mais antigas aparecem primeiro. Uma revisão registrada pode corresponder apenas a uma etapa do fluxo.",
+  "Filtrar entregas para revisión": "Filtrar entregas para revisão",
+  "Colaborador:": "Colaborador:",
+  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "Nenhuma entrega corresponde a este filtro. Você pode consultar as outras vistas da fila."
 }

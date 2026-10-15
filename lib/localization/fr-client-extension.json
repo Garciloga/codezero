@@ -378,5 +378,13 @@
   "· Revisión humana registrada": "· Évaluation humaine enregistrée",
   "Revisa las observaciones y prepara una nueva entrega. La anterior y su feedback se conservan.": "Lisez les commentaires et préparez un nouveau travail. Le précédent et ses retours sont conservés.",
   "Preparar una nueva entrega con mi respuesta guardada": "Préparer un nouveau travail avec ma réponse enregistrée",
-  "Estás preparando una nueva entrega con tu respuesta anterior. La entrega y la revisión originales se conservan.": "Vous préparez un nouveau travail avec votre réponse précédente. Le travail et l’évaluation d’origine sont conservés."
+  "Estás preparando una nueva entrega con tu respuesta anterior. La entrega y la revisión originales se conservan.": "Vous préparez un nouveau travail avec votre réponse précédente. Le travail et l’évaluation d’origine sont conservés.",
+  "Necesitan mi revisión": "À évaluer",
+  "Con revisión registrada": "Avec une évaluation enregistrée",
+  "Todas las entregas visibles": "Tous les travaux visibles",
+  "Cola de revisión": "File d’évaluation",
+  "Se muestran primero las entregas más antiguas. Una revisión registrada puede corresponder solo a un paso del flujo.": "Les travaux les plus anciens apparaissent en premier. Une évaluation enregistrée peut ne concerner qu’une étape du processus.",
+  "Filtrar entregas para revisión": "Filtrer les travaux à évaluer",
+  "Colaborador:": "Collaborateur :",
+  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "Aucun travail ne correspond à ce filtre. Vous pouvez consulter les autres vues de la file."
 }

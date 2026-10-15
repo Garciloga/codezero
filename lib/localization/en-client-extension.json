@@ -378,5 +378,13 @@
   "· Revisión humana registrada": "· Human review recorded",
   "Revisa las observaciones y prepara una nueva entrega. La anterior y su feedback se conservan.": "Read the comments and prepare a new submission. The previous one and its feedback are kept.",
   "Preparar una nueva entrega con mi respuesta guardada": "Prepare a new submission using my saved response",
-  "Estás preparando una nueva entrega con tu respuesta anterior. La entrega y la revisión originales se conservan.": "You are preparing a new submission using your previous response. The original submission and review are kept."
+  "Estás preparando una nueva entrega con tu respuesta anterior. La entrega y la revisión originales se conservan.": "You are preparing a new submission using your previous response. The original submission and review are kept.",
+  "Necesitan mi revisión": "Need my review",
+  "Con revisión registrada": "With a recorded review",
+  "Todas las entregas visibles": "All visible submissions",
+  "Cola de revisión": "Review queue",
+  "Se muestran primero las entregas más antiguas. Una revisión registrada puede corresponder solo a un paso del flujo.": "Oldest submissions appear first. A recorded review may cover only one workflow step.",
+  "Filtrar entregas para revisión": "Filter submissions for review",
+  "Colaborador:": "Learner:",
+  "No hay entregas que coincidan con este filtro. Puedes consultar las otras vistas de la cola.": "No submissions match this filter. You can check the other queue views."
 }
