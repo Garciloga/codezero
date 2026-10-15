@@ -1,8 +1,10 @@
 name: Garciloga Android APK (test)
 
+# QA only: never signs a production release, deploys the web, or publishes to stores.
 on:
   push:
     branches:
+      - draft/apk-automation-20261015
       - release/garciloga-lote-20261011
       - release/garciloga-unified-gates-20261011
     paths:
@@ -18,15 +20,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  android-debug-apk:
-    name: Assemble debug APK
+  source-check:
+    name: Validate mobile sources (no installation)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Check Android source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s mobile/android/app/build.gradle.kts
+          test -s mobile/android/app/src/main/AndroidManifest.xml
+          test -s mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt
+          grep -Fq 'com.garciloga.android' mobile/android/app/build.gradle.kts
+          grep -Fq 'android.permission.INTERNET' mobile/android/app/src/main/AndroidManifest.xml
+
+      - name: Run isolated mobile UI regression tests
+        run: node --test tests/android-mobile-ui.test.mjs tests/android-responsive-ux-20261015.test.mjs
+
+  android-debug-apk:
+    name: Compile, lint and inspect unsigned-production debug APK
+    needs: source-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: mobile/android
     steps:
-      - name: Checkout source
+      - name: Checkout selected branch
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -35,31 +64,58 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # GitHub ubuntu-latest already includes Android command-line SDK tools.
-      # Avoid android-actions/setup-android@v3: its legacy 'tools' package is gone.
-      - name: Install Android SDK 36
+      - name: Install Android SDK platform and build tools
         shell: bash
         run: |
+          set -euo pipefail
           if command -v sdkmanager >/dev/null 2>&1; then
             SDKMANAGER="$(command -v sdkmanager)"
           else
             SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)"
           fi
-          test -n "$SDKMANAGER" || { echo "Android SDK manager not available"; exit 1; }
+          test -n "$SDKMANAGER" || { echo "::error::Android sdkmanager unavailable"; exit 1; }
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+          test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms/android-36"
 
       - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
 
-      - name: Assemble Android debug APK
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Compile and lint the debug Android app
+        run: gradle --no-daemon --stacktrace :app:lintDebug :app:assembleDebug
 
-      - name: Upload installable debug APK
+      - name: Verify installable package and record SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK" || { echo "::error::Debug APK not created"; exit 1; }
+          AAPT="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/aapt"
+          test -x "$AAPT" || { echo "::error::aapt not available"; exit 1; }
+          "$AAPT" dump badging "$APK" | tee apk-badging.txt
+          grep -Fq "package: name='com.garciloga.android'" apk-badging.txt
+          grep -Fq "launchable-activity:" apk-badging.txt
+          sha256sum "$APK" | tee apk-sha256.txt
+
+      - name: Upload QA APK and integrity report
         uses: actions/upload-artifact@v4
         with:
-          name: Garciloga-Android-debug-apk
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: Garciloga-Android-QA-debug-${{ github.run_number }}
+          path: |
+            mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/android/apk-badging.txt
+            mobile/android/apk-sha256.txt
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+
+      - name: Preserve Android lint findings on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Garciloga-Android-QA-diagnostics-${{ github.run_number }}
+          path: |
+            mobile/android/app/build/reports/lint-results-debug.html
+            mobile/android/app/build/reports/lint-results-debug.xml
+          if-no-files-found: ignore
+          retention-days: 14
