@@ -1,0 +1,55 @@
+{
+  "project_ref": "lfbviwinvgcydgcpfezp",
+  "source": "Supabase read-only pg_get_functiondef / pg_catalog",
+  "captured_at": "2026-10-15 21:28:25.126546+00",
+  "definition": "CREATE OR REPLACE FUNCTION public.issue_workspace_diploma(p_user uuid, p_level_id bigint)\n RETURNS SETOF issued_block_diplomas\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare\n  block record;\n  snapshot jsonb;\nbegin\n  perform pg_advisory_xact_lock(hashtextextended(p_user::text||':qa-diploma:'||p_level_id::text,0));\n  if exists (select 1 from public.issued_block_diplomas\n    where user_id=p_user and level_id=p_level_id) then\n    return query select * from public.issued_block_diplomas\n      where user_id=p_user and level_id=p_level_id;\n    return;\n  end if;\n  if not exists (select 1 from public.profiles where id=p_user and status='active')\n    then raise exception 'INACTIVE_LEARNER'; end if;\n  select l.id as level_id,l.level_number,l.title,\n    c.id as course_id,c.slug as course_slug\n  into block\n  from public.levels l join public.courses c on c.id=l.course_id\n  where l.id=p_level_id and l.status='published' and c.status='published';\n  if not found or block.level_number not between 1 and 15\n    then raise exception 'INVALID_BLOCK'; end if;\n  if not exists(select 1 from public.lessons where level_id=p_level_id and status='published')\n    or not exists(select 1 from public.level_exams where level_id=p_level_id and status='published')\n    then raise exception 'BLOCK_INCOMPLETE'; end if;\n  if exists (\n    select 1 from public.lessons l\n    where l.level_id=p_level_id and l.status='published'\n      and (\n        not exists (select 1 from public.exercise_attempts a\n          join public.exercises e on e.id=a.exercise_id\n          where e.lesson_id=l.id and e.status='published' and a.user_id=p_user and a.is_correct)\n        or exists (\n          select 1 from public.exercises e\n          where e.lesson_id=l.id and e.status='published'\n            and not exists (select 1 from public.exercise_attempts a\n              where a.user_id=p_user and a.exercise_id=e.id and a.is_correct)\n        )\n        or not exists (\n          select 1 from public.lesson_progress lp\n          where lp.user_id=p_user and lp.lesson_id=l.id\n            and lp.status='completed' and lp.progress_percent=100\n        )\n      )\n  ) then raise exception 'BLOCK_INCOMPLETE'; end if;\n  if exists (\n    select 1 from public.level_exams e\n    where e.level_id=p_level_id and e.status='published'\n      and not exists(\n        select 1 from public.exam_attempts a\n        where a.user_id=p_user and a.exam_id=e.id\n          and a.passed and a.score>=e.passing_score\n      )\n  ) then raise exception 'BLOCK_INCOMPLETE'; end if;\n  if exists (\n    select 1 from public.level_projects pr\n    where pr.level_id=p_level_id and pr.status='published'\n      and not exists (\n        select 1 from public.project_submissions s\n        where s.user_id=p_user and s.project_id=pr.id and s.status='approved'\n      )\n  ) then raise exception 'BLOCK_INCOMPLETE'; end if;\n  snapshot:=jsonb_build_object(\n    'version',2,\n    'course_id',block.course_id,'course_slug',block.course_slug,\n    'level_id',block.level_id,'level_number',block.level_number,\n    'lessons',coalesce((select jsonb_agg(id order by id) from public.lessons\n                        where level_id=p_level_id and status='published'),'[]'::jsonb),\n    'exams',coalesce((select jsonb_agg(id order by id) from public.level_exams\n                      where level_id=p_level_id and status='published'),'[]'::jsonb),\n    'projects',coalesce((select jsonb_agg(id order by id) from public.level_projects\n                         where level_id=p_level_id and status='published'),'[]'::jsonb)\n  );\n  insert into public.issued_block_diplomas(user_id,level_id,level_number,learner_name,block_title,requirements)\n  values (p_user,p_level_id,block.level_number,\n    coalesce(nullif((select full_name from public.profiles where id=p_user),''),'Estudiante CodeZero'),\n    block.title,snapshot);\n  return query select * from public.issued_block_diplomas\n     where user_id=p_user and level_id=p_level_id;\nend $function$\n",
+  "diploma_columns": [
+    {
+      "name": "id",
+      "type": "uuid",
+      "nullable": false
+    },
+    {
+      "name": "user_id",
+      "type": "uuid",
+      "nullable": false
+    },
+    {
+      "name": "level_id",
+      "type": "bigint",
+      "nullable": false
+    },
+    {
+      "name": "level_number",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "learner_name",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "block_title",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "requirements",
+      "type": "jsonb",
+      "nullable": false
+    },
+    {
+      "name": "issued_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+    }
+  ],
+  "constraints": [
+    "FOREIGN KEY (level_id) REFERENCES levels(id)",
+    "CHECK (((level_number >= 1) AND (level_number <= 15)))",
+    "PRIMARY KEY (id)",
+    "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "UNIQUE (user_id, level_id)"
+  ]
+}

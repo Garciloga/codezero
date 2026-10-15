@@ -1,0 +1,56 @@
+(node:20) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workspace-diploma-issuer.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only verified QA uses the ID contract; legacy production remains number-based (1.044573ms)
+✔ disabled, mixed and forged targets never create a privileged client (0.809961ms)
+✔ invalid learner and block input never reaches the database (0.721406ms)
+✔ number 1 resolves to database ID 1001 and named p_level_id without sending p_level (0.415646ms)
+✔ legacy production keeps p_level and does not query a QA-shaped catalog (0.213431ms)
+✔ missing, duplicate, mismatched or unreadable published blocks never issue anything (0.551371ms)
+✔ bigint IDs retain exact digits and reject precision loss or invalid ranges (1.242121ms)
+✔ RPC failure never falls back to a different signature or retries an award (0.244969ms)
+✔ known incomplete, inactive and unpublished decisions remain non-success (0.254323ms)
+✔ empty, multiple or mismatched award rows never masquerade as saved (0.487535ms)
+✔ client construction and transport failures stay generic (0.357849ms)
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workspace-diploma-issuer.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ captured QA RPC uses real PostgreSQL: eligibility, role boundary, idempotency and rollback
+  ✔ anonymous and authenticated cannot invoke server-only issuer (8.877604ms)
+  ✔ level number cannot be substituted for a database ID (6.564348ms)
+  ✔ missing exercise evidence (5.285923ms)
+  ✔ incorrect exercise (3.449266ms)
+  ✔ another learner evidence (3.009363ms)
+  ✔ incomplete progress (3.643169ms)
+  ✔ uncompleted lesson (3.490368ms)
+  ✔ exam below threshold despite passed flag (4.330624ms)
+  ✔ failed exam (2.39643ms)
+  ✔ project awaiting review (3.528506ms)
+  ✔ inactive learner (2.334126ms)
+  ✔ unpublished level (1.876026ms)
+  ✔ unpublished course (2.052162ms)
+  ✔ missing published lessons (1.979001ms)
+  ✔ missing published exams (1.907974ms)
+  ✔ an application transaction can roll back issuance and safely retry (6.72436ms)
+  ✔ service role creates one durable snapshot and retries return the same award (7.231684ms)
+✔ captured QA RPC uses real PostgreSQL: eligibility, role boundary, idempotency and rollback (1826.040076ms)
+✔ actual Supabase SDK HTTP serialization bridges resolved ID to captured PostgreSQL RPC (1315.288713ms)
+(node:27) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/bounded-form.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ disabled, cross-origin, absent-origin and unauthenticated posts do not create an admin client (101.051283ms)
+✔ malformed, out-of-range and oversized browser forms never issue a diploma (73.617031ms)
+✔ manual mobile/browser form uses verified session owner and exact QA ID, then redirects 303 (10.234306ms)
+✔ returned RPC errors, empty awards and transport failures redirect to failed, without details (24.413046ms)
+✔ optional automatic issuance resolves normally on database and transport failures (21.452766ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3345.033943

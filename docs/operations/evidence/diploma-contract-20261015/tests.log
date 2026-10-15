@@ -1,0 +1,683 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> codezero-saas@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ academic drafts are unpublished, progressive, with distinct cases and objectives (4.604566ms)
+✔ all capstones require human review and sound scoring criteria (0.419041ms)
+✔ ISO metadata tracks 2026 edition and protects certification boundaries (0.316637ms)
+✔ draft content cannot leak via public curriculum module references (0.325381ms)
+✔ seven newly found Coming soon modules are drafts with human checks and original cases (3.629528ms)
+✔ owner-only inspector enumerates and reviews all 12 drafts without public imports (0.790821ms)
+(node:27) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ palettes reject CSS injection, unexpected keys, arrays and incomplete hex values (2.172683ms)
+✔ readability warnings detect custom collisions and preserve user choices (0.640015ms)
+✔ profile photo normalization decodes, crops, strips metadata and caps dimensions (134.859148ms)
+✔ preset accent replaces custom button colors while retaining independent borders and selection (0.42436ms)
+(node:28) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ advanced simulation has eight reasoning stages, branching and cumulative business consequences (2.50976ms)
+✔ business crises branch after earlier mistakes and critical commitments never grant readiness (0.210998ms)
+✔ short rationales, altered choices, extra steps and unfinished cases are rejected (0.540564ms)
+✔ all supported languages contain nine branching scenes with four public choices each (0.351269ms)
+✔ students never receive scoring weights and manager review is authoritative (1.016821ms)
+✔ awaiting human review cannot reduce or increase previously validated competency levels (1.176813ms)
+✔ Android beta blocks HTTP, invalid certificates and permission prompts (1.701794ms)
+✔ Android enforces same-origin HTTPS and release cannot enable debugging (0.535357ms)
+✔ ten owner-approved administrative categories map to nine scoped staff roles (1.987093ms)
+✔ financial view does not present corporate ISR as an applicable personal tax (0.410548ms)
+(node:41) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/assessment-90day-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 90-day comparison needs two independently reviewed cases per period (2.424052ms)
+✔ fail-closed on tenant/user mix, reused scenario key and future sequence (2.045412ms)
+✔ one case, self review and missing independent cases are not evidence of weakness (0.572222ms)
+✔ draft has no new database, identity, payment, credential or API writes (0.677271ms)
+(node:42) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/assessment-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ five escalating challenge levels use a real decision chain and preserve clean initial state (2.504643ms)
+✔ bad choices create a different stage and critical errors cannot be averaged away (0.397509ms)
+✔ invalid rationale, long rationale and unknown options cannot register an attempt (0.243868ms)
+✔ every stage and alternative is localized in Spanish, English, Portuguese and French (2.906779ms)
+✔ owner-only advanced pilot remains guarded and cannot write directly to learner records (0.67693ms)
+(node:82) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ report cannot be generated for an unfinished assessment or malformed stage (1.866151ms)
+✔ strong signals cite their decision stages but never claim verified competence or hiring fit (6.665361ms)
+✔ critical decisions lead to humane support, not denial or automatic low job fit (0.348175ms)
+✔ supported locales have the complete narrative contract, no silent Spanish fallback for known locale (0.511049ms)
+✔ final feedback is server gated and never affects intermediate assessment steps (0.614485ms)
+(node:88) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/assessment-variants.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ numeric question grades its saved private snapshot and never exposes the solution (8.576249ms)
+(node:103) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/auth-invitation-error.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ classifies provider email-rate throttling without exposing raw messages (0.937122ms)
+✔ owner creation and invitation surface explicit HTTP 429, with no email retry (0.754707ms)
+✔ a missing interval means monthly and anything unknown is rejected (1.132677ms)
+✔ annual stays dormant until both annual prices exist (0.23228ms)
+✔ webhook map resolves monthly and annual prices to the same plan and skips unset ones (1.120488ms)
+(node:111) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/bounded-form.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ form byte limit rejects an oversized body even with a forged length header (6.939894ms)
+(node:129) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/career-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every pilot branch has a valid destination and an explained consequence; all nodes are reachable (2.116959ms)
+✔ a misconception opens support only after showing its consequence and does not count comprehension (0.512422ms)
+✔ learner can explore another branch and close without silently marking pending checks complete (0.216336ms)
+✔ three applied criteria are unique across retries; back, reflection and restart remain available (3.280833ms)
+✔ invalid choices do not mutate the pilot, and repeated exploration has bounded history (0.38547ms)
+✔ pilot stays separate from affinity and introductory progress, survives goal changes and resets with the module (0.457159ms)
+(node:135) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/career-guidance-adaptive.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ base activities always finish before discriminators (0.827517ms)
+✔ selects CSM vs AM discriminator for a practical tie (0.335385ms)
+✔ selects closest supported tie inside top five (0.148383ms)
+✔ does not repeat an already completed discriminator (0.149485ms)
+✔ stops after maximum three discriminators (0.123416ms)
+✔ returns clear result when top positions are sufficiently separated (0.099801ms)
+✔ findTiedPairs uses the practical five-point threshold (0.646755ms)
+✔ progress caps base and discriminator counts (0.137177ms)
+(node:137) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/career-guidance-results.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ career result exposes model version and top recommendations (1.490796ms)
+✔ career result marks practical ties (0.268665ms)
+✔ senior roles apply experience gates (0.448365ms)
+✔ result disclaimer avoids deterministic career claims (5.450401ms)
+(node:151) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/career-guidance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical profile ranks developer first (2.016627ms)
+✔ canonical profile ranks tech_support_l1 first (0.360533ms)
+✔ canonical profile ranks tech_support_l2 first (3.507459ms)
+✔ canonical profile ranks tech_support_l3 first (0.286802ms)
+✔ canonical profile ranks customer_support first (2.520166ms)
+✔ canonical profile ranks onboarding first (0.3124ms)
+✔ canonical profile ranks customer_success first (0.206951ms)
+✔ canonical profile ranks account_manager first (0.209395ms)
+✔ canonical profile ranks key_account_manager first (0.215865ms)
+✔ canonical profile ranks sdr_bdr first (2.256519ms)
+✔ canonical profile ranks account_executive first (0.281444ms)
+✔ canonical profile ranks pre_sales first (0.31842ms)
+✔ canonical profile ranks project_manager first (0.158879ms)
+✔ canonical profile ranks administrative_assistant first (0.186932ms)
+✔ canonical profile ranks executive_assistant first (0.152539ms)
+✔ canonical profile ranks manager_team_lead first (0.219441ms)
+✔ practical ties use five point threshold (0.161032ms)
+✔ confidence stays preliminary with sparse evidence (0.289906ms)
+✔ confidence grows with diverse behavioral evidence (0.248034ms)
+✔ manager requires progression evidence (0.226831ms)
+✔ tech support L3 requires more than affinity (0.107462ms)
+✔ detects strong capability preference tension (0.514975ms)
+✔ does not infer tension with insufficient evidence (0.117027ms)
+(node:159) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/career-lab.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only active owners have laboratory access (1.263193ms)
+✔ request validation rejects real input, missing opt-in, stale model and forged scoring (0.741077ms)
+✔ out of order, duplicated and out of range activity answers are rejected (1.527581ms)
+✔ guided transcripts finish after eight base and at most three nonrepeating comparisons (95.918672ms)
+✔ synthetic scenarios cover all positions and never return invalid numeric results (12.407856ms)
+✔ empty and sparse scenarios retain missing dimensions and preliminary confidence (0.254193ms)
+✔ experience affects gates but never affinity; management remains progression (1.42743ms)
+✔ conflicting capability and preference are visible without inventing other dimensions (0.161744ms)
+✔ each position has a task, deliverable, review criterion and example (0.92238ms)
+✔ hidden page and endpoint independently enforce access; no laboratory persistence (32.641496ms)
+(node:160) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/career-learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 16 positions have distinct introductory decisions, guided steps and challenge conditions (2.963865ms)
+✔ a learner can choose a challenge immediately and return to foundations without a diagnostic gate (0.292881ms)
+✔ a misconception gives corrective feedback without marking comprehension reviewed (1.498067ms)
+✔ comprehension and self-review support complete paths for every position (0.687316ms)
+✔ partial, missing or forged self-review cannot mark a mission reviewed (0.168344ms)
+✔ review progress survives goal changes while module state stays isolated (0.239381ms)
+✔ invalid answer indices and goals cannot mutate the path (0.303628ms)
+✔ long exploratory paths have bounded recent history (0.719083ms)
+(node:177) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/code-runtime-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ code execution requires an explicit local sandbox and different cookie hosts (2.053654ms)
+✔ parent accepts only bounded results for the current execution (0.278229ms)
+✔ production runtime is limited to the exact public app and isolated engine origin (0.316948ms)
+(node:183) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/cancellation-history.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cancellation history observes transitions, not unrelated subscription updates (1.017483ms)
+✔ company logos retain aspect ratio and strip metadata; raster covers and invalid uploads are bounded (750.641508ms)
+✔ all route decisions have distinct localized alternatives; pilot numeric facts remain unchanged (184.093719ms)
+✔ professional route keys and reevaluations refer to unique activities and existing units (5.600947ms)
+(node:184) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ replays and corrections do not create three independent evidences (1.53389ms)
+✔ automatic grades never prove autonomy; self review remains provisional (0.341935ms)
+✔ critical errors and future records cannot grant a level (0.153862ms)
+✔ failed decisions do not prove recognition and self correction cannot erase a human critical error (0.791322ms)
+✔ role training requires explicit activation and the exact environment/database target (0.345891ms)
+✔ level four needs human capstone and linked recheck at least thirty days later (0.280373ms)
+✔ recent evidence doubles weight without automatically increasing demonstrated level (0.130106ms)
+✔ scores must declare one to three known competencies with integer rubric values (0.150187ms)
+✔ missing evidence does not invent three strengths or a trend (1.1415ms)
+✔ approved curriculum has 29 units, 87 decisions and a reconciled 165 hour estimate (0.984944ms)
+(node:198) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/customer-success-course.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course requires an active paid included plan or trusted administrative role (1.291155ms)
+✔ eight instructional units have original deliverables, decisions, examples and review criteria (0.31827ms)
+(node:206) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/customer-success-practical-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CS decisions give case-specific feedback and can be explored in any order (1.158105ms)
+✔ unknown or cross-stage choices cannot display feedback from another decision (0.131608ms)
+✔ dashboard career map only links when route enabled and never prefetches private RSC (1.148109ms)
+(node:227) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workspace-diploma-issuer.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only verified QA uses the ID contract; legacy production remains number-based (1.326548ms)
+✔ disabled, mixed and forged targets never create a privileged client (1.140898ms)
+✔ invalid learner and block input never reaches the database (0.706845ms)
+✔ number 1 resolves to database ID 1001 and named p_level_id without sending p_level (0.544179ms)
+✔ legacy production keeps p_level and does not query a QA-shaped catalog (0.319221ms)
+✔ missing, duplicate, mismatched or unreadable published blocks never issue anything (0.741877ms)
+✔ bigint IDs retain exact digits and reject precision loss or invalid ranges (1.698689ms)
+✔ RPC failure never falls back to a different signature or retries an award (0.30572ms)
+✔ known incomplete, inactive and unpublished decisions remain non-success (0.271028ms)
+✔ empty, multiple or mismatched award rows never masquerade as saved (3.463126ms)
+✔ client construction and transport failures stay generic (0.334965ms)
+(node:234) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workspace-diploma-issuer.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ captured QA RPC uses real PostgreSQL: eligibility, role boundary, idempotency and rollback
+  ✔ anonymous and authenticated cannot invoke server-only issuer (23.071445ms)
+  ✔ level number cannot be substituted for a database ID (16.334075ms)
+  ✔ missing exercise evidence (8.177339ms)
+  ✔ incorrect exercise (6.16044ms)
+  ✔ another learner evidence (4.982566ms)
+  ✔ incomplete progress (5.936272ms)
+  ✔ uncompleted lesson (6.687604ms)
+  ✔ exam below threshold despite passed flag (6.994316ms)
+  ✔ failed exam (4.163582ms)
+  ✔ project awaiting review (14.818844ms)
+  ✔ inactive learner (7.993962ms)
+  ✔ unpublished level (3.588526ms)
+  ✔ unpublished course (3.902429ms)
+  ✔ missing published lessons (8.91529ms)
+  ✔ missing published exams (4.351826ms)
+  ✔ an application transaction can roll back issuance and safely retry (13.228778ms)
+  ✔ service role creates one durable snapshot and retries return the same award (31.229825ms)
+✔ captured QA RPC uses real PostgreSQL: eligibility, role boundary, idempotency and rollback (4093.26863ms)
+✔ actual Supabase SDK HTTP serialization bridges resolved ID to captured PostgreSQL RPC (4416.668723ms)
+(node:236) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/bounded-form.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ disabled, cross-origin, absent-origin and unauthenticated posts do not create an admin client (179.616685ms)
+✔ malformed, out-of-range and oversized browser forms never issue a diploma (164.51145ms)
+✔ manual mobile/browser form uses verified session owner and exact QA ID, then redirects 303 (16.650292ms)
+✔ returned RPC errors, empty awards and transport failures redirect to failed, without details (56.499255ms)
+✔ optional automatic issuance resolves normally on database and transport failures (55.447796ms)
+✔ branching curriculum is a tracked, unpublished Spanish editorial draft (1.432168ms)
+(node:262) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/draft-branch-scenarios.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all twelve scenarios produce unique domain-specific choices in three phases (2.072763ms)
+✔ different topics and competencies yield different choices (0.160902ms)
+✔ reviewed selections branch the next prompt and have different cumulative effects (0.485361ms)
+✔ missing or invalid choices cannot create imaginary approved progress (0.360333ms)
+✔ draft student sees consequence of prior approved choice and branch-specific pressure (1.210193ms)
+✔ manager reviews the actually chosen impact without automatic grading (0.332671ms)
+✔ editor shows scenario-specific choice tradeoffs, version and evidence (0.334814ms)
+(node:284) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/draft-course-assignment-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course assignment is disabled in production and by default (1.264856ms)
+✔ assignments require valid approved draft course, competency, intensity, future date (0.334043ms)
+✔ draft assignment endpoint is sandbox-only and never touches existing learning assignments (1.125466ms)
+✔ team viewing alone never confers course assignment permissions (0.305049ms)
+✔ reject calendar rollovers instead of accepting normalized impossible deadlines (0.1993ms)
+✔ twelve course extensions have fifteen domain-specific titles (1.251125ms)
+✔ expansion stays editor only and never registers draft as a released route (0.262125ms)
+✔ expanded cases offer defensible alternatives with three stages, never a trivial single answer (0.321594ms)
+✔ expanded 15-level viewer is owner protected, no student route (1.706055ms)
+✔ all twelve courses have unique and substantive five-format practice packs (5.31719ms)
+✔ answer keys remain in an authenticated owner-only module, not the public catalog (0.546443ms)
+✔ recruiting and people programs prohibit automatic hiring decisions (0.240402ms)
+(node:320) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/draft-review-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stage thresholds increase at higher levels (1.08239ms)
+✔ reviewed evidence meets first-level policy only after human review (0.401175ms)
+✔ no learner can pass with acknowledgement, duplicate evidence or unverified scores (0.231458ms)
+(node:321) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/editorial-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ editorial review fingerprints invalidate marks on edited content (1.408111ms)
+✔ missing review never implies approval (0.129415ms)
+(node:332) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/exam-sitting.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all shuffled options grade back to the original server answer without serializing solutions (4.816746ms)
+✔ foreign, missing and malformed displayed answers fail closed (0.322275ms)
+✔ finance creation uses atomic RPCs with service role-only execution (1.062421ms)
+✔ honorarios a persona fisica: retenciones sobre base e IVA (1.205025ms)
+✔ RESICO persona fisica: tasa de retencion ISR 1.25% (0.227142ms)
+✔ una venta nunca dispara retenciones de proveedor (0.326341ms)
+✔ IVA e ISR se presentan por separado (0.428094ms)
+✔ ignora movimientos anulados (0.198419ms)
+✔ partial receipts and outstanding values are not double-counted (3.152929ms)
+✔ future dates are transparent, overdue amounts prioritized (0.422657ms)
+✔ cancelled or settled items never inflate open obligations (0.270748ms)
+✔ date horizon is UTC calendar date based (0.161754ms)
+✔ insufficient history never triggers artificial price rise forecast (0.27184ms)
+✔ draft financial migrations: real PostgreSQL transactions, idempotency and RLS (5144.239752ms)
+(node:373) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/development-plan.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public case summaries match the guarded learning catalog (3.610158ms)
+✔ development goals reject duplicate, oversized and unknown targets (0.40516ms)
+✔ development goals do not grant competency without reviewed independent evidence (1.175941ms)
+✔ GRC includes six subjects at every stage, examinations, capstone and primary sources (0.36501ms)
+(node:388) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/role-practice-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every existing position has process, activities, acceptance, deliverable checklist and review rubric (1.480771ms)
+✔ each current exploration role has three lifecycle cases, choices, evidence and failure variants (0.268685ms)
+✔ personalized choices remain known persisted samples and omit resolved samples (5.180964ms)
+✔ runtime challenges cover filter, sum, invalid input and grouping without persisted quota IDs (0.86964ms)
+✔ evidence validates structure, bounds and exact fields without claiming correctness (4.461261ms)
+✔ server variants are stable per attempt, varied across attempts, and public projection excludes answer (1.444346ms)
+✔ Tutor unavailable never reserves queries or cost (0.520544ms)
+✔ Tutor replay does not dispatch twice and rejects different reservation cost (3.224207ms)
+✔ Tutor query and cost caps include pending calls (7.788357ms)
+✔ only never-dispatched reservations can release cost and query capacity (0.436848ms)
+✔ timeout after dispatch retains reservation until reconciliation; no free retry assumption (0.540835ms)
+✔ unexpected actual cost is retained and blocks further cost, rather than silently capped (0.273432ms)
+✔ refused, incomplete and malformed provider fixtures never produce a usable answer and still reconcile cost (0.512983ms)
+✔ invalid Tutor ledgers and usage fail closed (1.452829ms)
+✔ monthly add-ons reuse base subscription and preserve base item; unready and one-time cannot be appended (1.493961ms)
+✔ existing active price is frozen and cancellation removes only the chosen item (0.263327ms)
+✔ new Tutor phase intent contains only existing 50 and 100 IDs and all base items (0.385761ms)
+✔ Pro included launch add-ons have no extra item and future modules remain absent (0.368785ms)
+✔ certificates are a plan benefit independent of legacy payment; monthly and duplicate ownership remain guarded (0.323017ms)
+✔ joint invoice failure does not guess an add-on or change base plan (0.102584ms)
+✔ certificate needs trusted completion, paid/included ownership and operational readiness (0.129925ms)
+✔ public certificate projection omits email, account and private evidence and preserves revocation (1.057392ms)
+✔ controlled Tutor concurrent replay dispatches one mocked provider call and reconciles once (24.733424ms)
+✔ controlled Tutor blocks disabled provider before store operations (0.160251ms)
+✔ controlled Tutor refusal records billed usage without an answer (0.39864ms)
+✔ controlled Tutor missing usage or provider failure retains uncertain cost (1.707642ms)
+✔ controlled Tutor timeout holds cost, aborts transport, and reconciles late fixture completion (7.470133ms)
+✔ internal finance and staff stay disabled unless explicitly enabled on the server (2.173364ms)
+✔ draft assignments reject production and the connected Supabase production project (11.003606ms)
+✔ finance/RBAC drafts cannot become deployable migrations accidentally (1.664127ms)
+✔ RLS read policy consolidation stays isolated, with drift detection and no new grants (2.623031ms)
+(node:397) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/learning-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ level 1 is always unlocked (1.30831ms)
+✔ later levels require every previous level (0.135944ms)
+✔ free access is limited to level 1 (0.33876ms)
+✔ paid plans can access all levels (0.128403ms)
+✔ owner and admin bypass plan limits (0.127692ms)
+(node:411) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/lesson-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ lesson states follow evidence, never a declared status (1.271055ms)
+✔ completion needs every published activity passed; a lesson without activities cannot be verified (0.20598ms)
+✔ percentage is verifiable: activities weigh 90 and only completion reaches 100 (0.254523ms)
+✔ lessons open in order; completed lessons, including historical ones, stay open (0.227282ms)
+✔ minimum check is free only until the activity is passed (0.209265ms)
+✔ answers are normalised per kind; ordering needs four distinct positions (9.474172ms)
+✔ new visible labels and placeholders are detected, while form values and opaque code stay literal (6.725091ms)
+✔ all detected authored strings have three translations (1121.229723ms)
+✔ every level has a complementary example, an error case, a variation and a primary resource (77.477943ms)
+✔ technical glossary preserves meaning and literal identifiers after catalog regeneration (7.986982ms)
+✔ UI catalog stays within its transfer budget and supplemental lessons remain server-only (6.331056ms)
+✔ localization audit handles Windows and POSIX separators consistently (0.227282ms)
+✔ no human review leaves beta and no empty manifest passes (1.588302ms)
+✔ independent full review marks only a verified draft (0.516127ms)
+✔ self review, invalid date, missing check or critical finding blocks approval (0.157728ms)
+✔ original or translated text change invalidates approval (0.19275ms)
+✔ missing locales and duplicated manifest or reviews fail closed (0.674836ms)
+(node:429) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ en: all authored curriculum strings have translations and remain server-only (79.265596ms)
+✔ pt: all authored curriculum strings have translations and remain server-only (52.089789ms)
+✔ fr: all authored curriculum strings have translations and remain server-only (47.485272ms)
+✔ render localization preserves original form values, user data, code and security props (15.883001ms)
+✔ locale validation, whitespace and dynamic messages do not alter caller-owned variables (0.649318ms)
+✔ release handoff includes mission, vision and marketing synchronization without false publication (1.903126ms)
+(node:452) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/mixed-role-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every case has a fictional dataset and every tool step has structured fields (2.87722ms)
+✔ code starters carry the actual previous artifact as inert JSON, including hostile text (1.790327ms)
+✔ six complete units reuse canonical activities without creating duplicate routes (11.06338ms)
+✔ all ten competencies have one type and existing scale is preserved (0.910611ms)
+✔ type calculations use validated competency levels, not self-assessment or weighted rubric (7.490543ms)
+✔ team aggregates the same per-person calculation and does not invent empty-team levels (0.270678ms)
+✔ invalid type mappings and interleaving are rejected (0.687355ms)
+✔ Mobile dashboard reads actual progress and routes instead of fabricated metrics (6.197136ms)
+✔ Mobile nav has five real links and accessible active state (0.26544ms)
+✔ Android marker is presentation-only; share is guarded by trusted HTTPS origin (0.364139ms)
+✔ Mobile CSS preserves nav safe area and keyboard focus (0.238309ms)
+✔ mobile notification panel is an independently sized overlay rather than compressed toolbar flex content (1.351716ms)
+✔ accessibility and custom brand palette are preserved (0.293993ms)
+(node:476) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/modular-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ future career catalog cannot be sold or unlocked by Pro or launch readiness (1.212086ms)
+✔ Starter combines the tutor promotion and route on one monthly quote (0.952996ms)
+✔ Pro inclusions never charge twice and duplicate selections are idempotent (0.14591ms)
+✔ inactive products remain blocked even when Pro lists an inclusion (0.26518ms)
+✔ Free cannot generate a standalone 50-peso tutor charge and certificates have no separate charge (0.217888ms)
+✔ unknown modules fail closed and monthly and one-time prices remain separate (0.202645ms)
+✔ certificate fees never appear on any base plan and exam packs are not sold (0.244449ms)
+✔ Android announcement remains a nonpublic draft with no downloadable URL (1.054678ms)
+✔ owner-only preview requires authentication and authorization before rendering (0.29859ms)
+✔ copy distinguishes APK beta from unreleased code and supports all four languages (0.331068ms)
+✔ eleven Notion initiatives are documented as owner-only unapproved drafts (5.016246ms)
+✔ private inspector has owner gate and does not publish via roadmap (0.75712ms)
+✔ visual depth loads last, has mobile, reduced-motion and forced-color fallbacks (0.296646ms)
+✔ Android native and web visuals share versioned draft without altering origins or auth (0.492852ms)
+(node:500) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/notice-preference-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ checked means receive notice; all enabled stores empty disabled list (2.50259ms)
+✔ saving preferences never reads the event feed first and remains owner scoped (0.909009ms)
+✔ visible checkboxes are positive and success or failure visible (0.591491ms)
+✔ new notice UI copy translated in beta locales (10.172865ms)
+✔ onboarding titles are distinct in every locale while stable ids remain (32.864017ms)
+✔ repeating a title blocks publication (22.220488ms)
+(node:515) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/organization-metrics.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ team metrics ignore unassigned evidence and completed activity alerts (1.457536ms)
+✔ empty tasks and missing grades are unknown, never invented zero scores (0.223106ms)
+✔ alerts and competence extrema come from the same person and assignments (0.36472ms)
+✔ owner creation chooses exactly one invitation path and does not send when unchecked (266.925767ms)
+✔ owner deletion cannot run without owner role or archive authorization (81.72505ms)
+✔ become requires owner authorization and records only a short support session (74.507849ms)
+✔ curriculum inspector authenticates a verified owner before using privileged database access (1.282171ms)
+✔ owner inspection is read-only, never awards learning progress or certificates (0.315164ms)
+✔ inspector covers all currently published position programs and technical levels (0.210107ms)
+(node:539) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/localization/owner-demo.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ owner-only control center guards every authenticated entry point (13.483882ms)
+✔ owner self reset is limited to personal education and retains billing, memberships, credentials and issued certificates (0.546704ms)
+✔ 100% generated data never persists or pollutes real companies or customer metrics (0.391139ms)
+✔ owner controls are provided in four supported languages (5.913829ms)
+(node:548) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/platform-usage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ usage strips identifiers, queries and public token paths (3.439492ms)
+✔ usage only accepts bounded count batches, never identity or free text (0.474846ms)
+✔ usage byte bound checks actual streamed bytes even with absent content length (3.913705ms)
+(node:556) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/portfolio-evidence-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only approved personal evidence appears in opt-in portfolio (1.204685ms)
+(node:564) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every role requires a final integrative project after level 14 (1.341531ms)
+✔ human-reviewed rubric must be 3/4+ and free of critical errors (0.367033ms)
+✔ launch language labels and full rubric exist for ES EN PT FR (0.194123ms)
+✔ a complete level produces no findings (2.318503ms)
+✔ scaffold signs are reported and the publishing blockers are marked (5.111691ms)
+✔ quality signs that do not block are still listed (0.353022ms)
+✔ single-level files and summaries are supported (10.500297ms)
+(node:576) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ complete curriculum with source-backed lessons, formative feedback, keys and optional technical support (5.494257ms)
+✔ latest human review controls approval; self review, critical errors and other org cannot unlock (0.434224ms)
+✔ every position program has fifteen gated levels and totals derived from its content (25.178088ms)
+✔ Onboarding lessons carry their own scenario and a three-option decision in four languages (1.567151ms)
+✔ Onboarding exams and projects are gradable and reviewable like Customer Success (4.973813ms)
+✔ onboarding answer positions are not a fixed rotation and stay aligned across languages (0.853956ms)
+✔ sign-up offers exactly the connected position programs (14.018217ms)
+✔ Account Manager is a full, distinct program in four languages (25.75042ms)
+✔ Customer Support is a full, distinct program in four languages (23.163003ms)
+✔ Tech Support is a full, distinct program in four languages (23.988967ms)
+✔ Key Account Manager is a full, distinct program in four languages (32.150431ms)
+✔ Product Specialist is a full, distinct program in four languages (26.853162ms)
+✔ Project Manager is a full, distinct program in four languages (23.106738ms)
+✔ Managers y Team Leads is a full, distinct program in four languages (13.019993ms)
+✔ written deliverables are distinct, case-specific and localized across every professional role (6.711641ms)
+(node:588) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/practice-learning.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordered practice rejects partial, duplicated and untrusted answers (1.328752ms)
+✔ written code practice normalizes only appropriate answers without evaluating code (0.389116ms)
+✔ each integration case distinguishes an observed failure from a correct diagnosis (1.456765ms)
+✔ simulator rejects external endpoints, incorrect methods, real tokens and broken contracts (0.342796ms)
+✔ competency coverage never counts duplicates or unknown evidence and distinguishes missing practice (0.532212ms)
+✔ weekly plan follows role-specific gaps and real calendar dates (1.053317ms)
+(node:594) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/practice-progress.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ private progress rejects forged evidence, catalog versions and invalid calendar dates (1.97154ms)
+✔ workspace sandbox rejects production deployment even with loopback configuration (0.345691ms)
+✔ seven independent role-specific module drafts contain unique actionable branching (1.312948ms)
+✔ HR Tech extends industry product with nine domain-specific cases; no real brand (0.860266ms)
+✔ diagnostic design is voluntary, separate from Career Guidance and no progression shortcut (8.79544ms)
+✔ owner-only reviewer and explicit unpublished localization scope (0.601766ms)
+✔ dashboard uses saved professional role as default, preserves optional technical track (2.743804ms)
+✔ professional step cannot unlock lessons or override a dated team assignment (0.513774ms)
+(node:616) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/public-diagnostic.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public diagnostic stays off unless explicitly enabled (1.462413ms)
+✔ stages group the published levels in order, three at a time (12.005105ms)
+✔ focus is the first stage the person cannot yet do alone (0.594065ms)
+✔ the public page never ships exam material, storage or network calls (0.384419ms)
+✔ sitemap lists the catalog and every published program (0.184068ms)
+(node:624) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/public-plans.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pricing uses database cents and quotas in stable order and strips non-public fields (35.18344ms)
+✔ incomplete, duplicated or unsafe commercial data fails closed instead of publishing misleading prices (4.627902ms)
+(node:636) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/registration-details.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration metadata is informational and does not invent an adult-only gate (1.674402ms)
+✔ registration rejects malformed age values without coercing them to an adult age (0.457539ms)
+(node:637) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/seat-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a team requires one account and at least four extra seats; fractional and unbounded values fail (1.017442ms)
+✔ seat price must preserve the existing monthly MXN price and licensed quantity semantics (0.458831ms)
+✔ only activated releases leave coming soon; mentoring and community remain visible (0.454434ms)
+✔ brand history preserves CodeZero while current labels use Garciloga (0.607746ms)
+(node:648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/security.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ same-origin browser POST is trusted (11.576735ms)
+✔ cross-origin browser POST is rejected (0.934758ms)
+✔ missing Origin is rejected (0.497769ms)
+✔ staff invitation completes profile/staff/audit as one PostgreSQL transaction (5356.346162ms)
+✔ Auth-created invitation has compensation for failed staff transaction (4.98469ms)
+✔ staff permission/role updates are owner-only and audit-atomic in PGlite (5216.741119ms)
+(node:674) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/stripe-test-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ billing test readiness fails closed without standalone test credentials (1.257714ms)
+✔ separate test credentials allow configuration checks without contacting Stripe (0.834397ms)
+✔ submission_read migration preserves owner, manager, reviewer, outsider and archived denials (4899.269444ms)
+(node:695) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/subscription-classification.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ combined subscriptions remain a base plan regardless of item order (1.076612ms)
+✔ legacy Tutor, unrelated and ambiguous subscriptions cannot become a guessed base plan (0.24571ms)
+(node:707) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/next-learning-step.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ next step respects dated assignments then partial then path and avoids invalid dates (1.156983ms)
+✔ scheduled cases remain unavailable until CDMX midnight, archive retains published cases (0.259481ms)
+✔ monthly report excludes future observations, does not fabricate no-evidence grades and CSV formulas are neutralized (2.96709ms)
+✔ PDF emits valid cross references and a bounded summary (1.167969ms)
+✔ only explicitly disabled exclusive module texts warn; visible shared text remains blocking (1.028279ms)
+✔ monthly completion merges legacy and human keys, excludes weak review and respects later changes (0.983972ms)
+✔ support return state is authenticated, encrypted and bounded (5.140454ms)
+✔ tactile layer is the last sheet globals.css imports (1.413359ms)
+✔ shadows use an ink token that turns black in dark mode instead of the light text colour (0.708357ms)
+✔ colours derive from Vivo tokens so accents and custom palettes follow (1.235862ms)
+✔ keys press down, disabled keys lie flat, and slate panels keep outline keys see-through (0.855989ms)
+✔ native progress matches the brand instead of the browser default (0.293983ms)
+✔ only transform and box-shadow animate: colour and opacity never sit half-way (1.952751ms)
+✔ entrance animations never hold a transform after they finish and respect reduced motion (0.519473ms)
+✔ regressions fixed in the depth layer stay fixed (0.289006ms)
+✔ Android follows the system theme and keeps the keyboard clear of fields (0.618582ms)
+(node:736) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/team-report.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ assignment selection accepts only bounded published catalog identifiers (2.013403ms)
+✔ CSV treats spreadsheet formulas as text and escapes embedded quotes, commas and lines (0.354504ms)
+✔ report includes only active visible roster and assigned activity evidence (0.533123ms)
+(node:743) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/technical-addon-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approved technical prices are unique and purchase is fail-closed (2.088216ms)
+✔ team addon is per-seat with a hard minimum, no single-user upsell (0.324009ms)
+✔ existing technical benefits stay available with the existing paid plan (0.197838ms)
+(node:752) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/tutor-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tutor input does not accept client context, identity, scores or invalid lesson IDs (2.372785ms)
+✔ authorized context contains a bounded lesson and only aggregated recent practice (1.668043ms)
+✔ inactive user never reaches course or private progress reads (0.650209ms)
+✔ unpublished, missing or mismatched lesson is rejected before private reads (0.608546ms)
+✔ unpublished or invalid level is never allowed (0.558691ms)
+✔ Free cannot get paid lessons and missing prerequisite denies even privileged roles (6.06698ms)
+✔ Free first level needs no invented prerequisites or practice evidence (0.375085ms)
+✔ database errors and malformed outcomes fail closed without optimistic progress (1.17488ms)
+✔ lesson excerpt and titles are bounded; completion comes from stored state (0.360373ms)
+✔ draft isolates data, has storage/output limits and cannot dispatch a provider or consume quotas (0.781888ms)
+✔ Responses extraction handles reasoning-first and multiple assistant text blocks without SDK helper (0.45776ms)
+✔ Responses extraction rejects incomplete, failed, refused, missing and oversized answers (0.322676ms)
+✔ cost estimate multiplies sessions by turns and separates tokens from FX assumption (0.308495ms)
+✔ cost estimate rejects invalid FX, fractions in counts and unsupported oversized assumptions (0.297348ms)
+(node:758) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/tutor-internal-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ internal preview is fail-closed for the public even with a key configured (8.371411ms)
+✔ both providers receive exactly the same canonical fictional lesson content (0.783109ms)
+✔ Gemini OK, 429, denied and malformed replies are safe without network calls (11.120227ms)
+✔ server-only API cannot dispatch provider while feature is OFF (0.876261ms)
+(node:768) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/tutor-schedule.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Tutor starts at renewal, skips 75 and preserves every other item and grandfathered price (3.553632ms)
+✔ canceling Tutor removes only its item at renewal (1.02237ms)
+(node:774) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ appearance rejects unsupported colors and separates signed-in accounts (2.844575ms)
+✔ diploma requires every lesson, exam and required project (0.39877ms)
+✔ enterprise visibility follows organization and reporting line (0.514365ms)
+✔ enterprise rejects cycles, cross-org parents, invalid roles and inactive memberships (0.259992ms)
+✔ progress counts assigned evidence once and preserves empty as no evidence (0.29264ms)
+(node:784) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workplace-practice-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ remote reinforcements and work-like projects reuse seven existing catalog activities (5.203618ms)
+✔ contract fixtures reconcile unique valid rows, reject missing currency and preserve unmatched records (1.406159ms)
+✔ webhook retry after uncertain response is reconciled instead of duplicated (0.368996ms)
+✔ batch recovery preserves the checkpoint and leaves invalid rows rejected on a second run (0.236687ms)
+✔ employment certificate translations retain the limits on official degrees and guaranteed employment (71.016429ms)
+(node:792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workspace-sandbox.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sandbox guard cannot be enabled on the known production or a mismatched project (1.000858ms)
+✔ mutations reject cross-origin and spoofed forwarded hosts (1.658448ms)
+✔ invitation delivery accepts synthetic addresses only; preferences reject invalid inputs (3.356727ms)
+✔ pagination retains requirements after the first page and fails rather than presenting partial metrics (4.103692ms)
+✔ production workspace needs explicit activation and the exact production database (0.677221ms)
+✔ production waitlists are independent from commercial review flags (0.183346ms)
+(node:800) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/1c8457e69250/diploma-contract/lib/workspace-session.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/1c8457e69250/diploma-contract/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production reaches verified Auth and own active profile; review flag is unnecessary (0.995629ms)
+✔ wrong environment, invalid session, suspended or mismatched profile cannot enter workspace (0.489668ms)
+ℹ tests 429
+ℹ suites 0
+ℹ pass 429
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9720.224048
