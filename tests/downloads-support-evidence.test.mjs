@@ -38,3 +38,18 @@ test("Ticket API enforces auth, private image conversion and cleanup on RPC fail
   assert.match(reader,/requireAdmin\(user.id\)/);
   assert.match(reader,/"Cache-Control": "private, no-store"/);
 });
+
+test("Support SQL is a single balanced function and preserves ticket actions", () => {
+  const sql = source("supabase/migrations/20261015120000_support_ticket_module_evidence.sql");
+  assert.equal((sql.match(/create or replace function public\.mutate_support_ticket/g) ?? []).length, 1);
+  assert.equal((sql.match(/insert into public\.support_tickets\(/g) ?? []).length, 1);
+  assert.equal((sql.match(/\$\$/g) ?? []).length, 2);
+  assert.match(sql, /'INVALID_IMAGE_ID'; end if;/);
+  assert.match(sql, /jsonb_typeof\(p_payload->'evidence_id'\) <> 'string'/);
+  assert.match(sql, /\[0-9a-f\]\{12\}\$'/);
+  assert.match(sql, /on conflict \(id\) do update set[\s\S]*public = false/);
+  assert.match(sql, /if p_action='reply' then/);
+  assert.match(sql, /elsif p_action='update' then/);
+  assert.match(sql, /grant execute on function public\.mutate_support_ticket[\s\S]*to service_role;/);
+  assert.match(sql, /\ncommit;\s*$/);
+});
