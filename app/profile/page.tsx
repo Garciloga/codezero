@@ -41,7 +41,10 @@ export default async function ProfilePage({ searchParams }: PageProps) {
           <h1>Mi cuenta</h1>
           <p className="muted">Consulta tu cuenta y estado de aprendizaje.</p>
         </div>
-        <Link prefetch={false} className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+          <Link prefetch={false} className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link>
+          <form action="/api/auth/signout" method="post"><button className="btn secondary" type="submit">Cerrar sesión</button></form>
+        </div>
       </div>
 
       {updated === "1" && (
