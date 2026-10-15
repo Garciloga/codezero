@@ -1,0 +1,232 @@
+/* Garciloga · Android compact UX, 15 Oct 2026.
+   Presentation only. Server scoring, RLS, plan gates and uploads remain unchanged. */
+
+/* A seven-column score table requires sideways scrolling on phones. Keep the
+   original accessible table on desktop; show its complete data as cards below. */
+.training-mobile-competencies { display: none; }
+
+@media (max-width: 900px) {
+  html[data-design="vivo"] .training-competency-panel > .vivo-table-scroll {
+    display: none;
+  }
+  html[data-design="vivo"] .training-mobile-competencies {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin-block: 16px 20px;
+  }
+  html[data-design="vivo"] .training-mobile-competency {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 16px;
+    border: 1px solid var(--linea, #61766c);
+    background: var(--vivo-surface, #172a23);
+    border-radius: 18px;
+  }
+  html[data-design="vivo"] .training-mobile-competency-title {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  html[data-design="vivo"] .training-mobile-competency-title h3 {
+    font-size: clamp(1.0625rem, 3.7vw, 1.25rem);
+    line-height: 1.35;
+    margin: 0;
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  html[data-design="vivo"] .training-mobile-primary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  html[data-design="vivo"] .training-mobile-primary > div {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--linea, #61766c);
+    border-radius: 12px;
+    background: var(--vivo-soft, rgba(74, 119, 97, .12));
+  }
+  html[data-design="vivo"] .training-mobile-primary span {
+    font-size: .8125rem;
+    line-height: 1.3;
+    font-weight: 650;
+  }
+  html[data-design="vivo"] .training-mobile-primary strong {
+    font-size: 1.4375rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-design="vivo"] .training-mobile-primary small {
+    font-size: .8125rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .training-mobile-details {
+    margin-top: 12px;
+    min-width: 0;
+    border-top: 1px solid var(--linea, #61766c);
+  }
+  html[data-design="vivo"] .training-mobile-details summary {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding-block: 12px 6px;
+    cursor: pointer;
+    font-weight: 650;
+    font-size: .9375rem;
+  }
+  html[data-design="vivo"] .training-mobile-details dl {
+    display: grid;
+    gap: 10px;
+    margin: 8px 0 0;
+  }
+  html[data-design="vivo"] .training-mobile-details dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    border-top: 1px solid var(--linea, #61766c);
+    padding-top: 10px;
+  }
+  html[data-design="vivo"] .training-mobile-details dt {
+    font-size: .8125rem;
+    font-weight: 650;
+    opacity: .85;
+  }
+  html[data-design="vivo"] .training-mobile-details dd {
+    margin: 0;
+    font-size: .9375rem;
+    line-height: 1.4;
+  }
+}
+
+/* Native file input displays long browser-generated text out of bounds in
+   Android WebView. Use a real focusable button and visually hidden input. */
+.profile-photo-settings,
+.profile-photo-picker,
+.profile-account-card,
+.profile-mobile-page { min-width: 0; }
+.profile-photo-picker { display: grid; gap: 8px; margin-top: 12px; }
+.profile-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.profile-photo-picker .profile-photo-choose {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 46px;
+}
+.profile-photo-selection {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.profile-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 12px;
+}
+.profile-photo-actions .btn {
+  min-width: 0;
+  min-height: 46px;
+  flex: 1 1 135px;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: center;
+}
+.profile-email,
+.profile-email > span { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.profile-mobile-page input[name="full_name"] { width: 100%; min-width: 0; }
+.profile-account-card form { min-width: 0; }
+
+/* Smaller, calmer public first fold: the headline must not monopolize the screen. */
+@media (max-width: 639px) {
+  html[data-design="vivo"] .public-site .public-home .public-hero {
+    padding-block: 20px 30px;
+    gap: 16px;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-hero h1 {
+    font-size: clamp(1.8rem, 7.8vw, 2.15rem);
+    line-height: 1.13;
+    letter-spacing: -.035em;
+    margin-bottom: 12px;
+    max-width: 21ch;
+    text-wrap: balance;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-hero > div > p {
+    font-size: .9375rem;
+    line-height: 1.5;
+    margin-block: 0 10px;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-hero .public-actions {
+    margin-top: 14px;
+  }
+  html[data-design="vivo"] .public-header-inner {
+    row-gap: 6px;
+    padding-block: 9px 10px;
+  }
+  html[data-design="vivo"] .public-brand { max-width: 150px; }
+  html[data-design="vivo"] .public-header .public-auth .btn {
+    max-width: 148px;
+    padding-inline: 11px;
+    font-size: .8125rem;
+  }
+  html[data-design="vivo"] .public-header .public-mobile-menu summary {
+    min-height: 44px;
+    font-size: .8125rem;
+    padding-block: 8px;
+  }
+  html[data-design="vivo"] .public-header-inner .language-selector select {
+    min-height: 44px;
+  }
+  html[data-design="vivo"] .vivo-content h1,
+  html[data-design="vivo"] .profile-mobile-page h1 {
+    font-size: clamp(1.65rem, 6.6vw, 2.05rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .vivo-content h2,
+  html[data-design="vivo"] .profile-mobile-page h2 {
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    line-height: 1.25;
+  }
+  html[data-design="vivo"] .profile-mobile-page .card,
+  html[data-design="vivo"] .training-competency-panel {
+    padding: 16px;
+  }
+  html[data-design="vivo"] .profile-account-card p {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 359px) {
+  html[data-design="vivo"] .public-brand { max-width: 125px; }
+  html[data-design="vivo"] .public-site .public-home .public-hero h1 {
+    font-size: 1.75rem;
+    max-width: 100%;
+  }
+  html[data-design="vivo"] .training-mobile-competency { padding: 12px; }
+  html[data-design="vivo"] .training-mobile-primary > div { padding: 9px; }
+}
+
+@media print {
+  .training-mobile-competencies { display: none !important; }
+  html[data-design="vivo"] .training-competency-panel > .vivo-table-scroll { display: block !important; }
+}
