@@ -1,4 +1,34 @@
-# ACC-04 · recuperación de acceso del piloto
+# FAST TRACK · integración Auth P0 · 15 octubre 2026
+
+Rama aislada `gpt-work/fast-track-auth-integration-20261015`, padre remoto PR #100 `3878f95f5afc3af4446f80336eab77f729e7eb2f`. Se verificaron todos los blobs de la copia base frente al árbol remoto. No modifica ramas del piloto, Claude, main ni Zona #76. Autodeploy de esta rama desactivado.
+
+## Implementado y comprobado
+- Formularios login/registro, petición de recuperación y contraseña nueva con POST y destino local sin query: evita credenciales en URL ante falta de hidratación. Los handlers permanecen intactos.
+- Recuperado e integrado el refresco SSR de cookies de la rama de ACC-01/02 (`5fe7a54`); pruebas de cookies request/response, caché, errores y soporte de solo lectura.
+- Guarda QA: rechazo de alias de credenciales privilegiadas (incluidos NEXT_PUBLIC), conexiones PostgreSQL alternativas y URLs con credenciales, ruta, query, fragmento o puerto.
+- Consulta SQL reproducible de aislamiento entre dos tenants QA; no altera contratos ni aplica migraciones.
+
+## Evidencia de este lote
+- `npm test`: **451/451 PASS**; incluye 13 regresiones nuevas de formularios, SSR y aislamiento de configuración. No sumar las 438 heredadas como nuevas funciones.
+- `npm run build -- --webpack`: **PASS**, incluye compilación y TypeScript. Turbopack local no admite el enlace externo de dependencias, por lo que se usó Webpack sin modificar configuración del producto.
+- `node scripts/auth-native-ssr-check.mjs`: **4 comprobaciones HTTP SSR PASS**. Sin navegador ni sesión real: tres formularios POST y ausencia de formulario de contraseña ante enlace rechazado.
+- `scripts/qa-tenant-read-isolation.sql`: **8 aserciones propias/cruzadas + 4 denegaciones anon PASS** ejecutadas en `garciloga-qa`; rollback y ausencia de fixtures verificados. Roles/claims SQL, no Auth E2E.
+- No hay nueva certificación comercial, prueba de correo, navegador móvil, Stripe o CFDI por este lote.
+
+## Cinco cuellos de botella comprobados y ruta crítica
+1. Correo/Auth: ACC-04 real pendiente y entrega comercial/SMTP sin certificar; aprovechar preview de PR100 sin interferir con el otro ensayo.
+2. Contratos QA: PR96 documenta 50 relaciones y 66 RPC distintas ausentes; priorizar solo dependencias de los recorridos del piloto, no aplicar todo el roadmap.
+3. Aceptación multiempresa/E2E: lectura RLS SQL aprobada en este lote; faltan API, roles reales y recorridos completos. Invitaciones QA siguen limitadas por contrato a `@codezero.example.test`.
+4. Finanzas obligatorias: candidato `draft/garciloga-finance-billing-20261013` en `c46fab75af7705a833b6b7439468257cd3ec8942`; conserva evidencia histórica, sin Stripe TEST/PAC integrado. No es producto financiero operativo.
+5. CI/entrega: jobs de run38809280219 tienen steps vacíos; causa no demostrada. Anotaciones bloqueadas por lista de endpoints del conector. No reintentar a ciegas ni confundir Vercel practice-engine con codezero.
+
+La constitución de empresa no bloquea desarrollo ni lanzamiento. Operación como persona física sujeta a obligaciones confirmadas; FIN-P0 sigue obligatorio. Notion FIN-08 incorpora consentimiento de recurrencia, aviso de renovación >=5 días naturales y cancelación inmediata conforme LFPC vigente, pendiente de implementación/verificación de extremo a extremo.
+
+## Integración y siguiente ejecución
+Este lote es candidato de integración dependiente de PR100, todavía fuera de Zona. Antes de release: E2E QA del conjunto exacto (confirmación, login, expiración/logout, recuperación), revisión de navegadores/móvil y controles remotos aplicables. Ninguna autorización de producción implícita.
+Continuar primero con paridad mínima de contratos de piloto y flujo de soporte ya desarrollado; finanzas/Stripe TEST/PAC en línea independiente. No rehacer formularios ni consultar de nuevo fuentes históricas sin cambio relevante.
+
+# Antecedente · ACC-04 · recuperación de acceso del piloto
 
 Entrega: [PR #100](https://github.com/Garciloga/codezero/pull/100), Draft dependiente de la rama QA.
 
