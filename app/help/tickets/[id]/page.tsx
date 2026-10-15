@@ -1,6 +1,7 @@
 import LocalizedDate from '../../../components/localization/date';
 import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
+import { supportModuleLabel } from "../../../../lib/support-modules.mjs";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 
@@ -21,7 +22,7 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
 
   const { data: ticket } = await supabase
     .from("support_tickets")
-    .select("id,subject,description,category,priority,status,created_at,updated_at")
+    .select("id,subject,description,category,affected_module,evidence_path,priority,status,created_at,updated_at")
     .eq("id",ticketId)
     .eq("user_id",user.id)
     .maybeSingle();
@@ -41,6 +42,8 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
           <span className="pill">TICKET #{ticket.id}</span>
           <h1><span translate="no">{ticket.subject}</span></h1>
           <p className="muted">{ticket.category} · prioridad {ticket.priority} · estado {ticket.status}</p>
+          <p><b>Módulo afectado:</b> {supportModuleLabel(ticket.affected_module)}</p>
+          {ticket.evidence_path && <a className="btn secondary" href={"/api/support/tickets/"+ticket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta</a>}
         </div>
         <Link prefetch={false} className="btn secondary" href="/help/tickets">Mis tickets</Link>
       </div>

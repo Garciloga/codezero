@@ -14,6 +14,7 @@ const links = [
   { label: "La ruta", href: "/#ruta" },
   { label: "Para empresas", href: "/companies" },
   { label: "Precios", href: "/pricing" },
+  { label: "Descargas", href: "/descargas" },
   { label: "Próximamente", href: "/roadmap" },
   { label: "Preguntas", href: "/#preguntas" },
 ];

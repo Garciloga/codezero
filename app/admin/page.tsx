@@ -1,3 +1,4 @@
+import { supportModuleLabel } from "../../lib/support-modules.mjs";
 import {internalCenterEnabled} from '../../lib/internal-feature';
 import LocalizedContent from "../components/localization/server";
 import {localeContext} from "../../lib/localization/server";
@@ -85,7 +86,7 @@ export default async function Admin({ searchParams }: PageProps) {
       .in("status", ["open", "in_progress", "waiting_user"]),
     admin
       .from("support_tickets")
-      .select("id,user_id,subject,category,priority,status,description,created_at,updated_at")
+      .select("id,user_id,subject,category,affected_module,evidence_path,priority,status,description,created_at,updated_at")
       .in("status", ["open", "in_progress", "waiting_user"])
       .order("created_at", { ascending: true })
       .limit(30),
@@ -207,9 +208,10 @@ export default async function Admin({ searchParams }: PageProps) {
               <div key={supportTicket.id} style={{ borderTop: "1px solid #e5e9f0", paddingTop: 16 }}>
                 <b>#{supportTicket.id} · <span translate="no">{supportTicket.subject}</span></b>
                 <p className="muted">
-                  Usuario {supportTicket.user_id} · {supportTicket.category} · {supportTicket.priority} · {supportTicket.status}
+                  Usuario {supportTicket.user_id} · {supportTicket.category} · {supportModuleLabel(supportTicket.affected_module)} · {supportTicket.priority} · {supportTicket.status}
                 </p>
-                <p style={{ whiteSpace: "pre-wrap" }}>{supportTicket.description}</p>{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><button className="btn secondary">Ver como usuario</button></form>}
+                <p style={{ whiteSpace: "pre-wrap" }}>{supportTicket.description}</p>
+                {supportTicket.evidence_path && <p><a href={"/api/support/tickets/"+supportTicket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta (acceso restringido)</a></p>}{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><button className="btn secondary">Ver como usuario</button></form>}
                 <form action="/api/admin/support/tickets/update" method="post" style={{ display:"grid", gap:10, maxWidth:760 }}>
                   <input type="hidden" name="ticket_id" value={supportTicket.id} />
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
