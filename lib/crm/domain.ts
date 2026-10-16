@@ -118,10 +118,20 @@ export function crmCommercialSignals(input: {
   // later on that same day without silently accepting future-dated activity.
   const validInteraction = Number.isFinite(interaction) && interaction < current + 86400000;
   const validOverdue = Number.isSafeInteger(input.overdueOpenTasks) && input.overdueOpenTasks >= 0;
+  // A distant renewal date alone does not establish actual engagement or
+  // justify a perfect score. Invalid dates are unavailable evidence, not 500s.
+  let renewalDays: number | null = null;
+  if (input.renewalOn) {
+    try {
+      const renewal = crmDate(input.renewalOn,"renovación",true)!;
+      renewalDays = Math.ceil((Date.parse(renewal+"T00:00:00Z")-current)/86400000);
+    } catch { renewalDays = null; }
+  }
   if (!validOverdue) {
     return { score: null, risk: "unknown", reasons: ["Datos de tareas no verificables"] };
   }
-  if (!validInteraction && !input.renewalOn && input.overdueOpenTasks === 0) {
+  if (!validInteraction && input.overdueOpenTasks === 0
+    && (renewalDays === null || renewalDays > 45)) {
     return { score: null, risk: "unknown", reasons: ["No hay señales comerciales suficientes"] };
   }
   let score = 100;
@@ -133,10 +143,8 @@ export function crmCommercialSignals(input: {
   }
   const overdue = Math.min(3, input.overdueOpenTasks);
   if (overdue) { score -= overdue * 10; reasons.push(overdue + " tareas vencidas abiertas"); }
-  if (input.renewalOn) {
-    const renewal = Date.parse(crmDate(input.renewalOn, "renovación", true)! + "T00:00:00Z");
-    const days = Math.ceil((renewal - current) / 86400000);
-    if (days <= 45 && !input.hasActiveRenewalOpportunity) {
+  if (renewalDays !== null) {
+    if (renewalDays <= 45 && !input.hasActiveRenewalOpportunity) {
       score -= 20;
       reasons.push("Renovación próxima o vencida sin oportunidad activa");
     }
