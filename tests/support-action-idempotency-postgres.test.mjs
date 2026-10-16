@@ -71,6 +71,13 @@ test('support action replay: real isolated PostgreSQL semantics (draft only)',{t
    assert.equal(await scalar('select count(*) from support_action_receipts where request_id=$1',[k]),2);
    await assert.rejects(()=>replay(other,id,'customer_reply','00000000-0000-4000-8000-000000000091',{body:'Forgery'}),/TICKET_NOT_FOUND/);
   });
+  await t.test('SQL rejects omitted status, null fields and unapproved payload keys',async()=>{
+   await assert.rejects(()=>replay(agent,id,'operator_reply','00000000-0000-4000-8000-000000000095',{body:'Missing state'}),/INVALID_STATUS/);
+   await assert.rejects(()=>replay(agent,id,'operator_reply','00000000-0000-4000-8000-000000000096',{body:'Null state',status:null}),/INVALID_STATUS/);
+   await assert.rejects(()=>replay(customer,id,'customer_reply','00000000-0000-4000-8000-000000000097',{body:'Bad extra property',status:'waiting_user'}),/INVALID_ACTION_REQUEST/);
+   await assert.rejects(()=>replay(customer,id,'customer_reply','00000000-0000-4000-8000-000000000098',{body:null}),/INVALID_BODY/);
+   assert.equal(await scalar("select count(*) from support_action_receipts where request_id in ('00000000-0000-4000-8000-000000000095','00000000-0000-4000-8000-000000000096','00000000-0000-4000-8000-000000000097','00000000-0000-4000-8000-000000000098')"),0);
+  });
   await t.test('operator note replay preserves private note and single audit',async()=>{
    const key='00000000-0000-4000-8000-000000000092';
    const payload={body:'Synthetic note visible to platform staff only.'};
