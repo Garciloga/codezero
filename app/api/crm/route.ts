@@ -3,8 +3,8 @@ import { consumeRateLimit } from "../../../lib/rate-limit";
 import { workspaceUser } from "../../../lib/workspace-server";
 import { trustedWorkspaceMutation, workspaceEnabled } from "../../../lib/workspace-sandbox";
 import {
-  CrmValidationError, crmCanWrite, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmPercent, crmText, crmUuid,
-  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES,
+  CrmValidationError, crmCanWrite, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmPercent, crmRating, crmEvidenceNote, crmObservedOn, crmText, crmUuid,
+  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES, CRM_ADOPTION_SOURCES, CRM_FEEDBACK_SOURCES,
 } from "../../../lib/crm/domain";
 
 export const runtime = "nodejs";
@@ -43,6 +43,28 @@ export async function POST(req: Request) {
 
     switch (action) {
 
+      case "record_adoption": {
+        ({error} = await db.from("crm_adoption_observations").insert({
+          organization_id:org, account_id:accountId(),
+          adoption_percent:crmPercent(value("adoption_percent")),
+          source:crmEnum(value("source"),CRM_ADOPTION_SOURCES,"origen"),
+          evidence_note:crmEvidenceNote(value("evidence_note")),
+          observed_on:crmObservedOn(value("observed_on"),new Date().toISOString().slice(0,10)),
+          created_by:session.user.id,
+        }));
+        break;
+      }
+      case "record_feedback": {
+        ({error} = await db.from("crm_customer_feedback").insert({
+          organization_id:org, account_id:accountId(),
+          nps_rating:crmRating(value("nps_rating")),
+          source:crmEnum(value("source"),CRM_FEEDBACK_SOURCES,"origen"),
+          evidence_note:crmEvidenceNote(value("evidence_note")),
+          observed_on:crmObservedOn(value("observed_on"),new Date().toISOString().slice(0,10)),
+          created_by:session.user.id,
+        }));
+        break;
+      }
       case "create_lead": {
         ({ error } = await db.from("crm_leads").insert({
           organization_id: org,
