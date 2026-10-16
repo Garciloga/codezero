@@ -96,3 +96,31 @@ test("XLSX rejects namespaced formula cells even when their cached result looks 
   assert.throws(() => previewEmployeeXlsx(zip(parts)), err =>
     err instanceof HrError && err.code === "HR_XLSX_INVALID");
 });
+
+
+test("XLSX accepts equivalent safely-scoped worksheet relationship formats", () => {
+  for (const target of [
+    "/xl/worksheets/sheet1.xml",
+    "xl/worksheets/sheet1.xml",
+    "worksheets/sheet1.xml",
+  ]) {
+    const archive = workbook([
+      header,
+      ["E11","María","maria@example.com","Líder","Ops","Centro","2026-03-01"],
+    ]);
+    archive["xl/_rels/workbook.xml.rels"] =
+      archive["xl/_rels/workbook.xml.rels"].replace('Target="worksheets/sheet1.xml"',
+        'Target="' + target + '"');
+    const preview = previewEmployeeXlsx(zip(archive));
+    assert.equal(preview.valid.length, 1, target);
+    assert.equal(preview.valid[0].code, "E11", target);
+  }
+});
+test("XLSX rejects worksheet relationships that escape the allowed workbook directory", () => {
+  const archive = workbook([header]);
+  archive["xl/_rels/workbook.xml.rels"] =
+    archive["xl/_rels/workbook.xml.rels"].replace('Target="worksheets/sheet1.xml"',
+      'Target="../../evil.xml"');
+  assert.throws(() => previewEmployeeXlsx(zip(archive)), err =>
+    err instanceof HrError && err.code === "HR_XLSX_INVALID");
+});
