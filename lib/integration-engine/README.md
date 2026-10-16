@@ -75,6 +75,8 @@ const admin = createIntegrationAdmin({ engine, connectors, resolveActor:trustedR
 // runIntegrationWorkerTick(worker, approvedTenantIds) is invoked by a trusted scheduler.
 ```
 
+For inbound key rotation, `resolveSecret({tenantId,providerId})` can return either an active key string or ephemeral `{activeSecret,previousSecret,previousValidUntilSeconds}`. Previous key expiry is mandatory and capped at 24 hours. Never store actual keys in workflows or connector installation rows.
+
 For outbound webhooks, `makeOutboundWebhookHandler` refuses creation unless `authorizeEgress` is provided. That function must deny hosts resolving to private/link-local addresses, pin resolution to the transport, block redirects and apply tenant-specific policy. Simply returning `true` is suitable **only for simulated tests**, not for live network use. Keep unverified external connectors disabled until these controls and credential vault dependencies exist.
 
 ## Implementation update — bounded PostgreSQL runtime and panel
@@ -139,6 +141,44 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   long-lived QA `pg.Pool` or equivalent that preserves simultaneous client
   transactions. Do not count that E2E concurrency criterion as passed.
 
+## Reliability update — retention and signing rotation (2026-10-16)
+
+- `retention.mjs` adds a **separate trusted-server** cleanup function with
+  `integrations:maintenance` authorization. Default limits retain completed or
+  dead runs for **90 days** and deduplicated event IDs for **180 days**, with
+  allowed policy days 30–3650 and an event retention period no shorter than
+  the run retention period. It deletes at most **500** final runs and **500**
+  unreferenced events per transaction, using `FOR UPDATE SKIP LOCKED` and
+  parameterized tenant predicates. Queued/running jobs and referenced events
+  cannot be purged. Actual scheduling remains unimplemented and intentionally
+  requires independent operational approval.
+- `runtime.mjs` exposes a `retention` service, **not** an automatic
+  call on `runTick` or an HTTP endpoint. The identity domain must explicitly
+  map the new `integrations:maintenance` privilege to a trusted operator.
+- The QA PostgreSQL 17 database **successfully prepared and planned** both
+  retention statements. A real rolled-back QA SQL transaction returned
+  **PASS**, proving old completed runs and orphaned events were removed inside
+  the test transaction while an older queued run, its referenced event, and a
+  second tenant's event were preserved. These tests leave **no persistent
+  fixture data**.
+- `tests/integration-retention.test.mjs` passed **4/4** isolated contract
+  tests and runtime composition passed **4/4** isolated tests against the
+  actual fetched branch source, both with mocked database objects.
+  `tests/integration-retention-postgres.test.mjs` adds PGlite regression
+  coverage but has **not yet been executed** in a native Node environment.
+- `webhooks.mjs` now accepts an ephemeral vault resolver response
+  `{activeSecret, previousSecret, previousValidUntilSeconds}` in addition
+  to the legacy single secret string. Previous keys require an explicit expiry
+  no more than 24 hours ahead; after expiry old signatures fail. Neither
+  plaintext signing key nor token is persisted as a connector configuration.
+  Signing rotation passed **8/8** behavior checks in a JS harness with mock
+  crypto. Actual Node crypto tests remain pending.
+- **Operational tradeoff:** deleting old deduplication event rows permits
+  replay of those event IDs outside the configured retention window. Source
+  providers and webhook consumers must reject excessively old events to
+  prevent long-delayed duplicates. This remains an integration requirement,
+  not an exactly-once delivery guarantee.
+
 ## Verification
 
 - Core: **9/9 tests** executed against current branch source in a separate V8 behavioral verification harness.
@@ -159,7 +199,7 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 
 - SQL schema is now provisioned and smoke-tested **in QA only**. Still run native PGlite/Node and multi-client transaction/lock tests, then wire the actual server-side driver to the QA database. A schema alone is not a running integration service.
 - Wire the bounded worker into an approved scheduler and durable Postgres QA store; audit concurrent workers, lease expiry, retention/archival and external observability (worker module is in place).
-- Vault-backed credential lifecycle, OAuth callback/rotation flows, verified external connector configuration.
+- The incoming webhook **signing-key overlap** is implemented at the interface level; still needs an actual tenant-scoped vault resolver, native HMAC tests, OAuth callback/token lifecycle, and verified external connector configuration.
 - Real incoming authenticated API endpoint and a production network transport that enforces tenant outbound egress DNS/IP policy. The injected policy gate is implemented but cannot independently guarantee network security.
 - Integrate versioned event contracts across producers and consumers, expand validation to nested object schema and multi-action workflows.
 - Mount the new `admin-http.mjs` handler and `operator-panel.tsx` **only after** receiving the identity workstream's session and CSRF/origin adapters. Then typecheck/build the React panel and run E2E authorization tests.
