@@ -11,6 +11,7 @@
 - `schema.sql`: isolated `garciloga_integrations` private PostgreSQL schema with four domain tables, unique event IDs, due-work indexes, private-access defaults and enabled RLS. Applied **only to Supabase `garciloga-qa`** on 2026-10-16; never to production.
 - `postgres-store.mjs`: alternate durable store using real PostgreSQL same-connection transactions, per-tenant transaction advisory locks, idempotent ingests, atomic rate limits, row-locked queue claims, fenced lease IDs, bounded run listings and manual dead-letter replay. Requires an injected privileged PostgreSQL driver (such as PGlite for tests).
 - `webhooks.mjs`: inbound HMAC SHA-256 signature and timestamp checks; stable provider event IDs for engine dedup; outbound HMAC, allowlisted HTTPS host validation, no redirects, request timeout, secret references, HTTP failure categorization. Outbound delivery now **requires** an injected `authorizeEgress({tenantId,destination})` policy and fails closed; production policy MUST enforce tenant-specific resolved IP restrictions at the same transport (DNS prechecks alone do not prevent rebinding).
+- `egress-addresses.mjs`: independently testable Node public IPv4 and strict DNS record acceptance policy; rejects malformed/private/mixed-private lookup results.
 - `egress.mjs`: Node-only hardened HTTPS transport, with strict hostname allowlist, request-level DNS lookup pinned to the TLS socket, public IPv4-only policy, no redirects/proxy/agent reuse, TLS certificate verification, response size limit and bounded timeout. Only `makeHardenedOutboundWebhookHandler` composes policy, vault resolver and pinned network transport; the basic `makeOutboundWebhookHandler` now rejects missing transport rather than silently defaulting to global fetch. IPv6 egress is intentionally disabled pending an audited range policy. **No real HTTPS network test has run yet.**
 - `qa-lease-smoke.sql`: QA-only, reversible PostgreSQL transaction using the exact `settle` SQL from `postgres-store.mjs`. Verifies stale/foreign lease rejection, valid success, dead-letter outcome and audit history.
 - `worker.mjs`: bounded worker invocation with a trusted server actor resolver, tenant allowlist, per-process concurrency guard, cancellation between batches, max rounds/duration, redacted metrics and explicit `runIntegrationWorkerTick` scheduling boundary. It is NOT a cron scheduler or durable distributed lock.
@@ -185,6 +186,31 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Ran `qa-lease-smoke.sql` against the independent PostgreSQL 17 Supabase **`garciloga-qa`** database: **PASS**. An incorrect lease or tenant could not settle a run; valid lease succeeded and nonretryable failure entered the dead-letter state with bounded history. A separate read confirmed **zero fixture rows** after `ROLLBACK`.
 - No external network calls, live secrets, public routes, migrations to production, merges or deployments were performed.
 
+## Native-Node DNS policy hardening — 2026-10-16
+
+- The IP-address filter is now isolated in `egress-addresses.mjs` and consumed
+  by `egress.mjs`. It rejects non-public IPv4, IPv6-only DNS, malformed
+  answers, DNS responses containing **any** private IPv4, and more than 32
+  answers. It selects a single vetted public IPv4 that must be pinned to the
+  HTTPS socket lookup; certificate verification still uses the original host.
+- **2/2 Node 22 native tests passed locally** for an equivalent, self-contained
+  policy implementation before it was committed to GitHub. The GitHub branch's
+  `tests/integration-egress-addresses.test.mjs` contains the corresponding
+  tests, but the complete private checkout was not run locally.
+- A second boundary bug was corrected in `webhooks.mjs`: previous generic
+  exception handling converted permanent DNS/oversized-response denials back
+  into retryable network errors. Now `EGRESS_DENIED`,
+  `EGRESS_RESPONSE_LIMIT` and `EGRESS_ABORTED` remain non-retryable from
+  the HTTPS transport **through** the workflow handler. Temporary DNS failures
+  remain retryable without exposing resolver internals.
+- The latest **8/8 isolated V8 egress behavior checks passed**, including
+  permanent denial propagation through the hardened webhook handler; mocks
+  replaced DNS, TLS, and HTTP, so no real network security certification has
+  occurred. Changes remain confined to Frente 7.
+- Still required before production: native end-to-end HTTPS/TLS certificate
+  and DNS-pinning tests using controlled network fixtures; no external
+  connector should be enabled solely from mock-based evidence.
+
 ## Verification
 
 - Core: **9/9 tests** executed against current branch source in a separate V8 behavioral verification harness.
@@ -209,6 +235,6 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Real incoming authenticated API endpoint and native Node/HTTPS tests of the new `egress.mjs` pinned-address transport, including actual TLS verification and DNS rebinding under controlled test infrastructure. The implementation is present but unvalidated on a live network; do not enable external connectors until verified.
 - Integrate versioned event contracts across producers and consumers, expand validation to nested object schema and multi-action workflows.
 - Mount the new `admin-http.mjs` handler and `operator-panel.tsx` **only after** receiving the identity workstream's session and CSRF/origin adapters. Then typecheck/build the React panel and run E2E authorization tests.
-- Native tests, integration and security test matrices, cross-workstream integration contracts and production readiness checks.
+- Finish native Node integration/security suites and the HTTPS/TLS E2E network harness; integrate the identity, vault and cross-workstream contracts before production readiness.
 
 No edits to identity, CRM, HR, support, billing, email delivery or global infrastructure. No merges, PR, deployments or live external provider connections were initiated.
