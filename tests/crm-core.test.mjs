@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { crmText, crmUuid, crmEnum, crmAmountCents, crmDate, crmEmail, crmCommercialSignals, CRM_STAGES } from "../lib/crm/domain.ts";
+import { crmText, crmUuid, crmEnum, crmAmountCents, crmDate, crmEmail, crmCommercialSignals, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmPercent } from "../lib/crm/domain.ts";
 
 const orgA = "11111111-1111-4111-8111-111111111111";
 
@@ -39,4 +39,14 @@ test("Commercial risk is reproducible from activity, open tasks and renewal", ()
   const withPipeline = crmCommercialSignals({lastInteractionAt:"2026-10-14T12:00:00Z",overdueOpenTasks:0,renewalOn:"2026-10-25",hasActiveRenewalOpportunity:true},"2026-10-16");
   assert.equal(withPipeline.score,100);
   assert.equal(withPipeline.risk,"low");
+});
+
+test("Success plan completion and renewal classifications have bounded inputs", () => {
+  assert.equal(crmPercent("100"),100);
+  assert.equal(crmPercent("0"),0);
+  assert.throws(()=>crmPercent("101"));
+  assert.throws(()=>crmPercent("20.5"));
+  assert.equal(crmEnum("renewal",CRM_OPPORTUNITY_TYPES,"tipo"),"renewal");
+  assert.equal(crmEnum("completed",CRM_PLAN_STATES,"estado"),"completed");
+  assert.throws(()=>crmEnum("cancelled",CRM_PLAN_STATES,"estado"));
 });
