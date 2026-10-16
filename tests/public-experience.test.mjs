@@ -712,3 +712,20 @@ test("browser QA records uncaught JavaScript errors exactly once", () => {
   assert.doesNotMatch(qa, /assert\.equal\(runtimeErrors\.length, errorsBefore/);
   assert.doesNotMatch(qa, /const errorsBefore = runtimeErrors\.length/);
 });
+
+
+test("fictitious demo remains noindex even when marketing QA is indexable", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const demo = file(area + "demo/page.tsx");
+  assert.match(qa, /path === "\/garciloga\/demo" \|\| !indexableRelease/);
+  assert.match(qa, /GARCILOGA_EXPECT_INDEXABLE === "1"/);
+  assert.match(qa, /assert\.doesNotMatch\(robots \?\? "", \/noindex\/i/);
+  assert.match(demo, /robots: \{ index: false, follow: false \}/);
+});
+
+test("browser QA covers small Android viewport breakpoints", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /widths = \[320, 360, 375, 390, 412, 768, 1024, 1440\]/);
+  assert.match(docs, /320, 360, 375, 390, 412, 768, 1024 y 1440/);
+});

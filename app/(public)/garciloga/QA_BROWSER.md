@@ -13,7 +13,7 @@ Preparación de pruebas de solo lectura. No realiza merges, despliegues, autenti
 
 ## Cobertura automatizada preparada, todavía NO ejecutada
 
-- Chromium, Firefox, WebKit; resoluciones 320, 375, 768, 1024, 1440.
+- Chromium, Firefox, WebKit; resoluciones 320, 360, 375, 390, 412, 768, 1024 y 1440.
 - Once rutas públicas, códigos HTTP, H1, meta noindex y overflow horizontal.
 - Capturas a 375 y 1440 píxeles y reporte JSON fuera del repositorio. Cada intento HTTP de escritura bloqueado se registra como fallo en `blocked-http-write`; las peticiones GET a `/api/**` se bloquean y se reportan como `blocked-api-read`. Las excepciones JS aparecen una sola vez con su ruta de origen, sin datos de solicitudes ni información personal.
 - Selector de etapa, cambio de perspectiva, pestañas, filtros y FAQ.
@@ -29,9 +29,9 @@ Preparación de pruebas de solo lectura. No realiza merges, despliegues, autenti
 El script es optativo; no se incorpora al pipeline ordinario y requiere una URL local o una vista previa autorizada.
 **Protección de destino:** sólo localhost está permitido por defecto. Una vista previa externa HTTPS necesita GARCILOGA_ALLOW_EXTERNAL_QA=1 además de su URL expresamente autorizada. Nunca usar producción como destino de estas pruebas.
 
-- Se incluye un estilo específico para contraste forzado de Windows; validar con la opción del sistema activada, además de los cinco tamaños y el uso con teclado.
+- Se incluye un estilo específico para contraste forzado de Windows; validar con la opción del sistema activada, además de los ocho tamaños y el uso con teclado.
 
-- El script cubre 11 rutas (incluidas 4 fichas por módulo), valida exactamente un H1 por ruta y comprueba noindex de la vista previa salvo si GARCILOGA_EXPECT_INDEXABLE=1 se establece tras autorización de publicación.
+- El script cubre 11 rutas (incluidas 4 fichas por módulo), valida exactamente un H1 por ruta y exige noindex permanente para la demo ficticia. Para las demás páginas, GARCILOGA_EXPECT_INDEXABLE=1 sólo debe activarse tras autorización de publicación.
 - También ejercita deep links ?etapa=solucion y ?area=soporte, navegación de pestañas por teclado con End y cierre del menú móvil mediante Escape.
 
 ## Auditoría automática opcional y errores de JavaScript

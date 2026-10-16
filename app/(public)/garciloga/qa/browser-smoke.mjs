@@ -41,7 +41,8 @@ const urls = ["/garciloga", "/garciloga/modulos",
   "/garciloga/modulos/formacion", "/garciloga/modulos/soporte",
   "/garciloga/recorrido", "/garciloga/demo", "/garciloga/preguntas",
   "/garciloga/planes", "/garciloga/contacto"];
-const widths = [320, 375, 768, 1024, 1440];
+// Cover compact Android layouts, 360/390/412px handsets, tablets and desktop.
+const widths = [320, 360, 375, 390, 412, 768, 1024, 1440];
 const directory = await mkdtemp(join(tmpdir(), "garciloga-public-qa-"));
 const report = { origin: url.origin, visited: [], errors: [], audits: [], screenshots: directory, vitals: [] };
 
@@ -92,10 +93,13 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           assert.ok(response?.ok(), "HTTP not successful");
           await page.locator("main h1").first().waitFor();
           assert.equal(await page.locator("main h1").count(), 1, "Expected one page heading");
-          // Marketing preview pages must remain unindexed until expressly released.
-          if (process.env.GARCILOGA_EXPECT_INDEXABLE !== "1") {
-            const robots = await page.locator('meta[name="robots"]').first().getAttribute("content");
+          // Fictitious demos must NEVER be indexed, even in a later approved release.
+          const robots = await page.locator('meta[name="robots"]').first().getAttribute("content");
+          const indexableRelease = process.env.GARCILOGA_EXPECT_INDEXABLE === "1";
+          if (path === "/garciloga/demo" || !indexableRelease) {
             assert.match(robots ?? "", /noindex/i, "Unexpected indexable preview");
+          } else {
+            assert.doesNotMatch(robots ?? "", /noindex/i, "Expected authorized indexable metadata");
           }
           const overflow = await page.evaluate(() =>
             document.documentElement.scrollWidth - document.documentElement.clientWidth);
