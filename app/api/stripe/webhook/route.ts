@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import {randomUUID} from "node:crypto";
 import {stripeRuntimeMode} from "../../../../lib/stripe-payment-gates";
+import {stripePaidInvoiceBreakdown} from "../../../../lib/stripe-finance-invoice";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -272,6 +273,17 @@ export async function POST(req: Request) {
     if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
       const notifiedInvoice = event.data.object as Stripe.Invoice;
       const invoice = await stripe.invoices.retrieve(notifiedInvoice.id!);
+      if(event.type==="invoice.paid"){
+        // Do not equate payments, taxes, fees or CFDI: persist source amounts only.
+        const statement=stripePaidInvoiceBreakdown(invoice);
+        if(!statement)throw Error("STRIPE_FINANCE_RECONCILIATION_REQUIRED");
+        const {data:recorded,error:financeError}=await admin.rpc("finance_record_stripe_invoice",{
+          p_invoice_id:statement.invoiceId,p_customer_id:statement.customerId,
+          p_total_cents:statement.totalCents,p_base_cents:statement.baseCents,
+          p_tax_cents:statement.taxCents,p_paid_cents:statement.paidCents
+        });
+        if(financeError||recorded!==true)throw Error("STRIPE_FINANCE_LEDGER_UNAVAILABLE");
+      }
       const customerId = customerIdOf(invoice.customer);
       const invoiceLines = invoice.lines?.data ?? [];
       const aiTutorInvoice = invoiceLines.some((line) => {
