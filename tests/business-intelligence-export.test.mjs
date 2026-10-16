@@ -148,3 +148,20 @@ test('executive rows expose previous coverage and comparability status',()=>{
  assert.equal(row[7],'Sin datos');
  assert.match(csvExecutiveSummary(r),/stale_current/);
 });
+
+test('unrepresentable percentage is not exported as a fabricated numeric value',()=>{
+ const data=[
+  {organization_id:id,day:'2026-10-01',segment:'overall',metric:'revenue_cents',value:1},
+  {organization_id:id,day:'2026-10-02',segment:'overall',metric:'revenue_cents',value:Number.MAX_SAFE_INTEGER}
+ ];
+ const r=generateReport(data,{organizationId:id,from:'2026-10-02',to:'2026-10-02'});
+ const row=summaryTable(r).rows.find(x=>x[3]==='Ingresos confirmados (centavos MXN)');
+ assert.equal(row[5],Number.MAX_SAFE_INTEGER);
+ assert.equal(row[6],1);
+ assert.equal(row[7],'Sin datos');
+ assert.equal(row[16],'unsafe_ratio');
+ const csv=csvExecutiveSummary(r);
+ assert.match(csv,/unsafe_ratio/);
+ assert.ok(!csv.includes('Infinity'));
+ assert.ok(!csv.includes('NaN'));
+});
