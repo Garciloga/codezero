@@ -155,5 +155,18 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    // A successfully created external schedule must NOT be auto-retried.
    assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[req,x.claim1]),false);
   });
+  await t.test('owner deactivation during provider call requires reconciliation',async()=>{
+   // Synthetic fixture-only operator resolution; real review remains manual.
+   await db.query("update public.billing_seat_reduction_intents set status='cancelled' where stripe_subscription_id='sub_bbb222' and status='needs_reconciliation'");
+   await db.query('delete from public.billing_test_reservations where organization_id=$1',[x.org2]);
+   const req='b240ea22-2222-4222-8222-222222222225';
+   const token='b250ea22-2222-4222-8222-222222222225';
+   assert.equal(await rpc(enqueue,args(req,x.org2,x.actor2,'sub_bbb222',5)),req);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[req,token]),true);
+   await db.query("update public.profiles set status='inactive' where id=$1",[x.actor2]);
+   assert.equal(await rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[req,token,'sub_sched_revoked222',true]),true);
+   const result=(await db.query('select status,schedule_id,last_error_code from public.billing_seat_reduction_intents where id=$1',[req])).rows[0];
+   assert.deepEqual(result,{status:'needs_reconciliation',schedule_id:'sub_sched_revoked222',last_error_code:'CONTRACT_CHANGED_AFTER_STRIPE'});
+  });
  }finally{await db.close();}
 });
