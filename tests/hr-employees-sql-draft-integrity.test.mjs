@@ -59,3 +59,17 @@ test("both HR domain and SQL block email changes after an invitation request", (
   assert.match(source, /row\.invitationStatus !== "prepared"/);
   assert.match(source, /HR_IDENTITY_EMAIL_LOCKED/);
 });
+
+
+test("lifecycle signals use latest HR transitions, not unrelated employee edits", () => {
+  const schema=draft("20261016_hr_records.DRAFT.sql");
+  const workflows=draft("20261016_hr_workflows.DRAFT.sql");
+  const contract=fs.readFileSync(new URL("../lib/hr-employees/lifecycle-contract.ts",import.meta.url),"utf8");
+  const route=fs.readFileSync(new URL("../app/api/hr-employees/[organizationId]/lifecycle/route.ts",import.meta.url),"utf8");
+  assert.match(schema,/create index hr_events_lifecycle_latest/);
+  assert.equal(unique(workflows,"create function public.hr_latest_lifecycle_versions("),1);
+  assert.match(workflows,/e.action in \('terminated','reactivated'\)/);
+  assert.match(contract,/latestLifecycleVersion !== event.version/);
+  assert.match(route,/hr_latest_lifecycle_versions/);
+  assert.match(route,/latestTransition/);
+});
