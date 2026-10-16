@@ -158,3 +158,29 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 4. Ampliar filtrado/búsqueda con límites y contratos de integración propios del CRM; no introducir implementaciones de BI, soporte, identidad o notificaciones.
 5. Registrar resultados por SHA en este checkpoint. **No declarar 100% ni responder `terminado`** hasta aprobar todos los flujos y gates.
 
+
+## Continuación CRM · corrección SQL y guardas estáticas (2026-10-16)
+
+### Verificación del estado de partida y límites
+- Rama recuperada en `a8f1e219244bfe7d7d694cb28ce033a89704d386`, 55 commits delante de `main`.
+- El contenedor de ejecución tiene Node 22 y TypeScript, pero **no tiene acceso DNS a GitHub** para obtener un checkout privado, ni contiene PGlite ni PostgreSQL. No hay un worktree físico que permita ejecutar `npm test`, `npm run typecheck`, `npm run build` o las migraciones desde un checkout autenticado.
+- Permanecen fuera de alcance producción, Supabase QA compartido, PR #76 y otros frentes. No se aplicó ninguna migración.
+
+### Error bloqueante detectado y corregido
+- El wrapper SQL `public.crm_convert_lead` en `supabase/migrations/20261016130000_crm_leads_onboarding.sql` tenía un delimitador inválido `as $ ... $;` en lugar de `as $$ ... $$;`. Esto habría detenido la aplicación de la migración.
+- Se corrigió el archivo efectivamente en la rama: commit `429abb7604ae0bb9bccda0bb3a31c4f6cba6dfcd`. Se verificó releyendo el contenido actual y comprobando los seis archivos de migraciones.
+- La implementación privilegiada sigue en `crm_private`; el wrapper público sigue siendo `SECURITY INVOKER`. No se modificó su comportamiento de negocio ni la autorización.
+
+### Regresión añadida y verificación
+- Nuevo `tests/crm-migrations-contract.test.mjs` incluido en el glob preexistente `tests/*.test.mjs`, sin cambios globales de scripts. Revisa delimitadores de SQL, transacciones, nombres de tablas exclusivos CRM, políticas de acceso por organización, wrappers invocadores, vistas `security_invoker` y evidencia append-only.
+- Tiene casos negativos que verifican que un wrapper con delimitadores simples o una función sin cierre se detectan.
+- **34 aserciones focalizadas** sobre el SQL remoto de las seis migraciones: PASS 34/34, ejecutadas en un runtime V8 de validación estática.
+- **6 casos del archivo de test nuevo**: PASS 6/6, ejecutando las funciones del test recuperadas de GitHub con contenido real de las seis migraciones en V8. No constituyen ejecución del runner `node --test` ni del motor PostgreSQL.
+- Consultado el commit del archivo de test: no hay statuses CI ni ejecuciones de workflow asociadas.
+
+### Bloqueos vigentes y siguiente trabajo exclusivo del CRM
+1. Obtener checkout autenticado independiente con dependencias instaladas, ejecutar el test real de migraciones y las pruebas `crm-core`, `crm-forecast`, `crm-health`, `crm-reports` en Node.
+2. Ejecutar el comprobador de RLS y transacciones `node scripts/crm-db-check.mjs` en PostgreSQL/PGlite desechable (NO Supabase QA compartido), corrigiendo únicamente CRM.
+3. Ejecutar TypeScript/Next build y E2E con aislamiento por empresa, edición de leads, reportes y playbooks, sin publicar.
+4. Seguir corrigiendo fallos verificables y mejorar rendimiento/accesibilidad/paginación propios del CRM. No declarar `terminado` hasta cerrar todas las pruebas y funcionalidades.
+
