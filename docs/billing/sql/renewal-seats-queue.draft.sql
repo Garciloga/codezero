@@ -140,23 +140,28 @@ returns boolean language plpgsql security invoker set search_path='' as $$
 declare
  v_id uuid;
  v_org uuid;
+ v_order_id uuid;
  v_intent public.billing_seat_reduction_intents;
  v_used integer;
  v_reason text;
 begin
  if p_id is null or p_claim_token is null then raise exception 'INVALID_CLAIM'; end if;
- select organization_id into v_org from public.billing_seat_reduction_intents
+ select organization_id,seat_order_id into v_org,v_order_id from public.billing_seat_reduction_intents
   where id=p_id and status='pending' and claim_token is null;
- if v_org is null then return false; end if;
+ if v_org is null or v_order_id is null then return false; end if;
 
- -- All capacity-sensitive actions must serialize on the organization lock.
+ -- Serialize with sync_company_seat_subscription: ORDER -> ORG -> INTENT.
+ -- The initial lookup is not trusted until checked again after all locks.
+ perform 1 from public.company_seat_orders where id=v_order_id for update;
+ if not found then return false; end if;
  perform 1 from public.organizations where id=v_org and active for update;
  if not found then return false; end if;
 
  select * into v_intent from public.billing_seat_reduction_intents
   where id=p_id for update;
  if v_intent.id is null or v_intent.status<>'pending' or
-    v_intent.claim_token is not null or v_intent.organization_id<>v_org
+    v_intent.claim_token is not null or v_intent.organization_id<>v_org or
+    v_intent.seat_order_id<>v_order_id
  then return false; end if;
 
  v_used=public.company_seat_usage(v_org);
@@ -210,6 +215,7 @@ returns boolean language plpgsql security invoker set search_path='' as $$
 declare
  v_id uuid;
  v_org uuid;
+ v_order_id uuid;
  v_intent public.billing_seat_reduction_intents;
  v_reason text;
 begin
@@ -217,15 +223,21 @@ begin
  if p_confirmed and (p_schedule_id is null or p_schedule_id !~ '^sub_sched_[A-Za-z0-9_]+$')
  then raise exception 'INVALID_STRIPE_SCHEDULE'; end if;
 
- select organization_id into v_org from public.billing_seat_reduction_intents
+ select organization_id,seat_order_id into v_org,v_order_id
+  from public.billing_seat_reduction_intents
   where id=p_id and status='processing' and claim_token=p_claim_token;
- if v_org is null then return false; end if;
+ if v_org is null or v_order_id is null then return false; end if;
 
+ -- The Stripe call happened outside this transaction. Serialize with any
+ -- concurrent subscription update using the same ORDER -> ORG -> INTENT locks.
+ perform 1 from public.company_seat_orders where id=v_order_id for update;
+ if not found then return false; end if;
  perform 1 from public.organizations where id=v_org for update;
  if not found then return false; end if;
  select * into v_intent from public.billing_seat_reduction_intents
   where id=p_id for update;
  if v_intent.id is null or v_intent.organization_id<>v_org or
+    v_intent.seat_order_id<>v_order_id or
     v_intent.status<>'processing' or v_intent.claim_token<>p_claim_token
  then return false; end if;
 
