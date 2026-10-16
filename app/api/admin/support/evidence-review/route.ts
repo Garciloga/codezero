@@ -34,9 +34,14 @@ export async function GET() {
   const paths = (rows ?? []).map(row=>row.storage_path);
   let referencedPaths:string[] = [];
   if (paths.length) {
-    const {data:references,error:referenceError} = await admin.from('support_tickets')
-      .select('evidence_path').in('evidence_path',paths);
-    if (referenceError) return new Response(null,{status:503,headers:privateHeaders});
+    const {data:references,error:referenceError,count:referenceCount} = await admin.from('support_tickets')
+      .select('evidence_path',{count:'exact'}).in('evidence_path',paths).limit(1001);
+    // Supabase/PostgREST may truncate results. Never infer that an object is unlinked
+    // unless every matching ticket reference was actually returned.
+    if (referenceError || referenceCount === null || referenceCount === undefined ||
+        referenceCount !== (references?.length ?? 0)) {
+      return new Response(null,{status:503,headers:privateHeaders});
+    }
     referencedPaths = [...new Set((references ?? []).map(row=>row.evidence_path)
       .filter((p):p is string=>typeof p==='string'))];
   }
