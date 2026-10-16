@@ -193,7 +193,7 @@ export class HrEmployeeLedger {
   private uniqueGeneratedId(): string {
     const candidate = this.makeId();
     if (!uuid.test(candidate) || this.records.has(candidate) ||
-        this.history.some(event => event.id === candidate) ||
+        this.history.some(event => event.id === candidate || event.data.requestId === candidate) ||
         this.licenses.some(event => event.id === candidate))
       throw new HrError("HR_ID_COLLISION");
     return candidate;
@@ -306,7 +306,7 @@ export class HrEmployeeLedger {
         !uuid.test(receipt.requestId) || !uuid.test(receipt.organizationId) ||
         !uuid.test(receipt.employeeId) ||
         receipt.organizationId !== organizationId || receipt.employeeId !== employeeId ||
-        receipt.requestId !== requested.id || receipt.expectedVersion !== row.version ||
+        receipt.requestId !== requested.data.requestId || receipt.expectedVersion !== row.version ||
         receipt.verifiedEmail !== row.email || typeof receipt.verifierToken !== "string" ||
         !receipt.verifierToken || !this.verifyIdentityAcceptance(receipt)) {
       throw new HrError("HR_IDENTITY_PROOF_REQUIRED");
@@ -325,8 +325,11 @@ export class HrEmployeeLedger {
     if (rows.some(row => row.status !== "pending" || row.invitationStatus !== "prepared")) throw new HrError("HR_INVITATION_STATE");
     return this.atomic(() => rows.map(row => {
       row.invitationStatus = "requested"; row.version++; row.updatedAt = this.now();
-      const event = this.record(actor, row, "invitation_requested", {});
-      return { employeeId: row.id, email: row.email, requestId: event.id };
+      // SQL returns the durable intention ID, not the audit event ID.
+      // Keep the same requestId contract in the pure in-memory ledger.
+      const requestId = this.uniqueGeneratedId();
+      this.record(actor, row, "invitation_requested", { requestId });
+      return { employeeId: row.id, email: row.email, requestId };
     }));
   }
   terminate(actor: HrActor, organizationId: string, employeeId: string,
