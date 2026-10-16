@@ -84,3 +84,9 @@ Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores
 - La página de preferencias lista únicamente los próximos 20 trabajos futuros propios, sin destinatarios ni contenido sensible; permite cancelar y muestra respuesta localizada en es/en/pt/fr.
 - Se añadieron una prueba PostgreSQL de cancelación, reintentos de cancelación y aislamiento de usuario, y tres pruebas de contrato estático. Ambas suites requieren ejecución real de `npm test` desde un worktree con dependencias. El SQL DRAFT no se ha aplicado y el proveedor permanece apagado.
 - Hasta verificar en PostgreSQL local y ejecutar CI no se debe considerar la funcionalidad certificada. No se modificaron archivos ajenos a notificaciones ni producción.
+
+### Ciclo: deduplicación segura entre empresas
+- Problema concreto detectado: la restricción de outbox `unique(user_id,event_key)` descartaba avisos legítimos cuando un mismo usuario recibía el mismo `event_key` de dos organizaciones distintas.
+- Solución dentro del SQL **borrador, sólo QA**: `unique nulls not distinct(user_id,organization_id,event_key)` (PostgreSQL >=15). Distingue avisos por empresa, pero considera `NULL` una organización válida para la deduplicación de avisos globales.
+- Ampliación de `tests/notification-email-db.test.mjs`: prueba de mismo evento en dos organizaciones distintas y sin organización; duplicados de la misma empresa y de aviso global deben fallar. Se actualizó la prueba estática del contrato; no se modificaron productores de otros frentes.
+- Esta prueba **no se ha ejecutado con PostgreSQL**. Faltan las mismas puertas de QA: dependencias PGlite, npm test, typecheck, compilación y pruebas E2E. Sin cambios en migraciones activas ni producción.

@@ -174,3 +174,27 @@ test('scheduled email can be cancelled only by owner before first claim',async()
   assert.equal((await db.query('select id from public.claim_notification_email_batch(10)')).rows.length,0);
  }finally{await db.close();}
 });
+
+test('deduplication distinguishes tenant IDs and treats a missing tenant consistently',async()=>{
+ const db=await setup();
+ try{
+  const secondOrg='a93e4567-e89b-42d3-a456-426614174002';
+  await db.query('insert into public.organizations(id,active) values($1,true)',[secondOrg]);
+  const insert=(id,tenant,key)=>db.query(
+   "insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category) values($1,$2,$3,$4,'ticket')",
+   [id,user,tenant,key]
+  );
+  await insert(ids[0],org,'same-event:1');
+  await insert(ids[1],secondOrg,'same-event:1');
+  await insert(ids[2],null,'same-event:1');
+  await assert.rejects(insert(ids[3],org,'same-event:1'),/duplicate key/i);
+  await assert.rejects(insert(ids[4],null,'same-event:1'),/duplicate key/i);
+  await insert(ids[5],org,'different-event:1');
+  const {rows}=await db.query(
+   "select organization_id,event_key from public.notification_email_outbox where user_id=$1 order by event_key,id",
+   [user]
+  );
+  assert.equal(rows.length,4);
+  assert.equal(rows.filter(r=>r.event_key==='same-event:1').length,3);
+ }finally{await db.close();}
+});

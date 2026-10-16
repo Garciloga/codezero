@@ -50,7 +50,7 @@ test('templates never embed source content and support four languages',()=>{
 });
 test('database draft denies direct outbox access and deduplicates concurrent claims',()=>{
  const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
- assert.match(sql,/unique\s*\(user_id,event_key\)/);
+ assert.match(sql,/unique nulls not distinct\(user_id,organization_id,event_key\)/);
  assert.match(sql,/enable row level security/g);
  assert.match(sql,/for update skip locked/);
  assert.match(sql,/security invoker/);

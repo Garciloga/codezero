@@ -25,7 +25,7 @@ create table if not exists public.notification_email_outbox (
  last_error_code text check(last_error_code is null or length(last_error_code)<=64),
  accepted_at timestamptz,
  created_at timestamptz not null default now(),
- unique(user_id,event_key)
+ constraint notification_email_outbox_tenant_event_key unique nulls not distinct(user_id,organization_id,event_key)
 );
 create index if not exists notification_email_outbox_pending_idx
  on public.notification_email_outbox(status,next_attempt_at,scheduled_for,created_at);
