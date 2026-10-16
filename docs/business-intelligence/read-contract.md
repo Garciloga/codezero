@@ -88,3 +88,9 @@ La versión gráfica incorpora una tabla de tendencia diaria accesible con el in
 Una métrica de corte (usuarios, empleados, clientes, suscripciones) **no debe mostrar una variación porcentual** si su observación más reciente no corresponde al último día del período actual o anterior. El motor conserva los valores disponibles, pero marca la variación como `No comparable` con una causa: `missing_current`, `missing_previous`, `stale_current`, `stale_previous`, `zero_baseline` o `valid`. Los flujos sólo tienen porcentaje cuando ambos totales están completos y la base anterior es distinta de cero. La respuesta tipada incluye cobertura y última observación en **ambos períodos**.
 
 Los reportes ejecutivos CSV/XLSX ofrecen **17 columnas**, con cobertura/fecha anterior y estado de comparación añadidos a las trece existentes. Los números crudos `revenue_cents` se exportan en centavos exactos (`MXN_cents`); exclusivamente en la interfaz se presentan como pesos (`MXN`), dividiendo mediante aritmética entera. No convertir el entero exportado a pesos una segunda vez dentro de BI.
+
+## Precisión y estados de comparación (16 octubre 2026)
+
+El cambio porcentual se calcula a partir de enteros seguros con aritmética `BigInt` y se redondea a 0.1 puntos porcentuales, sin usar divisiones en coma flotante para el cociente intermedio. Si los datos son válidos pero el porcentaje redondeado excede la representación segura, BI devuelve `changePct=null` y estado `unsafe_ratio`; no sustituye el porcentaje por cero ni altera las métricas monetarias originales. Otros estados de no comparabilidad siguen siendo: `missing_current`, `missing_previous`, `stale_current`, `stale_previous`, `zero_baseline`.
+
+La calidad `availableMeasures` informa indicadores que contienen valores, mientras que `comparableMeasures` informa cuántos tienen una variación interperíodo calculable. Ambas cuentan métricas de la organización seleccionada, no un porcentaje de preparación del producto.

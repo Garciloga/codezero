@@ -159,3 +159,15 @@ Un checkout completo para el `tsc` del proyecto y build Next.js; RLS verificada 
 **Preflight read-only Supabase QA:** PostgreSQL **17.11**; `public.bi_daily_metrics_v1` y `public.organization_bi_daily_v1` **siguen ausentes** en `garciloga-qa` al consultar `to_regclass`. No se ejecutó DDL. El modo real **no** está listo ni habilitado; no puede probarse RLS de esos objetos hasta que exista la vista aprobada y datos de test.
 
 Sin modificaciones a otros dominios, merges, activación de producción ni cambios de base de datos.
+
+## Ciclo de precisión porcentual y comparabilidad — 16 octubre 2026
+
+**Cambios reales en la rama BI:**
+- El cálculo de `changePct` utiliza ahora `preciseChangePercent(value,previous)` con `BigInt` para conservar la precisión de enteros seguros. La salida se redondea a décimas con empates hacia +∞ (equivalente al redondeo `Math.round` anterior). Los valores originales de origen no se modifican.
+- Si la variación excede el rango seguro, `changePct=null` y el nuevo estado `comparisonStatus='unsafe_ratio'` explica por qué no debe mostrarse un porcentaje numérico. La interfaz muestra la causa.
+- La sección de calidad distingue `availableMeasures` de `comparableMeasures` y expone `notComparableMeasures`; evita confundir un dato existente con una comparación histórica válida.
+- Suite BI ampliada con condiciones de redondeo exacto, cocientes extremos, variaciones imposibles de representar y calidad de comparabilidad. El exportador ejecutivo ya transporta `unsafe_ratio` y `Sin datos` sin perder los montos de entrada.
+
+**Evidencia de este ciclo:** 26/26 pruebas del motor y cálculos ejecutadas en evaluador JS aislado desde el código de la rama; 5/5 comprobaciones de exportación para un caso extremo realista de regresión numérica (valores sintéticos); 4/4 pruebas estáticas de calidad de UI/tipos. **No** equivalen a `node --test` de toda la rama, `npm test` del repo, `tsc`, build Next.js o E2E. No se tocó Supabase.
+
+**Bloqueos de entrega inalterados:** aún no existe el modelo de lectura BI v1 en Supabase QA, no hay fuentes de producción certificadas, falta probar RLS A/B autenticado, build, E2E y carga. Ningún merge ni despliegue.
