@@ -1,53 +1,47 @@
-# Garciloga · Frente 6 · Portal público y experiencia visual
-Fecha: 2026-10-16
-Rama exclusiva: `workstream/public-experience`
+# Garciloga — Frente 6: Portal público y experiencia visual
+Fecha: 2026-10-16 · Rama exclusiva: `workstream/public-experience`
 Repositorio: `Garciloga/codezero`
 
-## Estado verificable de la rama
+## Último estado verificado
 
-Última rama base observada: `main` = `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`.
-Commits de este frente antes de este checkpoint:
-- `2440266d911a97baa50841c81a2d05d5fddd4e03`: landing, módulos, demo, planes y contacto.
-- `3c217ef8b8508f15abc5dc27ff97c656f32912a0`: importación de precios y enlaces de demo.
-- `1500729ad2031ecd33c9015fb9c805272e127281`: checkpoint inicial.
-- `610ce61d9be9f12cc2eb9314127c1b46dde42408`: fichas de cada módulo, decisiones ficticias guiadas, navegación accesible y estados propios de carga/error/404.
-- `0320e1236bb7f2606ba485a6253771f397a040a3`: pruebas estructurales ampliadas.
-- `1b00570eac1b9c77bd701d90d9d50748ab1265d3`: protección SEO sin indexación por defecto y estado de deep links.
+- `main` observado: `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`.
+- Último commit de código/pruebas antes de actualizar este checkpoint: `08932362698f25423eedda082588b6b220264c31`.
+- La rama está 13 commits por delante y 0 por detrás de `main`; 20 archivos cambiados, **todos** dentro de `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`.
+- No hay merges, PR ni despliegues autorizados o ejecutados.
 
-## Implementado dentro de `app/(public)/garciloga/**`
+## Funcionalidades desarrolladas
 
-- Landing empresarial autónoma: `/garciloga`.
-- Catálogo de módulos: `/garciloga/modulos`.
-- 4 fichas con URL, metadatos y generación estática: `/garciloga/modulos/[id]` para personas, relaciones, formación y soporte.
-- Demo `/garciloga/demo` con 4 escenarios, pestañas con navegación por teclado, filtros, decisiones ilustrativas, retroalimentación y recorrido sincronizado. Datos completamente ficticios; no hay operaciones de API ni persistencia.
-- Planes `/garciloga/planes` que sólo leen el catálogo comercial existente mediante `getPublicPlans()`; si falla, no muestran importes inventados.
-- Contacto `/garciloga/contacto` mediante mailto, sin formulario que transmita ni almacene datos.
-- Navegación de rutas con enlace activo y estilos propios en CSS Module.
-- `loading.tsx`, `error.tsx` y `not-found.tsx` sin cambiar componentes compartidos.
-- Metadatos SEO propios y noindex por defecto. Variable `GARCILOGA_PUBLIC_EXPERIENCE_INDEX=1` permite habilitar indexación de páginas de marketing solo en publicación autorizada; la demo conserva noindex.
-- Pruebas de estructura dentro de `tests/public-experience.test.mjs`.
+Conservar lo documentado en el checkpoint previo: landing `/garciloga`, módulos `/garciloga/modulos`, fichas individuales `/garciloga/modulos/[id]`, demostración `/garciloga/demo`, planes aprobados `/garciloga/planes`, contacto `/garciloga/contacto`, CSS propio, pantallas de carga/error/404 y metadatos con **noindex por defecto**.
 
-## Verificaciones efectuadas
+### Ciclo nuevo (continuación)
 
-1. Comprobación de GitHub `main...workstream/public-experience`: todos los archivos modificados pertenecen a este frente; no hay merges.
-2. 8 pruebas estructurales ejecutadas sobre el contenido exacto de la rama, mediante un ejecutor JavaScript aislado que reproduce los assertions de `tests/public-experience.test.mjs`: 8/8 pasan. NO equivale a haber ejecutado `node --test` en una copia completa.
-3. 14 controles complementarios de rutas, roles ARIA, metadatos, no checkout, privacidad, responsive y aislamiento: 14/14 satisfactorios.
-4. Resolución estática de dependencias: 25 importaciones relativas comprobadas contra el árbol real de GitHub, 0 rutas faltantes en 14 archivos TS/TSX públicos.
-5. GitHub Actions: sin ejecuciones CI reportadas para esta rama; tampoco se han efectuado compilación o pruebas de navegador.
+1. `8fc0ea67b84e1406718332840471931497b1f26f`: nueva ruta `/garciloga/recorrido` con escenario narrativo completamente ficticio y cuatro etapas (RR. HH., CRM, formación, soporte), selector “Situación / Próximo paso”, progreso nativo y navegación mediante botones accesibles. La portada y menú local enlazan al recorrido; las tarjetas de módulos enlazan a sus fichas; la demo muestra el recuento filtrado mediante un estado accesible.
+2. `13898ce7482f8adc288cb7f738def54d3f16e08f`: pruebas estructurales del recorrido, metadatos noindex, responsive y escenarios.
+3. `2540c68549bddb7184c5211e42d7d7e4eb03a490`: navegación contextual desde cada etapa hacia la ficha correspondiente y la demo, con enlaces inversos desde fichas al paso narrativo.
+4. `1db7d690921efa7d15d353c55d79ba28afb10587`: prueba de navegación de ida y vuelta.
+5. `c35d4fc4aa0e1d28d5621148f2826f7e7cf0cebf`: corrección de contraste de texto pequeño en la hoja de estilos exclusiva.
+6. `08932362698f25423eedda082588b6b220264c31`: prueba automatizable de contraste WCAG AA para cuatro pares de texto/fondo.
 
-## Pendientes técnicos — no declarar 100%
+### Verificación efectuada
 
-1. Obtener checkout completo en worktree independiente y ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`. Entorno actual sin acceso de red al repositorio privado; por ello no se ha podido clonar ni compilar.
-2. Pruebas reales de interfaz en Chromium, Firefox y WebKit; teclado/lector de pantalla, 200% zoom y viewport 320/375/768/1024/1440.
-3. Auditoría WCAG/axe y medición Lighthouse/Core Web Vitals con aplicación ejecutándose.
-4. Revisar los recorridos contra el backend real sólo en modo lectura y corregir las discrepancias de marketing con el estado productivo, sin invadir otros frentes.
-5. Comprobar experiencia de usuarios autenticados: el `VivoShell` compartido no incluye aún `/garciloga` en sus rutas públicas. **Requiere coordinación con el dueño del shell compartido**; no cambiarlo desde este frente.
-6. Preparar previsualización de Vercel solo con autorización explícita; nunca hacer despliegue, merge ni alteración de producción sin permiso.
+- Los 12 casos estructurales existentes pasaron sobre el código real recuperado de GitHub, ejecutando sus aserciones JavaScript por grupos; se completó la cobertura sin fallos.
+- El decimotercer caso de contraste WCAG AA pasó contra el CSS actualizado.
+- Modelo narrativo comprobado al ejecutar una adaptación JS de su contenido TypeScript: 4 etapas, 4 áreas únicas, enlaces de entrada válidos, fallback a la primera etapa y todas las propiedades completas.
+- Confirmada por API de GitHub la exclusividad de archivos del frente, sin modificaciones compartidas.
+- No equivalen a `node --test` ni a una ejecución de la aplicación completa; pruebas estructurales y semánticas de código solamente.
+- GitHub Actions no reporta ejecuciones para la rama; tampoco statuses de CI.
 
-## Continuidad
+## Bloqueos y próximos pasos
 
-Si el usuario escribe «Continúa», releer este archivo y las versiones actuales de `main` y `workstream/public-experience`; no asumir que permanecen iguales. Trabajar exclusivamente sobre `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. No tocar módulos internos de identidad, RRHH, CRM, soporte o facturación ni estilos/configuración comunes.
+1. **Build local no ejecutado**: el entorno aislado tiene Node v22 y TypeScript global, pero no hay una copia autenticada del repositorio ni `node_modules`. La conexión GitHub por terminal falló al resolver DNS; el conector GitHub sí permite leer/guardar código, pero no crear un `git worktree` local. No presentar pruebas de build como aprobadas.
+2. Ejecutar, cuando se disponga del checkout independiente: `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`.
+3. Verificar en navegador real (Chromium, Firefox, WebKit) la navegación, anchuras 320/375/768/1024/1440, zoom 200%, teclado, estados de error y movimiento reducido. Hacer auditoría axe/WCAG y Lighthouse/Core Web Vitals.
+4. Bloqueo entre frentes: el componente global `app/components/vivo-shell.tsx` todavía no clasifica `/garciloga` como ruta pública al navegar autenticado. **No modificar desde Frente 6**; solicitar coordinación con el responsable del shell, sin bloquear avances locales independientes.
+5. Revisar los mensajes de disponibilidad comercial frente a los módulos productivos antes de una publicación comercial; no prometer integraciones reales de los escenarios ficticios.
+6. Preparar preview de Vercel solo cuando el usuario autorice expresamente desplegar. No fusionar ni modificar producción.
 
-Los tableros de muestra no constituyen datos reales ni disponibilidad comercial. Priorizar la experiencia visual navegable, pero **no publicar ni indexar por defecto**.
+## Regla al recibir “Continúa”
 
-Estado: **funcionalidades incrementales implementadas, validaciones integrales pendientes. No terminado.**
+Comparar HEAD real de `main` y `workstream/public-experience`; releer código y evitar trabajos duplicados. Sólo desarrollar en `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. Guardar nuevos commits y actualizar este checkpoint. Sin checkout, no afirmar pruebas de compilación/navegador. La respuesta “terminado” se reserva al 100% implementado y comprobado.
+
+Estado: **avance real en GitHub; pendientes integración visual y QA de ejecución. No terminado.**
