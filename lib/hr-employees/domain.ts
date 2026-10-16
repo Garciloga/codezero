@@ -31,6 +31,8 @@ export type IdentityAcceptanceReceipt = Readonly<{
   employeeId: string;
   identityUserId: string;
   requestId: string;
+  // Must be bound to requestId by the trusted Identity server adapter.
+  identityInvitationId: string;
   expectedVersion: number;
   verifiedEmail: string;
   verifierToken: string;
@@ -293,6 +295,8 @@ export class HrEmployeeLedger {
   }
   // Fail closed: only a trusted Identity adapter can validate its opaque proof.
   // Verifier must be bound server-side; defaults to rejecting every receipt.
+  // It must verify the explicit (org, employee, requestId, identityInvitationId)
+  // handoff correspondence as well as actual Auth confirmation.
   markInvitationAccepted(
     actor: HrActor, organizationId: string, employeeId: string,
     receipt?: IdentityAcceptanceReceipt,
@@ -303,7 +307,8 @@ export class HrEmployeeLedger {
       event.organizationId === organizationId && event.employeeId === employeeId &&
       event.action === "invitation_requested");
     if (!receipt || !requested || !uuid.test(receipt.identityUserId) ||
-        !uuid.test(receipt.requestId) || !uuid.test(receipt.organizationId) ||
+        !uuid.test(receipt.requestId) || !uuid.test(receipt.identityInvitationId) ||
+        !uuid.test(receipt.organizationId) ||
         !uuid.test(receipt.employeeId) ||
         receipt.organizationId !== organizationId || receipt.employeeId !== employeeId ||
         receipt.requestId !== requested.data.requestId || receipt.expectedVersion !== row.version ||
