@@ -12,7 +12,7 @@ const setup=[
 "create table public.organizations(id uuid primary key,active boolean not null default true);",
 "create table public.profiles(id uuid primary key,status text not null);",
 "create table public.organization_memberships(organization_id uuid not null references public.organizations(id),user_id uuid not null references public.profiles(id),role text not null,active boolean not null);",
-"create table public.company_seat_orders(id uuid primary key,requester_id uuid not null references public.profiles(id),organization_id uuid not null references public.organizations(id),stripe_subscription_id text not null,plan_name text not null,requested_seats integer not null,status text not null);",
+"create table public.company_seat_orders(id uuid primary key,requester_id uuid not null references public.profiles(id),organization_id uuid not null references public.organizations(id),stripe_subscription_id text not null,plan_name text not null,requested_seats integer not null,status text not null,updated_at timestamptz not null default now());",
 "create table public.organization_contracts(organization_id uuid primary key references public.organizations(id),reference text not null,plan_name text not null,seat_limit integer not null,valid_until timestamptz not null,active boolean not null);",
 "create table public.billing_test_reservations(organization_id uuid not null,seat_reservations integer not null);",
 "create function public.company_seat_usage(p_org uuid) returns integer language sql stable security invoker set search_path='' as $$select (select count(*)::integer from public.organization_memberships where organization_id=p_org and active)+coalesce((select sum(seat_reservations)::integer from public.billing_test_reservations where organization_id=p_org),0)$$;",
@@ -50,7 +50,7 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
   await db.query('insert into public.organizations(id) values ($1),($2)',[x.org1,x.org2]);
   await db.query("insert into public.profiles(id,status) values ($1,'active'),($2,'active')",[x.actor1,x.actor2]);
   await db.query("insert into public.organization_memberships values ($1,$3,'owner',true),($2,$4,'owner',true)",[x.org1,x.org2,x.actor1,x.actor2]);
-  await db.query("insert into public.company_seat_orders values ($1,$3,$5,'sub_aaa111','starter',7,'active'),($2,$4,$6,'sub_bbb222','pro',7,'active')",[x.order1,x.order2,x.actor1,x.actor2,x.org1,x.org2]);
+  await db.query("insert into public.company_seat_orders(id,requester_id,organization_id,stripe_subscription_id,plan_name,requested_seats,status) values ($1,$3,$5,'sub_aaa111','starter',7,'active'),($2,$4,$6,'sub_bbb222','pro',7,'active')",[x.order1,x.order2,x.actor1,x.actor2,x.org1,x.org2]);
   await db.query('insert into public.organization_contracts values ($1,$3,$5,7,$7,true),($2,$4,$6,7,$7,true)',[x.org1,x.org2,'sub_aaa111','sub_bbb222','starter','pro',year]);
   for(const [org,prefix] of [[x.org1,'c'],[x.org2,'d']]){
    for(let i=0;i<4;i++){
@@ -113,7 +113,16 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    await db.query("update public.organization_contracts set valid_until=now()-interval '1 minute' where organization_id=$1",[x.org1]);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
    await db.query("update public.organization_contracts set valid_until=now()+interval '30 days' where organization_id=$1",[x.org1]);
+   // A conflicting simultaneous seat-order edit cannot be silently overwritten.
+   await db.query('update public.company_seat_orders set requested_seats=6 where id=$1',[x.order1]);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'SEAT_ORDER_CHANGED');
+   let receiptCount=(await db.query('select count(*)::integer n from public.billing_seat_reduction_receipts')).rows[0].n;
+   assert.equal(receiptCount,0);
+   await db.query('update public.company_seat_orders set requested_seats=7 where id=$1',[x.order1]);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),true);
+   const quantities=await db.query('select id,requested_seats from public.company_seat_orders order by id');
+   assert.equal(quantities.rows.find(row=>row.id===x.order1).requested_seats,5);
+   assert.equal(quantities.rows.find(row=>row.id===x.order2).requested_seats,7);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),false);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_other111','sub_aaa111','sub_sched_abc','in_aaa111']),false);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[...r.slice(0,4),'in_wrong']),'RECEIPT_REPLAY_MISMATCH');
