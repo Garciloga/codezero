@@ -267,6 +267,19 @@ begin
     and valid_until>now() and valid_until>v_intent.effective_at)
  then raise exception 'CONTRACT_NOT_SYNCED'; end if;
 
+ -- The existing seat order is owned by Billing. Align it with the paid
+ -- contract IN THE SAME TRANSACTION as the first verified receipt.
+ -- A concurrent upgrade or a changed owner/plan must not be overwritten.
+ update public.company_seat_orders
+ set requested_seats=v_intent.target_seats,updated_at=now()
+ where id=v_intent.seat_order_id
+   and organization_id=v_intent.organization_id
+   and stripe_subscription_id=p_subscription
+   and requester_id=v_intent.requested_by
+   and plan_name=v_intent.plan_name and status='active'
+   and requested_seats=v_intent.current_seats;
+ if not found then raise exception 'SEAT_ORDER_CHANGED'; end if;
+
  insert into public.billing_seat_reduction_receipts(stripe_event_id,intent_id,stripe_subscription_id,invoice_id)
  values(p_stripe_event_id,p_intent,p_subscription,p_invoice);
  update public.billing_seat_reduction_intents set status='applied',updated_at=now() where id=p_intent;
