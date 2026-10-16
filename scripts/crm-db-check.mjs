@@ -44,7 +44,7 @@ try {
     create schema auth;
     grant usage on schema auth to authenticated,service_role;
     grant usage on schema public to anon,authenticated,service_role;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
     create function auth.uid() returns uuid language sql stable
       as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     create table public.profiles(
@@ -64,7 +64,7 @@ try {
     );
   `);
   for (const n of [1,2,3,4,5]) {
-    await db.query("insert into auth.users(id) values($1)",[uid(n)]);
+    await db.query("insert into auth.users(id,email_confirmed_at) values($1,now())",[uid(n)]);
     await db.query("insert into public.profiles(id,status) values($1,'active')",[uid(n)]);
   }
   await db.query("insert into public.organizations(id,name) values($1,'Compañía A'),($2,'Compañía B')",[orgA,orgB]);
@@ -122,6 +122,16 @@ try {
     await db.query("update public.profiles set status='disabled' where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
     await db.query("update public.profiles set status='active' where id=$1",[uid(5)]);
+    assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
+  });
+  await verified("unconfirmed email blocks direct CRM reads and writes despite active role",async()=>{
+    await db.query("update auth.users set email_confirmed_at=null where id=$1",[uid(5)]);
+    assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
+    await denied("unconfirmed manager cannot insert CRM lead",()=>actingAs(uid(5),()=>db.query(
+      "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Empresa no verificada','Contacto',$2)",
+      [orgA,uid(5)]
+    )));
+    await db.query("update auth.users set email_confirmed_at=now() where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
   });
   await denied("lead INSERT cannot forge a preconverted state",()=>actingAs(uid(1),()=>db.query(
