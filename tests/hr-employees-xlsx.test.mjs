@@ -124,3 +124,41 @@ test("XLSX rejects worksheet relationships that escape the allowed workbook dire
   assert.throws(() => previewEmployeeXlsx(zip(archive)), err =>
     err instanceof HrError && err.code === "HR_XLSX_INVALID");
 });
+
+function workbookWithNumericDate(serial, use1904 = false) {
+  const w = workbook([
+    header,
+    ["D01","Elena","elena@example.com","Analista","Ops","Centro","2000-01-01"],
+  ]);
+  w["xl/worksheets/sheet1.xml"] = w["xl/worksheets/sheet1.xml"]
+    .replace('<c r="G2" t="inlineStr"><is><t>2000-01-01</t></is></c>',
+      '<c r="G2"><v>' + serial + '</v></c>');
+  if (use1904) w["xl/workbook.xml"] = w["xl/workbook.xml"]
+    .replace("<workbook>", '<workbook><workbookPr date1904="1"/>');
+  return zip(w);
+}
+test("Excel 1900 numeric dates account for the leap-year bug without shifting January/February", () => {
+  for (const [serial, expected] of [
+    [1,"1900-01-01"], [59,"1900-02-28"],
+    [61,"1900-03-01"], [2958465,"9999-12-31"],
+  ]) {
+    const preview = previewEmployeeXlsx(workbookWithNumericDate(serial));
+    assert.equal(preview.valid.length, 1, "serial " + serial);
+    assert.equal(preview.valid[0].startDate, expected, "serial " + serial);
+  }
+});
+test("XLSX rejects Excel's fictitious 1900-02-29 numeric serial", () => {
+  assert.throws(() => previewEmployeeXlsx(workbookWithNumericDate(60)), error =>
+    error instanceof HrError && error.code === "HR_XLSX_INVALID");
+});
+test("Excel 1904 numeric dates permit zero and have an independent maximum", () => {
+  for (const [serial, expected] of [
+    [0,"1904-01-01"], [1,"1904-01-02"],
+    [2957003,"9999-12-31"],
+  ]) {
+    const preview = previewEmployeeXlsx(workbookWithNumericDate(serial,true));
+    assert.equal(preview.valid[0].startDate, expected, "serial " + serial);
+  }
+  assert.throws(() => previewEmployeeXlsx(workbookWithNumericDate(2957004,true)), error =>
+    error instanceof HrError && error.code === "HR_XLSX_INVALID");
+});
