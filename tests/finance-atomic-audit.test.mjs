@@ -25,7 +25,8 @@ test('manual finance entry form and RPC require an immutable request key',()=>{
   const sql=read('supabase/drafts/2026-10/20261011121000_internal_rbac_finance_mx_draft.sql');
   assert.match(ui,/name="request_key" value=\{randomUUID\(\)\}/);
   assert.match(route,/p_request_key:requestKey/);
-  assert.match(route,/IDEMPOTENCY_CONFLICT/);
+  assert.match(route,/financeRpcFailure\(error\)/);
+  assert.match(read('lib/finance-rpc-errors.ts'),/IDEMPOTENCY_CONFLICT/);
   assert.match(sql,/request_key uuid NOT NULL UNIQUE/);
   assert.match(sql,/pg_advisory_xact_lock/);
   assert.match(sql,/previous_entry\.status <> 'confirmed'/);
