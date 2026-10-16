@@ -249,3 +249,28 @@ test('expired or reclaimed worker can never finalize or overwrite the next attem
   assert.deepEqual(events.rows,[{attempt_no:2,status:'sending'},{attempt_no:2,status:'simulated'}]);
  }finally{await db.close();}
 });
+
+test('provider receipt IDs must match adapter contract at both table and finalize RPC',async()=>{
+ const db=await setup();
+ try{
+  const id=ids[0];
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'provider-id:1','ticket','sending',1,now())",
+   [id,user]
+  );
+  await assert.rejects(
+   db.query("update public.notification_email_outbox set provider_id='bad' where id=$1",[id]),
+   /check constraint|violates check/i
+  );
+  await db.exec('set role service_role');
+  const finish=async(provider)=>(await db.query(
+   "select public.finish_notification_email_attempt($1::uuid,1,'accepted',null,$2,null) as ok",
+   [id,provider]
+  )).rows[0].ok;
+  await assert.rejects(finish('bad'),/INVALID_NOTIFICATION_TRANSITION/);
+  await assert.rejects(finish('wrong id with spaces'),/INVALID_NOTIFICATION_TRANSITION/);
+  assert.equal(await finish('provider-valid-123'),true);
+  const stored=await db.query('select status,provider_id from public.notification_email_outbox where id=$1',[id]);
+  assert.deepEqual(stored.rows[0],{status:'accepted',provider_id:'provider-valid-123'});
+ }finally{await db.close();}
+});

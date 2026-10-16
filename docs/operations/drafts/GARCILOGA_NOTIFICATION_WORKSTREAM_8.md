@@ -111,3 +111,10 @@ Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores
 - Se añadió prueba PostgreSQL de vencimiento, recuperación al intento número 2, imposibilidad de finalizar desde intento número 1 y única finalización exitosa del nuevo intento, incluyendo verificación del historial.
 - La verificación local del módulo puro de decisiones de cuota volvió a dar **4/4 PASS**. Las pruebas SQL completas y de carrera multiconexión no se ejecutaron: PGlite/PostgreSQL y el checkout íntegro no están disponibles en este entorno.
 - Sin cambios de esquema activo, envíos externos, producción ni otros frentes. Este cambio sigue siendo exclusivamente DRAFT hasta QA.
+
+### Ciclo de integridad del proveedor — contrato único de identificadores
+- Defecto comprobado mediante revisión de código: el adaptador exigía identificadores de correo del proveedor con el patrón `^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$`, pero la tabla aceptaba cualquier cadena de 1 a 200 caracteres y la función de finalización también podía aceptar cadenas que no fueran reconocibles en el flujo de acuses.
+- Corregido el esquema **DRAFT** de `notification_email_outbox.provider_id`: validación en la columna y en `finish_notification_email_attempt` usando exactamente el contrato de los recibos y el adaptador, sin relajar los controles de identidad.
+- Añadida prueba PGlite para rechazar escrituras directas y confirmaciones con ID cortos o caracteres inválidos, además de aceptar y conservar un ID correcto. La suite PGlite queda en **11 pruebas definidas, 0 verificadas en ejecución**.
+- Verificación de contrato realizada sobre blobs GitHub: mismo patrón en tabla, RPC y adaptador; las entradas válidas/inválidas de ejemplo cumplen la expresión. Estos chequeos estáticos **no sustituyen** una ejecución de SQL ni garantizan que todo el checkout compile.
+- Este entorno no tiene `@electric-sql/pglite`, PostgreSQL, `psql` ni checkout instalados; por ello no se ejecutaron `npm ci`, `npm test`, `npm run typecheck` ni `npm run build`. Sigue pendiente la validación de un runtime integrado autorizado. No se activó envío real, ni se modificaron migraciones o producción.

@@ -21,7 +21,7 @@ create table if not exists public.notification_email_outbox (
  scheduled_for timestamptz not null default now(),
  next_attempt_at timestamptz not null default now(),
  locked_at timestamptz,
- provider_id text check(provider_id is null or length(provider_id)<=200),
+ provider_id text check(provider_id is null or provider_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'),
  last_error_code text check(last_error_code is null or length(last_error_code)<=64),
  accepted_at timestamptz,
  created_at timestamptz not null default now(),
@@ -101,7 +101,7 @@ begin
  if p_status not in ('pending','accepted','simulated','suppressed','dead')
   or p_attempt not between 1 and 5
   or (p_error_code is not null and (length(p_error_code)>64 or p_error_code !~ '^[A-Z0-9_]+$'))
-  or (p_status='accepted' and (p_provider_id is null or length(p_provider_id) not between 1 and 200))
+  or (p_status='accepted' and (p_provider_id is null or p_provider_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'))
   or (p_status='pending' and (p_next_attempt_at is null or p_next_attempt_at<=now() or p_next_attempt_at>now()+interval '7 hours'))
  then raise exception 'INVALID_NOTIFICATION_TRANSITION';end if;
  update public.notification_email_outbox q

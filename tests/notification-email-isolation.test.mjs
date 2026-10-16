@@ -173,3 +173,12 @@ test('finalization rejects expired worker leases just as quota reservation does'
  assert.match(finish,/q\.status='sending' and q\.attempts=p_attempt/);
  assert.match(draft,/lease_started<=now\(\)-interval '15 minutes'/);
 });
+
+test('provider ID syntax is enforced in the SQL outbox and attempt transition, not only the adapter',()=>{
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ const adapter=read('lib/notification-email-adapters.mjs');
+ const rule="^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$";
+ assert.ok(sql.includes("provider_id text check(provider_id is null or provider_id ~ '"+rule+"'"));
+ assert.ok(sql.includes("p_provider_id !~ '"+rule+"'"));
+ assert.ok(adapter.includes(rule));
+});
