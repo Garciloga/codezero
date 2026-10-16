@@ -104,3 +104,21 @@ test("dead-letter sweeper never scans or locks an unbounded tenant backlog",asyn
   assert.deepEqual(cleanup.args,["tenant-a",200000,new Date(200000).toISOString()]);
   assert.equal(statements.filter(x=>x.sql.includes("FOR UPDATE SKIP LOCKED")).length,2);
 });
+
+test("SQL just-in-time claim passes excluded run IDs as a bound text array",async()=>{
+ const statements=[];
+ const db={
+  async query(sql,args){statements.push({sql,args});return {rows:[]}},
+  async transaction(work){return work(this)},
+ };
+ const store=createPostgresIntegrationStore(db);
+ await store.claimDue("org-a",100000,1,30000,["flow:e1","flow:e2"]);
+ const due=statements.find(entry=>entry.sql.includes("WITH due AS"));
+ assert.ok(due);
+ assert.ok(due.sql.includes("AND NOT (id = ANY($6::text[]))"));
+ assert.deepEqual(due.args,[ "org-a",new Date(100000).toISOString(),
+  1,new Date(130000).toISOString(),100000,["flow:e1","flow:e2"] ]);
+ assert.equal(due.sql.includes("flow:e1"),false);
+ await assert.rejects(store.claimDue("org-a",100000,1,30000,
+   Array(51).fill("flow:e1")),{code:"INVALID_INPUT"});
+});
