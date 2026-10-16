@@ -9,6 +9,10 @@ create function crm_private.crm_access(p_organization uuid, p_write boolean defa
 returns boolean language sql stable security definer set search_path = '' as $$
   select (select auth.uid()) is not null
     and exists(
+      select 1 from auth.users u
+      where u.id = (select auth.uid()) and u.email_confirmed_at is not null
+    )
+    and exists(
       select 1
       from public.organization_memberships m
       join public.organizations o on o.id = m.organization_id and o.active
