@@ -21,6 +21,12 @@
 
 **Importante:** el nuevo registro `hr_identity_invitation_links` demuestra en la base qué identificadores se vincularon, pero no prueba quién originó legítimamente la solicitud de Identidad. Los pasos 2–4 siguen pendientes de implementación y revisión por el dueño del Frente 1. El adaptador de Identidad debe validar los hechos antes de llamar las RPC privilegiadas; no se debe inferir el origen solo por correo, empresa o fechas.
 
+## Restricciones adicionales del vínculo privado
+
+- Aunque `service_role` pueda ejecutar `hr_link_identity_invitation`, tiene revocados los permisos de acceso directo a la tabla `hr_identity_invitation_links`. El procedimiento privilegiado, y no un INSERT manual, debe verificar la correspondencia antes de almacenar el vínculo.
+- La base debe exigir mediante clave foránea compuesta que `(organization_id, employee_id, intent_id)` pertenezcan a la misma intención HR. No basta con que cada identificador exista por separado.
+- Los enlaces son append-only. Para corregir una invitación vencida, revocada o incorrecta hace falta un flujo explícito y coordinado de nueva intención; no se debe reasignar silenciosamente el identificador de una intención previa.
+- Las pruebas aisladas de PostgreSQL deben demostrar **por separado** la denegación de acceso directo para `service_role` y la activación de triggers inmutables cuando un propietario de tabla intenta alterar registros históricos.
 ## Contrato mínimo de pruebas E2E pendientes
 
 - La respuesta de `hr_request_invitation_intents`, la fila `hr_invitation_intents.id` y `hr_employee_events.data.requestId` coinciden exactamente.
