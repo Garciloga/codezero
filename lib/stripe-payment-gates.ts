@@ -27,10 +27,9 @@ export function verifiedCheckoutPrice(price:CheckoutPriceLike,expectedId:string,
 
 /** The public approved monthly plan amount must match the remote Stripe Price. */
 export function approvedCheckoutAmount(
- stripeAmount:number|null,approvedMonthlyCents:unknown,interval:'month'|'year',
- annualVerified:boolean):boolean {
- if(interval==='year'&&!annualVerified)return false;
- if(interval==='year')return Number.isSafeInteger(stripeAmount)&&Number(stripeAmount)>0;
+ stripeAmount:number|null,approvedMonthlyCents:unknown,interval:'month'|'year'):boolean {
+ // Annual has no approved catalog amount yet. A simple feature flag is not evidence of price approval.
+ if(interval==='year')return false;
  return Number.isSafeInteger(approvedMonthlyCents)&&Number(approvedMonthlyCents)>0&&
  Number.isSafeInteger(stripeAmount)&&stripeAmount===approvedMonthlyCents;
 }

@@ -92,11 +92,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "ACCOUNT_INACTIVE" }, { status: 403 });
   }
   const {data:approvedPlan,error:planError}=await supabase.from("plans")
-    .select("price_monthly_cents").eq("name",plan).eq("active",true).maybeSingle();
-  if(planError||!approvedPlan||!approvedCheckoutAmount(
-    stripePriceAmount,approvedPlan.price_monthly_cents,interval,
-    process.env.STRIPE_ANNUAL_PRICE_VERIFIED==="true"
-  ))return NextResponse.json({error:"PLAN_PRICE_MISMATCH"},{status:503});
+    .select("price_monthly_cents,stripe_price_id").eq("name",plan).eq("active",true).maybeSingle();
+  if(planError||!approvedPlan||approvedPlan.stripe_price_id!==price||
+    !approvedCheckoutAmount(stripePriceAmount,approvedPlan.price_monthly_cents,interval))
+    return NextResponse.json({error:"PLAN_PRICE_MISMATCH"},{status:503});
 
   if (
     profile.stripe_customer_id &&
