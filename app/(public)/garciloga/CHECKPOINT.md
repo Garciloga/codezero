@@ -4,6 +4,20 @@ Repositorio: `Garciloga/codezero`
 Rama exclusiva: `workstream/public-experience`
 Último commit de implementación antes de este checkpoint: `2d2069ccae6a4fb1740e938c1aadeaf7d9abccca`.
 
+## Estado vigente (resumen ejecutivo)
+
+Fecha: 2026-10-16 · Rama de trabajo `workstream/public-experience`
+Último commit de código verificado antes de este checkpoint: `b4cbd4406da52f7b238d61118579e0a8adbc430b`
+Diferencia frente a `main`: 57 commits por delante, 0 detrás; 26 archivos en el diff, todos del Frente 6.
+
+- 11 rutas públicas propias, 4 áreas ficticias y recorrido por etapas; precios solo desde el catálogo aprobado, sin operaciones de escritura ni checkout.
+- QA opcional de solo lectura para 11 rutas × **8** anchos × 3 navegadores; informes axe, excepciones JavaScript, pruebas de teclado y laboratorio de LCP/CLS, todavía **sin ejecutar en navegador**.
+- **52 tests definidos:** 46 estructurales síncronos comprobados sin fallos sobre contenido de GitHub en dos lotes, **6 asíncronos pendientes** en checkout completo. No se ha ejecutado `node --test` ni `next build`.
+- Contrato de integración con shell autenticado en `INTEGRATION_HANDOFF.md`; no modificar `VivoShell` desde esta rama.
+- Sin merge, despliegue, validación comercial final ni alteraciones en producción.
+
+**Siguiente acción con mayor impacto:** checkout aislado con `npm ci`; ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build` y `qa/browser-smoke.mjs` sobre localhost o preview explícitamente autorizado. Corregir incidencias observadas antes de declarar 100%.
+
 ## Estado de partida y cambios concurrentes
 
 - Al comenzar: `workstream/public-experience` = `e095609a71f130069552b814c21a340d1561734f`; `main` = `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`.
@@ -192,3 +206,13 @@ Fecha: 2026-10-16. Rama `workstream/public-experience`. HEAD de código previo a
 4. Validar disponibilidad comercial y copy contra el estado real de módulos; mantener `noindex` hasta liberación expresa.
 
 **Estado: código validado estructuralmente; compilación y QA real todavía pendientes. No terminado.**
+
+## Adenda — verificación de seguridad QA y SEO permanente (2026-10-16)
+
+- `fb04c56af3f86ce2ba0c7022134b13ea390daa4a`: el interceptor QA **registra como fallos** los POST/PUT/PATCH/DELETE bloqueados y GET a `/api/**` propios; deja de contar dos veces los errores JavaScript. No guarda cuerpos de solicitud, tokens ni query strings.
+- `9111c231419081ea3266754a5079636974dbf0b3`: agrega 360, 390 y 412 px a la matriz móvil; la ruta ficticia `/garciloga/demo` debe continuar `noindex` aun si una publicación autorizada habilita indexación en marketing.
+- `b4cbd4406da52f7b238d61118579e0a8adbc430b`: prueba aislada nueva que ejecuta el callback del interceptor contra cinco solicitudes HTTP simuladas, sin conectarse a la red.
+- Verificación efectuada en esta sesión: cinco escenarios del interceptor **5/5 aprobados** usando solicitudes simuladas; 46/46 aserciones síncronas de los tests aprobadas en dos grupos sobre fuentes de GitHub; sintaxis del JS QA y vitals comprobada con parser aislado. **Seis pruebas asíncronas sin ejecutar**, incluyendo la nueva prueba de contrato en Node. No confundir simulaciones con tests E2E reales.
+- Restricción permanente: sólo `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`; conservar `noindex` en demo y `noindex` por defecto en otras páginas. No alterar pipeline global ni producción.
+
+**Estado: avance incremental guardado y verificado, pero compilación y QA real pendientes. No terminado.**
