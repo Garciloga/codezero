@@ -6,13 +6,14 @@ import {readTrainingScores} from '../lib/training-score-input.ts';
 import {readTrainingDecisions} from '../lib/training-decision-input.ts';
 import {readTrainingReviewControls} from '../lib/training-review-input.ts';
 import {isValidTrainingDueDate} from '../lib/training-due-date.ts';
+import {hasUnambiguousTrainingScalars} from '../lib/training-form-integrity.ts';
 const actor='00000000-0000-4000-8000-000000000001',org='00000000-0000-4000-8000-000000000002';
 const activity={key:'cs-pilot-task',route:'customer_success',kind:'deliverable',competencies:['communication'],decisions:[]};
 const weekly={key:'weekly-faro-test',route:'common',kind:'exercise',competencies:['communication'],decisions:[]};
 function load(path,mocks){const out={exports:{}};const js=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;new Function('require','module','exports',js)(key=>{if(!(key in mocks))throw Error('Missing '+key);return mocks[key]},out,out.exports);return out.exports;}
 function client(tables,rpcError=null){return{rpc:async()=>({error:rpcError}),from(table){const row=tables[table];const q={select:()=>q,eq:()=>q,single:async()=>({data:row,error:null}),maybeSingle:async()=>({data:row,error:null})};return q;}};}
 const request=(url,fields,json=true)=>{const f=new FormData();for(const[k,v]of Object.entries(fields))f.set(k,v);return new Request('https://fixture.test'+url,{method:'POST',headers:{origin:'https://fixture.test',...(json?{accept:'application/json'}:{})},body:f});};
-function learner(error=null){const db=client({learning_activity_catalog:{id:71}},error);return load('app/api/role-training/route.ts',{'../../../lib/training-score-input':{readTrainingScores},'../../../lib/training-decision-input':{readTrainingDecisions},'../../../lib/training-due-date':{isValidTrainingDueDate},'../../../lib/training-form':{trainingSavedResponse},'../../../lib/bounded-form':{boundedForm},'../../../lib/role-training-server':{roleTrainingEnabled:()=>true,roleTrainingSession:async()=>({user:{id:actor},profile:{},supabase:db})},'../../../lib/workspace-sandbox':{trustedWorkspaceMutation,isUuid},'../../../lib/admin':{createAdminSupabase:()=>db},'../../../lib/customer-success-course':{hasCustomerSuccessCourse:()=>true},'../../../lib/role-training-content':{findTrainingActivity:key=>key===activity.key?activity:key===weekly.key?weekly:null,gradeTrainingDecisions:()=>{}},'../../../lib/competency-matrix':{COMPETENCIES:{communication:'Comunicación'},validScores:()=>true},'../../../lib/professional-route-content':{PROFESSIONAL_ROUTES:[{key:'account_manager'}]},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});}
+function learner(error=null){const db=client({learning_activity_catalog:{id:71}},error);return load('app/api/role-training/route.ts',{'../../../lib/training-score-input':{readTrainingScores},'../../../lib/training-decision-input':{readTrainingDecisions},'../../../lib/training-due-date':{isValidTrainingDueDate},'../../../lib/training-form-integrity':{hasUnambiguousTrainingScalars},'../../../lib/training-form':{trainingSavedResponse},'../../../lib/bounded-form':{boundedForm},'../../../lib/role-training-server':{roleTrainingEnabled:()=>true,roleTrainingSession:async()=>({user:{id:actor},profile:{},supabase:db})},'../../../lib/workspace-sandbox':{trustedWorkspaceMutation,isUuid},'../../../lib/admin':{createAdminSupabase:()=>db},'../../../lib/customer-success-course':{hasCustomerSuccessCourse:()=>true},'../../../lib/role-training-content':{findTrainingActivity:key=>key===activity.key?activity:key===weekly.key?weekly:null,gradeTrainingDecisions:()=>{}},'../../../lib/competency-matrix':{COMPETENCIES:{communication:'Comunicación'},validScores:()=>true},'../../../lib/professional-route-content':{PROFESSIONAL_ROUTES:[{key:'account_manager'}]},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});}
 const submission={action:'submit',activity:activity.key,organization_id:org,route:'account_manager',request_id:actor,draft:'Respuesta que permanece en el formulario.',assistance:'guided',score_communication:'3'};
 test('real learner handler returns current activity/team/route to JSON and native callers',async()=>{
  for(const json of [true,false]){const r=await learner().POST(request('/api/role-training',submission,json));const location=json?(await r.json()).redirectTo:r.headers.get('location');const url=new URL(location,'https://fixture.test');assert.equal(url.searchParams.get('activity'),activity.key);assert.equal(url.searchParams.get('organization_id'),org);assert.equal(url.searchParams.get('route'),'account_manager');assert.equal(url.searchParams.get('result'),'submitted');assert.equal(url.hash,'#'+activity.key);assert.equal(r.status,json?200:303);}
@@ -129,4 +130,15 @@ test('real assignment API rejects impossible weekly and reinforcement dates befo
     due_at:'2028-02-29',activity:weekly.key,
   }));
   assert.equal(weeklyValid.status,200,'valid leap day reaches the authorized RPC');
+});
+
+test('learner rejects duplicate protected scalars before any privileged RPC',async()=>{
+ for(const duplicate of ['action','organization_id','activity','request_id','draft','assistance','route']) {
+  const data=new FormData();
+  for(const [key,value] of Object.entries(submission))data.set(key,value);
+  data.append(duplicate,duplicate==='action'?'diploma':'tampered-value');
+  const req=new Request('https://fixture.test/api/role-training',{method:'POST',headers:{origin:'https://fixture.test'},body:data});
+  const result=await learner().POST(req);
+  assert.equal(result.status,400,'duplicate '+duplicate+' should fail closed');
+ }
 });

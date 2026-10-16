@@ -12,7 +12,8 @@
       "work/mvp0-acc01-acc02-qa-20261015": false,
       "gpt-work/pilot-access-recovery-20261015": false,
       "gpt-work/fast-track-auth-integration-20261015": false,
-      "gpt-work/fast-track-qa-training-rls-20261015": false
+      "gpt-work/fast-track-qa-training-rls-20261015": false,
+      "gpt-work/launch-cycles-6-10-training-security-20261015": false
     }
   },
   "buildCommand": "node scripts/mvp0-qa-guard.mjs && npm test && npm run build"

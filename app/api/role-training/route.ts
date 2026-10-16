@@ -9,6 +9,7 @@ import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
 import {readTrainingScores} from '../../../lib/training-score-input';
 import {readTrainingDecisions} from '../../../lib/training-decision-input';
 import {isValidTrainingDueDate} from '../../../lib/training-due-date';
+import {hasUnambiguousTrainingScalars} from '../../../lib/training-form-integrity';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
 
@@ -18,6 +19,7 @@ export async function POST(req:Request){
  const session=await roleTrainingSession();if(!session)return new Response(null,{status:401});
  const rate=await consumeRateLimit('role-training:'+session.user.id,40,600);if(!rate.allowed)return new Response(null,{status:429});
  let f:FormData;try{f=await boundedForm(req,60000);}catch{return new Response(null,{status:413});}
+ if(!hasUnambiguousTrainingScalars(f))return new Response(null,{status:400});
  const action=String(f.get('action')??''),orgRaw=String(f.get('organization_id')??''),org=orgRaw||null;
  if(org&&!isUuid(org))return new Response(null,{status:400});
  const admin=createAdminSupabase();let error;let submittedActivity:string|null=null;
