@@ -8,7 +8,7 @@ create table if not exists public.support_action_receipts (
   request_id uuid not null,
   ticket_id bigint not null references public.support_tickets(id) on delete cascade,
   action text not null check (action in ('customer_reply','operator_reply','operator_note')),
-  payload_fingerprint text not null check (length(payload_fingerprint)=32),
+  payload_fingerprint text not null check (length(payload_fingerprint)=64),
   created_at timestamptz not null default now(),
   primary key(actor_id,request_id)
 );
@@ -63,12 +63,12 @@ begin
     raise exception 'FORBIDDEN';
   end if;
 
-  -- Fingerprint contains no plaintext customer message in the receipt.
-  -- MD5 is used for replay equivalence only, NOT security authentication.
-  v_fingerprint := pg_catalog.md5(
+  -- SHA-256 fingerprint contains no plaintext customer message.
+  -- This checks replay equivalence; it is NOT a client authentication token.
+  v_fingerprint := pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(
     pg_catalog.jsonb_build_object('ticket',p_ticket,'action',p_action,
-      'body',v_body,'status',v_status)::text
-  );
+      'body',v_body,'status',v_status)::text,'UTF8'
+  )),'hex');
   insert into public.support_action_receipts(actor_id,request_id,ticket_id,action,payload_fingerprint)
     values(p_actor,p_request_id,p_ticket,p_action,v_fingerprint)
     on conflict (actor_id,request_id) do nothing
