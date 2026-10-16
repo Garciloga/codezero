@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../lib/workspace-sandbox";
+import { crmHealthScore } from "../../lib/crm/health";
 import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES, crmCanWrite, crmCommercialSignals, crmAccountAlerts, crmOnboardingProgress } from "../../lib/crm/domain";
 
 type Account = { id:string; name:string; segment:string|null; lifecycle:string; renewal_on:string|null };
@@ -11,6 +12,8 @@ type Contact = { id:string; account_id:string; full_name:string; email:string|nu
 type Opportunity = { id:string; account_id:string; title:string; stage:string; amount_cents:number|string; currency:string; opportunity_type:string; close_on:string|null };
 type Task = { id:string; account_id:string; title:string; state:string; due_on:string|null };
 type SuccessPlan = { id:string; account_id:string; title:string; objective:string; status:string; progress_percent:number; target_on:string|null };
+type Evidence = { account_id:string; adoption_percent:number|null; adoption_source:string|null; adoption_observed_on:string|null; nps_rating:number|null; feedback_source:string|null; feedback_observed_on:string|null };
+type OnboardingSummary = { account_id:string; milestone_count:number; completed_count:number };
 type Signal = { account_id:string; last_interaction_at:string|null; overdue_open_tasks:number|string; has_active_renewal_opportunity:boolean; renewal_on:string|null };
 type PipelineTotal = { stage:string; currency:string; opportunity_type:string; opportunity_count:number|string; amount_cents:number|string };
 type Activity = { id:string; account_id:string; kind:string; summary:string; occurred_at:string };
@@ -75,11 +78,20 @@ export default async function CRMPage({
     db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
   ]);
+  const ids=accountsResult.data?.map(a=>a.id)??[];
+  const [evidenceResult,onboardingSummaryResult]=ids.length
+    ? await Promise.all([
+      db.from("crm_account_evidence").select("account_id,adoption_percent,adoption_source,adoption_observed_on,nps_rating,feedback_source,feedback_observed_on")
+        .eq("organization_id",org).in("account_id",ids).limit(100),
+      db.from("crm_onboarding_summary").select("account_id,milestone_count,completed_count")
+        .eq("organization_id",org).in("account_id",ids).limit(100),
+    ])
+    : [{data:[] as Evidence[],error:null},{data:[] as OnboardingSummary[],error:null}];
   const signalsResult = accountsResult.data?.length
     ? await db.from("crm_account_signals").select("account_id,last_interaction_at,overdue_open_tasks,has_active_renewal_opportunity,renewal_on")
         .eq("organization_id",org).in("account_id",accountsResult.data.map(a=>a.id)).limit(100)
     : { data: [] as Signal[], error: null };
-  if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult,signalsResult].some(r=>r.error)) {
+  if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult,signalsResult,evidenceResult,onboardingSummaryResult].some(r=>r.error)) {
     return <main className="wrap"><h1>CRM empresarial</h1><p role="alert">El CRM no está disponible en esta base de datos. Falta aplicar o validar la migración CRM aislada.</p><Link href="/dashboard">Volver</Link></main>;
   }
   const accounts = (accountsResult.data ?? []) as Account[];
@@ -91,6 +103,8 @@ export default async function CRMPage({
   const successPlans = (plansResult.data ?? []) as SuccessPlan[];
   const pipelineTotals = (totalsResult.data ?? []) as PipelineTotal[];
   const signals = (signalsResult.data ?? []) as Signal[];
+  const evidence = (evidenceResult.data ?? []) as Evidence[];
+  const onboardingSummary = (onboardingSummaryResult.data ?? []) as OnboardingSummary[];
   const leads = (leadsResult.data ?? []) as Lead[];
   const milestones = (milestonesResult.data ?? []) as Milestone[];
   const accountName = (id:string) => accounts.find(a=>a.id===id)?.name ?? "Cuenta fuera de la muestra";
@@ -191,6 +205,52 @@ export default async function CRMPage({
           {health?.reasons.length?<> · {health.reasons.join("; ")}</>:null}
         </li>;
       })}</ul>:<p>Registra cuentas para ver sus señales.</p>}
+    </section>
+
+    <section className="card">
+      <h2>Customer Health Score · evidencia disponible</h2>
+      <p>Indicador explicable construido a partir de datos del CRM. Requiere evidencia reciente de adopción o satisfacción y una cobertura mínima del 50%. No es telemetría del producto ni una predicción certificada de churn.</p>
+      {accounts.length?<ul>{accounts.map(a=>{
+        const ev=evidence.find(e=>e.account_id===a.id);
+        const signal=signals.find(x=>x.account_id===a.id);
+        const summary=onboardingSummary.find(x=>x.account_id===a.id);
+        const score=crmHealthScore({
+          adoptionPercent:ev?.adoption_percent,
+          adoptionObservedOn:ev?.adoption_observed_on,
+          feedbackRating:ev?.nps_rating,
+          feedbackObservedOn:ev?.feedback_observed_on,
+          completedMilestones:summary?.completed_count,
+          totalMilestones:summary?.milestone_count,
+          lastInteractionAt:signal?.last_interaction_at,
+          overdueOpenTasks:Number(signal?.overdue_open_tasks??0),
+          renewalOn:signal?.renewal_on,
+          hasActiveRenewalOpportunity:signal?.has_active_renewal_opportunity??false,
+        },today);
+        return <li key={a.id}><strong>{a.name}</strong> · {score.score===null?"Sin evidencia suficiente":score.score+"/100"}
+          {" · "}Cobertura: {score.coveragePercent}%
+          <ul>{score.components.map(c=><li key={c.name}>{c.name}: {c.score===null?"Sin dato vigente":c.score+"/100"} · {c.note}</li>)}</ul>
+        </li>;
+      })}</ul>:<p>Registra una cuenta para medir su salud comercial.</p>}
+      {canWrite&&<form action="/api/crm" method="post">
+        <h3>Registrar observación de adopción</h3>
+        <HiddenOrg id={org}/><input type="hidden" name="action" value="record_adoption"/>
+        <label>Cuenta <AccountSelect accounts={accounts}/></label>{" "}
+        <label>Adopción estimada (%) <input type="number" name="adoption_percent" min={0} max={100} step={1} required/></label>{" "}
+        <label>Procedencia <select name="source"><option value="customer_reported">Reportada por cliente</option><option value="csm_observed">Observada por CSM</option></select></label>{" "}
+        <label>Fecha observada <input type="date" name="observed_on" max={today} defaultValue={today} required/></label>{" "}
+        <label>Evidencia <textarea name="evidence_note" minLength={4} maxLength={1000} rows={2} required/></label>{" "}
+        <button type="submit" disabled={!accounts.length}>Registrar observación</button>
+      </form>}
+      {canWrite&&<form action="/api/crm" method="post">
+        <h3>Registrar calificación del cliente (0–10)</h3>
+        <HiddenOrg id={org}/><input type="hidden" name="action" value="record_feedback"/>
+        <label>Cuenta <AccountSelect accounts={accounts}/></label>{" "}
+        <label>Calificación <input type="number" name="nps_rating" min={0} max={10} step={1} required/></label>{" "}
+        <label>Procedencia <select name="source"><option value="customer_reported">Reportada por cliente</option><option value="csm_recorded">Registrada por CSM</option></select></label>{" "}
+        <label>Fecha observada <input type="date" name="observed_on" max={today} defaultValue={today} required/></label>{" "}
+        <label>Contexto <textarea name="evidence_note" minLength={4} maxLength={1000} rows={2} required/></label>{" "}
+        <button type="submit" disabled={!accounts.length}>Registrar feedback</button>
+      </form>}
     </section>
 
     <section className="card">
