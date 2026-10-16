@@ -185,18 +185,8 @@ begin
     v_intent.status not in ('scheduled','applied')
  then raise exception 'RENEWAL_RECEIPT_MISMATCH'; end if;
 
- -- A current-period invoice must not discharge a future-dated reduction.
- -- The validated Stripe invoice period is checked separately by Billing.
- if now()<v_intent.effective_at then raise exception 'RENEWAL_NOT_DUE'; end if;
-
- -- No applied receipt before the existing company contract reflects the
- -- verified renewal's lower paid capacity. Billing synchronization is separate.
- if not exists(select 1 from public.organization_contracts
-  where organization_id=v_intent.organization_id and reference=p_subscription
-    and active and seat_limit=v_intent.target_seats
-    and valid_until>now() and valid_until>v_intent.effective_at)
- then raise exception 'CONTRACT_NOT_SYNCED'; end if;
-
+ -- Exact duplicates remain idempotent even after a customer cancels or
+ -- contract coverage expires. Never re-apply a previously recorded payment.
  select * into v_receipt from public.billing_seat_reduction_receipts
   where stripe_event_id=p_stripe_event_id;
  if v_receipt.stripe_event_id is not null then
@@ -204,7 +194,25 @@ begin
      v_receipt.invoice_id<>p_invoice then raise exception 'RECEIPT_REPLAY_MISMATCH'; end if;
   return false;
  end if;
- if v_intent.status='applied' then raise exception 'RENEWAL_ALREADY_APPLIED'; end if;
+ if v_intent.status='applied' then
+  -- Stripe may issue a different event ID for the SAME invoice.
+  if exists(select 1 from public.billing_seat_reduction_receipts
+    where intent_id=p_intent and stripe_subscription_id=p_subscription
+      and invoice_id=p_invoice) then return false; end if;
+  raise exception 'RENEWAL_ALREADY_APPLIED';
+ end if;
+
+ -- A current-period invoice must not discharge a future-dated reduction.
+ -- The validated Stripe invoice period is checked separately by Billing.
+ if now()<v_intent.effective_at then raise exception 'RENEWAL_NOT_DUE'; end if;
+
+ -- No new applied receipt before the company contract reflects verified
+ -- paid renewal capacity and the paid coverage extends beyond this moment.
+ if not exists(select 1 from public.organization_contracts
+  where organization_id=v_intent.organization_id and reference=p_subscription
+    and active and seat_limit=v_intent.target_seats
+    and valid_until>now() and valid_until>v_intent.effective_at)
+ then raise exception 'CONTRACT_NOT_SYNCED'; end if;
 
  insert into public.billing_seat_reduction_receipts(stripe_event_id,intent_id,stripe_subscription_id,invoice_id)
  values(p_stripe_event_id,p_intent,p_subscription,p_invoice);
