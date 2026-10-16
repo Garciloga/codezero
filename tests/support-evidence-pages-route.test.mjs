@@ -22,7 +22,7 @@ async function withFlags(changes,fn){
     if(v===undefined)delete process.env[k];else process.env[k]=v;}
 }
 function create({items=all,allowed=true,authed=true,throttled=false,referenceTruncated=false,
-   linkedPaths=[],corrupt=false}={}){
+   linkedPaths=[],corrupt=false,truncateAt=null}={}){
   const calls={journalQueries:0,referenceQueries:0,role:0,storage:0};
   const query=(table)=>{
     const state={limit:null,gt:null,lte:null,asc:true,select:''};
@@ -41,11 +41,12 @@ function create({items=all,allowed=true,authed=true,throttled=false,referenceTru
           return {data,count:data.length+(referenceTruncated?1:0),error:null};
         }
         calls.journalQueries++;
-        let data=items.filter(x=> (state.gt===null||x.scan_id>state.gt) &&
+        const matching=items.filter(x=> (state.gt===null||x.scan_id>state.gt) &&
           (state.lte===null||x.scan_id<=state.lte))
-          .sort((a,b)=>(state.asc?1:-1)*(a.scan_id-b.scan_id)).slice(0,state.limit);
+          .sort((a,b)=>(state.asc?1:-1)*(a.scan_id-b.scan_id));
+        let data=matching.slice(0,truncateAt??state.limit);
         if(corrupt && state.select.includes('owner_id')) data=[{...data[0],scan_id:0}];
-        return single ? {data:data[0]??null,error:null}: {data,error:null};
+        return single ? {data:data[0]??null,error:null}: {data,error:null,count:matching.length};
       },
       then(resolve,reject){return Promise.resolve(this._out()).then(resolve,reject)}
     };return q;
@@ -114,4 +115,9 @@ test('linked evidence is counted separately and never emitted to response',async
 test('zero-journal case returns exact empty summary without querying refs',async()=>{
   const a=create({items:[]});const j=await(await a.GET()).json();
   assert.equal(j.scanned,0);assert.equal(j.nextCursor,null);assert.equal(a.calls.referenceQueries,0);
+});
+
+test('journal read truncated by PostgREST row cap fails closed',async()=>{
+  const app=create({truncateAt:75});const r=await app.GET();
+  assert.equal(r.status,503);assert.equal(app.calls.referenceQueries,0);
 });
