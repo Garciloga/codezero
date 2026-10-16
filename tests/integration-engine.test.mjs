@@ -246,3 +246,67 @@ test("deadline already passed returns without claiming due work",async()=>{
  assert.equal(calls,0);
  assert.equal((await engine.listRuns("org-a",actor))[0].status,"queued");
 });
+
+test("batch claims just in time so later jobs never inherit an expired lease",async()=>{
+ let now=100000;
+ const calls=[];
+ const store=createMemoryIntegrationStore();
+ const originalClaim=store.claimDue.bind(store);
+ const claims=[];
+ store.claimDue=async(tenant,at,batch,lease)=>{
+   claims.push({at,batch,lease});
+   return originalClaim(tenant,at,batch,lease);
+ };
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async({event})=>{calls.push(event.id);now+=700;}},
+   clock:()=>now,leaseMs:1000,actionTimeoutMs:750,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event("org-a","e1"),actor);
+ await engine.publish(event("org-a","e2"),actor);
+ const results=await engine.processDue({tenantId:"org-a",actor,batchSize:2});
+ assert.deepEqual(calls,["e1","e2"]);
+ assert.deepEqual(results.map(r=>({settled:r.settled,status:r.status})),[
+   {settled:true,status:"succeeded"},{settled:true,status:"succeeded"},
+ ]);
+ assert.deepEqual(claims.map(c=>c.batch),[1,1]);
+ assert.deepEqual(claims.map(c=>c.at),[100000,100700]);
+ assert.deepEqual((await engine.listRuns("org-a",actor)).map(r=>r.status),["succeeded","succeeded"]);
+});
+
+test("a worker cancellation does not claim a second job from its batch",async()=>{
+ const ctrl=new AbortController();
+ const store=createMemoryIntegrationStore();
+ let claims=0;
+ const oldClaim=store.claimDue.bind(store);
+ store.claimDue=async(...args)=>{claims++;return oldClaim(...args)};
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{ctrl.abort()}},
+   clock:()=>100000,leaseMs:1000,actionTimeoutMs:750,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event("org-a","e1"),actor);
+ await engine.publish(event("org-a","e2"),actor);
+ const result=await engine.processDue({tenantId:"org-a",actor,batchSize:2,signal:ctrl.signal});
+ assert.equal(result.length,1);
+ assert.equal(claims,1);
+ const runs=await engine.listRuns("org-a",actor);
+ assert.equal(runs[1].status,"queued");
+ assert.equal(runs[1].attempts,0);
+});
+
+test("database claim protocol refuses returning more than requested",async()=>{
+ const store=createMemoryIntegrationStore();
+ store.claimDue=async()=>[{},{}];
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{}},
+ });
+ await assert.rejects(engine.processDue({
+   tenantId:"org-a",actor:tenantActor("org-a"),batchSize:2,
+ }),{code:"STORE_PROTOCOL"});
+});
