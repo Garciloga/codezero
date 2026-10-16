@@ -15,7 +15,7 @@ export async function loadBIReport(organizationId:string,query:BIQuery):Promise<
  if(!isUuid(organizationId))throw new BIRequestError('NOT_FOUND',404);
  const context=await companyContext(organizationId);
  // Only active org owners/admins. Not platform-level roles, supervisors or generic team viewers.
- if(!canReadBIOrganization(context,organizationId))throw new BIRequestError('NOT_FOUND',404);
+ if(!context||!canReadBIOrganization(context,organizationId))throw new BIRequestError('NOT_FOUND',404);
  const segmentsApproved=liveSegmentsApproved(process.env,organizationId);
  if(!canReadSegment(query,segmentsApproved))throw new BIRequestError('LIVE_SEGMENTS_NOT_APPROVED',403);
  const bounds=periodBounds(query.from,query.to);
