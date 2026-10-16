@@ -121,6 +121,11 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    await db.query("update public.organization_contracts set valid_until=now()-interval '1 minute' where organization_id=$1",[x.org1]);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
    await db.query("update public.organization_contracts set valid_until=now()+interval '30 days' where organization_id=$1",[x.org1]);
+   // A verified invoice for Starter seats cannot activate a Pro contract,
+   // even if Stripe's subscription reference and seat count happen to match.
+   await db.query("update public.organization_contracts set plan_name='pro' where organization_id=$1",[x.org1]);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
+   await db.query("update public.organization_contracts set plan_name='starter' where organization_id=$1",[x.org1]);
    // A conflicting simultaneous seat-order edit cannot be silently overwritten.
    await db.query('update public.company_seat_orders set requested_seats=6 where id=$1',[x.order1]);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'SEAT_ORDER_CHANGED');
