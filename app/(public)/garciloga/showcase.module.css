@@ -245,3 +245,21 @@
 
 /* Keep grid content shrinkable without leaking styles into other workstreams. */
 .heroText{min-width:0}
+
+
+/* Preserve visible selection and focus in Windows High Contrast/forced-colors modes. */
+@media (forced-colors: active) {
+  .scope :is(a, button, summary, input):focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+  .scope [aria-current="page"], .scope [aria-current="step"] {
+    border: 2px solid Highlight;
+    text-decoration: underline;
+  }
+  .scope [role="tab"][aria-selected="true"],
+  .scope button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .scope .decisionOption:has(input:checked) { outline: 2px solid Highlight; outline-offset: 2px; }
+  .scope .journeyProgress { border: 1px solid CanvasText; }
+}

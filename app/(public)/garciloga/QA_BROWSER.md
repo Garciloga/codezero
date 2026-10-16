@@ -28,3 +28,5 @@ Preparación de pruebas de solo lectura. No realiza merges, despliegues, autenti
 
 El script es optativo; no se incorpora al pipeline ordinario y requiere una URL local o una vista previa autorizada.
 **Protección de destino:** sólo localhost está permitido por defecto. Una vista previa externa HTTPS necesita GARCILOGA_ALLOW_EXTERNAL_QA=1 además de su URL expresamente autorizada. Nunca usar producción como destino de estas pruebas.
+
+- Se incluye un estilo específico para contraste forzado de Windows; validar con la opción del sistema activada, además de los cinco tamaños y el uso con teclado.

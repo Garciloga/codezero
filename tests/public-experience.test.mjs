@@ -344,3 +344,15 @@ test("browser QA blocks HTTP mutations before the first page load", () => {
   assert.match(qa, /route\.abort\("blockedbyclient"\)/);
   assert.match(qa, /await route\.continue\(\)/);
 });
+
+
+test("scoped high-contrast support preserves focus, current and pressed selection", () => {
+  const css = file(area + "showcase.module.css");
+  assert.match(css, /@media \(forced-colors: active\)/);
+  assert.match(css, /outline: 3px solid Highlight/);
+  assert.match(css, /aria-current="step"/);
+  assert.match(css, /aria-selected="true"/);
+  assert.match(css, /HighlightText/);
+  assert.match(css, /decisionOption:has\(input:checked\)/);
+  assert.match(css, /\.filterGroup button\{[^}]*min-height:44px/);
+});
