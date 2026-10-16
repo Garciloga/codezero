@@ -51,7 +51,9 @@ function readXml(files: Map<string, Buffer>, path: string, optional = false): st
   const data = files.get(path);
   if (!data) { if (optional) return ""; BAD(); }
   const xml = data.toString("utf8");
-  if (/<!DOCTYPE|<!ENTITY/i.test(xml)) BAD();
+  // Regex-based reader must reject XML constructs that can hide fake rows
+  // or alternate cell content; it is intentionally stricter than generic XML.
+  if (/<!DOCTYPE|<!ENTITY|<!--|<!\[CDATA\[/i.test(xml)) BAD();
   return xml;
 }
 function unescapeXml(value: string): string {
