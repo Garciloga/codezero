@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { crc32 } from "node:zlib";
 import { previewEmployeeXlsx } from "../lib/hr-employees/xlsx.ts";
 import { HrError } from "../lib/hr-employees/domain.ts";
 
@@ -12,6 +13,7 @@ function zip(entries) {
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
     local.writeUInt16LE(file.length, 26);
+    local.writeUInt32LE(crc32(data), 14);
     local.writeUInt32LE(data.length, 18);
     local.writeUInt32LE(data.length, 22);
     locals.push(local, file, data);
@@ -22,6 +24,7 @@ function zip(entries) {
     central.writeUInt32LE(data.length, 20);
     central.writeUInt32LE(data.length, 24);
     central.writeUInt16LE(file.length, 28);
+    central.writeUInt32LE(crc32(data), 16);
     central.writeUInt32LE(offset, 42);
     centrals.push(central, file);
     offset += 30 + file.length + data.length;
@@ -74,4 +77,22 @@ test("XLSX rejects formulas, malformed ZIPs and oversized files", () => {
   assert.throws(() => previewEmployeeXlsx(zip(parts)), e => e instanceof HrError && e.code === "HR_XLSX_INVALID");
   assert.throws(() => previewEmployeeXlsx(Buffer.from("not a zip")), HrError);
   assert.throws(() => previewEmployeeXlsx(Buffer.alloc(9_000_000)), HrError);
+});
+
+test("XLSX rejects CRC-tampered data even if ZIP layout and sizes are valid", () => {
+  const bytes = zip(workbook([header,
+    ["E01","Ana","ana@example.com","Analista","Ops","Norte","2026-01-02"]]));
+  const copy = Buffer.from(bytes);
+  const position = copy.indexOf(Buffer.from("ana@example.com"));
+  assert.ok(position > 0);
+  copy[position] = "x".charCodeAt(0);
+  assert.throws(() => previewEmployeeXlsx(copy), err =>
+    err instanceof HrError && err.code === "HR_XLSX_INVALID");
+});
+test("XLSX rejects namespaced formula cells even when their cached result looks safe", () => {
+  const parts = workbook([header]);
+  parts["xl/worksheets/sheet1.xml"] = parts["xl/worksheets/sheet1.xml"]
+    .replace("</sheetData>", '<row r="2"><c r="A2"><x:f>2+2</x:f><v>4</v></c></row></sheetData>');
+  assert.throws(() => previewEmployeeXlsx(zip(parts)), err =>
+    err instanceof HrError && err.code === "HR_XLSX_INVALID");
 });
