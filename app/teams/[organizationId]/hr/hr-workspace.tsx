@@ -147,6 +147,8 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
     <section className="card">
       <h2>Resumen de plantilla</h2>
       <button className="btn secondary" disabled={busy} onClick={() => void onSummary()}>Consultar reporte actualizado</button>
+      <p>Descargas protegidas (máximo 10,000 registros por archivo; nunca se exportan datos parciales).</p>
+      <p><a href={root + "/export?kind=roster"}>Exportar plantilla CSV</a> · <a href={root + "/export?kind=movements"}>Exportar movimientos CSV</a></p>
       {summary && <div aria-live="polite">
         <p>Total: {summary.people.total} · Pendientes: {summary.people.pending} · Activos: {summary.people.active} · Inactivos: {summary.people.inactive}</p>
         <p>Invitaciones solicitadas: {summary.people.invitationRequests} · Liberaciones previstas al renovar: {summary.people.licenseReleaseAtRenewal}</p>
