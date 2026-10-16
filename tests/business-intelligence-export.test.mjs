@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inflateRawSync} from 'node:zlib';
 import {generateReport} from '../lib/business-intelligence/engine.mjs';
-import {csvValue,csvReport,xlsxReport} from '../lib/business-intelligence/export.mjs';
+import {csvValue,csvReport,csvExecutiveSummary,xlsxReport,summaryTable} from '../lib/business-intelligence/export.mjs';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const report=generateReport([{organization_id:id,day:'2026-10-01',segment:'north',metric:'revenue_cents',value:777}],{
  organizationId:id,from:'2026-10-01',to:'2026-10-01',source:'simulated'
@@ -38,4 +38,19 @@ test('empty data produces header-only spreadsheet without leaking organization i
  assert.equal(empty.measures.find(x=>x.key==='revenue_cents').value,null);
  assert.ok(!csvReport(empty).includes(id));
  assert.ok(xlsxReport(empty).length>400);
+});
+
+test('executive export includes previous period and comparison, marked simulated',()=>{
+ const summary=csvExecutiveSummary(report);
+ assert.match(summary,/Periodo actual/);
+ assert.match(summary,/Periodo anterior/);
+ assert.match(summary,/Ingresos confirmados/);
+ assert.match(summary,/simulated/);
+ assert.ok(!summary.includes(id));
+ const table=summaryTable(report);
+ assert.equal(table.headers.length,10);
+ assert.equal(table.rows.length,report.measures.length+1);
+ const workbook=xlsxReport(report,'summary');
+ assert.match(workbook.toString('latin1'),/Resumen/);
+ assert.throws(()=>xlsxReport(report,'unsafe'),/INVALID_EXPORT_SCOPE/);
 });

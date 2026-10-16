@@ -1,21 +1,23 @@
 import {loadBIReport,parseBIQuery,BIRequestError} from '../../../../../lib/business-intelligence/source';
-import {csvReport,xlsxReport} from '../../../../../lib/business-intelligence/export.mjs';
+import {csvReport,csvExecutiveSummary,xlsxReport} from '../../../../../lib/business-intelligence/export.mjs';
 
 export const dynamic='force-dynamic';
 export async function GET(request:Request,{params}:{params:Promise<{organizationId:string}>}){
  const {organizationId}=await params;
  const url=new URL(request.url);
  const format=url.searchParams.get('format');
+ const scope=url.searchParams.get('scope')??'summary';
+ if(scope!=='summary'&&scope!=='detail')return Response.json({error:'INVALID_SCOPE'},{status:400,headers:{'Cache-Control':'no-store'}});
  if(format!=='csv'&&format!=='xlsx')return Response.json({error:'INVALID_FORMAT'},{status:400,headers:{'Cache-Control':'no-store'}});
  let query;
  try{query=parseBIQuery(Object.fromEntries(url.searchParams.entries()));}
  catch{return Response.json({error:'INVALID_QUERY'},{status:400,headers:{'Cache-Control':'no-store'}});}
  try{
   const {report}=await loadBIReport(organizationId,query);
-  const body=format==='csv'?csvReport(report):xlsxReport(report);
+  const body=format==='csv'?(scope==='summary'?csvExecutiveSummary(report):csvReport(report)):xlsxReport(report,scope);
   const headers={
    'Content-Type':format==='csv'?'text/csv; charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-   'Content-Disposition':'attachment; filename="garciloga-bi-'+report.source+'-'+report.bounds.from+'-'+report.bounds.to+'.'+format+'"',
+   'Content-Disposition':'attachment; filename="garciloga-bi-'+report.source+'-'+scope+'-'+report.bounds.from+'-'+report.bounds.to+'.'+format+'"',
    'Cache-Control':'private, no-store, max-age=0',
    'X-Content-Type-Options':'nosniff',
    'Referrer-Policy':'no-referrer',
