@@ -1,0 +1,72 @@
+import {PGlite} from "@electric-sql/pglite";
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+
+const uuid = n => "00000000-0000-4000-8000-" + String(n).padStart(12,"0");
+const A=uuid(101),B=uuid(102),admin=uuid(1),other=uuid(2),learner=uuid(3);
+const db=new PGlite();
+let checks=0;
+const check=(ok,why)=>{assert.ok(ok,why);checks++};
+const denied=async(op,why)=>{await assert.rejects(op,undefined,why);checks++};
+const act=async(id)=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+try {
+ await db.exec(
+  "create role anon;create role authenticated;create role service_role bypassrls;"+
+  "create schema auth;create table auth.users(id uuid primary key);"+
+  "create function auth.uid() returns uuid language sql stable as $$"+
+  "select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;"+
+  "create table public.organizations(id uuid primary key,active boolean default true);"+
+  "create table public.profiles(id uuid primary key,status text not null);"+
+  "create table public.organization_memberships(organization_id uuid not null,user_id uuid not null,role text not null,active boolean not null,primary key(organization_id,user_id));"+
+  "grant usage on schema public to authenticated;"
+ );
+ for(const id of [admin,other,learner])
+  await db.query("insert into auth.users(id) values($1)",[id]);
+ for(const org of [A,B])
+  await db.query("insert into public.organizations(id) values($1)",[org]);
+ for(const id of [admin,other,learner])
+  await db.query("insert into public.profiles(id,status) values($1,'active')",[id]);
+ for(const [org,id,role] of [[A,admin,"owner"],[B,other,"admin"],[A,learner,"learner"]])
+  await db.query("insert into public.organization_memberships values($1,$2,$3,true)",[org,id,role]);
+ for(const name of ["20261016_hr_records.DRAFT.sql","20261016_hr_workflows.DRAFT.sql"])
+  await db.exec(readFileSync(new URL("../docs/hr-employees/"+name,import.meta.url),"utf8"));
+ await act(admin);await db.exec("set role authenticated");
+ const created=await db.query("select public.hr_create_employee($1::uuid,'A1','Ana','ana@example.com','Analista','Ops','Norte','2026-01-01') as id",[A]);
+ const employee=created.rows[0].id;
+ check(!!employee,"individual insert works");
+ const rows=[{code:"A2",fullName:"Luis",email:"luis@example.com",jobTitle:"Gerente",startDate:"2026-01-02"},
+             {code:"A3",fullName:"Marta",email:"marta@example.com",jobTitle:"Analista",startDate:"2026-01-02"}];
+ const imported=await db.query("select public.hr_import_employees($1::uuid,$2::jsonb) as ids",[A,JSON.stringify(rows)]);
+ check(imported.rows[0].ids.length===2,"bulk import adds two records");
+ await denied(()=>db.query("select public.hr_import_employees($1::uuid,$2::jsonb)",[A,JSON.stringify([
+  {code:"A4",fullName:"Pedro",email:"pedro@example.com",jobTitle:"Analista",startDate:"2026-02-01"},rows[0]
+ ])]),"duplicate import fails atomically");
+ const count=(await db.query("select count(*)::int as n from public.hr_employee_records where organization_id=$1",[A])).rows[0].n;
+ check(count===3,"failed batch leaves exactly 3 records");
+ await denied(()=>db.query("select public.hr_update_employee($1::uuid,$2::uuid,99,$3::jsonb)",
+  [A,employee,JSON.stringify({jobTitle:"Supervisor"})]),"stale version denied");
+ const updated=await db.query("select public.hr_update_employee($1::uuid,$2::uuid,1,$3::jsonb) as v",
+  [A,employee,JSON.stringify({jobTitle:"Supervisor"})]);
+ check(updated.rows[0].v===2,"edit increments version");
+ const prepared=await db.query("select * from public.hr_request_invitation_intents($1::uuid,$2::uuid[])",[A,[employee]]);
+ check(prepared.rows.length===1&&!!prepared.rows[0].request_id,"invitation intent persists");
+ await denied(()=>db.query("select * from public.hr_request_invitation_intents($1::uuid,$2::uuid[])",[A,[employee,uuid(999)]]),"missing employee rejects batch");
+ await denied(()=>db.exec("delete from public.hr_employee_events"),"historical ledger cannot be erased");
+ // Prepare an artificial accepted employee, without simulating Auth delivery.
+ await db.exec("reset role");
+ await db.query("update public.hr_employee_records set status='active',invitation_status='accepted' where id=$1",[employee]);
+ await db.exec("set role authenticated");
+ const term=await db.query("select public.hr_terminate_employee($1::uuid,$2::uuid,3,'voluntary_resignation','2026-10-16') as v",[A,employee]);
+ check(term.rows[0].v===4,"termination version increments");
+ const react=await db.query("select public.hr_reactivate_employee($1::uuid,$2::uuid,4) as v",[A,employee]);
+ check(react.rows[0].v===5,"reactivation version increments");
+ const events=(await db.query("select action from public.hr_license_events where employee_id=$1",[employee])).rows.map(x=>x.action);
+ check(events.includes("release_at_renewal")&&events.includes("cancel_release"),"license releases only through events");
+ await act(other);
+ const visible=(await db.query("select count(*)::int as n from public.hr_employee_records")).rows[0].n;
+ check(visible===0,"second tenant sees zero first-tenant employees");
+ await denied(()=>db.query("select public.hr_create_employee($1::uuid,'X1','X','x@example.com','X',null,null,'2026-01-01')",[A]),"other tenant write denied");
+ await act(learner);
+ await denied(()=>db.query("select public.hr_create_employee($1::uuid,'X2','X','x2@example.com','X',null,null,'2026-01-01')",[A]),"non-admin HR write denied");
+ console.log("HR PGlite assertions passed:",checks);
+}finally{await db.close();}
