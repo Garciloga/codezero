@@ -4,20 +4,22 @@ import {NextResponse} from 'next/server';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {boundedForm} from '../../../../lib/bounded-form';
+import {unambiguousCompanyManagementForm,mexicoCityContractExpiry} from '../../../../lib/company-manage-input';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
  const session=await workspaceUser();if(!session)return new Response(null,{status:401});
  const rate=await consumeRateLimit('company-manage:'+session.user.id,30,600);if(!rate.allowed)return new Response(null,{status:429});
- let form:FormData;try{form=await boundedForm(req,12000);}catch{return new Response(null,{status:400});}
+ let form:FormData;try{form=await boundedForm(req,12000);}catch(e){return new Response(null,{status:e instanceof Error&&e.message==='FORM_TOO_LARGE'?413:400});}
+ if(!unambiguousCompanyManagementForm(form))return new Response(null,{status:400});
  const action=String(form.get('action')),org=String(form.get('organization_id')??'');
  const admin=createAdminSupabase();let result;
  if(action==='contract_create'||action==='contract_update'){
  if(!['owner','admin'].includes(session.profile.role))return new Response(null,{status:403});
- const seats=Number(form.get('seats')),until=String(form.get('valid_until')??''),plan=String(form.get('plan')??'');
- if(!Number.isSafeInteger(seats)||seats<1||seats>100000||!Number.isFinite(Date.parse(until))||!['starter','pro','enterprise'].includes(plan))return new Response(null,{status:400});
- const fields={p_actor:session.user.id,p_reference:String(form.get('reference')??'').trim(),p_seats:seats,p_plan:plan,p_until:new Date(until).toISOString()};
+ const seats=Number(form.get('seats')),until=mexicoCityContractExpiry(form.get('valid_until')),plan=String(form.get('plan')??'');
+ if(!Number.isSafeInteger(seats)||seats<1||seats>100000||!until||!['starter','pro','enterprise'].includes(plan))return new Response(null,{status:400});
+ const fields={p_actor:session.user.id,p_reference:String(form.get('reference')??'').trim(),p_seats:seats,p_plan:plan,p_until:until};
  if(action==='contract_create')result=await admin.rpc('provision_company_contract',{...fields,p_name:String(form.get('name')??'').trim(),p_owner_email:String(form.get('owner_email')??'').trim().toLowerCase()});
  else {if(!isUuid(org))return new Response(null,{status:400});result=await admin.rpc('set_company_contract',{...fields,p_org:org,p_active:form.get('active')==='1'});}
  return NextResponse.redirect(new URL('/admin/companies?result='+(result.error?'failed':'saved'),process.env.NEXT_PUBLIC_APP_URL??req.url),303);

@@ -5,6 +5,8 @@ import { workspaceUser } from "../../../../lib/workspace-server";
 import { isUuid, isTestInvitationEmail, validInvitationEmail, workspaceProductionEnabled, trustedWorkspaceMutation, workspaceEnabled } from "../../../../lib/workspace-sandbox";
 import { parseAssignedActivity } from "../../../../lib/team-report";
 import { boundedForm } from "../../../../lib/bounded-form";
+import { unambiguousCompanyManagementForm } from "../../../../lib/company-manage-input";
+import {consumeRateLimit} from "../../../../lib/rate-limit";
 export async function POST(req: Request) {
   if (!workspaceEnabled()) return new Response(null,{status:404});
   if (!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL)) return new Response(null,{status:403});
@@ -13,7 +15,13 @@ export async function POST(req: Request) {
   let form: FormData;
   try { form = await boundedForm(req,8192); }
   catch(error) { return new Response(null,{status:error instanceof Error && error.message==="FORM_TOO_LARGE" ? 413 : 400}); }
+  if (!unambiguousCompanyManagementForm(form)) return new Response(null,{status:400});
   const action = String(form.get("action"));
+  // Server-side throttling on the legacy management route; database authorization remains authoritative.
+  if (["invite","member","assign"].includes(action)) {
+    const rate=await consumeRateLimit('team-manage:'+context.user.id,120,600);
+    if (!rate.allowed) return Response.json({error:'RATE_LIMITED'},{status:429});
+  }
   const admin = createAdminSupabase();
   if (action === "create") {
     return NextResponse.redirect(new URL("/admin/companies",process.env.NEXT_PUBLIC_APP_URL??req.url),303);
