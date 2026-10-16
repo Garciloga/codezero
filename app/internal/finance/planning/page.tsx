@@ -42,6 +42,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  <section className="card"><h2>{t.recommend}</h2><h3>{recommendation[0]}</h3><p>{recommendation[1]}</p><p><b>{t.review}</b> <time dateTime={summary.nextReview}>{summary.nextReview}</time></p><p className="muted">{t.advice}</p></section>
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.newTitle}</h2><form action="/api/internal/finance/obligations" method="post" style={{display:'grid',gap:12,maxWidth:600}}>
  <input name="action" type="hidden" value="create"/>
+ <input name="request_key" type="hidden" value={randomUUID()}/>
  <label>{t.type}<select name="direction"><option value="receivable">{t.client}</option><option value="payable">{t.supplier}</option></select></label>
  <label>{t.counterparty}<input name="counterparty" required minLength={2} maxLength={140}/></label>
  <label>{t.description}<input name="description" required minLength={3} maxLength={240}/></label>
