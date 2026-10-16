@@ -86,7 +86,7 @@ function equipos() {
   const active = activePeople(state);
   return heading("Organiza equipos con claridad", "Prueba el flujo de bajas y visualiza cómo se liberaría una licencia al renovar, sin escribir datos reales.", "Gestión · demo") +
     `<div class="grid">${card("Activos", active.length, "Personas habilitadas en este ejemplo")}
-    ${card("Bajas simuladas", state.people.filter(p => !p.active && !p.status).length, "Sin mensajes enviados")}
+    ${card("Bajas simuladas", state.people.filter(p => !p.active && (p.status === "Baja simulada" || !p.status)).length, "Sin mensajes enviados")}
     ${card("Invitaciones pendientes", state.people.filter(p => p.status === "Pendiente").length, "Sin correos reales")}
     ${card("Invitadas en demo", state.people.filter(p => p.status === "Invitado (demo)").length, "Sin crear cuentas reales")}
     ${card("Licencias al renovar", active.length, "Capacidad de la siguiente renovación ficticia")}</div>

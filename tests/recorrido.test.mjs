@@ -120,4 +120,10 @@ test("activación simulada requiere invitación previa y actualiza asientos úni
   assert.equal(activated.people.at(-1).role, "Colaborador (demo)");
   assert.strictEqual(activateInvitedPerson(activated, id), activated);
   assert.equal(activated.history.at(-1).type, "activación-demo");
+  const offboarded = deactivatePerson(activated, id, "Renuncia voluntaria");
+  assert.equal(offboarded.people.at(-1).status, "Baja simulada");
+  assert.equal(offboarded.people.at(-1).reason, "Renuncia voluntaria");
+  assert.equal(billingPreview(offboarded, 100).total, 812);
+  assert.equal(activated.people.at(-1).status, "Activo (demo)");
+  assert.throws(() => activateInvitedPerson(offboarded, id), RangeError);
 });

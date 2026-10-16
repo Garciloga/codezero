@@ -137,7 +137,7 @@ export function deactivatePerson(state, id, reason) {
   if (!person.active) return state;
   return {
     ...state,
-    people: state.people.map(item => item.id === id ? { ...item, active: false, reason } : item),
+    people: state.people.map(item => item.id === id ? { ...item, active: false, reason, status: "Baja simulada" } : item),
     history: [...state.history, { type: "baja-demo", personId: id, reason }],
   };
 }
