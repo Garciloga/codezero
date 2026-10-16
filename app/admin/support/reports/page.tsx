@@ -3,6 +3,7 @@ import {notFound, redirect} from 'next/navigation';
 import {createServerSupabase} from '../../../../lib/supabase-server';
 import {createAdminSupabase, requireAdmin} from '../../../../lib/admin';
 import {supportModuleLabel} from '../../../../lib/support-modules.mjs';
+import {planSupportAlerts} from '../../../../lib/support-alert-dispatch.mjs';
 import {
   SUPPORT_PRIORITIES, SUPPORT_STATUSES,
   summarizeSupportTickets, buildSupportEscalations
@@ -45,6 +46,7 @@ export default async function SupportOperationsReport() {
   const now = new Date().toISOString();
   const summary = summarizeSupportTickets(data ?? [], now);
   const alerts = buildSupportEscalations(data ?? [], now);
+  const alertPreview = planSupportAlerts(alerts);
   const modules = Object.entries(summary.byModule).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
   const partial = (count ?? 0) > summary.sampleSize;
   return <main className="wrap">
@@ -93,6 +95,7 @@ export default async function SupportOperationsReport() {
     <section className="card" style={{marginTop:18}}>
       <h2>Escalamientos sugeridos ({summary.escalationCandidates})</h2>
       <p className="muted">Detección determinista y consultiva. No se generan notificaciones, cambios de prioridad, reasignaciones ni eventos persistidos. Los adaptadores futuros deberán autorizar y deduplicar por clave estable.</p>
+      <p className="muted">Vista previa del contrato de alertas: {alertPreview.length} eventos sin datos personales, límite de 100 por lote. No se enviaron ni almacenaron.</p>
       {alerts.length === 0 ? <p>No hay alertas operativas en esta muestra.</p> : <ul>
         {alerts.slice(0,25).map(a=><li key={a.dedupeKey}>
           <Link href={`/admin/support/${a.ticketId}`}>Ticket #{a.ticketId}</Link> · {escalationLabel[a.kind]}
