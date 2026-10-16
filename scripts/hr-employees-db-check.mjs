@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 
 const uuid = n => "00000000-0000-4000-8000-" + String(n).padStart(12,"0");
-const A=uuid(101),B=uuid(102),admin=uuid(1),other=uuid(2),learner=uuid(3),verified=uuid(4),unverified=uuid(5);
+const A=uuid(101),B=uuid(102),admin=uuid(1),other=uuid(2),learner=uuid(3),verified=uuid(4),unverified=uuid(5),identityInvitation=uuid(951);
 const db=new PGlite();
 let checks=0;
 const check=(ok,why)=>{assert.ok(ok,why);checks++};
@@ -18,6 +18,7 @@ try {
   "create table public.organizations(id uuid primary key,active boolean default true);"+
   "create table public.profiles(id uuid primary key,status text not null);"+
   "create table public.organization_memberships(organization_id uuid not null,user_id uuid not null,role text not null,active boolean not null,primary key(organization_id,user_id));"+
+  "create table public.organization_invitations(id uuid primary key,organization_id uuid not null,email text not null,accepted_user_id uuid,accepted_at timestamptz,revoked_at timestamptz);"+
   "grant usage on schema public to authenticated;"
  );
  for(const [id,email] of [[admin,"owner@example.com"],[other,"other@example.com"],
@@ -67,34 +68,47 @@ try {
  // Identity-owned callback must only be invoked by a trusted server role.
  await db.exec("set role authenticated");
  await denied(()=>db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
-  [A,employee,prepared.rows[0].request_id,verified,"ana@example.com"]),
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
   "HR administrator cannot authorize Identity acceptance");
  await db.exec("reset role");
  await db.exec("set role service_role");
  await denied(()=>db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
-  [A,employee,prepared.rows[0].request_id,verified,"wrong@example.com"]),
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
+  "unaccepted Identity invitation cannot activate HR employee");
+ await db.exec("reset role");
+ await db.query(
+  "insert into public.organization_invitations(id,organization_id,email,accepted_user_id,accepted_at) values($1,$2,$3,$4,now())",
+  [identityInvitation,A,"ana@example.com",verified]);
+ await db.exec("set role service_role");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"wrong@example.com"]),
   "trusted callback rejects mismatched email");
  await denied(()=>db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
-  [A,employee,prepared.rows[0].request_id,unverified,"ana@example.com"]),
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,unverified,"ana@example.com"]),
   "Identity email must actually be confirmed in Auth");
  await denied(()=>db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
-  [A,employee,uuid(999),verified,"ana@example.com"]),
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,uuid(999),identityInvitation,verified,"ana@example.com"]),
   "unrecognized invitation intent cannot be accepted");
  await denied(()=>db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
-  [B,employee,prepared.rows[0].request_id,verified,"ana@example.com"]),
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [B,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
   "cross-tenant Identity acknowledgment is rejected");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,uuid(998),verified,"ana@example.com"]),
+  "Identity invitation ID cannot be forged");
  const acknowledged=await db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5) as v",
-  [A,employee,prepared.rows[0].request_id,verified,"ana@example.com"]);
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6) as v",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]);
  check(acknowledged.rows[0].v===4,"verified Identity acknowledgment activates pending employee");
  const retry=await db.query(
-  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5) as v",
-  [A,employee,prepared.rows[0].request_id,verified,"ana@example.com"]);
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6) as v",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]);
  check(retry.rows[0].v===acknowledged.rows[0].v,"verified callback retry is idempotent");
  await db.exec("set role authenticated");
  const term=await db.query("select public.hr_terminate_employee($1::uuid,$2::uuid,4,'voluntary_resignation','2026-10-16') as v",[A,employee]);
