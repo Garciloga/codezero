@@ -60,13 +60,14 @@ test('disposable PostgreSQL suite explicitly exercises replay and deadlines',()=
 });
 
 
-test('all four mutating Billing functions have valid PostgreSQL bodies and read-only capacity RPC exists',()=>{
+test('all five mutating Billing functions have valid PostgreSQL bodies and read-only capacity RPC exists',()=>{
  const names=[
   'billing_enqueue_seat_reduction',
   'billing_claim_seat_reduction',
   'billing_finish_seat_reduction',
   'billing_record_seat_renewal',
-  'billing_future_seat_capacity'
+  'billing_future_seat_capacity',
+  'billing_release_reconciled_seat_reduction'
  ];
  const definitions=sql.split(/(?=create function public\.billing_)/).filter(x=>x.startsWith('create function public.billing_'));
  assert.equal(definitions.length,names.length);
@@ -79,6 +80,10 @@ test('all four mutating Billing functions have valid PostgreSQL bodies and read-
   assert.equal((body.match(/\$\$/g)||[]).length,2,names[i]);
  }
  assert.match(definitions[4],/returns integer language sql stable security invoker set search_path='' as \$\$/);
+ assert.ok(definitions[5].startsWith('create function public.billing_release_reconciled_seat_reduction('));
+ assert.match(definitions[5],/returns boolean language plpgsql security invoker set search_path='' as \$\$/);
+ assert.match(definitions[5],/\nend \$\$;/);
+ assert.equal((definitions[5].match(/\$\$/g)||[]).length,2);
 });
 test('claim takes the organization lock before consulting reserved occupancy',()=>{
  const claim=sql.split('create function public.billing_claim_seat_reduction(')[1]?.split('revoke all on function public.billing_claim_seat_reduction')[0];
@@ -184,4 +189,26 @@ test('Identity may read an unresolved future seat cap only using service role',(
  assert.match(sql,/revoke all on function public\.billing_future_seat_capacity\(uuid\) from public,anon,authenticated/);
  assert.match(sql,/grant execute on function public\.billing_future_seat_capacity\(uuid\) to service_role/);
  assert.ok(dbTests.includes('billing_future_seat_capacity'));
+});
+
+
+test('manual release RPC cannot unlock reserved seats without a fresh, tenant-bound authorization',()=>{
+ const r=sql.split('create function public.billing_release_reconciled_seat_reduction(')[1]?.split('revoke all on function public.billing_release_reconciled_seat_reduction')[0]??'';
+ const order=r.indexOf('where id=v_order_id for update');
+ const org=r.indexOf('where id=v_org and active for update');
+ const intent=r.indexOf('where id=p_intent for update');
+ const update=r.indexOf("set status='cancelled'");
+ assert.ok(order>0&&org>order&&intent>org&&update>intent);
+ assert.match(r,/abs\(extract\(epoch from \(now\(\)-p_verified_at\)\)\)>120/);
+ assert.match(r,/v_order\.stripe_customer_id<>p_customer/);
+ assert.match(r,/v_intent\.schedule_id is distinct from p_schedule/);
+ assert.match(r,/v_intent\.status not in \('scheduled','needs_reconciliation'\)/);
+ assert.match(r,/v_intent\.effective_at<=now\(\)/);
+ assert.match(r,/c\.seat_limit=v_intent\.current_seats/);
+ assert.match(r,/v_order\.requested_seats<>v_intent\.current_seats/);
+ assert.match(r,/SCHEDULE_VERIFIED_CANCELLED/);
+ assert.match(sql,/revoke all on function public\.billing_release_reconciled_seat_reduction\(uuid,text,text,text,timestamptz\)\s+from public,anon,authenticated/);
+ assert.match(sql,/grant execute on function public\.billing_release_reconciled_seat_reduction\(uuid,text,text,text,timestamptz\)\s+to service_role/);
+ for(const needle of ['RECONCILIATION_EVIDENCE_STALE','RECONCILIATION_OWNER_MISMATCH','billing_release_reconciled_seat_reduction','SCHEDULE_VERIFIED_CANCELLED'])
+  assert.ok(dbTests.includes(needle),needle);
 });
