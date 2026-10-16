@@ -1,6 +1,7 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
 import {sendNotificationEmail} from './notification-email-adapters.mjs';
+import {notificationFailureDisposition} from './notification-email-failures.mjs';
 import {
  validNotificationOrganization,scheduledNotificationAt,canDeliverNotificationOrganization,
  validNotificationLocale,renderNotificationOverride
@@ -73,8 +74,10 @@ async function updateClaim(admin:ReturnType<typeof createAdminSupabase>,job:Clai
 }
 const retryAfter=(attempts:number)=>new Date(Date.now()+Math.min(6*3600,Math.pow(2,attempts)*60)*1000).toISOString();
 async function markFailed(admin:ReturnType<typeof createAdminSupabase>,job:ClaimedEmail,code:string){
- return updateClaim(admin,job,job.attempts>=5?'dead':'pending',{
-  next_attempt_at:retryAfter(job.attempts),last_error_code:code
+ const status=notificationFailureDisposition(code,job.attempts);
+ return updateClaim(admin,job,status,{
+  ...(status==='pending'?{next_attempt_at:retryAfter(job.attempts)}:{}),
+  last_error_code:code
  });
 }
 export type EmailDispatchSummary={claimed:number;accepted:number;simulated:number;suppressed:number;retried:number;failed:number};
@@ -149,13 +152,12 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
    result.accepted++;
   }catch(err){
    const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_TEMPORARY','PROVIDER_PERMANENT','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
-   const permanent=['PROVIDER_PERMANENT','RECIPIENT_DENIED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(code);
    try{
-    if(permanent){
-     await updateClaim(admin,job,'dead',{last_error_code:code});
-     result.failed++;
-    }else if(await markFailed(admin,job,code))result.retried++;
-    else result.failed++;
+    const status=notificationFailureDisposition(code,job.attempts);
+    if(await markFailed(admin,job,code)){
+     if(status==='pending')result.retried++;
+     else result.failed++;
+    }else result.failed++;
    }catch{result.failed++;}
   }
  }

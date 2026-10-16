@@ -58,3 +58,8 @@ Sigue sin autorización de despliegue y sin modificaciones a Supabase alojado; e
 - El adaptador limita los ID de respuesta a formatos opacos aceptados por el contrato de recibos.
 - Un HTTP 429 o 5xx queda clasificado como fallo temporal y puede reintentarse con idempotencia y máximo cinco intentos. Un HTTP 4xx distinto de 429 se convierte en falla permanente y va a dead letter, no en un ciclo inútil de reintentos.
 - Tests de mock ampliados para HTTP 400/401/403/422/429/500/502/503. Falta validación con proveedor real y ejecución completa de CI.
+
+### Ciclo QA y regresión
+Se corrigió el fixture de PostgreSQL embebido para que la función de autenticación de prueba use delimitadores SQL correctos. La suite PGlite ahora contempla control de acceso de roles y vencimiento de arrendamientos de cola. Aún requiere ejecución real con dependencias instaladas.
+
+Se añadió un módulo puro para clasificar errores HTTP y decidir reintentos. Sus tres pruebas se ejecutaron con Node localmente y aprobaron; los hashes de los archivos locales coincidieron con los objetos preparados para GitHub. Además, las plantillas de correo ahora enlazan a la página dedicada de preferencias de notificaciones. Continúan pendientes typecheck, compilación, PostgreSQL QA e integración con proveedor. No se realizaron envíos ni cambios en producción.

@@ -33,7 +33,7 @@ test('provider distinguishes permanent 4xx from retryable 429/5xx without sendin
  for(const code of [400,401,403,422]){
   await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_PERMANENT/);
  }
- for(const code of [429,500,502,503]){
+ for(const code of [408,425,429,500,502,503]){
   await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_TEMPORARY/);
  }
 });

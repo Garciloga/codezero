@@ -43,7 +43,7 @@ test('templates never embed source content and support four languages',()=>{
   const mail=notificationEmailTemplate(category,locale,'http://127.0.0.1:3000');
   assert.match(mail.subject,/Garciloga/);
   assert.match(mail.text,/\/notifications/);
-  assert.match(mail.text,/\/profile/);
+  assert.match(mail.text,/\/notifications\/email-settings/);
   assert.ok(mail.text.length<500);
  }
  assert.throws(()=>notificationEmailTemplate('arbitrary','es','http://127.0.0.1:3000'));
@@ -139,4 +139,12 @@ test('only temporary provider errors retry; malformed requests go to dead letter
  assert.match(worker,/updateClaim\(admin,job,'dead',\{last_error_code:code\}\)/);
  assert.match(adapter,/response\.status===429\|\|response\.status>=500/);
  assert.match(adapter,/^[\s\S]*PROVIDER_PERMANENT/);
+});
+
+test('failure disposition is applied uniformly to permanent and retryable outcomes',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ const adapter=read('lib/notification-email-adapters.mjs');
+ assert.match(worker,/notificationFailureDisposition\(code,job\.attempts\)/);
+ assert.match(adapter,/notificationHttpFailureCode\(response\.status\)/);
+ assert.doesNotMatch(worker,/const permanent=\[/);
 });

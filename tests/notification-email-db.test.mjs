@@ -12,7 +12,7 @@ async function setup(){
  const db=new PGlite();
  await db.exec('create role anon;create role authenticated;create role service_role bypassrls;'
   +'grant usage on schema public to service_role;'
-  +'create schema auth;create function auth.uid() returns uuid language sql as $ select null::uuid $;'
+  +'create schema auth;grant usage on schema auth to authenticated,service_role;create function auth.uid() returns uuid language sql as $$ select null::uuid $$;'
   +'create table public.profiles(id uuid primary key,status text);'
   +'create table public.organizations(id uuid primary key,active boolean);');
  await db.query('insert into public.profiles(id,status) values($1,$2)',[user,'active']);
@@ -85,5 +85,32 @@ test('claim respects scheduled work; finalized attempt cannot replay',async()=>{
   assert.equal(replay.rows[0].changed,false);
   const events=await db.query('select status from public.notification_email_events where job_id=$1 order by id',[ids[0]]);
   assert.deepEqual(events.rows.map(r=>r.status),['sending','simulated']);
+ }finally{await db.close();}
+});
+
+test('authenticated role has no access to backend delivery tables or RPCs',async()=>{
+ const db=await setup();
+ try{
+  await db.exec('set role authenticated');
+  await assert.rejects(db.query('select id from public.notification_email_outbox'),/permission denied/i);
+  await assert.rejects(db.query('select id from public.notification_email_receipts'),/permission denied/i);
+  await assert.rejects(db.query('select public.reserve_notification_email_quota($1::uuid,1)',[ids[0]]),/permission denied/i);
+  const prefs=await db.query('select user_id from public.notification_email_preferences');
+  assert.equal(prefs.rows.length,0);
+ }finally{await db.close();}
+});
+test('an expired fifth-attempt lease is marked dead rather than reclaimed',async()=>{
+ const db=await setup();
+ try{
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'lease-expired:1','ticket','sending',5,now()-interval '16 minutes')",
+   [ids[0],user]);
+  await db.exec('set role service_role');
+  const batch=await db.query('select id from public.claim_notification_email_batch(10)');
+  assert.equal(batch.rows.length,0);
+  const state=await db.query('select status,last_error_code from public.notification_email_outbox where id=$1',[ids[0]]);
+  assert.deepEqual(state.rows[0],{status:'dead',last_error_code:'LEASE_EXPIRED'});
+  const events=await db.query('select status,error_code from public.notification_email_events where job_id=$1',[ids[0]]);
+  assert.deepEqual(events.rows,[{status:'dead',error_code:'LEASE_EXPIRED'}]);
  }finally{await db.close();}
 });
