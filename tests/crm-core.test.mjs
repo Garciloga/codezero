@@ -84,3 +84,23 @@ test("Alerts are date-bounded and never create fictitious tasks", () => {
   assert.deepEqual(crmAccountAlerts({hasActiveRenewalOpportunity:true,overdueOpenTasks:0,renewalOn:"2026-11-01",lastInteractionAt:"2026-10-15T12:00:00Z"},today),[]);
   assert.deepEqual(crmAccountAlerts({hasActiveRenewalOpportunity:false,overdueOpenTasks:0,renewalOn:"2027-01-01"},today),[]);
 });
+
+test("Malformed or future-dated activity never fabricates a healthy commercial signal",()=>{
+  const today="2026-10-16";
+  const input={overdueOpenTasks:0,hasActiveRenewalOpportunity:false};
+  for(const at of ["not-a-date","2026-10-17T00:00:00Z","2027-12-01T00:00:00Z"]) {
+    assert.deepEqual(crmCommercialSignals({...input,lastInteractionAt:at},today),{
+      score:null,risk:"unknown",reasons:["No hay señales comerciales suficientes"]
+    });
+  }
+  assert.equal(crmCommercialSignals({...input,lastInteractionAt:"2026-10-16T19:00:00Z"},today).score,100);
+  assert.equal(crmCommercialSignals({...input,lastInteractionAt:"2026-10-15T23:00:00Z"},today).score,100);
+});
+test("Invalid task counts fail closed instead of appearing healthy",()=>{
+  const base={renewalOn:"2026-12-01",hasActiveRenewalOpportunity:false};
+  for (const count of [NaN,Infinity,-1,0.5]) {
+    const actual=crmCommercialSignals({...base,overdueOpenTasks:count},"2026-10-16");
+    assert.equal(actual.score,null);
+    assert.equal(actual.risk,"unknown");
+  }
+});
