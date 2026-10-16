@@ -71,6 +71,15 @@ export async function runPublicAcceptance(env=process.env) {
         if(label==='Antes y después')assert.ok(text.includes('Datos y métricas: antes 1/4, después 3/4'));
       }
     });
+    if(suite==='all'||suite==='demo')await run('PUB-02 keyboard interactive controls',async()=>{
+      await page.goto(origin+'/companies',{waitUntil:'domcontentloaded',timeout:23000});
+      for(const label of ['Organigrama','Antes y después','Competencias']){
+        const button=page.getByRole('button',{name:label,exact:true});
+        await button.focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await button.getAttribute('aria-pressed'),'true',label+' keyboard activated');
+      }
+    });
     if(suite==='all'||suite==='demo')await run('PUB-02 guided commercial contact handoff (no email sent)',async()=>{
       await page.goto(origin+'/companies',{waitUntil:'domcontentloaded'});
       const form=page.locator('form[action="/contact"]');
@@ -116,6 +125,14 @@ export async function runPublicAcceptance(env=process.env) {
       passed:cases.filter(x=>x.pass).length,failed:cases.filter(x=>!x.pass).length,cases};
     console.log('ENTERPRISE_PUBLIC_E2E_RESULT '+JSON.stringify(report));
     await context.close();return report;
+  }catch(error){
+    const safeError=String(error?.message||error).replace(/_vercel_share=[^&\\s]+/g,'_vercel_share=[redacted]');
+    console.error('ENTERPRISE_PUBLIC_E2E_INTERRUPTED '+JSON.stringify({
+      suite,passed:cases.filter(x=>x.pass).length,
+      failed:cases.filter(x=>!x.pass).length,lastCase:cases.at(-1)?.name,
+      reason:safeError.slice(0,220),
+    }));
+    throw error;
   }finally{await browser.close();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
