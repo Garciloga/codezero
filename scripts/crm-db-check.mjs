@@ -331,6 +331,45 @@ try {
     "insert into public.crm_audit(organization_id,entity_type,entity_id,event_type) values($1,'fake',$2,'INSERT')",[orgA,lead]
   )),"42501");
 
+  await verified("manager writes are allowed and created_by cannot be forged",async()=>{
+    const newAccount=(await actingAs(uid(5),()=>db.query(
+      "insert into public.crm_accounts(organization_id,name,created_by) values($1,'Gerencia de cuenta',$2) returning id,created_by",
+      [orgA,uid(1)]
+    ))).rows[0];
+    assert.equal(newAccount.created_by,uid(5));
+    const updated=(await actingAs(uid(5),()=>db.query(
+      "update public.crm_accounts set lifecycle='customer' where organization_id=$1 and id=$2 returning lifecycle",
+      [orgA,newAccount.id]
+    ))).rows[0];
+    assert.equal(updated.lifecycle,"customer");
+    assert.equal((await actingAs(uid(2),()=>db.query(
+      "select id from public.crm_accounts where organization_id=$1 and id=$2",
+      [orgA,newAccount.id]
+    ))).rows.length,1);
+    await deniedWithSqlState("supervisor cannot update CRM accounts",()=>actingAs(uid(2),()=>db.query(
+      "update public.crm_accounts set lifecycle='inactive' where organization_id=$1 and id=$2",
+      [orgA,newAccount.id]
+    )),"42501");
+    assert.equal((await actingAs(uid(3),()=>db.query(
+      "select id from public.crm_accounts where organization_id=$1 and id=$2",
+      [orgA,newAccount.id]
+    ))).rows.length,0);
+    assert.equal((await actingAs(uid(4),()=>db.query(
+      "select id from public.crm_accounts where organization_id=$1 and id=$2",
+      [orgA,newAccount.id]
+    ))).rows.length,0);
+  });
+  await verified("downgrading manager membership immediately revokes CRM mutation",async()=>{
+    await db.query("update public.organization_memberships set role='supervisor' where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
+    try {
+      await deniedWithSqlState("downgraded manager cannot insert CRM accounts",()=>actingAs(uid(5),()=>db.query(
+        "insert into public.crm_accounts(organization_id,name,created_by) values($1,'No autorizado',$2)",
+        [orgA,uid(5)]
+      )),"42501");
+    } finally {
+      await db.query("update public.organization_memberships set role='manager' where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
+    }
+  });
   await verified("inactive organization immediately loses CRM access",async()=>{
     await db.query("update public.organizations set active=false where id=$1",[orgA]);
     assert.equal((await actingAs(uid(1),()=>db.query("select id from public.crm_leads"))).rows.length,0);
