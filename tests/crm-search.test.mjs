@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { crmSearchTerm, crmSearchPattern, crmSearchPage, crmSearchHref } from "../lib/crm/search.ts";
+import { crmSearchTerm, crmSearchPattern, crmSearchPage, crmSearchHref, crmLifecycleFilter, crmLeadStatusFilter, CRM_SEARCH_LIFECYCLES, CRM_SEARCH_LEAD_STATUSES } from "../lib/crm/search.ts";
 
 test("search normalizes bounded company names and uses literal-term pattern",()=>{
   assert.equal(crmSearchTerm("  Álamo y Compañía  "),"Álamo y Compañía");
@@ -79,4 +79,46 @@ test("account detail requires the selected organization and the same authorized 
   }
   assert.doesNotMatch(detail,/\.insert\(|\.update\(|\.delete\(|<form\b/);
   assert.match(detail,/const LIMIT = 50/);
+});
+
+test("CRM search filters allow only declared lifecycle and lead states",()=>{
+  assert.equal(crmLifecycleFilter(undefined),"all");
+  assert.equal(crmLeadStatusFilter(""),"all");
+  for(const state of ["prospect","onboarding","customer","inactive"]) {
+    assert.equal(crmLifecycleFilter(state),state);
+    assert.ok(CRM_SEARCH_LIFECYCLES.includes(state));
+  }
+  for(const state of ["new","qualified","disqualified","converted"]) {
+    assert.equal(crmLeadStatusFilter(state),state);
+    assert.ok(CRM_SEARCH_LEAD_STATUSES.includes(state));
+  }
+  for(const bad of ["' OR 1=1","pending","won","ALL","all,converted","%","user"]) {
+    assert.throws(()=>crmLifecycleFilter(bad),bad);
+    assert.throws(()=>crmLeadStatusFilter(bad),bad);
+  }
+});
+
+test("CRM filtered search links preserve tenant, text, lifecycle and lead state",()=>{
+  const org="11111111-1111-4111-8111-111111111111";
+  const next=crmSearchHref(org,"Grupo Norte",3,"customer","qualified");
+  const url=new URL(next,"https://crm.example.test");
+  assert.equal(url.searchParams.get("organization_id"),org);
+  assert.equal(url.searchParams.get("q"),"Grupo Norte");
+  assert.equal(url.searchParams.get("page"),"3");
+  assert.equal(url.searchParams.get("lifecycle"),"customer");
+  assert.equal(url.searchParams.get("lead_status"),"qualified");
+  assert.throws(()=>crmSearchHref(org,"Empresa",0,"unknown","new"));
+  assert.throws(()=>crmSearchHref(org,"Empresa",-1));
+  assert.throws(()=>crmSearchHref(org,"Empresa",10000));
+});
+
+test("CRM search UI applies only allowlisted exact filters and carries them across pages",()=>{
+  const page=readFileSync("app/crm/search/page.tsx","utf8");
+  assert.match(page,/lifecycle = crmLifecycleFilter\(params\.lifecycle\)/);
+  assert.match(page,/leadStatus = crmLeadStatusFilter\(params\.lead_status\)/);
+  assert.match(page,/if \(lifecycle !== "all"\) accountQuery\.eq\("lifecycle",lifecycle\)/);
+  assert.match(page,/if \(leadStatus !== "all"\) leadQuery\.eq\("status",leadStatus\)/);
+  assert.match(page,/crmSearchHref\(org,term,page-1,lifecycle,leadStatus\)/);
+  assert.match(page,/crmSearchHref\(org,term,page\+1,lifecycle,leadStatus\)/);
+  assert.doesNotMatch(page,/\.filter\(|\.or\(/);
 });
