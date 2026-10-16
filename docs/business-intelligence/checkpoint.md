@@ -136,3 +136,12 @@ Un checkout completo para el `tsc` del proyecto y build Next.js; RLS verificada 
 - Pruebas aisladas ejecutadas desde GitHub: **21/21** motor; **5/5** privacidad; **5/5** seguridad HTTP/servidor; **3/3** verificación estática de calidad de UI y runtime. No equivalen a build, E2E o suite global.
 - Intento de ejecutar suites combinadas bloqueado por límites del entorno; no se computa como éxito.
 - Continúan pendientes `npm test`, `typecheck`, build Next.js, QA con RLS y usuarios A/B, fuentes autorizadas y pruebas de accesibilidad con navegador. Sin cambios a QA/producción, merge ni despliegue.
+
+## Comparaciones alineadas y cobertura anterior — 16 octubre 2026
+
+- Las variaciones porcentuales de métricas `snapshot` sólo se calculan cuando el último dato del período actual y del anterior coincide exactamente con la fecha de cierre respectiva. Se rechazan porcentajes engañosos si uno de los cortes está desactualizado, con estados `stale_current` o `stale_previous`.
+- Cada indicador ahora expone `previousCoveredDays`, `previousExpectedDays`, `previousAsOfDay` y `comparisonStatus`. También se diferencian valores faltantes y base histórica cero.
+- El tablero muestra la razón de que un cambio no sea comparable y la cobertura anterior; los ingresos del tablero se etiquetan **MXN (pesos)** mientras que la exportación numérica conserva enteros originales de **centavos MXN**.
+- El resumen ejecutivo pasa de 13 a **17 columnas** con las cuatro columnas anteriores; se ampliaron anchos Excel y filtros para cubrir `A:Q`.
+- **Pruebas aisladas ejecutadas:** 23/23 pruebas del motor desde el código del commit que implementó el cambio, más 8/8 verificaciones independientes de estructura del resumen, centavos y estados. Revisión del contrato de exportación pendiente de la siguiente ejecución Node de XLSX; no declarar `npm test`, `npm run typecheck` ni `npm run build` como aprobados.
+- Los cambios están limitados a BI y no activan la vista SQL real. Sin merge ni despliegue.

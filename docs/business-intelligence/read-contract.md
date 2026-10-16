@@ -82,3 +82,9 @@ La ruta `/api/bi/{organizationId}/export` delega en `lib/business-intelligence/h
 Respuestas esperadas: 200 archivo; 400 parámetros inválidos o duplicados; 403 detalle real no autorizado; 404 organización no autorizada o ausente; 413 límite de filas excedido; 503 fuentes inhabilitadas o errores de contrato/datos. Los errores no exponen identidades, SQL ni datos de negocio. Todas las respuestas se marcan privadas y no almacenables en caché. Una respuesta 200 no acredita por sí misma que la fuente SQL haya pasado pruebas RLS.
 
 La versión gráfica incorpora una tabla de tendencia diaria accesible con el indicador seleccionado, sin descargar ni exponer las observaciones detalladas del servidor.
+
+## Comparabilidad de períodos y semántica monetaria (v1)
+
+Una métrica de corte (usuarios, empleados, clientes, suscripciones) **no debe mostrar una variación porcentual** si su observación más reciente no corresponde al último día del período actual o anterior. El motor conserva los valores disponibles, pero marca la variación como `No comparable` con una causa: `missing_current`, `missing_previous`, `stale_current`, `stale_previous`, `zero_baseline` o `valid`. Los flujos sólo tienen porcentaje cuando ambos totales están completos y la base anterior es distinta de cero. La respuesta tipada incluye cobertura y última observación en **ambos períodos**.
+
+Los reportes ejecutivos CSV/XLSX ofrecen **17 columnas**, con cobertura/fecha anterior y estado de comparación añadidos a las trece existentes. Los números crudos `revenue_cents` se exportan en centavos exactos (`MXN_cents`); exclusivamente en la interfaz se presentan como pesos (`MXN`), dividiendo mediante aritmética entera. No convertir el entero exportado a pesos una segunda vez dentro de BI.
