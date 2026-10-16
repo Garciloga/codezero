@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {PGlite} from '@electric-sql/pglite';
+
+// Real disposable PostgreSQL-engine coverage WHEN dependencies are installed.
+// Minimal synthetic fixtures, not the full Garciloga DB, Stripe or Supabase QA.
+const setup=[
+"create role anon; create role authenticated; create role service_role bypassrls;",
+"grant usage on schema public to anon,authenticated,service_role;",
+"create table public.organizations(id uuid primary key,active boolean not null default true);",
+"create table public.profiles(id uuid primary key,status text not null);",
+"create table public.organization_memberships(organization_id uuid not null references public.organizations(id),user_id uuid not null references public.profiles(id),role text not null,active boolean not null);",
+"create table public.company_seat_orders(id uuid primary key,requester_id uuid not null references public.profiles(id),organization_id uuid not null references public.organizations(id),stripe_subscription_id text not null,plan_name text not null,requested_seats integer not null,status text not null);",
+"create table public.organization_contracts(organization_id uuid primary key references public.organizations(id),reference text not null,plan_name text not null,seat_limit integer not null,valid_until timestamptz not null,active boolean not null);",
+"create table public.billing_test_reservations(organization_id uuid not null,seat_reservations integer not null);",
+"create function public.company_seat_usage(p_org uuid) returns integer language sql stable security invoker set search_path='' as $$select (select count(*)::integer from public.organization_memberships where organization_id=p_org and active)+coalesce((select sum(seat_reservations)::integer from public.billing_test_reservations where organization_id=p_org),0)$$;",
+"grant select,update on all tables in schema public to service_role;",
+"grant execute on function public.company_seat_usage(uuid) to service_role;"
+].join('\n');
+
+const x={
+ org1:'a210ea11-1111-4111-8111-111111111111',org2:'b210ea22-2222-4222-8222-222222222222',
+ actor1:'a220ea11-1111-4111-8111-111111111111',actor2:'b220ea22-2222-4222-8222-222222222222',
+ order1:'a230ea11-1111-4111-8111-111111111111',order2:'b230ea22-2222-4222-8222-222222222222',
+ request1:'a240ea11-1111-4111-8111-111111111111',request2:'b240ea22-2222-4222-8222-222222222222',
+ request3:'a240ea11-1111-4111-8111-111111111113',
+ claim1:'a250ea11-1111-4111-8111-111111111111',claim2:'b250ea22-2222-4222-8222-222222222222'
+};
+const draft=readFileSync(fileURLToPath(new URL('../docs/billing/sql/renewal-seats-queue.draft.sql',import.meta.url)),'utf8');
+const future=new Date(Date.now()+35*86400000).toISOString();
+const year=new Date(Date.now()+365*86400000).toISOString();
+const enqueue="select public.billing_enqueue_seat_reduction($1,$2,$3,$4,$5,$6,$7) result";
+function args(req,org,actor,sub,target){return [req,org,actor,sub,7,target,future];}
+async function mustReject(fn,code){await assert.rejects(fn,e=>String(e).includes(code));}
+
+test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservations, receipts',async t=>{
+ const db=new PGlite();
+ async function rpc(sql,params=[]){
+  await db.exec('begin; set local role service_role;');
+  try{
+   const res=await db.query(sql,params);
+   await db.exec('commit;');
+   return res.rows[0]?.result;
+  }catch(error){await db.exec('rollback;');throw error;}
+ }
+ try{
+  await db.exec(setup);
+  await db.query('insert into public.organizations(id) values ($1),($2)',[x.org1,x.org2]);
+  await db.query("insert into public.profiles(id,status) values ($1,'active'),($2,'active')",[x.actor1,x.actor2]);
+  await db.query("insert into public.organization_memberships values ($1,$3,'owner',true),($2,$4,'owner',true)",[x.org1,x.org2,x.actor1,x.actor2]);
+  await db.query("insert into public.company_seat_orders values ($1,$3,$5,'sub_aaa111','starter',7,'active'),($2,$4,$6,'sub_bbb222','pro',7,'active')",[x.order1,x.order2,x.actor1,x.actor2,x.org1,x.org2]);
+  await db.query('insert into public.organization_contracts values ($1,$3,$5,7,$7,true),($2,$4,$6,7,$7,true)',[x.org1,x.org2,'sub_aaa111','sub_bbb222','starter','pro',year]);
+  for(const [org,prefix] of [[x.org1,'c'],[x.org2,'d']]){
+   for(let i=0;i<4;i++){
+    const person=prefix+'210ea11-1111-4111-8111-'+String(i+1).padStart(12,'0');
+    await db.query("insert into public.profiles(id,status) values ($1,'active')",[person]);
+    await db.query("insert into public.organization_memberships values ($1,$2,'learner',true)",[org,person]);
+   }
+  }
+  await db.exec(draft);
+  await t.test('anonymous and authenticated have no Billing privileges',async()=>{
+   const res=await db.query("select has_table_privilege('authenticated','public.billing_seat_reduction_intents','select') a,has_table_privilege('anon','public.billing_seat_reduction_receipts','select') b,has_function_privilege('authenticated','public.billing_enqueue_seat_reduction(uuid,uuid,uuid,text,integer,integer,timestamptz)','execute') c");
+   assert.deepEqual(res.rows[0],{a:false,b:false,c:false});
+  });
+  await t.test('only one unresolved request; exact replay is idempotent',async()=>{
+   const p=args(x.request1,x.org1,x.actor1,'sub_aaa111',5);
+   assert.equal(await rpc(enqueue,p),x.request1);
+   assert.equal(await rpc(enqueue,p),x.request1);
+   await mustReject(()=>rpc(enqueue,args(x.request1,x.org1,x.actor1,'sub_aaa111',6)),'REDUCTION_REQUEST_REPLAY_MISMATCH');
+   await mustReject(()=>rpc(enqueue,args(x.request3,x.org1,x.actor1,'sub_aaa111',6)),'billing_one_unresolved_reduction');
+  });
+  await t.test('cross tenant, pending reserved seats, contract checks',async()=>{
+   await mustReject(()=>rpc(enqueue,args(x.request2,x.org2,x.actor1,'sub_bbb222',5)),'REDUCTION_NOT_AUTHORIZED');
+   await db.query('insert into public.billing_test_reservations values ($1,1)',[x.org2]);
+   await mustReject(()=>rpc(enqueue,args(x.request2,x.org2,x.actor2,'sub_bbb222',5)),'REDUCTION_BELOW_RESERVED_SEATS');
+   await db.query('delete from public.billing_test_reservations where organization_id=$1',[x.org2]);
+   assert.equal(await rpc(enqueue,args(x.request2,x.org2,x.actor2,'sub_bbb222',5)),x.request2);
+  });
+  await t.test('only claimed worker can finish; no duplicate claim',async()=>{
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request1,x.claim1]),true);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request1,x.claim2]),false);
+   assert.equal(await rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[x.request1,x.claim2,'sub_sched_abc',true]),false);
+   await mustReject(()=>rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[x.request1,x.claim1,'bad',true]),'INVALID_STRIPE_SCHEDULE');
+   assert.equal(await rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[x.request1,x.claim1,'sub_sched_abc',true]),true);
+  });
+  await t.test('receipt requires synchronized contract and deduplicates Stripe event',async()=>{
+   const r=[x.request1,'evt_aaa111','sub_aaa111','sub_sched_abc','in_aaa111'];
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
+   await db.query('update public.organization_contracts set seat_limit=5 where organization_id=$1',[x.org1]);
+   assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),true);
+   assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),false);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[...r.slice(0,4),'in_wrong']),'RECEIPT_REPLAY_MISMATCH');
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_new111','sub_aaa111','sub_sched_abc','in_new111']),'RENEWAL_ALREADY_APPLIED');
+  });
+  await t.test('unknown provider outcome requires reconciliation, never automatic retry',async()=>{
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request2,x.claim2]),true);
+   assert.equal(await rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[x.request2,x.claim2,null,false]),true);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request2,x.claim1]),false);
+   const row=(await db.query('select status from public.billing_seat_reduction_intents where id=$1',[x.request2])).rows[0];
+   assert.equal(row.status,'needs_reconciliation');
+  });
+ }finally{await db.close();}
+});
