@@ -33,6 +33,7 @@ export async function GET(req: Request, {
           .select("id,employee_code,full_name,email,job_title,department,team,start_date,status,invitation_status,termination_date,termination_reason,license_release_on_renewal", { count: "exact" })
           .eq("organization_id", organizationId)
           .order("id").range(from, to),
+        500, HR_EXPORT_LIMIT, row => row.id,
       );
       csv = hrRosterCsv(items);
     } else {
@@ -41,6 +42,7 @@ export async function GET(req: Request, {
           .select("id,employee_id,actor_id,action,occurred_at,version", { count: "exact" })
           .eq("organization_id", organizationId)
           .order("id").range(from, to),
+        500, HR_EXPORT_LIMIT, row => row.id,
       );
       csv = hrMovementsCsv(items);
     }
