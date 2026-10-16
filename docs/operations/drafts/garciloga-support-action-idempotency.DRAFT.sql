@@ -35,14 +35,14 @@ begin
     raise exception 'INVALID_ACTION_REQUEST';
   end if;
   v_body := btrim(coalesce(p_payload->>'body',''));
-  if jsonb_typeof(p_payload->'body') <> 'string'
+  if jsonb_typeof(p_payload->'body') is distinct from 'string'
      or length(v_body) not between 1 and 8000 then
     raise exception 'INVALID_BODY';
   end if;
   if p_action='operator_reply' then
-    if jsonb_typeof(p_payload->'status') <> 'string' then raise exception 'INVALID_STATUS'; end if;
+    if jsonb_typeof(p_payload->'status') is distinct from 'string' then raise exception 'INVALID_STATUS'; end if;
     v_status := p_payload->>'status';
-    if v_status not in ('waiting_user','in_progress') then raise exception 'INVALID_STATUS'; end if;
+    if v_status is null or v_status not in ('waiting_user','in_progress') then raise exception 'INVALID_STATUS'; end if;
   elsif p_payload ? 'status' then
     raise exception 'INVALID_ACTION_REQUEST';
   end if;
