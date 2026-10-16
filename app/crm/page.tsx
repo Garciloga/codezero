@@ -128,6 +128,11 @@ export default async function CRMPage({
           aria-current={o.id===org?"page":undefined} style={{marginRight:14}}>{o.name}</Link>)}
       </nav>
       {params.result==="saved"&&<p role="status">Cambio CRM guardado.</p>}
+      <form action="/crm/search" method="get" role="search" aria-label="Buscar cuentas y leads">
+        <HiddenOrg id={org}/>
+        <label>Buscar empresas en toda la cartera <input type="search" name="q" minLength={2} maxLength={80} required/></label>{" "}
+        <button type="submit">Buscar en CRM</button>
+      </form>
       <p><small>Página {page+1}: hasta 100 registros recientes por sección. Los indicadores de actividad cuentan solo esta página; los totales de pipeline son globales y separan monedas.</small></p>
       <nav aria-label="Paginación CRM">
         {page>0&&<Link href={"/crm?organization_id="+encodeURIComponent(org)+"&page="+(page-1)} style={{marginRight:16}}>Página anterior</Link>}
