@@ -5,6 +5,7 @@ import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engin
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
 
+const biLabel=(measure:{key:MeasureKey;label:string})=>measure.key==='revenue_cents'?'Ingresos confirmados (MXN)':measure.label;
 const COMPARISON_REASONS={
  valid:'Comparable',missing_current:'Sin datos actuales',missing_previous:'Sin datos anteriores',
  stale_current:'Corte actual desactualizado',stale_previous:'Corte anterior desactualizado',
@@ -61,9 +62,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    <section className={styles.panel} aria-labelledby="bi-quality">
     <h2 id="bi-quality">Calidad y cobertura de indicadores</h2>
     <p role="status">Indicadores con valor disponible: <strong>{report.quality.availableMeasures} de {report.quality.totalMeasures}</strong>. Los valores disponibles pueden corresponder a fechas anteriores.</p>
-    {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>report.measures.find(m=>m.key===key)?.label??key).join(', ')}.</p>}
-    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>report.measures.find(m=>m.key===key)?.label??key).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
-    {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>report.measures.find(m=>m.key===key)?.label??key).join(', ')}.</p>}
+    {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>(report.measures.find(m=>m.key===key)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===key)?.label??key)).join(', ')}.</p>}
+    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>(report.measures.find(m=>m.key===key)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===key)?.label??key)).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
+    {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>(report.measures.find(m=>m.key===key)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===key)?.label??key)).join(', ')}.</p>}
     {!report.quality.adoptionAvailable&&<p>La adopción del último día no puede calcularse con los datos disponibles.</p>}
     {!report.quality.missingMeasures.length&&!report.quality.incompleteFlows.length&&!report.quality.staleSnapshots.length&&report.quality.adoptionAvailable&&<p>Hay valores disponibles al cierre para los indicadores previstos. Esto no certifica exactitud ni conciliación con las fuentes de origen.</p>}
     <p><small>El diagnóstico usa solo los agregados autorizados para el período seleccionado; no accede a expedientes ni datos personales.</small></p>
@@ -80,7 +81,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    {domains.map(([domain,title])=><section key={domain} aria-label={title}>
      <h2>{title}</h2><div className={styles.tiles}>
       {report.measures.filter(m=>m.domain===domain).map(m=><article className={styles.tile} key={m.key}>
-       <div>{m.label}</div>
+       <div>{biLabel(m)}</div>
        <strong className={styles.value}>{display(m.value,m.key)}</strong>
        <p>Anterior: {display(m.previous,m.key)} · Variación: {m.changePct===null?'No comparable':m.changePct+'%'}</p>
        {m.comparisonStatus!=='valid'&&<p>Motivo: {COMPARISON_REASONS[m.comparisonStatus]}</p>}
@@ -93,9 +94,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    <section className={styles.panel} aria-labelledby="bi-trends">
     <h2 id="bi-trends">Tendencia interactiva</h2>
     <label>Indicador<select value={metric} onChange={e=>{setMetric(e.target.value as MeasureKey);setIndex(report.trend.length-1);}}>
-     {report.measures.map(m=><option key={m.key} value={m.key}>{m.label}</option>)}
+     {report.measures.map(m=><option key={m.key} value={m.key}>{biLabel(m)}</option>)}
     </select></label>
-    <svg role="img" aria-label={'Serie temporal de '+report.measures.find(m=>m.key===metric)?.label} className={styles.chart} viewBox="0 0 760 240">
+    <svg role="img" aria-label={'Serie temporal de '+(report.measures.find(m=>m.key===metric)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===metric)?.label)} className={styles.chart} viewBox="0 0 760 240">
       <path d="M32 30 V202 H728" fill="none" stroke="currentColor" strokeOpacity=".6"/>
       <path d="M32 116 H728" stroke="currentColor" strokeOpacity=".2" strokeDasharray="4 4"/>
       {path&&<path d={path} stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
@@ -111,7 +112,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
      <summary>Consultar datos de la tendencia en tabla</summary>
      <div className={styles.scroller}>
       <table>
-       <caption>Serie diaria del indicador seleccionado: {report.measures.find(m=>m.key===metric)?.label}. Fechas UTC; «Sin datos» indica valor desconocido.</caption>
+       <caption>Serie diaria del indicador seleccionado: {(report.measures.find(m=>m.key===metric)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===metric)?.label)}. Fechas UTC; «Sin datos» indica valor desconocido.</caption>
        <thead><tr><th scope="col">Día (UTC)</th><th scope="col">Valor</th><th scope="col">Adopción diaria</th></tr></thead>
        <tbody>{report.trend.map(row=><tr key={row.day}>
         <th scope="row">{row.day}</th>
@@ -123,11 +124,11 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     </details>
    </section>
    {(simulated||report.segments.length>0)&&<details className={styles.panel}><summary>Comparación por segmento</summary><div className={styles.scroller}>
-    <table><caption>Indicadores por segmento de la organización para el período seleccionado</caption><thead><tr><th scope="col">Segmento</th>{report.measures.map(m=><th scope="col" key={m.key}>{m.label}</th>)}</tr></thead>
+    <table><caption>Indicadores por segmento de la organización para el período seleccionado</caption><thead><tr><th scope="col">Segmento</th>{report.measures.map(m=><th scope="col" key={m.key}>{biLabel(m)}</th>)}</tr></thead>
       <tbody>{report.breakdown.map(s=><tr key={s.segment}><th scope="row">{s.segment}</th>
        {report.measures.map(m=><td key={m.key}>{display(s.values[m.key],m.key)}</td>)}</tr>)}</tbody>
     </table>
    </div></details>}
-   <p><small>«Sin datos» nunca significa cero. Ingresos expresados en MXN a partir de centavos confirmados por la fuente. El cálculo del cobro pertenece a Billing. Generado: {report.generatedAt}.</small></p>
+   <p><small>Los importes de ingresos del tablero y la tendencia se muestran en pesos MXN; las exportaciones numéricas conservan los valores originales en centavos. «Sin datos» nunca significa cero. Ingresos expresados en MXN a partir de centavos confirmados por la fuente. El cálculo del cobro pertenece a Billing. Generado: {report.generatedAt}.</small></p>
  </main>;
 }
