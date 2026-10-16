@@ -110,6 +110,7 @@ export default async function CRMPage({
   const onboardingSummary = (onboardingSummaryResult.data ?? []) as OnboardingSummary[];
   const leads = (leadsResult.data ?? []) as Lead[];
   const milestones = (milestonesResult.data ?? []) as Milestone[];
+  const hasNextPage = page < 9999 && [accounts,contacts,opportunities,tasks,successPlans,leads,milestones,activities].some(records=>records.length===100);
   const accountName = (id:string) => accounts.find(a=>a.id===id)?.name ?? "Cuenta fuera de la muestra";
   const stages = CRM_STAGES.map(stage=>({
     stage,
@@ -130,7 +131,7 @@ export default async function CRMPage({
       <p><small>Página {page+1}: hasta 100 registros recientes por sección. Los indicadores de actividad cuentan solo esta página; los totales de pipeline son globales y separan monedas.</small></p>
       <nav aria-label="Paginación CRM">
         {page>0&&<Link href={"/crm?organization_id="+encodeURIComponent(org)+"&page="+(page-1)} style={{marginRight:16}}>Página anterior</Link>}
-        <Link href={"/crm?organization_id="+encodeURIComponent(org)+"&page="+(page+1)}>Página siguiente</Link>
+        {hasNextPage&&<Link href={"/crm?organization_id="+encodeURIComponent(org)+"&page="+(page+1)}>Página siguiente</Link>}
       </nav>
     </header>
 
