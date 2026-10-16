@@ -16,6 +16,10 @@ on:
         description: "Check public QA pages, demo, mobile and axe (requires authorized access)"
         type: boolean
         default: false
+      run_cross_browser:
+        description: "Run real QA visitors in Chromium, Firefox and WebKit (requires authorized access)"
+        type: boolean
+        default: false
       public_suite:
         description: "Run short public QA suite separately for reliability"
         type: choice
@@ -58,8 +62,14 @@ jobs:
         if: ${{ inputs.run_remote_http }}
         run: node scripts/enterprise-qa-public-indexing-e2e.mjs
       - name: Prepare browser (optional)
-        if: ${{ inputs.run_browser || inputs.run_public_acceptance }}
-        run: npm ci --prefix sandbox-runtime && npx --prefix sandbox-runtime playwright install --with-deps chromium
+        if: ${{ inputs.run_browser || inputs.run_public_acceptance || inputs.run_cross_browser }}
+        run: |
+          npm ci --prefix sandbox-runtime
+          if [ "${{ inputs.run_cross_browser }}" = "true" ]; then
+            npx --prefix sandbox-runtime playwright install --with-deps chromium firefox webkit
+          else
+            npx --prefix sandbox-runtime playwright install --with-deps chromium
+          fi
       - name: Chromium real browser smoke (optional)
         if: ${{ inputs.run_browser }}
         env:
@@ -72,3 +82,10 @@ jobs:
           QA_PUBLIC_SUITE: ${{ inputs.public_suite }}
           CODEZERO_BROWSER_ENGINE: chromium
         run: node scripts/enterprise-qa-public-acceptance.mjs
+
+      - name: Three-engine visitor E2E QA smoke (optional)
+        if: ${{ inputs.run_cross_browser }}
+        run: |
+          for browser_engine in chromium firefox webkit; do
+            CODEZERO_BROWSER_ENGINE="$browser_engine" node scripts/enterprise-qa-cross-browser-e2e.mjs
+          done
