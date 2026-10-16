@@ -88,7 +88,7 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
    assert.equal(await count(db,'finance_obligations'),1,'modified replay cannot create obligations');
    assert.equal((await db.query("select count(*)::int n from public.admin_audit_log where action='finance_obligation_created'")).rows[0].n,1,'creation audit only once');
    await db.exec(`create function public.reject_obligation_audit() returns trigger language plpgsql
-    as $ begin raise exception 'AUDIT_DOWN'; end $;
+    as $audit$ begin raise exception 'AUDIT_DOWN'; end $audit$;
     create trigger reject_obligation_creation before insert on public.admin_audit_log
     for each row when (new.action='finance_obligation_created')
     execute function public.reject_obligation_audit();`);
