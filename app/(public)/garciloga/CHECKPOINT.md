@@ -142,3 +142,27 @@ Fecha: 2026-10-16. Último HEAD de código verificado: `b9c9e0f35890283cddce6487
 4. Cualquier preview remoto debe corresponder al commit autorizado en una vista previa confirmada; **sin desplegar por defecto**.
 
 **Estado: código y pruebas estructurales al día; compilación y QA navegador no verificados. No terminado.**
+
+## Adenda — compartir enlaces seguros de vistas ficticias
+
+Fecha: 2026-10-16. HEAD recuperado antes de guardar: `93e2e08a302db2d797f223dfe3413f13ca3344b8`.
+
+### Cambios efectivamente implementados
+
+1. `816fdcd7801fccbb4b39bd2bcad7fca1643cbc4b`: componente `share-preview-link.tsx` que ofrece «Copiar enlace de esta vista» para demo y recorrido. Construye la URL desde el origen actual y rutas públicas permitidas, sin arrastrar parámetros ajenos. Usa Clipboard API sólo después de una interacción directa; cuando falta permiso muestra un campo de texto de solo lectura y seleccionable. El botón y el estado de copia ofrecen etiquetas accesibles. Estilos propios responsivos y de contraste forzado.
+2. `1c83ff21aac886da6683d575fef22bc9dda3799d`: reinicio del estado de copia al cambiar de módulo o etapa para no informar erróneamente que el enlace nuevo ya fue copiado.
+3. `93e2e08a302db2d797f223dfe3413f13ca3344b8`: cobertura optativa Playwright del enlace compartido para el módulo de soporte, simulando portapapeles permitido y denegado sin copiar datos al portapapeles real.
+4. Actualización de copy conceptual del catálogo: ya no se afirma que los módulos empresariales **están conectados**. La página mantiene visibles los estados de disponibilidad y las limitaciones de las demostraciones.
+
+### Verificaciones efectuadas y límites
+
+- **44 tests definidos** en `tests/public-experience.test.mjs`; los **39 tests estructurales síncronos** se comprobaron mediante un evaluador JS aislado contra archivos recuperados de GitHub, divididos en dos lotes complementarios, **sin errores**. **Cinco tests asíncronos no ejecutados**; requieren checkout completo, herramientas y dependencias. Este resultado no equivale a `node --test`.
+- Contrastes calculados del nuevo botón de compartir (texto sobre blanco 8.96:1), estado (6.80:1 sobre papel) y entrada manual (12.26:1 sobre blanco). Comprobaciones puntuales, no auditoría WCAG integral.
+- No se ejecutó el script Playwright, ni axe, Lighthouse, compilación Next, CI ni QA visual autenticada. No se afirma que la experiencia está lista para producción.
+- El trabajo sigue aislado en `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`; sin tocar otros frentes.
+
+### Continuidad requerida
+
+Conservar commits y evitar repetir auditorías. Priorizar conseguir un checkout/worktree QA independiente para ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright, axe y vistas móviles con zoom. Coordinar la clasificación pública de `/garciloga/**` con propietario de VivoShell mediante `INTEGRATION_HANDOFF.md`; no modificar el shell desde este frente. No desplegar ni fusionar sin autorización explícita.
+
+**Estado: implementación ampliada y comprobaciones estructurales favorables; QA integral pendiente. No terminado.**
