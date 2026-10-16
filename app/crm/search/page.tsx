@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../../lib/workspace-sandbox";
 import { crmCanRead, CrmValidationError } from "../../../lib/crm/domain";
-import { crmSearchTerm, crmSearchPattern, crmSearchPage, crmSearchHref } from "../../../lib/crm/search";
+import { crmSearchTerm, crmSearchPattern, crmSearchPage, crmSearchHref, crmLifecycleFilter, crmLeadStatusFilter, CRM_SEARCH_LIFECYCLES, CRM_SEARCH_LEAD_STATUSES } from "../../../lib/crm/search";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 50;
@@ -18,7 +18,7 @@ type SearchLead = {
 export default async function CRMSearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{organization_id?:string; q?:string; page?:string}>;
+  searchParams: Promise<{organization_id?:string; q?:string; page?:string; lifecycle?:string; lead_status?:string}>;
 }) {
   if (!workspaceEnabled()) notFound();
   const session = await workspaceUser();
@@ -42,8 +42,12 @@ export default async function CRMSearchPage({
 
   let term: string | null = null;
   let page = 0;
+  let lifecycle = crmLifecycleFilter(undefined);
+  let leadStatus = crmLeadStatusFilter(undefined);
   let validationError: string | null = null;
   try {
+    lifecycle = crmLifecycleFilter(params.lifecycle);
+    leadStatus = crmLeadStatusFilter(params.lead_status);
     if (params.q !== undefined && params.q !== "") {
       term = crmSearchTerm(params.q);
       page = crmSearchPage(params.page);
@@ -60,16 +64,17 @@ export default async function CRMSearchPage({
   if (term && !validationError) {
     const pattern = crmSearchPattern(term);
     const offset = page * PAGE_SIZE;
+    const accountQuery = session.supabase.from("crm_accounts")
+      .select("id,name,segment,lifecycle").eq("organization_id",org).ilike("name",pattern);
+    const leadQuery = session.supabase.from("crm_leads")
+      .select("id,company_name,contact_name,status").eq("organization_id",org).ilike("company_name",pattern);
+    // Never interpolate filters into raw SQL: only exact validated enum values.
+    if (lifecycle !== "all") accountQuery.eq("lifecycle",lifecycle);
+    if (leadStatus !== "all") leadQuery.eq("status",leadStatus);
     const [accountsResult, leadsResult] = await Promise.all([
-      session.supabase.from("crm_accounts")
-        .select("id,name,segment,lifecycle").eq("organization_id",org)
-        .ilike("name",pattern)
-        .order("name",{ascending:true}).order("id",{ascending:true})
+      accountQuery.order("name",{ascending:true}).order("id",{ascending:true})
         .range(offset,offset+PAGE_SIZE),
-      session.supabase.from("crm_leads")
-        .select("id,company_name,contact_name,status").eq("organization_id",org)
-        .ilike("company_name",pattern)
-        .order("company_name",{ascending:true}).order("id",{ascending:true})
+      leadQuery.order("company_name",{ascending:true}).order("id",{ascending:true})
         .range(offset,offset+PAGE_SIZE),
     ]);
     if (accountsResult.error || leadsResult.error) {
@@ -96,6 +101,12 @@ export default async function CRMSearchPage({
         <input type="hidden" name="organization_id" value={org}/>
         <label>Nombre de empresa <input type="search" name="q" defaultValue={term??""}
           minLength={2} maxLength={80} required/></label>{" "}
+        <label>Ciclo de cuenta <select name="lifecycle" defaultValue={lifecycle}>
+          {CRM_SEARCH_LIFECYCLES.map(x=><option key={x} value={x}>{x==="all"?"Todos":x}</option>)}
+        </select></label>{" "}
+        <label>Estado de lead <select name="lead_status" defaultValue={leadStatus}>
+          {CRM_SEARCH_LEAD_STATUSES.map(x=><option key={x} value={x}>{x==="all"?"Todos":x}</option>)}
+        </select></label>{" "}
         <button type="submit">Buscar</button>
       </form>
       <p><small>Resultados limitados a 50 por sección y página. La búsqueda no altera los datos ni las preferencias.</small></p>
@@ -117,8 +128,8 @@ export default async function CRMSearchPage({
         </li>)}</ul>:<p>No hay leads que coincidan en esta página.</p>}
       </section>
       <nav aria-label="Páginas de búsqueda">
-        {page>0&&<Link href={crmSearchHref(org,term,page-1)} style={{marginRight:16}}>Anterior</Link>}
-        {hasNextPage&&<Link href={crmSearchHref(org,term,page+1)}>Siguiente</Link>}
+        {page>0&&<Link href={crmSearchHref(org,term,page-1,lifecycle,leadStatus)} style={{marginRight:16}}>Anterior</Link>}
+        {hasNextPage&&<Link href={crmSearchHref(org,term,page+1,lifecycle,leadStatus)}>Siguiente</Link>}
       </nav>
     </>}
   </main>;
