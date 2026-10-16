@@ -1,0 +1,58 @@
+name: Garciloga · Identity Access QA
+
+on:
+  push:
+    branches:
+      - workstream/identity-access
+    paths:
+      - .github/workflows/identity-access-qa.yml
+      - app/api/identity-access/**
+      - app/auth/**
+      - app/identity-access/**
+      - lib/identity-access/**
+      - lib/signup-confirmation.mjs
+      - scripts/identity-invitation-db-check.mjs
+      - tests/identity-*.test.mjs
+      - tests/signup-*.test.mjs
+      - tests/recovery-session-boundary.test.mjs
+      - docs/identity-access/**
+      - package.json
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garciloga-identity-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  identity-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - name: Checkout isolated identity branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Identity and signup unit tests
+        run: node --test tests/identity-*.test.mjs tests/signup-*.test.mjs tests/recovery-session-boundary.test.mjs
+      - name: Isolated PostgreSQL invitation checks (PGlite)
+        run: node scripts/identity-invitation-db-check.mjs
+      - name: TypeScript project check
+        run: npm run typecheck
+      - name: Next.js compile with dummy nonproduction variables
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+          SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+        run: npm run build
