@@ -54,3 +54,23 @@ test('simulated dataset explicitly tagged and reproducible',()=>{
  assert.ok(report.measures.some(x=>x.value!==null));
  assert.equal(report.trend.length,7);
 });
+
+test('safe overflow fails closed instead of corrupting revenue or usage',()=>{
+ const rows=[row('2026-10-03','revenue_cents',Number.MAX_SAFE_INTEGER,ORG,'north'),row('2026-10-03','revenue_cents',1,ORG,'south')];
+ assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'}),/UNSAFE_AGGREGATE/);
+});
+test('selected segment hides other segments from breakdown and exported observations',()=>{
+ const rows=[row('2026-10-03','revenue_cents',300,ORG,'north'),row('2026-10-03','revenue_cents',700,ORG,'south')];
+ const report=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-03',segment:'north'});
+ assert.deepEqual(report.breakdown.map(r=>r.segment),['north']);
+ assert.deepEqual(report.observations.map(r=>r.segment),['north']);
+ assert.equal(report.measures.find(m=>m.key==='revenue_cents').value,300);
+});
+test('indexed 180-day report preserves exact sums with 30k input ceiling',()=>{
+ const dates=Array.from({length:180},(_,i)=>new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10));
+ const rows=dates.flatMap(day=>[row(day,'activity_events',2),row(day,'activity_events',3,ORG,'south')]);
+ const result=generateReport(rows,{organizationId:ORG,from:dates[0],to:dates.at(-1)});
+ assert.equal(result.measures.find(m=>m.key==='activity_events').value,900);
+ assert.equal(result.trend.length,180);
+ assert.equal(result.trend.at(-1).values.activity_events,5);
+});
