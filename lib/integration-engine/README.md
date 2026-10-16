@@ -11,6 +11,8 @@
 - `schema.sql`: isolated `garciloga_integrations` private PostgreSQL schema with four domain tables, unique event IDs, due-work indexes, private-access defaults and enabled RLS. Applied **only to Supabase `garciloga-qa`** on 2026-10-16; never to production.
 - `postgres-store.mjs`: alternate durable store using real PostgreSQL same-connection transactions, per-tenant transaction advisory locks, idempotent ingests, atomic rate limits, row-locked queue claims, fenced lease IDs, bounded run listings and manual dead-letter replay. Requires an injected privileged PostgreSQL driver (such as PGlite for tests).
 - `webhooks.mjs`: inbound HMAC SHA-256 signature and timestamp checks; stable provider event IDs for engine dedup; outbound HMAC, allowlisted HTTPS host validation, no redirects, request timeout, secret references, HTTP failure categorization. Outbound delivery now **requires** an injected `authorizeEgress({tenantId,destination})` policy and fails closed; production policy MUST enforce tenant-specific resolved IP restrictions at the same transport (DNS prechecks alone do not prevent rebinding).
+- `egress.mjs`: Node-only hardened HTTPS transport, with strict hostname allowlist, request-level DNS lookup pinned to the TLS socket, public IPv4-only policy, no redirects/proxy/agent reuse, TLS certificate verification, response size limit and bounded timeout. Only `makeHardenedOutboundWebhookHandler` composes policy, vault resolver and pinned network transport; the basic `makeOutboundWebhookHandler` now rejects missing transport rather than silently defaulting to global fetch. IPv6 egress is intentionally disabled pending an audited range policy. **No real HTTPS network test has run yet.**
+- `qa-lease-smoke.sql`: QA-only, reversible PostgreSQL transaction using the exact `settle` SQL from `postgres-store.mjs`. Verifies stale/foreign lease rejection, valid success, dead-letter outcome and audit history.
 - `worker.mjs`: bounded worker invocation with a trusted server actor resolver, tenant allowlist, per-process concurrency guard, cancellation between batches, max rounds/duration, redacted metrics and explicit `runIntegrationWorkerTick` scheduling boundary. It is NOT a cron scheduler or durable distributed lock.
 - `admin.mjs`: protected headless operator facade with trusted actor resolution, tenant-bound commands, connector configuration, limited workflow execution history and diagnostic projections excluding raw payload and action configuration. The HTTP adapter and JSX component are separate domain modules, not yet mounted as authenticated application endpoints.
 - `contracts.mjs`: versioned event schemas with strict scalar, required, enum and max-size constraints, optional engine registration and version-matched workflow triggers. Existing producers remain untouched.
@@ -173,11 +175,15 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   plaintext signing key nor token is persisted as a connector configuration.
   Signing rotation passed **8/8** behavior checks in a JS harness with mock
   crypto. Actual Node crypto tests remain pending.
-- **Operational tradeoff:** deleting old deduplication event rows permits
-  replay of those event IDs outside the configured retention window. Source
-  providers and webhook consumers must reject excessively old events to
-  prevent long-delayed duplicates. This remains an integration requirement,
-  not an exactly-once delivery guarantee.
+- **Operational tradeoff:** deleting old deduplication event rows permits replay of those IDs outside the retention window. The signed-occurrence timestamp check now rejects old inbound events by default (24 hours), while other producer integrations must apply equivalent safeguards. At-least-once delivery remains the guarantee; downstream handlers must be idempotent.
+
+## Egress and webhook replay hardening — 2026-10-16
+
+- `tests/integration-egress.test.mjs`: **6/6** isolated harness checks passed for private/reserved IPv4 denial, DNS answer validation, pinned public address, TLS validation flags, response size bounds, policy-first secret access and redirect classification. DNS, HTTPS and crypto were **simulated** in these checks; this is not proof of secure live outbound delivery.
+- `tests/integration-webhooks.test.mjs`: **9/9** checks passed in a separate JS harness with mocked HMAC/URL objects, including required transport, key rotation, strict signed `occurredAt` and age controls. Native Node HMAC testing is still pending.
+- `makeIncomingWebhookConsumer` now requires a signed `occurredAt` string. Events older than **24 hours** or more than **5 minutes in the future** are rejected by default, with bounded provider-specific configuration. This limits replay risk after event deduplication retention expires. Provider adapters must supply an accurate occurrence timestamp, or delivery will fail closed.
+- Ran `qa-lease-smoke.sql` against the independent PostgreSQL 17 Supabase **`garciloga-qa`** database: **PASS**. An incorrect lease or tenant could not settle a run; valid lease succeeded and nonretryable failure entered the dead-letter state with bounded history. A separate read confirmed **zero fixture rows** after `ROLLBACK`.
+- No external network calls, live secrets, public routes, migrations to production, merges or deployments were performed.
 
 ## Verification
 
@@ -189,7 +195,7 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Isolated SQL static policy checks: **5/5** passed, now including a lexical check that rejects unterminated strings, malformed parentheses and repeated RLS declarations. **Additionally, real PostgreSQL QA DDL and transactional smoke tests passed** (independent of the static suite).
 - Operator panel JSX/TypeScript and native Next.js build are **NOT verified**; the component is not mounted and must not be presented as live.
 - Real standalone PostgreSQL QA schema and `qa-smoke.sql`: **executed successfully** via the Supabase QA connection. The PGlite Node test suite in `tests/integration-postgres.test.mjs` is **still NOT executed** (private checkout and local PGlite installation unavailable).
-- Additional isolated V8 behavioral suites executed from GitHub source: worker **4/4**, admin **3/3**, versioned contracts **2/2**, webhooks **6/6** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
+- Additional isolated V8 behavioral suites executed from GitHub source: worker **4/4**, admin **3/3**, versioned contracts **2/2**, webhooks **9/9** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
 - Native Node suite **NOT executed** (private GitHub checkout unavailable in this local container; no CI runs on branch as last checked).
 - HTTP administration contract: **5/5 isolated V8 tests** passed (session, CSRF/origin verification, input limits, forgery rejection and sanitized responses). This is **not** an integration test against a mounted real HTTP endpoint.
 - Webhook native cryptography/network tests **written but NOT executed**; therefore no production security assertion.
@@ -200,7 +206,7 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - SQL schema is now provisioned and smoke-tested **in QA only**. Still run native PGlite/Node and multi-client transaction/lock tests, then wire the actual server-side driver to the QA database. A schema alone is not a running integration service.
 - Wire the bounded worker into an approved scheduler and durable Postgres QA store; audit concurrent workers, lease expiry, retention/archival and external observability (worker module is in place).
 - The incoming webhook **signing-key overlap** is implemented at the interface level; still needs an actual tenant-scoped vault resolver, native HMAC tests, OAuth callback/token lifecycle, and verified external connector configuration.
-- Real incoming authenticated API endpoint and a production network transport that enforces tenant outbound egress DNS/IP policy. The injected policy gate is implemented but cannot independently guarantee network security.
+- Real incoming authenticated API endpoint and native Node/HTTPS tests of the new `egress.mjs` pinned-address transport, including actual TLS verification and DNS rebinding under controlled test infrastructure. The implementation is present but unvalidated on a live network; do not enable external connectors until verified.
 - Integrate versioned event contracts across producers and consumers, expand validation to nested object schema and multi-action workflows.
 - Mount the new `admin-http.mjs` handler and `operator-panel.tsx` **only after** receiving the identity workstream's session and CSRF/origin adapters. Then typecheck/build the React panel and run E2E authorization tests.
 - Native tests, integration and security test matrices, cross-workstream integration contracts and production readiness checks.
