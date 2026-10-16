@@ -17,6 +17,6 @@ export async function POST(req: Request) {
   catch(e){return new Response(null,{status:e instanceof Error&&e.message==='FORM_TOO_LARGE'?413:400});}
   const input=readCompanyInvitationAcceptance(form);
   if(!input)return new Response(null,{status:400});
-  const {data,error} = await createAdminSupabase().rpc("accept_workspace_invitation",{p_invite:input.invitation_id,p_actor:context.user.id,p_verified_email:context.user.email,p_name:input.display_name});
+  const {data,error} = await createAdminSupabase().rpc("accept_company_invitation",{p_invite:input.invitation_id,p_actor:context.user.id,p_verified_email:context.user.email,p_name:input.display_name});
   return NextResponse.redirect(new URL(error?"/teams?result=invite_failed":`/teams/${data}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
 }
