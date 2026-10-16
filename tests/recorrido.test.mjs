@@ -60,5 +60,5 @@ test("recorrido solo cliente: módulos reales aislados por datos ficticios", () 
   const ec = readFileSync(new URL("../public/experience-center/index.html", import.meta.url), "utf8");
   assert.match(ec, /\/recorrido\/index\.html/);
   assert.match(css, /prefers-reduced-motion/);
-  assert.match(css, /max-width: 760px/);
+  assert.match(css, /max-width\s*:\s*760px/);
 });
