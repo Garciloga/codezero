@@ -390,4 +390,76 @@ $$;
 revoke all on function public.billing_future_seat_capacity(uuid) from public,anon,authenticated;
 grant execute on function public.billing_future_seat_capacity(uuid) to service_role;
 
+
+-- Manual, trusted-backend-only transition AFTER independently verifying
+-- Stripe TEST schedule cancellation/release and unchanged paid capacity.
+-- This SQL cannot verify external payment or Stripe state by itself.
+-- The server must call verifyStripeTestScheduleCancellation on freshly
+-- retrieved evidence AND bind its organization/order intent to database state.
+-- Never call from a browser, HR event, or an automatic retry.
+create function public.billing_release_reconciled_seat_reduction(
+ p_intent uuid,p_subscription text,p_schedule text,p_customer text,p_verified_at timestamptz)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare
+ v_org uuid;
+ v_order_id uuid;
+ v_intent public.billing_seat_reduction_intents;
+ v_order public.company_seat_orders;
+begin
+ if p_intent is null or p_subscription is null or p_schedule is null or
+    p_customer is null or p_verified_at is null or
+    p_subscription !~ '^sub_[A-Za-z0-9_]+$' or
+    p_schedule !~ '^sub_sched_[A-Za-z0-9_]+$' or
+    p_customer !~ '^cus_[A-Za-z0-9_]+$' or
+    abs(extract(epoch from (now()-p_verified_at)))>120
+ then raise exception 'RECONCILIATION_EVIDENCE_STALE'; end if;
+
+ select organization_id,seat_order_id into v_org,v_order_id
+  from public.billing_seat_reduction_intents where id=p_intent;
+ if v_org is null or v_order_id is null then raise exception 'RECONCILIATION_INTENT_UNKNOWN'; end if;
+
+ -- Keep identical ORDER -> ORGANIZATION -> INTENT lock order to the
+ -- company's paid subscription synchronizer and Billing receipt flow.
+ select * into v_order from public.company_seat_orders where id=v_order_id for update;
+ if v_order.id is null then raise exception 'RECONCILIATION_ORDER_CHANGED'; end if;
+ perform 1 from public.organizations where id=v_org and active for update;
+ if not found then raise exception 'RECONCILIATION_ORGANIZATION_INACTIVE'; end if;
+ select * into v_intent from public.billing_seat_reduction_intents
+  where id=p_intent for update;
+
+ if v_intent.id is null or v_intent.organization_id<>v_org or
+    v_intent.seat_order_id<>v_order_id or
+    v_intent.stripe_subscription_id<>p_subscription or
+    v_intent.schedule_id is distinct from p_schedule or
+    v_order.organization_id<>v_org or
+    v_order.stripe_subscription_id<>p_subscription or
+    v_order.stripe_customer_id<>p_customer or
+    v_order.requester_id<>v_intent.requested_by or
+    v_order.plan_name<>v_intent.plan_name
+ then raise exception 'RECONCILIATION_OWNER_MISMATCH'; end if;
+
+ if v_intent.status='cancelled' then return false; end if;
+ if v_intent.status not in ('scheduled','needs_reconciliation') or
+    v_intent.effective_at<=now() or v_intent.target_seats>=v_intent.current_seats or
+    v_order.status<>'active' or
+    v_order.requested_seats<>v_intent.current_seats
+ then raise exception 'RECONCILIATION_NOT_ELIGIBLE'; end if;
+
+ if not exists(select 1 from public.organization_contracts c
+    where c.organization_id=v_org and c.reference=p_subscription and c.active
+      and c.seat_limit=v_intent.current_seats and c.plan_name=v_intent.plan_name
+      and c.valid_until>now()) or
+    public.company_seat_usage(v_org)>v_intent.current_seats
+ then raise exception 'RECONCILIATION_CONTRACT_CHANGED'; end if;
+
+ update public.billing_seat_reduction_intents
+  set status='cancelled',last_error_code='SCHEDULE_VERIFIED_CANCELLED',updated_at=now()
+  where id=p_intent and status in ('scheduled','needs_reconciliation');
+ return true;
+end $$;
+revoke all on function public.billing_release_reconciled_seat_reduction(uuid,text,text,text,timestamptz)
+ from public,anon,authenticated;
+grant execute on function public.billing_release_reconciled_seat_reduction(uuid,text,text,text,timestamptz)
+ to service_role;
+
 commit;
