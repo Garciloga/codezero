@@ -1,0 +1,183 @@
+/**
+ * CRM-only database integration gate: ephemeral in-process PostgreSQL.
+ * No network, Supabase project, production database or shared QA access.
+ *
+ * Run from repository root: node scripts/crm-db-check.mjs
+ * Requires the repository's existing @electric-sql/pglite dependency.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+
+const db = new PGlite();
+const uid = n => `00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
+const orgA = uid(100), orgB = uid(200);
+let passed = 0;
+
+async function actingAs(user,fn) {
+  await db.exec(`begin; set local role authenticated; set local "request.jwt.claim.sub"='${user}';`);
+  try {
+    const result = await fn();
+    await db.exec("commit");
+    return result;
+  } catch (error) {
+    await db.exec("rollback");
+    throw error;
+  }
+}
+async function denied(label,operation) {
+  await assert.rejects(operation,label);
+  passed++;
+  console.log("PASS",label);
+}
+async function verified(label,operation) {
+  await operation();
+  passed++;
+  console.log("PASS",label);
+}
+
+try {
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create role service_role bypassrls;
+    create schema auth;
+    grant usage on schema auth to authenticated,service_role;
+    grant usage on schema public to anon,authenticated,service_role;
+    create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable
+      as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    create table public.profiles(
+      id uuid primary key references auth.users(id),
+      status text not null
+    );
+    create table public.organizations(
+      id uuid primary key,
+      name text not null,
+      active boolean not null default true
+    );
+    create table public.organization_memberships(
+      organization_id uuid not null references public.organizations(id),
+      user_id uuid not null references auth.users(id),
+      role text not null,active boolean not null default true,
+      primary key(organization_id,user_id)
+    );
+  `);
+  for (const n of [1,2,3,4,5]) {
+    await db.query("insert into auth.users(id) values($1)",[uid(n)]);
+    await db.query("insert into public.profiles(id,status) values($1,'active')",[uid(n)]);
+  }
+  await db.query("insert into public.organizations(id,name) values($1,'Compañía A'),($2,'Compañía B')",[orgA,orgB]);
+  for (const [org,user,role] of [
+    [orgA,uid(1),"owner"],[orgA,uid(2),"supervisor"],
+    [orgA,uid(3),"learner"],[orgB,uid(4),"owner"],[orgA,uid(5),"manager"],
+  ]) {
+    await db.query("insert into public.organization_memberships(organization_id,user_id,role) values($1,$2,$3)",[org,user,role]);
+  }
+  for (const file of [
+    "20261016110000_crm_enterprise_core.sql",
+    "20261016120000_crm_success_renewals_reports.sql",
+    "20261016130000_crm_leads_onboarding.sql",
+  ]) {
+    await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
+  }
+
+  const lead = (await actingAs(uid(1),()=>db.query(
+    "insert into public.crm_leads(organization_id,company_name,contact_name,email,created_by) values($1,'Faro Labs','Ana Vega','ana@example.test',$2) returning id",
+    [orgA,uid(1)]
+  ))).rows[0].id;
+
+  await verified("owner sees its own lead",async()=>{
+    const rows=(await actingAs(uid(1),()=>db.query("select id from public.crm_leads"))).rows;
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].id,lead);
+  });
+  await verified("other organization cannot read the lead",async()=>{
+    assert.equal((await actingAs(uid(4),()=>db.query("select id from public.crm_leads"))).rows.length,0);
+  });
+  await verified("supervisor is read-only",async()=>{
+    assert.equal((await actingAs(uid(2),()=>db.query("select id from public.crm_leads"))).rows.length,1);
+  });
+  await denied("supervisor cannot add leads",()=>actingAs(uid(2),()=>db.query(
+    "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Empresa','Persona',$2)",
+    [orgA,uid(2)]
+  )));
+  await verified("learner has no CRM access",async()=>{
+    assert.equal((await actingAs(uid(3),()=>db.query("select id from public.crm_leads"))).rows.length,0);
+  });
+  await denied("lead cannot bypass conversion by changing status",()=>actingAs(uid(1),()=>db.query(
+    "update public.crm_leads set status='converted' where id=$1",[lead]
+  )));
+  await denied("tenant B cannot convert tenant A lead",()=>actingAs(uid(4),()=>db.query(
+    "select public.crm_convert_lead($1,$2)",[orgB,lead]
+  )));
+
+  let account;
+  await verified("conversion inserts one account and one contact atomically",async()=>{
+    account=(await actingAs(uid(1),()=>db.query(
+      "select public.crm_convert_lead($1,$2) as account",[orgA,lead]
+    ))).rows[0].account;
+    const contacts=(await actingAs(uid(1),()=>db.query(
+      "select full_name,email from public.crm_contacts where organization_id=$1 and account_id=$2",[orgA,account]
+    ))).rows;
+    assert.equal(contacts.length,1);
+    assert.equal(contacts[0].full_name,"Ana Vega");
+  });
+  await verified("conversion retry is idempotent",async()=>{
+    const second=(await actingAs(uid(1),()=>db.query(
+      "select public.crm_convert_lead($1,$2) as account",[orgA,lead]
+    ))).rows[0].account;
+    assert.equal(second,account);
+    assert.equal((await actingAs(uid(1),()=>db.query("select id from public.crm_accounts"))).rows.length,1);
+  });
+  await denied("FK prevents cross-tenant contacts",()=>actingAs(uid(4),()=>db.query(
+    "insert into public.crm_contacts(organization_id,account_id,full_name,created_by) values($1,$2,'Intruso',$3)",
+    [orgB,account,uid(4)]
+  )));
+  await denied("organization_id is immutable",()=>actingAs(uid(1),()=>db.query(
+    "update public.crm_accounts set organization_id=$1 where id=$2",[orgB,account]
+  )));
+
+  const milestone=(await actingAs(uid(1),()=>db.query(
+    "insert into public.crm_onboarding_milestones(organization_id,account_id,milestone_code,created_by) values($1,$2,'kickoff',$3) returning id",
+    [orgA,account,uid(1)]
+  ))).rows[0].id;
+  await verified("completion timestamp is set and cleared by DB",async()=>{
+    const completed=(await actingAs(uid(1),()=>db.query(
+      "update public.crm_onboarding_milestones set status='done' where id=$1 returning status,completed_at",[milestone]
+    ))).rows[0];
+    assert.ok(completed.completed_at);
+    const reopened=(await actingAs(uid(1),()=>db.query(
+      "update public.crm_onboarding_milestones set status='pending' where id=$1 returning status,completed_at",[milestone]
+    ))).rows[0];
+    assert.equal(reopened.completed_at,null);
+  });
+  await denied("duplicate milestone code is prevented",()=>actingAs(uid(1),()=>db.query(
+    "insert into public.crm_onboarding_milestones(organization_id,account_id,milestone_code,created_by) values($1,$2,'kickoff',$3)",
+    [orgA,account,uid(1)]
+  )));
+  await verified("tenant B cannot see onboarding",async()=>{
+    assert.equal((await actingAs(uid(4),()=>db.query("select id from public.crm_onboarding_milestones"))).rows.length,0);
+  });
+  await verified("audit is visible only to tenant A",async()=>{
+    const a=(await actingAs(uid(1),()=>db.query("select id from public.crm_audit"))).rows;
+    const b=(await actingAs(uid(4),()=>db.query("select id from public.crm_audit"))).rows;
+    assert.ok(a.length>=6);
+    assert.equal(b.length,0);
+  });
+  await denied("direct audit log writes are never authorized",()=>actingAs(uid(1),()=>db.query(
+    "insert into public.crm_audit(organization_id,entity_type,entity_id,event_type) values($1,'fake',$2,'INSERT')",[orgA,lead]
+  )));
+
+  await verified("inactive organization immediately loses CRM access",async()=>{
+    await db.query("update public.organizations set active=false where id=$1",[orgA]);
+    assert.equal((await actingAs(uid(1),()=>db.query("select id from public.crm_leads"))).rows.length,0);
+    await db.query("update public.organizations set active=true where id=$1",[orgA]);
+  });
+  console.log(`CRM database checks: ${passed} passed`);
+} catch (error) {
+  console.error("CRM DATABASE CHECK FAILED:",error);
+  process.exitCode=1;
+} finally {
+  await db.close();
+}
