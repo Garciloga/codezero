@@ -30,3 +30,52 @@ test("run key and tenant indexes support durable retry queue",()=>{
   assert.match(sql,/FOREIGN KEY \(tenant_id, workflow_id\)/);
   assert.match(sql,/FOREIGN KEY \(tenant_id, event_id\)/);
 });
+
+/**
+ * Lexical guard catches truncated SQL, unterminated strings, unmatched
+ * parentheses and duplicate RLS sections before QA migrations are attempted.
+ * It is not a substitute for actually executing SQL in PostgreSQL.
+ */
+function checkSqlStructure(source) {
+  let inString=false, inComment=false, depth=0, statements=0;
+  for(let index=0;index<source.length;index++) {
+    const ch=source[index], next=source[index+1];
+    if(inComment) {
+      if(ch==="\\n") inComment=false;
+      continue;
+    }
+    if(!inString && ch==="-" && next==="-") {inComment=true;index++;continue;}
+    if(ch==="'") {
+      if(inString && next==="'") {index++;continue;}
+      inString=!inString;
+      continue;
+    }
+    if(inString) continue;
+    if(ch==="(")depth++;
+    else if(ch===")") {
+      depth--;
+      assert.ok(depth>=0, "closing parenthesis without opening parenthesis");
+    } else if(ch===";" && depth===0)statements++;
+  }
+  assert.equal(inString,false,"unterminated SQL string literal");
+  assert.equal(depth,0,"unbalanced SQL parentheses");
+  return statements;
+}
+test("the complete PostgreSQL schema parses as a balanced single source",()=>{
+  assert.ok(checkSqlStructure(sql)>=18,"unexpectedly few SQL statements");
+  assert.equal((sql.match(/CREATE TABLE IF NOT EXISTS/g)??[]).length,4);
+  assert.equal((sql.match(/ENABLE ROW LEVEL SECURITY/g)??[]).length,4);
+  assert.equal((sql.match(/CREATE INDEX IF NOT EXISTS/g)??[]).length,6);
+  for(const table of tables) {
+    const pattern=new RegExp("ALTER TABLE garciloga_integrations\\\\."+table+
+      " ENABLE ROW LEVEL SECURITY","g");
+    assert.equal((sql.match(pattern)??[]).length,1,table+" RLS repeated or missing");
+  }
+  assert.match(sql,/CONSTRAINT gi_connector_secret_ref_format CHECK/);
+  assert.match(sql,/secret_ref !~/);
+});
+test("SQL balance guard catches the previously truncated-connector regression",()=>{
+  assert.throws(()=>checkSqlStructure(
+    "CREATE TABLE broken (secret_ref text CHECK (secret_ref ~ '^[A-Z]+"
+  ), /unterminated SQL string literal|unbalanced SQL parentheses/);
+});
