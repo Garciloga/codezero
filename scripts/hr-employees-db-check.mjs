@@ -66,6 +66,15 @@ try {
  check(react.rows[0].v===5,"reactivation version increments");
  const events=(await db.query("select action from public.hr_license_events where employee_id=$1",[employee])).rows.map(x=>x.action);
  check(events.includes("release_at_renewal")&&events.includes("cancel_release"),"license releases only through events");
+ const latest=await db.query("select * from public.hr_latest_lifecycle_versions($1::uuid,$2::uuid[])",[A,[employee]]);
+ check(latest.rows.length===1&&latest.rows[0].latest_version===react.rows[0].v,
+  "most recent lifecycle version is derived from state events");
+ const routine=await db.query("select public.hr_update_employee($1::uuid,$2::uuid,$3::integer,$4::jsonb) as v",
+  [A,employee,react.rows[0].v,JSON.stringify({jobTitle:"Gerente"})]);
+ check(routine.rows[0].v===react.rows[0].v+1,"ordinary job change advances record version");
+ const preserved=await db.query("select * from public.hr_latest_lifecycle_versions($1::uuid,$2::uuid[])",[A,[employee]]);
+ check(preserved.rows[0].latest_version===react.rows[0].v,
+  "ordinary job-title edit does not invalidate a valid reactivation signal");
  await act(other);
  const visible=(await db.query("select count(*)::int as n from public.hr_employee_records")).rows[0].n;
  check(visible===0,"second tenant sees zero first-tenant employees");
