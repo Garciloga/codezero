@@ -79,12 +79,15 @@ begin
   raise exception 'INVALID_REDUCTION_INTENT';
  end if;
 
- -- Existing workspace procedures use this same org lock for seat mutations.
- perform 1 from public.organizations where id=p_org and active for update;
- if not found then raise exception 'ORGANIZATION_UNAVAILABLE'; end if;
-
+ -- The existing sync_company_seat_subscription RPC locks the seat order
+ -- BEFORE the organization. Match that order to avoid cross-RPC deadlocks.
  select * into v_order from public.company_seat_orders
   where organization_id=p_org and stripe_subscription_id=p_subscription for update;
+ if v_order.id is null then raise exception 'REDUCTION_NOT_AUTHORIZED'; end if;
+
+ -- Invitation and membership mutations serialize on the organization row.
+ perform 1 from public.organizations where id=p_org and active for update;
+ if not found then raise exception 'ORGANIZATION_UNAVAILABLE'; end if;
  if v_order.id is null or v_order.requester_id<>p_actor or
     v_order.status<>'active' or
     not exists(select 1 from public.profiles where id=p_actor and status='active') or
