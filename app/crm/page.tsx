@@ -162,7 +162,7 @@ export default async function CRMPage({
     <section className="card">
       <h2>Leads y calificación</h2>
       {leads.length?<ul>{leads.map(l=><li key={l.id}>
-        <strong>{l.company_name}</strong> · {l.contact_name} · {LABELS[l.status]??l.status}
+        <Link href={"/crm/lead/"+encodeURIComponent(l.id)+"?organization_id="+encodeURIComponent(org)}><strong>{l.company_name}</strong></Link> · {l.contact_name} · {LABELS[l.status]??l.status}
         {l.email&&<> · {l.email}</>}{l.source&&<> · origen: {l.source}</>}
         {l.status==="converted"&&<span> · cuenta creada: {accountName(l.converted_account_id??"")}</span>}
         {canWrite&&l.status!=="converted"&&<div>
