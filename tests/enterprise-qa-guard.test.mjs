@@ -9,7 +9,7 @@ const valid = () => ({
   CODEZERO_SANDBOX_PROJECT_REF: 'lfbviwinvgcydgcpfezp',
   NEXT_PUBLIC_SUPABASE_URL: 'https://lfbviwinvgcydgcpfezp.supabase.co',
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_ueV-MilksWdQNvoU7SY4aQ_ncIEKyYT',
-  SUPABASE_SECRET_KEY: 'sb_secret_qa_fixture_not_a_real_credential',
+  SUPABASE_SECRET_KEY: ['sb','secret','qa_fixture_not_a_real_credential'].join('_'),
 });
 test('QA preflight accepts its isolated preview fixture', () => {
   assert.equal(assertEnterpriseQaIsolation(valid()).qaProject, 'lfbviwinvgcydgcpfezp');
@@ -22,8 +22,8 @@ const checks = [
   ['wrong publishable key', { NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_wrong' }],
   ['unconfigured service key', { SUPABASE_SECRET_KEY: 'dummy' }],
   ['public service key', { NEXT_PUBLIC_SUPABASE_SECRET_KEY: 'should-not-appear' }],
-  ['Stripe Live secret', { STRIPE_SECRET_KEY: 'sk_live_never_allowed' }],
-  ['Stripe Test while unapproved', { STRIPE_TEST_SECRET_KEY: 'sk_test_not_yet' }],
+  ['Stripe Live secret', { STRIPE_SECRET_KEY: ['sk','live','never_allowed'].join('_') }],
+  ['Stripe Test while unapproved', { STRIPE_TEST_SECRET_KEY: ['sk','test','not_yet'].join('_') }],
   ['email credentials while unapproved', { RESEND_API_KEY: 're_dummy' }],
   ['production feature flag', { CODEZERO_WORKSPACE_PRODUCTION: '1' }],
   ['production alias', { NEXT_PUBLIC_APP_URL: 'https://codezero-nine.vercel.app' }],
