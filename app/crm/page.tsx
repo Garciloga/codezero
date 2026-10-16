@@ -14,7 +14,7 @@ type SuccessPlan = { id:string; account_id:string; title:string; objective:strin
 type Signal = { account_id:string; last_interaction_at:string|null; overdue_open_tasks:number|string; has_active_renewal_opportunity:boolean; renewal_on:string|null };
 type PipelineTotal = { stage:string; currency:string; opportunity_type:string; opportunity_count:number|string; amount_cents:number|string };
 type Activity = { id:string; account_id:string; kind:string; summary:string; occurred_at:string };
-type Audit = { id:number; entity_type:string; event_type:string; occurred_at:string };
+type Audit = { id:number; entity_type:string; event_type:string; occurred_at:string; changes: Record<string,{ before:unknown; after:unknown }> };
 
 const LABELS: Record<string,string> = {
   prospect:"Prospecto",onboarding:"En onboarding",customer:"Cliente",inactive:"Inactiva",
@@ -69,7 +69,7 @@ export default async function CRMPage({
     db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(100),
-    db.from("crm_audit").select("id,entity_type,event_type,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(20),
+    db.from("crm_audit").select("id,entity_type,event_type,occurred_at,changes").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(20),
     db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_pipeline_summary").select("stage,currency,opportunity_type,opportunity_count,amount_cents").eq("organization_id",org).limit(100),
     db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
@@ -312,7 +312,9 @@ export default async function CRMPage({
 
     <section className="card">
       <h2>Auditoría CRM (20 eventos recientes)</h2>
-      {audit.length?<ul>{audit.map(a=><li key={a.id}>{new Date(a.occurred_at).toLocaleString("es-MX")} · {a.entity_type} · {a.event_type}</li>)}</ul>:<p>Sin movimientos aún.</p>}
+      {audit.length?<ul>{audit.map(a=><li key={a.id}>{new Date(a.occurred_at).toLocaleString("es-MX")} · {a.entity_type} · {a.event_type}
+        {Object.entries(a.changes??{}).length>0&&<ul>{Object.entries(a.changes).map(([field,change])=><li key={field}>{field}: {String(change.before??"—")} → {String(change.after??"—")}</li>)}</ul>}
+      </li>)}</ul>:<p>Sin movimientos aún.</p>}
     </section>
   </main>;
 }
