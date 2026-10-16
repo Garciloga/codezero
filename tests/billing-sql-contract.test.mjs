@@ -60,16 +60,17 @@ test('disposable PostgreSQL suite explicitly exercises replay and deadlines',()=
 });
 
 
-test('all four Billing SQL functions have matched PostgreSQL dollar-quoted bodies',()=>{
+test('all four mutating Billing functions have valid PostgreSQL bodies and read-only capacity RPC exists',()=>{
  const names=[
   'billing_enqueue_seat_reduction',
   'billing_claim_seat_reduction',
   'billing_finish_seat_reduction',
-  'billing_record_seat_renewal'
+  'billing_record_seat_renewal',
+  'billing_future_seat_capacity'
  ];
  const definitions=sql.split(/(?=create function public\.billing_)/).filter(x=>x.startsWith('create function public.billing_'));
  assert.equal(definitions.length,names.length);
- for(let i=0;i<definitions.length;i++){
+ for(let i=0;i<4;i++){
   const body=definitions[i];
   assert.ok(body.startsWith('create function public.'+names[i]+'('),names[i]);
   assert.match(body,/language plpgsql security invoker set search_path='' as \$\$\n/);
@@ -77,6 +78,7 @@ test('all four Billing SQL functions have matched PostgreSQL dollar-quoted bodie
   assert.doesNotMatch(body,/as \$(?!\$)|\nend \$(?!\$)/);
   assert.equal((body.match(/\$\$/g)||[]).length,2,names[i]);
  }
+ assert.match(definitions[4],/returns integer language sql stable security invoker set search_path='' as \$\$/);
 });
 test('claim takes the organization lock before consulting reserved occupancy',()=>{
  const claim=sql.split('create function public.billing_claim_seat_reduction(')[1]?.split('revoke all on function public.billing_claim_seat_reduction')[0];
@@ -170,4 +172,16 @@ test('unconfirmed Stripe results retain known schedule for manual recovery',()=>
  assert.match(finish,/p_confirmed and p_schedule_id is null/);
  assert.ok(dbTests.includes('sub_sched_known223'));
  assert.ok(dbTests.includes('known schedule ID is retained'));
+});
+
+test('Identity may read an unresolved future seat cap only using service role',()=>{
+ const n='billing_future_seat_capacity';
+ assert.match(sql,new RegExp('create function public\\.'+n+'\\(p_org uuid\\)'));
+ assert.match(sql,/returns integer language sql stable security invoker set search_path='' as \$\$/);
+ assert.match(sql,/min\(i\.target_seats\)/);
+ for(const s of ['pending','processing','scheduled','needs_reconciliation'])
+  assert.ok(sql.includes("'"+s+"'"));
+ assert.match(sql,/revoke all on function public\.billing_future_seat_capacity\(uuid\) from public,anon,authenticated/);
+ assert.match(sql,/grant execute on function public\.billing_future_seat_capacity\(uuid\) to service_role/);
+ assert.ok(dbTests.includes('billing_future_seat_capacity'));
 });
