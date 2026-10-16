@@ -133,9 +133,9 @@ end $$;
 revoke all on function crm_private.crm_convert_lead_impl(uuid,uuid) from public,anon;
 grant execute on function crm_private.crm_convert_lead_impl(uuid,uuid) to authenticated,service_role;
 create function public.crm_convert_lead(p_org uuid, p_lead uuid)
-returns uuid language sql security invoker set search_path = '' as $
+returns uuid language sql security invoker set search_path = '' as $$
   select crm_private.crm_convert_lead_impl(p_org,p_lead);
-$;
+$$;
 revoke all on function public.crm_convert_lead(uuid,uuid) from public,anon;
 grant execute on function public.crm_convert_lead(uuid,uuid) to authenticated,service_role;
 
