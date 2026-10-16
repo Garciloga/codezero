@@ -1,4 +1,4 @@
-import { HrError, requireHrAccess, type HrActor } from "./domain";
+import { HrError, requireHrAccess, type HrActor } from "./domain.ts";
 
 export type HrInvitationIntent = Readonly<{
   organizationId: string; employeeId: string; email: string; requestId: string;
