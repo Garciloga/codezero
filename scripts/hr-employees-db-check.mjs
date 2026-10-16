@@ -60,6 +60,10 @@ try {
  // Test immutable history with elevated fixture privileges, not an ACL rejection.
  await db.exec("reset role");
  await denied(()=>db.exec("delete from public.hr_employee_events"),"historical ledger trigger rejects deletes");
+ await denied(()=>db.exec("delete from public.hr_invitation_intents"),
+  "durable invitation intentions cannot be rewritten or deleted");
+ await denied(()=>db.exec("update public.hr_invitation_intents set status='requested'"),
+  "durable invitation intentions cannot be updated even to the same state");
  // Identity-owned callback must only be invoked by a trusted server role.
  await db.exec("set role authenticated");
  await denied(()=>db.query(
