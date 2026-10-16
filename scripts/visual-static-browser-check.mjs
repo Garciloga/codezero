@@ -19,7 +19,13 @@ const server = createServer(async (req, res) => {
   if (!entry || req.method !== "GET") { res.writeHead(404); res.end(); return; }
   try {
     const bytes = await readFile(new URL(entry[0], import.meta.url));
-    res.writeHead(200, { "Content-Type": entry[1] + "; charset=utf-8", "Cache-Control": "no-store" });
+    res.writeHead(200, {
+      "Content-Type": entry[1] + "; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy": "default-src 'self'; connect-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'none'; object-src 'none'; base-uri 'none'",
+    });
     res.end(bytes);
   } catch { res.writeHead(500); res.end(); }
 });
@@ -35,6 +41,17 @@ try {
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const failures = [];
+  // Block external / mutating requests before the browser sends them, even if
+  // a future demo regression accidentally introduces an outbound integration.
+  await page.route("**/*", async route => {
+    const request = route.request();
+    if (!request.url().startsWith(origin + "/") || request.method() !== "GET") {
+      failures.push("Blocked request: " + request.method() + " " + request.url());
+      await route.abort();
+      return;
+    }
+    await route.continue();
+  });
   page.on("pageerror", e => failures.push("JavaScript: " + e.message));
   page.on("request", req => {
     if (!req.url().startsWith(origin + "/")) failures.push("External request: " + req.url());

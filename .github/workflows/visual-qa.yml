@@ -4,6 +4,12 @@ name: Garciloga Visual QA
 # Re-enable PR triggers after GitHub Actions quota/runner availability is verified.
 on:
   workflow_dispatch:
+    inputs:
+      run_browser:
+        description: 'Execute Chromium smoke after tests and build'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -37,3 +43,9 @@ jobs:
         run: npm run typecheck
       - name: Next production build (placeholder environment)
         run: npm run build
+      - name: Prepare isolated Chromium smoke dependencies (optional)
+        if: ${{ inputs.run_browser == true }}
+        run: npm run test:visual:browser:setup
+      - name: Run isolated browser smoke (optional)
+        if: ${{ inputs.run_browser == true }}
+        run: npm run test:visual:browser
