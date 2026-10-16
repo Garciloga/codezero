@@ -394,8 +394,10 @@ grant execute on function public.billing_future_seat_capacity(uuid) to service_r
 -- Manual, trusted-backend-only transition AFTER independently verifying
 -- Stripe TEST schedule cancellation/release and unchanged paid capacity.
 -- This SQL cannot verify external payment or Stripe state by itself.
--- The server must call verifyStripeTestScheduleCancellation on freshly
--- retrieved evidence AND bind its organization/order intent to database state.
+-- The server must require status=released and Stripe released_subscription
+-- equal to the original subscription, then call the pure evidence verifier
+-- on fresh data and bind the organization/order intent to database state.
+-- Stripe canceling an active schedule can also cancel its subscription.
 -- Never call from a browser, HR event, or an automatic retry.
 create function public.billing_release_reconciled_seat_reduction(
  p_intent uuid,p_subscription text,p_schedule text,p_customer text,p_verified_at timestamptz)
@@ -453,7 +455,7 @@ begin
  then raise exception 'RECONCILIATION_CONTRACT_CHANGED'; end if;
 
  update public.billing_seat_reduction_intents
-  set status='cancelled',last_error_code='SCHEDULE_VERIFIED_CANCELLED',updated_at=now()
+  set status='cancelled',last_error_code='SCHEDULE_VERIFIED_RELEASED',updated_at=now()
   where id=p_intent and status in ('scheduled','needs_reconciliation');
  return true;
 end $$;
