@@ -5,12 +5,14 @@ import {trustedWorkspaceMutation,isUuid} from '../lib/workspace-sandbox.ts';
 import {readTrainingScores} from '../lib/training-score-input.ts';
 import {readTrainingDecisions} from '../lib/training-decision-input.ts';
 import {readTrainingReviewControls} from '../lib/training-review-input.ts';
+import {isValidTrainingDueDate} from '../lib/training-due-date.ts';
 const actor='00000000-0000-4000-8000-000000000001',org='00000000-0000-4000-8000-000000000002';
 const activity={key:'cs-pilot-task',route:'customer_success',kind:'deliverable',competencies:['communication'],decisions:[]};
+const weekly={key:'weekly-faro-test',route:'common',kind:'exercise',competencies:['communication'],decisions:[]};
 function load(path,mocks){const out={exports:{}};const js=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;new Function('require','module','exports',js)(key=>{if(!(key in mocks))throw Error('Missing '+key);return mocks[key]},out,out.exports);return out.exports;}
 function client(tables,rpcError=null){return{rpc:async()=>({error:rpcError}),from(table){const row=tables[table];const q={select:()=>q,eq:()=>q,single:async()=>({data:row,error:null}),maybeSingle:async()=>({data:row,error:null})};return q;}};}
 const request=(url,fields,json=true)=>{const f=new FormData();for(const[k,v]of Object.entries(fields))f.set(k,v);return new Request('https://fixture.test'+url,{method:'POST',headers:{origin:'https://fixture.test',...(json?{accept:'application/json'}:{})},body:f});};
-function learner(error=null){const db=client({learning_activity_catalog:{id:71}},error);return load('app/api/role-training/route.ts',{'../../../lib/training-score-input':{readTrainingScores},'../../../lib/training-decision-input':{readTrainingDecisions},'../../../lib/training-form':{trainingSavedResponse},'../../../lib/bounded-form':{boundedForm},'../../../lib/role-training-server':{roleTrainingEnabled:()=>true,roleTrainingSession:async()=>({user:{id:actor},profile:{},supabase:db})},'../../../lib/workspace-sandbox':{trustedWorkspaceMutation,isUuid},'../../../lib/admin':{createAdminSupabase:()=>db},'../../../lib/customer-success-course':{hasCustomerSuccessCourse:()=>true},'../../../lib/role-training-content':{findTrainingActivity:key=>key===activity.key?activity:null,gradeTrainingDecisions:()=>{}},'../../../lib/competency-matrix':{COMPETENCIES:{communication:'Comunicación'},validScores:()=>true},'../../../lib/professional-route-content':{PROFESSIONAL_ROUTES:[{key:'account_manager'}]},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});}
+function learner(error=null){const db=client({learning_activity_catalog:{id:71}},error);return load('app/api/role-training/route.ts',{'../../../lib/training-score-input':{readTrainingScores},'../../../lib/training-decision-input':{readTrainingDecisions},'../../../lib/training-due-date':{isValidTrainingDueDate},'../../../lib/training-form':{trainingSavedResponse},'../../../lib/bounded-form':{boundedForm},'../../../lib/role-training-server':{roleTrainingEnabled:()=>true,roleTrainingSession:async()=>({user:{id:actor},profile:{},supabase:db})},'../../../lib/workspace-sandbox':{trustedWorkspaceMutation,isUuid},'../../../lib/admin':{createAdminSupabase:()=>db},'../../../lib/customer-success-course':{hasCustomerSuccessCourse:()=>true},'../../../lib/role-training-content':{findTrainingActivity:key=>key===activity.key?activity:key===weekly.key?weekly:null,gradeTrainingDecisions:()=>{}},'../../../lib/competency-matrix':{COMPETENCIES:{communication:'Comunicación'},validScores:()=>true},'../../../lib/professional-route-content':{PROFESSIONAL_ROUTES:[{key:'account_manager'}]},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});}
 const submission={action:'submit',activity:activity.key,organization_id:org,route:'account_manager',request_id:actor,draft:'Respuesta que permanece en el formulario.',assistance:'guided',score_communication:'3'};
 test('real learner handler returns current activity/team/route to JSON and native callers',async()=>{
  for(const json of [true,false]){const r=await learner().POST(request('/api/role-training',submission,json));const location=json?(await r.json()).redirectTo:r.headers.get('location');const url=new URL(location,'https://fixture.test');assert.equal(url.searchParams.get('activity'),activity.key);assert.equal(url.searchParams.get('organization_id'),org);assert.equal(url.searchParams.get('route'),'account_manager');assert.equal(url.searchParams.get('result'),'submitted');assert.equal(url.hash,'#'+activity.key);assert.equal(r.status,json?200:303);}
@@ -107,4 +109,24 @@ test('real review API rejects ambiguous staged approvals before the privileged R
   assert.equal((await route.POST(new Request('https://fixture.test/api/role-training/review',{method:'POST',headers:{origin:'https://fixture.test'},body:invalidErrors}))).status,400);
   const approved=await route.POST(request('/api/role-training/review',{...reviewFields,stage:'0',decision:'approve'}));
   assert.equal(approved.status,200,'explicit staged review is supported');
+});
+
+test('real assignment API rejects impossible weekly and reinforcement dates before privileged calls',async()=>{
+  for(const date of ['2026-02-31','2026-04-31','2025-02-29','2100-02-29','2026-13-01','2026-00-01','2026-01-00','2026-1-01']){
+    const weeklyResponse=await learner().POST(request('/api/role-training',{
+      action:'weekly_assign',organization_id:org,user_id:actor,
+      due_at:date,activity:weekly.key,
+    }));
+    assert.equal(weeklyResponse.status,400,'weekly '+date);
+    const reinforceResponse=await learner().POST(request('/api/role-training',{
+      action:'reinforce',organization_id:org,user_id:actor,
+      due_at:date,units:'common-communication',
+    }));
+    assert.equal(reinforceResponse.status,400,'reinforcement '+date);
+  }
+  const weeklyValid=await learner().POST(request('/api/role-training',{
+    action:'weekly_assign',organization_id:org,user_id:actor,
+    due_at:'2028-02-29',activity:weekly.key,
+  }));
+  assert.equal(weeklyValid.status,200,'valid leap day reaches the authorized RPC');
 });
