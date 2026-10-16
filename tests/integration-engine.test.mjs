@@ -310,3 +310,49 @@ test("database claim protocol refuses returning more than requested",async()=>{
    tenantId:"org-a",actor:tenantActor("org-a"),batchSize:2,
  }),{code:"STORE_PROTOCOL"});
 });
+
+test("slow database claim never starts a handler after the lease time budget",async()=>{
+ const store=createMemoryIntegrationStore();
+ const original=store.claimDue.bind(store);
+ store.claimDue=async(...args)=>{
+   await new Promise(resolve=>setTimeout(resolve,110));
+   return original(...args);
+ };
+ let handlerCalls=0;
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{handlerCalls++;}},
+   clock:()=>100000,leaseMs:100,actionTimeoutMs:75,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ const results=await engine.processDue({tenantId:"org-a",actor,batchSize:2});
+ assert.deepEqual(results,[]);
+ assert.equal(handlerCalls,0);
+ const [run]=await engine.listRuns("org-a",actor);
+ assert.equal(run.status,"running");
+ assert.equal(run.attempts,1);
+});
+
+test("a lease that expires during execution is not reclaimed twice in one batch",async()=>{
+ const store=createMemoryIntegrationStore();
+ let now=100000;
+ let invoked=0;
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{invoked++;now+=1001;}},
+   clock:()=>now,leaseMs:1000,actionTimeoutMs:750,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ const result=await engine.processDue({tenantId:"org-a",actor,batchSize:10});
+ assert.deepEqual(result.map(x=>({status:x.status,settled:x.settled})),[
+   {status:"unsettled",settled:false}
+ ]);
+ assert.equal(invoked,1);
+ const [run]=await engine.listRuns("org-a",actor);
+ assert.equal(run.attempts,1);
+ assert.equal(run.status,"running");
+});
