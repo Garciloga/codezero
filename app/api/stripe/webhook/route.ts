@@ -2,6 +2,8 @@ import Stripe from "stripe";
 import {randomUUID} from "node:crypto";
 import {stripeRuntimeMode} from "../../../../lib/stripe-payment-gates";
 import {stripePaidInvoiceBreakdown} from "../../../../lib/stripe-finance-invoice";
+import {readBoundedStripeWebhookBody} from "../../../../lib/stripe-webhook-body";
+import {canBindPaidCheckout} from "../../../../lib/stripe-owner-binding";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -40,10 +42,12 @@ export async function POST(req: Request) {
   }
 
   const stripe = new Stripe(stripeSecretKey);
-  const body = await req.text();
   const signature = (await headers()).get("stripe-signature");
+  if(!signature||signature.length>4096)return new Response("Invalid signature",{status:400});
+  const body=await readBoundedStripeWebhookBody(req);
+  if(body===null)return new Response("Invalid webhook payload",{status:413});
 
-  if (!signature) return new Response("Missing signature", { status: 400 });
+
 
   let event: Stripe.Event;
 
@@ -140,22 +144,30 @@ export async function POST(req: Request) {
           if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
-        const { error } = await admin
-          .from("profiles")
-          .update({
-            plan_name: plan,
-            stripe_customer_id: customerIdOf(session.customer),
-            stripe_subscription_id:
-              typeof session.subscription === "string"
-                ? session.subscription
-                : session.subscription?.id ?? null,
-            billing_status: "active",
-            stripe_cancel_at_period_end: false,
-            updated_at: nowIso,
-          })
-          .eq("id", userId);
-
-        if (error) throw error;
+        const {data:boundProfile,error:boundError}=await admin.from("profiles")
+          .select("id,status,stripe_customer_id,stripe_subscription_id")
+          .eq("id",userId).maybeSingle();
+        const checkoutCustomer=customerIdOf(session.customer);
+        const checkoutSubscription=typeof session.subscription==="string"
+          ?session.subscription:session.subscription?.id??null;
+        if(boundError||!boundProfile||!canBindPaidCheckout({
+          userId,referenceId:session.client_reference_id,customerId:checkoutCustomer,
+          subscriptionId:checkoutSubscription,profile:boundProfile
+        }))throw Error("STRIPE_CHECKOUT_IDENTITY_MISMATCH");
+        // Conditional write prevents a parallel paid event from swapping the bound owner.
+        let guardedWrite=admin.from("profiles").update({
+          plan_name:plan,stripe_customer_id:checkoutCustomer,
+          stripe_subscription_id:checkoutSubscription,billing_status:"active",
+          stripe_cancel_at_period_end:false,updated_at:nowIso
+        }).eq("id",userId).eq("status","active");
+        guardedWrite=boundProfile.stripe_customer_id===null
+          ?guardedWrite.is("stripe_customer_id",null)
+          :guardedWrite.eq("stripe_customer_id",boundProfile.stripe_customer_id);
+        guardedWrite=boundProfile.stripe_subscription_id===null
+          ?guardedWrite.is("stripe_subscription_id",null)
+          :guardedWrite.eq("stripe_subscription_id",boundProfile.stripe_subscription_id);
+        const {data:changed,error:writeError}=await guardedWrite.select("id");
+        if(writeError||changed?.length!==1)throw Error("STRIPE_CHECKOUT_BINDING_CHANGED");
       }
     }
 
@@ -217,7 +229,7 @@ export async function POST(req: Request) {
         const cancellation=cancellationAction(event.type,Boolean(subscription.cancel_at_period_end),event.data.previous_attributes);
         if(cancellation){
           let target=admin.from('profiles').select('id').eq('stripe_subscription_id',subscription.id);
-          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId);
+          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId).eq('stripe_subscription_id',subscription.id).eq('stripe_customer_id',customerId);
           const {data:cancelOwner,error:cancelOwnerError}=await target.maybeSingle();
           if(cancelOwnerError)throw cancelOwnerError;
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
@@ -245,10 +257,14 @@ export async function POST(req: Request) {
           updated_at: nowIso,
         });
 
-        if (metadataUserId) {
-          query = query.eq("id", metadataUserId);
+        // Never let an old subscription event overwrite a newer subscription.
+        // Bootstrap ownership is established by the verified Checkout event.
+        if (metadataUserId&&customerId) {
+          query = query.eq("id", metadataUserId).eq("stripe_customer_id", customerId)
+            .eq("stripe_subscription_id", subscription.id);
         } else if (customerId) {
-          query = query.eq("stripe_customer_id", customerId);
+          query = query.eq("stripe_customer_id", customerId)
+            .eq("stripe_subscription_id", subscription.id);
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
@@ -257,7 +273,7 @@ export async function POST(req: Request) {
         if (error) throw error;
         const {data:owner,error:ownerError}=await admin.from("profiles").select("id").eq("stripe_subscription_id",subscription.id).maybeSingle();
         if(ownerError)throw ownerError;
-        const addonOwner=owner?.id??metadataUserId;
+        const addonOwner=owner?.id??null; // Signed metadata alone must not grant addon ownership.
         if(addonOwner){
           const tutorItem=subscription.items.data.find(item=>aiTutorPrices.has(item.price.id));
           const {data:previous,error:previousError}=await admin.from("account_addons").select("status,cancel_at_period_end").eq("user_id",addonOwner).eq("addon_key","ai_tutor").eq("stripe_subscription_id",subscription.id).maybeSingle();
@@ -280,7 +296,8 @@ export async function POST(req: Request) {
         const {data:recorded,error:financeError}=await admin.rpc("finance_record_stripe_invoice",{
           p_invoice_id:statement.invoiceId,p_customer_id:statement.customerId,
           p_total_cents:statement.totalCents,p_base_cents:statement.baseCents,
-          p_tax_cents:statement.taxCents,p_paid_cents:statement.paidCents
+          p_tax_cents:statement.taxCents,p_paid_cents:statement.paidCents,
+          p_payment_review:statement.needsPaymentReview
         });
         if(financeError||recorded!==true)throw Error("STRIPE_FINANCE_LEDGER_UNAVAILABLE");
       }

@@ -23,3 +23,25 @@ test('cycle 11: checkout requests explicit Stripe tax with required billing addr
  for(const bit of ['isTrustedFinanceBrowserRequest','stripeRuntimeMode','stripeTaxReady','verifiedCheckoutPrice','automatic_tax: {enabled:true}','billing_address_collection: "required"','tax_id_collection: {enabled:true}'])
   assert.ok(src.includes(bit),bit);
 });
+
+test('cycle 16: remote monthly Stripe price must match approved plan, annual fails closed without approval',async()=>{
+ const {approvedCheckoutAmount}=await import('../lib/stripe-payment-gates.ts');
+ assert.equal(approvedCheckoutAmount(24900,24900,'month'),true);
+ for(const amount of [25000,0,-10,null,24900.5])
+  assert.equal(approvedCheckoutAmount(amount,24900,'month'),false);
+ assert.equal(approvedCheckoutAmount(24900,null,'month'),false);
+ assert.equal(approvedCheckoutAmount(250000,24900,'year'),false);
+ assert.equal(approvedCheckoutAmount(250000,24900,'year'),false);
+});
+test('cycle 16: Checkout requires database price comparison before creating any session',()=>{
+ const source=readFileSync(new URL('../app/api/stripe/checkout/route.ts',import.meta.url),'utf8');
+ assert.ok(source.includes('.from("plans")'));
+ assert.ok(source.includes('PLAN_PRICE_MISMATCH'));
+ assert.ok(source.indexOf('approvedCheckoutAmount(')<source.indexOf('stripe.checkout.sessions.create'));
+});
+
+test('cycle 16: server also matches approved plan Stripe ID before creating a subscription',()=>{
+ const code=readFileSync(new URL('../app/api/stripe/checkout/route.ts',import.meta.url),'utf8');
+ assert.ok(code.includes('approvedPlan.stripe_price_id!==price'));
+ assert.ok(code.includes('stripePriceAmount,approvedPlan.price_monthly_cents,interval'));
+});
