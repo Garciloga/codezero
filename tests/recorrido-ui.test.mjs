@@ -10,7 +10,7 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
   const callbacks = {};
   const elements = {};
   for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title"]) {
-    elements[key] = { innerHTML: "", textContent: "", value: "", addEventListener(type, callback) { callbacks[key + ":" + type] = callback; } };
+    elements[key] = { innerHTML: "", textContent: "", value: "", focus() { callbacks.lastFocused = key; }, addEventListener(type, callback) { callbacks[key + ":" + type] = callback; } };
   }
   elements["#role-switch"].value = "Administrador";
   elements["#assign-to"].value = "p2";
@@ -22,7 +22,7 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
     dataset: { route }, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
   }));
   const location = { hash: "" };
-  const history = { replaceState(_state, _title, hash) { location.hash = hash; } };
+  const history = { pushState(_state, _title, hash) { location.hash = hash; } };
   const document = {
     querySelector(selector) {
       assert.ok(elements[selector], "selector simulado existe: " + selector);
@@ -44,6 +44,11 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
   navigate("academia");
   assert.equal(runtime.route(), "academia");
   assert.equal(location.hash, "#academia");
+  assert.equal(callbacks.lastFocused, "#content");
+  location.hash = "#inicio";
+  callbacks["window:popstate"]();
+  assert.equal(runtime.route(), "inicio");
+  navigate("academia");
   action("assign", "c2");
   assert.ok(runtime.state().people.find(p => p.id === "p2").courses.includes("c2"));
 

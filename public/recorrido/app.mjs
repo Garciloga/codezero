@@ -126,10 +126,13 @@ function render() {
 
 function navigate(destination) {
   if (!Object.hasOwn(labels, destination)) return;
-  route = destination;
-  history.replaceState(null, "", "#" + destination);
+  if (route !== destination) {
+    route = destination;
+    history.pushState(null, "", "#" + destination);
+  }
   note("");
   render();
+  $("#content").focus();
 }
 
 document.addEventListener("click", (event) => {
@@ -188,8 +191,12 @@ $("#role-switch").addEventListener("change", (event) => {
   render();
 });
 
-window.addEventListener("hashchange", () => {
+function syncLocation() {
   const destination = location.hash.slice(1);
-  if (Object.hasOwn(labels, destination)) { route = destination; note(""); render(); }
-});
+  route = Object.hasOwn(labels, destination) ? destination : "inicio";
+  note("");
+  render();
+}
+window.addEventListener("popstate", syncLocation);
+window.addEventListener("hashchange", syncLocation);
 render();

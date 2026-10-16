@@ -61,4 +61,10 @@ test("recorrido solo cliente: módulos reales aislados por datos ficticios", () 
   assert.match(ec, /\/recorrido\/index\.html/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width\s*:\s*760px/);
+  assert.match(html, /id="content" tabindex="-1"/);
+  assert.match(code, /history\.pushState/);
+  assert.match(code, /window\.addEventListener\("popstate"/);
+  const home = readFileSync(new URL("../app/(public)/page.tsx", import.meta.url), "utf8");
+  assert.match(home, /href="\/recorrido\/index\.html"/);
+  assert.match(home, /href="\/experience-center\/index\.html"/);
 });
