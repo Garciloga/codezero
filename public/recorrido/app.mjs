@@ -1,4 +1,4 @@
-import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, importRosterCsv, REASONS, STAGES } from "./model.mjs";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, importRosterCsv, activateInvitedPerson, REASONS, STAGES } from "./model.mjs";
 
 const $ = selector => document.querySelector(selector);
 const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
@@ -88,6 +88,7 @@ function equipos() {
     `<div class="grid">${card("Activos", active.length, "Personas habilitadas en este ejemplo")}
     ${card("Bajas simuladas", state.people.filter(p => !p.active && !p.status).length, "Sin mensajes enviados")}
     ${card("Invitaciones pendientes", state.people.filter(p => p.status === "Pendiente").length, "Sin correos reales")}
+    ${card("Invitadas en demo", state.people.filter(p => p.status === "Invitado (demo)").length, "Sin crear cuentas reales")}
     ${card("Licencias al renovar", active.length, "Capacidad de la siguiente renovación ficticia")}</div>
     <div class="section-heading"><h2>Altas e invitaciones ficticias</h2></div>
     <article class="card"><form id="invite-form" class="fields">
@@ -108,7 +109,8 @@ function equipos() {
       <div><span>${escapeHTML(p.team)}</span></div>
       <div><span class="tag ${p.active ? "" : "off"}">${p.active ? "Activo" : (p.status || "Baja simulada")}</span></div>
       <div class="actions">${p.active ? `<label class="field" for="reason-${p.id}"><span>Motivo</span><select id="reason-${p.id}" ${writeAllowed() ? "" : "disabled"}>${REASONS.map(x => `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("")}</select></label>
-      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || p.status || "")}</span>`}</div>
+      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || p.status || "")}</span>
+      ${p.status === "Invitado (demo)" ? `<button type="button" class="button small" data-action="activate-invite" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular activación</button>` : ""}`}</div>
     </div>`).join("")}</div></div>
     <p class="note" style="margin-top:16px">Política ilustrativa: una baja no implica cobrar automáticamente la licencia para siempre. El próximo periodo de ejemplo utiliza la cantidad de personas activas.</p>`;
 }
@@ -208,6 +210,9 @@ document.addEventListener("click", (event) => {
     } else if (action === "move") {
       state = moveOpportunity(state, id);
       note("Oportunidad avanzada en la demostración.");
+    } else if (action === "activate-invite") {
+      state = activateInvitedPerson(state, id);
+      note("Cuenta activada solo en la demo. El simulador de licencias mostrará una persona activa adicional.");
     } else if (action === "send-invites") {
       const previous = state;
       state = sendPendingInvitations(state);

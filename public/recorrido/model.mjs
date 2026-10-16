@@ -49,6 +49,22 @@ export function addPendingPerson(state, rawName, team) {
   };
 }
 
+export function activateInvitedPerson(state, id) {
+  const person = state.people.find(item => item.id === id);
+  if (!person) throw new RangeError("La persona ficticia no existe");
+  if (person.status === "Activo (demo)" && person.active) return state;
+  if (person.active || person.status !== "Invitado (demo)") {
+    throw new RangeError("La invitación debe haberse enviado antes de activarla");
+  }
+  return {
+    ...state,
+    people: state.people.map(item => item.id === id
+      ? { ...item, active: true, status: "Activo (demo)", role: "Colaborador (demo)" }
+      : item),
+    history: [...state.history, { type: "activación-demo", personId: id }],
+  };
+}
+
 export function sendPendingInvitations(state) {
   const pending = state.people.filter(person => person.status === "Pendiente").length;
   if (!pending) return state;

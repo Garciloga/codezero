@@ -65,6 +65,11 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   action("send-invites");
   assert.equal(runtime.state().people.at(-1).status, "Invitado (demo)");
   assert.equal(runtime.state().people.filter(p => p.active).length, 6);
+  navigate("equipos");
+  assert.match(elements["#content"].innerHTML, /Simular activación/);
+  action("activate-invite", "p8");
+  assert.equal(runtime.state().people.find(p => p.id === "p8").active, true);
+  assert.equal(runtime.state().people.filter(p => p.active).length, 7);
 
   navigate("equipos");
   elements["#roster-file"].files = [{ size: 98, text: async () => 'nombre,equipo\nFicticia 1,Comercial\nFicticia 2,Operaciones' }];
@@ -72,7 +77,7 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   await callbacks.change({ target: { id: "roster-file", value: "ejemplo.csv", files: elements["#roster-file"].files } });
   assert.equal(runtime.state().people.length, 10);
   assert.equal(runtime.state().people.at(-1).status, "Pendiente");
-  assert.equal(runtime.state().people.filter(p => p.active).length, 6);
+  assert.equal(runtime.state().people.filter(p => p.active).length, 7);
   assert.match(elements["#flash"].textContent, /Ningún correo enviado/);
   await callbacks.change({ target: { id: "roster-file", value: "error.csv", files: [{ size: 50, text: async () => 'nombre,equipo\nFallida,Otro' }] } });
   assert.equal(runtime.state().people.length, 10);

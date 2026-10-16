@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
-import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, parseRosterCsv, importRosterCsv, STAGES } from "../public/recorrido/model.mjs";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, parseRosterCsv, importRosterCsv, activateInvitedPerson, STAGES } from "../public/recorrido/model.mjs";
 
 const initial = createScenario();
 test("escenario de 7 empleados sin mutar el inicial", () => {
@@ -102,4 +102,22 @@ test("importación CSV: nombres ficticios, comillas, límites e integración at�
   assert.throws(() => parseRosterCsv('nombres,equipos\nPaula,Comercial'), RangeError);
   assert.throws(() => parseRosterCsv('nombre,equipo\n' + 'Persona,Comercial\n'.repeat(101)), RangeError);
   assert.throws(() => parseRosterCsv('x'.repeat(40001)), RangeError);
+});
+
+test("activación simulada requiere invitación previa y actualiza asientos únicamente entonces", () => {
+  const start = addPendingPerson(initial, "Carla Ficticia", "Comercial");
+  const id = start.people.at(-1).id;
+  assert.equal(billingPreview(start, 100).seats, 7);
+  assert.throws(() => activateInvitedPerson(start, id), RangeError);
+  assert.throws(() => activateInvitedPerson(start, "no-existe"), RangeError);
+  assert.throws(() => activateInvitedPerson(start, "p1"), RangeError);
+  const invited = sendPendingInvitations(start);
+  assert.equal(billingPreview(invited, 100).total, 812);
+  const activated = activateInvitedPerson(invited, id);
+  assert.equal(activePeople(activated).length, 8);
+  assert.equal(billingPreview(activated, 100).total, 928);
+  assert.equal(billingPreview(invited, 100).total, 812);
+  assert.equal(activated.people.at(-1).role, "Colaborador (demo)");
+  assert.strictEqual(activateInvitedPerson(activated, id), activated);
+  assert.equal(activated.history.at(-1).type, "activación-demo");
 });
