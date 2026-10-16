@@ -172,6 +172,7 @@ declare
   v_event uuid;
   v_intent uuid;
   v_actor uuid := auth.uid();
+  v_seen integer := 0;
 begin
   if not public.hr_can_administer(p_org) then raise exception 'HR_FORBIDDEN'; end if;
   if p_employees is null or cardinality(p_employees)<1 or cardinality(p_employees)>2000
@@ -199,13 +200,12 @@ begin
       (organization_id,employee_id,source_event_id)
     values (p_org,v_employee.id,v_event) returning id into v_intent;
     employee_id:=v_employee.id; email:=v_employee.email; request_id:=v_intent;
+    v_seen:=v_seen+1;
     return next;
   end loop;
-  if not found or (select count(*) from public.hr_invitation_intents i
-      where i.organization_id=p_org and i.employee_id=any(p_employees)
-        and i.id=any(array(select i2.id from public.hr_invitation_intents i2
-          where i2.organization_id=p_org and i2.employee_id=any(p_employees))))<>cardinality(p_employees)
-  then raise exception 'HR_INVALID_INVITATION_BATCH'; end if;
+  if v_seen<>cardinality(p_employees) then
+    raise exception 'HR_INVALID_INVITATION_BATCH';
+  end if;
 end $$;
 revoke all on function public.hr_request_invitation_intents(uuid,uuid[]) from public,anon;
 grant execute on function public.hr_request_invitation_intents(uuid,uuid[]) to authenticated;
