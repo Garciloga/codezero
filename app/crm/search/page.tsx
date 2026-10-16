@@ -113,7 +113,7 @@ export default async function CRMSearchPage({
       <section className="card">
         <h2>Leads ({leads.length} en esta página)</h2>
         {leads.length?<ul>{leads.map(l=><li key={l.id}>
-          <strong>{l.company_name}</strong> · {l.contact_name} · {l.status}
+          <Link href={"/crm/lead/"+encodeURIComponent(l.id)+"?organization_id="+encodeURIComponent(org)}><strong>{l.company_name}</strong></Link> · {l.contact_name} · {l.status}
         </li>)}</ul>:<p>No hay leads que coincidan en esta página.</p>}
       </section>
       <nav aria-label="Páginas de búsqueda">
