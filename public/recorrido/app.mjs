@@ -13,6 +13,9 @@ let route = Object.hasOwn(labels, location.hash.slice(1)) ? location.hash.slice(
 
 const writeAllowed = () => role !== "Colaborador";
 const adminOnly = () => role === "Administrador";
+const leaderTeam = "Customer Success";
+const canManagePerson = person => adminOnly() || (role === "Líder" && person.team === leaderTeam);
+const canViewPerson = person => canManagePerson(person) || (role === "Colaborador" && person.id === "p1");
 // Solo ilustran los permisos por rol; no sustituyen autorización del backend real.
 const note = (message) => { $("#flash").textContent = message; };
 const heading = (title, description, label = "Datos ficticios") => `<div class="headline"><div><p class="kicker">Garciloga / ${escapeHTML(labels[route])}</p><h1>${title}</h1><p>${description}</p></div><span class="chip">${label}</span></div>`;
@@ -71,17 +74,17 @@ function inicio() {
 }
 
 function academia() {
-  const active = activePeople(state);
+  const active = activePeople(state).filter(canViewPerson);
   return heading("Aprender para desempeñarse mejor", "Asigna cursos a personas ficticias y comprueba cómo cambia el total de asignaciones.", "Academia · demo") +
     `<div class="grid two"><article class="card"><h2>Asignar un curso</h2>
     <label class="field" for="assign-to">Colaborador activo
     <select id="assign-to">${active.map(p => `<option value="${p.id}">${escapeHTML(p.name)} · ${escapeHTML(p.role)}</option>`).join("")}</select></label>
     <p>Las asignaciones solo afectan al escenario de este navegador.</p>
-    </article><article class="card"><h2>Mis rutas ilustrativas</h2><div class="metric">${state.people.reduce((sum, p) => sum + p.courses.length, 0)}</div><p>Asignaciones de prueba registradas en esta sesión.</p></article></div>
+    </article><article class="card"><h2>Mis rutas ilustrativas</h2><div class="metric">${state.people.filter(canViewPerson).reduce((sum, p) => sum + p.courses.length, 0)}</div><p>Asignaciones de prueba registradas en esta sesión.</p></article></div>
     <div class="section-heading"><h2>Catálogo de formación</h2></div>
     <div class="grid">${state.courses.map(c => `<article class="card"><p class="kicker">${escapeHTML(c.level)} · ${c.lessons} lecciones</p><h2>${escapeHTML(c.title)}</h2><p>Competencias y contenidos demostrativos.</p><div class="progress" aria-hidden="true"><span style="width:${Math.min(90,c.lessons * 7)}%"></span></div><div class="form-actions"><button type="button" class="button small" data-action="assign" data-id="${c.id}" ${writeAllowed() ? "" : "disabled"}>Asignar en demo</button></div></article>`).join("")}</div>
     <div class="section-heading"><h2>Personas y rutas asignadas</h2></div>
-    <div class="card">${state.people.map(p => `<div class="row-item"><div class="row-main"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.role)} · ${p.active ? "Activo" : "Baja simulada"}</small></div><span class="tag">${p.courses.length} cursos</span></div>`).join("")}</div>`;
+    <div class="card">${state.people.filter(canViewPerson).map(p => `<div class="row-item"><div class="row-main"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.role)} · ${p.active ? "Activo" : "Baja simulada"}</small></div><span class="tag">${p.courses.length} cursos</span></div>`).join("")}</div>`;
 }
 
 function equipos() {
@@ -97,7 +100,7 @@ function equipos() {
       <label class="field" for="invite-name">Nombre inventado
       <input id="invite-name" type="text" minlength="2" maxlength="60" required placeholder="Ej. Paula Demo" autocomplete="off" ${writeAllowed() ? "" : "disabled"}></label>
       <label class="field" for="invite-team">Equipo ilustrativo
-      <select id="invite-team" ${writeAllowed() ? "" : "disabled"}><option>Customer Success</option><option>Comercial</option><option>Operaciones</option></select></label>
+      <select id="invite-team" ${writeAllowed() ? "" : "disabled"}>${adminOnly() ? "<option>Customer Success</option><option>Comercial</option><option>Operaciones</option>" : "<option>Customer Success</option>"}</select></label>
       <button class="button" type="submit" ${writeAllowed() ? "" : "disabled"}>Agregar sin invitar</button>
       <button class="button outline" type="button" data-action="send-invites" ${writeAllowed() ? "" : "disabled"}>Enviar todas las invitaciones (simulado)</button>
     </form><p>Los registros quedan pendientes de invitación. Pulsar el botón no envía correos reales ni crea usuarios.</p>
@@ -203,6 +206,8 @@ document.addEventListener("click", (event) => {
     if (action === "assign") {
       const personId = $("#assign-to").value;
       const previous = state;
+      const person = state.people.find(item => item.id === personId);
+      if (!person || !canManagePerson(person)) throw new RangeError("No puedes asignar cursos fuera de tu equipo.");
       state = assignCourse(state, personId, id);
       note(previous === state ? "Este curso ya estaba asignado en la demo." : "Asignación simulada. No se enviaron invitaciones.");
     } else if (action === "offboard") {
@@ -219,7 +224,7 @@ document.addEventListener("click", (event) => {
       note("Cuenta activada solo en la demo. El simulador de licencias mostrará una persona activa adicional.");
     } else if (action === "send-invites") {
       const previous = state;
-      state = sendPendingInvitations(state);
+      state = sendPendingInvitations(state, adminOnly() ? null : leaderTeam);
       note(previous === state ? "No existen invitaciones pendientes." : "Invitaciones marcadas como enviadas. No se envió ningún correo.");
     } else if (action === "price") {
       const entered = Number($("#price").value);
@@ -237,7 +242,9 @@ document.addEventListener("submit", (event) => {
     event.preventDefault();
     try {
       if (!writeAllowed()) throw new RangeError("Solo administrador o líder en esta demostración");
-      state = addPendingPerson(state, $("#invite-name").value, $("#invite-team").value);
+      const team = $("#invite-team").value;
+      if (role === "Líder" && team !== leaderTeam) throw new RangeError("El líder solo puede agregar personas a Customer Success.");
+      state = addPendingPerson(state, $("#invite-name").value, team);
       render();
       note("Persona ficticia agregada, pendiente de invitación. No se envió correo.");
     } catch (error) { note(error.message || "No fue posible agregar a la persona ficticia."); }

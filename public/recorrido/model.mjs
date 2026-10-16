@@ -65,13 +65,15 @@ export function activateInvitedPerson(state, id) {
   };
 }
 
-export function sendPendingInvitations(state) {
-  const pending = state.people.filter(person => person.status === "Pendiente").length;
+export function sendPendingInvitations(state, team = null) {
+  if (team !== null && !SAMPLE_TEAMS.includes(team)) throw new RangeError("Equipo desconocido");
+  const eligible = person => person.status === "Pendiente" && (team === null || person.team === team);
+  const pending = state.people.filter(eligible).length;
   if (!pending) return state;
   return {
     ...state,
-    people: state.people.map(person => person.status === "Pendiente" ? { ...person, status: "Invitado (demo)" } : person),
-    history: [...state.history, { type: "invitaciones-demo", total: pending }],
+    people: state.people.map(person => eligible(person) ? { ...person, status: "Invitado (demo)" } : person),
+    history: [...state.history, { type: "invitaciones-demo", total: pending, team }],
   };
 }
 

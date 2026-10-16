@@ -127,3 +127,17 @@ test("activación simulada requiere invitación previa y actualiza asientos úni
   assert.equal(activated.people.at(-1).status, "Activo (demo)");
   assert.throws(() => activateInvitedPerson(offboarded, id), RangeError);
 });
+
+test("invitaciones por equipo no modifican otras áreas", () => {
+  const a = addPendingPerson(initial, "Invitada Comercial", "Comercial");
+  const b = addPendingPerson(a, "Invitada CS", "Customer Success");
+  const scoped = sendPendingInvitations(b, "Customer Success");
+  assert.equal(scoped.people.find(p => p.name === "Invitada CS").status, "Invitado (demo)");
+  assert.equal(scoped.people.find(p => p.name === "Invitada Comercial").status, "Pendiente");
+  assert.equal(scoped.history.at(-1).total, 1);
+  assert.equal(scoped.history.at(-1).team, "Customer Success");
+  assert.throws(() => sendPendingInvitations(b, "Equipo desconocido"), RangeError);
+  const all = sendPendingInvitations(scoped);
+  assert.equal(all.people.find(p => p.name === "Invitada Comercial").status, "Invitado (demo)");
+  assert.equal(activePeople(all).length, 7);
+});

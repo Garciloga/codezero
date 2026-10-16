@@ -131,6 +131,25 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   ] } });
   assert.equal(runtime.state().people.length, 7);
   assert.match(elements["#flash"].textContent, /Solo el administrador/);
+  // Un líder solo administra su propio equipo ficticio, incluso con inputs manipulados.
+  elements["#invite-team"].value = "Operaciones";
+  elements["#invite-name"].value = "Persona Otras";
+  callbacks.submit({ target: { id: "invite-form" }, preventDefault() {} });
+  assert.equal(runtime.state().people.length, 7);
+  assert.match(elements["#flash"].textContent, /solo puede agregar/);
+  elements["#invite-team"].value = "Customer Success";
+  elements["#invite-name"].value = "Nueva Líder Demo";
+  callbacks.submit({ target: { id: "invite-form" }, preventDefault() {} });
+  assert.equal(runtime.state().people.length, 8);
+  assert.equal(runtime.state().people.at(-1).team, "Customer Success");
+  action("send-invites");
+  assert.equal(runtime.state().people.at(-1).status, "Invitado (demo)");
+  navigate("academia");
+  assert.doesNotMatch(elements["#content"].innerHTML, /Mar Vega.*Account Manager/);
+  elements["#assign-to"].value = "p3";
+  action("assign", "c2");
+  assert.match(elements["#flash"].textContent, /fuera de tu equipo/);
+  assert.equal(runtime.state().people.find(p => p.id === "p3").courses.includes("c2"), false);
 
   elements["#role-switch"].value = "Colaborador";
   callbacks["#role-switch:change"]({ target: { value: "Colaborador" } });
