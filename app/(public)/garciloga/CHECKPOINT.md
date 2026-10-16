@@ -115,3 +115,30 @@ Fecha: 2026-10-16. Rama inspeccionada en `27f227a9a4e17793b14dc3ea541967221335e9
 4. No fusionar ni desplegar sin autorización explícita.
 
 **Estado: avances verificables guardados, validación integral de ejecución pendiente. No terminado.**
+
+## Adenda — auditoría WCAG completa, navegación teclado y QA de decisiones
+
+Fecha: 2026-10-16. Último HEAD de código verificado: `b9c9e0f35890283cddce64874f6043758f1a7984`. Comparación antes de esta adenda: 46 commits por delante y 0 por detrás de `main`.
+
+### Nuevas modificaciones persistidas
+
+1. `beabb78f0e76cef5bc1eeeb209985f4d2469b0d2`: se registran **todas** las infracciones axe de las etiquetas WCAG A/AA activadas, no solo `serious`/`critical`. El informe ahora guarda auditorías separadas de visitas, evitando un doble recuento cuando se ejecuta axe. Los errores JS de navegación identifican mejor la ruta actual.
+2. `658788d7eb649f6d4c530e98fb2a5ca737380397`: el selector de etapas del recorrido acepta ArrowLeft/ArrowRight, ArrowUp/ArrowDown, Home y End, actualiza `?etapa=` y conserva el foco del botón. La herramienta de navegador prueba inicio/fin y navegación circular.
+3. `b9c9e0f35890283cddce64874f6043758f1a7984`: pruebas de respuesta incorrecta, restablecimiento de retroalimentación y respuesta correcta en la demo de soporte; etiquetas axe ampliadas a WCAG 2.2 AA y guía de ejecución PowerShell en `QA_BROWSER.md`.
+
+### Comprobaciones efectuadas de verdad
+
+- `tests/public-experience.test.mjs` contiene **40 pruebas**: las 35 estructurales síncronas se evaluaron sobre contenido recuperado de GitHub en dos ejecuciones de un harness JavaScript en memoria, **sin errores**. Las 5 asíncronas siguen sin ejecutarse: necesitan archivos y dependencias del repositorio completo. Este conteo no significa haber ejecutado `node --test` en un worktree.
+- La sintaxis JavaScript del script browser-smoke se comprobó mediante parser aislado, satisfactoria. Este chequeo no equivale a lanzar Playwright.
+- El primer caso de la demo de soporte sigue teniendo `correct: 1`, por lo que el script verifica intencionadamente la opción índice 0 como incorrecta y la índice 1 como correcta.
+- No se ha ejecutado Playwright, axe, Lighthouse, Next build, typecheck ni medidas reales; tampoco ha habido autorización de despliegue.
+- Todas las modificaciones se han mantenido en `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. El shell compartido y producción no se modificaron.
+
+### Siguiente pendiente que requiere entorno de ejecución
+
+1. Obtener worktree independiente: `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`.
+2. Levantar QA local y ejecutar `qa/browser-smoke.mjs` opcionalmente con `GARCILOGA_RUN_AXE=1` y `GARCILOGA_RUN_VITALS=1`; validar las capturas, problemas WCAG, zoom, lector de pantalla y compatibilidad del shell.
+3. Coordinar con propietario de `VivoShell` la clasificación de las rutas públicas (documentado en `INTEGRATION_HANDOFF.md`). No editar componentes de otros frentes.
+4. Cualquier preview remoto debe corresponder al commit autorizado en una vista previa confirmada; **sin desplegar por defecto**.
+
+**Estado: código y pruebas estructurales al día; compilación y QA navegador no verificados. No terminado.**
