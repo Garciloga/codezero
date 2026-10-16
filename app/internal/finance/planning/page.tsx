@@ -6,6 +6,7 @@ import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {getInternalAccess} from '../../../../lib/internal-access';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
+import {loadCompleteFinanceRows,mexicoCityDate} from '../../../../lib/finance-reporting';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
@@ -14,13 +15,14 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  const access=await getInternalAccess(user.id);
  if(!access.permissions.has('finance.view'))redirect('/internal');
  const t=forecastCopy((await localeContext()).locale);
- const {data,error}=await createAdminSupabase().from('finance_obligations')
+ const admin=createAdminSupabase();
+ // Forecasts must include the full ledger, never just the first visible page.
+ const data=await loadCompleteFinanceRows((from,to)=>admin.from('finance_obligations')
  .select('id,direction,counterparty,description,amount_total,amount_paid,due_date,state')
- .order('due_date',{ascending:true}).limit(501);
- if(error)throw new Error('FINANCE_OBLIGATIONS_UNAVAILABLE');
- const limited=(data??[]).length>500,obligations=(data??[]).slice(0,500) as Obligation[];
- const today=new Date().toISOString().slice(0,10);
- const summary=cashPlanning(obligations,today);
+ .order('due_date',{ascending:true}).order('id',{ascending:true}).range(from,to));
+ const limited=data.length>500,obligations=data.slice(0,500) as Obligation[];
+ const today=mexicoCityDate();
+ const summary=cashPlanning(data as Obligation[],today);
  const metrics=[
  [t.receivable,summary.outstandingReceivable],[t.payable,summary.outstandingPayable],
  [t.collected,summary.paidReceivables],[t.paid,summary.paidPayables],
