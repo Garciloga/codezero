@@ -6,6 +6,7 @@ import {getServerUser} from '../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../lib/admin';
 import {getInternalAccess} from '../../../lib/internal-access';
 import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
+import {loadCompleteFinanceRows,mexicoCityDate} from '../../../lib/finance-reporting';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {forecastCopy} from '../../../lib/localization/finance-planning';
@@ -15,14 +16,16 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  const access=await getInternalAccess(user.id);if(!access.permissions.has('finance.view'))redirect('/internal');
  const locale=(await localeContext()).locale;
  const t=internalCopy(locale),forecast=forecastCopy(locale),params=await searchParams;
- const month=params.month&&/^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)?params.month:new Date().toISOString().slice(0,7);
+ const month=params.month&&/^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)?params.month:mexicoCityDate().slice(0,7);
  const [y,m]=month.split('-').map(Number);
  const end=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
- const {data,error}=await createAdminSupabase().from('finance_entries')
- .select('operation_date,kind,description,amount_net,iva_rate,iva_creditable,retention_code,iva_amount,withheld_isr,withheld_iva,status')
- .gte('operation_date',month+'-01').lt('operation_date',end).order('operation_date',{ascending:false}).limit(501);
- if(error)throw new Error('FINANCE_UNAVAILABLE');
- const limited=(data??[]).length>500,entries=(data??[]).slice(0,500) as FinanceEntry[],s=financeSummary(entries);
+ const admin=createAdminSupabase();
+ // Aggregate every row; the visible ledger remains capped to 500 movements.
+ const data=await loadCompleteFinanceRows((from,to)=>admin.from('finance_entries')
+ .select('id,operation_date,kind,description,amount_net,iva_rate,iva_creditable,retention_code,iva_amount,withheld_isr,withheld_iva,status')
+ .gte('operation_date',month+'-01').lt('operation_date',end)
+ .order('operation_date',{ascending:false}).order('id',{ascending:false}).range(from,to));
+ const limited=data.length>500,entries=data.slice(0,500) as FinanceEntry[],s=financeSummary(data as FinanceEntry[]);
  const mxn=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
  const metrics=[
  [t.mRevenue,s.revenue],[t.mExpenses,s.costs],[t.mMargin,s.margin],[t.mIVASales,s.ivaTransferred],
@@ -40,7 +43,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.addEntry}</h2><p>{t.entryIntro}</p>
  <form action="/api/internal/finance/entries" method="post" style={{display:'grid',gap:12,maxWidth:560}}>
  <input type="hidden" name="request_key" value={randomUUID()}/>
- <label>{t.date}<input name="operation_date" type="date" required defaultValue={new Date().toISOString().slice(0,10)}/></label>
+ <label>{t.date}<input name="operation_date" type="date" required defaultValue={mexicoCityDate()}/></label>
  <label>{t.movement}<select name="kind"><option value="income">{t.income}</option><option value="expense">{t.expense}</option></select></label>
  <label>{t.concept}<input name="description" required minLength={3} maxLength={180}/></label>
  <label>{t.baseMXN}<input name="amount_net" type="number" step="0.01" min="0.01" max="999999999" required/></label>
