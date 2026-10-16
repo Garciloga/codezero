@@ -68,3 +68,16 @@
 - **Pruebas ejecutadas localmente con Node 22.16.0:** `node --test tests/*.test.mjs` = **27 PASS, 0 FAIL**. Se verificaron los hashes Git de los archivos locales contra los blobs remotos de esta implementación. El archivo route.ts pasó parseo TypeScript.
 - **Pendiente:** CI y build completo del repositorio, prueba de cookies SSR al redirigir, confirmación de correo real con un buzón sintético, expiración y reenvío de enlaces, y pruebas Auth/RLS PostgreSQL de dos empresas en entorno aislado. No se han enviado correos ni aplicado cambios a Supabase.
 - Sin modificaciones a `main`, PR #76, Zona de abordaje, producción, QA compartido ni archivos de otros frentes. **No finalizado.**
+
+### Continuación — selector multiempresa con autorización de cuenta — 2026-10-16
+
+- `/identity-access/organizations` lista las empresas **activas** del usuario autenticado, junto con su rol vigente, respetando las políticas RLS. Se limita a `profiles`, `organization_memberships` y `organizations` mediante consultas filtradas por identidad; no se usa `service_role`, no se leen miembros de terceros.
+- `POST /api/identity-access/organizations/select` exige `workspaceEnabled()`, cabecera Origin del mismo origen, usuario verificado vía `auth.getUser()`, formulario acotado a 2048 bytes y **un solo** `organization_id` válido. Solo una membresía activa del mismo usuario con empresa activa permite cambiar el contexto.
+- El cambio escribe únicamente `codezero_organization` como cookie `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, `Path=/`, máximo 30 días; este valor es una **preferencia**, jamás autoriza consultas sin revalidar roles/RLS. Respuesta 303 sin caché hacia una ruta interna fija. Organización suspendida, ajena, sin permisos o malformed no escribe cookie.
+- Manejo cerrado ante errores, filas corruptas y colecciones de más de 200 membresías: no se truncan silenciosamente. Lista vacía válida.
+- Se agregó enlace condicional desde `/identity-access`. Ningún archivo de menú compartido fue editado.
+- Verificación local: `node --test tests/*.test.mjs` dentro del conjunto aislado de identidad → **39 PASS / 0 FAIL** (27 previas, 12 nuevas). Sintaxis TypeScript TS/TSX válida en 3 archivos comprobados con TypeScript instalado. Las nuevas pruebas verifican la ruta con dobles de NextResponse/Supabase; **no son E2E reales**.
+- Supabase QA `garciloga-qa`: comprobación **solo lectura** de `pg_class` y `has_table_privilege` confirmó RLS activado y SELECT habilitado para el rol `authenticated` en `profiles`, `organizations`, `organization_memberships`. Su integridad multi-tenant debe comprobarse aún con actores sintéticos separados; las tablas QA siguen sin registros de organización para esas pruebas en la última inspección.
+- El RPC existente `rebuild_organization_access` ya exige al menos un propietario activo; se revisó su definición de forma read-only y no se duplicó ni alteró ese contrato.
+- Faltan `npm run typecheck` del repositorio íntegro, `npm run build`, pruebas reales de cookies SSR, correo, Auth, cambios de rol y escenarios RLS multiempresa. Sin merge, sin deploy ni cambios en Supabase QA/producción, PR #76, Zona de abordaje u otros frentes.
+- **Estado: NO terminado.**

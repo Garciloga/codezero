@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getServerUser } from '../../lib/supabase-server';
+import { workspaceEnabled } from '../../lib/workspace-sandbox';
 import SessionControls from './session-controls';
 
 export default async function IdentityAccessPage() {
@@ -16,6 +17,10 @@ export default async function IdentityAccessPage() {
       <p>Cambia tu contraseña proporcionando la actual. Nunca te pediremos que la compartas por correo.</p>
       <Link className="btn" href="/identity-access/change-password">Cambiar contraseña</Link>
     </section>
+    {workspaceEnabled() && <section className="card" style={{marginTop:16}}><h2>Organizaciones</h2>
+      <p>Consulta tus organizaciones activas y cambia el contexto de trabajo.</p>
+      <Link className="btn secondary" href="/identity-access/organizations">Mis organizaciones</Link>
+    </section>}
     <section className="card" style={{marginTop:16}}><h2>Sesiones</h2>
       <p>Si no reconoces un inicio de sesión, puedes revocar las sesiones de todos tus dispositivos y volver a entrar.</p>
       <SessionControls />
