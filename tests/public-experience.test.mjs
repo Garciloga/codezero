@@ -400,3 +400,25 @@ test("small dashboard metric caption uses AA-compliant contrast on its card back
   assert.match(css, /\.secondaryMetric\{[^}]*background:#f4f9f4/);
   assert.ok(contrastRatio("#536b60", "#f4f9f4") >= 4.5);
 });
+
+
+test("browser QA records JavaScript exceptions and supports opt-in axe accessibility scans", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /page\.on\("pageerror"/);
+  assert.match(qa, /runtimeErrors\.length/);
+  assert.match(qa, /GARCILOGA_RUN_AXE/);
+  assert.match(qa, /@axe-core\/playwright/);
+  assert.match(qa, /"wcag21aa"/);
+  assert.match(qa, /"serious", "critical"/);
+  assert.match(qa, /phase: "accessibility"/);
+  assert.match(docs, /auditoría axe y navegación real todavía no ejecutadas/i);
+});
+
+test("browser QA records failed browser launch and avoids redundant support assertions", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(qa, /phase: "launch"/);
+  assert.match(qa, /try \{ browser = await playwright\[engine\]\.launch/);
+  const repeated = qa.match(/assert\.equal\(await page\.getByRole\("tab", \{ name: "Soporte" \}\)\.getAttribute\("aria-selected"\), "true"\);/g) ?? [];
+  assert.equal(repeated.length, 2, "One assertion after deep link and one after End key");
+});
