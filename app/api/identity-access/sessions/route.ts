@@ -1,5 +1,7 @@
+import { NextResponse } from 'next/server';
 import { createServerSupabase } from '../../../../lib/supabase-server';
 import { isSameOriginMutation, revokeAllSessions } from '../../../../lib/identity-access/session-security.mjs';
+import { ORGANIZATION_CONTEXT_COOKIE } from '../../../../lib/identity-access/organization-selection.mjs';
 
 const headers = {'Cache-Control': 'private, no-store', 'Vary': 'Cookie'};
 
@@ -12,13 +14,16 @@ export async function GET() {
   } catch { return new Response(null, {status: 503, headers}); }
 }
 
-// Explicit authenticated POST only. Supabase global signOut revokes refresh
-// sessions, but existing access tokens can remain valid until expiry.
+// Global sign-out invalidates refresh sessions, not already-issued access JWTs.
+// Delete the context preference only when Supabase confirms successful sign-out.
 export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return new Response(null, {status: 403, headers});
   try {
     const supabase = await createServerSupabase();
     const status = await revokeAllSessions(supabase);
-    return new Response(null, {status, headers});
+    if (status !== 204) return new Response(null, {status, headers});
+    const response = new NextResponse(null, {status: 204, headers});
+    response.cookies.delete(ORGANIZATION_CONTEXT_COOKIE);
+    return response;
   } catch { return new Response(null, {status: 503, headers}); }
 }

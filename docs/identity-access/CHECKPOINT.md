@@ -81,3 +81,11 @@
 - El RPC existente `rebuild_organization_access` ya exige al menos un propietario activo; se revisó su definición de forma read-only y no se duplicó ni alteró ese contrato.
 - Faltan `npm run typecheck` del repositorio íntegro, `npm run build`, pruebas reales de cookies SSR, correo, Auth, cambios de rol y escenarios RLS multiempresa. Sin merge, sin deploy ni cambios en Supabase QA/producción, PR #76, Zona de abordaje u otros frentes.
 - **Estado: NO terminado.**
+
+### Continuación — limpieza del contexto al cerrar todas las sesiones — 2026-10-16
+
+- `POST /api/identity-access/sessions`: tras comprobar el origen y revocar exitosamente sesiones globales mediante el proveedor, retorna `204` y elimina la cookie `codezero_organization` con `NextResponse.cookies.delete`. Si la revocación falla, la petición no altera esa cookie; evita mantener un contexto de empresa residual en el navegador después del cierre global.
+- `GET /api/identity-access/sessions` sigue siendo un contrato mínimo sin datos identificables; no modifica cookies de organización.
+- Pruebas nuevas `tests/identity-signout-route.test.mjs`: éxito, usuario ausente, fallos del proveedor, Origin omitido o ajeno, y GET de estado. Pruebas acumuladas **42 PASS / 0 FAIL** con dobles de proveedor; sintaxis TS parseada sin errores.
+- Los tokens de acceso ya emitidos pueden seguir siendo válidos hasta su caducidad; no se promete revocación inmediata de JWT en otros dispositivos.
+- Sin despliegues, sin alteraciones de base de datos, ramas ajenas, PR #76, Zona de abordaje ni producción. Estado pendiente de E2E/CI/compilación y matriz RLS multiempresa.
