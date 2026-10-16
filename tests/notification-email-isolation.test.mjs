@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {
+ EMAIL_NOTICE_TYPES,approvedEmailRecipient,normalizeEmailNoticeTypes,
+ notificationEmailSandboxEnabled,notificationEmailTemplate,validNotificationKey,
+ validNotificationUser
+} from '../lib/notification-email-policy.mjs';
+
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const local={
+ CODEZERO_NOTIFICATION_EMAIL:'1',CODEZERO_ENVIRONMENT:'sandbox',
+ NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:54321',
+ CODEZERO_NOTIFICATION_ALLOWED_EMAILS:'qa@codezero.example.test'
+};
+test('email delivery opt-in remains off for hosted or production environments',()=>{
+ for(const env of [{},{...local,CODEZERO_NOTIFICATION_EMAIL:'0'},
+  {...local,CODEZERO_ENVIRONMENT:'production'},
+  {...local,VERCEL_ENV:'production'},
+  {...local,NEXT_PUBLIC_SUPABASE_URL:'https://qa.supabase.co'}]){
+  assert.equal(notificationEmailSandboxEnabled(env),false);
+ }
+ assert.equal(notificationEmailSandboxEnabled(local),true);
+});
+test('allowlist limits outgoing messages to authorized verified recipients',()=>{
+ assert.equal(approvedEmailRecipient('qa@codezero.example.test',local),true);
+ assert.equal(approvedEmailRecipient('client@example.com',local),false);
+ assert.equal(approvedEmailRecipient('qa@codezero.example.test\r\nBcc:other@test.com',local),false);
+});
+test('opt-in types and idempotency keys must match bounded server contracts',()=>{
+ assert.equal(EMAIL_NOTICE_TYPES.length,8);
+ assert.deepEqual(normalizeEmailNoticeTypes(['ticket','ticket','review']),['review','ticket']);
+ assert.equal(normalizeEmailNoticeTypes(['other']),null);
+ assert.equal(normalizeEmailNoticeTypes(['ticket',42]),null);
+ assert.equal(validNotificationKey('../token?secret'),false);
+ assert.equal(validNotificationKey('message:org:event'),true);
+ assert.equal(validNotificationKey('x'.repeat(161)),false);
+ assert.equal(validNotificationUser('a1b2c3d4-1111-2222-3333-1234567890ab'),true);
+ assert.equal(validNotificationUser('bad-id'),false);
+});
+test('templates never embed source content and support four languages',()=>{
+ for(const category of EMAIL_NOTICE_TYPES)for(const locale of ['es','en','pt','fr']){
+  const mail=notificationEmailTemplate(category,locale,'http://127.0.0.1:3000');
+  assert.match(mail.subject,/Garciloga/);
+  assert.match(mail.text,/\/notifications/);
+  assert.match(mail.text,/\/profile/);
+  assert.ok(mail.text.length<500);
+ }
+ assert.throws(()=>notificationEmailTemplate('arbitrary','es','http://127.0.0.1:3000'));
+});
+test('database draft denies direct outbox access and deduplicates concurrent claims',()=>{
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ assert.match(sql,/unique \(user_id,event_key\)/);
+ assert.match(sql,/enable row level security/g);
+ assert.match(sql,/for update skip locked/);
+ assert.match(sql,/security invoker/);
+ assert.doesNotMatch(sql,/security definer/i);
+ assert.doesNotMatch(sql,/create\s+trigger/i);
+});
+test('worker requires consent again at dispatch and retries with a bounded limit',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ assert.match(worker,/notificationEmailSandboxEnabled\(\)/);
+ assert.match(worker,/pref\.data\?\.opted_in/);
+ assert.match(worker,/email_confirmed_at/);
+ assert.match(worker,/approvedEmailRecipient\(recipient\)/);
+ assert.match(worker,/CODEZERO_NOTIFICATION_SENDING_APPROVED/);
+ assert.match(worker,/Idempotency-Key/);
+ assert.match(worker,/attempts>=5/);
+ assert.match(worker,/status','sending'/);
+});
+test('only protected POST triggers sandbox worker, never an external client GET',()=>{
+ const endpoint=read('app/api/internal/notification-email/route.ts');
+ assert.match(endpoint,/timingSafeEqual/);
+ assert.match(endpoint,/expected\.length<32/);
+ assert.match(endpoint,/x-garciloga-job-secret/);
+ assert.match(endpoint,/export async function POST/);
+ assert.doesNotMatch(endpoint,/export async function GET/);
+});
+test('user-specific preferences reject cross-origin calls and require active verified session',()=>{
+ const endpoint=read('app/api/notifications/email-preferences/route.ts');
+ assert.match(endpoint,/trustedWorkspaceMutation/);
+ assert.match(endpoint,/supportSession/);
+ assert.match(endpoint,/email_confirmed_at/);
+ assert.match(endpoint,/normalizeEmailNoticeTypes/);
+ assert.match(endpoint,/consumeRateLimit/);
+ assert.match(endpoint,/user_id:ctx.user.id/);
+ assert.match(endpoint,/opted_in:opt==='1'/);
+});
+test('settings own a dedicated notifications page without edits to profile or identity',()=>{
+ const page=read('app/notifications/email-settings/page.tsx');
+ assert.match(page,/notificationEmailSandboxEnabled/);
+ assert.match(page,/workspaceUser/);
+ assert.match(page,/NotificationEmailPreferences/);
+ const screen=read('app/components/notification-email-preferences.tsx');
+ assert.match(screen,/name="opt_in"/);
+ for(const locale of ['es','en','pt','fr'])assert.ok(screen.includes(locale+':{'));
+});
