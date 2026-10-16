@@ -110,3 +110,18 @@ Ante Continúa continuar solo Frente 2 a partir del HEAD y checkpoint; nunca dec
 - La suite completa continúa bloqueada por GitHub Actions que reporta failure sin runner asignado y 0 pasos; comprobar estado actualizado. Prohibidos merges, despliegues y escrituras en QA/producción no coordinadas.
 
 SIGUIENTE CICLO: obtener pruebas reales Node y PGlite; ejecutar `tsc` global; resolver la integración de aceptación verificada exclusivamente por contrato con Identidad, testear concurrencia multiempresa y navegación móvil; no duplicar exportaciones ni volver a tocar otros frentes.
+
+## Ciclo adicional: privacidad de importaciones e integración verificada de Identidad
+
+- Rama exclusiva: workstream/hr-employees. Sin merges, despliegues, cambios de producción ni ejecución de SQL en entornos compartidos.
+- Vista previa `app/api/hr-employees/[organizationId]/preview/route.ts`: no retorna el archivo completo ni los datos de los hasta 2,000 expedientes; responde con `total`, `validCount`, muestra de 10 códigos/nombres, errores y `canImport`. La confirmación revalida nuevamente el archivo íntegro contra los empleados existentes y ejecuta la RPC de importación transaccional.
+- `app/teams/[organizationId]/hr/hr-workspace.tsx`: consume `validCount` y muestra limitada, sin mostrar por equivocación sólo el conteo de 10 cuando existen más empleados.
+- `tests/hr-employees-preview-privacy.test.mjs`: 3 comprobaciones de contrato. Se evaluaron los 3 cuerpos de prueba sobre los blobs exactos obtenidos de GitHub y pasaron (3/3), en un arnés estático fuera de Node. NO se ejecutó la suite Node.
+- `lib/hr-employees/xlsx.ts`: admite tres formas seguras y habituales de la relación de hoja (`worksheets/`, `xl/worksheets/`, `/xl/worksheets/`), conservando lista permitida y rechazo del recorrido fuera de ella; nuevas pruebas en `tests/hr-employees-xlsx.test.mjs`, ejecución completa pendiente.
+- `docs/hr-employees/20261016_hr_verified_identity.DRAFT.sql`: nuevo contrato HR que recibe aceptación de Identidad sólo mediante privilegio `service_role`. Corrobora usuario de Supabase Auth y correo realmente confirmado, membresía activa de la empresa, intención original de invitación y expediente pendiente; registra activación con historial y es idempotente ante reintentos. NO crea Auth usuarios, invitaciones ni membresías, no manda correo ni toca Stripe. ES UN BORRADOR NO APLICADO.
+- `scripts/hr-employees-db-check.mjs`: fixture PGlite extendido con usuario confirmado/no confirmado, controles de rol service_only, intentos fraudulentos de empresa/intención, reintento idempotente, transición de alta, baja y reactivación; necesita ejecutarse contra PGlite antes de certificación.
+- `tests/hr-employees-verified-identity.test.mjs`: cuatro comprobaciones de contrato estático; las cuatro pasaron sobre blobs GitHub tras ajustar una detección de comentarios (4/4) antes de ampliar los escenarios negativos. Reejecutar pruebas sobre SHA final.
+
+**Bloqueos reales:** GitHub Actions no asigna runner y termina con cero pasos; suite `node --test`, TypeScript global, PGlite/PostgreSQL y E2E/móvil NO verificados. La implementación de aceptación requiere que el propietario de Identidad invoque el contrato únicamente tras sus propias verificaciones. SQL de RH jamás aplicado ni desplegado.
+
+**Siguientes pasos al recibir Continúa:** 1) recuperar HEAD y ejecución GitHub Actions; 2) validar PGlite/PostgreSQL real en entorno efímero aislado, permisos de RPC y esquema; 3) corregir TypeScript y suites Node completas; 4) E2E de plantilla, alta, importación real, baja, reportes y aislamiento cross-tenant; 5) coordinar sólo interfaces con Identidad y Facturación, sin editar sus módulos.
