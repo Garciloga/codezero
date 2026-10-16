@@ -31,3 +31,12 @@
 6. Incorporar enlaces a este centro de seguridad durante integración coordinada del shell y comprobar UX accesible.
 
 **NO finalizado.** `Continúa` desde el SHA más reciente de `workstream/identity-access`.
+
+### Addendum de continuación — 2026-10-16
+
+- Checkpoint de implementación de contraseña y centro de seguridad: commit `154dcf1df74b24d274d7b10110e3e08ea5f84fa1`; 8 archivos tocados en ese commit, solo en dominio de identidad.
+- Corrección posterior del registro Free: commit `96ebc49c4b338ea2ef6df785648fa8e2561deabc` cambia el mínimo de contraseña para **signup** de 8 a 12 usando `MINIMUM_NEW_PASSWORD_LENGTH`; el mínimo heredado de login sigue siendo 8 para no impedir el acceso a cuentas preexistentes.
+- Último test repetido: `node --test tests/identity-access.test.mjs tests/identity-password-change.test.mjs` → 15/15 PASS, Node 22.16.0. La aplicación completa y la actualización del formulario Free **no tienen E2E/CI verde**.
+- GitHub / compare `main...workstream/identity-access` al revisar `96ebc49c...`: **4 commits delante de main, 0 detrás**; sin alteraciones en producción, PR #76, Zona de abordaje, DB cloud ni otros frentes.
+- GitHub no devolvió check-runs para el HEAD `96ebc49c...` a la hora de esta revisión. No interpretar ausencia de checks como éxito de CI.
+- Próximo trabajo: integración de Auth/SMTP/RLS en base de pruebas aislada, corroborar política de cambio seguro (reanálisis de nonce y `current_password`), rate limiting y build de Next.js, antes de finalización.
