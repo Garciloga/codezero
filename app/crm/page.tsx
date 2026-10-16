@@ -2,12 +2,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../lib/workspace-sandbox";
-import { CRM_STAGES, CRM_LIFECYCLES } from "../../lib/crm/domain";
+import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmCommercialSignals } from "../../lib/crm/domain";
 
 type Account = { id:string; name:string; segment:string|null; lifecycle:string; renewal_on:string|null };
 type Contact = { id:string; account_id:string; full_name:string; email:string|null; job_title:string|null };
-type Opportunity = { id:string; account_id:string; title:string; stage:string; amount_cents:number|string; currency:string; close_on:string|null };
+type Opportunity = { id:string; account_id:string; title:string; stage:string; amount_cents:number|string; currency:string; opportunity_type:string; close_on:string|null };
 type Task = { id:string; account_id:string; title:string; state:string; due_on:string|null };
+type SuccessPlan = { id:string; account_id:string; title:string; objective:string; status:string; progress_percent:number; target_on:string|null };
+type Signal = { account_id:string; last_interaction_at:string|null; overdue_open_tasks:number|string; has_active_renewal_opportunity:boolean; renewal_on:string|null };
+type PipelineTotal = { stage:string; currency:string; opportunity_type:string; opportunity_count:number|string; amount_cents:number|string };
 type Activity = { id:string; account_id:string; kind:string; summary:string; occurred_at:string };
 type Audit = { id:number; entity_type:string; event_type:string; occurred_at:string };
 
@@ -16,6 +19,8 @@ const LABELS: Record<string,string> = {
   qualification:"Calificación",discovery:"Descubrimiento",proposal:"Propuesta",
   negotiation:"Negociación",won:"Ganada",lost:"Perdida",
   open:"Abierta",done:"Completada",call:"Llamada",meeting:"Reunión",email:"Correo",note:"Nota",
+  new_business:"Nuevo negocio",renewal:"Renovación",expansion:"Expansión",
+  planned:"Planificado",active:"En curso",paused:"Pausado",completed:"Completado",
 };
 
 const money = (cents:number|string,currency:string) =>
@@ -53,15 +58,21 @@ export default async function CRMPage({
   const company = orgs.find(x=>x.id===org)!;
   const membership = allowed.find(x=>x.organization_id===org);
   const canWrite = membership ? ["owner","admin","manager"].includes(membership.role) : false;
-  const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult] = await Promise.all([
+  const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult] = await Promise.all([
     db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
-    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,close_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(100),
     db.from("crm_audit").select("id,entity_type,event_type,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(20),
+    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+    db.from("crm_pipeline_summary").select("stage,currency,opportunity_type,opportunity_count,amount_cents").eq("organization_id",org).limit(100),
   ]);
-  if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult].some(r=>r.error)) {
+  const signalsResult = accountsResult.data?.length
+    ? await db.from("crm_account_signals").select("account_id,last_interaction_at,overdue_open_tasks,has_active_renewal_opportunity,renewal_on")
+        .eq("organization_id",org).in("account_id",accountsResult.data.map(a=>a.id)).limit(100)
+    : { data: [] as Signal[], error: null };
+  if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,signalsResult].some(r=>r.error)) {
     return <main className="wrap"><h1>CRM empresarial</h1><p role="alert">El CRM no está disponible en esta base de datos. Falta aplicar o validar la migración CRM aislada.</p><Link href="/dashboard">Volver</Link></main>;
   }
   const accounts = (accountsResult.data ?? []) as Account[];
@@ -70,6 +81,9 @@ export default async function CRMPage({
   const tasks = (tasksResult.data ?? []) as Task[];
   const activities = (activitiesResult.data ?? []) as Activity[];
   const audit = (auditResult.data ?? []) as Audit[];
+  const successPlans = (plansResult.data ?? []) as SuccessPlan[];
+  const pipelineTotals = (totalsResult.data ?? []) as PipelineTotal[];
+  const signals = (signalsResult.data ?? []) as Signal[];
   const accountName = (id:string) => accounts.find(a=>a.id===id)?.name ?? "Cuenta fuera de la muestra";
   const stages = CRM_STAGES.map(stage=>({
     stage,
@@ -93,7 +107,11 @@ export default async function CRMPage({
     <section className="card" aria-label="Indicadores del CRM">
       <h2>Indicadores de la muestra</h2>
       <p>{accounts.length} cuentas · {contacts.length} contactos · {opportunities.length} oportunidades · {tasks.filter(t=>t.state==="open").length} tareas abiertas · {tasks.filter(t=>t.state==="open"&&t.due_on&&t.due_on<today).length} vencidas</p>
-      <p>Oportunidades ganadas: {opportunities.filter(o=>o.stage==="won").length}. Oportunidades perdidas: {opportunities.filter(o=>o.stage==="lost").length}.</p>
+      <p>Oportunidades ganadas en muestra: {opportunities.filter(o=>o.stage==="won").length}. Perdidas: {opportunities.filter(o=>o.stage==="lost").length}.</p>
+      <h3>Reporte agregado completo por etapa y moneda</h3>
+      {pipelineTotals.length?<ul>{pipelineTotals.map(t=><li key={t.stage+"-"+t.currency+"-"+t.opportunity_type}>
+        {LABELS[t.stage]??t.stage} · {LABELS[t.opportunity_type]??t.opportunity_type} · {t.opportunity_count} oportunidades · {money(t.amount_cents,t.currency)}
+      </li>)}</ul>:<p>Sin ingresos potenciales registrados.</p>}
     </section>
 
     <section className="card">
@@ -118,6 +136,21 @@ export default async function CRMPage({
     </section>
 
     <section className="card">
+      <h2>Señales de salud comercial</h2>
+      <p>Indicador descriptivo basado únicamente en interacciones, tareas vencidas y renovaciones. No sustituye el Customer Health Score completo con métricas de adopción o satisfacción.</p>
+      {accounts.length?<ul>{accounts.map(a=>{
+        const signal=signals.find(s=>s.account_id===a.id);
+        const health=signal?crmCommercialSignals({
+          lastInteractionAt:signal.last_interaction_at,overdueOpenTasks:Number(signal.overdue_open_tasks),
+          renewalOn:signal.renewal_on,hasActiveRenewalOpportunity:signal.has_active_renewal_opportunity,
+        },today):null;
+        return <li key={a.id}><strong>{a.name}</strong> · {health?.score===null||!health?"Sin datos":health.score+"/100"}
+          {health?.reasons.length?<> · {health.reasons.join("; ")}</>:null}
+        </li>;
+      })}</ul>:<p>Registra cuentas para ver sus señales.</p>}
+    </section>
+
+    <section className="card">
       <h2>Contactos comerciales</h2>
       {contacts.length?<ul>{contacts.map(c=><li key={c.id}>{c.full_name} · {accountName(c.account_id)}
         {c.job_title&&<> · {c.job_title}</>}{c.email&&<> · {c.email}</>}</li>)}</ul>:<p>Sin contactos.</p>}
@@ -136,7 +169,7 @@ export default async function CRMPage({
       {stages.map(({stage,items})=><section key={stage}>
         <h3>{LABELS[stage]} ({items.length})</h3>
         {items.length?<ul>{items.map(o=><li key={o.id}><strong>{o.title}</strong> · {accountName(o.account_id)} · {money(o.amount_cents,o.currency)}
-          {o.close_on&&<> · cierre {o.close_on}</>}
+          {o.close_on&&<> · cierre {o.close_on}</>} · {LABELS[o.opportunity_type]??o.opportunity_type}
           {canWrite&&<form method="post" action="/api/crm" style={{display:"inline-block",marginLeft:12}}>
             <HiddenOrg id={org}/><input name="action" type="hidden" value="move_opportunity"/>
             <input type="hidden" name="id" value={o.id}/>
@@ -150,8 +183,31 @@ export default async function CRMPage({
         <label>Nombre <input name="title" minLength={2} maxLength={160} required/></label>{" "}
         <label>Monto <input name="amount" type="number" min={0} max={999999999} step="0.01" defaultValue="0" required/></label>{" "}
         <label>Moneda <select name="currency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>{" "}
+        <label>Tipo <select name="opportunity_type">{CRM_OPPORTUNITY_TYPES.map(t=><option key={t} value={t}>{LABELS[t]}</option>)}</select></label>{" "}
         <label>Cierre estimado <input name="close_on" type="date"/></label>{" "}
         <button type="submit" disabled={!accounts.length}>Agregar oportunidad</button>
+      </form>}
+    </section>
+
+    <section className="card">
+      <h2>Customer Success · planes de éxito</h2>
+      {successPlans.length?<ul>{successPlans.map(p=><li key={p.id}><strong>{p.title}</strong> · {accountName(p.account_id)} · {LABELS[p.status]??p.status} · {p.progress_percent}%
+        {p.target_on&&<> · meta {p.target_on}</>}
+        <p>{p.objective}</p>
+        {canWrite&&<form action="/api/crm" method="post">
+          <HiddenOrg id={org}/><input type="hidden" name="action" value="set_success_plan_progress"/><input type="hidden" name="id" value={p.id}/>
+          <label>Estado <select name="status" defaultValue={p.status}>{CRM_PLAN_STATES.map(x=><option key={x} value={x}>{LABELS[x]}</option>)}</select></label>{" "}
+          <label>Avance (%) <input type="number" name="progress_percent" min={0} max={100} step={1} defaultValue={p.progress_percent} required/></label>{" "}
+          <button type="submit">Guardar plan</button>
+        </form>}
+      </li>)}</ul>:<p>Aún no hay planes de éxito.</p>}
+      {canWrite&&<form action="/api/crm" method="post">
+        <h3>Crear plan de éxito</h3><HiddenOrg id={org}/><input type="hidden" name="action" value="create_success_plan"/>
+        <label>Cuenta <AccountSelect accounts={accounts}/></label>{" "}
+        <label>Nombre <input name="title" minLength={2} maxLength={160} required/></label>{" "}
+        <label>Objetivo <textarea name="objective" minLength={2} maxLength={1200} required rows={2}/></label>{" "}
+        <label>Fecha meta <input type="date" name="target_on"/></label>{" "}
+        <button type="submit" disabled={!accounts.length}>Crear plan</button>
       </form>}
     </section>
 
