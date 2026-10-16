@@ -1,0 +1,43 @@
+-- Read-only QA post-installation invariants. No user/ledger data is selected.
+DO $finance_verify$
+DECLARE
+ expected_tables text[]:=ARRAY['admin_audit_log','finance_entries','finance_obligations','finance_obligation_payments','platform_staff','platform_staff_role_grants','platform_permission_overrides'];
+ table_name text;
+ role_name text;
+ row_level_security boolean;
+BEGIN
+ FOR table_name IN SELECT unnest(expected_tables) LOOP
+  SELECT c.relrowsecurity INTO row_level_security
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relname=table_name AND c.relkind IN ('r','p');
+  IF row_level_security IS DISTINCT FROM true
+  THEN RAISE EXCEPTION 'FINANCE_RLS_MISSING_ON_%',table_name; END IF;
+  FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
+   IF has_table_privilege(role_name,format('public.%I',table_name),'SELECT')
+   OR has_table_privilege(role_name,format('public.%I',table_name),'INSERT')
+   OR has_table_privilege(role_name,format('public.%I',table_name),'UPDATE')
+   OR has_table_privilege(role_name,format('public.%I',table_name),'DELETE')
+   THEN RAISE EXCEPTION 'FINANCE_ROLE_LEAK_%_%',role_name,table_name; END IF;
+  END LOOP;
+ END LOOP;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='profiles' AND column_name='deleted_at' AND udt_name='timestamptz')
+ THEN RAISE EXCEPTION 'PROFILES_DELETED_AT_MISSING'; END IF;
+ IF NOT has_function_privilege('service_role','public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid,uuid)','EXECUTE')
+ OR NOT has_function_privilege('service_role','public.finance_record_manual_payment(uuid,numeric,date,uuid,uuid)','EXECUTE')
+ OR NOT has_function_privilege('service_role','public.finance_create_manual_obligation(text,text,text,numeric,date,uuid)','EXECUTE')
+ THEN RAISE EXCEPTION 'FINANCE_RPC_SERVICE_GRANT_MISSING'; END IF;
+ FOREACH role_name IN ARRAY ARRAY['anon','authenticated'] LOOP
+  IF has_function_privilege(role_name,'public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid,uuid)','EXECUTE')
+  OR has_function_privilege(role_name,'public.finance_record_manual_payment(uuid,numeric,date,uuid,uuid)','EXECUTE')
+  OR has_function_privilege(role_name,'public.finance_create_manual_obligation(text,text,text,numeric,date,uuid)','EXECUTE')
+  THEN RAISE EXCEPTION 'FINANCE_RPC_CLIENT_EXECUTE_%',role_name; END IF;
+ END LOOP;
+ IF to_regprocedure('public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid)') IS NOT NULL
+ THEN RAISE EXCEPTION 'LEGACY_NON_IDEMPOTENT_FINANCE_RPC_EXPOSED'; END IF;
+END
+$finance_verify$;
+SELECT jsonb_build_object(
+  'finance_tables',(SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('admin_audit_log','finance_entries','finance_obligations','finance_obligation_payments','platform_staff','platform_staff_role_grants','platform_permission_overrides') AND c.relkind='r'),
+  'old_rpc_absent',to_regprocedure('public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid)') IS NULL,
+  'new_rpc_present',to_regprocedure('public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid,uuid)') IS NOT NULL
+) AS qa_finance_readiness;

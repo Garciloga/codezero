@@ -9,7 +9,8 @@
       "sandbox/company-learning-expansion": false,
       "fix/runtime-production-url": false,
       "release/notion-suggestions-20261008": false,
-      "gpt-work/finance-payment-idempotency-20261015": false
+      "gpt-work/finance-payment-idempotency-20261015": false,
+      "gpt-work/qa-finance-persistence-20261015": false
     }
   }
 }
