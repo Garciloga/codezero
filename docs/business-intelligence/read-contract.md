@@ -100,3 +100,9 @@ La calidad `availableMeasures` informa indicadores que contienen valores, mientr
 La fuente real lee `organization_bi_daily_v1` con sesión autenticada, filtro explícito de organización y de fechas, orden estable del servidor y `select(...,{count:'exact'})`. El lector requiere conteos exactos y consistentes en cada página, por lo que un límite de filas menor al solicitado no se interpreta como fin del conjunto. Falta de conteo, solapamientos, filas duplicadas, retrocesos de fecha, variación del conteo y páginas vacías prematuras hacen fallar todo el reporte. El límite operativo actual es **30,000 filas y 96 consultas de paginación**.
 
 El conteo evita truncamiento silencioso, pero no crea una transacción snapshot entre solicitudes HTTP. La revisión de QA deberá verificar coste del conteo exacto bajo RLS y cómo se asegura que los agregados publicados no cambien durante la lectura de una serie.
+
+## Alineamiento de cohortes de adopción y defensa del contexto de organización
+
+Para calcular adopción agregada de datos segmentados, `daily_active_users` y `registered_users` deben informar las mismas cohortes presentes en el **mismo día**. Una discrepancia convierte el indicador en `Sin datos`, aunque ambos totales numéricos existan. Si una cohorte reporta activos superiores a registrados, todo el reporte falla por violación de contrato. El cociente se redondea a una décima con aritmética `BigInt`. Este control ya está vigente para el motor simulado y la futura fuente segmentada; la fuente real pública v1 continúa limitada a `overall`.
+
+El servidor vuelve a comprobar que el `companyContext` autorizado corresponda al UUID solicitado y que el rol real sea `owner` o `admin`. La verificación complementa, pero no suplanta, la autenticación, la membresía activa comprobada por `companyContext` ni las políticas RLS en la base de datos.

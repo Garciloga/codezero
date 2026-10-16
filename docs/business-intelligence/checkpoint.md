@@ -181,3 +181,18 @@ Para el modo real `source.ts` pide `count:'exact'` en **cada página** de la vis
 **Pruebas aisladas del lector:** **12/12 aprobadas** tras incluir conteo incompleto, totales variables, rechazos sin conteo, solapamientos y presupuesto de solicitudes. El cambio no utiliza claves privilegiadas ni crea tablas. **Límite de esta garantía:** un conteo constante no detecta necesariamente cambios concurrentes que alteren filas sin cambiar el número total; hasta contar con snapshot/materialización inmutable, no afirmar consistencia transaccional.
 
 **Pendiente:** validar esta lectura contra la vista BI v1 cuando esté aprobada y creada en Supabase QA, con RLS A/B, límites reales del proveedor, planes EXPLAIN y mediciones de latencia. La vista aún no ha sido desplegada.
+
+## Ciclo de consistencia de cohortes y autorización — 16 octubre 2026
+
+**Protección cruzada de organización:**
+- `canReadBIOrganization(context,organizationId)` exige administrador de la organización, una coincidencia exacta del UUID de organización (normalizando mayúsculas), membresía owner/admin y un cliente `supabase.from` utilizable. Es defensa adicional sobre `companyContext`; no sustituye la sesión ni RLS.
+- `source.ts` ejecuta la comprobación y rechaza el contexto como 404. El control incluye `!context` para preservar el estrechamiento de tipo de TypeScript antes de referenciar sus propiedades.
+
+**Calidad de adopción:**
+- El indicador de adopción global sólo se calcula si los segmentos diarios presentes para usuarios activos y registrados coinciden exactamente. Si no coinciden, el resultado es `null` (desconocido), no cero.
+- Se valida que ningún segmento informado tenga más usuarios activos que registrados, incluso si el total global no excede 100%.
+- El cociente porcentual se calcula a décimas con enteros `BigInt`, evitando errores de precisión en poblaciones grandes.
+
+**Pruebas ejecutadas:** 29/29 del motor con escenarios adicionales de cohortes diferentes, fracciones exactas y anomalías por cohorte; 6/6 de privacidad y autorización; 5/5 de seguridad estática antes del último ajuste de estrechamiento de TypeScript. Tras ese ajuste, las 5/5 comprobaciones de seguridad volvieron a aprobarse. La suite combinada de motor+privacidad+seguridad aprobó 40/40 antes del pequeño ajuste de nulos. Todas estas ejecuciones fueron aisladas sobre el código GitHub; no son `tsc`, un build Next, ni E2E autenticado.
+
+**Pendientes para entrega:** entorno con dependencias para `typecheck` y `next build`; vista BI aprobada en Supabase QA y pruebas de tokens RLS entre organizaciones; autorización de productores agregados reales; E2E de navegador y pruebas de observabilidad/concurrencia. No se ejecutó SQL, no se habilitó `live`, no hubo merge ni despliegue.
