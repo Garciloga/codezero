@@ -110,6 +110,7 @@ test("incoming webhook accepts prior signing key only within approved rotation w
   const signature=signWebhook({secret:old,body,timestamp:1000});
   assert.deepEqual(await handler({tenantId:"org-a",actor:{tenantId:"org-a"},
     rawBody:body,signature,nowSeconds:1000}),{accepted:true,runIds:["demo.evt-1"]});
+  const laterSignature=signWebhook({secret:old,body,timestamp:1600});
   await assert.rejects(handler({tenantId:"org-a",actor:{tenantId:"org-a"},
-    rawBody:body,signature,nowSeconds:1600}),{code:"INVALID_SIGNATURE"});
+    rawBody:body,signature:laterSignature,nowSeconds:1600}),{code:"INVALID_SIGNATURE"});
 });
