@@ -1,0 +1,40 @@
+name: Finance Fast Track QA (Branch Only)
+
+on:
+  push:
+    branches:
+      - gpt/finance-fast-track-cycles-11-15-20261015
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finance-fast-track-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  financial-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CODEZERO_ENVIRONMENT: sandbox
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_qa_ci_placeholder
+      SUPABASE_SECRET_KEY: qa_ci_disabled_for_service_calls
+      NEXT_PUBLIC_APP_URL: https://finance-ci.invalid
+      STRIPE_TAX_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install exactly pinned dependencies
+        run: npm ci
+      - name: Financial and project unit regression suite
+        run: npm test
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Next.js production compilation (no deployment)
+        run: npm run build
