@@ -225,13 +225,21 @@ try {
     "insert into public.crm_opportunities(organization_id,account_id,title,amount_cents,currency,created_by) values($1,$2,'Moneda inválida',1234,'EUR',$3)",
     [orgA,account,uid(1)]
   )),"23514");
+  await deniedWithSqlState("tenant B cannot create CRM accounts in tenant A",()=>actingAs(uid(4),()=>db.query(
+    "insert into public.crm_accounts(organization_id,name,created_by) values($1,'Tenant spoof',$2)",
+    [orgA,uid(4)]
+  )),"42501");
   await deniedWithSqlState("FK prevents cross-tenant contacts",()=>actingAs(uid(4),()=>db.query(
     "insert into public.crm_contacts(organization_id,account_id,full_name,created_by) values($1,$2,'Intruso',$3)",
     [orgB,account,uid(4)]
   )),"23503");
-  await deniedWithSqlState("organization_id is immutable",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("CRM writers cannot update protected organization_id column",()=>actingAs(uid(1),()=>db.query(
     "update public.crm_accounts set organization_id=$1 where id=$2",[orgB,account]
-  )),"P0001");
+  )),"42501");
+  // The internal trigger is a second barrier even for privileged DB maintenance.
+  await deniedWithSqlState("immutable tenant trigger blocks privileged organization_id change",()=>db.query(
+    "update public.crm_accounts set organization_id=$1 where id=$2",[orgB,account]
+  ),"P0001");
 
   const milestone=(await actingAs(uid(1),()=>db.query(
     "insert into public.crm_onboarding_milestones(organization_id,account_id,milestone_code,created_by) values($1,$2,'kickoff',$3) returning id",
@@ -349,10 +357,17 @@ try {
       "select id from public.crm_accounts where organization_id=$1 and id=$2",
       [orgA,newAccount.id]
     ))).rows.length,1);
-    await deniedWithSqlState("supervisor cannot update CRM accounts",()=>actingAs(uid(2),()=>db.query(
-      "update public.crm_accounts set lifecycle='inactive' where organization_id=$1 and id=$2",
+    const supervisorUpdate=await actingAs(uid(2),()=>db.query(
+      "update public.crm_accounts set lifecycle='inactive' where organization_id=$1 and id=$2 returning id",
       [orgA,newAccount.id]
-    )),"42501");
+    ));
+    // UPDATE USING(false) excludes target rows; PostgreSQL returns UPDATE 0.
+    assert.equal(supervisorUpdate.rows.length,0);
+    const stillActive=(await actingAs(uid(1),()=>db.query(
+      "select lifecycle from public.crm_accounts where organization_id=$1 and id=$2",
+      [orgA,newAccount.id]
+    ))).rows[0];
+    assert.equal(stillActive.lifecycle,"customer");
     assert.equal((await actingAs(uid(3),()=>db.query(
       "select id from public.crm_accounts where organization_id=$1 and id=$2",
       [orgA,newAccount.id]
