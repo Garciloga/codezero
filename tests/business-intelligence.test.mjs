@@ -283,3 +283,24 @@ test('aggregate adoption cannot conceal an impossible subcohort (>100% active)',
  ];
  assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'}),/INCONSISTENT_ADOPTION_COUNTS/);
 });
+
+test('zero registered with positive active users fails closed for a selected cohort',()=>{
+ const data=[row('2026-10-01','daily_active_users',1),row('2026-10-01','registered_users',0)];
+ assert.throws(()=>generateReport(data,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01',segment:'north'}),/INCONSISTENT_ADOPTION_COUNTS/);
+ assert.throws(()=>generateReport(data,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'}),/INCONSISTENT_ADOPTION_COUNTS/);
+});
+test('zero registered and zero daily active remains unavailable without invalidating report',()=>{
+ const rows=[row('2026-10-01','daily_active_users',0),row('2026-10-01','registered_users',0)];
+ const r=generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01',segment:'north'});
+ assert.equal(r.adoption.value,null);
+ assert.equal(r.quality.adoptionAvailable,false);
+});
+test('zero registration in one cohort with active users cannot be hidden by another cohort',()=>{
+ const rows=[
+  row('2026-10-01','daily_active_users',1,ORG,'north'),
+  row('2026-10-01','registered_users',0,ORG,'north'),
+  row('2026-10-01','daily_active_users',2,ORG,'south'),
+  row('2026-10-01','registered_users',20,ORG,'south')
+ ];
+ assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'}),/INCONSISTENT_ADOPTION_COUNTS/);
+});
