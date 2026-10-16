@@ -2,6 +2,8 @@ export const CRM_STAGES = ["qualification","discovery","proposal","negotiation",
 export const CRM_LIFECYCLES = ["prospect","onboarding","customer","inactive"] as const;
 export const CRM_ACTIVITY_KINDS = ["call","meeting","email","note"] as const;
 export const CRM_TASK_STATES = ["open","done"] as const;
+export const CRM_OPPORTUNITY_TYPES = ["new_business","renewal","expansion"] as const;
+export const CRM_PLAN_STATES = ["planned","active","paused","completed"] as const;
 
 export class CrmValidationError extends Error {
   constructor(message: string) { super(message); this.name = "CrmValidationError"; }
@@ -45,6 +47,13 @@ export function crmAmountCents(value: unknown): number {
   }
   const [whole, fraction = ""] = value.split(".");
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+export function crmPercent(value: unknown): number {
+  if (typeof value !== "string" || !/^(0|[1-9][0-9]?|100)$/.test(value)) {
+    throw new CrmValidationError("progreso: porcentaje inválido");
+  }
+  return Number(value);
 }
 
 export function crmDate(value: unknown, label: string, required = false): string | null {
