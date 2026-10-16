@@ -133,7 +133,7 @@ grant execute on function public.billing_enqueue_seat_reduction(uuid,uuid,uuid,t
 -- This does NOT prevent new invitations created AFTER the transaction commits:
 -- the external scheduler must recheck immediately and reconcile at renewal.
 create function public.billing_claim_seat_reduction(p_id uuid,p_claim_token uuid)
-returns boolean language plpgsql security invoker set search_path='' as $
+returns boolean language plpgsql security invoker set search_path='' as $$
 declare
  v_id uuid;
  v_org uuid;
@@ -192,7 +192,7 @@ begin
   where id=p_id and status='pending' and claim_token is null
   returning id into v_id;
  return v_id is not null;
-end $;
+end $$;
 revoke all on function public.billing_claim_seat_reduction(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.billing_claim_seat_reduction(uuid,uuid) to service_role;
 
