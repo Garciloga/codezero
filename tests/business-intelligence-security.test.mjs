@@ -33,3 +33,8 @@ test('React client receives report summary without raw observations',()=>{
  assert.match(page,/BIDashboard report=\{summary\}/);
  assert.doesNotMatch(page,/BIDashboard report=\{report\}/);
 });
+
+test('server validates real source against public v1 overall-only model before report generation',()=>{
+ assert.match(source,/assertLiveReadModelV1\(rows\)/);
+ assert.match(source,/collectBIRows\(/);
+});

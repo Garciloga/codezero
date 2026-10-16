@@ -3,7 +3,7 @@ import {companyContext} from '../company-server';
 import {isUuid} from '../workspace-sandbox';
 import {generateReport,periodBounds,simulatedRows,type BIReport,type DailyMeasure} from './engine.mjs';
 import {collectBIRows} from './transport.mjs';
-import {liveSegmentsApproved,canReadSegment,restrictReport} from './privacy.mjs';
+import {liveSegmentsApproved,canReadSegment,restrictReport,assertLiveReadModelV1} from './privacy.mjs';
 
 export {parseBIQuery} from './query.mjs';
 export type {BIQuery,BIMode} from './query.mjs';
@@ -38,6 +38,8 @@ export async function loadBIReport(organizationId:string,query:BIQuery):Promise<
        if(error)throw Error('BI_READ_FAILURE');
        return data;
      },organizationId);
+     // Defense in depth: a misconfigured public view must never expose cohorts.
+     assertLiveReadModelV1(rows);
    }catch(error){
      if(error instanceof Error&&error.message==='BI_ROW_LIMIT_EXCEEDED')throw new BIRequestError('DATASET_LIMIT',413);
      throw new BIRequestError('LIVE_SOURCE_UNAVAILABLE',503);
