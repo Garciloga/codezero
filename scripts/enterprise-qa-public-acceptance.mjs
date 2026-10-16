@@ -18,6 +18,8 @@ export async function runPublicAcceptance(env=process.env) {
   if(!['chromium','firefox','webkit'].includes(engine))throw Error('QA_BROWSER_ENGINE_INVALID');
   const playwright=await import('../sandbox-runtime/node_modules/playwright/index.mjs');
   const axeSource=readFileSync(new URL('../sandbox-runtime/node_modules/axe-core/axe.min.js',import.meta.url),'utf8');
+  const suite=env.QA_PUBLIC_SUITE || 'all';
+  if(!['all','metadata','demo','mobile'].includes(suite))throw Error('QA_PUBLIC_SUITE_INVALID');
   const browser=await playwright[engine].launch({headless:true,args:engine==='chromium'?['--no-sandbox']:[]});
   const cases=[],jsErrors=[],blocked=[];
   const run=async(name,fn)=>{
@@ -41,7 +43,7 @@ export async function runPublicAcceptance(env=process.env) {
       assert.equal(new URL(page.url()).origin,origin);
       assert.equal(new URL(page.url()).pathname,'/');
     });
-    for(const path of PUBLIC)await run('PUB-01 metadata '+path,async()=>{
+    if(suite==='all'||suite==='metadata')for(const path of PUBLIC)await run('PUB-01 metadata '+path,async()=>{
       const res=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:23000});
       assert.equal(res?.status(),200);
       assert.equal(new URL(page.url()).origin,origin);
@@ -57,20 +59,19 @@ export async function runPublicAcceptance(env=process.env) {
       assert.ok(md.og?.trim());assert.equal(md.twitter,'summary_large_image');
       assert.ok(md.h1?.trim());
     });
-    await run('PUB-02 demo interactive tabs',async()=>{
+    if(suite==='all'||suite==='demo')await run('PUB-02 demo interactive tabs',async()=>{
       await page.goto(origin+'/companies',{waitUntil:'domcontentloaded',timeout:23000});
       const tab=label=>page.getByRole('button',{name:label,exact:true});
-      for(const [label,target] of [
-        ['Competencias',page.getByText('Cuenta Faro',{exact:true})],
-        ['Organigrama',page.getByText('Ana · Dirección',{exact:true})],
-        ['Antes y después',page.getByText('Elena · Customer Success',{exact:true})],
-      ]){
+      for(const label of ['Competencias','Organigrama','Antes y después']){
         await tab(label).click();
         assert.equal(await tab(label).getAttribute('aria-pressed'),'true',label+' selected');
-        assert.ok(await target.count(),label+' target');
+        const text=await page.locator('body').innerText();
+        if(label==='Competencias')assert.ok(text.includes('Cuenta Faro'));
+        if(label==='Organigrama')assert.ok(text.includes('Ana · Dirección'));
+        if(label==='Antes y después')assert.ok(text.includes('Datos y métricas: antes 1/4, después 3/4'));
       }
     });
-    await run('PUB-02 guided commercial contact handoff (no email sent)',async()=>{
+    if(suite==='all'||suite==='demo')await run('PUB-02 guided commercial contact handoff (no email sent)',async()=>{
       await page.goto(origin+'/companies',{waitUntil:'domcontentloaded'});
       const form=page.locator('form[action="/contact"]');
       await form.locator('input[name="name"]').fill('Persona QA');
@@ -83,7 +84,7 @@ export async function runPublicAcceptance(env=process.env) {
       assert.equal(url.pathname,'/contact');
       assert.equal(url.searchParams.get('company'),'Empresa QA Ficticia');
     });
-    for(const width of WIDTHS)for(const path of MOBILE)await run('PUB-03 mobile '+width+' '+path,async()=>{
+    if(suite==='all'||suite==='mobile')for(const width of WIDTHS)for(const path of MOBILE)await run('PUB-03 mobile '+width+' '+path,async()=>{
       await page.setViewportSize({width,height:844});
       const res=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:23000});
       assert.equal(res?.status(),200);
@@ -91,7 +92,7 @@ export async function runPublicAcceptance(env=process.env) {
       assert.ok(dim.doc<=dim.w+2,JSON.stringify(dim));
     });
     await page.setViewportSize({width:390,height:844});
-    for(const path of MOBILE)await run('PUB-03 axe WCAG 2.1 AA '+path,async()=>{
+    if(suite==='all'||suite==='mobile')for(const path of MOBILE)await run('PUB-03 axe WCAG 2.1 AA '+path,async()=>{
       await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:23000});
       await page.addScriptTag({content:axeSource});
       const failures=await page.evaluate(async()=>{
@@ -106,10 +107,10 @@ export async function runPublicAcceptance(env=process.env) {
     let dbStatus=null;
     try{const response=await context.request.get(origin+'/api/health',{timeout:15000});
       dbStatus=response.status();}catch{dbStatus=0;}
-    const pub01=cases.filter(x=>x.name.startsWith('PUB-01')).every(x=>x.pass);
-    const pub02=cases.filter(x=>x.name.startsWith('PUB-02')).every(x=>x.pass);
-    const pub03=cases.filter(x=>x.name.startsWith('PUB-03')).every(x=>x.pass);
-    const report={engine,source:'real protected QA preview',publicFunctional:{PUB_01:pub01,PUB_02:pub02,PUB_03:pub03},
+    const pub01=cases.some(x=>x.name.startsWith('PUB-01 metadata')) && cases.filter(x=>x.name.startsWith('PUB-01')).every(x=>x.pass);
+    const pub02=cases.some(x=>x.name.startsWith('PUB-02')) && cases.filter(x=>x.name.startsWith('PUB-02')).every(x=>x.pass);
+    const pub03=cases.some(x=>x.name.startsWith('PUB-03 mobile')) && cases.filter(x=>x.name.startsWith('PUB-03')).every(x=>x.pass);
+    const report={engine,suite,source:'real protected QA preview',publicFunctional:{PUB_01:pub01,PUB_02:pub02,PUB_03:pub03},
       globalReadiness:{http:dbStatus,pass:dbStatus===200},
       certification:dbStatus===200&&pub01&&pub02&&pub03?'eligible_for_review':'blocked_on_QA_database_readiness',
       passed:cases.filter(x=>x.pass).length,failed:cases.filter(x=>!x.pass).length,cases};
