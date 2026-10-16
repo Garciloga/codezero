@@ -66,7 +66,7 @@ export async function GET(req: Request) {
     const {data,error} = await session.supabase.from(TABLES[report])
       .select(columns.join(","))
       .eq("organization_id",org)
-      .order("created_at",{ascending:false})
+      .order("created_at",{ascending:false}).order("id",{ascending:false})
       .range(from,from+PAGE_SIZE-1);
     if (error || !data) return new Response("No se pudo generar el reporte",{status:503});
 
