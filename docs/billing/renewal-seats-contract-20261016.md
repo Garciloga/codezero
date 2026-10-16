@@ -57,3 +57,16 @@ Requisito indispensable para el consumidor (a implementar): comprobar firma/aute
 **P0 pendiente:** ejecutar suite PGlite y validar SQL/RLS/locks; ejecutar CI y typecheck integrales; implementar adaptador Billing entre Stripe Test, PostgreSQL desechable y cola de eventos, con verificación firmada, conciliación y rollback; resolver conflictos de PR #59/#80/#82 sin tocar esas ramas; probar dos organizaciones, renovación, bajas, pagos fallidos y reconciliación. Impuestos/CFDI y total comercial siguen pendientes.
 
 **Checkpoint de código antes de esta nota:** 8d9ccc0de9870c38597ba1afd95fa1b15fb191d9. Consultar HEAD de workstream/billing-stripe al continuar. NO MERGE, NO DEPLOY, NO STRIPE LIVE.
+
+## Checkpoint · tercer ciclo · 16 octubre 2026
+
+**Código implementado en rama aislada (sin merge ni despliegue):**
+- Ajustado el borrador `docs/billing/sql/renewal-seats-queue.draft.sql`: no acepta recibos antes de la fecha efectiva; exige contrato activo con vigencia posterior tanto al momento actual como a la fecha de renovación. **Solo borrador**: no se ejecutó ni aplicó SQL.
+- Ampliada `tests/billing-renewal-queue-db.test.mjs` para probar rechazo de recibos anticipados y contratos vencidos cuando pueda ejecutarse PGlite. **Esta suite no se ejecutó**.
+- Nuevo `lib/billing/verify-renewal-receipt.ts`: evaluador puro exclusivo Stripe Test. Requiere evidencia declarada de firma comprobada, factura recuperada y origen del pago verificado por un backend confiable; compara IDs de cliente/suscripción/schedule, periodo de renovación, factura pagada sin pago fuera de banda, único Price ID autorizado, cantidad exacta, subtotal MXN, impuesto y total. No verifica firmas criptográficas por sí mismo ni ejecuta mutaciones.
+- `tests/billing-verify-renewal-receipt.test.mjs`: 14 escenarios de regresión añadidos y ejecutados. Junto con las 22 pruebas previas, **36/36 PASS y 0 FAIL** con `node --experimental-strip-types --test tests/*.test.mjs` (copia aislada del dominio, Node 22.16.0). `tsc --noEmit --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions` sobre los tres módulos ejecutados: **PASS**.
+- Los blobs Git de los dos nuevos archivos compararon exactamente con el código ejecutado: `a9d0eb84b58ea9a59dabf999f44d38c6d68f4974` y `fdfad52b55eb30a40ef5c8cbb233e5cd049fc503`.
+- **Bloqueo real PGlite:** `@electric-sql/pglite` no está instalado en el entorno local; intento de instalación `npm --fetch-timeout=8000 --fetch-retries=0 install --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.5.8` falló por DNS `EAI_AGAIN registry.npmjs.org`. Por tanto no hay validación de SQL PostgreSQL ni RLS/locks en este ciclo.
+- **Stripe:** cero transacciones, webhooks, nuevas suscripciones y escrituras en Test en este ciclo; Stripe Live cero escrituras. No se utilizaron Supabase QA compartido ni producción; PR #76 intacta.
+
+**Próximo paso obligatorio:** ejecutar `node --test tests/billing-renewal-queue-db.test.mjs` con PGlite instalado y corregir los fallos, más QA E2E Stripe TEST firmado con PostgreSQL independiente y dos tenants. Integrar el adaptador backend exclusivamente Billing una vez probados los guards. No se considera 100 % ni se emiten cargos.
