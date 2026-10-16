@@ -1,4 +1,3 @@
-import { NextResponse } from 'next/server';
 import {createServerSupabase} from '../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {workspaceEnabled} from '../../../../../lib/workspace-sandbox';
@@ -14,7 +13,8 @@ export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return new Response(null,{status:403,headers});
   try {
     const client = await createServerSupabase();
-    const {data:{user},error} = await client.auth.getUser();
+    const {data,error} = await client.auth.getUser();
+    const user = data?.user;
     if (error || !user || !user.email_confirmed_at || user.is_anonymous === true)
       return new Response(null,{status:401,headers});
     const rate = await consumeRateLimit(`identity-invitation-revoke:${user.id}`,10,600);
@@ -31,10 +31,8 @@ export async function POST(request: Request) {
     const result = await revokePendingInvitation(client,user.id,organizationId,invitationId,args=>
       createAdminSupabase().rpc('revoke_company_invitation',args));
     if (result.status !== 204) return new Response(null,{status:result.status,headers});
-    const destination = new URL('/identity-access/organizations/'+organizationId+'/invitations?revocada=1',request.url);
-    const response = NextResponse.redirect(destination,303);
-    response.headers.set('Cache-Control','private, no-store');
-    response.headers.set('Vary','Cookie');
-    return response;
+    // The destination is an internal path; never reflect the incoming Host.
+    return new Response(null,{status:303,headers:{...headers,
+      Location:'/identity-access/organizations/'+organizationId+'/invitations?revocada=1'}});
   } catch {return new Response(null,{status:503,headers});}
 }

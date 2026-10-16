@@ -44,7 +44,7 @@ function request(organizationId=ORG,invitationId=INVITE,origin='https://example.
 test('owner revokes via server RPC with verified actor, then redirects to fixed internal URL',async()=>{
  const c=route();const r=await c.POST(request());
  assert.equal(r.status,303);
- assert.equal(r.headers.get('location'),`https://example.test/identity-access/organizations/${ORG}/invitations?revocada=1`);
+ assert.equal(r.headers.get('location'),`/identity-access/organizations/${ORG}/invitations?revocada=1`);
  assert.equal(r.headers.get('cache-control'),'private, no-store');
  assert.deepEqual(c.calls.limiter,[[`identity-invitation-revoke:${USER}`,10,600]]);
  assert.deepEqual(c.calls.rpc,[{fn:'revoke_company_invitation',args:{p_org:ORG,p_actor:USER,p_invite:INVITE}}]);

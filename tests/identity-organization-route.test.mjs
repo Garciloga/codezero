@@ -29,7 +29,7 @@ function route(options={}){
  const exports={};
  const enabled=options.enabled!==false;
  new Function('require','exports',compiled.outputText)(name=>{
-  if(name==='next/server')return {NextResponse:{redirect(url,status){const res=new Response(null,{status,headers:{Location:String(url)}});res.cookies={set(...args){state.cookies.push(args)}};return res}}};
+  if(name==='next/server')return {NextResponse:class extends Response { cookies={set(...args){state.cookies.push(args)}}; }};
   if(name.includes('supabase-server')) return {createServerSupabase:async()=>{state.lookupCount++;return client}};
   if(name.includes('workspace-sandbox'))return {workspaceEnabled:()=>enabled};
   if(name.includes('bounded-form'))return {boundedForm:async(request)=>request.formData()};
@@ -46,7 +46,7 @@ const request=(id=ORG,origin='https://garciloga.example')=>{
 };
 test('authenticated selection writes only the expected httpOnly scoped cookie and redirects',async()=>{
  const {POST,state}=route();const res=await POST(request());
- assert.equal(res.status,303);assert.equal(res.headers.get('location'),'https://garciloga.example/identity-access/organizations?seleccionada=1');
+ assert.equal(res.status,303);assert.equal(res.headers.get('location'),'/identity-access/organizations?seleccionada=1');
  assert.equal(res.headers.get('cache-control'),'private, no-store');
  assert.deepEqual(state.cookies,[[ORGANIZATION_CONTEXT_COOKIE,ORG,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:2592000}]]);
 });
