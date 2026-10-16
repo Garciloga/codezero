@@ -70,7 +70,7 @@ test('worker requires consent again at dispatch and retries with a bounded limit
 test('only protected POST triggers sandbox worker, never an external client GET',()=>{
  const endpoint=read('app/api/internal/notification-email/route.ts');
  assert.match(endpoint,/timingSafeEqual/);
- assert.match(endpoint,/expected\.length<32/);
+ assert.match(endpoint,/expectedBytes\.length<32/);
  assert.match(endpoint,/x-garciloga-job-secret/);
  assert.match(endpoint,/export async function POST/);
  assert.doesNotMatch(endpoint,/export async function GET/);
