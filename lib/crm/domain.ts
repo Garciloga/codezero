@@ -169,14 +169,17 @@ export function crmAccountAlerts(input: {
 }, today: string): readonly string[] {
   const current = Date.parse(crmDate(today,"hoy",true)! + "T00:00:00Z");
   const alerts: string[] = [];
-  if (Number.isFinite(input.overdueOpenTasks) && input.overdueOpenTasks > 0) {
+  if (Number.isSafeInteger(input.overdueOpenTasks) && input.overdueOpenTasks > 0) {
     alerts.push("tasks_overdue");
   }
   if (input.renewalOn) {
-    const due = Date.parse(crmDate(input.renewalOn,"renovación",true)! + "T00:00:00Z");
-    if (Math.ceil((due - current) / 86400000) <= 45 && !input.hasActiveRenewalOpportunity) {
-      alerts.push("renewal_attention");
-    }
+    // Invalid external dates cannot suppress other valid alerts or crash SSR.
+    try {
+      const due = Date.parse(crmDate(input.renewalOn,"renovación",true)! + "T00:00:00Z");
+      if (Math.ceil((due - current) / 86400000) <= 45 && !input.hasActiveRenewalOpportunity) {
+        alerts.push("renewal_attention");
+      }
+    } catch { /* Invalid renewal evidence is not an actionable alert. */ }
   }
   if (input.lastInteractionAt) {
     const at = Date.parse(input.lastInteractionAt);
