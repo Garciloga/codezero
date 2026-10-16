@@ -47,7 +47,7 @@ export default async function ModuleDetailPage({params}: PageProps) {
       <article className={styles.detailCard}>
         <h2>Explora un escenario</h2>
         <p>Conoce una vista ficticia del módulo y practica una decisión laboral. No se accede a expedientes, clientes ni tickets reales.</p>
-        <Link className={styles.primaryAction} href={"/garciloga/demo?area="+area.id}>Abrir demo <span aria-hidden="true">↗</span></Link>
+        <div className={styles.featureLinks}><Link className={styles.primaryAction} href={"/garciloga/demo?area="+area.id}>Abrir demo <span aria-hidden="true">↗</span></Link><Link className={styles.textLink} href={"/garciloga/recorrido?etapa="+({personas:"equipo",relaciones:"cliente",formacion:"habilidades",soporte:"solucion"} as const)[area.id]}>Ver etapa del recorrido <span aria-hidden="true">→</span></Link></div>
       </article>
     </div>
     <div className={styles.notePanel}>

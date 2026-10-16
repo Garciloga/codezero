@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { STORY_STEPS, type StoryStepId } from "./content";
+import Link from "next/link";
+import { STORY_STEPS } from "./content";
 import styles from "../showcase.module.css";
 
 type DisplayMode = "observacion" | "siguiente";
@@ -53,6 +54,10 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
           </>}
         </div>
         <p className={styles.journeyDisclaimer}>{step.note}</p>
+        <nav aria-label="Profundizar en esta etapa" className={styles.journeyLinks}>
+          <Link href={"/garciloga/modulos/" + step.area}>Conocer el área <span aria-hidden="true">↗</span></Link>
+          <Link href={"/garciloga/demo?area=" + step.area}>Ver su tablero ficticio <span aria-hidden="true">→</span></Link>
+        </nav>
       </article>
       <aside className={styles.journeyMock} aria-label="Ficha de información ficticia">
         <p className={styles.eyebrow}>Maqueta de trabajo · No operativa</p>

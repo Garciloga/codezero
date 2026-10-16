@@ -209,3 +209,6 @@
 @media(max-width:850px){.journeySteps{grid-template-columns:repeat(2,minmax(0,1fr))}.journeyScene{grid-template-columns:1fr}.journeyMock{order:-1}}
 @media(max-width:520px){.journeySteps{grid-template-columns:1fr 1fr;gap:7px}.journeySteps button{min-height:118px;padding:12px}.journeyStepName{font-size:13px}.journeyNarrative,.journeyMock{padding:20px}.journeyControls button{flex:1}.journeyScene{border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.journeySteps button{transition:none}.journeySteps button:hover{transform:none}}
+
+.journeyLinks{display:flex;flex-wrap:wrap;gap:10px 22px}
+.journeyLinks a{font-size:13px;font-weight:770;color:#206242;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;gap:7px;align-items:center}
