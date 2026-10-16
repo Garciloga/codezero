@@ -1,4 +1,4 @@
-import {stripeBalanceEvidence,type StripeBalanceEvidence,type StripeBalanceSource} from './stripe-balance-evidence';
+import {stripeBalanceEvidence,type StripeBalanceEvidence,type StripeBalanceSource} from './stripe-balance-evidence.ts';
 type Page={data:StripeBalanceSource[];has_more:boolean};
 export async function collectStripeBalanceEvidence(
  list:(cursor?:string)=>Promise<Page>,limit=20000):Promise<StripeBalanceEvidence[]>{
