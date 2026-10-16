@@ -28,7 +28,10 @@ test("SQL and domain adapters use durable invitation intent IDs, never audit eve
   const sql=fixture("docs/hr-employees/20261016_hr_workflows.DRAFT.sql");
   const verify=fixture("docs/hr-employees/20261016_hr_verified_identity.DRAFT.sql");
   const endpoint=fixture("app/api/hr-employees/[organizationId]/invitations/route.ts");
-  assert.match(sql,/returning id into v_intent/);
+  assert.match(sql,/v_intent := pg_catalog\.gen_random_uuid\(\)/);
+  assert.match(sql,/jsonb_build_object\('requestId',v_intent\)/);
+  assert.match(sql,/values \(v_intent,p_org,v_employee\.id,v_event\)/);
+  assert.doesNotMatch(sql,/returning id into v_intent/);
   assert.match(sql,/request_id:=v_intent/);
   assert.match(verify,/i\.id=p_intent/);
   assert.match(endpoint,/requestId: item\.request_id/);
