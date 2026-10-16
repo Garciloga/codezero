@@ -5,6 +5,7 @@ import {requireInternalPermission} from '../../../../../lib/internal-access';
 import {isTrustedBrowserRequest} from '../../../../../lib/security';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
+import {validFinanceFormFields} from '../../../../../lib/finance-form-fields';
 const dateOk=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;
 const idOk=(s:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const moneyOk=(s:string)=>/^\d{1,10}(\.\d{1,2})?$/.test(s)&&Number(s)>0&&Number(s)<=9999999999;
@@ -17,7 +18,10 @@ export async function POST(req:Request){
  if(!limit.allowed)return Response.json({error:'RATE_LIMITED'},{status:429});
  const form=await boundedForm(req,4096).catch(()=>null);
  if(!form)return Response.json({error:'INVALID_REQUEST'},{status:400});
- const action=String(form.get('action')??''),admin=createAdminSupabase();
+ const action=String(form.get('action')??'');
+ if(action!=='create'&&action!=='payment')return Response.json({error:'INVALID_ACTION'},{status:400});
+ if(!validFinanceFormFields(form,action))return Response.json({error:'INVALID_REQUEST'},{status:400});
+ const admin=createAdminSupabase();
  if(action==='create'){
   const direction=String(form.get('direction')??'');
   const name=String(form.get('counterparty')??'').trim(),description=String(form.get('description')??'').trim();

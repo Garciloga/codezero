@@ -6,6 +6,7 @@ import {computeEntry,type RetentionCode} from '../../../../../lib/finance-mx';
 import {isTrustedBrowserRequest} from '../../../../../lib/security';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
+import {validFinanceFormFields} from '../../../../../lib/finance-form-fields';
 export async function POST(req:Request){
  if(!internalCenterEnabled())return Response.json({error:'NOT_FOUND'},{status:404});
   if(!isTrustedBrowserRequest(req))return Response.json({error:'INVALID_ORIGIN'},{status:403});
@@ -15,7 +16,7 @@ export async function POST(req:Request){
   const limit=await consumeRateLimit('finance-entry:'+user.id,30,600);
   if(!limit.allowed)return Response.json({error:'RATE_LIMITED'},{status:429});
   const form=await boundedForm(req,4096).catch(()=>null);
-  if(!form)return Response.json({error:'INVALID_REQUEST'},{status:400});
+  if(!form||!validFinanceFormFields(form,'entry'))return Response.json({error:'INVALID_REQUEST'},{status:400});
   const date=String(form.get('operation_date')??'');
   const desc=String(form.get('description')??'').trim();
   const kind=String(form.get('kind')??'');
