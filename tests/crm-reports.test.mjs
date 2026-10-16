@@ -25,3 +25,23 @@ test("CSV rejects oversized pages and untrusted dynamic column identifiers",()=>
   assert.throws(()=>crmCsv([],[]));
   assert.throws(()=>crmCsv(["id"],Array.from({length:501},()=>({id:"a"}))));
 });
+
+test("CSV blocks formulas camouflaged by invisible Unicode formatting characters",()=>{
+  for(const invisible of ["\u200b","\u200c","\u200d","\u2060","\ufeff","\u00ad","\u061c","\u034f"]) {
+    assert.equal(crmCsvCell(invisible+"=1+1"),"\"'=1+1\"");
+    assert.equal(crmCsvCell(invisible+"@SUM(A1)"),"\"'@SUM(A1)\"");
+    assert.equal(crmCsvCell(" "+invisible+"+CMD()"),"\"'+CMD()\"");
+  }
+  assert.equal(crmCsvCell("Legal\u200b Entity"),"\"Legal  Entity\"");
+  assert.equal(crmCsvCell("Compañía Ñandú"),"\"Compañía Ñandú\"");
+});
+
+test("CSV sanitizes bidirectional formatting within a cell without losing tabular boundaries",()=>{
+  const output=crmCsv(["company_name","contact_name"],[
+    {company_name:"\u200f=2+2",contact_name:"Valid\u2060 Name"},
+  ]);
+  assert.ok(output.includes("\"'=2+2\",\"Valid  Name\""));
+  assert.equal(output.split("\r\n").length,3);
+  assert.equal(output.includes("\u200f"),false);
+  assert.equal(output.includes("\u2060"),false);
+});
