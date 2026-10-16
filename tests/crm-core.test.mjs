@@ -104,3 +104,24 @@ test("Invalid task counts fail closed instead of appearing healthy",()=>{
     assert.equal(actual.risk,"unknown");
   }
 });
+
+test("distant or malformed renewals cannot manufacture a perfect commercial signal",()=>{
+  const base={overdueOpenTasks:0,hasActiveRenewalOpportunity:false};
+  const today="2026-10-16";
+  for (const renewalOn of ["2026-12-01","2027-09-01","invalid-date","2026-02-30"]) {
+    assert.deepEqual(crmCommercialSignals({...base,renewalOn},today),{
+      score:null,risk:"unknown",reasons:["No hay señales comerciales suficientes"]
+    });
+  }
+  assert.equal(crmCommercialSignals({...base,renewalOn:"2026-11-01"},today).score,80);
+  assert.equal(crmCommercialSignals({...base,renewalOn:"2026-11-01",hasActiveRenewalOpportunity:true},today).score,100);
+});
+
+test("invalid renewal cannot cause customer-health rendering to throw when other signals exist",()=>{
+  const score=crmCommercialSignals({
+    lastInteractionAt:"2026-10-14T12:00:00Z",overdueOpenTasks:1,
+    renewalOn:"not-a-date",hasActiveRenewalOpportunity:false,
+  },"2026-10-16");
+  assert.equal(score.score,90);
+  assert.deepEqual(score.reasons,["1 tareas vencidas abiertas"]);
+});
