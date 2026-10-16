@@ -20,3 +20,8 @@
 .root section{margin-block:18px}
 .root summary{cursor:pointer;font-weight:700}
 @media(max-width:500px){.filters label{width:100%}.root input,.root select{max-width:100%;width:100%}.tile{min-height:unset}}
+.seriesDetail{margin-top:18px;padding:12px 0}
+.scroller caption{text-align:left;font-size:.9rem;padding:10px 0;color:inherit}
+.scroller td,.scroller th{white-space:nowrap}
+.scroller tr:focus-within{outline:2px solid currentColor}
+@media(prefers-reduced-motion:reduce){.root *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

@@ -90,10 +90,24 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <label>Explorar día <input type="range" min="0" max={report.trend.length-1} value={index} onChange={e=>setIndex(Number(e.target.value))} aria-label="Seleccionar día de la tendencia"/></label>
     <p aria-live="polite"><strong>{point?.day}:</strong> {display(point?.values[metric]??null,metric)} {simulated?'(simulado)':''}</p>
     {!actual.length&&<p>No existen observaciones para este indicador.</p>}
+    <details className={styles.seriesDetail}>
+     <summary>Consultar datos de la tendencia en tabla</summary>
+     <div className={styles.scroller}>
+      <table>
+       <caption>Serie diaria del indicador seleccionado: {report.measures.find(m=>m.key===metric)?.label}. Fechas UTC; «Sin datos» indica valor desconocido.</caption>
+       <thead><tr><th scope="col">Día (UTC)</th><th scope="col">Valor</th><th scope="col">Adopción diaria</th></tr></thead>
+       <tbody>{report.trend.map(row=><tr key={row.day}>
+        <th scope="row">{row.day}</th>
+        <td>{display(row.values[metric],metric)}</td>
+        <td>{row.adoptionRatePct===null?'Sin datos':row.adoptionRatePct+'%'}</td>
+       </tr>)}</tbody>
+      </table>
+     </div>
+    </details>
    </section>
    {(simulated||report.segments.length>0)&&<details className={styles.panel}><summary>Comparación por segmento</summary><div className={styles.scroller}>
-    <table><thead><tr><th>Segmento</th>{report.measures.map(m=><th key={m.key}>{m.label}</th>)}</tr></thead>
-      <tbody>{report.breakdown.map(s=><tr key={s.segment}><th>{s.segment}</th>
+    <table><caption>Indicadores por segmento de la organización para el período seleccionado</caption><thead><tr><th scope="col">Segmento</th>{report.measures.map(m=><th scope="col" key={m.key}>{m.label}</th>)}</tr></thead>
+      <tbody>{report.breakdown.map(s=><tr key={s.segment}><th scope="row">{s.segment}</th>
        {report.measures.map(m=><td key={m.key}>{display(s.values[m.key],m.key)}</td>)}</tr>)}</tbody>
     </table>
    </div></details>}
