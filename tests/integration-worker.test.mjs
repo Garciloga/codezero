@@ -56,3 +56,25 @@ test("metrics are best effort, errors are sanitized, lock released after failure
   failure=false;
   assert.equal((await worker.runOnce({tenantId:"org-a"})).outcome,"completed");
 });
+
+test("scheduler continues across tenants when one connector fails without leaking exception details", async()=>{
+  const calls=[];
+  const worker=make({processDue:async({tenantId})=>{
+    calls.push(tenantId);
+    if(tenantId==="org-a")throw Error("sensitive-token should never appear");
+    return [];
+  }});
+  const results=await runIntegrationWorkerTick(worker,["org-a","org-b"]);
+  assert.deepEqual(calls,["org-a","org-b"]);
+  assert.equal(results[0].outcome,"failed");
+  assert.equal(results[0].code,"WORKER_FAILURE");
+  assert.equal(results[1].outcome,"completed");
+  assert.equal(JSON.stringify(results).includes("sensitive-token"),false);
+});
+
+test("scheduler rejects duplicate tenant IDs before starting any worker", async()=>{
+  let count=0;
+  const worker=make({processDue:async()=>{count++;return []}});
+  await assert.rejects(runIntegrationWorkerTick(worker,["org-a","org-a"]),{code:"INVALID_INPUT"});
+  assert.equal(count,0);
+});
