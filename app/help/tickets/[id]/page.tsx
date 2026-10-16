@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import LocalizedDate from '../../../components/localization/date';
 import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
@@ -116,6 +117,7 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
         <section className="card" style={{marginTop:18}}>
           <h2>Responder</h2>
           <form action={"/api/support/tickets/"+ticket.id+"/reply"} method="post" style={{display:"grid",gap:10}}>
+            <input type="hidden" name="request_id" value={randomUUID()} />
             <label htmlFor="reply-body"><b>Mensaje</b></label>
             <textarea id="reply-body" name="body" rows={6} maxLength={8000} required style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
             <button className="btn" type="submit">Enviar respuesta</button>
