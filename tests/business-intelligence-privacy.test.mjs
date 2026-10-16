@@ -54,6 +54,7 @@ test('owner or admin must belong to exact organization and carry a caller-scoped
  const supabase={from:()=>({})};
  const valid={manager:true,company:{id:organizationId},membership:{role:'owner'},supabase};
  assert.equal(canReadBIOrganization(valid,organizationId),true);
+ assert.equal(canReadBIOrganization(valid,organizationId.toUpperCase()),true);
  assert.equal(canReadBIOrganization({...valid,membership:{role:'admin'}},organizationId),true);
  assert.equal(canReadBIOrganization({...valid,company:{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'}},organizationId),false);
  assert.equal(canReadBIOrganization({...valid,manager:false},organizationId),false);
