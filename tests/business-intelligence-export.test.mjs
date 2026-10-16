@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inflateRawSync} from 'node:zlib';
 import {generateReport} from '../lib/business-intelligence/engine.mjs';
-import {csvValue,csvReport,csvExecutiveSummary,xlsxReport,summaryTable} from '../lib/business-intelligence/export.mjs';
+import {csvValue,csvReport,csvExecutiveSummary,xlsxReport,summaryTable,xlsxCell} from '../lib/business-intelligence/export.mjs';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const report=generateReport([{organization_id:id,day:'2026-10-01',segment:'north',metric:'revenue_cents',value:777}],{
  organizationId:id,from:'2026-10-01',to:'2026-10-01',source:'simulated'
@@ -108,4 +108,11 @@ test('BI-generated negative percentages remain numeric in CSV; untrusted strings
  assert.equal(csvValue('-12.5'),'"\'-12.5"');
  assert.equal(csvValue(1000000000000001),'"\'1000000000000001"');
  assert.equal(csvValue('=SUM(2,2)'),'"\'=SUM(2,2)"');
+});
+
+test('XLSX cell representation has an explicit high-precision boundary',()=>{
+ assert.equal(xlsxCell(777,'D2'),'<c r="D2"><v>777</v></c>');
+ assert.equal(xlsxCell(1000000000000001,'D2'),'<c r="D2" t="inlineStr"><is><t>1000000000000001</t></is></c>');
+ assert.equal(xlsxCell(null,'D2'),'<c r="D2" t="inlineStr"><is><t></t></is></c>');
+ assert.match(xlsxCell('<unsafe>','D2'),/&lt;unsafe&gt;/);
 });
