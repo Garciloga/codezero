@@ -56,6 +56,8 @@ test("disposable DB fixture checks client denial, trusted activation, replay and
    "same Identity-to-HR invitation link is idempotent",
    "HR administrator cannot forge an Identity invitation handoff link",
    "linked Identity invitation cannot be silently replaced",
+   "expired unused Identity invitation cannot permanently bind an HR intent",
+   "already accepted Identity invitation predating HR intent cannot be linked",
    "committed Identity-to-HR invitation provenance cannot be deleted",
    "committed Identity-to-HR invitation provenance cannot be rewritten",
    "unknown HR intent cannot be linked",
@@ -93,4 +95,7 @@ test("Identity-to-HR invitation provenance is durable, private and append-only",
   assert.match(handoff,/grant execute on function public\.hr_link_identity_invitation\(uuid,uuid,uuid,uuid\)[\s\S]*?to service_role/);
   assert.match(handoff,/if v_existing=p_identity_invitation then return p_identity_invitation/);
   assert.match(handoff,/raise exception 'HR_IDENTITY_LINK_CONFLICT'/);
+  assert.match(handoff,/invitation\.accepted_at is null and invitation\.expires_at>now\(\)/);
+  assert.match(handoff,/invitation\.accepted_at>=v_intent\.created_at/);
+  assert.match(handoff,/invitation\.accepted_at<invitation\.expires_at/);
 });
