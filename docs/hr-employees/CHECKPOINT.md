@@ -125,3 +125,14 @@ SIGUIENTE CICLO: obtener pruebas reales Node y PGlite; ejecutar `tsc` global; re
 **Bloqueos reales:** GitHub Actions no asigna runner y termina con cero pasos; suite `node --test`, TypeScript global, PGlite/PostgreSQL y E2E/móvil NO verificados. La implementación de aceptación requiere que el propietario de Identidad invoque el contrato únicamente tras sus propias verificaciones. SQL de RH jamás aplicado ni desplegado.
 
 **Siguientes pasos al recibir Continúa:** 1) recuperar HEAD y ejecución GitHub Actions; 2) validar PGlite/PostgreSQL real en entorno efímero aislado, permisos de RPC y esquema; 3) corregir TypeScript y suites Node completas; 4) E2E de plantilla, alta, importación real, baja, reportes y aislamiento cross-tenant; 5) coordinar sólo interfaces con Identidad y Facturación, sin editar sus módulos.
+
+## Ciclo 16/oct/2026 — convergencia de solicitud de invitación entre SQL y dominio
+
+- Hallazgo real: la implementación en memoria `requestInvitations` usaba el ID del evento de auditoría como `requestId`; las RPC SQL `hr_request_invitation_intents` devuelven el ID de `hr_invitation_intents`. Este desacuerdo podía hacer que Identidad rechazara comprobantes legítimos.
+- `lib/hr-employees/domain.ts`: ahora crea un identificador independiente para la intención de invitación, lo conserva en el evento de auditoría como `data.requestId`, devuelve ese valor al consumidor y verifica que los comprobantes de Identidad se refieran a la intención (nunca al evento). Detecta colisiones entre IDs generados, incluidos IDs previos de intención.
+- `tests/hr-employees-domain.test.mjs`: helpers actualizados para esa identidad de solicitud, prueba de rechazo del ID del evento, prueba de aceptación del ID correcto y ajuste de los contadores deterministas usados para inyectar fallos de auditoría y eventos de licencia.
+- `tests/hr-employees-invitation-contract-alignment.test.mjs`: nuevos casos de coherencia entre ID de intención del motor, API y borradores SQL; aún no ejecutado por Node CI.
+- Verificación realmente ejecutada en JS aislado sobre los cuerpos originales extraídos de GitHub para `uniqueGeneratedId`, `requestInvitations` y `markInvitationAccepted`, con dependencias inyectadas: 5/5 comprobaciones PASS (IDs distintos, ID auditable, rechazo del evento como solicitud, rechazo cross-tenant y aceptación de intención válida). NO equivale a toda la suite Node, typecheck ni E2E.
+- La dependencia `@electric-sql/pglite` consta en devDependencies del repositorio. Sigue SIN ejecutarse PGlite/PostgreSQL: GitHub Actions no asigna runner; no modificar aplicaciones compartidas ni hacer despliegues para forzar pruebas.
+
+Siguientes tareas: validar el SQL realmente con Postgres efímero, ejecutar la suite completa en un runner o entorno aislado, corregir fallos emergentes; completar E2E para importaciones, aceptación, bajas y reportes; coordinar contratos de identidad sin escribir en su dominio.
