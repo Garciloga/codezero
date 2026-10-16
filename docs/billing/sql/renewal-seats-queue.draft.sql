@@ -185,6 +185,13 @@ begin
     v_intent.status not in ('scheduled','applied')
  then raise exception 'RENEWAL_RECEIPT_MISMATCH'; end if;
 
+ -- No applied receipt before the existing company contract reflects the
+ -- verified renewal's lower paid capacity. Billing synchronization is separate.
+ if not exists(select 1 from public.organization_contracts
+  where organization_id=v_intent.organization_id and reference=p_subscription
+    and active and seat_limit=v_intent.target_seats)
+ then raise exception 'CONTRACT_NOT_SYNCED'; end if;
+
  select * into v_receipt from public.billing_seat_reduction_receipts
   where stripe_event_id=p_stripe_event_id;
  if v_receipt.stripe_event_id is not null then
