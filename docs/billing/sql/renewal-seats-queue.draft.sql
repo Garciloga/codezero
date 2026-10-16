@@ -343,6 +343,7 @@ begin
  if not exists(select 1 from public.organization_contracts
   where organization_id=v_intent.organization_id and reference=p_subscription
     and active and seat_limit=v_intent.target_seats
+    and plan_name=v_intent.plan_name
     and valid_until>now() and valid_until>v_intent.effective_at)
  then raise exception 'CONTRACT_NOT_SYNCED'; end if;
 
