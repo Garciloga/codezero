@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inflateRawSync} from 'node:zlib';
+import {generateReport} from '../lib/business-intelligence/engine.mjs';
+import {csvValue,csvReport,xlsxReport} from '../lib/business-intelligence/export.mjs';
+const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const report=generateReport([{organization_id:id,day:'2026-10-01',segment:'north',metric:'revenue_cents',value:777}],{
+ organizationId:id,from:'2026-10-01',to:'2026-10-01',source:'simulated'
+});
+test('CSV is UTF-8 BOM, escaped, with deterministic business columns',()=>{
+ const csv=csvReport(report);
+ assert.ok(csv.startsWith('\uFEFF'));
+ assert.match(csv,/Dia UTC,?"/);
+ assert.match(csv,/"2026-10-01","revenue_cents","north","777","simulated"/);
+ assert.equal(csvValue('=SUM(A1:A2)'),"\"'=SUM(A1:A2)\"");
+ assert.equal(csvValue('\t+1'),"\"'\t+1\"");
+ assert.equal(csvValue('a"b'),'"a""b"');
+});
+test('XLSX has readable ZIP members, worksheet and numeric cells',()=>{
+ const zip=xlsxReport(report);
+ assert.equal(zip.readUInt32LE(0),0x04034b50);
+ const result={};let off=0;
+ while(off<zip.length&&zip.readUInt32LE(off)===0x04034b50){
+   const compressed=zip.readUInt32LE(off+18),nameSize=zip.readUInt16LE(off+26),extra=zip.readUInt16LE(off+28);
+   const name=zip.subarray(off+30,off+30+nameSize).toString('utf8');
+   const start=off+30+nameSize+extra;
+   result[name]=inflateRawSync(zip.subarray(start,start+compressed)).toString('utf8');
+   off=start+compressed;
+ }
+ assert.equal(Object.keys(result).length,5);
+ assert.match(result['xl/worksheets/sheet1.xml'],/<v>777<\/v>/);
+ assert.match(result['xl/worksheets/sheet1.xml'],/simulated/);
+ assert.match(result['xl/workbook.xml'],/Indicadores/);
+ assert.equal(zip.readUInt32LE(zip.length-22),0x06054b50);
+});
+test('empty data produces header-only spreadsheet without leaking organization ids',()=>{
+ const empty=generateReport([],{organizationId:id,from:'2026-10-01',to:'2026-10-01'});
+ assert.equal(empty.measures.find(x=>x.key==='revenue_cents').value,null);
+ assert.ok(!csvReport(empty).includes(id));
+ assert.ok(xlsxReport(empty).length>400);
+});
