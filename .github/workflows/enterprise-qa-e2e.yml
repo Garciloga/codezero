@@ -1,0 +1,51 @@
+name: Garciloga Enterprise QA E2E
+
+# Manual only. No production events, no scheduled runs, no unreviewed deploys.
+on:
+  workflow_dispatch:
+    inputs:
+      run_remote_http:
+        description: "Run 14 HTTP checks against the protected QA alias"
+        type: boolean
+        default: false
+      run_browser:
+        description: "Run real Chromium desktop/mobile QA smoke"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: garciloga-enterprise-qa
+  cancel-in-progress: true
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QA_BASE_URL: https://codezero-git-qa-enterprise-integrated-20261016-codezerov1.vercel.app
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.GARCILOGA_QA_AUTOMATION_BYPASS }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: QA deterministic regression suite (no remote auth)
+        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Protected QA alias HTTP checks (optional)
+        if: ${{ inputs.run_remote_http }}
+        run: node scripts/enterprise-qa-http-e2e.mjs
+      - name: Prepare browser (optional)
+        if: ${{ inputs.run_browser }}
+        run: npm ci --prefix sandbox-runtime && npx --prefix sandbox-runtime playwright install --with-deps chromium
+      - name: Chromium real browser smoke (optional)
+        if: ${{ inputs.run_browser }}
+        env:
+          CODEZERO_BROWSER_ENGINE: chromium
+        run: node scripts/enterprise-qa-browser-e2e.mjs
