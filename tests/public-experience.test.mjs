@@ -11,7 +11,7 @@ test("public experience is isolated in its own route and CSS module", () => {
   const nav = file(area + "local-nav.tsx");
   assert.match(layout, /showcase\.module\.css/);
   assert.match(layout, /LocalShowcaseNav/);
-  for (const route of ["/garciloga","/garciloga/modulos","/garciloga/demo","/garciloga/planes","/garciloga/contacto"]) {
+  for (const route of ["/garciloga","/garciloga/modulos","/garciloga/demo","/garciloga/recorrido","/garciloga/planes","/garciloga/contacto"]) {
     assert.ok(nav.includes('"' + route + '"'), route);
   }
   assert.match(nav, /aria-current/);
@@ -51,7 +51,7 @@ test("marketing plan details come from approved public plan data, never invented
 });
 
 test("static public experience pages declare metadata and keep demonstration status clear", () => {
-  for (const page of ["page.tsx","modulos/page.tsx","demo/page.tsx","planes/page.tsx","contacto/page.tsx"]) {
+  for (const page of ["page.tsx","modulos/page.tsx","demo/page.tsx","recorrido/page.tsx","planes/page.tsx","contacto/page.tsx"]) {
     assert.match(file(area + page), /export const metadata/);
   }
   const content = file(area + "content.ts");
@@ -100,8 +100,54 @@ test("marketing experience is not indexed before an explicit SEO release switch"
   assert.match(seo, /GARCILOGA_PUBLIC_EXPERIENCE_INDEX/);
   assert.match(seo, /index: false/);
   assert.match(seo, /follow: false/);
-  for (const path of ["page.tsx","modulos/page.tsx","modulos/[id]/page.tsx","planes/page.tsx","contacto/page.tsx"]) {
+  for (const path of ["page.tsx","modulos/page.tsx","modulos/[id]/page.tsx","recorrido/page.tsx","planes/page.tsx","contacto/page.tsx"]) {
     assert.match(file(area + path), /publicShowcaseRobots\(\)/);
   }
   assert.match(file(area + "demo/page.tsx"), /index: false/);
+});
+
+
+test("the new public storyboard is reachable, deep-linkable and explicitly non-operational", () => {
+  const landing = file(area + "page.tsx");
+  const nav = file(area + "local-nav.tsx");
+  const page = file(area + "recorrido/page.tsx");
+  const scene = file(area + "recorrido/story.tsx");
+  const data = file(area + "recorrido/content.ts");
+  assert.match(landing, /\/garciloga\/recorrido/);
+  assert.match(nav, /\/garciloga\/recorrido/);
+  assert.match(page, /initialStoryIndex\(etapa\)/);
+  assert.match(page, /publicShowcaseRobots\(\)/);
+  assert.match(data, /export const STORY_STEPS/);
+  assert.match(scene, /aria-current=\{index === active \? "step"/);
+  assert.match(scene, /role="status"/);
+  assert.match(scene, /type="button"/);
+  assert.match(scene, /aria-pressed/);
+  assert.match(scene, /<progress/);
+  assert.match(scene, /Reiniciar recorrido/);
+  assert.doesNotMatch(scene, /fetch\(|supabase|stripe|localStorage|sessionStorage/i);
+});
+
+test("storyboard stage data has four independent areas and no live integrations", () => {
+  const data = file(area + "recorrido/content.ts");
+  for (const id of ["equipo","cliente","habilidades","solucion"]) {
+    assert.match(data, new RegExp('id: "' + id + '"'));
+  }
+  for (const areaId of ["personas","relaciones","formacion","soporte"]) {
+    assert.match(data, new RegExp('area: "' + areaId + '"'));
+  }
+  assert.match(data, /index === -1 \? 0 : index/);
+  assert.match(data, /fictiti|ficticio|fictitious/i);
+});
+
+test("mobile storyboard respects reduced motion and does not alter shared CSS", () => {
+  const css = file(area + "showcase.module.css");
+  const nav = file(area + "local-nav.tsx");
+  const demo = file(area + "demo/sandbox.tsx");
+  assert.match(css, /journeySteps/);
+  assert.match(css, /max-width:520px/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /:focus-visible/);
+  assert.match(nav, /aria-current/);
+  assert.match(demo, /filterSummary/);
+  assert.match(demo, /aria-live="polite"/);
 });
