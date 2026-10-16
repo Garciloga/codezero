@@ -18,3 +18,18 @@ test('finance creation uses atomic RPCs with service role-only execution',()=>{
     assert.ok(func.includes('INSERT INTO public.admin_audit_log'),rpc+' missing transactional audit');
   }
 });
+
+
+test('manual finance entry form and RPC require an immutable request key',()=>{
+  const ui=read('app/internal/finance/page.tsx'),route=read('app/api/internal/finance/entries/route.ts');
+  const sql=read('supabase/drafts/2026-10/20261011121000_internal_rbac_finance_mx_draft.sql');
+  assert.match(ui,/name="request_key" value=\{randomUUID\(\)\}/);
+  assert.match(route,/p_request_key:requestKey/);
+  assert.match(route,/IDEMPOTENCY_CONFLICT/);
+  assert.match(sql,/request_key uuid NOT NULL UNIQUE/);
+  assert.match(sql,/pg_advisory_xact_lock/);
+  assert.match(sql,/previous_entry\.status <> 'confirmed'/);
+  assert.match(sql,/IS DISTINCT FROM/);
+  assert.match(sql,/DROP FUNCTION IF EXISTS public\.finance_create_manual_entry/);
+  assert.match(sql,/REVOKE ALL ON FUNCTION public\.finance_create_manual_entry\(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid,uuid\)/);
+});
