@@ -62,3 +62,17 @@ El trabajo sigue en progreso exclusivamente en este frente. La documentación se
 - Sin merge, PR, build completo, despliegue ni cambios globales.
 
 **Próximo trabajo:** validar la propuesta con PostgreSQL descartable + pruebas RLS de dos organizaciones *después* de autorización de entorno; revisar con productores los feeds de cada KPI. La completitud del BI sigue pendiente.
+
+## Continuación: privacidad de datos reales, filtrado y regresiones — 16 octubre 2026
+
+**Hallazgos cerrados en el código BI aislado:**
+
+- La fuente pública de la propuesta SQL v1 se limita a `segment='overall'` (un dato de organización por día/indicador); de otro modo el acceso directo por PostgREST podría evitar el ocultamiento de segmentos del frontend. Los detalles reales seguirán sujetos a un contrato diferenciado y no se encuentran aprobados.
+- El reporte real sin aprobación por segmento se transforma en servidor para remover `segments`, `breakdown` y `observations` antes de llegar a RSC. El detalle CSV/XLSX se rechaza con 403 si no existe una autorización explícita. La demostración mantiene sus datos simulados.
+- Se evitó la habilitación global entre organizaciones: para acceso segmentado el módulo comprueba **dos** condiciones: `GARCILOGA_BI_SEGMENTS_APPROVED=1` y que el UUID de la organización esté en `GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST`. Ninguna variable de entorno fue modificada y la propuesta pública de solo totales sigue siendo una restricción independiente.
+- La validación de períodos, fechas y filtros UTC se extrajo a `lib/business-intelligence/query.mjs`, con seis pruebas deterministas.
+- Se agregaron pruebas que detectan regresiones de autorización en servidor, ruta de exportación y minimización del payload React.
+
+**Verificación de este ciclo:** 35/35 pruebas puras y estáticas del motor, transporte, consultas, privacidad y SQL ejecutadas en entorno JavaScript aislado; adicionalmente 4/4 comprobaciones estáticas del acceso del servidor/API, **39/39 en total**. No se incluye en el total la suite Node de exportaciones (5/5 previamente verificada), para no confundir entornos ni repetir evidencias.
+
+**Bloqueos de salida:** SQL propuesto y no ejecutado; faltan fuentes BI de dominio y el contrato de segmentos, QA con JWT de organizaciones A/B, consulta EXPLAIN, compilación TypeScript/Next completa y E2E/accesibilidad. No hay 100% ni se concede acceso real todavía. Esta rama no se fusionó ni desplegó.
