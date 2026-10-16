@@ -47,6 +47,8 @@ test('segment selection never exposes other segment totals',()=>{
 test('simulated dataset explicitly tagged and reproducible',()=>{
  const a=simulatedRows(ORG,'2026-10-01','2026-10-07');
  assert.deepEqual(a,simulatedRows(ORG,'2026-10-01','2026-10-07'));
+ const shifted=simulatedRows(ORG,'2026-10-03','2026-10-07');
+ assert.deepEqual(a.filter(r=>r.day==='2026-10-05'),shifted.filter(r=>r.day==='2026-10-05'));
  const report=generateReport(a,{organizationId:ORG,from:'2026-10-01',to:'2026-10-07',source:'simulated'});
  assert.equal(report.source,'simulated');
  assert.ok(report.measures.some(x=>x.value!==null));
