@@ -1,15 +1,37 @@
-# Frente 8 — servicio de notificaciones (implementación aislada)
+# Garciloga — Frente 8 | Notificaciones y comunicaciones
 
-**Alcance:** sólo notificaciones. Rama `workstream/notification-service` basada en `main`. El centro in-app con ocho categorías, estados leídos y preferencias se conserva sin modificar la lógica de negocio.
+## Checkpoint: 16/oct/2026
 
-**Añadido al frente:** adaptador transaccional de correo por Resend protegido por flags de sandbox local, consentimiento opt-in por usuario y categoría, plantillas seguras y localizadas ES/EN/PT/FR, cola durable SQL *borrador*, deduplicación por usuario+clave de evento, toma concurrente `SKIP LOCKED`, reintentos con backoff exponencial hasta cinco intentos, supresión al revocar consentimiento, límite diario y trazabilidad de estado. La cola NO se aplica automáticamente a bases alojadas.
+**Rama independiente:** `workstream/notification-service`. **Estado:** desarrollo, no activado ni certificado para producción. Los cambios de este frente no alteran lógica de identidad, RR. HH., CRM, soporte, facturación ni automatizaciones. Sin configuración compartida ni credenciales nuevas.
 
-**Contrato para otros frentes:** en un backend autorizado, tras confirmar una mutación, llamar a `queueNotificationEmail(userId, category, eventKey)` desde `lib/notification-email-server.ts`. Sólo registra la solicitud, no crea eventos de negocio. Para cualquier ambiente distinto a sandbox local retorna `disabled`. Es idempotente por la clave estable de evento. Los equipos propietarios deben comprobar autorización y destinatario antes de invocar; nunca usar un valor de cliente sin validación.
+### Funcionalidad existente conservada
+- Avisos in-app con ocho categorías, estados de lectura y preferencias por usuario.
+- Los avisos existentes siguen resolviéndose con las políticas RLS del usuario activo.
 
-**Modo seguro predeterminado:** no se configuran credenciales ni se envía correo real. El handler POST `/api/internal/notification-email` exige secreto de >=32 caracteres y flags de sandbox local. `CODEZERO_NOTIFICATION_SEND_MODE` diferente de `resend` simula entregas. Incluso en modo Resend requiere `CODEZERO_NOTIFICATION_SENDING_APPROVED=1` y lista explícita de direcciones autorizadas; no habilitar sin un ciclo de QA autorizado.
+### Funcionalidad añadida, aislada en el frente 8
+- Contrato de encolado servidor `queueNotificationEmail(userId,category,eventKey,{organizationId?,deliverAt?})`; sólo para consumidores de backend autorizados, **después** de una mutación de negocio confirmada. Ninguna lógica del productor se modifica desde este frente.
+- Preferencias explícitas opt-in por usuario/categoría, con verificación de correo desde Auth, cuenta activa y allowlist QA en el momento de entrega. Prohibidos correos de seguridad/recuperación: son del frente de identidad.
+- Entrega de correo por adaptador Resend con `fetch` inyectable; simulación predeterminada, aprobación adicional y recipient allowlist para cualquier tráfico real de laboratorio.
+- Planificación de envíos UTC estrictamente validada y acotada a 30 días; reintentos con backoff, cinco intentos máximo, lease de 15 minutos y dead-letter. No está programado un cron: el despachador es `POST /api/internal/notification-email`, protegido por secreto en cabecera.
+- Esquema **SQL BORRADOR**: preferencias, outbox con `organization_id` y `scheduled_for`, plantillas por organización/categoría/idioma, historial de intentos sin direcciones de correo ni contenido; `SKIP LOCKED` y RPC transaccional de finalización/registro para evitar estados inconsistentes. Ubicación `docs/operations/drafts/garciloga-automatic-email.DRAFT.sql`, fuera de las migraciones activas.
+- Validación de pertenencia activa a la organización al encolar y **de nuevo** antes de despachar. Si se revoca la membresía se suprime la entrega.
+- Editor y eliminación de plantillas en texto plano por administrador/propietario de organización, con validación anti-HTML/URL/control-chars, límite de tamaño, comprobación server-side de membresía, origin, rate limit y sandbox.
+- Panel empresarial de últimos 50 trabajos, con hasta 150 transiciones de esos trabajos, sin identidades ni contenido. “Aceptado por proveedor” NO equivale a entregado.
+- Descubrimiento de paneles sólo para el usuario autenticado con rol propietario o administrador y organización activa.
 
-**Verificación:** `node --test tests/notification-email-isolation.test.mjs`. Es cobertura unitario/estática sobre políticas, RLS y contratos, NO confirma una prueba real de SQL ni de envío SMTP. Deben probarse en Supabase efímero los locks concurrentes, rollback, aislamiento multitenant, intentos, opt-out y límites antes de publicar.
+### Verificación reproducible
+- Ejecutado en un entorno local aislado: `node --test tests/notification-delivery-policy.test.mjs` **3/3 tests pasan**. SHA local de política y suite cotejado con los blobs de GitHub.
+- Chequeos estáticos en GitHub: guardias de sandbox, consulta de membresía con id de sesión, filtrado por organización, historial por ids autorizados, CSRF, formularios acotados, idempotencia y contrato RPC presentes.
+- El sistema completo **no** dispone de checkout ejecutable ni PostgreSQL QA en esta sesión: `npm test`, `npm run typecheck`, la ejecución real del SQL, navegador/entregabilidad y pruebas multiusuario quedan por verificar; NO deben darse por pasados.
 
-**Pendiente para 100%:** aplicar y certificar esquema en QA, panel de seguimiento administrativo con roles y filtros, historial in-app persistido, personalización tenant y editor de plantillas por organización, entregas programadas, integraciones con otro proveedor, webhooks de entrega/rebote y bajas verificables, pruebas end-to-end y cumplimiento de privacidad y retención. Integración de productores de otros módulos sólo mediante PR separado de sus propietarios; no modificarlo desde este frente.
+### Pruebas pendientes / puertas de aceptación
+1. Crear worktree físico desde GitHub en un ejecutor con acceso al repositorio; validar `npm ci`, `npm test`, `npm run typecheck` y `npm run build` sobre el mismo SHA.
+2. Montar un PostgreSQL/Supabase local **desechable**; revisar el DRAFT y aplicar sólo allí, comprobar transiciones concurrentes, doble claim, 5 fallos, reclamación de leases, rollback y relaciones FKs.
+3. E2E con dos organizaciones, owner/admin/miembro revocado, 4 idiomas, 8 eventos, 429, errores y simulador de proveedor sin envío externo.
+4. Conectar productores usando contrato público por sus propietarios en PR separados; nunca editar desde frente 8 los dominios de negocio.
+5. Completar panel operativo, métricas de entrega real y adaptadores adicionales; implementar recepción de webhooks firmados, entregados/rebotes, bajas, consentimiento y políticas de retención aprobadas.
+6. Revisión legal y de privacidad, DNS SPF/DKIM/DMARC, verificaciones con destinatarios QA expresamente autorizados y aprobación independiente de lanzamiento.
 
-**Estado:** funcionalidad aislada / no activa en producción / sin correos externos / no certificada para uso comercial.
+**Configuración segura por defecto:** `CODEZERO_NOTIFICATION_EMAIL` ausente = sin envío; requiere `CODEZERO_ENVIRONMENT=sandbox` y URL Supabase `localhost`/loopback; `VERCEL_ENV=production` denegado. No habilitar flags, dominios de producción ni claves de proveedores en esta rama. `CODEZERO_NOTIFICATION_SEND_MODE` diferente de `resend` = simulación.
+
+**Resultado:** diseño y código guardados; no declarar `terminado` hasta certificar cada puerta de aceptación.
