@@ -474,3 +474,19 @@ test("public layout includes a keyboard skip link and focusable content target",
   assert.match(css, /\.skipLink:focus-visible/);
   assert.match(css, /@media\(forced-colors:active\)/);
 });
+
+
+test("optional browser QA captures lab LCP and CLS without mislabeling them as field INP", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const helper = file(area + "qa/vitals.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /GARCILOGA_RUN_VITALS/);
+  assert.match(qa, /page\.addInitScript\(installLabVitalsObserver\)/);
+  assert.match(qa, /inpFieldData: "not-measured"/);
+  assert.match(qa, /report\.vitals\.push/);
+  assert.match(helper, /largest-contentful-paint/);
+  assert.match(helper, /layout-shift/);
+  assert.match(helper, /hadRecentInput/);
+  assert.match(helper, /event/);
+  assert.match(docs, /NO es INP real/);
+});

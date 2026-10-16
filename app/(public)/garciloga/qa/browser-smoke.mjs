@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { installLabVitalsObserver } from "./vitals.mjs";
 
 const raw = process.env.GARCILOGA_PREVIEW_BASE_URL;
 if (!raw) throw new Error("Set GARCILOGA_PREVIEW_BASE_URL to a local or authorized preview.");
@@ -19,6 +20,7 @@ catch { throw new Error("Install Playwright temporarily in the independent workt
 
 // Optional accessibility audit; requires an explicitly installed tool in the QA checkout.
 const auditAccessibility = process.env.GARCILOGA_RUN_AXE === "1";
+const captureVitals = process.env.GARCILOGA_RUN_VITALS === "1";
 let AxeBuilder;
 if (auditAccessibility) {
   try {
@@ -36,7 +38,7 @@ const urls = ["/garciloga", "/garciloga/modulos",
   "/garciloga/planes", "/garciloga/contacto"];
 const widths = [320, 375, 768, 1024, 1440];
 const directory = await mkdtemp(join(tmpdir(), "garciloga-public-qa-"));
-const report = { origin: url.origin, visited: [], errors: [], screenshots: directory };
+const report = { origin: url.origin, visited: [], errors: [], screenshots: directory, vitals: [] };
 
 for (const engine of ["chromium", "firefox", "webkit"]) {
   let browser;
@@ -48,6 +50,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 850 },
       reducedMotion: "reduce", locale: "es-MX" });
+    if (captureVitals) await page.addInitScript(installLabVitalsObserver);
     let currentPath = "";
     const runtimeErrors = [];
     page.on("pageerror", error => runtimeErrors.push({ path: currentPath, name: error.name }));
@@ -79,6 +82,17 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           const overflow = await page.evaluate(() =>
             document.documentElement.scrollWidth - document.documentElement.clientWidth);
           assert.ok(overflow <= 1, "Horizontal overflow: " + overflow + "px");
+          if (captureVitals && engine === "chromium" && width === 375) {
+            // These are lab samples, NOT field Core Web Vitals or real-user INP.
+            await page.waitForTimeout(350);
+            const sample = await page.evaluate(() => {
+              const m = window.__garcilogaLabVitals;
+              return m ? { lcpMs: m.lcpMs, cls: m.cls, maxEventDurationMs: m.maxEventDurationMs,
+                supported: m.supported } : null;
+            });
+            report.vitals.push({ engine, width, path, sample, type: "lab",
+              inpFieldData: "not-measured" });
+          }
           if (auditAccessibility && engine === "chromium" && width === 375) {
             const audit = await new AxeBuilder({ page })
               .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
