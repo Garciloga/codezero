@@ -1,48 +1,46 @@
-# Garciloga — Frente 6 · Portal web y experiencia visual
-
-Fecha: 2026-10-16
-Rama exclusiva: `workstream/public-experience`
+# Garciloga — Frente 6 · Experiencia pública y visual
+Fecha del checkpoint: 2026-10-16
 Repositorio: `Garciloga/codezero`
-Último commit de código/pruebas antes de este checkpoint: `d942dc47bae4b63cb4129d0371816272676e6596`.
-`main` observado: `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`.
+Rama exclusiva: `workstream/public-experience`
+Último commit funcional antes de actualizar este checkpoint: `15fd774967e07a00bdb393ecdd28731e668b6401`
 
-## Resumen de alcance existente
+## Alcance y estado existente
 
-Se conservan la landing `/garciloga`, catálogo `/garciloga/modulos`, cuatro fichas `/garciloga/modulos/[id]`, demo `/garciloga/demo`, recorrido ilustrativo `/garciloga/recorrido`, planes `/garciloga/planes` y contacto `/garciloga/contacto`. Todas estas páginas son propias del dominio público. La demo y el recorrido no envían ni almacenan datos. La comparativa de planes lee los precios comerciales ya aprobados; los módulos conceptuales nunca se presentan como vendibles.
+Conservar las páginas y los componentes propios del frente:
+- Landing `/garciloga`, catálogo `/garciloga/modulos`, 4 páginas de detalle `/garciloga/modulos/[id]`.
+- Demo ficticia `/garciloga/demo` y recorrido narrativo `/garciloga/recorrido`.
+- Comparación de planes aprobados `/garciloga/planes`, preguntas `/garciloga/preguntas`, contacto `/garciloga/contacto`.
+- Estados propios de carga, error y 404, CSS Module, controles accesibles y metadatos `noindex` por defecto.
+- Sin formularios de pago, autenticación, persistencia de datos de demo ni APIs que ejecuten operaciones en los módulos empresariales.
 
-El SEO de estas páginas continúa en modo `noindex` por defecto hasta publicación expresamente autorizada. No se desarrollan checkout ni autenticación.
+## Trabajo verificado en esta continuación
 
-## Ciclo actual, cambios guardados
+1. `8d1258bb339c99fbbae6585501093c7af8ad5fda`: corrección de dos pares de contraste bajo 4.5:1 (aviso legal e icono de actividad), altura táctil de filtros de 44 px y bloqueo de todo HTTP POST/PUT/PATCH/DELETE en la herramienta QA antes de la primera navegación. Dos pruebas estructurales nuevas.
+2. `caa87f245df0d943c78794e479f3d576e752d70f`: estilo independiente para `forced-colors: active`, con señales de foco y selección visibles y prueba regresiva.
+3. `15fd774967e07a00bdb393ecdd28731e668b6401`: QA optativo ampliado a 11 rutas, incluidos los 4 detalles, 3 motores de navegador, 5 anchuras, verificación de H1 y meta noindex, deep links `?etapa=solucion`/`?area=soporte`, teclas End/Escape y filtros. Prueba de contrato añadida.
 
-1. `c49e7538d277e8015bfd5631220e72c843e44423`: menú móvil nativo tipo details, cierre con Escape, resaltado de página activa; anuncios accesibles de cambio de escenario/etapa; corrección de índice no finito; nueva página `/garciloga/preguntas`, con FAQ transparente y enlaces a información pública.
-2. `abbb8150ddb795db048488ffc4ccb0bd288ee6ff`: pruebas estructurales de menú móvil, FAQ y live regions; nuevas pruebas ejecutables opcionales de parsing TSX e importaciones relativas con TypeScript.
-3. `af61d81ae5f7b8696036633c7244719a2e1b2bf7`: corrección de dos referencias CSS no declaradas; prueba de consistencia de todas las referencias a CSS Module en código del frente.
-4. `c62df5606c3662f7c709331c554ed4a33f549a4c`: preparación de QA visual optativo en `qa/browser-smoke.mjs` y manual `QA_BROWSER.md` con 3 navegadores, 5 anchos y 7 rutas, sin despliegues ni escritura de datos.
-5. `62e36297729e168ca4ab404da2351dcc81669981`: acceso remoto a QA solo con permiso explícito y HTTPS; contraste mejorado de notas del recorrido.
-6. `d942dc47bae4b63cb4129d0371816272676e6596`: prueba adicional de contraste para la nota del recorrido.
+## Evidencia y sus límites
 
-## Evidencia verificada en esta sesión
+- GitHub comparado con `main` (SHA de referencia `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`): 24 commits ahead, 0 behind y 23 archivos cambiados. Ninguno fuera de `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`.
+- Batería de 24 casos: 21 casos estructurales síncronos evaluados sobre el contenido literal recuperado de GitHub (en dos grupos), sin fallos. Tres casos asíncronos (parser TypeScript, dependencias relativas, clases CSS en checkout) **no** ejecutados. No equivalen al comando completo `node --test`.
+- Test de contraste de pares explícitos en la hoja CSS conforme a 4.5:1, sin fallos. No equivale a auditoría WCAG integral.
+- Sintaxis JS básica del script de QA examinada mediante parser aislado. El propio script Playwright no se ha ejecutado.
+- Ninguna ejecución GitHub Actions ni estado CI reportado para la rama.
+- No se creó worktree independiente; sin autenticación de clonación del repositorio privado desde el entorno local.
+- No se realizó merge ni despliegue; producción sin cambios.
 
-- GitHub: 20 commits por delante de `main`, 0 por detrás; 23 archivos en el diff, todos de `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. No hay merge ni despliegue.
-- 17 casos estructurales sin fallos, evaluados en dos grupos sobre texto exacto leído de GitHub mediante un evaluador aislado. Esto **no** es una ejecución de `node --test`. Los otros 3 casos de pruebas asíncronas de TypeScript/importaciones/CSS requieren el checkout completo y no se ejecutaron.
-- Contraste WCAG AA matemático para cinco combinaciones verificadas: razones 5.57, 5.58, 5.65, 4.67 y 5.40 (todas al menos 4.5:1). No equivale a auditoría WCAG integral.
-- Revisión de referencias a estilos: 160 usos entre 10 componentes principales y otras 75 referencias en componentes complementarios consultados; sin clases faltantes en los grupos observados. Las pruebas definitivas en checkout quedan pendientes.
-- Sintaxis básica del script QA validada mediante parser JS aislado tras separar imports; script de navegador **no ejecutado**.
-- Sin ejecuciones ni estados CI en GitHub Actions para la rama en esta comprobación.
-- Acceso de terminal al repositorio privado continúa bloqueado por DNS; no hay worktree independiente ni Next.js instalado en esta sesión.
+## Pendientes P0 y P1
 
-## Pendientes obligatorios antes de declarar 100%
+1. En checkout/worktree independiente, ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck` y `npm run build`. Corregir errores reales que aparezcan.
+2. Ejecutar en entorno local (o preview autorizado) el script `app/(public)/garciloga/qa/browser-smoke.mjs` de solo lectura; revisar capturas reales de 11 rutas × 5 tamaños × 3 navegadores. El script evita llamadas HTTP de escritura, pero no se ha ejecutado aquí.
+3. Probar accesibilidad real con axe, lector de pantalla y navegación por teclado, zoom 200/400%, modo de alto contraste y movimiento reducido.
+4. Medir LCP, INP, CLS, Lighthouse sin inventar puntuaciones.
+5. Dependencia externa del frente: `app/components/vivo-shell.tsx` del shell global no reconoce estas rutas como públicas para usuarios autenticados. Requiere coordinación con propietario; **no editar desde Frente 6**.
+6. Revisar copy comercial y permisos de uso reales con los propietarios antes de cualquier publicación o indexación.
+7. Vista previa de Vercel sólo con autorización expresa. No merges ni despliegues comerciales por defecto.
 
-1. En worktree real independiente: ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`; corregir errores observados.
-2. Ejecutar `qa/browser-smoke.mjs` en local o preview explícitamente autorizada para Chromium, Firefox y WebKit, 320/375/768/1024/1440, y revisar capturas.
-3. Auditoría accesible real con teclado, zoom 200%/400%, NVDA/VoiceOver y axe. Registrar hallazgos y correcciones.
-4. Medir Lighthouse y Core Web Vitals (LCP, INP, CLS), sin estimaciones no verificadas.
-5. Coordinar con el propietario de `app/components/vivo-shell.tsx` para dar tratamiento público a `/garciloga` en sesiones autenticadas. No editar shell desde este frente.
-6. Revisar afirmaciones comerciales y disponibilidad con los propietarios de los módulos antes de liberar una experiencia pública; conservar diferencia entre demostración y producto activo.
-7. Sólo preparar/desplegar una vista previa en Vercel con autorización explícita del usuario. No merge, no despliegue de producción.
+## Continúa
 
-## Continuidad
+Cuando el usuario escriba «Continúa»: recuperar los HEAD y el checkpoint reales, no repetir tareas completadas; trabajar solo en `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. Guardar commits y actualizar este archivo. Declarar `terminado` exclusivamente después de ejecutar y verificar las pruebas pendientes y completar el alcance.
 
-Al recibir «Continúa», volver a leer este checkpoint, los archivos reales y los HEAD de `main` y `workstream/public-experience`. Respetar la propiedad exclusiva de `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. Priorizar tareas concretas desbloqueadas sin repetir trabajo y sin alterar CSS, configuración ni lógica compartida.
-
-**Estado: avances incrementales conservados; verificación de ejecución y revisión visual pendientes. No terminado.**
+**Estado actual: implementación incremental guardada, QA integral pendiente. No terminado.**
