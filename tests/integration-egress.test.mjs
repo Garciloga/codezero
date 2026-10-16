@@ -140,3 +140,23 @@ test("temporary DNS resolver errors remain retryable, unsafe DNS answers never r
  await assert.rejects(denyDns("https://partner.example/",options),
    {code:"EGRESS_DENIED",retryable:false});
 });
+
+test("permanent DNS and response-size denials survive the full webhook handler",async()=>{
+  for(const scenario of [
+    {name:"private-ip",records:[{family:4,address:"169.254.169.254"}],expected:"EGRESS_DENIED"},
+    {name:"overlarge-response",records:[{family:4,address:"8.8.8.8"}],expected:"EGRESS_RESPONSE_LIMIT"},
+  ]){
+    const h=makeRequestHarness({responseBody:"x".repeat(20000)});
+    const handler=makeHardenedOutboundWebhookHandler({
+      allowHosts:["partner.example"],
+      authorizeEgress:async()=>true,
+      resolveSecret:async()=>secret,
+      resolveHost:async()=>scenario.records,
+      requestImpl:h.requestImpl,
+    });
+    await assert.rejects(handler({
+      tenantId:"org-a",event:{id:"evt"},idempotencyKey:"org-a:flow:evt",
+      configuration:{endpoint:"https://partner.example",secretRef:"vault-ref"},
+    }),{code:scenario.expected,retryable:false},scenario.name);
+  }
+});
