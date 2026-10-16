@@ -1,0 +1,99 @@
+export const CRM_STAGES = ["qualification","discovery","proposal","negotiation","won","lost"] as const;
+export const CRM_LIFECYCLES = ["prospect","onboarding","customer","inactive"] as const;
+export const CRM_ACTIVITY_KINDS = ["call","meeting","email","note"] as const;
+export const CRM_TASK_STATES = ["open","done"] as const;
+
+export class CrmValidationError extends Error {
+  constructor(message: string) { super(message); this.name = "CrmValidationError"; }
+}
+
+const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function crmText(value: unknown, max: number, label: string, required = true): string | null {
+  if (typeof value !== "string") {
+    if (!required && (value === undefined || value === null)) return null;
+    throw new CrmValidationError(label + ": tipo inválido");
+  }
+  const text = value.normalize("NFC").trim();
+  if ((!text && required) || text.length > max || UNSAFE.test(text)) {
+    throw new CrmValidationError(label + ": valor inválido");
+  }
+  return text || null;
+}
+
+export function crmUuid(value: unknown, label: string, required = true): string | null {
+  if (!required && (value === null || value === undefined || value === "")) return null;
+  if (typeof value !== "string" || !UUID.test(value)) throw new CrmValidationError(label + ": UUID inválido");
+  return value.toLowerCase();
+}
+
+export function crmEnum<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
+  if (typeof value !== "string" || !allowed.includes(value as T)) throw new CrmValidationError(label + ": opción inválida");
+  return value as T;
+}
+
+export function crmEmail(value: unknown): string {
+  const text = crmText(value, 200, "correo")!;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(text)) throw new CrmValidationError("correo: formato inválido");
+  return text.toLowerCase();
+}
+
+export function crmAmountCents(value: unknown): number {
+  if (typeof value !== "string" || !/^(0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(value)) {
+    throw new CrmValidationError("monto: inválido");
+  }
+  const [whole, fraction = ""] = value.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+}
+
+export function crmDate(value: unknown, label: string, required = false): string | null {
+  if (!required && (value === "" || value === null || value === undefined)) return null;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new CrmValidationError(label + ": fecha inválida");
+  const timestamp = Date.parse(value + "T00:00:00Z");
+  if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) {
+    throw new CrmValidationError(label + ": fecha inexistente");
+  }
+  return value;
+}
+
+export function crmContactEmail(value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  return crmEmail(value);
+}
+
+/** A preliminary, explainable commercial-signal score, not an inferred NPS or product-adoption metric. */
+export function crmCommercialSignals(input: {
+  lastInteractionAt?: string | null;
+  overdueOpenTasks: number;
+  renewalOn?: string | null;
+  hasActiveRenewalOpportunity: boolean;
+}, today: string): { score: number | null; risk: "unknown" | "low" | "medium" | "high"; reasons: string[] } {
+  const asOf = crmDate(today, "hoy", true)!;
+  const current = Date.parse(asOf + "T00:00:00Z");
+  if (!input.lastInteractionAt && !input.renewalOn && input.overdueOpenTasks === 0) {
+    return { score: null, risk: "unknown", reasons: ["No hay señales comerciales suficientes"] };
+  }
+  let score = 100;
+  const reasons: string[] = [];
+  if (input.lastInteractionAt) {
+    const last = Date.parse(input.lastInteractionAt);
+    if (Number.isFinite(last) && last <= current) {
+      const inactiveDays = Math.floor((current - last) / 86400000);
+      if (inactiveDays >= 60) { score -= 45; reasons.push("Más de 60 días sin interacción"); }
+      else if (inactiveDays >= 30) { score -= 25; reasons.push("Más de 30 días sin interacción"); }
+    }
+  }
+  const overdue = Math.min(3, Math.max(0, Math.trunc(input.overdueOpenTasks)));
+  if (overdue) { score -= overdue * 10; reasons.push(overdue + " tareas vencidas abiertas"); }
+  if (input.renewalOn) {
+    const renewal = Date.parse(crmDate(input.renewalOn, "renovación", true)! + "T00:00:00Z");
+    const days = Math.ceil((renewal - current) / 86400000);
+    if (days <= 45 && !input.hasActiveRenewalOpportunity) {
+      score -= 20;
+      reasons.push("Renovación próxima o vencida sin oportunidad activa");
+    }
+  }
+  score = Math.max(0, score);
+  return { score, risk: score < 50 ? "high" : score < 75 ? "medium" : "low", reasons };
+}
