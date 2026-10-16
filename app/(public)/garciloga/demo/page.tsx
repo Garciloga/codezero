@@ -14,7 +14,7 @@ export default async function PublicDemo({searchParams}:{searchParams:Promise<{a
   const query = await searchParams;
   return <main className={styles.main}>
     <section className={styles.pageIntro}><p className={styles.eyebrow}>Experiencia interactiva</p><h1>Descubre cómo <em>se vería trabajar aquí.</em></h1><p>Elige un módulo, inspecciona los registros de ejemplo y avanza por el recorrido guiado. Todo ocurre en tu navegador con datos inventados.</p></section>
-    <DemoSandbox initialArea={query.area} />
+    <DemoSandbox key={query.area ?? "personas"} initialArea={query.area} />
     <div className={styles.afterDemo}><p>Esta demo no procesa información empresarial, no crea cuentas ni simula cobros.</p><Link href="/garciloga/contacto" className={styles.textLink}>Conversar sobre Garciloga <span aria-hidden="true">→</span></Link></div>
   </main>;
 }

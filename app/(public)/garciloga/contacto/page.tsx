@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { publicShowcaseRobots } from "../seo";
 import Link from "next/link";
 import styles from "../showcase.module.css";
 
 export const metadata: Metadata = {
   title: "Contacto empresarial | Garciloga",
   description: "Conversa sobre la plataforma Garciloga, sus demostraciones y su visión empresarial.",
-  alternates: { canonical: "/garciloga/contacto" }
+  alternates: { canonical: "/garciloga/contacto" },
+  robots: publicShowcaseRobots(),
+  openGraph: { title: "Contacto empresarial · Garciloga", description: "Solicita información sobre la visión empresarial de Garciloga.", url: "/garciloga/contacto", type: "website" }
 };
 
 export default function GarcilogaContact() {

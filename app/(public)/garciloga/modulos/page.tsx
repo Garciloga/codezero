@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicShowcaseRobots } from "../seo";
 import Link from "next/link";
 import { PRODUCT_AREAS } from "../content";
 import styles from "../showcase.module.css";
@@ -6,7 +7,9 @@ import styles from "../showcase.module.css";
 export const metadata: Metadata = {
   title: "Módulos empresariales | Garciloga",
   description: "Conoce la visión de módulos de Recursos Humanos, CRM, formación y soporte de Garciloga.",
-  alternates: { canonical: "/garciloga/modulos" }
+  alternates: { canonical: "/garciloga/modulos" },
+  robots: publicShowcaseRobots(),
+  openGraph: { title: "Módulos empresariales · Garciloga", description: "Explora personas, CRM, formación y soporte en el ecosistema Garciloga.", url: "/garciloga/modulos", type: "website" }
 };
 
 export default function ModulesShowcase() {

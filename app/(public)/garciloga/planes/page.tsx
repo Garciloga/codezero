@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicShowcaseRobots } from "../seo";
 import Link from "next/link";
 import { getPublicPlans } from "../../../../lib/public-plans-server";
 import { planLimit, planPrice } from "../../../../lib/public-plans";
@@ -7,7 +8,9 @@ import styles from "../showcase.module.css";
 export const metadata: Metadata = {
   title: "Planes y opciones | Garciloga",
   description: "Consulta la comparación de los planes publicados de aprendizaje de Garciloga y sus límites mensuales.",
-  alternates: { canonical: "/garciloga/planes" }
+  alternates: { canonical: "/garciloga/planes" },
+  robots: publicShowcaseRobots(),
+  openGraph: { title: "Planes y opciones · Garciloga", description: "Compara límites de los planes de aprendizaje publicados.", url: "/garciloga/planes", type: "website" }
 };
 
 const planNames = { free:"Free", starter:"Starter", pro:"Pro" } as const;

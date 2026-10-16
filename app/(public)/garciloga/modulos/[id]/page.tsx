@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicShowcaseRobots } from "../../seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PRODUCT_AREAS } from "../../content";
@@ -22,6 +23,7 @@ export async function generateMetadata({params}: PageProps): Promise<Metadata> {
     title: area.name + " | Garciloga",
     description: area.description,
     alternates: { canonical: "/garciloga/modulos/" + id },
+    robots: publicShowcaseRobots(),
     openGraph: { title: area.name + " · Garciloga", description: area.description, url: "/garciloga/modulos/" + id, type: "website" }
   };
 }

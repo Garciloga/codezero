@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicShowcaseRobots } from "./seo";
 import Link from "next/link";
 import { PRODUCT_AREAS } from "./content";
 import styles from "./showcase.module.css";
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   title: "Experiencia empresarial | Garciloga",
   description: "Explora la visión de Garciloga para personas, clientes, aprendizaje y soporte mediante vistas de demostración.",
   alternates: { canonical: "/garciloga" },
+  robots: publicShowcaseRobots(),
   openGraph: { title: "Garciloga · Experiencia empresarial", description: "Conoce los módulos y recorre demostraciones visuales con información ficticia.", type: "website", url: "/garciloga" }
 };
 

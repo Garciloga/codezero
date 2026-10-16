@@ -29,6 +29,7 @@ test("demo is explicitly fictional and never calls an API or writes user data", 
   assert.match(client, /use client/);
   assert.match(client, /aria-selected/);
   assert.match(page, /initialArea={query.area}/);
+  assert.match(page, /key={query.area/);
   assert.match(client, /areas.find\(candidate => candidate === initialArea\)/);
   assert.match(client, /ArrowRight/);
   assert.match(client, /aria-pressed/);
@@ -92,4 +93,15 @@ test("decision exercises are fictional, mutually exclusive and do not store resp
   assert.match(ui, /setAnswer\(null\)/);
   assert.match(ui, /decision\.correct/);
   assert.doesNotMatch(ui, /fetch\(|localStorage|sessionStorage|supabase/i);
+});
+
+test("marketing experience is not indexed before an explicit SEO release switch", () => {
+  const seo = file(area + "seo.ts");
+  assert.match(seo, /GARCILOGA_PUBLIC_EXPERIENCE_INDEX/);
+  assert.match(seo, /index: false/);
+  assert.match(seo, /follow: false/);
+  for (const path of ["page.tsx","modulos/page.tsx","modulos/[id]/page.tsx","planes/page.tsx","contacto/page.tsx"]) {
+    assert.match(file(area + path), /publicShowcaseRobots\(\)/);
+  }
+  assert.match(file(area + "demo/page.tsx"), /index: false/);
 });

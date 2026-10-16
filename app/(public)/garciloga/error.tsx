@@ -1,14 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 import styles from "./showcase.module.css";
 
-export default function ShowcaseError({error, reset}: {error: Error & {digest?: string}; reset: () => void}) {
-  useEffect(() => {
-    // Do not report or expose personal data or error internals in the public experience.
-    void error;
-  }, [error]);
+export default function ShowcaseError({reset}: {error: Error & {digest?: string}; reset: () => void}) {
   return <main className={styles.main}>
     <div className={styles.errorPanel} role="alert">
       <p className={styles.eyebrow}>La página no está disponible</p>
