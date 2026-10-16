@@ -102,6 +102,26 @@ try {
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
   [A,employee,prepared.rows[0].request_id,uuid(998),verified,"ana@example.com"]),
   "Identity invitation ID cannot be forged");
+ // Authorization must be based on a still-valid recorded acceptance.
+ await db.exec("reset role");
+ await db.query("update public.organization_invitations set revoked_at=now() where id=$1",
+  [identityInvitation]);
+ await db.exec("set role service_role");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
+  "revoked Identity invitation cannot activate an employee");
+ await db.exec("reset role");
+ await db.query("update public.organization_invitations set revoked_at=null,accepted_at=now()-interval '1 day' where id=$1",
+  [identityInvitation]);
+ await db.exec("set role service_role");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
+  "Identity acceptance predating HR intention is not valid proof");
+ await db.exec("reset role");
+ await db.query("update public.organization_invitations set accepted_at=now() where id=$1",[identityInvitation]);
+ await db.exec("set role service_role");
  const acknowledged=await db.query(
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6) as v",
   [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]);
