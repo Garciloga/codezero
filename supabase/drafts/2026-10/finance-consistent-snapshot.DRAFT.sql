@@ -27,6 +27,9 @@ BEGIN
   ORDER BY operation_date DESC,id DESC
   LIMIT 20001
  ) AS e;
+ IF jsonb_array_length(v_rows) > 20000 THEN
+  RAISE EXCEPTION 'FINANCE_REPORT_LIMIT_EXCEEDED' USING ERRCODE = '54000';
+ END IF;
  RETURN v_rows;
 END
 $finance_entries$;
@@ -35,15 +38,23 @@ GRANT EXECUTE ON FUNCTION public.finance_entries_consistent_snapshot(text) TO se
 
 CREATE OR REPLACE FUNCTION public.finance_obligations_consistent_snapshot()
 RETURNS jsonb
-LANGUAGE sql STABLE SECURITY INVOKER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = ''
 AS $finance_obligations$
+DECLARE v_rows jsonb;
+BEGIN
  SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY o.due_date ASC,o.id ASC),'[]'::jsonb)
+ INTO v_rows
  FROM (
   SELECT id,direction,counterparty,description,amount_total,amount_paid,due_date,state
   FROM public.finance_obligations
   ORDER BY due_date ASC,id ASC
   LIMIT 20001
- ) AS o
+ ) AS o;
+ IF jsonb_array_length(v_rows) > 20000 THEN
+  RAISE EXCEPTION 'FINANCE_REPORT_LIMIT_EXCEEDED' USING ERRCODE = '54000';
+ END IF;
+ RETURN v_rows;
+END
 $finance_obligations$;
 REVOKE ALL ON FUNCTION public.finance_obligations_consistent_snapshot() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.finance_obligations_consistent_snapshot() TO service_role;

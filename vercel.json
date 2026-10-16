@@ -12,7 +12,8 @@
       "gpt-work/finance-payment-idempotency-20261015": false,
       "gpt/finance-obligation-create-idempotency-20261015": false,
       "gpt/finance-integrated-reporting-idempotency-20261015": false,
-      "gpt/finance-consistent-snapshot-20261015": false
+      "gpt/finance-consistent-snapshot-20261015": false,
+      "gpt/finance-fast-track-cycles-5-10-20261015": false
     }
   },
   "buildCommand": "npm test && npm run build"

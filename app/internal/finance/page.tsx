@@ -6,7 +6,7 @@ import {getServerUser} from '../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../lib/admin';
 import {getInternalAccess} from '../../../lib/internal-access';
 import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
-import {loadFinanceSnapshot,mexicoCityDate} from '../../../lib/finance-reporting';
+import {loadFinanceSnapshot,isFinanceEntrySnapshotRow,mexicoCityDate} from '../../../lib/finance-reporting';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {forecastCopy} from '../../../lib/localization/finance-planning';
@@ -19,7 +19,8 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  const month=params.month&&/^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)?params.month:mexicoCityDate().slice(0,7);
  // One STABLE PostgreSQL query, not several paged requests with shifting rows.
  const data=await loadFinanceSnapshot<FinanceEntry>(
-   ()=>createAdminSupabase().rpc('finance_entries_consistent_snapshot',{p_month:month}));
+   ()=>createAdminSupabase().rpc('finance_entries_consistent_snapshot',{p_month:month}),
+   isFinanceEntrySnapshotRow);
  const limited=data.length>500,entries=data.slice(0,500) as FinanceEntry[],s=financeSummary(data as FinanceEntry[]);
  const mxn=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
  const metrics=[

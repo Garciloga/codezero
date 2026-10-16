@@ -3,19 +3,21 @@ import {createAdminSupabase} from '../../../../../lib/admin';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {requireInternalPermission} from '../../../../../lib/internal-access';
 import {computeEntry,type RetentionCode} from '../../../../../lib/finance-mx';
-import {isTrustedBrowserRequest} from '../../../../../lib/security';
+import {isTrustedFinanceBrowserRequest} from '../../../../../lib/security';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
+import {validFinanceFormFields} from '../../../../../lib/finance-form-fields';
+import {financeRpcFailure} from '../../../../../lib/finance-rpc-errors';
 export async function POST(req:Request){
  if(!internalCenterEnabled())return Response.json({error:'NOT_FOUND'},{status:404});
-  if(!isTrustedBrowserRequest(req))return Response.json({error:'INVALID_ORIGIN'},{status:403});
+  if(!isTrustedFinanceBrowserRequest(req))return Response.json({error:'INVALID_ORIGIN'},{status:403});
   const {data:{user}}=await getServerUser();
   if(!user)return Response.json({error:'UNAUTHENTICATED'},{status:401});
   try{await requireInternalPermission(user.id,'finance.write');}catch{return Response.json({error:'FORBIDDEN'},{status:403});}
   const limit=await consumeRateLimit('finance-entry:'+user.id,30,600);
   if(!limit.allowed)return Response.json({error:'RATE_LIMITED'},{status:429});
   const form=await boundedForm(req,4096).catch(()=>null);
-  if(!form)return Response.json({error:'INVALID_REQUEST'},{status:400});
+  if(!form||!validFinanceFormFields(form,'entry'))return Response.json({error:'INVALID_REQUEST'},{status:400});
   const date=String(form.get('operation_date')??'');
   const desc=String(form.get('description')??'').trim();
   const kind=String(form.get('kind')??'');
@@ -42,7 +44,8 @@ export async function POST(req:Request){
     p_withheld_isr:e.withheld_isr,p_withheld_iva:e.withheld_iva,p_actor:user.id,
     p_request_key:requestKey
   });
-  if(error?.code==='23505')return Response.json({error:'IDEMPOTENCY_CONFLICT'},{status:409});
-  if(error||!entryId)return Response.json({error:'ENTRY_FAILED'},{status:500});
+  const failure=financeRpcFailure(error);
+  if(failure)return failure;
+  if(!entryId)return Response.json({error:'FINANCE_SERVICE_UNAVAILABLE'},{status:503});
   return Response.redirect(new URL('/internal/finance?created=1',req.url),303);
 }
