@@ -20,6 +20,14 @@ test("HR activation requires matching verified Auth email, membership and reques
    "i.id=p_intent", "i.employee_id=p_employee","i.organization_id=p_org",
    "m.organization_id=p_org","m.user_id=p_user","m.active",
    "p.status='active'","o.active",
+   "identity_invitation.id=p_identity_invitation",
+   "identity_invitation.organization_id=p_org",
+   "identity_invitation.email=v_email",
+   "identity_invitation.accepted_user_id=p_user",
+   "identity_invitation.accepted_at is not null",
+   "identity_invitation.revoked_at is null",
+   "identity_invitation.accepted_at >= intent.created_at",
+   "HR_IDENTITY_INVITATION_NOT_ACCEPTED",
    "HR_IDENTITY_UNVERIFIED_EMAIL","HR_IDENTITY_MEMBERSHIP_REQUIRED",
   ]) assert.ok(sql.includes(gate),gate);
 });
@@ -36,10 +44,22 @@ test("disposable DB fixture checks client denial, trusted activation, replay and
    "trusted callback rejects mismatched email",
    "verified Identity acknowledgment activates pending employee",
    "verified callback retry is idempotent",
+   "unaccepted Identity invitation cannot activate HR employee",
+   "Identity invitation ID cannot be forged",
    "Identity email must actually be confirmed in Auth",
    "unrecognized invitation intent cannot be accepted",
    "cross-tenant Identity acknowledgment is rejected",
    "select public.hr_terminate_employee",
    "select public.hr_reactivate_employee",
   ]) assert.ok(fixture.includes(word),word);
+});
+
+test("only the exact six-argument, service-only invitation acceptance contract is exposed",()=>{
+  const signature=/uuid,uuid,uuid,uuid,uuid,text/g;
+  assert.equal((sql.match(signature)??[]).length,2,"revoked and granted signature must agree");
+  assert.doesNotMatch(sql,/uuid,uuid,uuid,uuid,text\s*\)/);
+  assert.match(sql,/e\.data->>'identityInvitationId'=p_identity_invitation::text/);
+  assert.match(sql,/e\.data->>'requestId'=p_intent::text/);
+  assert.match(sql,/'identityInvitationId',p_identity_invitation,'requestId',p_intent/);
+  assert.match(fixture,/create table public\.organization_invitations/);
 });
