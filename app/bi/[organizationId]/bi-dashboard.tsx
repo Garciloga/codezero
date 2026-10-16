@@ -3,13 +3,8 @@ import {useState} from 'react';
 import Link from 'next/link';
 import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
 import styles from './bi-dashboard.module.css';
+import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
 
-function display(value:number|null,key:string){
- if(value===null)return 'Sin datos';
- return key==='revenue_cents'
-  ?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value/100)
-  :new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(value);
-}
 export default function BIDashboard({report,organizationName}:{report:Omit<BIReport,'observations'>;organizationName:string}){
  const [metric,setMetric]=useState<MeasureKey>('activity_events');
  const [index,setIndex]=useState(Math.max(0,report.trend.length-1));
