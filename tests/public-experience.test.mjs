@@ -657,3 +657,25 @@ test("browser QA exercises copied preview URL and manual fallback without sendin
   assert.match(qa, /getByRole\("textbox", \{ name: "Enlace de ejemplo para copiar" \}\)/);
   assert.match(qa, /sharedLink/);
 });
+
+
+test("sharing denies unknown module or story IDs before reaching the clipboard", () => {
+  const share = file(area + "share-preview-link.tsx");
+  assert.match(share, /PRODUCT_AREAS/);
+  assert.match(share, /STORY_STEPS/);
+  assert.match(share, /new Set\(PRODUCT_AREAS\.map\(item => item\.id\)\)/);
+  assert.match(share, /new Set\(STORY_STEPS\.map\(item => item\.id\)\)/);
+  assert.match(share, /if \(!ALLOWED_SHARE_IDS\[kind\]\.has\(value\)\)/);
+  assert.match(share, /setCopyState\("invalid"\)/);
+  assert.match(share, /Esta vista no tiene un enlace compartible/);
+  assert.ok(share.indexOf("ALLOWED_SHARE_IDS[kind].has(value)") < share.indexOf("navigator.clipboard"));
+});
+
+test("mobile journey keeps the visual reading order equal to the semantic DOM order", () => {
+  const css = file(area + "showcase.module.css");
+  const story = file(area + "recorrido/story.tsx");
+  assert.match(css, /\.journeyMock\{order:0\}/);
+  assert.doesNotMatch(css, /\.journeyMock\{order:-1\}/);
+  assert.ok(story.indexOf('className={styles.journeyNarrative}') <
+    story.indexOf('className={styles.journeyMock}'));
+});
