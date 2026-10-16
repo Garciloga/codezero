@@ -1,4 +1,4 @@
-import { crmCommercialSignals, crmDate } from "./domain";
+import { crmCommercialSignals, crmDate } from "./domain.ts";
 
 export type CrmEvidence = {
   adoptionPercent?: number | null;
