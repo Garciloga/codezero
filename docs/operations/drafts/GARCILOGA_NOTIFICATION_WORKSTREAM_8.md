@@ -46,3 +46,10 @@
 Sigue sin autorización de despliegue y sin modificaciones a Supabase alojado; el SQL continúa fuera de `supabase/migrations/`.
 
 - Corrección del validador UTC: se rechazan fechas inexistentes o normalizadas automáticamente (por ejemplo, 31 de febrero y hora 24:00). Regresión con milisegundos válidos; seis pruebas puras ejecutadas y aprobadas con Node sobre blobs cotejados por SHA.
+
+### Siguiente ciclo — cuota concurrente y exclusión tras rebote/queja
+- Se detectó y corrigió en el worker una carrera: el SELECT de mensajes en 24 horas no impedía que dos trabajadores simultáneos superaran diez entregas/intentos. Nuevo RPC reserve_notification_email_quota(p_id,p_attempt) en SQL BORRADOR, usando PRIMARY KEY (user_id,quota_day) y INSERT ... ON CONFLICT DO UPDATE ... WHERE reserved_count<10, transaccional. Se reserva por intento (no por trabajo completo), con unicidad (job_id,attempt_no) para que una repetición no consuma cuota dos veces. La fecha de cuota se calcula en UTC. Cada retry constituye un nuevo intento y requiere cuota.
+- Si no existe cuota, el trabajo pasa a suppressed con motivo DAILY_LIMIT; si el RPC no está accesible, se aplica un reintento limitado y no se llama al proveedor.
+- Tras recibirse en QA una confirmación de bounced o complained, se registra una supresión por user_id en notification_email_suppressions (backend only, RLS, sin correo electrónico almacenado). Los eventos de queja tienen precedencia sobre rebotes. La preferencia opt-in por sí sola NO revoca la supresión. Se valida al encolar y otra vez al despachar, antes de consumir cuota. La pantalla de preferencias informa de la pausa en cuatro idiomas.
+- Permanecen pendientes la política de desbloqueo acreditada, las pruebas contra PostgreSQL local con 10+ workers simultáneos, la retención aprobada y la ejecución real de tests completos y typecheck. No son controles certificados hasta esas pruebas.
+- No se aplicó SQL alojado, no se modificaron las migraciones ni se habilitó correo real.

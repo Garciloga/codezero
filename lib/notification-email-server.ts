@@ -10,7 +10,7 @@ import {
  notificationEmailTemplate,validNotificationKey,validNotificationUser
 } from './notification-email-policy.mjs';
 
-type EnqueueResult='disabled'|'invalid'|'not_opted_in'|'not_authorized'|'queued'|'duplicate'|'unavailable';
+type EnqueueResult='disabled'|'invalid'|'not_opted_in'|'not_authorized'|'suppressed'|'queued'|'duplicate'|'unavailable';
 type ClaimedEmail={id:string;user_id:string;organization_id:string|null;event_key:string;category:string;attempts:number};
 const TABLE='notification_email_outbox';
 const noCache={'Cache-Control':'private, no-store'};
@@ -39,9 +39,14 @@ export async function queueNotificationEmail(
    if(m.error||o.error)return 'unavailable';
    if(!canDeliverNotificationOrganization(m.data,o.data))return 'not_authorized';
   }
-  const {data:p,error:prefError}=await admin.from('notification_email_preferences')
-   .select('opted_in,enabled_types').eq('user_id',userId).maybeSingle();
-  if(prefError)return 'unavailable';
+  const [pref,blocked]=await Promise.all([
+   admin.from('notification_email_preferences').select('opted_in,enabled_types')
+    .eq('user_id',userId).maybeSingle(),
+   admin.from('notification_email_suppressions').select('user_id').eq('user_id',userId).maybeSingle()
+  ]);
+  if(pref.error||blocked.error)return 'unavailable';
+  if(blocked.data)return 'suppressed';
+  const p=pref.data;
   if(!p?.opted_in||!Array.isArray(p.enabled_types)||!p.enabled_types.includes(category))return 'not_opted_in';
   const {error}=await admin.from(TABLE).insert({
    user_id:userId,category,event_key:eventKey,organization_id:organizationId,
@@ -85,10 +90,11 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
  const origin=safeOrigin(process.env.NEXT_PUBLIC_APP_URL);
  for(const job of batch as ClaimedEmail[]){
   try{
-   const [pref,profile,userResult]=await Promise.all([
+   const [pref,profile,userResult,blocked]=await Promise.all([
     admin.from('notification_email_preferences').select('opted_in,enabled_types,locale').eq('user_id',job.user_id).maybeSingle(),
     admin.from('profiles').select('status').eq('id',job.user_id).maybeSingle(),
-    admin.auth.admin.getUserById(job.user_id)
+    admin.auth.admin.getUserById(job.user_id),
+    admin.from('notification_email_suppressions').select('user_id').eq('user_id',job.user_id).maybeSingle()
    ]);
    const recipient=userResult.data?.user?.email;
    if(job.organization_id){
@@ -103,20 +109,16 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
      result.suppressed++;continue;
     }
    }
-   if(pref.error||profile.error||userResult.error)throw Error('LOOKUP_UNAVAILABLE');
+   if(pref.error||profile.error||userResult.error||blocked.error)throw Error('LOOKUP_UNAVAILABLE');
+   if(blocked.data){
+    if(!await updateClaim(admin,job,'suppressed',{last_error_code:'DELIVERY_BLOCKED'}))throw Error('UPDATE_FAILED');
+    result.suppressed++;continue;
+   }
    const eligible=Boolean(pref.data?.opted_in&&pref.data.enabled_types?.includes(job.category)
     &&profile.data?.status==='active'&&userResult.data?.user?.email_confirmed_at
     &&recipient&&approvedEmailRecipient(recipient)&&origin&&isEmailNoticeType(job.category));
    if(!eligible){
     if(!await updateClaim(admin,job,'suppressed',{last_error_code:'NOT_ELIGIBLE'}))throw Error('UPDATE_FAILED');
-    result.suppressed++;continue;
-   }
-   const {count,error:countError}=await admin.from(TABLE)
-    .select('id',{head:true,count:'exact'}).eq('user_id',job.user_id)
-    .in('status',['accepted','simulated']).gte('created_at',new Date(Date.now()-86400000).toISOString());
-   if(countError)throw Error('COUNT_UNAVAILABLE');
-   if((count??0)>=10){
-    if(!await updateClaim(admin,job,'suppressed',{last_error_code:'DAILY_LIMIT'}))throw Error('UPDATE_FAILED');
     result.suppressed++;continue;
    }
    const locale=validNotificationLocale(pref.data?.locale)?pref.data!.locale:'es';
@@ -128,6 +130,16 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     if(overrideError)throw Error('LOOKUP_UNAVAILABLE');
     if(override)rendered=renderNotificationOverride(override,origin!);
    }
+   // Atomic reservation per (user, UTC day, job, attempt): concurrent workers cannot bypass 10.
+   // Reserve only after validation and rendering, immediately before delivery.
+   const {data:reserved,error:quotaError}=await admin.rpc('reserve_notification_email_quota',{
+    p_id:job.id,p_attempt:job.attempts
+   });
+   if(quotaError)throw Error('QUOTA_UNAVAILABLE');
+   if(reserved!==true){
+    if(!await updateClaim(admin,job,'suppressed',{last_error_code:'DAILY_LIMIT'}))throw Error('UPDATE_FAILED');
+    result.suppressed++;continue;
+   }
    const sent=await sendNotificationEmail({id:job.id,recipient:recipient!,subject:rendered.subject,text:rendered.text});
    if(sent.status==='simulated'){
     if(!await updateClaim(admin,job,'simulated',{last_error_code:null}))throw Error('UPDATE_FAILED');
@@ -136,7 +148,7 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
    if(!await updateClaim(admin,job,'accepted',{provider_id:sent.providerId,accepted_at:new Date().toISOString(),last_error_code:null}))throw Error('UPDATE_FAILED');
    result.accepted++;
   }catch(err){
-   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','COUNT_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_REJECTED','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
+   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_REJECTED','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
    try{if(await markFailed(admin,job,code))result.retried++;else result.failed++;}
    catch{result.failed++;}
   }

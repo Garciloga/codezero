@@ -148,14 +148,14 @@ grant all on public.notification_email_receipts to service_role;
 create or replace function public.record_notification_email_receipt(
  p_event_id text,p_provider_id text,p_status text
 ) returns boolean language plpgsql security invoker set search_path='' as $fn$
-declare current_id uuid; current_status text; current_attempt integer; inserted_event text;
+declare current_id uuid; current_status text; current_attempt integer; current_user_id uuid; inserted_event text;
 begin
  if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
  if p_status not in ('delivered','bounced','complained')
   or p_provider_id is null or p_provider_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'
   or p_event_id is null or p_event_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'
  then raise exception 'INVALID_RECEIPT';end if;
- select id,status,attempts into current_id,current_status,current_attempt
+ select id,status,attempts,user_id into current_id,current_status,current_attempt,current_user_id
  from public.notification_email_outbox
  where provider_id=p_provider_id and status in ('accepted','delivered','bounced','complained')
  for update;
@@ -169,7 +169,80 @@ begin
  update public.notification_email_outbox set status=p_status where id=current_id;
  insert into public.notification_email_events(job_id,attempt_no,status)
  values(current_id,current_attempt,p_status) on conflict do nothing;
+ if p_status in ('bounced','complained') then
+  insert into public.notification_email_suppressions(user_id,reason)
+  values(current_user_id,p_status)
+  on conflict(user_id) do update set
+   reason=case when public.notification_email_suppressions.reason='complained' or excluded.reason='complained'
+    then 'complained' else 'bounced' end;
+ end if;
  return true;
 end $fn$;
 revoke all on function public.record_notification_email_receipt(text,text,text) from public,anon,authenticated;
 grant execute on function public.record_notification_email_receipt(text,text,text) to service_role;
+
+-- Atomic per-user UTC daily attempt quota. Each retry is a new outbound attempt;
+-- repeating the SAME claim does not consume quota twice.
+create table if not exists public.notification_email_daily_quota(
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ quota_day date not null,
+ reserved_count integer not null check(reserved_count between 0 and 10),
+ primary key(user_id,quota_day)
+);
+create table if not exists public.notification_email_quota_reservations(
+ job_id uuid not null references public.notification_email_outbox(id) on delete cascade,
+ attempt_no integer not null check(attempt_no between 1 and 5),
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ quota_day date not null,
+ created_at timestamptz not null default now(),
+ primary key(job_id,attempt_no)
+);
+create index if not exists notification_email_quota_reservations_retention_idx
+ on public.notification_email_quota_reservations(quota_day,user_id);
+alter table public.notification_email_daily_quota enable row level security;
+alter table public.notification_email_quota_reservations enable row level security;
+revoke all on public.notification_email_daily_quota,public.notification_email_quota_reservations
+ from public,anon,authenticated;
+grant all on public.notification_email_daily_quota,public.notification_email_quota_reservations to service_role;
+create or replace function public.reserve_notification_email_quota(
+ p_id uuid,p_attempt integer
+) returns boolean language plpgsql security invoker set search_path='' as $fn$
+declare actor_id uuid; utc_day date; tally integer;
+begin
+ if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
+ if p_id is null or p_attempt not between 1 and 5 then raise exception 'INVALID_QUOTA_REQUEST';end if;
+ -- Protect against a stale/replayed reservation and serialize this specific claimed attempt.
+ select user_id into actor_id from public.notification_email_outbox
+  where id=p_id and attempts=p_attempt and status='sending' for update;
+ if actor_id is null then return false;end if;
+ if exists(
+  select 1 from public.notification_email_quota_reservations
+  where job_id=p_id and attempt_no=p_attempt
+ ) then return true;end if;
+ utc_day := (now() at time zone 'UTC')::date;
+ -- ON CONFLICT's row lock guarantees atomicity across different jobs for one user.
+ insert into public.notification_email_daily_quota(user_id,quota_day,reserved_count)
+ values(actor_id,utc_day,1)
+ on conflict(user_id,quota_day) do update
+ set reserved_count=public.notification_email_daily_quota.reserved_count+1
+ where public.notification_email_daily_quota.reserved_count<10
+ returning reserved_count into tally;
+ if tally is null then return false;end if;
+ insert into public.notification_email_quota_reservations(job_id,attempt_no,user_id,quota_day)
+ values(p_id,p_attempt,actor_id,utc_day);
+ return true;
+end $fn$;
+revoke all on function public.reserve_notification_email_quota(uuid,integer) from public,anon,authenticated;
+grant execute on function public.reserve_notification_email_quota(uuid,integer) to service_role;
+-- Daily counters and reservations require an approved retention schedule.
+
+-- Suppress future mail for a user after a known bounce or complaint.
+-- The block is not removed by re-consenting; requires an independently audited remediation workflow.
+create table if not exists public.notification_email_suppressions(
+ user_id uuid primary key references public.profiles(id) on delete cascade,
+ reason text not null check(reason in ('bounced','complained')),
+ created_at timestamptz not null default now()
+);
+alter table public.notification_email_suppressions enable row level security;
+revoke all on public.notification_email_suppressions from public,anon,authenticated;
+grant all on public.notification_email_suppressions to service_role;

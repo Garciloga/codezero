@@ -96,3 +96,37 @@ test('settings own a dedicated notifications page without edits to profile or id
  assert.match(screen,/name="opt_in"/);
  for(const locale of ['es','en','pt','fr'])assert.ok(screen.includes(locale+':{'));
 });
+
+test('quota reservations are atomic and scoped to a single claimed attempt',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ const draft=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ assert.match(worker,/rpc\('reserve_notification_email_quota'/);
+ assert.match(worker,/reserved!==true/);
+ assert.match(worker,/QUOTA_UNAVAILABLE/);
+ assert.doesNotMatch(worker,/\.in\('status',\['accepted','simulated'\]\)/);
+ assert.match(draft,/primary key\(job_id,attempt_no\)/);
+ assert.match(draft,/reserved_count between 0 and 10/);
+ assert.match(draft,/on conflict\(user_id,quota_day\) do update/);
+ assert.match(draft,/reserved_count<10/);
+ assert.match(draft,/where id=p_id and attempts=p_attempt and status='sending' for update/);
+ assert.match(draft,/current_setting\('role',true\)<>'service_role'/);
+});
+test('bounce and complaint persistently suppress future messages even with prior consent',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ assert.match(worker,/notification_email_suppressions/g);
+ assert.match(worker,/if\(blocked\.data\)return 'suppressed'/);
+ assert.match(worker,/last_error_code:'DELIVERY_BLOCKED'/);
+ assert.match(sql,/create table if not exists public\.notification_email_suppressions/);
+ assert.match(sql,/if p_status in \('bounced','complained'\) then/);
+ assert.match(sql,/when public\.notification_email_suppressions\.reason='complained'/);
+ assert.match(sql,/revoke all on public\.notification_email_suppressions from public,anon,authenticated/);
+});
+
+test('email settings disclose bounce and complaint suspension without recipient data',()=>{
+ const screen=read('app/components/notification-email-preferences.tsx');
+ assert.match(screen,/notification_email_suppressions/);
+ assert.match(screen,/suppression\.data/);
+ assert.match(screen,/role="alert"/);
+ for(const locale of ['es','en','pt','fr'])assert.ok(screen.includes(locale+':{blocked:'));
+});
