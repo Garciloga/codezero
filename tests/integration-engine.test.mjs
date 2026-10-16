@@ -119,3 +119,16 @@ test("workflows reject raw credential fields while allowing references", async (
     action:{handler:"mock.record",configuration:{secretRef:"vault-ref-1"}}
   }),actor);
 });
+
+test("lease expiry alone prevents stale settlement and exhausted attempt enters audited DLQ", async () => {
+  const store=createMemoryIntegrationStore();
+  await store.ingest(event(),[workflow("org-a",{maxAttempts:1})],10000,10,60000);
+  const [first]=await store.claimDue("org-a",10000,1,1000);
+  assert.equal(await store.settle("org-a",first.id,first.leaseId,{ok:true},11000),false);
+  assert.equal((await store.claimDue("org-a",11000,5,1000)).length,0);
+  const [dead]=await store.listRuns("org-a");
+  assert.equal(dead.status,"dead");
+  assert.equal(dead.lastError,"LEASE_EXPIRED");
+  assert.equal(dead.leaseUntil,null);
+  assert.equal(dead.history.at(-1).type,"dead");
+});
