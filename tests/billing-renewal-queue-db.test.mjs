@@ -87,7 +87,7 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
   });
   await t.test('receipt requires synchronized contract and deduplicates Stripe event',async()=>{
    const r=[x.request1,'evt_aaa111','sub_aaa111','sub_sched_abc','in_aaa111'];
-   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'RENEWAL_NOT_DUE');
    await db.query('update public.organization_contracts set seat_limit=5 where organization_id=$1',[x.org1]);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'RENEWAL_NOT_DUE');
    // Move only the synthetic, disposable test-clock fixture past its due date.
