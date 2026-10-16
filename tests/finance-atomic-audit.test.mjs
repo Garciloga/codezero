@@ -42,7 +42,8 @@ test('obligation creation is idempotent across UI, route and invoker RPC',()=>{
   assert.match(ui,/<input type="hidden" name="request_key" value=\{randomUUID\(\)\}\/\>/);
   assert.match(route,/!dateOk\(due\)\|\|!idOk\(requestKey\)/);
   assert.match(route,/p_request_key:requestKey/);
-  assert.match(route,/error\?\.code==='23505'/);
+  assert.match(route,/financeRpcFailure\(error\)/);
+  assert.match(read('lib/finance-rpc-errors.ts'),/error\.code==='23505'/);
   assert.match(sql,/request_key uuid NOT NULL UNIQUE/);
   assert.match(sql,/DROP FUNCTION IF EXISTS public\.finance_create_manual_obligation\(text,text,text,numeric,date,uuid\)/);
   assert.match(sql,/previous_obligation\.created_by/);
