@@ -39,7 +39,9 @@ RETURNS TABLE(obligation_id uuid, paid_total numeric, remaining numeric)
 LANGUAGE plpgsql SECURITY INVOKER
 SET search_path = ''
 AS $$
-DECLARE row_data public.finance_obligations%ROWTYPE;
+DECLARE
+ row_data public.finance_obligations%ROWTYPE;
+ existing_payment public.finance_obligation_payments%ROWTYPE;
 BEGIN
  IF p_obligation IS NULL OR p_actor IS NULL OR p_request_key IS NULL
     OR p_paid_on IS NULL OR p_amount IS NULL OR p_amount <= 0
@@ -49,11 +51,19 @@ BEGIN
  SELECT * INTO row_data FROM public.finance_obligations
  WHERE id=p_obligation AND state='open' FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'OBLIGATION_NOT_FOUND' USING ERRCODE='22023'; END IF;
- IF EXISTS(SELECT 1 FROM public.finance_obligation_payments WHERE request_key=p_request_key AND finance_obligation_payments.obligation_id=p_obligation) THEN
-  RETURN QUERY SELECT row_data.id,row_data.amount_paid,row_data.amount_total-row_data.amount_paid; RETURN;
- END IF;
- IF EXISTS(SELECT 1 FROM public.finance_obligation_payments WHERE request_key=p_request_key) THEN
-  RAISE EXCEPTION 'IDEMPOTENCY_CONFLICT' USING ERRCODE='23505';
+ -- An idempotency key identifies one immutable payment request, not just an obligation.
+ -- Refuse replays with a changed amount, date, actor or obligation.
+ SELECT * INTO existing_payment FROM public.finance_obligation_payments
+ WHERE request_key=p_request_key;
+ IF FOUND THEN
+  IF existing_payment.obligation_id <> p_obligation
+     OR existing_payment.amount <> p_amount
+     OR existing_payment.paid_on <> p_paid_on
+     OR existing_payment.recorded_by <> p_actor THEN
+    RAISE EXCEPTION 'IDEMPOTENCY_CONFLICT' USING ERRCODE='23505';
+  END IF;
+  RETURN QUERY SELECT row_data.id,row_data.amount_paid,row_data.amount_total-row_data.amount_paid;
+  RETURN;
  END IF;
  IF row_data.amount_paid+p_amount > row_data.amount_total THEN
   RAISE EXCEPTION 'EXCEEDS_BALANCE' USING ERRCODE='22023';

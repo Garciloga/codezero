@@ -72,6 +72,17 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
    const same=(await db.query(payQuery,[obligation,200,'2026-10-12',sampleUser,key1])).rows[0];
    assert.equal(Number(same.paid_total),200,'replayed payment must not duplicate');
    assert.equal(await count(db,'finance_obligation_payments'),1);
+   // The identical key cannot silently acknowledge a different operation.
+   const otherActor='00000000-0000-4000-8000-000000000099';
+   for(const changed of [
+     [obligation,201,'2026-10-12',sampleUser,key1],
+     [obligation,200,'2026-10-13',sampleUser,key1],
+     [obligation,200,'2026-10-12',otherActor,key1]
+   ]){
+     await assert.rejects(()=>db.query(payQuery,changed),/IDEMPOTENCY_CONFLICT/);
+   }
+   assert.equal(await count(db,'finance_obligation_payments'),1);
+   assert.equal((await db.query("select count(*)::int n from public.admin_audit_log where action='finance_obligation_payment'")).rows[0].n,1);
    await db.query(payQuery,[obligation,300,'2026-10-14',sampleUser,key2]);
    assert.equal((await db.query('select amount_paid from public.finance_obligations where id=$1',[obligation])).rows[0].amount_paid,'500.00');
    await assert.rejects(()=>db.query(payQuery,[obligation,1,'2026-10-15',sampleUser,key3]));
