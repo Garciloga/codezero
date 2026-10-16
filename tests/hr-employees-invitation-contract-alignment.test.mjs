@@ -51,12 +51,14 @@ test("receipt replay with event ID is forbidden, receipt with intention ID is ac
   const current=ledger.get(actor,org,row.id);
   const receipt={
     employeeId:row.id,organizationId:org,
-    identityUserId:id(99),requestId:event.id,
+    identityUserId:id(99),identityInvitationId:id(901),requestId:event.id,
     expectedVersion:current.version,verifiedEmail:current.email,
     verifierToken:"trusted-fixture",
   };
   assert.throws(()=>ledger.markInvitationAccepted(actor,org,row.id,receipt),
     /HR_IDENTITY_PROOF_REQUIRED/);
+  assert.throws(()=>ledger.markInvitationAccepted(actor,org,row.id,
+    {...receipt,requestId:intent.requestId,identityInvitationId:"invalid"}),/HR_IDENTITY_PROOF_REQUIRED/);
   assert.equal(ledger.markInvitationAccepted(actor,org,row.id,
     {...receipt,requestId:intent.requestId}).invitationStatus,"accepted");
 });
