@@ -268,3 +268,32 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Ampliar reportes/búsqueda/segmentación y flujos de éxito del cliente con pruebas verificables, evitando datos de adopción inferidos y cambios fuera del CRM.
 4. No declarar `terminado` ni 100% sin superar los gates anteriores.
 
+
+## Continuación CRM · búsqueda de cartera completa y ficha por cuenta (2026-10-16)
+
+### Base y aislamiento
+- HEAD recuperado y verificado antes de trabajar: `e4b5e9c8a16b61f2cbea7bd39b3e9fd405d40093` (86 commits por delante de `main`).
+- Todos los cambios nuevos están bajo `lib/crm/`, `app/crm/`, `tests/crm-*`, `scripts/crm-*` y este checkpoint.
+- No se modificaron `main`, las ramas ni PR #76 de otros frentes, producción, Supabase QA compartida, ni configuraciones globales.
+- No se aplicaron migraciones ni se consumieron despliegues.
+
+### Trabajo nuevo guardado
+1. `lib/crm/search.ts`: búsqueda textual limitada a 80 caracteres, normalización NFC, rechazo explícito de metacaracteres SQL/PostgREST LIKE (`%`, `_`, `*`, escapes, controles bidi) y paginación acotada hasta la página 9999; construcción de enlaces por `URLSearchParams`.
+2. `app/crm/search/page.tsx`: página autenticada de búsqueda por nombre de empresa en cuentas y leads, incluyendo registros fuera de la ventana de 100 elementos del dashboard principal. Verifica correo confirmado, UUID de empresa, empresa activa, membresía activa y rol con acceso CRM; aplica `organization_id` a ambas consultas. Ordena por nombre e ID, con máximo de 50 registros visibles por conjunto y 1 de lookahead.
+3. `app/crm/page.tsx`: formulario GET visible que abre la búsqueda CRM para la empresa seleccionada.
+4. `app/crm/account/[accountId]/page.tsx`: ficha **solo lectura** de una cuenta encontrada; verifica acceso por empresa y cuenta antes de recuperar contactos, oportunidades, tareas, planes de éxito, interacciones, hitos, señales y evidencias. Cada consulta hija está acotada por `organization_id` y `account_id`, con límite de 50 registros recientes. El resumen de onboarding usa la vista completa y el health score no inventa información.
+5. Resultados de búsqueda de cuentas enlazados a su ficha, incluso cuando la cuenta está fuera de los primeros 100 registros recientes. Los leads siguen siendo de consulta en esta página; se gestionan en el panel principal.
+6. `tests/crm-search.test.mjs`: validaciones de cadenas, metacaracteres, páginas, links, autorización de consultas y todas las restricciones de acceso a la ficha. La suite se añadió a `scripts/crm-test.mjs`, sin cambiar scripts globales.
+
+### Verificación efectiva y sus límites
+- **4/4 pruebas Node 22 reales en entorno aislado** para el núcleo de búsqueda, con copia local equivalente de `lib/crm/search.ts` y una dependencia `crmText` recortada de su implementación CRM real; `node --experimental-strip-types --test` devolvió 4 PASS, 0 FAIL. **No corresponde a ejecutar el checkout completo ni la suite íntegra de GitHub**.
+- **2/2 casos de contrato estático de acceso y navegación** ejecutados en V8 leyendo las páginas CRM y el test efectivamente guardados en la rama GitHub: ambos PASS.
+- Sin PostgreSQL/PGlite disponible localmente, no se han ejecutado las consultas contra una DB real, el test RLS multitenant, el typecheck completo Next, el build ni E2E. La UI aún no ha sido vista en navegador. No declarar estas validaciones como aprobadas.
+- La búsqueda usa coincidencia parcial `ILIKE` deliberadamente limitada y un índice existente por empresa; debe medirse su desempeño con cargas reales antes de despliegue.
+
+### Pendiente del dominio CRM
+1. En checkout aislado autenticado con dependencias: `node scripts/crm-test.mjs --database`, `npm run typecheck`, `npm run build`; corregir cualquier defecto detectado exclusivamente en CRM.
+2. Probar URL y acceso real de búsqueda/ficha con roles owner, manager, supervisor, learner, empresas A/B y cuentas foráneas en E2E.
+3. Completar búsqueda por contacto, filtros de pipeline/cartera y navegación para leads fuera de la muestra si se confirma necesidad; mantener aislamiento entre empresas y límites de rendimiento.
+4. No declarar `terminado` ni 100% antes de los gates integrales de seguridad, DB, build y navegador.
+
