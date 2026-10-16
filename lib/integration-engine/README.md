@@ -8,11 +8,11 @@
 
 - `core.mjs`: multi-tenant workflow registry; event contracts; safe trigger conditions; explicit handler allowlist; bounded JSON input; atomic in-memory event dedup; sliding-window tenant limits; leased execution; bounded exponential backoff; dead-letter state; manual replay; run and attempt history; sanitized error codes.
 - `catalog.mjs`: connector metadata and tenant-scoped installation model. States differentiate `simulated`, `unverified`, `verified`, `verification_failed`, and `disabled`.
-- `schema.sql`: isolated `garciloga_integrations` private PostgreSQL schema with three domain tables, unique event IDs, due-work indexes, private-access defaults and enabled RLS. This SQL file is NOT automatically run and was NOT applied to QA or production.
+- `schema.sql`: isolated `garciloga_integrations` private PostgreSQL schema with four domain tables, unique event IDs, due-work indexes, private-access defaults and enabled RLS. Applied **only to Supabase `garciloga-qa`** on 2026-10-16; never to production.
 - `postgres-store.mjs`: alternate durable store using real PostgreSQL same-connection transactions, per-tenant transaction advisory locks, idempotent ingests, atomic rate limits, row-locked queue claims, fenced lease IDs, bounded run listings and manual dead-letter replay. Requires an injected privileged PostgreSQL driver (such as PGlite for tests).
 - `webhooks.mjs`: inbound HMAC SHA-256 signature and timestamp checks; stable provider event IDs for engine dedup; outbound HMAC, allowlisted HTTPS host validation, no redirects, request timeout, secret references, HTTP failure categorization. Outbound delivery now **requires** an injected `authorizeEgress({tenantId,destination})` policy and fails closed; production policy MUST enforce tenant-specific resolved IP restrictions at the same transport (DNS prechecks alone do not prevent rebinding).
 - `worker.mjs`: bounded worker invocation with a trusted server actor resolver, tenant allowlist, per-process concurrency guard, cancellation between batches, max rounds/duration, redacted metrics and explicit `runIntegrationWorkerTick` scheduling boundary. It is NOT a cron scheduler or durable distributed lock.
-- `admin.mjs`: protected headless operator facade with trusted actor resolution, tenant-bound commands, connector configuration, limited workflow execution history and diagnostic projections excluding raw payload and action configuration. It is not yet an HTTP endpoint or visual panel.
+- `admin.mjs`: protected headless operator facade with trusted actor resolution, tenant-bound commands, connector configuration, limited workflow execution history and diagnostic projections excluding raw payload and action configuration. The HTTP adapter and JSX component are separate domain modules, not yet mounted as authenticated application endpoints.
 - `contracts.mjs`: versioned event schemas with strict scalar, required, enum and max-size constraints, optional engine registration and version-matched workflow triggers. Existing producers remain untouched.
 - `core.mjs`: also rejects raw credential fields in workflow configuration, while allowing opaque references; expired in-memory leases cannot be settled by stale workers.
 - Test suites: `tests/integration-*.test.mjs`, including engine, worker, admin, catalog, contracts, webhooks and Postgres contract/embedded-DB suites.
@@ -83,6 +83,8 @@ For outbound webhooks, `makeOutboundWebhookHandler` refuses creation unless `aut
 - `runtime.mjs` composes `createPostgresIntegrationStore`, `createIntegrationEngine`, `createIntegrationWorker`, and optionally a tenant-authorized connector manager/admin facade. It requires server-provided permission, worker actor and tenant allowlist functions. No cron or external API route is created.
 - `postgres-connectors.mjs` stores connector **installation metadata** in the private SQL schema; only a vault reference is persisted, never the token/credential itself. The schema includes an RLS-enabled `connector_installations` table.
 - `operator-panel.tsx` is a client-side React **component** for a future authenticated integrations-admin route. Its data loader and retry callback MUST be bound to server-side authorization; no standalone route, credential fetching or automatic public access is provided.
+- `admin-http.mjs` exposes a framework-neutral HTTP **handler contract** with fail-closed server session and CSRF/origin verification hooks, bounded JSON parsing, command allowlist, no-store responses and sanitized error codes. No public route is mounted.
+- `qa-smoke.sql` is a reversible QA-only SQL script testing tenant isolation, event deduplication, leasing, opaque secret-ref checks and role restrictions. It finishes with `ROLLBACK`.
 - Extra contract tests: `integration-pg-pool.test.mjs`, `integration-runtime.test.mjs`, `integration-postgres-connectors.test.mjs`, and static SQL safety assertions in `integration-schema.test.mjs`.
 
 ### Integration boundary before mounting the operator panel
@@ -93,13 +95,18 @@ The identity workstream must provide a trusted tenant-scoped actor resolver and 
 
 Use a trusted PostgreSQL driver capable of transaction-bound client checkout. The transaction-scoped advisory lock inside `postgres-store.mjs` and `FOR UPDATE SKIP LOCKED` must run within one database transaction. For hosted Supabase, choose an approved connection mode and verify pooler compatibility and TLS settings. For serverless transaction pooling, disable prepared statements and avoid session-level state or pipelining. Connections and credentials are provisioned only by the infra workstream. The runtime intentionally does not guess a Supabase project or apply migrations.
 
-## QA activation (NOT performed)
+## QA verification — executed 2026-10-16
 
-1. Review `schema.sql` in the Frente 7 folder. Create a formally numbered migration through the approved Supabase CLI migration workflow **after** QA scope is verified. Do not apply this standalone file against production.
-2. Confirm `garciloga_integrations` remains absent from exposed Data API schemas. It has NO tenant-facing grants or RLS policies; the server-side privileged role must be provisioned through separate authorization controls. Public clients must never hold privileged keys.
-3. Install a same-connection transaction-capable PostgreSQL driver on the SERVER. The generic Supabase JS HTTP client is NOT a substitute for `db.transaction`.
-4. Apply in isolated QA only, then execute `node --test tests/integration-*.test.mjs` and `npm run typecheck`; check RLS denial, duplicate/concurrent delivery, lease expiry, rollback and connector failure paths.
-5. Integrate with the identity front ONLY through its published authorization contract. The worker schedule, private DB credential injection, operator UI and external network egress restrictions remain dependencies.
+- Target: independent Supabase project **`garciloga-qa`** only; the main `codezero` database was not touched.
+- Applied migration: **`integration_engine_private_qa`** using the corrected, branch-owned `schema.sql`.
+- The initial corrupted connector DDL was caught before any schema changes; it was fixed at commit `3e5be90`. A complete reversible 4-table DDL dry-run subsequently passed before the migration.
+- After application, PostgreSQL catalog inspection confirmed **four private, RLS-enabled tables** (`workflows`, `events`, `runs`, `connector_installations`). Both `anon` and `authenticated` lack schema USAGE and table SELECT.
+- Executed the branch-owned `qa-smoke.sql` against real PostgreSQL 17.11: result **PASS**, testing tenant-specific duplicate delivery, one-tenant-only queue claim/lease, rejected invalid secret reference, and deny-by-default API roles. Confirmed **zero fixture rows remained** in all four tables after rollback.
+- Supabase security advisor reports `rls_enabled_no_policy` INFO for the four tables. **This is intentional deny-by-default** for the unexposed private schema, not permission to add open policies. [Supabase advisor guidance](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+- Not executed: native Node/PGlite suite, application-to-QA server database connection, concurrent multi-client contention, live outbound requests and frontend production build. Do not treat the SQL smoke test as proof of end-to-end runtime readiness.
+
+For rollout: use a trusted PostgreSQL server client and the `createPostgresIntegrationRuntime` composition function. This environment currently has a schema but **no running worker, cron job, authenticated public endpoint or live connector**. Production remains unchanged.
+
 
 ## Verification
 
@@ -108,22 +115,23 @@ Use a trusted PostgreSQL driver capable of transaction-bound client checkout. Th
 - Postgres adapter contract: **4/4 tests** executed against retrieved branch code in a V8 harness with a fake transaction client; SQL not executed.
 - New bounded-runtime/pool adapter contract tests: **7/7** executed in isolated V8 verification (mocked PostgreSQL connection).
 - Connector persistence adapter: **3/3** contract tests executed in isolated V8 verification.
-- Isolated SQL static policy checks: **3/3** passed; these are NOT actual PostgreSQL DDL executions.
+- Isolated SQL static policy checks: **5/5** passed, now including a lexical check that rejects unterminated strings, malformed parentheses and repeated RLS declarations. **Additionally, real PostgreSQL QA DDL and transactional smoke tests passed** (independent of the static suite).
 - Operator panel JSX/TypeScript and native Next.js build are **NOT verified**; the component is not mounted and must not be presented as live.
-- Real PGlite/PostgreSQL tests: written in `tests/integration-postgres.test.mjs` but **NOT executed**. The current container cannot reach npm and has no installed PGlite; no privileged QA DB SQL was executed.
+- Real standalone PostgreSQL QA schema and `qa-smoke.sql`: **executed successfully** via the Supabase QA connection. The PGlite Node test suite in `tests/integration-postgres.test.mjs` is **still NOT executed** (private checkout and local PGlite installation unavailable).
 - Additional isolated V8 behavioral suites executed from GitHub source: worker **4/4**, admin **3/3**, versioned contracts **2/2**, webhooks **6/6** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
 - Native Node suite **NOT executed** (private GitHub checkout unavailable in this local container; no CI runs on branch as last checked).
-- Webhook cryptography/network tests **written but NOT executed**; therefore no production security assertion.
+- HTTP administration contract: **5/5 isolated V8 tests** passed (session, CSRF/origin verification, input limits, forgery rejection and sanitized responses). This is **not** an integration test against a mounted real HTTP endpoint.
+- Webhook native cryptography/network tests **written but NOT executed**; therefore no production security assertion.
 - Suggested native command: `node --test tests/integration-*.test.mjs`, then `npm run typecheck`.
 
 ## Pending (required before 100%)
 
-- Apply/review isolated SQL schema against approved Supabase QA; execute live PGlite/PostgreSQL SQL tests, validate row-level security and lease locks under real concurrency. The durable adapter and runtime composition exist but no QA DB connection has been established.
+- SQL schema is now provisioned and smoke-tested **in QA only**. Still run native PGlite/Node and multi-client transaction/lock tests, then wire the actual server-side driver to the QA database. A schema alone is not a running integration service.
 - Wire the bounded worker into an approved scheduler and durable Postgres QA store; audit concurrent workers, lease expiry, retention/archival and external observability (worker module is in place).
 - Vault-backed credential lifecycle, OAuth callback/rotation flows, verified external connector configuration.
 - Real incoming authenticated API endpoint and a production network transport that enforces tenant outbound egress DNS/IP policy. The injected policy gate is implemented but cannot independently guarantee network security.
 - Integrate versioned event contracts across producers and consumers, expand validation to nested object schema and multi-action workflows.
-- Bind an authenticated tenant API to the isolated headless admin service and mount/typecheck the scoped React operator panel after the identity workstream publishes its authorization adapter.
+- Mount the new `admin-http.mjs` handler and `operator-panel.tsx` **only after** receiving the identity workstream's session and CSRF/origin adapters. Then typecheck/build the React panel and run E2E authorization tests.
 - Native tests, integration and security test matrices, cross-workstream integration contracts and production readiness checks.
 
 No edits to identity, CRM, HR, support, billing, email delivery or global infrastructure. No merges, PR, deployments or live external provider connections were initiated.
