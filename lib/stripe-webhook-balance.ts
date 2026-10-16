@@ -1,4 +1,4 @@
-import {stripeBalanceEvidence,type StripeBalanceEvidence,type StripeBalanceSource} from './stripe-balance-evidence';
+import {stripeBalanceEvidence,type StripeBalanceEvidence,type StripeBalanceSource} from './stripe-balance-evidence.ts';
 type Event={type:string;data:{object:unknown}};
 type Pointer={kind:'charge'|'refund';sourceId:string;transactionId:string};
 export function stripeBalanceEventPointer(event:Event):Pointer|null {
