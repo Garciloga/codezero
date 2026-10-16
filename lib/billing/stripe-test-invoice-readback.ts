@@ -30,7 +30,9 @@ export type Readback={
      invoice:Ref;currency:string;amount_paid:number;payment:{type:string;payment_intent:Ref}}[]};
  };
  subscription:{object:string;livemode:boolean;id:string;customer:Ref;status:string;
-   latest_invoice:Ref;schedule:Ref;items:{data:readonly {price:{id:string};quantity:number}[]}};
+   cancel_at_period_end:boolean;pending_update:unknown|null;
+   latest_invoice:Ref;schedule:Ref;items:{has_more:boolean;total_count:number;
+     data:readonly {price:{id:string};quantity:number;current_period_start:number;current_period_end:number}[]}};
  schedule:{object:string;livemode:boolean;id:string;customer:Ref;status:string;subscription:Ref};
  paymentIntent:{object:string;livemode:boolean;id:string;customer:Ref;status:string;
    currency:string;amount_received:number};
@@ -52,7 +54,8 @@ export function readbackStripeTestPaidRenewal(input:Readback):VerifiedRenewalInv
     ref(i.parent.subscription_details?.subscription??null)!==s.id||
     ref(i.customer)!==ref(s.customer)||ref(s.latest_invoice)!==i.id||
     h.subscription===null||ref(h.subscription)!==s.id||ref(h.customer)!==ref(s.customer)||
-    ref(s.schedule)!==h.id||h.status!=='active'||s.status!=='active')
+    ref(s.schedule)!==h.id||h.status!=='active'||s.status!=='active'||
+    s.cancel_at_period_end!==false||s.pending_update!==null)
    throw Error('STRIPE_READBACK_OWNERSHIP_MISMATCH');
  if(i.status!=='paid'||i.billing_reason!=='subscription_cycle'||i.collection_method!=='charge_automatically'||
     i.currency!=='mxn'||!goodAmount(i.subtotal)||i.subtotal===0||
@@ -72,8 +75,11 @@ export function readbackStripeTestPaidRenewal(input:Readback):VerifiedRenewalInv
     !Number.isSafeInteger(line.quantity)||line.quantity<5||
     !goodAmount(line.subtotal)||line.subtotal!==line.amount||
     line.discount_amounts?.length!==0||!unix(line.period?.start)||!unix(line.period?.end)||
-    line.period.start>=line.period.end||s.items?.data.length!==1||
+    line.period.start>=line.period.end||s.items?.has_more!==false||
+    s.items?.total_count!==1||s.items?.data.length!==1||
     s.items.data[0].quantity!==line.quantity||
+    s.items.data[0].current_period_start!==line.period.start||
+    s.items.data[0].current_period_end!==line.period.end||
     s.items.data[0].price.id!==ref(line.pricing.price_details?.price??null)||
     line.subtotal!==i.subtotal)
    throw Error('STRIPE_RENEWAL_LINE_INVALID');
