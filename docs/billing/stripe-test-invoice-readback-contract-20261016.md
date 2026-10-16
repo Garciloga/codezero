@@ -32,3 +32,27 @@ Limitaciones: estos tests usan objetos Stripe **sintéticos** y una simulación 
 - [Stripe Subscription Schedule object](https://docs.stripe.com/api/subscription_schedules/object)
 
 **Siguiente paso:** backend autorizado que reobtenga estos cinco objetos en Stripe Test y transmita evidencia validada al módulo sin conceder escritura; posteriormente pruebas de webhook firmado y PostgreSQL.
+
+
+## Ciclo siguiente · 16 octubre 2026 · lector remoto y Stripe Test (solo GET)
+
+**Nuevo código en `workstream/billing-stripe`:**
+- `lib/billing/stripe-test-renewal-fetch.ts`: orquestador asíncrono **de solo lectura** que exige un sobre de evento `invoice.paid` de TEST previamente validado con SDK, e invoca únicamente `invoices.retrieve(invoiceId,{expand:['payments','amount_paid_off_stripe']})`, `subscriptions.retrieve`, `subscriptionSchedules.retrieve` y `paymentIntents.retrieve`. Para ante referencias inexistentes, objetos Live, diferencias de ID, schedule ausente, pago incompleto o error del proveedor; no transforma fallos de Stripe en respuestas 200. Encadena el proyector `readbackStripeTestPaidRenewal` anterior; no autoriza grabaciones de contrato o recibo.
+- `lib/billing/stripe-test-invoice-readback.ts`: ahora exige que `subscription.items.has_more===false`, `total_count===1`, `cancel_at_period_end===false`, `pending_update===null`; compara `subscription.items[0].current_period_start/end` con el periodo de servicio de la línea facturada, y rechaza ID de cliente nulo o identificadores `sub_`, `cus_`, `sub_sched_`, `pi_` o `price_` inválidos. Se añadieron regresiones a su suite.
+- El readback real depende de SDK Stripe bajo versión API compatible. Usar `mode:'test'` en un gateway es solo una precondición defensiva; **no reemplaza autenticación ni valida criptográficamente el webhook**. NO se conectó el endpoint compartido.
+
+**Pruebas realizadas de verdad:**
+- Se materializaron en entorno local los dos módulos TypeScript **byte por byte** y se verificaron `git hash-object` coincidentes con GitHub: módulo `stripe-test-renewal-fetch.ts` SHA `05d79abaed82ea2db21c1cfe385c7af1201a8c8b`, proyector actualizado SHA `468097afd9e018b2f0572e2a22a6d9a6686b2e8b`.
+- `node --experimental-strip-types --test tests/*.test.mjs` → **15/15 PASS** en pruebas locales de orquestación con cliente Stripe simulado y **ambos módulos reales**, usando un stub de tipo `VerifiedRenewalInvoice` para evitar dependencias ajenas. `tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions` → **PASS**. GitHub contiene además **11 casos de prueba del nuevo orquestador** y regresiones de la paginación; estos archivos nuevos de prueba del repositorio **no son los mismos 15 tests de smoke locales**, por lo que no deben contarse como ejecutados.
+- Motor PostgreSQL/PGlite y Stripe SDK npm siguen ausentes del contenedor; `npm view @electric-sql/pglite` volvió a dar `EAI_AGAIN`. No hubo SQL ejecutado, compilación integral, CI ni E2E.
+
+**Lectura REAL de la cuenta Stripe TEST conectada, sin mutaciones:**
+- Se identificó el contexto TEST (`livemode=false`) de la cuenta conectada, separado del contexto LIVE.
+- `GET /v1/invoices?limit=5` → **3 facturas**; `GET /v1/subscriptions?limit=5` → **2 suscripciones**; `GET /v1/subscription_schedules?limit=5` → **0 schedules**. Las tres facturas tienen `billing_reason=subscription_create` (dos pagadas y una anulada); ninguna es una renovación `subscription_cycle`. De las dos suscripciones, una tiene `cancel_at_period_end=true`, por lo que no cumple el contrato de renovación estable.
+- `GET /v1/invoices/{id}?expand[]=payments&expand[]=amount_paid_off_stripe` sobre una factura TEST pagada recuperó **ambos campos incluibles**, un `invoice_payment` `paid` enlazado a `payment_intent`, cliente y línea de suscripción, `amount_paid_off_stripe=0`, y `line.period` presente. **No se expusieron IDs, emails ni información de pago del cliente** en el reporte.
+- Estas consultas solo validan el esquema real y accesibilidad de campos; no pueden certificar renovación 7→5 porque **no hay schedules ni factura de renovación**. Queda prohibido usar una factura `subscription_create` como evidencia de aplicación.
+- La conexión reportó especificación `2026-09-30.preview` para herramientas de API. Validar la versión del SDK y cuenta del webhook en el siguiente ciclo; no asumir que son idénticas.
+
+**Pendientes prioritarios:** ejecutar pruebas PostgreSQL desechables con locks/RLS, integrar verificación criptográfica SDK en endpoint controlado, y disponer de una programación y renovación de prueba creadas en un flujo QA autorizado (sin tocar Stripe LIVE, sin facturación comercial ni modificar infraestructura compartida desde Billing). Requiere coordinar contrato de identidad/capacidad futura con el propietario de Frente 1.
+
+**Fuentes Stripe:** [Invoice object](https://docs.stripe.com/api/invoices/object), [Invoice Line](https://docs.stripe.com/api/invoice-line-item/object), [Subscription object](https://docs.stripe.com/api/subscriptions/object), [Invoice Payment](https://docs.stripe.com/api/invoice-payment/object).
