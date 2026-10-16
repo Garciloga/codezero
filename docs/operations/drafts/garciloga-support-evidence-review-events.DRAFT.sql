@@ -4,8 +4,8 @@
 begin;
 create table if not exists public.support_evidence_review_events (
   id bigint generated always as identity primary key,
-  scan_id bigint not null references public.support_evidence_upload_journal(scan_id) on delete restrict,
-  actor_id uuid not null references auth.users(id) on delete restrict,
+  scan_id bigint not null references public.support_evidence_upload_journal(scan_id) on delete cascade,
+  actor_id uuid not null references auth.users(id) on delete cascade,
   request_id uuid not null,
   observation text not null check (observation in
     ('needs_followup','linked_observed','unlinked_observed','storage_unverified','dismissed')),
@@ -17,10 +17,12 @@ create table if not exists public.support_evidence_review_events (
 create index if not exists support_evidence_review_events_scan_idx
   on public.support_evidence_review_events(scan_id,created_at,id);
 alter table public.support_evidence_review_events enable row level security;
-revoke all on public.support_evidence_review_events from public,anon,authenticated;
+-- App writers have append-only privileges. Database-owned account-erasure
+-- cascades are distinct from application UPDATE/DELETE and require policy review.
+revoke all on public.support_evidence_review_events from public,anon,authenticated,service_role;
 grant select,insert on public.support_evidence_review_events to service_role;
 revoke all on sequence public.support_evidence_review_events_id_seq
-  from public,anon,authenticated;
+  from public,anon,authenticated,service_role;
 grant usage,select on sequence public.support_evidence_review_events_id_seq to service_role;
 
 create or replace function public.record_support_evidence_review(
