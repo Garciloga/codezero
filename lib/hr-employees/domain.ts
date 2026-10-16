@@ -327,8 +327,11 @@ export class HrEmployeeLedger {
       row.invitationStatus = "requested"; row.version++; row.updatedAt = this.now();
       // SQL returns the durable intention ID, not the audit event ID.
       // Keep the same requestId contract in the pure in-memory ledger.
+      // Persist audit event before minting the durable intent identifier,
+      // matching the SQL RPC ordering and catching generator collisions.
+      const event = this.record(actor, row, "invitation_requested", {});
       const requestId = this.uniqueGeneratedId();
-      this.record(actor, row, "invitation_requested", { requestId });
+      event.data.requestId = requestId;
       return { employeeId: row.id, email: row.email, requestId };
     }));
   }
