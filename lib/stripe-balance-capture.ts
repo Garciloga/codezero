@@ -1,5 +1,5 @@
-import {stripeBalanceEventPointer,stripeBalanceEventEvidence} from './stripe-webhook-balance';
-import type {StripeBalanceSource,StripeBalanceEvidence} from './stripe-balance-evidence';
+import {stripeBalanceEventPointer,stripeBalanceEventEvidence} from './stripe-webhook-balance.ts';
+import type {StripeBalanceSource,StripeBalanceEvidence} from './stripe-balance-evidence.ts';
 export async function captureStripeBalanceEvidence(
  event:{type:string;data:{object:unknown}},
  retrieve:(transactionId:string)=>Promise<StripeBalanceSource>,
