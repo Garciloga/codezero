@@ -77,6 +77,22 @@ const admin = createIntegrationAdmin({ engine, connectors, resolveActor:trustedR
 
 For outbound webhooks, `makeOutboundWebhookHandler` refuses creation unless `authorizeEgress` is provided. That function must deny hosts resolving to private/link-local addresses, pin resolution to the transport, block redirects and apply tenant-specific policy. Simply returning `true` is suitable **only for simulated tests**, not for live network use. Keep unverified external connectors disabled until these controls and credential vault dependencies exist.
 
+## Implementation update — bounded PostgreSQL runtime and panel
+
+- `pg-pool-client.mjs` wraps a node-postgres-compatible pool: it reserves one connection for an entire transaction, commits/rolls back explicitly and discards connections after uncertain COMMIT/ROLLBACK outcomes. The connection string and pool setup are NOT managed here.
+- `runtime.mjs` composes `createPostgresIntegrationStore`, `createIntegrationEngine`, `createIntegrationWorker`, and optionally a tenant-authorized connector manager/admin facade. It requires server-provided permission, worker actor and tenant allowlist functions. No cron or external API route is created.
+- `postgres-connectors.mjs` stores connector **installation metadata** in the private SQL schema; only a vault reference is persisted, never the token/credential itself. The schema includes an RLS-enabled `connector_installations` table.
+- `operator-panel.tsx` is a client-side React **component** for a future authenticated integrations-admin route. Its data loader and retry callback MUST be bound to server-side authorization; no standalone route, credential fetching or automatic public access is provided.
+- Extra contract tests: `integration-pg-pool.test.mjs`, `integration-runtime.test.mjs`, `integration-postgres-connectors.test.mjs`, and static SQL safety assertions in `integration-schema.test.mjs`.
+
+### Integration boundary before mounting the operator panel
+
+The identity workstream must provide a trusted tenant-scoped actor resolver and enforce `integrations:read`, `integrations:manage`, and `integrations:retry` on every call. The frontend workstream does **not** need modification: the scoped panel can be embedded later by the authorized application route, with server-side callbacks. Do NOT expose the admin facade directly to unauthenticated browser JSON or a client-provided tenant ID.
+
+### Connection-mode requirements
+
+Use a trusted PostgreSQL driver capable of transaction-bound client checkout. The transaction-scoped advisory lock inside `postgres-store.mjs` and `FOR UPDATE SKIP LOCKED` must run within one database transaction. For hosted Supabase, choose an approved connection mode and verify pooler compatibility and TLS settings. For serverless transaction pooling, disable prepared statements and avoid session-level state or pipelining. Connections and credentials are provisioned only by the infra workstream. The runtime intentionally does not guess a Supabase project or apply migrations.
+
 ## QA activation (NOT performed)
 
 1. Review `schema.sql` in the Frente 7 folder. Create a formally numbered migration through the approved Supabase CLI migration workflow **after** QA scope is verified. Do not apply this standalone file against production.
@@ -90,6 +106,10 @@ For outbound webhooks, `makeOutboundWebhookHandler` refuses creation unless `aut
 - Core: **9/9 tests** executed against current branch source in a separate V8 behavioral verification harness.
 - Catalog: **4/4 tests** executed against the fetched branch source in a separate V8 verification harness.
 - Postgres adapter contract: **4/4 tests** executed against retrieved branch code in a V8 harness with a fake transaction client; SQL not executed.
+- New bounded-runtime/pool adapter contract tests: **7/7** executed in isolated V8 verification (mocked PostgreSQL connection).
+- Connector persistence adapter: **3/3** contract tests executed in isolated V8 verification.
+- Isolated SQL static policy checks: **3/3** passed; these are NOT actual PostgreSQL DDL executions.
+- Operator panel JSX/TypeScript and native Next.js build are **NOT verified**; the component is not mounted and must not be presented as live.
 - Real PGlite/PostgreSQL tests: written in `tests/integration-postgres.test.mjs` but **NOT executed**. The current container cannot reach npm and has no installed PGlite; no privileged QA DB SQL was executed.
 - Additional isolated V8 behavioral suites executed from GitHub source: worker **4/4**, admin **3/3**, versioned contracts **2/2**, webhooks **6/6** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
 - Native Node suite **NOT executed** (private GitHub checkout unavailable in this local container; no CI runs on branch as last checked).
@@ -98,12 +118,12 @@ For outbound webhooks, `makeOutboundWebhookHandler` refuses creation unless `aut
 
 ## Pending (required before 100%)
 
-- Apply/review isolated SQL schema against approved Supabase QA; execute live PGlite/PostgreSQL SQL tests and validate lock/RLS behavior. The durable adapter is committed but not yet operationally verified or wired to a worker.
+- Apply/review isolated SQL schema against approved Supabase QA; execute live PGlite/PostgreSQL SQL tests, validate row-level security and lease locks under real concurrency. The durable adapter and runtime composition exist but no QA DB connection has been established.
 - Wire the bounded worker into an approved scheduler and durable Postgres QA store; audit concurrent workers, lease expiry, retention/archival and external observability (worker module is in place).
 - Vault-backed credential lifecycle, OAuth callback/rotation flows, verified external connector configuration.
 - Real incoming authenticated API endpoint and a production network transport that enforces tenant outbound egress DNS/IP policy. The injected policy gate is implemented but cannot independently guarantee network security.
 - Integrate versioned event contracts across producers and consumers, expand validation to nested object schema and multi-action workflows.
-- Build a protected tenant HTTP administration API and visual panel on top of the isolated headless admin service after the identity workstream publishes its authorization adapter.
+- Bind an authenticated tenant API to the isolated headless admin service and mount/typecheck the scoped React operator panel after the identity workstream publishes its authorization adapter.
 - Native tests, integration and security test matrices, cross-workstream integration contracts and production readiness checks.
 
 No edits to identity, CRM, HR, support, billing, email delivery or global infrastructure. No merges, PR, deployments or live external provider connections were initiated.
