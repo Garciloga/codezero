@@ -12,5 +12,6 @@
       "gpt-work/finance-payment-idempotency-20261015": false,
       "gpt/finance-obligation-create-idempotency-20261015": false
     }
-  }
+  },
+  "buildCommand": "npm test && npm run build"
 }
