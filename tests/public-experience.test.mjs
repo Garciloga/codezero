@@ -420,7 +420,7 @@ test("browser QA records failed browser launch and avoids redundant support asse
   assert.match(qa, /phase: "launch"/);
   assert.match(qa, /try \{ browser = await playwright\[engine\]\.launch/);
   const repeated = qa.match(/assert\.equal\(await page\.getByRole\("tab", \{ name: "Soporte" \}\)\.getAttribute\("aria-selected"\), "true"\);/g) ?? [];
-  assert.equal(repeated.length, 2, "One assertion after deep link and one after End key");
+  assert.equal(repeated.length, 3, "One after deep link, one after Back, one after End key");
 });
 
 
