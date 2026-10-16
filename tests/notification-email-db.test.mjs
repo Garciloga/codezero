@@ -11,8 +11,8 @@ const ids=Array.from({length:12},(_,i)=>'87654321-1234-4321-aaaa-'+String(i+1).p
 async function setup(){
  const db=new PGlite();
  await db.exec('create role anon;create role authenticated;create role service_role bypassrls;'
-  +'grant usage on schema public to authenticated,service_role;'
-  +'create schema auth;grant usage on schema auth to authenticated,service_role;create function auth.uid() returns uuid language sql as $$ select null::uuid $$;'
+  +'grant usage on schema public to anon,authenticated,service_role;'
+  +'create schema auth;grant usage on schema auth to authenticated,service_role;create function auth.uid() returns uuid language sql stable as $ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $;'
   +'create table public.profiles(id uuid primary key,status text);'
   +'create table public.organizations(id uuid primary key,active boolean);'
   +'create table public.organization_memberships(organization_id uuid,user_id uuid,active boolean,role text);'
@@ -303,5 +303,45 @@ test('service role alone can execute private delivery operations and see the aud
     has_table_privilege('service_role','public.notification_email_events','SELECT') as events
   `);
   assert.deepEqual(rows[0],{quota:true,cancel:true,receipts:true,finish:true,outbox:true,events:true});
+ }finally{await db.close();}
+});
+
+test('authenticated RLS exposes only own preferences and forbids direct writes',async()=>{
+ const db=await setup();
+ try{
+  const anotherUser='00000000-0000-4000-8000-000000000001';
+  await db.query('insert into public.profiles(id,status) values($1,$2)',[anotherUser,'active']);
+  await db.query("insert into public.notification_email_preferences(user_id,opted_in,enabled_types) values($1,false,array['ticket']::text[])",[anotherUser]);
+  await db.exec('set role authenticated');
+  const identity=async(id)=>db.query("select set_config('request.jwt.claim.sub',$1,false) as claim",[id]);
+  await identity(user);
+  let visible=await db.query('select user_id,opted_in from public.notification_email_preferences');
+  assert.deepEqual(visible.rows,[{user_id:user,opted_in:true}],'RLS must hide other users');
+  await identity(anotherUser);
+  visible=await db.query('select user_id,opted_in from public.notification_email_preferences');
+  assert.deepEqual(visible.rows,[{user_id:anotherUser,opted_in:false}],'same SQL role, different verified identity');
+  await assert.rejects(
+   db.query('update public.notification_email_preferences set opted_in=true where user_id=$1',[anotherUser]),
+   /permission denied/i,'preference mutation must use protected backend'
+  );
+  await assert.rejects(
+   db.query('delete from public.notification_email_preferences where user_id=$1',[anotherUser]),
+   /permission denied/i,'direct deletion must not bypass the API'
+  );
+  await identity('');
+  visible=await db.query('select user_id from public.notification_email_preferences');
+  assert.deepEqual(visible.rows,[],'missing JWT subject must see no preferences');
+ }finally{await db.close();}
+});
+
+test('anonymous role cannot read private mail preferences even with public schema access',async()=>{
+ const db=await setup();
+ try{
+  const available=await db.query("select has_schema_privilege('anon','public','USAGE') as usage");
+  assert.equal(available.rows[0].usage,true);
+  await db.exec('set role anon');
+  await assert.rejects(db.query('select user_id from public.notification_email_preferences'),/permission denied/i);
+  await assert.rejects(db.query('select id from public.notification_email_outbox'),/permission denied/i);
+  await assert.rejects(db.query('select public.cancel_notification_email_job($1::uuid,$2::uuid)',[user,ids[0]]),/permission denied/i);
  }finally{await db.close();}
 });

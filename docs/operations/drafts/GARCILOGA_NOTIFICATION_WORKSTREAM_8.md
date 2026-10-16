@@ -126,3 +126,10 @@ Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores
 - Tres funciones privadas SQL (`record_notification_email_receipt`, `reserve_notification_email_quota` y `cancel_notification_email_job`) usan comparación de roles a prueba de NULL (`IS DISTINCT FROM 'service_role'`) en su guardia defensiva.
 - Verificado estructuralmente contra blobs GitHub: las 3 guardias actualizadas están presentes, 0 versiones antiguas, y las aserciones estáticas de rol fueron sincronizadas. No pudo ejecutarse PostgreSQL QA: ni PGlite ni servidor PostgreSQL están instalados, y la consulta a npm falla por resolución DNS. **No declarar pruebas SQL aprobadas ni despliegue certificado.**
 - No hay cambios fuera del frente 8, ni migraciones activas, ni tráfico de correo real.
+
+### Ciclo QA — aislamiento real de preferencias RLS
+- Se amplió el fixture PostgreSQL/PGlite para representar la identidad autenticada mediante `auth.uid()`, obtenida del ajuste local `request.jwt.claim.sub`; cuando no existe una identidad válida, devuelve NULL. Esto sólo afecta a **pruebas locales**, no a la función real de autenticación de Supabase.
+- Nueva prueba: dos perfiles con preferencias distintas, lectura filtrada por RLS para cada identidad bajo el mismo rol `authenticated`, denegación de UPDATE/DELETE directo y ausencia de filas sin identidad JWT.
+- Nueva prueba: rol `anon` con permiso de uso del esquema `public`, pero sin lectura de preferencias/outbox ni ejecución de la RPC privada de cancelación. Se evitaron falsos positivos causados por denegación previa de acceso al esquema.
+- La suite PostgreSQL del frente 8 comprende ahora **14 tests definidos**. **NO ejecutados** en esta sesión: se verificó localmente que no hay PGlite ni `psql` y que la resolución DNS a registry.npmjs.org falla. No puede atribuirse un porcentaje de aprobación a estos 14 casos.
+- Se mantiene el borrador SQL sin aplicar; ninguna migración compartida, correo real, producción o dominio de otro frente fue modificado. Próximas puertas: ejecutar PGlite y tests de integración sobre el mismo SHA, corregir errores efectivos, realizar `typecheck` y `build`, validar QA E2E en sandbox.
