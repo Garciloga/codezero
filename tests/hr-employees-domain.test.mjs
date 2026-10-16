@@ -291,3 +291,20 @@ test("empty HR CSV import does not falsely report created employee success", () 
   assert.deepEqual(l.list(admin(), orgA), []);
 });
 
+
+test("employee email is locked once Identity invitation is requested", () => {
+  const l = ledger();
+  const e = l.create(admin(), orgA, input("EMAIL1"));
+  const initial = l.patch(admin(), orgA, e.id, e.version, { email: "new@example.com" });
+  assert.equal(initial.email, "new@example.com");
+  l.requestInvitations(admin(), orgA, [e.id]);
+  const requested = l.get(admin(), orgA, e.id);
+  errorCode(() => l.patch(admin(), orgA, e.id, requested.version,
+    { email: "third@example.com" }), "HR_IDENTITY_EMAIL_LOCKED");
+  assert.equal(l.get(admin(), orgA, e.id).email, "new@example.com");
+  const title = l.patch(admin(), orgA, e.id, requested.version, { jobTitle: "Supervisor" });
+  assert.equal(title.jobTitle, "Supervisor");
+  const accepted = verifiedAcceptance(l, e);
+  errorCode(() => l.patch(admin(), orgA, e.id, accepted.version,
+    { email: "fourth@example.com" }), "HR_IDENTITY_EMAIL_LOCKED");
+});
