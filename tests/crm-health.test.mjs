@@ -56,3 +56,16 @@ test("two observed components can pass minimum coverage only with direct evidenc
   assert.equal(h.risk,"medium");
   assert.deepEqual(h.components.map(c=>c.name),["commercial","adoption","onboarding","customer_feedback"]);
 });
+
+test("health scoring never treats invalid commercial activity as full coverage",()=>{
+  const bad={...base,lastInteractionAt:"broken-date",adoptionPercent:80,
+    adoptionObservedOn:today};
+  const score=crmHealthScore(bad,today);
+  assert.equal(score.coveragePercent,30);
+  assert.equal(score.score,null);
+  assert.equal(score.components[0].score,null);
+  assert.equal(score.components[1].score,80);
+  const future=crmHealthScore({...bad,lastInteractionAt:"2027-01-01T00:00:00Z"},today);
+  assert.equal(future.score,null);
+  assert.equal(future.coveragePercent,30);
+});
