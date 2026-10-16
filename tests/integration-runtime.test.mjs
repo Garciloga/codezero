@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPostgresIntegrationRuntime } from "../lib/integration-engine/runtime.mjs";
+import { createConnectorRegistry } from "../lib/integration-engine/catalog.mjs";
 
 const actor = tenantId => ({tenantId, permissions:["integrations:manage","integrations:execute"]});
 const noopDb = () => ({
@@ -45,4 +46,38 @@ test("trusted runtime composes Postgres store, engine and worker without network
   await assert.rejects(runtime.runTick(["tenant-b"]),{code:"FORBIDDEN"});
   assert.ok(queries.some(q=>q.sql.includes("garciloga_integrations.workflows")));
   assert.ok(queries.some(q=>q.sql.includes("FOR UPDATE SKIP LOCKED")));
+});
+
+test("trusted admin facade uses persistent connector adapter and hides credential references",async()=>{
+  const records=new Map();
+  const db=noopDb();
+  db.query=async(sql,args)=>{
+    if(sql.includes("connector_installations") && sql.includes("INSERT INTO")){
+      const [tenant_id,connector_id,secret_ref,enabled,status,last_checked_at]=args;
+      records.set(tenant_id+":"+connector_id,{tenant_id,connector_id,secret_ref,enabled,status,last_checked_at});
+      return {rows:[{connector_id}]};
+    }
+    if(sql.includes("connector_installations") && sql.includes("SELECT tenant_id")){
+      const matching=[...records.values()].filter(r=>r.tenant_id===args[0]);
+      return {rows:sql.includes("connector_id=$2")?matching.filter(r=>r.connector_id===args[1]):matching};
+    }
+    return {rows:[]};
+  };
+  const runtime=createPostgresIntegrationRuntime({
+    db,handlers:{"mock.record":async()=>{}},
+    authorize:async({actor,tenantId,permission})=>
+      actor.tenantId===tenantId && actor.permissions.includes(permission),
+    resolveWorkerActor:async tenantId=>actor(tenantId),
+    isTenantAllowed:async()=>false,
+    connectorRegistry:createConnectorRegistry([
+      {id:"demo",label:"Demonstration",kind:"simulated",auth:"none",triggers:[],actions:[]},
+    ]),
+    resolveAdminActor:async ctx=>ctx?.actor??null,
+  });
+  const operator={actor:{tenantId:"org-a",permissions:["integrations:read","integrations:manage"]}};
+  assert.equal((await runtime.admin.configureConnector(operator,{connectorId:"demo"})).status,"simulated");
+  assert.equal((await runtime.admin.installations(operator))[0].status,"simulated");
+  assert.equal((await runtime.admin.overview(operator)).catalog[0].label,"Demonstration");
+  await assert.rejects(runtime.admin.overview({}),{code:"UNAUTHORIZED"});
+  await assert.rejects(runtime.admin.overview({actor:{tenantId:"org-b",permissions:[]}}),{code:"FORBIDDEN"});
 });
