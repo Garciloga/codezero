@@ -79,6 +79,7 @@ try {
     "20261016120000_crm_success_renewals_reports.sql",
     "20261016130000_crm_leads_onboarding.sql",
     "20261016140000_crm_audit_transitions.sql",
+    "20261016150000_crm_customer_evidence.sql",
   ]) {
     await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
   }
@@ -106,6 +107,10 @@ try {
   await verified("learner has no CRM access",async()=>{
     assert.equal((await actingAs(uid(3),()=>db.query("select id from public.crm_leads"))).rows.length,0);
   });
+  await denied("lead INSERT cannot forge a preconverted state",()=>actingAs(uid(1),()=>db.query(
+    "insert into public.crm_leads(organization_id,company_name,contact_name,status,converted_at,converted_account_id,created_by) values($1,'Fake','Client','converted',now(),$2,$3)",
+    [orgA,uid(101),uid(1)]
+  )));
   await denied("lead cannot bypass conversion by changing status",()=>actingAs(uid(1),()=>db.query(
     "update public.crm_leads set status='converted' where id=$1",[lead]
   )));
@@ -173,6 +178,35 @@ try {
     assert.equal(change.status.before,"done");
     assert.equal(change.status.after,"pending");
     assert.equal(JSON.stringify(change).includes("ana@example.test"),false);
+  });
+  await verified("verified CRM user can record adoption and feedback evidence",async()=>{
+    await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_adoption_observations(organization_id,account_id,adoption_percent,source,evidence_note,created_by) values($1,$2,80,'customer_reported','Customer confirmed usage',$3)",
+      [orgA,account,uid(1)]
+    ));
+    await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_customer_feedback(organization_id,account_id,nps_rating,source,evidence_note,created_by) values($1,$2,8,'csm_recorded','Customer shared rating',$3)",
+      [orgA,account,uid(1)]
+    ));
+    const row=(await actingAs(uid(1),()=>db.query(
+      "select adoption_percent,nps_rating from public.crm_account_evidence where account_id=$1",[account]
+    ))).rows[0];
+    assert.equal(row.adoption_percent,80);
+    assert.equal(row.nps_rating,8);
+  });
+  await verified("tenant B and learner cannot view customer evidence",async()=>{
+    assert.equal((await actingAs(uid(4),()=>db.query("select * from public.crm_account_evidence"))).rows.length,0);
+    assert.equal((await actingAs(uid(3),()=>db.query("select * from public.crm_adoption_observations"))).rows.length,0);
+  });
+  await denied("observations remain append-only even for CRM owners",()=>actingAs(uid(1),()=>db.query(
+    "update public.crm_adoption_observations set adoption_percent=100 where account_id=$1",[account]
+  )));
+  await verified("onboarding summary counts all milestones",async()=>{
+    const row=(await actingAs(uid(1),()=>db.query(
+      "select milestone_count,completed_count from public.crm_onboarding_summary where account_id=$1",[account]
+    ))).rows[0];
+    assert.equal(row.milestone_count,1);
+    assert.equal(row.completed_count,0);
   });
   await denied("direct audit log writes are never authorized",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_audit(organization_id,entity_type,entity_id,event_type) values($1,'fake',$2,'INSERT')",[orgA,lead]
