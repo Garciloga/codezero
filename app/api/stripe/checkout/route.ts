@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedFinanceBrowserRequest } from "../../../../lib/security";
-import { stripeRuntimeMode,stripeTaxReady,verifiedCheckoutPrice,approvedCheckoutAmount } from "../../../../lib/stripe-payment-gates";
+import { stripeRuntimeMode,stripeTaxReady,verifiedCheckoutPrice,approvedCheckoutAmount,hasActiveMexicoTaxRegistration } from "../../../../lib/stripe-payment-gates";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
 
@@ -14,7 +14,6 @@ export async function POST(req: Request) {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   const stripeMode = stripeRuntimeMode(process.env);
   if (!stripeMode) return NextResponse.json({error:"STRIPE_MODE_UNSAFE"},{status:503});
-  if (!stripeTaxReady(process.env)) return NextResponse.json({error:"TAX_NOT_CONFIGURED"},{status:503});
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
   if (!stripeSecretKey) {
@@ -109,6 +108,18 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ url: portal.url, existingSubscription: true });
+  }
+
+  // Never block existing customers' billing portal for incomplete tax setup.
+  if(!stripeTaxReady(process.env))
+    return NextResponse.json({error:"TAX_NOT_CONFIGURED"},{status:503});
+  try{
+    const registrations=await stripe.tax.registrations.list({status:'active',limit:100});
+    if(!hasActiveMexicoTaxRegistration(registrations.data,registrations.has_more,
+       stripeMode,Math.floor(Date.now()/1000)))
+      return NextResponse.json({error:"MX_TAX_REGISTRATION_REQUIRED"},{status:503});
+  }catch{
+    return NextResponse.json({error:"TAX_VERIFICATION_UNAVAILABLE"},{status:503});
   }
 
   // One user/plan/interval per five-minute checkout window; request bodies must
