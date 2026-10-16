@@ -70,3 +70,12 @@ test("pipeline listing applies only exact enum filters and a 50-row lookahead",(
   assert.match(page,/crmPipelineHref\(org,\{\.\.\.filters,page:filters\.page\+1\}\)/);
   assert.doesNotMatch(page,/\.or\(|\.filter\(|\.rpc\(|\.insert\(|\.update\(|\.delete\(/);
 });
+
+test("disposable SQL gate exercises tenant isolation and supported currencies",()=>{
+  const sql=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(sql,/pipeline filters isolate stage, business type and currency per tenant/);
+  assert.match(sql,/CRM opportunity currency constraints reject unsupported ISO codes/);
+  assert.match(sql,/opportunity_type='renewal' and currency='MXN'/);
+  assert.match(sql,/opportunity_type='new_business' and currency='USD'/);
+  assert.match(sql,/await actingAs\(uid\(4\),\(\)=>db\.query/);
+});
