@@ -127,3 +127,12 @@ El trabajo sigue en progreso exclusivamente en este frente. La documentación se
 
 ### Pendiente antes de cerrar el Frente 9
 Un checkout completo para el `tsc` del proyecto y build Next.js; RLS verificada mediante tokens de dos organizaciones en Supabase QA; feeds agregados autorizados; accesibilidad E2E real y rendimiento bajo concurrencia; aprobación de privacidad específica para segmentación real.
+
+## Ciclo: calidad de datos y seguridad BI v1 — 16 octubre 2026
+
+- Motor y tipos: `quality` resume KPI disponibles, ausencia de datos, flujos incompletos, cortes desactualizados y adopción no calculable, exclusivamente desde datos agregados. El tablero muestra ese diagnóstico sin observaciones individuales.
+- Se declara `runtime='nodejs'` para exportar XLSX con `node:zlib`.
+- La lectura real valida **todas** las filas contra el contrato público v1: sólo `segment='overall'`. Una vista mal configurada devuelve error seguro, incluso si hay aprobación para detalle.
+- Pruebas aisladas ejecutadas desde GitHub: **21/21** motor; **5/5** privacidad; **5/5** seguridad HTTP/servidor; **3/3** verificación estática de calidad de UI y runtime. No equivalen a build, E2E o suite global.
+- Intento de ejecutar suites combinadas bloqueado por límites del entorno; no se computa como éxito.
+- Continúan pendientes `npm test`, `typecheck`, build Next.js, QA con RLS y usuarios A/B, fuentes autorizadas y pruebas de accesibilidad con navegador. Sin cambios a QA/producción, merge ni despliegue.
