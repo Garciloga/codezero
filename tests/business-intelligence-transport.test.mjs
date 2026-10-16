@@ -85,3 +85,15 @@ test('counted and uncounted page modes cannot be mixed mid-read',async()=>{
  const pages=async(offset)=>offset===0?{rows:[row(0)],count:2}:[row(1)];
  await assert.rejects(()=>collectBIRows(pages,A,{pageSize:1}),/BI_COUNT_REQUIRED/);
 });
+
+test('BI read fails closed instead of issuing unbounded sequential API requests',async()=>{
+ const data=Array.from({length:8},(_,i)=>row(i));
+ let calls=0;
+ await assert.rejects(()=>collectBIRows(async(offset)=>{
+  calls++;
+  return {rows:data.slice(offset,offset+1),count:data.length};
+ },A,{pageSize:5,maxRows:12,maxPages:3,requireCount:true}),/BI_PAGE_LIMIT_EXCEEDED/);
+ assert.equal(calls,3);
+ await assert.rejects(()=>collectBIRows(async()=>[],A,{maxPages:0}),/INVALID_BI_PAGE_LIMIT/);
+ await assert.rejects(()=>collectBIRows(async()=>[],A,{maxPages:97}),/INVALID_BI_PAGE_LIMIT/);
+});
