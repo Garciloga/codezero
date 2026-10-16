@@ -239,3 +239,32 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Completar búsqueda y filtros avanzados, adopción verificable e integraciones solo CRM conforme a sus contratos y sin interferir con módulos de identidad, RH, billing o soporte.
 4. No desplegar o afirmar `terminado`/100% sin evidencias integrales.
 
+
+## Continuación CRM · integridad de onboarding y señales de salud (2026-10-16)
+
+### Estado real recuperado
+- Partida: `workstream/crm-enterprise@73061c70286c69e7fd76af9e9fe4ee1d7229b80f`, 80 commits por delante de `main`, sin commits por detrás.
+- HEAD de código verificado antes de añadir esta sección: `5b504ebd72ec4173bd628ceb0ecbdefd15458328`, **85 commits delante / 0 detrás**, 23 archivos modificados todos del CRM.
+- No se hicieron cambios fuera de los módulos CRM. No hubo merge, PR, despliegue, escritura en Supabase producción o QA compartida ni cambios en los otros nueve frentes.
+
+### Defectos encontrados y corregidos
+1. **Progreso de onboarding truncado:** `app/crm/page.tsx` calculaba el avance por cliente a partir de la muestra paginada de hitos, lo que podía dar porcentajes incorrectos. Ahora usa `crm_onboarding_summary`, agregación completa por empresa y cuenta con `security_invoker`, sin depender de hitos fuera de la página visible.
+2. **Salud comercial artificialmente favorable:** `crmCommercialSignals` trataba timestamps de interacción inválidos o futuros como datos suficientes y podía devolver 100/100. Ahora solo admite fecha interpretable dentro del día UTC solicitado; si no existen otras señales observables, responde `unknown`.
+3. **Conteos de tareas no fiables:** `NaN`, valores infinitos, negativos o fracciones ahora producen `unknown` en lugar de una puntuación comercial potencialmente engañosa. Un conteo cero válido conserva el comportamiento anterior.
+4. **Cobertura de salud compuesta:** al faltar una interacción válida, la dimensión comercial queda en `null` y no infla el porcentaje de evidencia del Customer Health Score.
+
+### Pruebas de regresión y ejecución
+- `tests/crm-core.test.mjs`: dos escenarios nuevos sobre fechas inválidas/futuras y contadores no verificables.
+- `tests/crm-health.test.mjs`: escenario que garantiza que datos comerciales inválidos no aumenten la cobertura del score integral.
+- `tests/crm-pagination-contract.test.mjs`: contrato adicional para impedir que el progreso de onboarding vuelva a depender de la página de hitos.
+- **17/17 pruebas focalizadas PASS**: ejecutados los callbacks originales de `tests/crm-core.test.mjs` (11) y `tests/crm-health.test.mjs` (6) con código fuente actual recuperado de GitHub, retirando anotaciones TypeScript únicamente en memoria en V8.
+- **5/5 pruebas de contrato de paginación PASS** en validación focalizada previa dentro de este ciclo, con el contenido real de la página y migración de evidencia.
+- Los resultados anteriores son pruebas de código focalizadas, **NO** validación de `node --test` en checkout real, typecheck de Next.js, build, PostgreSQL, RLS en ejecución ni E2E.
+- El runtime disponible tiene Node 22 y TypeScript, pero no dispone de un checkout Git autenticado ni de la dependencia PGlite del repositorio; se respetó el aislamiento y no se conectó a base compartida.
+
+### Pendiente hacia la terminación
+1. Ejecutar el runner propio `node scripts/crm-test.mjs --database` sobre checkout aislado con dependencias, incluyendo todas las migraciones SQL/RLS y concurrencia real.
+2. Ejecutar `npm run typecheck`, `npm run build`, navegación UI, accesibilidad y E2E integrales en preview CRM aislada.
+3. Ampliar reportes/búsqueda/segmentación y flujos de éxito del cliente con pruebas verificables, evitando datos de adopción inferidos y cambios fuera del CRM.
+4. No declarar `terminado` ni 100% sin superar los gates anteriores.
+
