@@ -399,3 +399,30 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 1. Probar las seis migraciones en PostgreSQL local desechable, corregir cualquier SQLSTATE real distinto y validar RLS A/B, roles, revocación y atomicidad de conversión.
 2. Resolver bloqueos de typecheck/build y E2E en un worktree o preview autorizados, sin alterar otros frentes.
 3. No declarar el CRM `terminado` o al 100% sin evidencias integrales.
+
+## Continuación CRM · fidelidad del fixture empresarial (2026-10-16)
+
+### Recuperación y alcance
+- HEAD inicial recuperado: `33a6bca80bc5abde05f87b9b2c5797281b471fbd` (130 commits por delante de `main`, sin commits por detrás).
+- Fuente de esquema compartido inspeccionada **sin modificarla**: `supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql`.
+- Ningún despliegue, merge, operación sobre producción, QA compartida ni modificación de otro frente.
+
+### Defecto real del comprobador aislado corregido
+La tabla falsa `public.organization_memberships` tenía solo `organization_id`, `user_id`, `role` como texto libre y `active`. El esquema empresarial real también exige `display_name` no nulo (longitud 1–120), roles restringidos a owner/admin/manager/supervisor/learner, `reports_to`, clave foránea jerárquica y protección contra `reports_to=user_id`. El fixture ahora reproduce esos campos/restricciones. Cada membresía de prueba incluye `display_name`.
+
+Se agregaron dos pruebas SQL negativas al comprobador PGlite desechable:
+- Rechazar un rol ajeno al contrato empresarial (`23514`, CHECK).
+- Rechazar una membresía sin `display_name` (`23502`, NOT NULL).
+
+El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**; ninguna debe interpretarse como ejecutada hasta correr PGlite.
+
+### Contratos verificados
+- `tests/crm-schema-contract.test.mjs`: nuevo caso que contrasta `display_name`, roles, FK jerárquica y datos de prueba contra el esquema empresarial real.
+- `tests/crm-sqlstate.test.mjs`: actualiza el mínimo a 22 denegaciones y exige que se incluyan las dos nuevas verificaciones de fixture.
+- **8/8 callbacks de contrato PASS en V8** ejecutados sobre el código y archivos actuales devueltos por GitHub. Cinco de esquema, tres de SQLSTATE y comportamiento de RLS. No son pruebas PostgreSQL.
+- El contenedor local sigue sin paquete `@electric-sql/pglite`, binarios PostgreSQL ni checkout completo del repositorio. No se ejecutaron `node scripts/crm-test.mjs --database`, `npm run typecheck`, `npm run build` ni E2E. No atribuir falsamente éxito de integración.
+
+### Puerta siguiente
+1. En checkout autorizado y aislado, `npm ci` seguido de `node scripts/crm-test.mjs --database` para detectar fallos reales de migraciones, seguridad de acceso, convertibilidad de leads, role revocation, PostgreSQL SQLSTATE y vistas con `security_invoker`.
+2. Validar contra la semántica PostgreSQL de `UPDATE 0` cuando `USING` excluye filas, y el error `42501` cuando se intenta modificar una columna sin permiso.
+3. Completar typecheck, build y E2E en entorno propio de preview antes de permitir integración. Mantener la separación entre CRM y los demás frentes.
