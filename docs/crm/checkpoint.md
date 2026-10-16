@@ -184,3 +184,31 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Ejecutar TypeScript/Next build y E2E con aislamiento por empresa, edición de leads, reportes y playbooks, sin publicar.
 4. Seguir corrigiendo fallos verificables y mejorar rendimiento/accesibilidad/paginación propios del CRM. No declarar `terminado` hasta cerrar todas las pruebas y funcionalidades.
 
+
+## Continuación CRM · compatibilidad, dinero exacto y pruebas (2026-10-16)
+
+### Punto de partida y aislamiento
+- Se recuperó el HEAD real `a6bdda709ccb7f362c507676c04fa2ff664e8fc9` (61 commits por delante de `main`).
+- Último HEAD de implementación anterior a esta actualización: `acfccd2b9a7988110623f60ab523ee3b95f1ab73`, **69 commits por delante de `main`, 0 por detrás, 22 rutas de archivos CRM**.
+- Todos los cambios permanecen bajo `lib/crm/`, `app/crm/`, `app/api/crm/`, `scripts/crm-*`, `tests/crm-*`, `supabase/migrations/*_crm_*` y este checkpoint. Sin cambios al esquema de identidad/organizaciones, otros nueve frentes, despliegues, PR #76, QA compartida ni producción.
+
+### Defectos y acciones verificables
+1. **Importación TypeScript/Node:** `lib/crm/health.ts` y `lib/crm/forecast.ts` importaban `./domain`, incompatible con resolución ESM directa bajo Node 22. Se reprodujo `ERR_MODULE_NOT_FOUND` con un caso local, y se comprobó que `./domain.ts` sí carga con `--experimental-strip-types`. El repositorio tiene `allowImportingTsExtensions: true` en tsconfig, y ambos imports quedaron corregidos sin cambiar otros módulos.
+2. **Dinero preciso en la API:** la vista `crm_pipeline_summary` ahora entrega `count(*)::text` y `coalesce(sum(amount_cents),0)::text` para impedir la pérdida de precisión en JSON/JavaScript. El forecast ya usa `BigInt`, mantiene monedas separadas y rechaza importes numéricos no seguros.
+3. **Pruebas aisladas:** `scripts/crm-test.mjs` lanza exclusivamente las suites CRM con el modo TypeScript requerido por Node 22; la opción `--database` ejecuta además el test efímero PGlite. No modifica el comando global `npm test` ni abre conexiones a Supabase; el runtime fuerza variables a localhost para este comando.
+4. **Contratos de esquema ajeno (solo lectura):** `tests/crm-schema-contract.test.mjs` confirma columnas, roles y estado activo de los esquemas de organización, membresía y perfiles ya existentes, y que el CRM no los altera.
+5. **Regresión monetaria:** `tests/crm-migrations-contract.test.mjs` verifica el retorno de agregados como cadenas exactas. `scripts/crm-db-check.mjs` añade una verificación PGlite pendiente de ejecución de importes/cuentas del pipeline en SQL y de RLS de otra empresa.
+
+### Evidencia ejecutada en esta continuación
+- **21/21 pruebas funcionales focalizadas**: callbacks de las suites `crm-core` (9), `crm-health` (5), `crm-forecast` (4), `crm-reports` (3), usando código fuente real recuperado de GitHub, anotaciones TypeScript retiradas únicamente en memoria y ejecución V8.
+- **8/8 pruebas estáticas de migración** y **3/3 contratos del esquema de base**, ejecutadas en V8 con el contenido exacto de GitHub.
+- **Prueba real de compatibilidad Node:** una importación local mínima con `./domain` falló bajo `node --experimental-strip-types`; con `./domain.ts` pasó. También se confirmó que Node v22.16 sin la bandera falla al cargar `.ts`.
+- **Limitaciones:** las 32 comprobaciones V8 no sustituyen `node scripts/crm-test.mjs` sobre el checkout exacto, ni `tsc`, build Next, navegador o pruebas de integración PostgreSQL. Los nuevos casos PGlite están **escritos pero no ejecutados**.
+- No hay worktree privado local ni dependencias del proyecto instaladas en el runtime. No se ha aplicado SQL a ninguna base.
+
+### Siguiente checkpoint
+1. Ejecutar `node scripts/crm-test.mjs --database` y `npm run typecheck`/build en un checkout aislado con Node 22 y PGlite instalado; corregir los defectos encontrados solo en archivos CRM.
+2. Verificar migraciones SQL en Postgres desechable, roles A/B, invocación directa de RPC, triggers, fechas, auditoría y reportes sin truncamiento.
+3. Validar rutas y UX en navegador con datos de prueba CRM, paginación, accesibilidad y casos concurrentes.
+4. Continuar cierre de funciones CRM aún parciales; no declarar `terminado` ni 100% sin QA integral.
+
