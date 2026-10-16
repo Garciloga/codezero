@@ -4,7 +4,7 @@ import { workspaceUser } from "../../../lib/workspace-server";
 import { trustedWorkspaceMutation, workspaceEnabled } from "../../../lib/workspace-sandbox";
 import {
   CrmValidationError, crmCanWrite, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmPercent, crmText, crmUuid,
-  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES,
+  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES,
 } from "../../../lib/crm/domain";
 
 export const runtime = "nodejs";
@@ -42,6 +42,48 @@ export async function POST(req: Request) {
     let changed = true;
 
     switch (action) {
+
+      case "create_lead": {
+        ({ error } = await db.from("crm_leads").insert({
+          organization_id: org,
+          company_name: crmText(value("company_name"), 160, "empresa"),
+          contact_name: crmText(value("contact_name"), 160, "persona"),
+          email: crmContactEmail(value("email")),
+          source: crmText(value("source") ?? "", 80, "origen", false),
+          notes: crmText(value("notes") ?? "", 2000, "notas", false),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "set_lead_status": {
+        const status = crmEnum(value("status"), CRM_LEAD_STATES, "estado del lead");
+        const r = await db.from("crm_leads").update({ status })
+          .eq("organization_id",org).eq("id",rowId())
+          .neq("status","converted").select("id").maybeSingle();
+        error = r.error; changed = Boolean(r.data); break;
+      }
+      case "convert_lead": {
+        const r = await db.rpc("crm_convert_lead",{
+          p_org: org, p_lead: rowId(),
+        });
+        error = r.error; changed = Boolean(r.data); break;
+      }
+      case "create_milestone": {
+        ({ error } = await db.from("crm_onboarding_milestones").insert({
+          organization_id: org, account_id: accountId(),
+          milestone_code: crmEnum(value("milestone_code"), CRM_MILESTONE_CODES, "hito"),
+          due_on: crmDate(value("due_on"), "fecha meta"),
+          notes: crmText(value("notes") ?? "", 2000, "notas", false),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "set_milestone_status": {
+        const r = await db.from("crm_onboarding_milestones").update({
+          status: crmEnum(value("status"), CRM_MILESTONE_STATES, "estado del hito"),
+        }).eq("organization_id",org).eq("id",rowId()).select("id").maybeSingle();
+        error = r.error; changed = Boolean(r.data); break;
+      }
       case "create_account": {
         ({ error } = await db.from("crm_accounts").insert({
           organization_id: org,
