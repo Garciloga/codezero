@@ -113,7 +113,7 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
   if (!rows.has(1)) BAD();
   return Array.from({ length: Math.max(...rows.keys()) }, (_, i) => rows.get(i+1) ?? Array(7).fill(""));
 }
-export function previewEmployeeXlsx(content: Uint8Array, existing: readonly Pick<Employee, "code"|"email"|"status">[] = []): CsvPreview {
+export function previewEmployeeXlsx(content: Uint8Array, existing: readonly Pick<Employee, "code"|"email">[] = []): CsvPreview {
   const files = archive(content);
   if (!files.has("[Content_Types].xml")) BAD();
   const csv = parseSheet(files).map(row =>
