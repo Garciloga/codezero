@@ -5,27 +5,12 @@ import {generateReport,periodBounds,simulatedRows,type BIReport,type DailyMeasur
 import {collectBIRows} from './transport.mjs';
 import {liveSegmentsApproved,canReadSegment,restrictReport} from './privacy.mjs';
 
-export type BIMode='simulated'|'live';
-export type BIQuery={from:string;to:string;segment:string;mode:BIMode};
+import {parseBIQuery} from './query.mjs';
+export {parseBIQuery} from './query.mjs';
+export type {BIQuery,BIMode} from './query.mjs';
+import type {BIQuery} from './query.mjs';
 export class BIRequestError extends Error{
  constructor(public code:string,public status:number){super(code);}
-}
-const day=(d:Date)=>d.toISOString().slice(0,10);
-export function parseBIQuery(search:Record<string,string|string[]|undefined>):BIQuery{
- const today=new Date();
- const defaultTo=day(today);
- const defaultFrom=day(new Date(today.getTime()-29*86400000));
- const single=(key:string,fallback:string)=>{
-  const value=search[key];if(value===undefined)return fallback;
-  if(typeof value!=='string'||value.length>64)throw new BIRequestError('INVALID_QUERY',400);
-  return value;
- };
- const from=single('from',defaultFrom),to=single('to',defaultTo);
- const segment=single('segment','all'),mode=single('mode','simulated');
- try{periodBounds(from,to);}catch{throw new BIRequestError('INVALID_PERIOD',400);}
- if(!/^(all|[a-z0-9_-]{1,32})$/.test(segment))throw new BIRequestError('INVALID_SEGMENT',400);
- if(mode!=='simulated'&&mode!=='live')throw new BIRequestError('INVALID_SOURCE',400);
- return {from,to,segment,mode};
 }
 export async function loadBIReport(organizationId:string,query:BIQuery):Promise<{report:BIReport;organizationName:string}>{
  if(!isUuid(organizationId))throw new BIRequestError('NOT_FOUND',404);
