@@ -80,6 +80,7 @@ try {
     "20261016130000_crm_leads_onboarding.sql",
     "20261016140000_crm_audit_transitions.sql",
     "20261016150000_crm_customer_evidence.sql",
+    "20261016160000_crm_playbook_tasks.sql",
   ]) {
     await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
   }
@@ -165,6 +166,39 @@ try {
   await verified("tenant B cannot see onboarding",async()=>{
     assert.equal((await actingAs(uid(4),()=>db.query("select id from public.crm_onboarding_milestones"))).rows.length,0);
   });
+  await verified("CRM playbooks create only tenant-owned tasks and are idempotent",async()=>{
+    await actingAs(uid(1),()=>db.query(
+      "update public.crm_accounts set renewal_on=current_date+15 where organization_id=$1 and id=$2",
+      [orgA,account]
+    ));
+    await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_tasks(organization_id,account_id,title,due_on,created_by) values($1,$2,'Pendiente vencida',current_date-1,$3)",
+      [orgA,account,uid(1)]
+    ));
+    const first=(await actingAs(uid(1),()=>db.query(
+      "select public.crm_generate_playbook_tasks($1,$2) as created",[orgA,account]
+    ))).rows[0].created;
+    assert.equal(first,2);
+    const again=(await actingAs(uid(1),()=>db.query(
+      "select public.crm_generate_playbook_tasks($1,$2) as created",[orgA,account]
+    ))).rows[0].created;
+    assert.equal(again,0);
+    const rows=(await actingAs(uid(1),()=>db.query(
+      "select automation_key from public.crm_tasks where organization_id=$1 and automation_key is not null",
+      [orgA]
+    ))).rows;
+    assert.equal(rows.length,2);
+  });
+  await denied("raw client cannot spoof a CRM automation key",()=>actingAs(uid(1),()=>db.query(
+    "insert into public.crm_tasks(organization_id,account_id,title,automation_key,created_by) values($1,$2,'Falso','renewal:spoof',$3)",
+    [orgA,account,uid(1)]
+  )));
+  await denied("supervisor cannot run privileged playbooks",()=>actingAs(uid(2),()=>db.query(
+    "select public.crm_generate_playbook_tasks($1,$2)",[orgA,account]
+  )));
+  await denied("other tenant cannot trigger a CRM playbook",()=>actingAs(uid(4),()=>db.query(
+    "select public.crm_generate_playbook_tasks($1,$2)",[orgA,account]
+  )));
   await verified("audit is visible only to tenant A",async()=>{
     const a=(await actingAs(uid(1),()=>db.query("select id from public.crm_audit"))).rows;
     const b=(await actingAs(uid(4),()=>db.query("select id from public.crm_audit"))).rows;
