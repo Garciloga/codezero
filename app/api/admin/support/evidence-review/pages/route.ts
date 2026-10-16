@@ -47,11 +47,18 @@ export async function GET(req:Request) {
   if (snapshot===0) return Response.json({scanned:0,linked:0,gracePeriod:0,
     reviewUnlinked:0,hasMore:false,nextCursor:null,deletionEnabled:false},
     {headers:privateHeaders});
-  const {data:rows,error:readError}=await admin.from('support_evidence_upload_journal')
-    .select('scan_id,owner_id,evidence_id,storage_path,sha256,created_at')
+  const {data:rows,error:readError,count:remainingCount}=await admin.from('support_evidence_upload_journal')
+    .select('scan_id,owner_id,evidence_id,storage_path,sha256,created_at',{count:'exact'})
     .gt('scan_id',cursor.after).lte('scan_id',snapshot)
     .order('scan_id',{ascending:true}).limit(SUPPORT_EVIDENCE_PAGE_SIZE+1);
-  if (readError || !rows) return unavailable();
+  // A backend row cap can silently truncate even an explicit limit(101).
+  // Exact suffix counts distinguish a complete last page from truncation.
+  if (readError || !rows || !Number.isSafeInteger(remainingCount) ||
+      remainingCount<rows.length ||
+      (remainingCount>SUPPORT_EVIDENCE_PAGE_SIZE && rows.length<=SUPPORT_EVIDENCE_PAGE_SIZE) ||
+      (remainingCount<=SUPPORT_EVIDENCE_PAGE_SIZE && rows.length!==remainingCount)) {
+    return unavailable();
+  }
   try {
     const {page,hasMore,nextCursor}=planSupportEvidencePage(rows,snapshot,cursor.after);
     const paths=page.map(row=>row.storage_path);
