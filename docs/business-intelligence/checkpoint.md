@@ -196,3 +196,16 @@ Para el modo real `source.ts` pide `count:'exact'` en **cada página** de la vis
 **Pruebas ejecutadas:** 29/29 del motor con escenarios adicionales de cohortes diferentes, fracciones exactas y anomalías por cohorte; 6/6 de privacidad y autorización; 5/5 de seguridad estática antes del último ajuste de estrechamiento de TypeScript. Tras ese ajuste, las 5/5 comprobaciones de seguridad volvieron a aprobarse. La suite combinada de motor+privacidad+seguridad aprobó 40/40 antes del pequeño ajuste de nulos. Todas estas ejecuciones fueron aisladas sobre el código GitHub; no son `tsc`, un build Next, ni E2E autenticado.
 
 **Pendientes para entrega:** entorno con dependencias para `typecheck` y `next build`; vista BI aprobada en Supabase QA y pruebas de tokens RLS entre organizaciones; autorización de productores agregados reales; E2E de navegador y pruebas de observabilidad/concurrencia. No se ejecutó SQL, no se habilitó `live`, no hubo merge ni despliegue.
+
+## Ciclo de validación numérica y serialización segura — 16 octubre 2026
+
+**Cambios de código y regresiones reproducibles:**
+- Adopción: si hay DAU positivo y `registered_users=0`, el motor devuelve `INCONSISTENT_ADOPTION_COUNTS` en lugar de ocultar la incoherencia con `null`. Cero/cero sigue siendo `Sin datos`; se rechazan las cifras imposibles de cohortes individuales incluso cuando el agregado parece válido.
+- CSV/XLSX: funciones de celdas rechazan valores numéricos no finitos (`NaN`, `±Infinity`) y números enteros fuera de `Number.MAX_SAFE_INTEGER`, antes de producir archivos que podrían redondear o corromper valores.
+- XLSX: el serializador XML reemplaza controles XML 1.0 prohibidos y sustitutos UTF-16 aislados por `U+FFFD`, preservando las parejas Unicode válidas (por ejemplo emojis) y el escape HTML/XML normal.
+- Transporte: compara UUID válidos de organización de forma insensible a mayúsculas, conservando la validación estricta de UUID y el aislamiento del tenant. Los IDs de otros tenants siguen prohibidos. No cambia la autorización del servidor ni la consulta RLS.
+- Nuevas pruebas en el motor, transporte y exportador cubren específicamente los anteriores casos.
+
+**Verificación real de alcance de esta conversación:** motor, transporte, parser de filtros, privacidad y formato: **60/60** pruebas de fuente ejecutadas con un evaluador JavaScript aislado sobre blobs GitHub vigentes. Las funciones CSV/XLSX de celda recibieron **12/12** comprobaciones aisladas para numéricos inválidos y exactitud; XML 1.0 se comprobó para controles, carácter aislado, emoji y escapes. Estos números pertenecen a subconjuntos distintos y **no equivalen** a una suite `node --test` completa, una compilación de TypeScript, build Next.js ni E2E.
+
+**Sin autorización de despliegue ni modificaciones de QA/prod:** no se habilita `GARCILOGA_BI_APPROVED_VIEW`. Continúan pendientes el checkout ejecutable completo, test end-to-end autenticado, vista BI v1 revisada/aprobada con RLS A/B, productores de datos y pruebas de concurrencia/snapshot.

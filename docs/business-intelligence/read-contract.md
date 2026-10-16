@@ -106,3 +106,9 @@ El conteo evita truncamiento silencioso, pero no crea una transacción snapshot 
 Para calcular adopción agregada de datos segmentados, `daily_active_users` y `registered_users` deben informar las mismas cohortes presentes en el **mismo día**. Una discrepancia convierte el indicador en `Sin datos`, aunque ambos totales numéricos existan. Si una cohorte reporta activos superiores a registrados, todo el reporte falla por violación de contrato. El cociente se redondea a una décima con aritmética `BigInt`. Este control ya está vigente para el motor simulado y la futura fuente segmentada; la fuente real pública v1 continúa limitada a `overall`.
 
 El servidor vuelve a comprobar que el `companyContext` autorizado corresponda al UUID solicitado y que el rol real sea `owner` o `admin`. La verificación complementa, pero no suplanta, la autenticación, la membresía activa comprobada por `companyContext` ni las políticas RLS en la base de datos.
+
+## Reglas adicionales de ingestión y exportación
+
+Los conteos de adopción deben ser coherentes también cuando `registered_users=0`: un numerador positivo es un error de contrato, mientras que 0/0 no proporciona una tasa calculable. Los exportadores rechazan números no finitos o enteros no seguros en lugar de convertirlos silenciosamente a texto numérico potencialmente alterado. El texto incluido en XLSX se sanea para XML 1.0.
+
+Las UUID de tenant mantienen comparación canónica insensible a mayúsculas entre la ruta autenticada y los registros `PostgREST`, pero se verifica siempre la estructura completa del identificador y la pertenencia a la misma organización. Esto no confiere acceso a una organización distinta.
