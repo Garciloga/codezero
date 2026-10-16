@@ -12,7 +12,7 @@ const setup=[
 "create table public.organizations(id uuid primary key,active boolean not null default true);",
 "create table public.profiles(id uuid primary key,status text not null);",
 "create table public.organization_memberships(organization_id uuid not null references public.organizations(id),user_id uuid not null references public.profiles(id),role text not null,active boolean not null);",
-"create table public.company_seat_orders(id uuid primary key,requester_id uuid not null references public.profiles(id),organization_id uuid not null references public.organizations(id),stripe_subscription_id text not null,plan_name text not null,requested_seats integer not null,status text not null,updated_at timestamptz not null default now());",
+"create table public.company_seat_orders(id uuid primary key,requester_id uuid not null references public.profiles(id),organization_id uuid not null references public.organizations(id),stripe_subscription_id text not null,stripe_customer_id text,plan_name text not null,requested_seats integer not null,status text not null,updated_at timestamptz not null default now());",
 "create table public.organization_contracts(organization_id uuid primary key references public.organizations(id),reference text not null,plan_name text not null,seat_limit integer not null,valid_until timestamptz not null,active boolean not null);",
 "create table public.billing_test_reservations(organization_id uuid not null,seat_reservations integer not null);",
 "create function public.company_seat_usage(p_org uuid) returns integer language sql stable security invoker set search_path='' as $$select (select count(*)::integer from public.organization_memberships where organization_id=p_org and active)+coalesce((select sum(seat_reservations)::integer from public.billing_test_reservations where organization_id=p_org),0)$$;",
@@ -50,7 +50,7 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
   await db.query('insert into public.organizations(id) values ($1),($2)',[x.org1,x.org2]);
   await db.query("insert into public.profiles(id,status) values ($1,'active'),($2,'active')",[x.actor1,x.actor2]);
   await db.query("insert into public.organization_memberships values ($1,$3,'owner',true),($2,$4,'owner',true)",[x.org1,x.org2,x.actor1,x.actor2]);
-  await db.query("insert into public.company_seat_orders(id,requester_id,organization_id,stripe_subscription_id,plan_name,requested_seats,status) values ($1,$3,$5,'sub_aaa111','starter',7,'active'),($2,$4,$6,'sub_bbb222','pro',7,'active')",[x.order1,x.order2,x.actor1,x.actor2,x.org1,x.org2]);
+  await db.query("insert into public.company_seat_orders(id,requester_id,organization_id,stripe_subscription_id,stripe_customer_id,plan_name,requested_seats,status) values ($1,$3,$5,'sub_aaa111','cus_aaa111','starter',7,'active'),($2,$4,$6,'sub_bbb222','cus_bbb222','pro',7,'active')",[x.order1,x.order2,x.actor1,x.actor2,x.org1,x.org2]);
   await db.query('insert into public.organization_contracts values ($1,$3,$5,7,$7,true),($2,$4,$6,7,$7,true)',[x.org1,x.org2,'sub_aaa111','sub_bbb222','starter','pro',year]);
   for(const [org,prefix] of [[x.org1,'c'],[x.org2,'d']]){
    for(let i=0;i<4;i++){
@@ -159,6 +159,23 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    const state=(await db.query('select status,schedule_id,last_error_code from public.billing_seat_reduction_intents where id=$1',[req])).rows[0];
    assert.deepEqual(state,{status:'needs_reconciliation',schedule_id:'sub_sched_known223',last_error_code:'STRIPE_OUTCOME_UNKNOWN'});
    assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[req,x.claim1]),false);
+  });
+  await t.test('verified provider cancellation releases future reserved capacity only through guarded RPC',async()=>{
+   // Test the SQL gate ONLY. The independently retrieved Stripe evidence gate
+   // is covered by billing-reconcile-cancelled-reduction.test.mjs.
+   const request='b240ea22-2222-4222-8222-222222222223';
+   const call='select public.billing_release_reconciled_seat_reduction($1,$2,$3,$4,$5) result';
+   const good=[request,'sub_bbb222','sub_sched_known223','cus_bbb222',new Date().toISOString()];
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),5);
+   await mustReject(()=>rpc(call,[...good.slice(0,3),'cus_other111',good[4]]),'RECONCILIATION_OWNER_MISMATCH');
+   await mustReject(()=>rpc(call,[request,good[1],'sub_sched_wrong111',good[3],good[4]]),'RECONCILIATION_OWNER_MISMATCH');
+   await mustReject(()=>rpc(call,[...good.slice(0,4),'2026-01-01T00:00:00.000Z']),'RECONCILIATION_EVIDENCE_STALE');
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),5);
+   assert.equal(await rpc(call,good),true);
+   assert.equal(await rpc(call,good),false);
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),7);
+   const row=(await db.query('select status,last_error_code from public.billing_seat_reduction_intents where id=$1',[request])).rows[0];
+   assert.deepEqual(row,{status:'cancelled',last_error_code:'SCHEDULE_VERIFIED_CANCELLED'});
   });
   await t.test('late invitation after Stripe schedule creation flags reconciliation',async()=>{
    // Fixture-only operator override: previous unknown-outcome intent is
