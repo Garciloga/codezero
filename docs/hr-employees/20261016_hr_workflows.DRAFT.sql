@@ -258,4 +258,26 @@ end $$;
 revoke all on function public.hr_employee_summary(uuid) from public,anon;
 grant execute on function public.hr_employee_summary(uuid) to authenticated;
 
+
+-- Tenant-scoped latest state-transition version; ordinary job-title edits do
+-- not make a still-valid cancellation of a renewal release look obsolete.
+create function public.hr_latest_lifecycle_versions(p_org uuid,p_employees uuid[])
+returns table(employee_id uuid,latest_version integer)
+language plpgsql stable security definer set search_path='' as $$
+begin
+  if not public.hr_can_administer(p_org) then raise exception 'HR_FORBIDDEN'; end if;
+  if p_employees is null or cardinality(p_employees)<1 or cardinality(p_employees)>50
+    or array_position(p_employees,null) is not null then
+    raise exception 'HR_INVALID_LIFECYCLE_BATCH';
+  end if;
+  return query
+  select e.employee_id, max(e.version)::integer as latest_version
+  from public.hr_employee_events e
+  where e.organization_id=p_org and e.employee_id=any(p_employees)
+    and e.action in ('terminated','reactivated')
+  group by e.employee_id;
+end $$;
+revoke all on function public.hr_latest_lifecycle_versions(uuid,uuid[]) from public,anon;
+grant execute on function public.hr_latest_lifecycle_versions(uuid,uuid[]) to authenticated;
+
 commit;
