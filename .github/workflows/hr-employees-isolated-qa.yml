@@ -22,5 +22,7 @@ jobs:
       - run: npm ci
       - name: HR domain tests (synthetic data, no hosted services)
         run: node --test tests/hr-employees-*.test.mjs
+      - name: Disposable HR PostgreSQL acceptance (PGlite)
+        run: node scripts/hr-employees-db-check.mjs
       - name: TypeScript validation
         run: npm run typecheck
