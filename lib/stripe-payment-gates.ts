@@ -33,3 +33,16 @@ export function approvedCheckoutAmount(
  return Number.isSafeInteger(approvedMonthlyCents)&&Number(approvedMonthlyCents)>0&&
  Number.isSafeInteger(stripeAmount)&&stripeAmount===approvedMonthlyCents;
 }
+
+export type StripeTaxRegistration={country:string;status:string;livemode:boolean;
+ active_from:number;expires_at:number|null};
+export function hasActiveMexicoTaxRegistration(
+ registrations:readonly StripeTaxRegistration[],hasMore:boolean,
+ mode:'test'|'live',nowEpochSeconds:number):boolean{
+ if(!Array.isArray(registrations)||hasMore||registrations.length>100||
+ !Number.isFinite(nowEpochSeconds))return false;
+ return registrations.some(r=>r.country==='MX'&&r.status==='active'&&
+ r.livemode===(mode==='live')&&Number.isFinite(r.active_from)&&
+ r.active_from<=nowEpochSeconds&&(r.expires_at===null||
+ Number.isFinite(r.expires_at)&&r.expires_at>nowEpochSeconds));
+}

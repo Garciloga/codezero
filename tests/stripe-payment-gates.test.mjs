@@ -45,3 +45,21 @@ test('cycle 16: server also matches approved plan Stripe ID before creating a su
  assert.ok(code.includes('approvedPlan.stripe_price_id!==price'));
  assert.ok(code.includes('stripePriceAmount,approvedPlan.price_monthly_cents,interval'));
 });
+
+test('cycle 35: active MX tax registration verified against Stripe mode and dates',async()=>{
+ const {hasActiveMexicoTaxRegistration}=await import('../lib/stripe-payment-gates.ts');
+ const active={country:'MX',status:'active',livemode:false,active_from:1000,expires_at:null};
+ assert.equal(hasActiveMexicoTaxRegistration([active],false,'test',2000),true);
+ assert.equal(hasActiveMexicoTaxRegistration([],false,'test',2000),false);
+ assert.equal(hasActiveMexicoTaxRegistration([active],true,'test',2000),false);
+ assert.equal(hasActiveMexicoTaxRegistration([active],false,'live',2000),false);
+ assert.equal(hasActiveMexicoTaxRegistration([{...active,country:'US'}],false,'test',2000),false);
+ assert.equal(hasActiveMexicoTaxRegistration([{...active,expires_at:1999}],false,'test',2000),false);
+ assert.equal(hasActiveMexicoTaxRegistration([{...active,status:'expired'}],false,'test',2000),false);
+});
+test('cycle 35: Stripe Tax checked before new Checkout but after subscription portal',()=>{
+ const src=readFileSync(new URL('../app/api/stripe/checkout/route.ts',import.meta.url),'utf8');
+ assert.ok(src.indexOf('stripe.billingPortal.sessions.create')<src.indexOf('stripe.tax.registrations.list'));
+ assert.ok(src.indexOf('hasActiveMexicoTaxRegistration(')<src.indexOf('stripe.checkout.sessions.create'));
+ assert.ok(src.includes('MX_TAX_REGISTRATION_REQUIRED'));
+});
