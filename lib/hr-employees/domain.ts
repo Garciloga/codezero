@@ -103,7 +103,7 @@ function parseCsv(text: string): string[][] {
   if (field !== "" || end || cells.length) { cells.push(field); rows.push(cells); }
   return rows;
 }
-export function previewEmployeeCsv(content: string, existing: readonly Pick<Employee, "code" | "email" | "status">[] = []): CsvPreview {
+export function previewEmployeeCsv(content: string, existing: readonly Pick<Employee, "code" | "email">[] = []): CsvPreview {
   const rows = parseCsv(content);
   if (rows.length === 0 || rows[0].length !== COLUMNS.length ||
       rows[0].some((cell, i) => cell.trim().toLowerCase() !== COLUMNS[i]))
