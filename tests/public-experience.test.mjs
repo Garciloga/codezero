@@ -792,3 +792,90 @@ test("story restores its stage and resets perspective when browser Back or Forwa
   assert.match(story, /window\.history\.pushState\(window\.history\.state/);
   assert.match(qa, /searchParams\.get\("etapa"\), "equipo"/);
 });
+
+
+test("demo and story browser history transitions restore state without duplicates", async () => {
+  const { runInNewContext } = await import("node:vm");
+  function section(source, startMark, endMark) {
+    const start = source.indexOf(startMark);
+    assert.ok(start >= 0, "Expected handler start: " + startMark);
+    const end = source.indexOf(endMark, start + startMark.length);
+    assert.ok(end > start, "Expected handler end: " + endMark);
+    return source.slice(start + startMark.length, end);
+  }
+  for (const isDemo of [true, false]) {
+    const source = file(area + (isDemo ? "demo/sandbox.tsx" : "recorrido/story.tsx"));
+    const names = isDemo ? ["personas", "relaciones", "formacion", "soporte"]
+      : ["equipo", "cliente", "habilidades", "solucion"];
+    const key = isDemo ? "area" : "etapa";
+    const pathname = "/garciloga/" + (isDemo ? "demo" : "recorrido");
+    const entries = ["?" + key + "=" + names[0]];
+    const listeners = new Map();
+    let cursor = 0;
+    const window = {
+      location: { pathname, search: entries[0], hash: "" },
+      addEventListener: (name, fn) => listeners.set(name, fn),
+      removeEventListener: name => listeners.delete(name)
+    };
+    window.history = {
+      state: { reservedNextState: true },
+      pushState: (state, _title, href) => {
+        assert.equal(state, window.history.state, "Native Next history state must be retained");
+        const query = href.slice(href.indexOf("?")).split("#")[0];
+        entries.splice(cursor + 1);
+        entries.push(query);
+        cursor++;
+        window.location.search = query;
+      },
+      go: delta => {
+        cursor += delta;
+        assert.ok(cursor >= 0 && cursor < entries.length, "History cursor out of bounds");
+        window.location.search = entries[cursor];
+        listeners.get("popstate")?.();
+      }
+    };
+    const state = isDemo
+      ? { area: names[0], step: 0, filter: "Completado", answer: 1, revealed: true }
+      : { active: 0, mode: "siguiente" };
+    const setters = {
+      setArea: x => { state.area = x; },
+      setStep: x => { state.step = x; },
+      setFilter: x => { state.filter = x; },
+      setAnswer: x => { state.answer = x; },
+      setRevealed: x => { state.revealed = x; },
+      setActive: x => { state.active = x; },
+      setMode: x => { state.mode = x; }
+    };
+    const effect = section(source, "  useEffect(() => {", "\n  }, []);");
+    const choose = isDemo
+      ? section(source, "  function choose(next: Area) {", "\n  }\n  function goToStep")
+      : section(source, "  function selectStep(index: number) {", "\n  }\n\n  function onStageKey");
+    const script = "function register(){" + effect + "}\n" +
+      "function select(" + (isDemo ? "next" : "index") + "){" + choose + "}\n" +
+      "({ register, select })";
+    const context = {
+      window, URLSearchParams, areas: names,
+      DEMO_STEPS: names.map(area => ({ area })),
+      STORY_STEPS: names.map(id => ({ id })),
+      ...setters
+    };
+    const functions = runInNewContext(script, context, { timeout: 500 });
+    functions.register();
+    functions.select(isDemo ? names[1] : 1);
+    assert.equal(entries.length, 2, "Selection must create one history entry");
+    assert.equal(window.location.search, "?" + key + "=" + names[1]);
+    window.history.go(-1);
+    assert.equal(isDemo ? state.area : state.active, isDemo ? names[0] : 0);
+    if (isDemo) {
+      assert.equal(state.filter, "Todo");
+      assert.equal(state.answer, null);
+      assert.equal(state.revealed, false);
+    } else {
+      assert.equal(state.mode, "observacion");
+    }
+    window.history.go(1);
+    assert.equal(isDemo ? state.area : state.active, isDemo ? names[1] : 1);
+    functions.select(isDemo ? names[1] : 1);
+    assert.equal(entries.length, 2, "Selecting the same item must not add another entry");
+  }
+});
