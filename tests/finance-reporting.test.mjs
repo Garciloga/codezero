@@ -43,9 +43,9 @@ test('integrated finance entry and obligation forms retain immutable idempotency
  const plan=readFileSync(new URL('../app/internal/finance/planning/page.tsx',import.meta.url),'utf8');
  const api=readFileSync(new URL('../app/api/internal/finance/obligations/route.ts',import.meta.url),'utf8');
  for(const [name,src] of [['entry',entry],['obligation',plan]]){
-  assert.match(src,/name="request_key" value=\\{randomUUID\\(\\)\\}/,name+' missing request key');
-  assert.match(src,/mexicoCityDate\\(\\)/,name+' must use Mexican local date');
-  assert.match(src,/loadCompleteFinanceRows\\(/,name+' must aggregate complete paged dataset');
+  assert.match(src,/name="request_key" value=\{randomUUID\(\)\}/,name+' missing request key');
+  assert.match(src,/mexicoCityDate\(\)/,name+' must use Mexican local date');
+  assert.match(src,/loadCompleteFinanceRows\(/,name+' must aggregate complete paged dataset');
  }
  assert.match(api,/p_request_key:requestKey/,'obligation API must forward request key');
 });
