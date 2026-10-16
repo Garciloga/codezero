@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateReport} from '../lib/business-intelligence/engine.mjs';
+import {liveSegmentsApproved,canReadSegment,canExportDetail,restrictReport} from '../lib/business-intelligence/privacy.mjs';
+const organizationId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const sample=[
+ {organization_id:organizationId,day:'2026-10-01',segment:'north',metric:'active_employees',value:1},
+ {organization_id:organizationId,day:'2026-10-01',segment:'south',metric:'active_employees',value:2}
+];
+const full=()=>generateReport(sample,{organizationId,from:'2026-10-01',to:'2026-10-01',source:'live'});
+test('live detail is disabled by default and release flag requires exact approval',()=>{
+ assert.equal(liveSegmentsApproved({}),false);
+ assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'true'}),false);
+ assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'1'}),true);
+ assert.equal(canReadSegment({mode:'live',segment:'north'},false),false);
+ assert.equal(canReadSegment({mode:'live',segment:'all'},false),true);
+ assert.equal(canExportDetail({mode:'live'},false),false);
+ assert.equal(canExportDetail({mode:'simulated'},false),true);
+});
+test('unapproved live summaries retain safe totals but no segment names or records',()=>{
+ const report=full();
+ const protectedReport=restrictReport(report,false);
+ assert.equal(protectedReport.measures.find(x=>x.key==='active_employees').value,3);
+ assert.deepEqual(protectedReport.segments,[]);
+ assert.deepEqual(protectedReport.breakdown,[]);
+ assert.deepEqual(protectedReport.observations,[]);
+ assert.equal(report.observations.length,2);
+ assert.equal(report.segments.length,2);
+ assert.ok(!JSON.stringify(protectedReport).includes('north'));
+ assert.ok(!JSON.stringify(protectedReport).includes('south'));
+});
+test('live segment selection fails closed if privacy approval is absent',()=>{
+ const report=generateReport(sample,{organizationId,from:'2026-10-01',to:'2026-10-01',source:'live',segment:'north'});
+ assert.throws(()=>restrictReport(report,false),/LIVE_SEGMENTS_NOT_APPROVED/);
+ assert.equal(restrictReport(report,true).observations.length,1);
+});
+test('simulated reports keep all example segments even without live approval',()=>{
+ const report=generateReport(sample,{organizationId,from:'2026-10-01',to:'2026-10-01',source:'simulated'});
+ assert.equal(restrictReport(report,false),report);
+ assert.equal(canReadSegment({mode:'simulated',segment:'north'},false),true);
+});

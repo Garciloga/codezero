@@ -1,5 +1,6 @@
 import {loadBIReport,parseBIQuery,BIRequestError} from '../../../../../lib/business-intelligence/source';
 import {csvReport,csvExecutiveSummary,xlsxReport} from '../../../../../lib/business-intelligence/export.mjs';
+import {canExportDetail,liveSegmentsApproved} from '../../../../../lib/business-intelligence/privacy.mjs';
 
 export const dynamic='force-dynamic';
 export async function GET(request:Request,{params}:{params:Promise<{organizationId:string}>}){
@@ -17,6 +18,8 @@ export async function GET(request:Request,{params}:{params:Promise<{organization
  catch{return Response.json({error:'INVALID_QUERY'},{status:400,headers:{'Cache-Control':'no-store'}});}
  try{
   const {report}=await loadBIReport(organizationId,query);
+  if(scope==='detail'&&!canExportDetail(query,liveSegmentsApproved(process.env)))
+   return Response.json({error:'LIVE_DETAIL_NOT_APPROVED'},{status:403,headers:{'Cache-Control':'private, no-store'}});
   const body=format==='csv'?(scope==='summary'?csvExecutiveSummary(report):csvReport(report)):xlsxReport(report,scope);
   const headers={
    'Content-Type':format==='csv'?'text/csv; charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

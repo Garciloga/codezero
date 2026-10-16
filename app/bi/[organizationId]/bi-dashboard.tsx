@@ -53,8 +53,10 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    <nav aria-label="Descargar reportes" className={styles.actions}>
     <a className={styles.action} href={exportUrl+'&format=csv&scope=summary'}>Resumen CSV</a>
     <a className={styles.action} href={exportUrl+'&format=xlsx&scope=summary'}>Resumen Excel</a>
-    <a className={styles.action} href={exportUrl+'&format=csv&scope=detail'}>Detalle CSV</a>
-    <a className={styles.action} href={exportUrl+'&format=xlsx&scope=detail'}>Detalle Excel</a>
+    {(simulated||report.segments.length>0)&&<>
+      <a className={styles.action} href={exportUrl+'&format=csv&scope=detail'}>Detalle CSV</a>
+      <a className={styles.action} href={exportUrl+'&format=xlsx&scope=detail'}>Detalle Excel</a>
+    </>}
    </nav>
    <section aria-labelledby="bi-adoption"><h2 id="bi-adoption">Adopción diaria</h2>
     <div className={styles.tiles}><article className={styles.tile}>
@@ -94,12 +96,12 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <p aria-live="polite"><strong>{point?.day}:</strong> {display(point?.values[metric]??null,metric)} {simulated?'(simulado)':''}</p>
     {!actual.length&&<p>No existen observaciones para este indicador.</p>}
    </section>
-   <details className={styles.panel}><summary>Comparación por segmento</summary><div className={styles.scroller}>
+   {(simulated||report.segments.length>0)&&<details className={styles.panel}><summary>Comparación por segmento</summary><div className={styles.scroller}>
     <table><thead><tr><th>Segmento</th>{report.measures.map(m=><th key={m.key}>{m.label}</th>)}</tr></thead>
       <tbody>{report.breakdown.map(s=><tr key={s.segment}><th>{s.segment}</th>
        {report.measures.map(m=><td key={m.key}>{display(s.values[m.key],m.key)}</td>)}</tr>)}</tbody>
     </table>
-   </div></details>
+   </div></details>}
    <p><small>«Sin datos» nunca significa cero. Ingresos expresados en MXN a partir de centavos confirmados por la fuente. El cálculo del cobro pertenece a Billing. Generado: {report.generatedAt}.</small></p>
  </main>;
 }
