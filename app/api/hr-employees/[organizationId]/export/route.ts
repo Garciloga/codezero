@@ -28,16 +28,16 @@ export async function GET(req: Request, {
   try {
     let csv: string;
     if (kind === "roster") {
-      const items = await readHrExportRows<HrExportEmployee>((from, to) =>
-        session.supabase.from("hr_employee_records")
+      const items = await readHrExportRows<HrExportEmployee>(async (from, to) =>
+        await session.supabase.from("hr_employee_records")
           .select("id,employee_code,full_name,email,job_title,department,team,start_date,status,invitation_status,termination_date,termination_reason,license_release_on_renewal", { count: "exact" })
           .eq("organization_id", organizationId)
           .order("id").range(from, to),
       );
       csv = hrRosterCsv(items);
     } else {
-      const items = await readHrExportRows<HrExportMovement>((from, to) =>
-        session.supabase.from("hr_employee_events")
+      const items = await readHrExportRows<HrExportMovement>(async (from, to) =>
+        await session.supabase.from("hr_employee_events")
           .select("id,employee_id,actor_id,action,occurred_at,version", { count: "exact" })
           .eq("organization_id", organizationId)
           .order("id").range(from, to),
