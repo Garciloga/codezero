@@ -420,6 +420,7 @@ export default async function CRMPage({
 
     <section className="card">
       <h2>Auditoría CRM (20 eventos recientes)</h2>
+      <p><Link href={"/crm/audit?organization_id="+encodeURIComponent(org)}>Consultar el historial completo por entidad y tipo de evento</Link></p>
       {audit.length?<ul>{audit.map(a=><li key={a.id}>{new Date(a.occurred_at).toLocaleString("es-MX")} · {a.entity_type} · {a.event_type}
         {Object.entries(a.changes??{}).length>0&&<ul>{Object.entries(a.changes).map(([field,change])=><li key={field}>{field}: {String(change.before??"—")} → {String(change.after??"—")}</li>)}</ul>}
       </li>)}</ul>:<p>Sin movimientos aún.</p>}
