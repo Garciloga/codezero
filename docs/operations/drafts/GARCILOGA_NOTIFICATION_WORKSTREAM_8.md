@@ -70,3 +70,10 @@ Se revisó que las verificaciones hechas por la aplicación podían quedar obsol
 La suite PGlite amplía casos de rechazo por consentimiento retirado, cambios de categoría, perfil inactivo, organización suspendida, membresía inactiva y supresión tras rebote. Sigue pendiente la ejecución del SQL en un PostgreSQL desechable con dependencias instaladas; sus resultados no deben reportarse como aprobados.
 
 Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores de límites y reintentos. Cambios confinados al frente 8. Sin migraciones activas, despliegues ni mensajes externos.
+
+### Evidencia verificable del ciclo — 16/oct/2026
+- Código nuevo en commit 7a426682: se revalida en una operación PostgreSQL transaccional el consentimiento activo, tipo de notificación autorizado, estado del usuario, membresía y organización activas y ausencia de supresión, antes de reservar cuota. La RPC devuelve reserved, quota_exhausted o ineligible. La aplicación registra ELIGIBILITY_CHANGED en lugar de atribuir falsamente a DAILY_LIMIT los permisos revocados.
+- La suite QA PostgreSQL se amplió a 6 pruebas y añadió negaciones de reserva por categorías desactivadas, perfil inactivo, organización inactiva, membresía revocada y rebotes. En esta sesión no existe PGlite instalado, por lo que no se ejecutó la suite y no se afirma resultado positivo.
+- Se actualizaron tres conjuntos de aserciones estáticas que tenían patrones obsoletos. Se revisaron programáticamente 111 comparaciones regex sobre fuentes recuperadas del mismo commit de GitHub: 111 coincidieron con el contrato esperado y ninguna falló. Estas verificaciones no sustituyen npm test, ni validan TypeScript, SQL ni E2E.
+- Se ejecutó realmente Node v22 con los dos archivos puros del clasificador de errores, cada uno comprobado por git hash-object contra su SHA de GitHub: 3/3 pruebas aprobaron. No se modificaron archivos fuera del frente 8.
+- Las migraciones alojadas, claves, configuraciones compartidas, envíos reales y producción siguen sin tocarse.
