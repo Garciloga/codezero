@@ -136,3 +136,16 @@ SIGUIENTE CICLO: obtener pruebas reales Node y PGlite; ejecutar `tsc` global; re
 - La dependencia `@electric-sql/pglite` consta en devDependencies del repositorio. Sigue SIN ejecutarse PGlite/PostgreSQL: GitHub Actions no asigna runner; no modificar aplicaciones compartidas ni hacer despliegues para forzar pruebas.
 
 Siguientes tareas: validar el SQL realmente con Postgres efímero, ejecutar la suite completa en un runner o entorno aislado, corregir fallos emergentes; completar E2E para importaciones, aceptación, bajas y reportes; coordinar contratos de identidad sin escribir en su dominio.
+
+## Ciclo de continuación — colisiones de intención y libro inmutable
+
+- Estado base leído: commit 58aee417288f9503f2fc1758e988581ccc263c7a, rama workstream/hr-employees, con runner de GH Actions sin pasos ejecutados.
+- Hallazgo corregido: `requestInvitations` generaba el ID durable de intención ANTES del ID de auditoría. Si ambos devolvían el mismo UUID dentro del mismo lote, el chequeo de colisiones no distinguía esos identificadores aún no guardados. El método ahora crea primero el evento en la auditoría y después el UUID de intención; guarda la relación en `event.data.requestId` y el lote se revierte si el segundo ID colisiona. Conserva el orden transaccional usado por la RPC SQL.
+- `tests/hr-employees-domain.test.mjs`: nueva prueba adversarial con secuencia de IDs que repite intencionalmente el UUID del evento como intención; exige error `HR_ID_COLLISION` sin cambios en empleado ni auditoría.
+- `docs/hr-employees/20261016_hr_workflows.DRAFT.sql`: trigger `hr_invitation_intents_immutable` para impedir UPDATE y DELETE de intenciones, al igual que historia de empleados y eventos de licencias. El borrador NO está desplegado.
+- `scripts/hr-employees-db-check.mjs`: nuevas aserciones para que PostgreSQL desechable rechace DELETE y UPDATE de intenciones. Son pruebas preparadas, NO ejecutadas contra PGlite.
+- `tests/hr-employees-sql-draft-integrity.test.mjs`: test estructural de tres triggers de integridad. Se ejecutaron los siete cuerpos de pruebas estructurales contra contenido exacto de GitHub mediante un arnés aislado: 7/7 PASS, no equivale a ejecutar SQL real.
+- Comprobación dirigida de las funciones originales `uniqueGeneratedId`, `requestInvitations` y `markInvitationAccepted`, con dependencias aisladas: 4/4 PASS; IDs distintos, colisión rechazada con rollback, evento no autorizado como intención, intención validada y aceptada. NO equivale a suite completa de Node ni prueba de integración con Identidad.
+- No se tocaron otros frentes, migraciones activas, Stripe, Auth, entorno QA compartido ni producción.
+
+Prioridad siguiente: disponer de runner o entorno PostgreSQL aislado para ejecutar realmente PGlite, la suite Node y typecheck global; corregir errores reales, realizar E2E de creación/invitación/importación/baja/reportes y verificar aislamiento multiempresa. No declarar terminado hasta evidencia completa.
