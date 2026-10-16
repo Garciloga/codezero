@@ -42,14 +42,14 @@ export async function POST(req: Request, { params }: {
     return json({ error: "UNSUPPORTED_FILE_TYPE" }, 415);
 
   // Read all scoped records or fail closed; partial pagination would miss duplicates.
-  const existing: { code: string; email: string; status: string }[] = [];
+  const existing: { code: string; email: string }[] = [];
   for (let page = 0; page < MAX_EXISTING / READ_PAGE; page++) {
     const { data, error } = await session.supabase.from("hr_employee_records")
-      .select("code:employee_code,email,status")
+      .select("code:employee_code,email")
       .eq("organization_id", organizationId)
       .order("id").range(page * READ_PAGE, (page + 1) * READ_PAGE - 1);
     if (error || !data) return json({ error: "HR_DATABASE_UNAVAILABLE" }, 503);
-    for (const row of data) existing.push({ code: row.code, email: row.email, status: row.status });
+    for (const row of data) existing.push({ code: row.code, email: row.email });
     if (data.length < READ_PAGE) break;
     if (page === MAX_EXISTING / READ_PAGE - 1)
       return json({ error: "HR_ROSTER_TOO_LARGE" }, 413);
