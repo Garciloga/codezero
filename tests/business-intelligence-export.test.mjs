@@ -102,3 +102,10 @@ test('large integers retain exact spreadsheet precision without numeric rounding
  assert.match(xml,/t="inlineStr"><is><t>1000000000000001<\/t>/);
  assert.doesNotMatch(xml,/<v>1000000000000001<\/v>/);
 });
+
+test('BI-generated negative percentages remain numeric in CSV; untrusted strings remain escaped',()=>{
+ assert.equal(csvValue(-12.5),'"-12.5"');
+ assert.equal(csvValue('-12.5'),'"\'-12.5"');
+ assert.equal(csvValue(1000000000000001),'"\'1000000000000001"');
+ assert.equal(csvValue('=SUM(2,2)'),'"\'=SUM(2,2)"');
+});
