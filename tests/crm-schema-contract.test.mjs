@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+// Read-only contracts for identity/workspace sources; this workstream NEVER edits them.
+const workspace = readFileSync("supabase/sandbox/migrations/20261007055422_enterprise_workspace_sandbox.sql","utf8");
+const profiles = readFileSync("supabase/migrations/001_initial.sql","utf8");
+const core = readFileSync("supabase/migrations/20261016110000_crm_enterprise_core.sql","utf8");
+
+const table = (source,name)=>{
+  const start=source.indexOf("create table public."+name+" (");
+  assert.ok(start>=0,"Expected shared table "+name+" not found");
+  return source.slice(start,start+1400);
+};
+
+test("CRM authorization reads only declared organization and membership columns",()=>{
+  const organization=table(workspace,"organizations");
+  const membership=table(workspace,"organization_memberships");
+  for (const name of ["id","active"]) assert.match(organization,new RegExp("\\b"+name+"\\s+"),"organizations."+name);
+  for (const name of ["organization_id","user_id","active","role"])
+    assert.match(membership,new RegExp("\\b"+name+"\\s+"),"organization_memberships."+name);
+  for (const role of ["owner","admin","manager","supervisor"])
+    assert.ok(membership.includes("'"+role+"'"),"Missing CRM role "+role);
+  assert.match(core,/join\s+public\.organizations\s+o\s+on\s+o\.id\s*=\s*m\.organization_id\s+and\s+o\.active/i);
+  assert.match(core,/m\.user_id\s*=\s*\(select\s+auth\.uid\(\)\)/i);
+  assert.match(core,/m\.active/);
+});
+
+test("profile activity gate matches existing account-status enum",()=>{
+  assert.match(profiles,/create\s+type\s+public\.account_status\s+as\s+enum\s*\([^)]*'active'/i);
+  assert.match(table(profiles,"profiles"),/status\s+public\.account_status/);
+  assert.match(core,/join\s+public\.profiles\s+p\s+on\s+p\.id\s*=\s*m\.user_id\s+and\s+p\.status\s*=\s*'active'/i);
+});
+
+test("CRM never tries to modify the identity/workspace tables",()=>{
+  for (const tableName of ["profiles","organizations","organization_memberships","organization_access"]){
+    assert.doesNotMatch(core,new RegExp("\\b(?:alter|create|drop|truncate|insert\\s+into|update|delete\\s+from)\\s+(?:table\\s+)?(?:public\\.|codezero_private\\.)?"+tableName+"\\b","i"));
+  }
+  assert.match(core,/create\s+schema\s+if\s+not\s+exists\s+crm_private/i);
+});
