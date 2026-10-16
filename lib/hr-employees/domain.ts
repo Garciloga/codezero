@@ -266,6 +266,11 @@ export class HrEmployeeLedger {
     const allow = ["code", "email", "fullName", "jobTitle", "department", "team", "startDate"];
     if (!changes || Object.keys(changes).some(key => !allow.includes(key))) throw new HrError("HR_INVALID_FIELD");
     const next = validateEmployee({ ...row, ...changes });
+    // Identity owns delivery and verified email. Altering an address after an
+    // invitation is requested invalidates the in-flight proof and can strand
+    // the employee. Require Identity coordination instead of silent HR edits.
+    if (next.email !== row.email && row.invitationStatus !== "prepared")
+      throw new HrError("HR_IDENTITY_EMAIL_LOCKED");
     this.ensureUnique(organizationId, next, employeeId);
     const changed = allow.filter(key => row[key as keyof EmployeeInput] !== next[key as keyof EmployeeInput]);
     if (!changed.length) return structuredClone(row);
