@@ -38,7 +38,8 @@ test('worker claims only pending requests with an empty claim token',()=>{
  assert.match(sql,/status='processing',claim_token=p_claim_token/);
 });
 test('unknown provider outcomes never auto-retry',()=>{
- assert.match(sql,/status=case when p_confirmed then 'scheduled' else 'needs_reconciliation' end/);
+ assert.match(sql,/status=case when p_confirmed and v_reason is null then 'scheduled' else 'needs_reconciliation' end/);
+ assert.match(sql,/last_error_code=case when p_confirmed then v_reason else 'STRIPE_OUTCOME_UNKNOWN' end/);
  assert.match(sql,/where id=p_id and status='processing' and claim_token=p_claim_token/);
 });
 test('exact or same-invoice replays precede paid coverage checks',()=>{
@@ -101,4 +102,38 @@ test('paid renewal updates the Billing order and receipt in one SQL transaction'
  assert.match(receipt,/set requested_seats=v_intent\.target_seats,updated_at=now\(\)/);
  assert.ok(dbTests.includes('SEAT_ORDER_CHANGED'));
  assert.ok(dbTests.includes('quantities.rows.find'));
+});
+
+
+test('Billing enqueuer matches existing order-then-organization lock ordering',()=>{
+ const existing=readFileSync(fileURLToPath(new URL('../supabase/migrations/20261008081159_owner_and_seat_billing.sql',import.meta.url)),'utf8');
+ const baseline=existing.slice(existing.indexOf('create function public.sync_company_seat_subscription('));
+ const baseOrder=baseline.indexOf('where id=p_order for update');
+ const baseOrg=baseline.indexOf('where id=org for update');
+ assert.ok(baseOrder>0&&baseOrg>baseOrder,'existing synchronizer lock order');
+ const enqueue=sql.split('create function public.billing_enqueue_seat_reduction(')[1]?.split('revoke all on function public.billing_enqueue_seat_reduction')[0]??'';
+ const order=enqueue.indexOf('where organization_id=p_org and stripe_subscription_id=p_subscription for update');
+ const org=enqueue.indexOf('where id=p_org and active for update');
+ const reservation=enqueue.indexOf('v_used=public.company_seat_usage(p_org)');
+ assert.ok(order>0&&org>order&&reservation>org,'Billing must match lock order');
+});
+test('renewal receipt follows existing order-organization-intent locking',()=>{
+ const order=receipt.indexOf('where id=v_order_id for update');
+ const org=receipt.indexOf('where id=v_org for update');
+ const intent=receipt.indexOf('where id=p_intent for update');
+ assert.ok(order>0&&org>order&&intent>org);
+ assert.match(receipt,/v_intent\.organization_id<>v_org/);
+ assert.match(receipt,/v_intent\.seat_order_id<>v_order_id/);
+});
+test('post-Stripe race is detected without discarding verified schedule',()=>{
+ const finish=sql.split('create function public.billing_finish_seat_reduction(')[1]?.split('revoke all on function public.billing_finish_seat_reduction')[0]??'';
+ const org=finish.indexOf('where id=v_org for update');
+ const intent=finish.indexOf('where id=p_id for update');
+ const usage=finish.indexOf('public.company_seat_usage(v_org)');
+ assert.ok(org>0&&intent>org&&usage>intent);
+ for(const warning of ['RESERVATIONS_CHANGED_AFTER_STRIPE','CONTRACT_CHANGED_AFTER_STRIPE','RENEWAL_DEADLINE_PASSED'])
+  assert.ok(finish.includes(warning),warning);
+ assert.match(finish,/schedule_id=case when p_confirmed then p_schedule_id else schedule_id end/);
+ assert.match(finish,/status=case when p_confirmed and v_reason is null then 'scheduled' else 'needs_reconciliation' end/);
+ assert.ok(dbTests.includes('sub_sched_late222'));
 });
