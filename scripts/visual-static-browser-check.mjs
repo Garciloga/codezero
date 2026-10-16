@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { readFile } from "node:fs/promises";
+import { chromium } from "../sandbox-runtime/node_modules/playwright/index.mjs";
+
+// Solo sirve cinco archivos de demostración. No se ejecuta Next.js ni un backend.
+const files = new Map([
+  ["/recorrido/index.html", ["../public/recorrido/index.html", "text/html"]],
+  ["/recorrido/app.mjs", ["../public/recorrido/app.mjs", "text/javascript"]],
+  ["/recorrido/model.mjs", ["../public/recorrido/model.mjs", "text/javascript"]],
+  ["/recorrido/styles.css", ["../public/recorrido/styles.css", "text/css"]],
+  ["/experience-center/index.html", ["../public/experience-center/index.html", "text/html"]],
+]);
+const server = createServer(async (req, res) => {
+  const path = new URL(req.url || "/", "http://localhost").pathname;
+  if (path === "/favicon.ico") { res.writeHead(204); res.end(); return; }
+  const entry = files.get(path);
+  if (!entry || req.method !== "GET") { res.writeHead(404); res.end(); return; }
+  try {
+    const bytes = await readFile(new URL(entry[0], import.meta.url));
+    res.writeHead(200, { "Content-Type": entry[1] + "; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(bytes);
+  } catch { res.writeHead(500); res.end(); }
+});
+let browser;
+try {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const origin = "http://127.0.0.1:" + server.address().port;
+  browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CODEZERO_BROWSER_EXECUTABLE ? { executablePath: process.env.CODEZERO_BROWSER_EXECUTABLE } : {}),
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const failures = [];
+  page.on("pageerror", e => failures.push("JavaScript: " + e.message));
+  page.on("request", req => {
+    if (!req.url().startsWith(origin + "/")) failures.push("External request: " + req.url());
+  });
+  page.on("response", res => {
+    if (res.url().startsWith(origin + "/") && !res.ok()) failures.push("HTTP " + res.status() + ": " + res.url());
+  });
+  assert.equal((await page.goto(origin + "/recorrido/index.html"))?.status(), 200);
+  await page.locator("#content h1").waitFor();
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow");
+  for (const tab of ["inicio","academia","equipos","crm","finanzas","soporte"]) {
+    await page.locator('.nav-item[data-route="' + tab + '"]').click();
+    assert.equal(new URL(page.url()).hash, "#" + tab);
+  }
+  console.log("PASS six browser routes");
+  await page.locator('.nav-item[data-route="equipos"]').click();
+  await page.locator("#invite-name").fill("Persona Browser");
+  await page.locator("#invite-team").selectOption("Comercial");
+  await page.locator('#invite-form button[type="submit"]').click();
+  assert.match(await page.locator("#content").innerText(), /Persona Browser/);
+  await page.locator("#roster-file").setInputFiles({
+    name: "empleados-ficticios.csv", mimeType: "text/csv",
+    buffer: Buffer.from("nombre,equipo\nDemo CSV,Operaciones\n"),
+  });
+  await page.waitForFunction(() => document.querySelector("#flash")?.textContent?.includes("personas ficticias añadidas"));
+  assert.match(await page.locator("#content").innerText(), /Demo CSV/);
+  await page.locator('button[data-action="send-invites"]').click();
+  assert.match(await page.locator("#flash").innerText(), /No se envió ningún correo/);
+  console.log("PASS fictional CSV and invitations");
+  await page.locator("#role-switch").selectOption("Líder");
+  await page.locator('.nav-item[data-route="equipos"]').click();
+  const leaderRoster = await page.locator("#content").innerText();
+  assert.match(leaderRoster, /Ana Torres/);
+  assert.doesNotMatch(leaderRoster, /Mar Vega|Persona Browser|Demo CSV/);
+  assert.equal(await page.locator("#roster-file").isDisabled(), true);
+  await page.locator('.nav-item[data-route="finanzas"]').click();
+  assert.match(await page.locator("#content").innerText(), /solo para tu equipo de Customer Success/);
+  await page.locator("#role-switch").selectOption("Colaborador");
+  await page.locator('.nav-item[data-route="finanzas"]').click();
+  assert.match(await page.locator("#content").innerText(), /Vista no disponible para colaboradores/);
+  assert.doesNotMatch(await page.locator("#content").innerText(), /Total hipotético/);
+  console.log("PASS role scope and hidden financial data");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".demo-back-mobile").waitFor({ state: "visible" });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.locator(".demo-back-mobile").click();
+  await page.waitForURL("**/experience-center/index.html");
+  await page.locator('[data-tab="sim"]').click();
+  assert.equal(new URL(page.url()).hash, "#sim");
+  console.log("PASS mobile layout, backlink and Experience Center tab");
+  assert.deepEqual(failures, []);
+  console.log("PASS no JS errors or external requests");
+} finally {
+  await browser?.close();
+  await new Promise(resolve => server.close(resolve));
+}
