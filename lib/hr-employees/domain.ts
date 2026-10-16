@@ -22,6 +22,20 @@ export type HrEvent = {
   action: "created" | "updated" | "activated" | "terminated" | "reactivated" | "invitation_requested";
   occurredAt: string; version: number; data: Record<string, unknown>;
 };
+/**
+ * Supplied only by Identity's trusted server adapter; HR operators may request
+ * invitations but cannot assert acceptance or identity ownership.
+ */
+export type IdentityAcceptanceReceipt = Readonly<{
+  organizationId: string;
+  employeeId: string;
+  identityUserId: string;
+  requestId: string;
+  expectedVersion: number;
+  verifiedEmail: string;
+  verifierToken: string;
+}>;
+export type VerifyIdentityAcceptance = (receipt: IdentityAcceptanceReceipt) => boolean;
 export type LicenseEvent = {
   id: string; organizationId: string; employeeId: string; event: "release_at_renewal" | "cancel_release";
   occurredAt: string; sourceEventId: string;
@@ -139,8 +153,14 @@ export class HrEmployeeLedger {
   private readonly licenses: LicenseEvent[] = [];
   private readonly now: () => string;
   private readonly makeId: () => string;
-  constructor(now: () => string = () => new Date().toISOString(), makeId: () => string = randomUUID) {
+  private readonly verifyIdentityAcceptance: VerifyIdentityAcceptance;
+  constructor(
+    now: () => string = () => new Date().toISOString(),
+    makeId: () => string = randomUUID,
+    verifyIdentityAcceptance: VerifyIdentityAcceptance = () => false,
+  ) {
     this.now = now; this.makeId = makeId;
+    this.verifyIdentityAcceptance = verifyIdentityAcceptance;
   }
   private access(actor: HrActor, organizationId: string, permission: HrPermission): void {
     requireHrAccess(actor, organizationId, permission);
@@ -237,10 +257,26 @@ export class HrEmployeeLedger {
     this.record(actor, row, "activated", {});
     return structuredClone(row);
   }
-  // Identity callback must be verified by the identity adapter; no mail is sent here.
-  markInvitationAccepted(actor: HrActor, organizationId: string, employeeId: string): Employee {
+  // Fail closed: only a trusted Identity adapter can validate its opaque proof.
+  // Verifier must be bound server-side; defaults to rejecting every receipt.
+  markInvitationAccepted(
+    actor: HrActor, organizationId: string, employeeId: string,
+    receipt?: IdentityAcceptanceReceipt,
+  ): Employee {
     const row = this.owned(actor, organizationId, employeeId, "hr:invite");
     if (row.status !== "pending" || row.invitationStatus !== "requested") throw new HrError("HR_INVITATION_STATE");
+    const requested = [...this.history].reverse().find(event =>
+      event.organizationId === organizationId && event.employeeId === employeeId &&
+      event.action === "invitation_requested");
+    if (!receipt || !requested || !uuid.test(receipt.identityUserId) ||
+        !uuid.test(receipt.requestId) || !uuid.test(receipt.organizationId) ||
+        !uuid.test(receipt.employeeId) ||
+        receipt.organizationId !== organizationId || receipt.employeeId !== employeeId ||
+        receipt.requestId !== requested.id || receipt.expectedVersion !== row.version ||
+        receipt.verifiedEmail !== row.email || typeof receipt.verifierToken !== "string" ||
+        !receipt.verifierToken || !this.verifyIdentityAcceptance(receipt)) {
+      throw new HrError("HR_IDENTITY_PROOF_REQUIRED");
+    }
     row.invitationStatus = "accepted"; row.version++; row.updatedAt = this.now();
     this.record(actor, row, "updated", { fields: ["invitationStatus"] });
     return structuredClone(row);
