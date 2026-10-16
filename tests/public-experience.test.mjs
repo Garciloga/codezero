@@ -151,3 +151,17 @@ test("mobile storyboard respects reduced motion and does not alter shared CSS", 
   assert.match(demo, /filterSummary/);
   assert.match(demo, /aria-live="polite"/);
 });
+
+
+test("each conceptual module links into its matching story stage without external calls", () => {
+  const details = file(area + "modulos/[id]/page.tsx");
+  const story = file(area + "recorrido/story.tsx");
+  assert.match(details, /garciloga\/recorrido\?etapa=/);
+  for (const slug of ["equipo","cliente","habilidades","solucion"]) {
+    assert.ok(details.includes('"' + slug + '"'), slug);
+  }
+  assert.match(story, /garciloga\/modulos\//);
+  assert.match(story, /garciloga\/demo\?area=/);
+  assert.match(story, /aria-label="Profundizar en esta etapa"/);
+  assert.doesNotMatch(story, /fetch\(|supabase|stripe/i);
+});
