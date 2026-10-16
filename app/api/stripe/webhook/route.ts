@@ -228,7 +228,7 @@ export async function POST(req: Request) {
         const cancellation=cancellationAction(event.type,Boolean(subscription.cancel_at_period_end),event.data.previous_attributes);
         if(cancellation){
           let target=admin.from('profiles').select('id').eq('stripe_subscription_id',subscription.id);
-          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId);
+          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId).eq('stripe_subscription_id',subscription.id).eq('stripe_customer_id',customerId);
           const {data:cancelOwner,error:cancelOwnerError}=await target.maybeSingle();
           if(cancelOwnerError)throw cancelOwnerError;
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
@@ -256,10 +256,14 @@ export async function POST(req: Request) {
           updated_at: nowIso,
         });
 
-        if (metadataUserId) {
-          query = query.eq("id", metadataUserId);
+        // Never let an old subscription event overwrite a newer subscription.
+        // Bootstrap ownership is established by the verified Checkout event.
+        if (metadataUserId&&customerId) {
+          query = query.eq("id", metadataUserId).eq("stripe_customer_id", customerId)
+            .eq("stripe_subscription_id", subscription.id);
         } else if (customerId) {
-          query = query.eq("stripe_customer_id", customerId);
+          query = query.eq("stripe_customer_id", customerId)
+            .eq("stripe_subscription_id", subscription.id);
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
@@ -268,7 +272,7 @@ export async function POST(req: Request) {
         if (error) throw error;
         const {data:owner,error:ownerError}=await admin.from("profiles").select("id").eq("stripe_subscription_id",subscription.id).maybeSingle();
         if(ownerError)throw ownerError;
-        const addonOwner=owner?.id??metadataUserId;
+        const addonOwner=owner?.id??null; // Signed metadata alone must not grant addon ownership.
         if(addonOwner){
           const tutorItem=subscription.items.data.find(item=>aiTutorPrices.has(item.price.id));
           const {data:previous,error:previousError}=await admin.from("account_addons").select("status,cancel_at_period_end").eq("user_id",addonOwner).eq("addon_key","ai_tutor").eq("stripe_subscription_id",subscription.id).maybeSingle();
