@@ -100,7 +100,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           }
           if (auditAccessibility && engine === "chromium" && width === 375) {
             const audit = await new AxeBuilder({ page })
-              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
             const violations = audit.violations.map(violation => ({
               rule: violation.id, impact: violation.impact ?? "unknown",
               affectedNodes: violation.nodes.length
@@ -151,9 +151,15 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
       await page.getByRole("button", { name: "Completado" }).click();
       assert.ok(await page.getByText(/Mostrando 1 de 3 actividades ficticias/).isVisible());
-      await page.locator('input[type="radio"]').first().check();
+      const decisions = page.locator('input[type="radio"]');
+      await decisions.first().check();
       await page.getByRole("button", { name: "Revisar decisión" }).click();
       assert.ok(await page.getByText("Hay una opción más adecuada.", { exact: false }).isVisible());
+      await decisions.nth(1).check();
+      assert.equal(await page.getByText("Hay una opción más adecuada.", { exact: false }).count(), 0,
+        "Changing the answer must reset the previous feedback");
+      await page.getByRole("button", { name: "Revisar decisión" }).click();
+      assert.ok(await page.getByText("Buena decisión.", { exact: false }).isVisible());
       currentPath = "/garciloga/preguntas";
       await page.goto(url.origin + currentPath);
       await page.locator("main summary").first().click();

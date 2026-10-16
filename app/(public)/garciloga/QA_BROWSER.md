@@ -58,3 +58,21 @@ La muestra de CLS sigue el cálculo por **ventanas de sesión**: máximo cinco s
 ## Destino remoto seguro
 
 Las pruebas locales usan `localhost` por defecto. Para una previsualización externa de Vercel deben cumplirse **las tres condiciones**: `GARCILOGA_ALLOW_EXTERNAL_QA=1`, URL `https://<nombre>.vercel.app` y `GARCILOGA_QA_APPROVED_HOST=<nombre>.vercel.app` idéntico al dominio de la URL. No se permiten dominios de producción personalizados ni destinos remotos arbitrarios. Usa únicamente una URL de preview que haya sido expresamente autorizada y verificada para la rama. El mecanismo no garantiza por sí mismo que una URL `.vercel.app` no apunte a producción; confirma entorno y commit antes de usarla.
+
+## Ejecución en Windows PowerShell (worktree QA independiente)
+
+En una terminal PowerShell situada en un checkout independiente **verificado** de esta rama:
+
+```powershell
+npm ci
+node --test tests/public-experience.test.mjs
+npm run typecheck
+npm run build
+# Inicia la aplicación local en otra terminal: npm run dev
+$env:GARCILOGA_PREVIEW_BASE_URL = "http://localhost:3000"
+$env:GARCILOGA_RUN_AXE = "1"
+$env:GARCILOGA_RUN_VITALS = "1"
+node 'app/(public)/garciloga/qa/browser-smoke.mjs'
+```
+
+Instala `playwright` y `@axe-core/playwright` sólo en el worktree QA, según las instrucciones anteriores; estos comandos no ejecutan despliegues. La auditoría incluye también reglas identificadas con `wcag22aa` (WCAG 2.2 AA) cuando el paquete axe instalado las implemente. El guion comprueba tanto una respuesta incorrecta como la correcta, además del reinicio del mensaje al cambiar de respuesta. El comando `npm run build` puede necesitar variables de entorno de QA que correspondan a ese entorno, nunca credenciales de producción.

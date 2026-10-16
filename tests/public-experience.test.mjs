@@ -597,3 +597,19 @@ test("story stages support arrow, Home and End keyboard navigation with focus tr
   assert.match(qa, /keyboard\.press\("Home"\)/);
   assert.match(qa, /keyboard\.press\("ArrowLeft"\)/);
 });
+
+
+test("browser QA covers both feedback branches and WCAG 2.2 AA tags", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const scenarios = file(area + "content.ts");
+  const docs = file(area + "QA_BROWSER.md");
+  const supportDecision = scenarios.slice(scenarios.indexOf("export const DECISION_CASES"));
+  assert.match(supportDecision, /soporte:\s*\{[\s\S]*?correct:\s*1,/);
+  assert.match(qa, /"wcag22aa"/);
+  assert.match(qa, /decisions\.first\(\)\.check\(\)/);
+  assert.match(qa, /decisions\.nth\(1\)\.check\(\)/);
+  assert.match(qa, /Changing the answer must reset the previous feedback/);
+  assert.match(qa, /Buena decisión\./);
+  assert.match(docs, /PowerShell/);
+  assert.match(docs, /\$env:GARCILOGA_PREVIEW_BASE_URL/);
+});
