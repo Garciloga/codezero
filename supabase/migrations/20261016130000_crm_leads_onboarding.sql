@@ -73,7 +73,15 @@ begin
     execute format('create trigger crm_log after insert or update on public.%I for each row execute function crm_private.write_audit()',entity);
     execute format('alter table public.%I enable row level security',entity);
     execute format('revoke all on public.%I from public,anon,authenticated',entity);
-    execute format('grant select,insert on public.%I to authenticated',entity);
+    execute format('grant select on public.%I to authenticated',entity);
+    if entity = 'crm_leads' then
+      -- Prevent callers from inventing conversions or attaching another account.
+      grant insert(organization_id,company_name,contact_name,email,source,notes,created_by)
+        on public.crm_leads to authenticated;
+    else
+      grant insert(organization_id,account_id,milestone_code,status,due_on,notes,created_by)
+        on public.crm_onboarding_milestones to authenticated;
+    end if;
     execute format('grant all on public.%I to service_role',entity);
     execute format('create policy crm_read on public.%I for select to authenticated using(crm_private.crm_access(organization_id,false))',entity);
     execute format('create policy crm_create on public.%I for insert to authenticated with check(crm_private.crm_access(organization_id,true) and created_by=(select auth.uid()))',entity);
