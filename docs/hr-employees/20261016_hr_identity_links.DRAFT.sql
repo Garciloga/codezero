@@ -52,6 +52,12 @@ begin
         and invitation.organization_id=p_org
         and invitation.email=v_employee.email
         and invitation.revoked_at is null
+        and (
+          (invitation.accepted_at is null and invitation.expires_at>now())
+          or
+          (invitation.accepted_at>=v_intent.created_at
+            and invitation.accepted_at<invitation.expires_at)
+        )
   ) then raise exception 'HR_IDENTITY_INVITATION_MISMATCH'; end if;
 
   select identity_invitation_id into v_existing
