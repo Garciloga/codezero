@@ -8,6 +8,7 @@ import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../../lib/supabase";
 import { registrationDetails, validRegistrationAge } from "../../../lib/registration-details";
+import { MINIMUM_NEW_PASSWORD_LENGTH } from "../../../lib/account-password-policy";
 import { useLanguage } from "../../components/localization/provider";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -54,7 +55,8 @@ function LoginForm() {
     const nextErrors: Partial<Record<Field, string>> = {};
     if (!email || !(event.currentTarget.elements.namedItem("email") as HTMLInputElement).validity.valid) nextErrors.email = "Escribe un correo válido, como nombre@ejemplo.com.";
     // This is validation copy, not a credential. Reviewed false positive for Secret Keyword.
-    if (password.length < 8) nextErrors.password = "Escribe una contraseña de al menos 8 caracteres."; // pragma: allowlist secret
+    const requiredLength = mode === "signup" ? MINIMUM_NEW_PASSWORD_LENGTH : 8;
+    if (password.length < requiredLength) nextErrors.password = `Escribe una contraseña de al menos ${requiredLength} caracteres.`; // pragma: allowlist secret
     if (mode === "signup") {
       if (fullName.trim().length < 2 || fullName.trim().length > 100) nextErrors.full_name = "Escribe tu nombre, entre 2 y 100 caracteres.";
       if (!validRegistrationAge(age)) nextErrors.age = "Escribe tu edad en años completos o deja el campo vacío.";
@@ -141,10 +143,10 @@ function LoginForm() {
               {fieldError("email")}
             </div>
             <div><label htmlFor="password"><b>Contraseña</b></label>
-              <div className="public-password"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={e => { setPassword(e.target.value); clearError("password"); }} minLength={8} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-help password-error" : "password-help"} />
+              <div className="public-password"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={e => { setPassword(e.target.value); clearError("password"); }} minLength={mode === "signup" ? MINIMUM_NEW_PASSWORD_LENGTH : 8} required disabled={busy} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-help password-error" : "password-help"} />
                 <button className="btn secondary" type="button" disabled={busy} aria-controls="password" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? "Ocultar" : "Mostrar"}</button>
               </div>
-              <p id="password-help" className="public-field-help">{mode === "signup" ? (password.length >= 8 ? "Cumple: al menos 8 caracteres." : "Requisito: al menos 8 caracteres.") : "Usa la contraseña de tu cuenta."}</p>{fieldError("password")}
+              <p id="password-help" className="public-field-help">{mode === "signup" ? (password.length >= MINIMUM_NEW_PASSWORD_LENGTH ? `Cumple: al menos ${MINIMUM_NEW_PASSWORD_LENGTH} caracteres.` : `Requisito: al menos ${MINIMUM_NEW_PASSWORD_LENGTH} caracteres.`) : "Usa la contraseña de tu cuenta."}</p>{fieldError("password")}
             </div>
             {mode === "signup" && <>
               <div><label className="public-checkbox" htmlFor="eligibility"><input id="eligibility" type="checkbox" checked={eligibilityConfirmed} onChange={e => { setEligibilityConfirmed(e.target.checked); clearError("eligibility"); }} required disabled={busy} aria-invalid={!!errors.eligibility} aria-describedby={errors.eligibility ? "eligibility-error" : undefined} />
