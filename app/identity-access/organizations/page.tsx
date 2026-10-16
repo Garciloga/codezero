@@ -31,15 +31,19 @@ export default async function OrganizationsPage({searchParams}: PageProps) {
       <p>No tienes organizaciones activas asignadas.</p>
     </section> : <section className="card"><h2>Seleccionar organización</h2>
       <div className="grid" style={{gap:16}}>
-        {listing.organizations.map(organization=><form key={organization.id}
-          method="post" action="/api/identity-access/organizations/select"
-          style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:12}}>
-          <div><b>{organization.name}</b><p className="muted">Rol: {organization.role}
-            {selectedVerified?.id===organization.id ? ' · Selección actual' : ''}</p></div>
-          <input type="hidden" name="organization_id" value={organization.id}/>
-          <button type="submit" className="btn secondary" aria-label={'Seleccionar '+organization.name}
-            disabled={selectedVerified?.id===organization.id}>Seleccionar</button>
-        </form>)}
+        {listing.organizations.map(organization=><div key={organization.id}>
+          <form method="post" action="/api/identity-access/organizations/select"
+            style={{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:12}}>
+            <div><b>{organization.name}</b><p className="muted">Rol: {organization.role}
+              {selectedVerified?.id===organization.id ? ' · Selección actual' : ''}</p></div>
+            <input type="hidden" name="organization_id" value={organization.id}/>
+            <button type="submit" className="btn secondary" aria-label={'Seleccionar '+organization.name}
+              disabled={selectedVerified?.id===organization.id}>Seleccionar</button>
+          </form>
+          {['owner','admin'].includes(organization.role) &&
+            <p><Link href={'/identity-access/organizations/'+organization.id+'/memberships'}>
+              Administrar accesos de esta organización</Link></p>}
+        </div>)}
       </div>
     </section>}
   </main>;
