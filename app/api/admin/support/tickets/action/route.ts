@@ -4,6 +4,7 @@ import {createAdminSupabase,requireAdmin} from '../../../../../../lib/admin';
 import {isTrustedBrowserRequest} from '../../../../../../lib/security';
 import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {boundedForm,FORM_LIMIT_BYTES} from '../../../../../../lib/bounded-form';
+import {prepareSupportReplay} from '../../../../../../lib/support-action-idempotency.mjs';
 
 const actions=new Set(['assign','priority','transition','reply','note','resolve','close','reopen']);
 const statuses=new Set(['open','in_progress','waiting_user']);
@@ -58,9 +59,31 @@ export async function POST(req:Request) {
       payload.status=state;
     }
   }
-  const {error}=await createAdminSupabase().rpc('support_operator_action',{
-    p_actor:user.id,p_ticket:id,p_action:action,p_payload:payload
-  });
+  const replayEnabled = process.env.CODEZERO_ENVIRONMENT === 'sandbox' &&
+    process.env.GARCILOGA_SUPPORT_ACTION_IDEMPOTENCY === '1';
+  const admin = createAdminSupabase();
+  let result;
+  if (replayEnabled && (action === 'reply' || action === 'note')) {
+    let replay;
+    try {
+      replay = prepareSupportReplay(action === 'reply' ? 'operator_reply' : 'operator_note',
+        String(form.get('request_id') ?? ''), body, action === 'reply' ? state : undefined);
+    } catch {
+      return NextResponse.json({error:'INVALID_REPLAY_REQUEST'},{status:400});
+    }
+    result = await admin.rpc('submit_support_action_once',{
+      p_actor:user.id,p_ticket:id,p_action:replay.action,
+      p_request_id:replay.requestId,p_payload:replay.payload
+    });
+  } else {
+    result = await admin.rpc('support_operator_action',{
+      p_actor:user.id,p_ticket:id,p_action:action,p_payload:payload
+    });
+  }
+  const {error}=result;
+  if(error?.message.includes('REQUEST_CONFLICT')) {
+    return NextResponse.json({error:'REQUEST_CONFLICT'},{status:409});
+  }
   if(error) {
     const code=error.message??'';
     if(code.includes('TICKET_NOT_FOUND')) return NextResponse.json({error:'TICKET_NOT_FOUND'},{status:404});
