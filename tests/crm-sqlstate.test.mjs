@@ -41,9 +41,11 @@ test("malformed SQLSTATE expectations are rejected before the query executes",as
 test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   const source=readFileSync("scripts/crm-db-check.mjs","utf8");
   const matches=[...source.matchAll(/await deniedWithSqlState\("([^"]+)",[\s\S]*?,"([A-Z0-9]{5})"\);/g)];
-  assert.ok(matches.length>=19,"expected the full CRM negative/role-revocation cases");
+  assert.ok(matches.length>=20,"expected the full CRM negative/role-revocation cases");
   const names=matches.map(([,name])=>name);
-  assert.ok(names.includes("supervisor cannot update CRM accounts"));
+  assert.ok(names.includes("CRM writers cannot update protected organization_id column"));
+  assert.ok(names.includes("immutable tenant trigger blocks privileged organization_id change"));
+  assert.ok(names.includes("tenant B cannot create CRM accounts in tenant A"));
   assert.ok(names.includes("downgraded manager cannot insert CRM accounts"));
   for(const [,name,state] of matches) {
     assert.ok(name.length>8);
@@ -51,4 +53,19 @@ test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   }
   assert.doesNotMatch(source,/await denied\(/);
   assert.match(source,/import \{ requireSqlState \} from "\.\/crm-sqlstate\.mjs"/);
+});
+
+test("RLS UPDATE USING(false) asserts zero affected rows rather than an exception",()=>{
+  const source=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(source,/const supervisorUpdate=await actingAs\(uid\(2\)/);
+  assert.match(source,/supervisorUpdate\.rows\.length,0/);
+  assert.match(source,/stillActive\.lifecycle,"customer"/);
+  assert.doesNotMatch(source,/deniedWithSqlState\("supervisor cannot update CRM accounts"/);
+});
+
+test("protected organization column and privileged tenant-identity trigger are independently tested",()=>{
+  const source=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(source,/deniedWithSqlState\("CRM writers cannot update protected organization_id column"/);
+  assert.match(source,/deniedWithSqlState\("immutable tenant trigger blocks privileged organization_id change"/);
+  assert.match(source,/"42501"\);[\s\S]*?"P0001"\);/);
 });
