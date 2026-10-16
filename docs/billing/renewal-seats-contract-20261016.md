@@ -159,3 +159,21 @@ Requisito indispensable para el consumidor (a implementar): comprobar firma/aute
 - **No hubo** escrituras Stripe Test/Live, Supabase QA, deploy, merge, ni modificación de otros frentes o PR #76. SQL sigue siendo DRAFT NO APLICADO.
 
 **Próxima prioridad:** instalar PGlite en QA desechable y ejecutar todas las transacciones/roles, adaptar backend Stripe Test con firma real y re-fetch, reconciliar promociones/tax/CFDI; exigir que Identidad consuma capacidad futura antes de habilitar bajas automáticas. No declarar `terminado`.
+
+
+## Décimo ciclo Billing · 2026-10-16 · factura pagada vigente y distinción release/cancel
+
+**Estado de partida:** rama `workstream/billing-stripe` en `9998a4da586c7599892643186916ef7a455a9ef0`. No se han editado fuentes de otros dominios ni `main`.
+
+### Corrección de seguridad del validador de recuperación
+1. `lib/billing/reconcile-cancelled-reduction.ts` ya **no acepta una factura antigua `paid` sin comprobar su periodo**. El snapshot de factura debe probar inicio anterior a la verificación, fin exactamente igual a la renovación pendiente, una única línea con el Price ID y las licencias originales, subtotal del catálogo aprobado en MXN (Starter 24900 / Pro 69900 centavos por asiento), impuesto no negativo e importe pagado igual a base + impuesto. Descuentos, crédito y facturas complejas rechazan la recuperación automática por diseño. La evidencia sigue siendo un DTO creado por backend confiable, NO una comprobación criptográfica de firma.
+2. Contrastado con [Stripe Release a schedule](https://docs.stripe.com/api/subscription_schedules/release) y [Stripe Cancel a schedule](https://docs.stripe.com/api/subscription_schedules/cancel): **liberar** un schedule conserva la suscripción y traslada la referencia a `released_subscription`, mientras que **cancelar** el schedule también puede cancelar la suscripción. Para prevenir liberación incorrecta de cupos, el validador ahora exige `status='released'`, `subscriptionId=null` y `releasedSubscriptionId` igual al subscription ID original; un schedule `canceled` se rechaza.
+3. El SQL solo DRAFT registra `SCHEDULE_VERIFIED_RELEASED` al cancelar **la intención interna de reducir licencias**; se eliminaron referencias erróneas a `SCHEDULE_VERIFIED_CANCELLED` en SQL y fixtures de prueba. SQL **no comprueba Stripe**, no está aplicado a PostgreSQL ni habilita automáticamente capacidad.
+4. Se ampliaron 7 escenarios de prueba sobre vigencia/importe de factura, impuestos, precios, planes y la referencia `released_subscription`; se sustituyó la aceptación anterior de `canceled` por rechazo explícito.
+
+### Evidencia reproducible
+- Ejecutado de verdad en `/mnt/data/garciloga-billing`: `node --experimental-strip-types --test tests/*.test.mjs` → **21/21 tests PASS, cero fallas**; `tsc --noEmit --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions lib/billing/reconcile-cancelled-reduction.ts` → **PASS**, con stub local de `BASE_PRICES` igual al catálogo real del repositorio. Estas son 21 pruebas del módulo de conciliación, **no** la suite integral de la aplicación.
+- Blobs del módulo y tests cotejados byte a byte con GitHub: `794e98b0ee029478e0cb62380264c7a33a5f1eeb` y `ad21c491959c9ea9c5d313fb8f03c3f7e9d73db5`. **12/12 invariantes estáticas** de la corrección ejecutadas contra SQL, módulo, test y fixtures remotos: PASS.
+- Bloqueo PostgreSQL vigente: `@electric-sql/pglite` no instalado; `npm view @electric-sql/pglite` confirmó de nuevo **EAI_AGAIN registry.npmjs.org**. No se ejecutaron transacciones, RLS ni concurrencia Postgres en este ciclo.
+- La rama no registra verificaciones CI asociadas al HEAD previo de este ciclo. Sin webhooks firmados Stripe, pruebas E2E, escrituras Stripe Test/Live, cambios de Supabase QA compartida, deploy ni merge.
+- **Siguiente P0:** instalar PGlite en entorno desechable aislado, ejecutar fixture SQL, integrar un backend Stripe TEST que realmente obtenga snapshots del proveedor, aplique firma/ownership, compare factura/ciclo y active el RPC de liberación solo después de verificación firmada y auditoría. Mantener Integración Identidad bloqueada hasta contrato de capacidad futura aceptado. No declarar `terminado`.
