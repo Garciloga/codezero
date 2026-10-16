@@ -119,3 +119,22 @@ test('valid zero registrations produces unavailable adoption, not division by ze
  const r=generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'});
  assert.equal(r.adoption.value,null);
 });
+
+test('certified overall totals cannot be mixed with additive cohorts',()=>{
+ const rows=[
+  row('2026-10-03','revenue_cents',100,ORG,'overall'),
+  row('2026-10-03','revenue_cents',20,ORG,'north')
+ ];
+ assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'}),/MIXED_OVERALL_SEGMENTS/);
+ const single=generateReport([rows[0]],{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'});
+ assert.equal(single.measures.find(x=>x.key==='revenue_cents').value,100);
+});
+test('read contract fails closed for dates outside the requested comparison window',()=>{
+ const outOfPeriod=row('2026-09-01','activity_events',1);
+ assert.throws(()=>generateReport([outOfPeriod],{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'}),/OUT_OF_RANGE_ROW/);
+ const after=row('2026-10-04','activity_events',1);
+ assert.throws(()=>generateReport([after],{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'}),/OUT_OF_RANGE_ROW/);
+ const prior=row('2026-10-02','activity_events',1);
+ const report=generateReport([prior,row('2026-10-03','activity_events',2)],{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'});
+ assert.equal(report.measures.find(x=>x.key==='activity_events').previous,1);
+});
