@@ -20,7 +20,7 @@ BEGIN
    THEN RAISE EXCEPTION 'FINANCE_ROLE_LEAK_%_%',role_name,table_name; END IF;
   END LOOP;
  END LOOP;
- IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='profiles' AND column_name='deleted_at' AND udt_name='timestamptz')
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns col WHERE col.table_schema='public' AND col.table_name='profiles' AND col.column_name='deleted_at' AND col.udt_name='timestamptz')
  THEN RAISE EXCEPTION 'PROFILES_DELETED_AT_MISSING'; END IF;
  IF NOT has_function_privilege('service_role','public.finance_create_manual_entry(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid,uuid)','EXECUTE')
  OR NOT has_function_privilege('service_role','public.finance_record_manual_payment(uuid,numeric,date,uuid,uuid)','EXECUTE')
