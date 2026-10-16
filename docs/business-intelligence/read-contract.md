@@ -5,15 +5,15 @@
 ## Separación de dominios y procedencia
 
 - Las tablas fuente y sus reglas pertenecen a Identidad, RH, CRM, Support y Billing. Este dominio **no** las altera ni utiliza cuentas de servicio para leerlas.
-- La fuente productiva futura es exclusivamente la vista \`public.organization_bi_daily_v1\`, consultada por el cliente **del usuario autenticado** (no clave service-role). Se requiere \`GARCILOGA_BI_APPROVED_VIEW=1\` **solo después** de desplegar, auditar y aprobar la vista; antes de ello la consulta real devuelve 503 y nunca sustituye datos reales por ficticios.
-- El modo \`simulated\` expone un conjunto determinista y visiblemente etiquetado de valores ficticios. La fuente de cada exportación también se incluye como columna. No confundir demo con información real.
+- La fuente productiva futura es exclusivamente la vista `public.organization_bi_daily_v1`, consultada por el cliente **del usuario autenticado** (no clave service-role). Se requiere `GARCILOGA_BI_APPROVED_VIEW=1` **solo después** de desplegar, auditar y aprobar la vista; antes de ello la consulta real devuelve 503 y nunca sustituye datos reales por ficticios.
+- El modo `simulated` expone un conjunto determinista y visiblemente etiquetado de valores ficticios. La fuente de cada exportación también se incluye como columna. No confundir demo con información real.
 - Acceso: perfil activo con membresía activa y rol **owner/admin** de la misma organización. Los usuarios de otras organizaciones, aprendices y supervisores reciben 404. La selección de un ID organizacional arbitrario nunca concede acceso.
-- La vista debe ser \`security_invoker=true\` para preservar RLS. Revisar también el rol y la separación de datos dentro de la política de la tabla agregada.
+- La vista debe ser `security_invoker=true` para preservar RLS. Revisar también el rol y la separación de datos dentro de la política de la tabla agregada.
 - NO cargar nombres, emails, empleados individuales, tickets con contenido ni identidades: solo cifras diarias no negativas e identificadores de segmento acordados.
 
 ## Contrato v1 (sólo lectura)
 
-Cada fila debe contener \`organization_id UUID\`, \`day DATE\` (UTC, ISO), \`segment TEXT\` (minúsculas alfanuméricas, guiones, guión bajo, hasta 32 caracteres), \`metric TEXT\` del catálogo, \`value BIGINT\` entero >= 0. PK lógica: (organization_id,day,segment,metric). Los segmentos deben ser **mutuamente excluyentes** por indicador y día; de lo contrario una suma transversal contaría dos veces. No incluir fila cuando la fuente no dispone de un dato: no inventar ceros.
+Cada fila debe contener `organization_id UUID`, `day DATE` (UTC, ISO), `segment TEXT` (minúsculas alfanuméricas, guiones, guión bajo, hasta 32 caracteres), `metric TEXT` del catálogo, `value BIGINT` entero >= 0. PK lógica: (organization_id,day,segment,metric). Los segmentos deben ser **mutuamente excluyentes** por indicador y día; de lo contrario una suma transversal contaría dos veces. No incluir fila cuando la fuente no dispone de un dato: no inventar ceros.
 
 | Medida | Semántica | Agregación en período |
 |---|---|---|
@@ -26,13 +26,13 @@ Cada fila debe contener \`organization_id UUID\`, \`day DATE\` (UTC, ISO), \`seg
 | revenue_cents | Ingresos confirmados por Billing, en centavos MXN, no proyecciones | Suma |
 | paid_subscriptions | Suscripciones de pago activas | Último día observado |
 
-La adopción diaria se calcula como \`daily_active_users / registered_users * 100\` únicamente si ambos valores existen en el **mismo día**, con denominador positivo. No es una medición de usuarios únicos en el período. Los valores monetarios vienen preparados por Billing: BI no calcula impuestos, pagos ni prorrateos. Las comparaciones usan ventanas de igual duración, con días UTC inclusivos y sin rellenar huecos.
+La adopción diaria se calcula como `daily_active_users / registered_users * 100` únicamente si ambos valores existen en el **mismo día**, con denominador positivo. No es una medición de usuarios únicos en el período. Los valores monetarios vienen preparados por Billing: BI no calcula impuestos, pagos ni prorrateos. Las comparaciones usan ventanas de igual duración, con días UTC inclusivos y sin rellenar huecos.
 
 ## Ejemplo de DDL para revisión de DBA, no ejecutado
 
 La siguiente propuesta crea objetos **propios de BI**, sin modificar las tablas de los módulos productores. Debe pasar una revisión de seguridad, migraciones e índices en QA antes de habilitar el modo live.
 
-\`\`\`sql
+```sql
 CREATE TABLE public.bi_daily_metrics_v1 (
   organization_id uuid NOT NULL,
   day date NOT NULL,
@@ -62,7 +62,7 @@ CREATE VIEW public.organization_bi_daily_v1
  AS SELECT organization_id,day,segment,metric,value
     FROM public.bi_daily_metrics_v1;
 GRANT SELECT ON public.organization_bi_daily_v1 TO authenticated;
-\`\`\`
+```
 
 **Pendiente en el frente de origen:** productores/adaptadores publicar agregados previamente validados en la tabla BI, sin exponer PII. Es responsabilidad de los módulos propietarios la exactitud y el significado de cada valor. La ingestión debe ser transaccional e idempotente mediante upsert con clave compuesta, sin sobrescribir conteos de días históricamente cerrados sin registro de corrección.
 
@@ -75,12 +75,12 @@ GRANT SELECT ON public.organization_bi_daily_v1 TO authenticated;
 
 ## Puntos de entrada
 
-- Página protegida: \`/bi/{organizationId}?mode=simulated\`
-- Modo real: \`?mode=live\` (503 hasta autorización y disponibilidad de vista).
-- Exportación (GET protegida): \`/api/bi/{organizationId}/export?from=YYYY-MM-DD&to=YYYY-MM-DD&segment=all&mode=simulated&format=csv|xlsx\`
+- Página protegida: `/bi/{organizationId}?mode=simulated`
+- Modo real: `?mode=live` (503 hasta autorización y disponibilidad de vista).
+- Exportación (GET protegida): `/api/bi/{organizationId}/export?from=YYYY-MM-DD&to=YYYY-MM-DD&segment=all&mode=simulated&format=csv|xlsx`
 - Rango máximo: 180 días; incluye la ventana anterior idéntica. Límites: 30 mil filas por consulta, 1,000 por página de PostgREST.
-- \`Cache-Control: private, no-store\` para exportaciones; no existe almacenamiento compartido de datos de clientes.
+- `Cache-Control: private, no-store` para exportaciones; no existe almacenamiento compartido de datos de clientes.
 
 ## Checkpoint técnico
 
-El conjunto de pruebas puras está en \`tests/business-intelligence.test.mjs\` y \`tests/business-intelligence-export.test.mjs\`. Se ejecuta con \`node --test tests/business-intelligence*.test.mjs\` o desde el script \`npm test\` existente. El trabajo se conserva exclusivamente en esta rama, sin alterar configuraciones ni archivos de otros frentes.
+El conjunto de pruebas puras está en `tests/business-intelligence.test.mjs` y `tests/business-intelligence-export.test.mjs`. Se ejecuta con `node --test tests/business-intelligence*.test.mjs` o desde el script `npm test` existente. El trabajo se conserva exclusivamente en esta rama, sin alterar configuraciones ni archivos de otros frentes.

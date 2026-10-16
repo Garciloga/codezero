@@ -10,7 +10,7 @@ function display(value:number|null,key:string){
   ?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value/100)
   :new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(value);
 }
-export default function BIDashboard({report,organizationName}:{report:BIReport;organizationName:string}){
+export default function BIDashboard({report,organizationName}:{report:Omit<BIReport,'observations'>;organizationName:string}){
  const [metric,setMetric]=useState<MeasureKey>('activity_events');
  const [index,setIndex]=useState(Math.max(0,report.trend.length-1));
  const series=report.trend.map(p=>p.values[metric]);

@@ -19,7 +19,8 @@ export default async function BusinessIntelligencePage({
  catch{return notFound();}
  try{
   const {report,organizationName}=await loadBIReport(organizationId,query);
-  return <BIDashboard report={report} organizationName={organizationName}/>;
+  const {observations: _serverOnlyRows,...summary}=report;
+  return <BIDashboard report={summary} organizationName={organizationName}/>;
  }catch(error){
   if(error instanceof BIRequestError){
    if(error.status===404||error.status===400)return notFound();
