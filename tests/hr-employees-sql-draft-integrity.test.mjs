@@ -87,3 +87,17 @@ test("invitation intents, movement history and license events reject post-creati
   assert.match(fixture,/delete from public\.hr_invitation_intents/);
   assert.match(fixture,/update public\.hr_invitation_intents/);
 });
+
+test("invitation handoff requestId is identical across immutable audit, intent table and RPC response",()=>{
+  const sql=draft("20261016_hr_workflows.DRAFT.sql");
+  const fixture=fs.readFileSync(new URL("../scripts/hr-employees-db-check.mjs",import.meta.url),"utf8");
+  const domain=fs.readFileSync(new URL("../lib/hr-employees/domain.ts",import.meta.url),"utf8");
+  assert.match(sql,/v_intent := pg_catalog\.gen_random_uuid\(\)/);
+  assert.match(sql,/jsonb_build_object\('requestId',v_intent\)/);
+  assert.match(sql,/values \(v_intent,p_org,v_employee\.id,v_event\)/);
+  assert.match(sql,/request_id:=v_intent/);
+  assert.doesNotMatch(sql,/returning id into v_intent/);
+  assert.match(domain,/event\.data\.requestId = requestId/);
+  assert.match(fixture,/e\.data->>'requestId' as audit_request_id/);
+  assert.match(fixture,/audit_request\.rows\[0\]\.intent_id===prepared\.rows\[0\]\.request_id/);
+});
