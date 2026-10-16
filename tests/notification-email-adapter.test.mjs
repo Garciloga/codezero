@@ -24,4 +24,16 @@ test('Resend adapter supports injected mock and stable deduplication header',asy
  assert.deepEqual(response,{status:'accepted',providerId:'provider-mock-id'});
  assert.equal(called,1);
  await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:true,json:async()=>({})})}),/PROVIDER_UNCERTAIN/);
+ await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:true,json:async()=>({id:'short'})})}),/PROVIDER_UNCERTAIN/);
+ await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:true,json:async()=>({id:'../unsafe/payload'})})}),/PROVIDER_UNCERTAIN/);
+});
+
+test('provider distinguishes permanent 4xx from retryable 429/5xx without sending live mail',async()=>{
+ const safe={...env,CODEZERO_NOTIFICATION_SEND_MODE:'resend',CODEZERO_NOTIFICATION_SENDING_APPROVED:'1',RESEND_API_KEY:'mock',CODEZERO_NOTIFICATION_FROM:'qa@example.test'};
+ for(const code of [400,401,403,422]){
+  await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_PERMANENT/);
+ }
+ for(const code of [429,500,502,503]){
+  await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_TEMPORARY/);
+ }
 });

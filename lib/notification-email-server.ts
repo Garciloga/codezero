@@ -148,9 +148,15 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
    if(!await updateClaim(admin,job,'accepted',{provider_id:sent.providerId,accepted_at:new Date().toISOString(),last_error_code:null}))throw Error('UPDATE_FAILED');
    result.accepted++;
   }catch(err){
-   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_REJECTED','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
-   try{if(await markFailed(admin,job,code))result.retried++;else result.failed++;}
-   catch{result.failed++;}
+   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_TEMPORARY','PROVIDER_PERMANENT','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
+   const permanent=['PROVIDER_PERMANENT','RECIPIENT_DENIED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(code);
+   try{
+    if(permanent){
+     await updateClaim(admin,job,'dead',{last_error_code:code});
+     result.failed++;
+    }else if(await markFailed(admin,job,code))result.retried++;
+    else result.failed++;
+   }catch{result.failed++;}
   }
  }
  return result;

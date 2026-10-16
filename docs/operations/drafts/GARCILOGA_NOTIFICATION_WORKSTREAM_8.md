@@ -53,3 +53,8 @@ Sigue sin autorización de despliegue y sin modificaciones a Supabase alojado; e
 - Tras recibirse en QA una confirmación de bounced o complained, se registra una supresión por user_id en notification_email_suppressions (backend only, RLS, sin correo electrónico almacenado). Los eventos de queja tienen precedencia sobre rebotes. La preferencia opt-in por sí sola NO revoca la supresión. Se valida al encolar y otra vez al despachar, antes de consumir cuota. La pantalla de preferencias informa de la pausa en cuatro idiomas.
 - Permanecen pendientes la política de desbloqueo acreditada, las pruebas contra PostgreSQL local con 10+ workers simultáneos, la retención aprobada y la ejecución real de tests completos y typecheck. No son controles certificados hasta esas pruebas.
 - No se aplicó SQL alojado, no se modificaron las migraciones ni se habilitó correo real.
+
+### Revisión de errores del proveedor (ciclo siguiente)
+- El adaptador limita los ID de respuesta a formatos opacos aceptados por el contrato de recibos.
+- Un HTTP 429 o 5xx queda clasificado como fallo temporal y puede reintentarse con idempotencia y máximo cinco intentos. Un HTTP 4xx distinto de 429 se convierte en falla permanente y va a dead letter, no en un ciclo inútil de reintentos.
+- Tests de mock ampliados para HTTP 400/401/403/422/429/500/502/503. Falta validación con proveedor real y ejecución completa de CI.

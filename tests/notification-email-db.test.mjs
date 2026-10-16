@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+
+/** Disposable PostgreSQL in process. No hosted DB, network or credentials. */
+const draft=readFileSync(new URL('../docs/operations/drafts/garciloga-automatic-email.DRAFT.sql',import.meta.url),'utf8');
+const user='123e4567-e89b-42d3-a456-426614174000';
+const org='a93e4567-e89b-42d3-a456-426614174001';
+const ids=Array.from({length:12},(_,i)=>'87654321-1234-4321-aaaa-'+String(i+1).padStart(12,'0'));
+async function setup(){
+ const db=new PGlite();
+ await db.exec('create role anon;create role authenticated;create role service_role bypassrls;'
+  +'grant usage on schema public to service_role;'
+  +'create schema auth;create function auth.uid() returns uuid language sql as $ select null::uuid $;'
+  +'create table public.profiles(id uuid primary key,status text);'
+  +'create table public.organizations(id uuid primary key,active boolean);');
+ await db.query('insert into public.profiles(id,status) values($1,$2)',[user,'active']);
+ await db.query('insert into public.organizations(id,active) values($1,true)',[org]);
+ await db.exec(draft);
+ return db;
+}
+test('SQL draft applies; per-user atomic reservations stop at 10',async()=>{
+ const db=await setup();
+ try{
+  for(let i=0;i<ids.length;i++)await db.query(
+   "insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts) values ($1,$2,$3,$4,'ticket','sending',1)",
+   [ids[i],user,org,'test-queue:'+i]);
+  await db.exec('set role service_role');
+  const verdicts=[];
+  for(const id of ids){
+   const {rows}=await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[id]);
+   verdicts.push(rows[0].reserved);
+  }
+  assert.equal(verdicts.filter(Boolean).length,10);
+  assert.deepEqual(verdicts.slice(10),[false,false]);
+  const replay=await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[ids[0]]);
+  assert.equal(replay.rows[0].reserved,true,'repeated reservation may not use more quota');
+  const tally=await db.query('select reserved_count from public.notification_email_daily_quota where user_id=$1',[user]);
+  assert.equal(tally.rows[0].reserved_count,10);
+  const stale=await db.query('select public.reserve_notification_email_quota($1::uuid,2) as reserved',[ids[0]]);
+  assert.equal(stale.rows[0].reserved,false);
+ }finally{await db.close();}
+});
+test('receipt dedupe, state precedence and bounce suppression',async()=>{
+ const db=await setup();
+ try{
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,provider_id) values($1,$2,'receipt:1','ticket','accepted',1,'provider-123')",
+   [ids[0],user]);
+  await db.exec('set role service_role');
+  const call=async(event,status,provider='provider-123')=>
+   (await db.query('select public.record_notification_email_receipt($1,$2,$3) as recorded',
+    [event,provider,status])).rows[0].recorded;
+  assert.equal(await call('qa-event-101','delivered'),true);
+  assert.equal(await call('qa-event-101','delivered'),false);
+  assert.equal(await call('qa-event-102','bounced'),true);
+  assert.equal(await call('qa-event-103','delivered'),false);
+  assert.equal(await call('qa-event-104','complained'),true);
+  const state=await db.query('select status from public.notification_email_outbox where id=$1',[ids[0]]);
+  assert.equal(state.rows[0].status,'complained');
+  const suppression=await db.query('select reason from public.notification_email_suppressions where user_id=$1',[user]);
+  assert.equal(suppression.rows[0].reason,'complained');
+  const history=await db.query('select status from public.notification_email_events where job_id=$1 order by id',[ids[0]]);
+  assert.deepEqual(history.rows.map(r=>r.status),['delivered','bounced','complained']);
+ }finally{await db.close();}
+});
+test('claim respects scheduled work; finalized attempt cannot replay',async()=>{
+ const db=await setup();
+ try{
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts) values($1,$2,'claim:1','ticket','pending',0)",
+   [ids[0],user]);
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,scheduled_for,next_attempt_at) values($1,$2,'claim:2','ticket','pending',0,now()+interval '2 days',now()+interval '2 days')",
+   [ids[1],user]);
+  await db.exec('set role service_role');
+  const claimed=await db.query('select id,attempts,status from public.claim_notification_email_batch(10)');
+  assert.deepEqual(claimed.rows.map(r=>r.id),[ids[0]]);
+  assert.equal(claimed.rows[0].attempts,1);
+  assert.equal((await db.query('select id from public.claim_notification_email_batch(10)')).rows.length,0);
+  const changed=await db.query("select public.finish_notification_email_attempt($1::uuid,1,'simulated',null,null,null) as changed",[ids[0]]);
+  assert.equal(changed.rows[0].changed,true);
+  const replay=await db.query("select public.finish_notification_email_attempt($1::uuid,1,'simulated',null,null,null) as changed",[ids[0]]);
+  assert.equal(replay.rows[0].changed,false);
+  const events=await db.query('select status from public.notification_email_events where job_id=$1 order by id',[ids[0]]);
+  assert.deepEqual(events.rows.map(r=>r.status),['sending','simulated']);
+ }finally{await db.close();}
+});

@@ -130,3 +130,13 @@ test('email settings disclose bounce and complaint suspension without recipient 
  assert.match(screen,/role="alert"/);
  for(const locale of ['es','en','pt','fr'])assert.ok(screen.includes(locale+':{blocked:'));
 });
+
+test('only temporary provider errors retry; malformed requests go to dead letter',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ const adapter=read('lib/notification-email-adapters.mjs');
+ assert.match(worker,/PROVIDER_PERMANENT/);
+ assert.match(worker,/PROVIDER_TEMPORARY/);
+ assert.match(worker,/updateClaim\(admin,job,'dead',\{last_error_code:code\}\)/);
+ assert.match(adapter,/response\.status===429\|\|response\.status>=500/);
+ assert.match(adapter,/^[\s\S]*PROVIDER_PERMANENT/);
+});
