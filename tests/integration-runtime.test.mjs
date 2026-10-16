@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createPostgresIntegrationRuntime } from "../lib/integration-engine/runtime.mjs";
 import { createConnectorRegistry } from "../lib/integration-engine/catalog.mjs";
 
-const actor = tenantId => ({tenantId, permissions:["integrations:manage","integrations:execute"]});
+const actor = tenantId => ({tenantId, permissions:["integrations:manage","integrations:execute","integrations:maintenance"]});
 const noopDb = () => ({
   async query(sql) {
     if (/SELECT body FROM/.test(sql)) return {rows:[]};
@@ -43,7 +43,10 @@ test("trusted runtime composes Postgres store, engine and worker without network
     action:{handler:"mock.record",configuration:{}},
   },actor("tenant-a"));
   assert.equal((await runtime.runTick(["tenant-a"]))[0].processed,0);
-  await assert.rejects(runtime.runTick(["tenant-b"]),{code:"FORBIDDEN"});
+  // An unauthorized tenant fails closed but no longer starves the entire tick.
+  const denied = await runtime.runTick(["tenant-b"]);
+  assert.equal(denied[0].outcome,"failed");
+  assert.equal(denied[0].code,"FORBIDDEN");
   assert.ok(queries.some(q=>q.sql.includes("garciloga_integrations.workflows")));
   assert.ok(queries.some(q=>q.sql.includes("FOR UPDATE SKIP LOCKED")));
 });
@@ -80,4 +83,30 @@ test("trusted admin facade uses persistent connector adapter and hides credentia
   assert.equal((await runtime.admin.overview(operator)).catalog[0].label,"Demonstration");
   await assert.rejects(runtime.admin.overview({}),{code:"UNAUTHORIZED"});
   await assert.rejects(runtime.admin.overview({actor:{tenantId:"org-b",permissions:[]}}),{code:"FORBIDDEN"});
+});
+
+test("runtime exposes separately authorized retention, never automatic housekeeping",async()=>{
+ const calls=[];
+ const db=noopDb();
+ const original=db.query;
+ db.query=async function(sql,args){calls.push({sql,args});return original.call(this,sql,args);};
+ const runtime=createPostgresIntegrationRuntime({
+  db,handlers:{"mock.record":async()=>{}},
+  authorize:async({actor,tenantId,permission})=>actor.tenantId===tenantId &&
+    actor.permissions.includes(permission),
+  resolveWorkerActor:async tenantId=>actor(tenantId),
+  isTenantAllowed:async()=>true,
+  clock:()=>Date.UTC(2026,9,16),
+ });
+ await runtime.runTick(["tenant-a"]);
+ assert.equal(calls.some(x=>x.sql.includes("WITH victims AS")),false,
+   "worker tick must not purge history implicitly");
+ await assert.rejects(runtime.retention.prune({tenantId:"tenant-a",actor:actor("tenant-b")}),
+   {code:"FORBIDDEN"});
+ assert.equal((await runtime.retention.prune({
+   tenantId:"tenant-a",actor:actor("tenant-a"),
+   runRetentionDays:30,eventRetentionDays:60,batchSize:5,
+ })).deletedRuns,0);
+ assert.ok(calls.some(x=>x.sql.includes("DELETE FROM garciloga_integrations.runs")));
+ assert.ok(calls.some(x=>x.sql.includes("DELETE FROM garciloga_integrations.events")));
 });
