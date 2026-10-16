@@ -1,0 +1,35 @@
+name: Company acceptance QA
+on:
+  push:
+    branches:
+      - gpt-work/launch-cycles-21-25-invite-accept-20261015
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      CODEZERO_ENVIRONMENT: sandbox
+      CODEZERO_WORKSPACE_SANDBOX: "0"
+      NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_disabled_no_access
+      SUPABASE_SECRET_KEY: mvp0-disabled-no-admin-key
+      NEXT_PUBLIC_APP_URL: https://qa-build-only.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts=false
+      - name: Validate invitation acceptance
+        run: node --test tests/company-invitation-acceptance.test.mjs
+      - name: Entire Node test suite
+        run: npm test
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Next.js production compilation (no privileged credentials)
+        run: npm run build
