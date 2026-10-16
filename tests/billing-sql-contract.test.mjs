@@ -104,7 +104,7 @@ test('claim takes the organization lock before consulting reserved occupancy',()
 
 test('paid renewal updates the Billing order and receipt in one SQL transaction',()=>{
  const sync=receipt.indexOf('update public.company_seat_orders');
- const conflict=receipt.indexOf("if not found then raise exception 'SEAT_ORDER_CHANGED'");
+ const conflict=receipt.indexOf("if not found then raise exception 'SEAT_ORDER_CHANGED'",sync);
  const insert=receipt.indexOf('insert into public.billing_seat_reduction_receipts');
  const applied=receipt.indexOf("set status='applied'");
  assert.ok(sync>0&&conflict>sync&&insert>conflict&&applied>insert);
