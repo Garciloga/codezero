@@ -91,3 +91,20 @@ test("invalid inputs, unregistered actions and lack of permission fail closed", 
   await assert.rejects(engine.publish({ ...event(), payload: JSON.parse('{"__proto__":{"admin":true}}') }, good), { code: "INVALID_INPUT" });
   assert.ok(IntegrationError);
 });
+
+test("execution history records attempts and redacts unsafe handler messages", async () => {
+  const { engine, advance } = make({ "mock.record": async () => {
+    throw new Error("secret=must-not-appear-in-audit");
+  }});
+  const actor = tenantActor("org-a");
+  await engine.upsertWorkflow(workflow("org-a", { maxAttempts: 2 }), actor);
+  await engine.publish(event(), actor);
+  await engine.processDue({ tenantId: "org-a", actor });
+  advance(1000);
+  await engine.processDue({ tenantId: "org-a", actor });
+  const [run] = await engine.listRuns("org-a", actor);
+  assert.equal(run.status, "dead");
+  assert.equal(run.lastError, "HANDLER_FAILED");
+  assert.deepEqual(run.history.map(entry => entry.type), ["enqueued", "started", "queued", "started", "dead"]);
+  assert.equal(JSON.stringify(run).includes("must-not-appear"), false);
+});
