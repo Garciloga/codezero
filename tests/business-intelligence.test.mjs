@@ -19,7 +19,7 @@ test('flows sum, snapshots latest day, period comparisons precise',()=>{
   ];
   const report=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-04',source:'live'});
   assert.deepEqual(report.measures.find(x=>x.key==='tickets_created'),{
-    key:'tickets_created',label:'Tickets creados',unit:'tickets',domain:'support',kind:'flow',value:12,previous:5,changePct:140,coveredDays:2,expectedDays:2,asOfDay:'2026-10-04'
+    key:'tickets_created',label:'Tickets creados',unit:'tickets',domain:'support',kind:'flow',value:12,previous:5,changePct:140,comparisonStatus:'valid',coveredDays:2,expectedDays:2,asOfDay:'2026-10-04',previousCoveredDays:2,previousExpectedDays:2,previousAsOfDay:'2026-10-02'
   });
   assert.equal(report.measures.find(x=>x.key==='active_employees').value,20);
   assert.equal(report.measures.find(x=>x.key==='active_employees').previous,15);
@@ -182,4 +182,34 @@ test('fully simulated periods have no missing measures and adoption exists',()=>
  assert.deepEqual(report.quality.incompleteFlows,[]);
  assert.deepEqual(report.quality.staleSnapshots,[]);
  assert.equal(report.quality.adoptionAvailable,true);
+});
+
+test('stale snapshot observations never produce misleading period deltas',()=>{
+ const currentStale=generateReport([
+  row('2026-10-01','active_employees',10),
+  row('2026-10-02','active_employees',20),
+  row('2026-10-03','active_employees',24)
+ ],{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'}).measures.find(m=>m.key==='active_employees');
+ assert.equal(currentStale.comparisonStatus,'stale_current');
+ assert.equal(currentStale.value,24);
+ assert.equal(currentStale.previous,20);
+ assert.equal(currentStale.changePct,null);
+ const priorStale=generateReport([
+  row('2026-10-01','active_customers',20),
+  row('2026-10-04','active_customers',30)
+ ],{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'}).measures.find(m=>m.key==='active_customers');
+ assert.equal(priorStale.comparisonStatus,'stale_previous');
+ assert.equal(priorStale.changePct,null);
+ assert.equal(priorStale.previousAsOfDay,'2026-10-01');
+ assert.equal(priorStale.previousCoveredDays,1);
+});
+test('zero previous baseline is explained and aligned snapshots compare',()=>{
+ const measures=generateReport([
+  row('2026-10-03','active_employees',10),row('2026-10-04','active_employees',12),
+  row('2026-10-03','tickets_created',0),row('2026-10-04','tickets_created',1)
+ ],{organizationId:ORG,from:'2026-10-04',to:'2026-10-04'}).measures;
+ assert.equal(measures.find(m=>m.key==='active_employees').comparisonStatus,'valid');
+ assert.equal(measures.find(m=>m.key==='active_employees').changePct,20);
+ assert.equal(measures.find(m=>m.key==='tickets_created').comparisonStatus,'zero_baseline');
+ assert.equal(measures.find(m=>m.key==='tickets_created').changePct,null);
 });

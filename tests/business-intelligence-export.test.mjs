@@ -48,9 +48,9 @@ test('executive export includes previous period and comparison, marked simulated
  assert.match(summary,/simulated/);
  assert.ok(!summary.includes(id));
  const table=summaryTable(report);
- assert.equal(table.headers.length,13);
+ assert.equal(table.headers.length,17);
  assert.equal(table.rows.length,report.measures.length+1);
- assert.ok(table.rows[0].length===13);
+ assert.ok(table.rows[0].length===17);
  const revenueIndex=report.measures.findIndex(m=>m.key==='revenue_cents');
  assert.ok(revenueIndex>=0);
  assert.equal(table.rows[revenueIndex][10],1);
@@ -130,6 +130,21 @@ test('XLSX worksheets freeze header row and enable filters for both scopes',()=>
   }
   assert.match(xml,/<pane ySplit="1" topLeftCell="A2"/);
   assert.match(xml,/<cols><col min="1"/);
-  assert.match(xml,scope==='summary'?/<autoFilter ref="A1:M11"\/>/:/<autoFilter ref="A1:E2"\/>/);
+  assert.match(xml,scope==='summary'?/<autoFilter ref="A1:Q11"\/>/:/<autoFilter ref="A1:E2"\/>/);
  }
+});
+
+test('executive rows expose previous coverage and comparability status',()=>{
+ const r=generateReport([
+  {organization_id:id,day:'2026-09-30',segment:'overall',metric:'active_employees',value:2},
+  {organization_id:id,day:'2026-10-01',segment:'overall',metric:'active_employees',value:3}
+ ],{organizationId:id,from:'2026-10-01',to:'2026-10-02'});
+ const row=summaryTable(r).rows.find(x=>x[3]==='Empleados activos');
+ assert.equal(row.length,17);
+ assert.equal(row[13],1);
+ assert.equal(row[14],2);
+ assert.equal(row[15],'2026-09-30');
+ assert.equal(row[16],'stale_current');
+ assert.equal(row[7],'Sin datos');
+ assert.match(csvExecutiveSummary(r),/stale_current/);
 });

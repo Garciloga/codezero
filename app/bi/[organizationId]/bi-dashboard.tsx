@@ -5,6 +5,11 @@ import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engin
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
 
+const COMPARISON_REASONS={
+ valid:'Comparable',missing_current:'Sin datos actuales',missing_previous:'Sin datos anteriores',
+ stale_current:'Corte actual desactualizado',stale_previous:'Corte anterior desactualizado',
+ zero_baseline:'Base anterior igual a cero'
+} as const;
 export default function BIDashboard({report,organizationName}:{report:Omit<BIReport,'observations'>;organizationName:string}){
  const [metric,setMetric]=useState<MeasureKey>('activity_events');
  const [index,setIndex]=useState(Math.max(0,report.trend.length-1));
@@ -77,7 +82,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
       {report.measures.filter(m=>m.domain===domain).map(m=><article className={styles.tile} key={m.key}>
        <div>{m.label}</div>
        <strong className={styles.value}>{display(m.value,m.key)}</strong>
-       <p>Anterior: {display(m.previous,m.key)} · Variación: {m.changePct===null?'No calculable':m.changePct+'%'}</p>
+       <p>Anterior: {display(m.previous,m.key)} · Variación: {m.changePct===null?'No comparable':m.changePct+'%'}</p>
+       {m.comparisonStatus!=='valid'&&<p>Motivo: {COMPARISON_REASONS[m.comparisonStatus]}</p>}
+       <p>Cobertura anterior: {m.previousCoveredDays}/{m.previousExpectedDays} días{m.previousAsOfDay?' · Dato al '+m.previousAsOfDay:''}</p>
        <p>Cobertura: {m.coveredDays}/{m.expectedDays} días{m.kind==='snapshot'&&m.asOfDay?' · Dato al '+m.asOfDay:''}{m.coveredDays<m.expectedDays?' · Cobertura parcial':''}</p>
        <small className={styles.source}>{simulated?'SIMULADO':'REAL'} · {m.kind==='flow'?'Total del período':'Último valor'}</small>
       </article>)}
