@@ -59,6 +59,7 @@ export default function GarcilogaShowcase() {
           ))}
         </div>
       </section>
+      <section className={styles.faqTeaser} aria-labelledby="faq-teaser-title"><div><p className={styles.eyebrow}>Información clara</p><h2 id="faq-teaser-title">Explora antes de decidir.</h2><p>Conoce qué está disponible, qué es una demostración ficticia y cómo se diferencian los planes de formación de los módulos empresariales en preparación.</p></div><Link href="/garciloga/preguntas" className={styles.textLink}>Preguntas frecuentes <span aria-hidden="true">→</span></Link></section>
       <section className={styles.ctaPanel}>
         <div><p className={styles.eyebrow}>Entra y descubre</p><h2>Un recorrido para imaginar lo que sigue.</h2><p>Prueba los escenarios visuales a tu ritmo. No necesitas una cuenta y nada de lo que explores alterará datos reales.</p></div>
         <Link className={styles.lightAction} href="/garciloga/demo">Iniciar recorrido <span aria-hidden="true">↗</span></Link>

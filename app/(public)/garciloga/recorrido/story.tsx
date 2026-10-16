@@ -8,7 +8,7 @@ import styles from "../showcase.module.css";
 type DisplayMode = "observacion" | "siguiente";
 
 export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number }) {
-  const safeIndex = Math.min(STORY_STEPS.length - 1, Math.max(0, Math.trunc(initialIndex)));
+  const safeIndex = Number.isFinite(initialIndex) ? Math.min(STORY_STEPS.length - 1, Math.max(0, Math.trunc(initialIndex))) : 0;
   const [active, setActive] = useState(safeIndex);
   const [mode, setMode] = useState<DisplayMode>("observacion");
   const step = STORY_STEPS[active];
@@ -24,6 +24,7 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
       <p><span className={styles.journeyBadge}>Sin datos reales</span> Este recorrido presenta cuatro pantallas independientes conectadas únicamente por una historia ficticia.</p>
       <p className={styles.journeyDisclaimer}>Paso {active + 1} de {STORY_STEPS.length}</p>
     </div>
+    <p className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">Etapa {active + 1} de {STORY_STEPS.length}. {step.module}: {step.title}.</p>
     <progress className={styles.journeyProgress} value={active + 1} max={STORY_STEPS.length} aria-label="Progreso del recorrido" />
     <ol className={styles.journeySteps} aria-label="Etapas del recorrido">
       {STORY_STEPS.map((item, index) => (

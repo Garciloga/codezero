@@ -49,6 +49,7 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
       <div role="tablist" aria-label="Áreas del tablero" className={styles.demoTabs}>
         {PRODUCT_AREAS.map((item,index)=><button id={"garciloga-tab-"+item.id} key={item.id} type="button" role="tab" aria-controls="garciloga-demo-panel" aria-selected={area===item.id} tabIndex={area===item.id?0:-1} className={area===item.id?styles.tabActive:""} onKeyDown={event=>handleTabKey(event,index)} onClick={()=>choose(item.id)}>{item.short}</button>)}
       </div>
+      <p className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">Área seleccionada: {selected.title}.</p>
       <div id="garciloga-demo-panel" role="tabpanel" aria-labelledby={"garciloga-tab-"+area} tabIndex={0} className={styles.demoContent}>
         <div className={styles.demoTitle}><div><p className={styles.eyebrow}>{selected.headline}</p><h3>{selected.title}</h3></div><span className={styles.mockTag}>Ejemplo ilustrativo</span></div>
         <div className={styles.metricGrid}>
