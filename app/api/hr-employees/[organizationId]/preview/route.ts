@@ -59,9 +59,18 @@ export async function POST(req: Request, { params }: {
     const preview = filename.endsWith(".xlsx")
       ? previewEmployeeXlsx(bytes, existing)
       : previewEmployeeCsv(new TextDecoder("utf-8", { fatal: true }).decode(bytes), existing);
-    // Only a preview: no DB mutations or external invitation delivery.
-    return json({ total: preview.total, valid: preview.valid, errors: preview.errors,
-      canImport: preview.errors.length === 0 }, 200);
+    // Return counts and a small, PII-minimized sample rather than echoing
+    // up to 2,000 complete personal profiles into the browser.
+    // A fresh server-side validation still runs at import confirmation.
+    return json({
+      total: preview.total,
+      validCount: preview.valid.length,
+      sample: preview.valid.slice(0, 10).map(item => ({
+        code: item.code, fullName: item.fullName,
+      })),
+      errors: preview.errors,
+      canImport: preview.valid.length > 0 && preview.errors.length === 0,
+    }, 200);
   } catch (error) {
     if (error instanceof HrError) return json({ error: error.code }, 422);
     return json({ error: "HR_IMPORT_INVALID" }, 422);
