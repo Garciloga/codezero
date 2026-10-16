@@ -18,7 +18,7 @@ test('cycle 17: verified Checkout binds only the signed account and payment cust
 test('cycle 17: webhook verifies account binding before paid-plan update',()=>{
  const source=readFileSync(new URL('../app/api/stripe/webhook/route.ts',import.meta.url),'utf8');
  assert.match(source,/canBindPaidCheckout\(/);
- assert.ok(source.indexOf('canBindPaidCheckout({')<source.indexOf('.update({\n            plan_name: plan'));
+ assert.ok(source.indexOf('canBindPaidCheckout({')<source.indexOf('let guardedWrite=admin.from("profiles").update({'));
 });
 
 test('checkout binding update is conditional on the previously read customer and subscription',()=>{
