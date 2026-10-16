@@ -15,6 +15,7 @@ const tests = [
   "tests/crm-forecast.test.mjs",
   "tests/crm-migrations-contract.test.mjs",
   "tests/crm-schema-contract.test.mjs",
+  "tests/crm-pagination-contract.test.mjs",
 ];
 
 const major = Number(process.versions.node.split(".")[0]);
