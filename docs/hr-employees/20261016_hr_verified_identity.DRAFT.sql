@@ -57,6 +57,7 @@ begin
       and identity_invitation.accepted_user_id=p_user
       and identity_invitation.accepted_at is not null
       and identity_invitation.revoked_at is null
+      and identity_invitation.accepted_at < identity_invitation.expires_at
       and identity_invitation.accepted_at >= intent.created_at
   ) then raise exception 'HR_IDENTITY_INVITATION_NOT_ACCEPTED'; end if;
 
