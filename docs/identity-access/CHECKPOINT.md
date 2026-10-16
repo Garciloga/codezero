@@ -57,3 +57,14 @@
 - Supabase QA: tablas `organizations`, `organization_memberships`, `organization_team_grants` tienen RLS habilitada y policies SELECT autenticadas que consultan `codezero_private.organization_access`; **cero filas organizacionales** en la lectura de inventario. No puede marcarse aislamiento real E2E hasta probar dos tenants y actores sintéticos en ambiente aislado.
 - Seguridad QA reportó una advertencia de protección de contraseñas filtradas deshabilitada; configurar a nivel Auth únicamente después de revisar disponibilidad y costos. Los avisos de tablas Stripe sin policies **corresponden al Frente 4 y no son propiedad de este frente**.
 - Commit de este ciclo `853727c089d0bb1dcdd4e04c6c588235fff91319`; 19/19 pruebas unitarias locales. GitHub no reporta checks CI para ese commit; `npm run build` / E2E / ejecución real de Auth y RLS todavía pendientes. Sin cambios en QA, producción ni ramas ajenas.
+
+### Ciclo de confirmación PKCE — 2026-10-16
+
+**Implementación y pruebas aisladas:**
+- `lib/signup-confirmation.mjs` requiere coincidencia estricta entre el usuario devuelto en `exchangeCodeForSession`, la identidad de su sesión y el resultado verificado de `getUser`. El correo debe figurar confirmado en la identidad intercambiada y en el servidor. Parámetros duplicados, `token_hash` o tokens de sesión mezclados en la URL se rechazan antes de llamar al proveedor.
+- `app/auth/callback/route.ts` responde con 303 a una ruta de login sin código PKCE, mediante `signupCallbackResponse()`, no refleja material sensible en `Location`, y fija `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer` y `X-Robots-Tag`. La URL canónica debe ser HTTP local o HTTPS; se rechazan esquemas inseguros o credenciales incorporadas a la URL.
+- `app/(public)/login/page.tsx` presenta mensajes genéricos para enlaces inválidos o indisponibilidad del proveedor. No se toman decisiones de autorización desde ese parámetro de consulta.
+- Se añadieron `tests/signup-confirmation-secure.test.mjs` y `tests/signup-route-wiring.test.mjs`, que comprueban coincidencia de identidades, tokens repetidos/malformados, caídas del proveedor, respuestas del callback, seguridad del redirect y ausencia de códigos en la URL.
+- **Pruebas ejecutadas localmente con Node 22.16.0:** `node --test tests/*.test.mjs` = **27 PASS, 0 FAIL**. Se verificaron los hashes Git de los archivos locales contra los blobs remotos de esta implementación. El archivo route.ts pasó parseo TypeScript.
+- **Pendiente:** CI y build completo del repositorio, prueba de cookies SSR al redirigir, confirmación de correo real con un buzón sintético, expiración y reenvío de enlaces, y pruebas Auth/RLS PostgreSQL de dos empresas en entorno aislado. No se han enviado correos ni aplicado cambios a Supabase.
+- Sin modificaciones a `main`, PR #76, Zona de abordaje, producción, QA compartido ni archivos de otros frentes. **No finalizado.**

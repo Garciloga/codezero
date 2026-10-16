@@ -121,6 +121,12 @@ function LoginForm() {
         </div>
         <div id="account-panel" role="tabpanel" aria-labelledby={mode + "-tab"}>
           <h1>{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h1>
+          {mode === "login" && searchParams.get("confirmacion") === "invalida" && (
+            <p role="alert">El enlace de confirmación no es válido o ya venció. Solicita uno nuevo o inicia sesión si ya confirmaste tu correo.</p>
+          )}
+          {mode === "login" && searchParams.get("confirmacion") === "no_disponible" && (
+            <p role="alert">No pudimos confirmar el correo en este momento. Intenta de nuevo más tarde.</p>
+          )}
           <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje." : "Empieza gratis con el Nivel 1. Puedes cambiar de plan después."}</p>
 
           <form method="post" action="/login" onSubmit={submit} className="grid" noValidate aria-busy={busy}>
