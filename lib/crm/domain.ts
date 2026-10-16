@@ -7,6 +7,8 @@ export const CRM_PLAN_STATES = ["planned","active","paused","completed"] as cons
 export const CRM_LEAD_STATES = ["new","qualified","disqualified"] as const;
 export const CRM_MILESTONE_CODES = ["kickoff","configuration","training","go_live"] as const;
 export const CRM_MILESTONE_STATES = ["pending","in_progress","done"] as const;
+export const CRM_ADOPTION_SOURCES = ["customer_reported","csm_observed"] as const;
+export const CRM_FEEDBACK_SOURCES = ["customer_reported","csm_recorded"] as const;
 
 export function crmCanRead(role: unknown): boolean {
   return role === "owner" || role === "admin" || role === "manager" || role === "supervisor";
@@ -74,6 +76,27 @@ export function crmDate(value: unknown, label: string, required = false): string
     throw new CrmValidationError(label + ": fecha inexistente");
   }
   return value;
+}
+
+export function crmEvidenceNote(value: unknown): string {
+  const text = crmText(value,1000,"evidencia")!;
+  if (text.length < 4) throw new CrmValidationError("evidencia: se necesitan al menos cuatro caracteres");
+  return text;
+}
+
+export function crmRating(value: unknown): number {
+  if (typeof value !== "string" || !/^(?:[0-9]|10)$/.test(value)) {
+    throw new CrmValidationError("calificación: debe estar entre 0 y 10");
+  }
+  return Number(value);
+}
+
+export function crmObservedOn(value: unknown, today: string): string {
+  const date = crmDate(value,"fecha de observación",true)!;
+  if (date > crmDate(today,"hoy",true)!) {
+    throw new CrmValidationError("fecha de observación: no puede ser futura");
+  }
+  return date;
 }
 
 export function crmContactEmail(value: unknown): string | null {
