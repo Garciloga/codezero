@@ -25,7 +25,7 @@ export function crmText(value: unknown, max: number, label: string, required = t
     throw new CrmValidationError(label + ": tipo inválido");
   }
   const text = value.normalize("NFC").trim();
-  if ((!text && required) || text.length > max || UNSAFE.test(text)) {
+  if ((required && text.length < 2) || text.length > max || UNSAFE.test(text)) {
     throw new CrmValidationError(label + ": valor inválido");
   }
   return text || null;
