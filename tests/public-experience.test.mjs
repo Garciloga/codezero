@@ -191,3 +191,91 @@ test("key small-type foregrounds satisfy WCAG AA contrast in the public palette"
     assert.ok(contrastRatio(foreground,background) >= 4.5, label + ": contrast below 4.5:1");
   }
 });
+
+
+test("the responsive navigation has a keyboard-operable menu and preserves active links", () => {
+  const nav = file(area + "local-nav.tsx");
+  const css = file(area + "showcase.module.css");
+  assert.match(nav, /<details/);
+  assert.match(nav, /<summary/);
+  assert.match(nav, /Escape/);
+  assert.match(nav, /aria-current/);
+  assert.match(nav, /\/garciloga\/preguntas/);
+  assert.match(css, /\.mobileMenu/);
+  assert.match(css, /\.mobileMenuLinks/);
+  assert.match(css, /max-width:650px/);
+});
+
+test("FAQ clarifies conceptual scope, offers published policies and is noindex by default", () => {
+  const page = file(area + "preguntas/page.tsx");
+  const landing = file(area + "page.tsx");
+  assert.match(page, /publicShowcaseRobots\(\)/);
+  assert.match(page, /canonical: "\/garciloga\/preguntas"/);
+  assert.match(page, /No\. Los nombres, personas/);
+  assert.match(page, /\/garciloga\/planes/);
+  assert.match(page, /\/terms/);
+  assert.match(page, /\/privacy/);
+  assert.match(landing, /\/garciloga\/preguntas/);
+});
+
+test("changes in interactive views provide polite announcements without network calls", () => {
+  const story = file(area + "recorrido/story.tsx");
+  const demo = file(area + "demo/sandbox.tsx");
+  assert.match(story, /srOnly/);
+  assert.match(story, /aria-live="polite"/);
+  assert.match(story, /Number\.isFinite\(initialIndex\)/);
+  assert.match(demo, /Área seleccionada:/);
+  assert.match(demo, /aria-live="polite"/);
+  assert.doesNotMatch(story + demo, /fetch\(|localStorage|sessionStorage|stripe|supabase/i);
+});
+
+test("all scoped TypeScript files parse as TypeScript/TSX", async (t) => {
+  let ts;
+  try { ts = await import("typescript"); }
+  catch { t.skip("TypeScript is not installed in this checkout"); return; }
+  const { readdirSync } = await import("node:fs");
+  const { join: joinPath, relative } = await import("node:path");
+  const sourceRoot = joinPath(root, area);
+  const pending = [sourceRoot];
+  const errors = [];
+  while (pending.length) {
+    const current = pending.pop();
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const absolute = joinPath(current, entry.name);
+      if (entry.isDirectory()) { pending.push(absolute); continue; }
+      if (!/\.(ts|tsx)$/.test(entry.name)) continue;
+      const relativePath = relative(root, absolute);
+      const kind = entry.name.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+      const parsed = ts.createSourceFile(relativePath, readFileSync(absolute, "utf8"), ts.ScriptTarget.Latest, true, kind);
+      for (const diagnostic of parsed.parseDiagnostics) {
+        errors.push(relativePath + ": " + ts.flattenDiagnosticMessageText(diagnostic.messageText, " "));
+      }
+    }
+  }
+  assert.deepEqual(errors, []);
+});
+
+test("all scoped relative imports resolve to files in the checkout", async () => {
+  const { existsSync, readdirSync } = await import("node:fs");
+  const { join: joinPath, dirname, resolve } = await import("node:path");
+  const pending = [joinPath(root, area)];
+  const unresolved = [];
+  while (pending.length) {
+    const current = pending.pop();
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const absolute = joinPath(current, entry.name);
+      if (entry.isDirectory()) { pending.push(absolute); continue; }
+      if (!/\.(ts|tsx)$/.test(entry.name)) continue;
+      const content = readFileSync(absolute, "utf8");
+      const regex = /\bfrom\s+["'](\.[^"']+)["']|\bimport\s+["'](\.[^"']+)["']/g;
+      let match;
+      while ((match = regex.exec(content)) !== null) {
+        const target = resolve(dirname(absolute), match[1] ?? match[2]);
+        const candidates = [target, target + ".ts", target + ".tsx", target + ".js", target + ".mjs",
+          target + ".css", target + ".json", joinPath(target, "index.ts"), joinPath(target, "index.tsx")];
+        if (!candidates.some(existsSync)) unresolved.push(absolute + " → " + (match[1] ?? match[2]));
+      }
+    }
+  }
+  assert.deepEqual(unresolved, []);
+});
