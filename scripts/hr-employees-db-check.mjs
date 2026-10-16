@@ -43,6 +43,9 @@ try {
  ])]),"duplicate import fails atomically");
  const count=(await db.query("select count(*)::int as n from public.hr_employee_records where organization_id=$1",[A])).rows[0].n;
  check(count===3,"failed batch leaves exactly 3 records");
+ const summary=await db.query("select public.hr_employee_summary($1::uuid) as result",[A]);
+ check(Number(summary.rows[0].result.people.total)===3,"workforce summary includes full roster");
+ check(Number(summary.rows[0].result.movements.created)===3,"movement summary reconciles creations");
  await denied(()=>db.query("select public.hr_update_employee($1::uuid,$2::uuid,99,$3::jsonb)",
   [A,employee,JSON.stringify({jobTitle:"Supervisor"})]),"stale version denied");
  const updated=await db.query("select public.hr_update_employee($1::uuid,$2::uuid,1,$3::jsonb) as v",
@@ -51,9 +54,10 @@ try {
  const prepared=await db.query("select * from public.hr_request_invitation_intents($1::uuid,$2::uuid[])",[A,[employee]]);
  check(prepared.rows.length===1&&!!prepared.rows[0].request_id,"invitation intent persists");
  await denied(()=>db.query("select * from public.hr_request_invitation_intents($1::uuid,$2::uuid[])",[A,[employee,uuid(999)]]),"missing employee rejects batch");
- await denied(()=>db.exec("delete from public.hr_employee_events"),"historical ledger cannot be erased");
- // Prepare an artificial accepted employee, without simulating Auth delivery.
+ // Test immutable history with elevated fixture privileges, not an ACL rejection.
  await db.exec("reset role");
+ await denied(()=>db.exec("delete from public.hr_employee_events"),"historical ledger trigger rejects deletes");
+ // Prepare an artificial accepted employee, without simulating Auth delivery.
  await db.query("update public.hr_employee_records set status='active',invitation_status='accepted' where id=$1",[employee]);
  await db.exec("set role authenticated");
  const term=await db.query("select public.hr_terminate_employee($1::uuid,$2::uuid,3,'voluntary_resignation','2026-10-16') as v",[A,employee]);
