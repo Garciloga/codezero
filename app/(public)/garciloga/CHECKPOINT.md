@@ -89,3 +89,29 @@ Fecha: 2026-10-16. Rama inspeccionada en `c4ec449a0b291b1d1d02067968458ba9ee521b
 El próximo «Continúa» debe recuperar HEAD y checkpoint reales antes de escribir, por la posibilidad de commits concurrentes. Solo archivos exclusivos del Frente 6.
 
 **Estado: avances guardados; build, QA navegador y validación visual pendientes. No terminado.**
+
+## Adenda — QA aislado, seguro y navegación asistiva
+
+Fecha: 2026-10-16. Rama inspeccionada en `27f227a9a4e17793b14dc3ea541967221335e940`.
+
+### Avances implementados
+
+- `b279a41cb739bdfd23685831898477020433f3e3`: el navegador de QA prohíbe service workers (`serviceWorkers: "block"`) además de interceptar métodos HTTP de escritura para impedir que un worker omita la interceptación. El smoke testing suma una acción de decisión ilustrativa y la verificación con teclado del enlace `Saltar al contenido`. La lista de actividades deja de anunciarse simultáneamente con el resumen del filtro; un único `role="status"` anuncia el recuento.
+- `27f227a9a4e17793b14dc3ea541967221335e940`: el QA remoto exige HTTPS, host con sufijo `.vercel.app` y coincidencia exacta con `GARCILOGA_QA_APPROVED_HOST`, además de `GARCILOGA_ALLOW_EXTERNAL_QA=1`. Se mantiene permitido `localhost` sin despliegues. Validar siempre que el host específico corresponda a preview, no producción.
+- Las modificaciones quedan limitadas a `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. No se tocó shell, módulo empresarial, configuración compartida ni pipelines CI.
+
+### Evidencia y restricciones
+
+- Suite de `tests/public-experience.test.mjs` ampliada a **37 casos**: **32 estructurales síncronos** evaluados en un ejecutor JavaScript aislado sobre fuentes exactas de GitHub, en dos grupos, sin fallos. **5 casos asíncronos no ejecutados** porque requieren checkout completo. No equivale a haber ejecutado `node --test`.
+- Validación adicional sobre archivos de GitHub: sintaxis básica JavaScript del script de navegador y del observador de métricas comprobada con un parser aislado; 8 controles de seguridad y deduplicación de anuncios positivos.
+- La política de destino remoto no prueba la naturaleza preview/producción de una URL `.vercel.app`, así que **la autorización y verificación humana del entorno siguen siendo requisitos**.
+- Chromium/Firefox/WebKit, axe, Lighthouse, LCP/CLS reales, `npm run typecheck`, `npm run build` y QA de usuarios autenticados **no se han ejecutado ni validado**. No afirmar cumplimiento WCAG general ni readiness comercial.
+
+### Próximo trabajo imprescindible
+
+1. Obtener un checkout independiente autorizado del repositorio con dependencias instaladas para ejecutar los 37 tests, compilación TS/Next y corregir errores reales.
+2. Usar el entorno local de QA o un preview aprobado de la rama exacta para ejecutar la matriz de 11 rutas × 5 viewports × 3 navegadores, capturas, axe y observaciones LCP/CLS de laboratorio. No presentar datos sintéticos como métricas reales.
+3. Verificar manualmente lector de pantalla, zoom y navegación de teclado; coordinar la clasificación pública del componente compartido `VivoShell` según `INTEGRATION_HANDOFF.md` con su propietario, sin modificarlo desde Frente 6.
+4. No fusionar ni desplegar sin autorización explícita.
+
+**Estado: avances verificables guardados, validación integral de ejecución pendiente. No terminado.**
