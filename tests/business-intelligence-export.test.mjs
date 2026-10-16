@@ -175,3 +175,10 @@ test('CSV and XLSX cells fail closed for nonfinite and unsafe numeric values',()
  assert.equal(csvValue(-12.5),'"-12.5"');
  assert.equal(xlsxCell(Number.MAX_SAFE_INTEGER,'D2'),'<c r="D2" t="inlineStr"><is><t>9007199254740991</t></is></c>');
 });
+
+test('XLSX output sanitizes XML 1.0 control codes and unpaired surrogates, preserving emoji',()=>{
+ const cell=xlsxCell('A\u0001B\uD800\u{1F680}<b>&','A2');
+ assert.ok(cell.includes('A\uFFFDB\uFFFD\u{1F680}&lt;b&gt;&amp;'));
+ assert.ok(!cell.includes('\u0001'));
+ assert.ok(!cell.includes('\uD800'));
+});
