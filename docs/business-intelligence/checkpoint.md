@@ -108,3 +108,22 @@ El trabajo sigue en progreso exclusivamente en este frente. La documentación se
 - Las pruebas puras del motor se reejecutaron después de la corrección histórica: **19/19** en evaluador JavaScript aislado. No se confunden con ejecución de `node --test` ni con la compilación de Next.js.
 
 **Faltan antes del 100%:** checkout íntegro con dependencias para `npm test`/TypeScript/Next; ejecución de RLS A/B en QA con datos BI e identidades autorizadas; productores de indicadores reales; E2E accesibles; pruebas SQL EXPLAIN, concurrencia y observabilidad. Continúa bloqueada la activación `live`. Sin merges, despliegues ni modificaciones de bases de datos.
+
+## Ciclo de pruebas HTTP y accesibilidad — 16 de octubre de 2026
+
+**Archivos y propiedad:** `app/bi/[organizationId]/bi-dashboard.tsx`, hoja CSS del tablero, `app/api/bi/[organizationId]/export/route.ts`, `lib/business-intelligence/http-export.mjs` y su declaración TypeScript, además de suites en `tests/business-intelligence-*.test.mjs`. Todos pertenecen exclusivamente al dominio BI.
+
+### Mejoras
+- La gráfica del tablero ofrece tabla diaria accesible según el indicador seleccionado, con fechas UTC, valores y adopción; títulos y encabezados semánticos, desplazamiento horizontal y preferencia por movimiento reducido. El componente visual recibe exclusivamente el resumen ya filtrado, nunca las observaciones crudas.
+- La ruta Next.js delega el manejo HTTP al adaptador BI propio, que sigue invocando `loadBIReport` para verificar membresía y perfil antes de devolver el archivo. No usa `service_role`.
+- El adaptador maneja parámetros duplicados e inválidos, protección por organización del detalle real, errores genéricos sin datos sensibles, `private, no-store`, `Vary: Cookie` y CSV/XLSX.
+- Se ajustaron las pruebas estáticas para comprobar el nuevo límite de seguridad en el adaptador. En pruebas de `Response`, el BOM CSV se verifica sobre los bytes `EF BB BF`, porque `Response.text()` elimina la marca BOM al decodificar.
+
+### Verificación y alcance exacto
+- **Node.js 22:** `node --test tests/business-intelligence-http.test.mjs` pasó **5/5** con `http-export.mjs`, `query.mjs`, `privacy.mjs` copiados idénticos a los blobs GitHub (`43654fa34ea19749d69a58e42c0aa6b92b58cb36`, `25162c7c71103a4a2a850874b0638e0b2a4b6c25`, `fc72da43e9e4c2e188edac38c33741a7901f6fb3`) y la suite SHA `1e286f9168f97f7f22658a7211e11898d9995898`. **Importante:** el motor de reportes fue sustituido por un doble de prueba exclusivamente en esta ejecución, de modo que es una prueba real del adaptador HTTP y los formatos, no una prueba integrada del repositorio completo.
+- **Evaluación JavaScript aislada:** 10/10 casos de respuesta HTTP sobre el código exacto GitHub, con `Response/URL` simuladas y generadores de exportación sustituidos; 4/4 comprobaciones estáticas de fronteras de autorización; 3/3 comprobaciones estáticas de accesibilidad.
+- **GitHub checks:** el commit de la rama no tiene estados de CI reportados. No afirmar que `npm run typecheck`, `npm run build`, ni un E2E autenticado se hayan realizado.
+- **QA y producción:** no se modificó Supabase, no se activó el modo `live`, no hubo merge ni despliegue.
+
+### Pendiente antes de cerrar el Frente 9
+Un checkout completo para el `tsc` del proyecto y build Next.js; RLS verificada mediante tokens de dos organizaciones en Supabase QA; feeds agregados autorizados; accesibilidad E2E real y rendimiento bajo concurrencia; aprobación de privacidad específica para segmentación real.

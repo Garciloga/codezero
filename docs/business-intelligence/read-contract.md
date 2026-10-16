@@ -74,3 +74,11 @@ El acceso real segmentado exige aprobación explícita tanto de funcionalidad co
 ## Integridad aritmética y exportación exacta
 
 El reporte rechaza mezclas de `overall` y segmentos (no sumar totales ya agregados a sus componentes) y registros fuera de la ventana presente/anterior. Las cifras de centavos MXN se formatean en el tablero mediante aritmética entera exacta (`BigInt`). CSV distingue cambios porcentuales negativos numéricos de texto potencialmente interpretable como fórmula. XLSX guarda enteros con más de 15 dígitos como celdas de texto para evitar el redondeo silencioso de Excel. Estas protecciones complementan —no reemplazan— la certificación de métricas por los módulos productores.
+
+## Contrato del endpoint de exportación HTTP
+
+La ruta `/api/bi/{organizationId}/export` delega en `lib/business-intelligence/http-export.mjs`, un manejador comprobable que recibe la función de lectura protegida del servidor. `format=csv|xlsx` es obligatorio, `scope=summary|detail` admite resumen por defecto y `from`, `to`, `segment`, `mode` utilizan las mismas reglas estrictas que el tablero. Las claves de consulta repetidas se rechazan. El detalle real exige aprobación por organización; el resumen requiere siempre autorización del servidor.
+
+Respuestas esperadas: 200 archivo; 400 parámetros inválidos o duplicados; 403 detalle real no autorizado; 404 organización no autorizada o ausente; 413 límite de filas excedido; 503 fuentes inhabilitadas o errores de contrato/datos. Los errores no exponen identidades, SQL ni datos de negocio. Todas las respuestas se marcan privadas y no almacenables en caché. Una respuesta 200 no acredita por sí misma que la fuente SQL haya pasado pruebas RLS.
+
+La versión gráfica incorpora una tabla de tendencia diaria accesible con el indicador seleccionado, sin descargar ni exponer las observaciones detalladas del servidor.
