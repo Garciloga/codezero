@@ -264,3 +264,34 @@ create table if not exists public.notification_email_suppressions(
 alter table public.notification_email_suppressions enable row level security;
 revoke all on public.notification_email_suppressions from public,anon,authenticated;
 grant all on public.notification_email_suppressions to service_role;
+
+-- Cancel undelivered, never-claimed scheduled emails. No cross-user cancellation.
+-- A job already claimed (including an expired lease) must be handled by the worker.
+alter table public.notification_email_outbox drop constraint if exists notification_email_outbox_status_check;
+alter table public.notification_email_outbox add constraint notification_email_outbox_status_check
+ check(status in ('pending','sending','accepted','simulated','suppressed','dead','delivered','bounced','complained','cancelled'));
+alter table public.notification_email_events drop constraint if exists notification_email_events_status_check;
+alter table public.notification_email_events add constraint notification_email_events_status_check
+ check(status in ('sending','pending','accepted','simulated','suppressed','dead','delivered','bounced','complained','cancelled'));
+alter table public.notification_email_events drop constraint if exists notification_email_events_attempt_no_check;
+alter table public.notification_email_events add constraint notification_email_events_attempt_no_check
+ check(attempt_no between 0 and 5);
+create or replace function public.cancel_notification_email_job(p_user uuid,p_job uuid)
+returns boolean language plpgsql security invoker set search_path='' as $fn$
+declare cancelled_id uuid;
+begin
+ if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
+ if p_user is null or p_job is null then return false;end if;
+ update public.notification_email_outbox
+ set status='cancelled',locked_at=null,last_error_code=null
+ where id=p_job and user_id=p_user and status='pending' and attempts=0
+  and scheduled_for>now()
+ returning id into cancelled_id;
+ if cancelled_id is null then return false;end if;
+ insert into public.notification_email_events(job_id,attempt_no,status)
+ values(cancelled_id,0,'cancelled');
+ return true;
+end $fn$;
+revoke all on function public.cancel_notification_email_job(uuid,uuid)
+ from public,anon,authenticated;
+grant execute on function public.cancel_notification_email_job(uuid,uuid) to service_role;

@@ -77,3 +77,10 @@ Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores
 - Se actualizaron tres conjuntos de aserciones estáticas que tenían patrones obsoletos. Se revisaron programáticamente 111 comparaciones regex sobre fuentes recuperadas del mismo commit de GitHub: 111 coincidieron con el contrato esperado y ninguna falló. Estas verificaciones no sustituyen npm test, ni validan TypeScript, SQL ni E2E.
 - Se ejecutó realmente Node v22 con los dos archivos puros del clasificador de errores, cada uno comprobado por git hash-object contra su SHA de GitHub: 3/3 pruebas aprobaron. No se modificaron archivos fuera del frente 8.
 - Las migraciones alojadas, claves, configuraciones compartidas, envíos reales y producción siguen sin tocarse.
+
+### Ciclo siguiente — cancelación segura de correo programado
+- Contrato RPC en SQL DRAFT `cancel_notification_email_job(p_user,p_job)`: sólo `service_role`; actualiza a `cancelled` de forma atómica un trabajo futuro en estado `pending` con cero intentos, vinculado a `p_user`, y añade al historial un evento `cancelled` con intento 0.
+- Ruta `POST /api/notifications/email-schedule`: sólo sandbox, misma procedencia, sesión real, perfil activo, prohibición de sesión de soporte, UUID validado y limitación de peticiones. Envía al SQL únicamente `session.user.id` y el UUID del trabajo. No existe GET de mutación, cancelación ajena ni posibilidad de cancelar un envío ya reclamado.
+- La página de preferencias lista únicamente los próximos 20 trabajos futuros propios, sin destinatarios ni contenido sensible; permite cancelar y muestra respuesta localizada en es/en/pt/fr.
+- Se añadieron una prueba PostgreSQL de cancelación, reintentos de cancelación y aislamiento de usuario, y tres pruebas de contrato estático. Ambas suites requieren ejecución real de `npm test` desde un worktree con dependencias. El SQL DRAFT no se ha aplicado y el proveedor permanece apagado.
+- Hasta verificar en PostgreSQL local y ejecutar CI no se debe considerar la funcionalidad certificada. No se modificaron archivos ajenos a notificaciones ni producción.

@@ -150,3 +150,27 @@ test('atomic quota requires opt-in, organization membership and no suppression',
   assert.equal(tally.rows[0].reserved_count,1);
  }finally{await db.close();}
 });
+
+test('scheduled email can be cancelled only by owner before first claim',async()=>{
+ const db=await setup();
+ try{
+  const future=ids[0],sending=ids[1],otherUser='00000000-0000-4000-8000-000000000000';
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,scheduled_for,next_attempt_at) values($1,$2,'scheduled:cancel','ticket','pending',0,now()+interval '1 day',now()+interval '1 day')",
+   [future,user]);
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'scheduled:claimed','ticket','sending',1,now())",
+   [sending,user]);
+  await db.exec('set role service_role');
+  const cancel=async(uid,jid)=>(await db.query('select public.cancel_notification_email_job($1::uuid,$2::uuid) as ok',[uid,jid])).rows[0].ok;
+  assert.equal(await cancel(otherUser,future),false,'wrong owner');
+  assert.equal(await cancel(user,sending),false,'already claimed');
+  assert.equal(await cancel(user,future),true,'valid cancellation');
+  assert.equal(await cancel(user,future),false,'idempotent final state');
+  const state=await db.query('select status from public.notification_email_outbox where id=$1',[future]);
+  assert.equal(state.rows[0].status,'cancelled');
+  const hist=await db.query('select attempt_no,status from public.notification_email_events where job_id=$1',[future]);
+  assert.deepEqual(hist.rows,[{attempt_no:0,status:'cancelled'}]);
+  assert.equal((await db.query('select id from public.claim_notification_email_batch(10)')).rows.length,0);
+ }finally{await db.close();}
+});
