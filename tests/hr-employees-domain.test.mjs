@@ -18,8 +18,24 @@ const input = (code, email = code.toLowerCase() + "@example.com") => ({
 });
 const ledger = () => {
   let n = 100;
-  return new HrEmployeeLedger(() => "2026-10-16T16:00:00.000Z", () => uuid(++n));
+  return new HrEmployeeLedger(() => "2026-10-16T16:00:00.000Z",
+    () => uuid(++n), receipt => receipt.verifierToken === "test-identity-adapter");
 };
+function verifiedAcceptance(l, row, actor = admin()) {
+  const current = l.get(actor, actor.organizationId, row.id);
+  const requested = l.audit(actor, actor.organizationId, row.id)
+    .find(e => e.action === "invitation_requested");
+  assert.ok(requested, "Identity receipt requires an actual requested invitation");
+  return l.markInvitationAccepted(actor, actor.organizationId, row.id, {
+    organizationId: actor.organizationId,
+    employeeId: row.id,
+    identityUserId: uuid(66),
+    requestId: requested.id,
+    expectedVersion: current.version,
+    verifiedEmail: current.email,
+    verifierToken: "test-identity-adapter",
+  });
+}
 function errorCode(fn, code) {
   assert.throws(fn, err => err instanceof HrError && err.code === code);
 }
@@ -117,13 +133,13 @@ test("batch invitation intents are all-or-nothing and never claim email delivery
   assert.equal(l.get(admin(), orgA, b.id).invitationStatus, "requested");
   errorCode(() => l.activate(admin(), orgA, a.id, 2), "HR_NOT_READY_FOR_ACTIVATION");
   errorCode(() => l.requestInvitations(admin(), orgA, [a.id]), "HR_INVITATION_STATE");
-  const accepted = l.markInvitationAccepted(admin(), orgA, a.id);
+  const accepted = verifiedAcceptance(l, a);
   assert.equal(l.activate(admin(), orgA, a.id, accepted.version).status, "active");
 });
 test("termination preserves history and schedules license release only at renewal, without charging", () => {
   const l = ledger(), row = l.create(admin(), orgA, input("TERM1"));
   l.requestInvitations(admin(), orgA, [row.id]);
-  const accepted = l.markInvitationAccepted(admin(), orgA, row.id);
+  const accepted = verifiedAcceptance(l, row);
   const active = l.activate(admin(), orgA, row.id, accepted.version);
   errorCode(() => l.terminate(admin(), orgA, row.id, active.version, "other", "2025-12-31"), "HR_TERMINATION_BEFORE_HIRE");
   errorCode(() => l.terminate(admin(), orgA, row.id, active.version - 1, "other", "2026-10-16"), "HR_VERSION_CONFLICT");
@@ -186,3 +202,40 @@ test("bulk import rolls back earlier records when a later audit ID generator thr
   assert.equal(l.audit(admin(), orgA).length, 0);
 });
 
+
+
+test("HR cannot fabricate acceptance without verified Identity receipt", () => {
+  const l = ledger();
+  const row = l.create(admin(), orgA, input("ID1"));
+  const requests = l.requestInvitations(admin(), orgA, [row.id]);
+  assert.equal(requests.length, 1);
+  errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id), "HR_IDENTITY_PROOF_REQUIRED");
+  const current = l.get(admin(), orgA, row.id);
+  const receipt = {
+    organizationId: orgA, employeeId: row.id, identityUserId: uuid(66),
+    requestId: requests[0].requestId, expectedVersion: current.version,
+    verifiedEmail: current.email, verifierToken: "test-identity-adapter",
+  };
+  for (const invalid of [
+    { ...receipt, organizationId: orgB },
+    { ...receipt, requestId: uuid(999) },
+    { ...receipt, verifiedEmail: "other@example.com" },
+    { ...receipt, expectedVersion: current.version - 1 },
+    { ...receipt, identityUserId: "invalid-id" },
+    { ...receipt, verifierToken: "forged" },
+  ]) errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id, invalid), "HR_IDENTITY_PROOF_REQUIRED");
+  const accepted = l.markInvitationAccepted(admin(), orgA, row.id, receipt);
+  assert.equal(accepted.invitationStatus, "accepted");
+  errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id, receipt), "HR_INVITATION_STATE");
+});
+test("identity acceptance verifier defaults to deny without a configured trusted adapter", () => {
+  let n = 500;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => uuid(++n));
+  const row = l.create(admin(), orgA, input("ID2"));
+  const request = l.requestInvitations(admin(), orgA, [row.id])[0];
+  const proof = { organizationId: orgA, employeeId: row.id, identityUserId: uuid(70),
+    requestId: request.requestId, expectedVersion: 2, verifiedEmail: row.email,
+    verifierToken: "any-untrusted-string" };
+  errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id, proof), "HR_IDENTITY_PROOF_REQUIRED");
+  assert.equal(l.get(admin(), orgA, row.id).invitationStatus, "requested");
+});
