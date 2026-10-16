@@ -169,6 +169,10 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),5);
    await mustReject(()=>rpc(call,[...good.slice(0,3),'cus_other111',good[4]]),'RECONCILIATION_OWNER_MISMATCH');
    await mustReject(()=>rpc(call,[request,good[1],'sub_sched_wrong111',good[3],good[4]]),'RECONCILIATION_OWNER_MISMATCH');
+   // Nullable Stripe ownership must fail CLOSED rather than pass SQL's 3VL check.
+   await db.query('update public.company_seat_orders set stripe_customer_id=null where id=$1',[x.order2]);
+   await mustReject(()=>rpc(call,good),'RECONCILIATION_OWNER_MISMATCH');
+   await db.query("update public.company_seat_orders set stripe_customer_id='cus_bbb222' where id=$1",[x.order2]);
    await mustReject(()=>rpc(call,[...good.slice(0,4),'2026-01-01T00:00:00.000Z']),'RECONCILIATION_EVIDENCE_STALE');
    assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),5);
    assert.equal(await rpc(call,good),true);
