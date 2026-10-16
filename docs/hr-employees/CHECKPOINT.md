@@ -98,3 +98,15 @@ Los dos SQL existentes continúan como borradores no aplicados. No se actualizó
 
 Pendientes prioritarios: ejecutar suite real, solucionar defectos de los nuevos tests, ejecutar borradores SQL con PGlite aislado, probar RLS/concurrencia entre empresas, validar el contrato con el dueño de Identidad sin aceptar tokens construidos por personal de HR, E2E móvil.
 Ante Continúa continuar solo Frente 2 a partir del HEAD y checkpoint; nunca declarar terminado sin evidencia integral.
+
+## Continuación 2026-10-16 — aislamiento de bloqueos, correo de Identidad y último ciclo laboral
+
+- DRAFT SQL `20261016_hr_workflows.DRAFT.sql`: importaciones y solicitudes de invitación usan bloqueos de transacción `pg_catalog.pg_advisory_xact_lock` en espacio `garciloga:hr:` por empresa, sin `FOR UPDATE` sobre la tabla compartida `organizations`. Solo BORRADOR, sin ejecución ni migrations.
+- Ediciones de correo: tras `invitation_status=requested/accepted` la capa de dominio `lib/hr-employees/domain.ts` y la RPC `hr_update_employee` rechazan cambios de email con `HR_IDENTITY_EMAIL_LOCKED`; la UI deshabilita correo y explica la coordinación necesaria con Identidad. Antes de solicitar la invitación se permite editar correo.
+- `lib/hr-employees/lifecycle-contract.ts`: la vigencia de baja/reactivación se mide con `latestLifecycleVersion` y estado de empleado. Esto preserva `cancel_release` de una reactivación válida aunque haya una edición de puesto posterior; los cambios laborales ordinarios no reactivan señales antiguas. Si no se aporta versión de transición, el comportamiento conservador original descarta señales tras ediciones posteriores.
+- `docs/hr-employees/20261016_hr_workflows.DRAFT.sql`: RPC solo lectura y tenant-scoped `hr_latest_lifecycle_versions(org,employeeIds)` por lotes <= 50; `docs/hr-employees/20261016_hr_records.DRAFT.sql`: índice parcial en última transición. `app/api/hr-employees/[organizationId]/lifecycle/route.ts` exige el resultado y falla cerrado si faltan datos.
+- Tests ampliados `tests/hr-employees-domain.test.mjs`, `tests/hr-employees-lifecycle.test.mjs`, `tests/hr-employees-sql-draft-integrity.test.mjs`, y fixture `scripts/hr-employees-db-check.mjs` preparado para PGlite.
+- Evidencia ejecutada: 5 comprobaciones estructurales del SQL pasaron sobre los blobs GH de entonces; cinco casos puntuales del contrato de ciclo laboral extraído de GitHub pasaron con dependencias simuladas. No afirmar que se ejecutaron PGlite, tests Node del repo ni `npm run typecheck`. Los borradores SQL siguen SIN APLICAR.
+- La suite completa continúa bloqueada por GitHub Actions que reporta failure sin runner asignado y 0 pasos; comprobar estado actualizado. Prohibidos merges, despliegues y escrituras en QA/producción no coordinadas.
+
+SIGUIENTE CICLO: obtener pruebas reales Node y PGlite; ejecutar `tsc` global; resolver la integración de aceptación verificada exclusivamente por contrato con Identidad, testear concurrencia multiempresa y navegación móvil; no duplicar exportaciones ni volver a tocar otros frentes.
