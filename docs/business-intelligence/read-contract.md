@@ -94,3 +94,9 @@ Los reportes ejecutivos CSV/XLSX ofrecen **17 columnas**, con cobertura/fecha an
 El cambio porcentual se calcula a partir de enteros seguros con aritmética `BigInt` y se redondea a 0.1 puntos porcentuales, sin usar divisiones en coma flotante para el cociente intermedio. Si los datos son válidos pero el porcentaje redondeado excede la representación segura, BI devuelve `changePct=null` y estado `unsafe_ratio`; no sustituye el porcentaje por cero ni altera las métricas monetarias originales. Otros estados de no comparabilidad siguen siendo: `missing_current`, `missing_previous`, `stale_current`, `stale_previous`, `zero_baseline`.
 
 La calidad `availableMeasures` informa indicadores que contienen valores, mientras que `comparableMeasures` informa cuántos tienen una variación interperíodo calculable. Ambas cuentan métricas de la organización seleccionada, no un porcentaje de preparación del producto.
+
+## Integridad del transporte de lectura BI
+
+La fuente real lee `organization_bi_daily_v1` con sesión autenticada, filtro explícito de organización y de fechas, orden estable del servidor y `select(...,{count:'exact'})`. El lector requiere conteos exactos y consistentes en cada página, por lo que un límite de filas menor al solicitado no se interpreta como fin del conjunto. Falta de conteo, solapamientos, filas duplicadas, retrocesos de fecha, variación del conteo y páginas vacías prematuras hacen fallar todo el reporte. El límite operativo actual es **30,000 filas y 96 consultas de paginación**.
+
+El conteo evita truncamiento silencioso, pero no crea una transacción snapshot entre solicitudes HTTP. La revisión de QA deberá verificar coste del conteo exacto bajo RLS y cómo se asegura que los agregados publicados no cambien durante la lectura de una serie.

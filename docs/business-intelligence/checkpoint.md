@@ -171,3 +171,13 @@ Sin modificaciones a otros dominios, merges, activación de producción ni cambi
 **Evidencia de este ciclo:** 26/26 pruebas del motor y cálculos ejecutadas en evaluador JS aislado desde el código de la rama; 5/5 comprobaciones de exportación para un caso extremo realista de regresión numérica (valores sintéticos); 4/4 pruebas estáticas de calidad de UI/tipos. **No** equivalen a `node --test` de toda la rama, `npm test` del repo, `tsc`, build Next.js o E2E. No se tocó Supabase.
 
 **Bloqueos de entrega inalterados:** aún no existe el modelo de lectura BI v1 en Supabase QA, no hay fuentes de producción certificadas, falta probar RLS A/B autenticado, build, E2E y carga. Ningún merge ni despliegue.
+
+## Paginación real por PostgREST con conteo exacto — 16 octubre 2026
+
+**Corrección:** el lector BI comprueba que cada página pertenece a la misma organización, que sus filas contienen claves de orden válidas, que no se repiten tuplas `(day,segment,metric)` y que la fecha no retrocede. La validación no presupone que la colación textual PostgreSQL sea igual al orden lexicográfico de JavaScript.
+
+Para el modo real `source.ts` pide `count:'exact'` en **cada página** de la vista RLS y obliga `requireCount:true`; el transporte compara los totales autorizados entre páginas. Una página corta ya no equivale automáticamente al final: se continúa hasta recuperar todas las filas que indica el conteo. Cambios de conteo, páginas vacías prematuras, orden defectuoso o registros duplicados detienen el reporte; valores mayores de 30,000 se rechazan. Se limitan también las solicitudes consecutivas a 96 para contener el coste de un proveedor mal configurado.
+
+**Pruebas aisladas del lector:** **12/12 aprobadas** tras incluir conteo incompleto, totales variables, rechazos sin conteo, solapamientos y presupuesto de solicitudes. El cambio no utiliza claves privilegiadas ni crea tablas. **Límite de esta garantía:** un conteo constante no detecta necesariamente cambios concurrentes que alteren filas sin cambiar el número total; hasta contar con snapshot/materialización inmutable, no afirmar consistencia transaccional.
+
+**Pendiente:** validar esta lectura contra la vista BI v1 cuando esté aprobada y creada en Supabase QA, con RLS A/B, límites reales del proveedor, planes EXPLAIN y mediciones de latencia. La vista aún no ha sido desplegada.
