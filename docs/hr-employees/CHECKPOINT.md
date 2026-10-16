@@ -49,3 +49,19 @@
 6. Auditar los recorridos completos, incluidos lectura de historial tras baja, duplicados, roles sin permiso y reintentos.
 
 **Regla permanente:** ante «Continúa», leer este checkpoint y HEAD real de workstream/hr-employees, continuar únicamente HR. No escribir exactamente «terminado» hasta certificar 100% con pruebas funcionales e integraciones reales o simuladas según el contrato acordado.
+
+
+## Ciclo siguiente — exportaciones HR y verificación local (16/oct/2026)
+
+Se añadió exclusivamente en la rama HR:
+- lib/hr-employees/reporting.ts: serialización CSV de plantilla y movimientos, saneamiento de fórmulas, máximo 10,000 registros, paginación de 500 en 500, rechazo de datos parciales, cambio de conteo y filas duplicadas entre páginas.
+- app/api/hr-employees/[organizationId]/export/route.ts: acceso owner/admin con organización y sandbox comprobados, filtros tenant-scoped, encabezados de archivo privado/no-store, sin llamar Stripe, Auth ni servicios de otros frentes.
+- tests/hr-employees-reporting.test.mjs: casos de inyección en CSV, paginación, error de base, conteos inconsistentes, duplicados y aislamiento de endpoint.
+- app/teams/[organizationId]/hr/hr-workspace.tsx: enlaces de exportación para ambos informes.
+- Corrección de estrechamiento de tipo del conteo nullable antes de comparar páginas.
+
+**Pruebas realmente ejecutadas fuera de GitHub Actions:** se materializó una copia exacta del blob de reporting.ts; la comparación con git hash-object devolvió SHA 02d74aca037144b0e98b5d937aa316e41cf8b057, idéntica a la registrada por GitHub. El compilador local TypeScript ejecutó tsc --strict --noEmit --skipLibCheck --target ES2022 --lib ES2022,DOM para este archivo y terminó con salida vacía / código cero. Node 22 ejecutó el archivo real con --experimental-strip-types y ocho comprobaciones de CSV, paginación, duplicados y fallos cerrados: 8/8 PASS. Adicionalmente, una comprobación aislada sobre JavaScript sin anotaciones derivado del mismo archivo: 7/7 PASS. **No equivale a npm test, typecheck global ni QA de Next/PostgreSQL.**
+
+Los dos SQL existentes continúan como borradores no aplicados. No se actualizó identidad ni facturación. La entrega de invitaciones verificadas y el vínculo de bajas con el estado de acceso y los cobros siguen bloqueados por contratos externos. Los informes CSV están limitados a 10,000 filas: si la plantilla excede ese umbral, devuelven error explícito en lugar de datos truncados. La paginación con conteo e ID reduce incoherencias, pero no garantiza un snapshot transaccional si ocurren ediciones simultáneas.
+
+**Siguiente ciclo:** validar tipos del resto del módulo y pruebas completas cuando sea posible; ejecutar PGlite contra SQL aislado y corregir resultados reales; verificar rutas con autenticación simulada/roles; revisión de accesibilidad y contratos interfrentes. Ante «Continúa», recuperar HEAD y este checkpoint; no repetir la exportación implementada.
