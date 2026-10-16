@@ -19,7 +19,7 @@ function harness({user={id:actor},staff=true,rate=true,events=[validEvent],count
  const mods={
   '../../../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{getUser:async()=>{calls.auth++;return {data:{user},error:null}}}})},
   '../../../../../../lib/admin':{createAdminSupabase:()=>admin,requireAdmin:async()=>{calls.staff++;if(!staff)throw Error('FORBIDDEN')}},
-  '../../../../../../lib/rate-limit':{consumeRateLimit:async()=>{calls.rate++;return {allowed:rate,retry_after_seconds:42}}}},
+  '../../../../../../lib/rate-limit':{consumeRateLimit:async()=>{calls.rate++;return {allowed:rate,retry_after_seconds:42}}},
   '../../../../../../lib/support-evidence-review-action.mjs':{SUPPORT_REVIEW_OBSERVATIONS}
  };
  const source=readFileSync(new URL('../app/api/admin/support/evidence-review/history/route.ts',import.meta.url),'utf8');
