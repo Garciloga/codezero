@@ -7,6 +7,7 @@ import {isTrustedBrowserRequest} from '../../../../../lib/security';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {validFinanceFormFields} from '../../../../../lib/finance-form-fields';
+import {financeRpcFailure} from '../../../../../lib/finance-rpc-errors';
 export async function POST(req:Request){
  if(!internalCenterEnabled())return Response.json({error:'NOT_FOUND'},{status:404});
   if(!isTrustedBrowserRequest(req))return Response.json({error:'INVALID_ORIGIN'},{status:403});
@@ -43,7 +44,8 @@ export async function POST(req:Request){
     p_withheld_isr:e.withheld_isr,p_withheld_iva:e.withheld_iva,p_actor:user.id,
     p_request_key:requestKey
   });
-  if(error?.code==='23505')return Response.json({error:'IDEMPOTENCY_CONFLICT'},{status:409});
-  if(error||!entryId)return Response.json({error:'ENTRY_FAILED'},{status:500});
+  const failure=financeRpcFailure(error);
+  if(failure)return failure;
+  if(!entryId)return Response.json({error:'FINANCE_SERVICE_UNAVAILABLE'},{status:503});
   return Response.redirect(new URL('/internal/finance?created=1',req.url),303);
 }
