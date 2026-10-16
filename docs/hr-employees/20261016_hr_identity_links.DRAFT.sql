@@ -10,7 +10,11 @@ create table public.hr_identity_invitation_links (
   identity_invitation_id uuid not null unique references public.organization_invitations(id),
   created_at timestamptz not null default now(),
   unique(organization_id,employee_id,intent_id),
-  foreign key (organization_id,employee_id) references public.hr_employee_records(organization_id,id)
+  foreign key (organization_id,employee_id) references public.hr_employee_records(organization_id,id),
+  -- Database-enforced identity: no link may pair a tenant/employee
+  -- with a different tenant's valid invitation intention.
+  foreign key (organization_id,employee_id,intent_id)
+    references public.hr_invitation_intents(organization_id,employee_id,id)
 );
 create index hr_identity_invitation_links_by_org on public.hr_identity_invitation_links(organization_id,employee_id);
 
