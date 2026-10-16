@@ -25,11 +25,11 @@ begin
       else array[]::text[]
     end;
     select coalesce(
-      jsonb_object_agg(k,jsonb_build_object('before',old_values->k,'after',new_values->k)),
+      jsonb_object_agg(field_name,jsonb_build_object('before',old_values->field_name,'after',new_values->field_name)),
       '{}'::jsonb
     ) into change_set
-    from unnest(allowed_fields) as k
-    where old_values->k is distinct from new_values->k;
+    from unnest(allowed_fields) as fields(field_name)
+    where old_values->field_name is distinct from new_values->field_name;
   end if;
 
   insert into public.crm_audit(organization_id,actor_id,entity_type,entity_id,event_type,changes)
