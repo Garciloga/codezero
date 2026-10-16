@@ -152,3 +152,37 @@ test("counts and movement reports never mix organizations", () => {
 test("CSV hard import cap is exported for server adapters", () => {
   assert.equal(HR_MAX_IMPORT_ROWS, 2000);
 });
+
+test("bulk import rolls back all employee records and history on a mid-batch ID collision", () => {
+  const keys = [uuid(1001), uuid(1002), uuid(1001)];
+  let cursor = 0;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => keys[cursor++]);
+  const rows = HR_CSV_TEMPLATE +
+    "B1,Ana,ana@example.com,Analista,Ops,Norte,2026-02-01\r\n" +
+    "B2,Pedro,pedro@example.com,Analista,Ops,Sur,2026-02-01\r\n";
+  errorCode(() => l.importCsv(admin(), orgA, rows), "HR_ID_COLLISION");
+  assert.equal(l.list(admin(), orgA).length, 0);
+  assert.equal(l.audit(admin(), orgA).length, 0);
+});
+test("individual create cannot persist an employee if audit ID allocation fails", () => {
+  const keys = [uuid(1101), "not-a-uuid"];
+  let cursor = 0;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => keys[cursor++]);
+  errorCode(() => l.create(admin(), orgA, input("B3")), "HR_ID_COLLISION");
+  assert.equal(l.list(admin(), orgA).length, 0);
+  assert.equal(l.audit(admin(), orgA).length, 0);
+});
+test("bulk import rolls back earlier records when a later audit ID generator throws", () => {
+  let call = 0;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => {
+    if (++call === 4) throw Error("SIMULATED_GENERATOR_DOWN");
+    return uuid(1200+call);
+  });
+  const rows = HR_CSV_TEMPLATE +
+    "B4,Alex,alex@example.com,Analista,Ops,Norte,2026-02-01\r\n" +
+    "B5,Luisa,luisa@example.com,Analista,Ops,Sur,2026-02-01\r\n";
+  assert.throws(() => l.importCsv(admin(), orgA, rows), /SIMULATED_GENERATOR_DOWN/);
+  assert.equal(l.list(admin(), orgA).length, 0);
+  assert.equal(l.audit(admin(), orgA).length, 0);
+});
+
