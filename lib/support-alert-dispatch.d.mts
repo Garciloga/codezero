@@ -5,7 +5,8 @@ export type SupportPriority = 'low' | 'normal' | 'high' | 'urgent';
 export interface SupportEscalationCandidate {
   ticketId: number;
   kind: SupportEscalationKind;
-  priority: SupportPriority;
+  // Existing SLA producer declares priority as string; runtime narrows it.
+  priority: string;
   assigned: boolean;
   dueAt: string;
   dedupeKey: string;
