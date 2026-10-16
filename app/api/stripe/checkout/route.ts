@@ -3,7 +3,7 @@ import Stripe from "stripe";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedFinanceBrowserRequest } from "../../../../lib/security";
-import { stripeRuntimeMode,stripeTaxReady,verifiedCheckoutPrice } from "../../../../lib/stripe-payment-gates";
+import { stripeRuntimeMode,stripeTaxReady,verifiedCheckoutPrice,approvedCheckoutAmount } from "../../../../lib/stripe-payment-gates";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
 
@@ -74,10 +74,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "PRICE_NOT_CONFIGURED" }, { status: 400 });
   }
   // Verify remote price before any customer or subscription write.
+  let stripePriceAmount:number|null=null;
   try {
     const priceObject=await stripe.prices.retrieve(price);
     if (!verifiedCheckoutPrice(priceObject,price,interval,stripeMode))
       return NextResponse.json({error:"INVALID_CHECKOUT_PRICE"},{status:503});
+    stripePriceAmount=priceObject.unit_amount;
   }catch{return NextResponse.json({error:"PRICE_LOOKUP_UNAVAILABLE"},{status:503});}
 
   const { data: profile } = await supabase
@@ -89,6 +91,12 @@ export async function POST(req: Request) {
   if (!profile || profile.status !== "active") {
     return NextResponse.json({ error: "ACCOUNT_INACTIVE" }, { status: 403 });
   }
+  const {data:approvedPlan,error:planError}=await supabase.from("plans")
+    .select("price_monthly_cents").eq("name",plan).eq("active",true).maybeSingle();
+  if(planError||!approvedPlan||!approvedCheckoutAmount(
+    stripePriceAmount,approvedPlan.price_monthly_cents,interval,
+    process.env.STRIPE_ANNUAL_PRICE_VERIFIED==="true"
+  ))return NextResponse.json({error:"PLAN_PRICE_MISMATCH"},{status:503});
 
   if (
     profile.stripe_customer_id &&
