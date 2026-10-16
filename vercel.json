@@ -3,12 +3,6 @@
   "framework": "nextjs",
   "cleanUrls": true,
   "git": {
-    "deploymentEnabled": {
-      "sandbox/role-training-phases-0-1": false,
-      "sandbox/account-personalization": false,
-      "sandbox/company-learning-expansion": false,
-      "fix/runtime-production-url": false,
-      "release/notion-suggestions-20261008": false
-    }
+    "deploymentEnabled": false
   }
 }
