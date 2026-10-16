@@ -93,6 +93,7 @@ test('real review API rejects ambiguous staged approvals before the privileged R
   for(const key of ['submission_id','feedback','assistance','expected','stage','decision']){
     const f=new FormData();
     const fields={...reviewFields,stage:'0',decision:'request_changes'};
+    if(key==='expected')fields.expected=actor;
     for(const [k,value] of Object.entries(fields))f.set(k,value);
     f.append(key,key==='stage'?'1':String(f.get(key)??'duplicate'));
     const result=await route.POST(new Request('https://fixture.test/api/role-training/review',{
