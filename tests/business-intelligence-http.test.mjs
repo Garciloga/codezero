@@ -20,8 +20,9 @@ test('approved demo summary CSV is private, source-tagged and non-executable',as
  assert.match(response.headers.get('cache-control'),/private, no-store/);
  assert.equal(response.headers.get('vary'),'Cookie');
  assert.match(response.headers.get('content-disposition'),/garciloga-bi-simulated-summary/);
+ const bytes=new Uint8Array(await response.clone().arrayBuffer());
+ assert.deepEqual(Array.from(bytes.slice(0,3)),[0xEF,0xBB,0xBF]);
  const body=await response.text();
- assert.ok(body.startsWith('\uFEFF'));
  assert.match(body,/Ingresos confirmados/);
  assert.match(body,/simulated/);
  assert.ok(!body.includes(org));
