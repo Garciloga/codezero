@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
-test("recorrido visual: seis módulos funcionales sin backend", () => {
+test("recorrido visual: seis módulos funcionales sin backend", async () => {
   const model = readFileSync(new URL("../public/recorrido/model.mjs", import.meta.url), "utf8").replace(/^export /gm, "");
   const app = readFileSync(new URL("../public/recorrido/app.mjs", import.meta.url), "utf8")
     .replace(/^import[^\n]+\n/, "").replace(/^export /gm, "");
   const callbacks = {};
   const elements = {};
-  for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title", "#invite-name", "#invite-team"]) {
+  for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title", "#invite-name", "#invite-team", "#roster-file"]) {
     elements[key] = { innerHTML: "", textContent: "", value: "", focus() { callbacks.lastFocused = key; }, addEventListener(type, callback) { callbacks[key + ":" + type] = callback; } };
   }
   elements["#role-switch"].value = "Administrador";
@@ -65,6 +65,18 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
   action("send-invites");
   assert.equal(runtime.state().people.at(-1).status, "Invitado (demo)");
   assert.equal(runtime.state().people.filter(p => p.active).length, 6);
+
+  navigate("equipos");
+  elements["#roster-file"].files = [{ size: 98, text: async () => 'nombre,equipo\nFicticia 1,Comercial\nFicticia 2,Operaciones' }];
+  assert.match(elements["#content"].innerHTML, /id="roster-file"/);
+  await callbacks.change({ target: { id: "roster-file", value: "ejemplo.csv", files: elements["#roster-file"].files } });
+  assert.equal(runtime.state().people.length, 10);
+  assert.equal(runtime.state().people.at(-1).status, "Pendiente");
+  assert.equal(runtime.state().people.filter(p => p.active).length, 6);
+  assert.match(elements["#flash"].textContent, /Ningún correo enviado/);
+  await callbacks.change({ target: { id: "roster-file", value: "error.csv", files: [{ size: 50, text: async () => 'nombre,equipo\nFallida,Otro' }] } });
+  assert.equal(runtime.state().people.length, 10);
+  assert.match(elements["#flash"].textContent, /Equipo desconocido/);
 
   navigate("crm");
   action("move", "d1");

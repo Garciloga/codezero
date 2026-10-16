@@ -59,6 +59,57 @@ export function sendPendingInvitations(state) {
   };
 }
 
+
+export function parseRosterCsv(raw) {
+  if (typeof raw !== "string" || raw.length > 40000) throw new RangeError("CSV inválido o demasiado grande (máximo 40 KB)");
+  // CSV scanner honors quoted fields, escaped quotes, commas and CRLF.
+  const data = raw.replace(/^\uFEFF/, "");
+  const rows = []; let current = []; let value = ""; let quoted = false; let quoteClosed = false;
+  function cell() { current.push(value.trim()); value = ""; quoteClosed = false; }
+  function row() { cell(); if (current.some(item => item !== "")) rows.push(current); current = []; }
+  for (let i = 0; i < data.length; i++) {
+    const c = data[i];
+    if (quoted) {
+      if (c === '"') {
+        if (data[i + 1] === '"') { value += '"'; i++; }
+        else { quoted = false; quoteClosed = true; }
+      } else value += c;
+    } else if (c === '"') {
+      if (value.trim() !== "" || quoteClosed) throw new RangeError("Formato CSV no válido");
+      quoted = true;
+    } else if (c === "," || c === ";") {
+      cell();
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && data[i + 1] === "\n") i++;
+      row();
+    } else {
+      if (quoteClosed && c.trim() !== "") throw new RangeError("CSV no válido después de comillas");
+      value += c;
+    }
+  }
+  if (quoted) throw new RangeError("Campo CSV sin cerrar");
+  row();
+  if (!rows.length) throw new RangeError("Archivo CSV vacío");
+  const header = rows.shift().map(v => v.toLocaleLowerCase("es-MX"));
+  if (header.length !== 2 || header[0] !== "nombre" || header[1] !== "equipo") {
+    throw new RangeError("Utiliza las columnas nombre,equipo");
+  }
+  if (!rows.length || rows.length > 100) throw new RangeError("Solo se permiten entre 1 y 100 filas ficticias");
+  return rows.map((columns, index) => {
+    if (columns.length !== 2) throw new RangeError("Fila " + (index + 2) + ": debe contener nombre y equipo");
+    const [name, team] = columns;
+    if (/^[=+\-@]/.test(name)) throw new RangeError("Fila " + (index + 2) + ": nombre no permitido");
+    return { name, team };
+  });
+}
+
+export function importRosterCsv(state, csv) {
+  const rows = parseRosterCsv(csv);
+  let updated = state;
+  for (const person of rows) updated = addPendingPerson(updated, person.name, person.team);
+  return { state: updated, imported: rows.length };
+}
+
 export function activePeople(state) {
   return state.people.filter(person => person.active);
 }

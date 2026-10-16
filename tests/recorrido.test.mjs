@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
-import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, STAGES } from "../public/recorrido/model.mjs";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, parseRosterCsv, importRosterCsv, STAGES } from "../public/recorrido/model.mjs";
 
 const initial = createScenario();
 test("escenario de 7 empleados sin mutar el inicial", () => {
@@ -82,4 +82,24 @@ test("altas ficticias permanecen pendientes y no se facturan antes de activarse"
   assert.throws(() => addPendingPerson(added, "Paula Demo", "Customer Success"), RangeError);
   assert.throws(() => addPendingPerson(initial, "P", "Customer Success"), RangeError);
   assert.throws(() => addPendingPerson(initial, "Otra Persona", "Otro"), RangeError);
+});
+
+test("importación CSV: nombres ficticios, comillas, límites e integración atómica", () => {
+  const csv = '\uFEFFnombre,equipo\r\n"Paula, Demo","Customer Success"\r\n"Otra ""Ficticia""","Comercial"\r\n';
+  const rows = parseRosterCsv(csv);
+  assert.equal(rows[0].name, "Paula, Demo");
+  assert.equal(rows[1].name, 'Otra "Ficticia"');
+  const result = importRosterCsv(initial, csv);
+  assert.equal(result.imported, 2);
+  assert.equal(result.state.people.length, 9);
+  assert.equal(activePeople(result.state).length, 7);
+  assert.equal(initial.people.length, 7);
+  assert.equal(result.state.people.at(-1).status, "Pendiente");
+  assert.throws(() => importRosterCsv(initial, 'nombre,equipo\nPersona,Otro'), RangeError);
+  assert.throws(() => importRosterCsv(initial, 'nombre,equipo\nPaula,Comercial\nPaula,Operaciones'), RangeError);
+  assert.throws(() => parseRosterCsv('nombre,equipo\n=2+2,Comercial'), RangeError);
+  assert.throws(() => parseRosterCsv('nombre,equipo\n"Sin cerrar,Comercial'), RangeError);
+  assert.throws(() => parseRosterCsv('nombres,equipos\nPaula,Comercial'), RangeError);
+  assert.throws(() => parseRosterCsv('nombre,equipo\n' + 'Persona,Comercial\n'.repeat(101)), RangeError);
+  assert.throws(() => parseRosterCsv('x'.repeat(40001)), RangeError);
 });

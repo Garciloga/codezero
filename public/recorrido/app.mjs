@@ -1,4 +1,4 @@
-import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, REASONS, STAGES } from "./model.mjs";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, importRosterCsv, REASONS, STAGES } from "./model.mjs";
 
 const $ = selector => document.querySelector(selector);
 const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
@@ -97,7 +97,11 @@ function equipos() {
       <select id="invite-team" ${writeAllowed() ? "" : "disabled"}><option>Customer Success</option><option>Comercial</option><option>Operaciones</option></select></label>
       <button class="button" type="submit" ${writeAllowed() ? "" : "disabled"}>Agregar sin invitar</button>
       <button class="button outline" type="button" data-action="send-invites" ${writeAllowed() ? "" : "disabled"}>Enviar todas las invitaciones (simulado)</button>
-    </form><p>Los registros quedan pendientes de invitación. Pulsar el botón no envía correos reales ni crea usuarios.</p></article>
+    </form><p>Los registros quedan pendientes de invitación. Pulsar el botón no envía correos reales ni crea usuarios.</p>
+    <div class="section-heading"><h2>Importación CSV ficticia</h2></div>
+    <label class="field" for="roster-file">Seleccionar archivo CSV (máximo 40 KB, 100 filas)
+    <input type="file" id="roster-file" accept=".csv,text/csv" ${writeAllowed() ? "" : "disabled"}></label>
+    <p>Solo nombres inventados. Formato: <code>nombre,equipo</code>. Equipos válidos: Customer Success, Comercial u Operaciones. El archivo se procesa exclusivamente en tu navegador.</p></article>
     <div class="section-heading"><h2>Colaboradores de ejemplo</h2></div>
     <div class="card"><div class="data-list">${state.people.map(p => `<div class="person">
       <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.role)}</span></div>
@@ -237,6 +241,24 @@ document.addEventListener("submit", (event) => {
     render();
     note("Ticket creado solo en la simulación. Ninguna notificación enviada.");
   } catch (error) { note(error.message || "Entrada inválida."); }
+});
+
+document.addEventListener("change", async (event) => {
+  if (event.target.id !== "roster-file") return;
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (!writeAllowed()) throw new RangeError("Este perfil es de solo lectura");
+    if (file.size > 40000) throw new RangeError("CSV demasiado grande; máximo 40 KB.");
+    const text = await file.text();
+    const imported = importRosterCsv(state, text);
+    state = imported.state;
+    render();
+    note(imported.imported + " personas ficticias añadidas como pendientes. Ningún correo enviado.");
+  } catch (error) {
+    note(error.message || "No se pudo importar el CSV ficticio.");
+  }
 });
 
 $("#role-switch").addEventListener("change", (event) => {
