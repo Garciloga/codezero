@@ -15,6 +15,7 @@ export function assertPilotIsolation(env) {
   try { app = new URL(env.NEXT_PUBLIC_APP_URL); }
   catch { throw new Error('MVP0_PREVIEW_APP_URL_REQUIRED'); }
   if (app.protocol !== 'https:' || app.username || app.password || app.port || app.pathname !== '/' || app.search || app.hash || !app.hostname.endsWith('.vercel.app') || app.hostname === 'codezero-nine.vercel.app' || app.hostname === 'codezero-codezerov1.vercel.app' || app.hostname === 'codezero-git-main-codezerov1.vercel.app') throw new Error('MVP0_PREVIEW_APP_URL_REQUIRED');
+  if (env.VERCEL_BRANCH_URL && app.hostname !== env.VERCEL_BRANCH_URL) throw new Error('MVP0_PREVIEW_BRANCH_URL_MISMATCH');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   assertPilotIsolation(process.env);

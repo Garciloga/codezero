@@ -38,3 +38,20 @@ test('production mode, project, key and production aliases remain denied', () =>
     assert.throws(() => assertPilotIsolation({...safe(), NEXT_PUBLIC_APP_URL:`https://${host}`}));
   }
 });
+
+test('Vercel branch alias must match the configured callback origin', () => {
+  const branch = 'codezero-git-qa-training-codezerov1.vercel.app';
+  assert.doesNotThrow(() => assertPilotIsolation({
+    ...safe(), VERCEL_BRANCH_URL:branch, NEXT_PUBLIC_APP_URL:'https://' + branch,
+  }));
+  for (const candidate of [
+    'https://codezero-qa-example.vercel.app',
+    'https://codezero-codezerov1.vercel.app',
+    'https://codezero-git-other-branch-codezerov1.vercel.app',
+  ]) {
+    assert.throws(
+      () => assertPilotIsolation({...safe(), VERCEL_BRANCH_URL:branch, NEXT_PUBLIC_APP_URL:candidate}),
+      /MVP0_PREVIEW_BRANCH_URL_MISMATCH|MVP0_PREVIEW_APP_URL_REQUIRED/,
+    );
+  }
+});
