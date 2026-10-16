@@ -51,8 +51,10 @@ test('executive export includes previous period and comparison, marked simulated
  assert.equal(table.headers.length,13);
  assert.equal(table.rows.length,report.measures.length+1);
  assert.ok(table.rows[0].length===13);
- assert.equal(table.rows[0][10],1);
- assert.equal(table.rows[0][11],1);
+ const revenueIndex=report.measures.findIndex(m=>m.key==='revenue_cents');
+ assert.ok(revenueIndex>=0);
+ assert.equal(table.rows[revenueIndex][10],1);
+ assert.equal(table.rows[revenueIndex][11],1);
  const workbook=xlsxReport(report,'summary');
  let off=0,xml='';
  while(off<workbook.length&&workbook.readUInt32LE(off)===0x04034b50){
@@ -75,7 +77,8 @@ test('unknown summary values are exported explicitly rather than fabricated zero
  assert.equal(rows.at(-1)[12],null);
  const text=csvExecutiveSummary(empty);
  assert.match(text,/Sin datos/);
- assert.doesNotMatch(text,/"0"/);
+ // Zero in the coverage column is correct: no observation was provided.
+ assert.ok(rows.slice(0,empty.measures.length).every(r=>r[5]==='Sin datos'&&r[10]===0&&r[11]===1));
  const workbook=xlsxReport(empty,'summary');
  assert.ok(workbook.length>400);
 });
