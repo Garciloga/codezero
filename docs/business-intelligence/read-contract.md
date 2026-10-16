@@ -26,6 +26,8 @@ Cada fila debe contener `organization_id UUID`, `day DATE` (UTC, ISO), `segment 
 | revenue_cents | Ingresos confirmados por Billing, en centavos MXN, no proyecciones | Suma |
 | paid_subscriptions | Suscripciones de pago activas | Último día observado |
 
+Las métricas de flujo sólo producen un total si existe cobertura explícita **para cada día y para todos los segmentos observados de ese indicador**; lo ausente no significa cero. Las métricas de corte usan el día más reciente cuya cobertura por segmento sea completa. La interfaz y los reportes ejecutivos incluyen días de cobertura y fecha de observación. Los segmentos esperados que nunca aparecen en el dataset no son inferibles: su completitud debe certificarla el productor.
+
 La adopción diaria se calcula como `daily_active_users / registered_users * 100` únicamente si ambos valores existen en el **mismo día**, con denominador positivo. No es una medición de usuarios únicos en el período. Los valores monetarios vienen preparados por Billing: BI no calcula impuestos, pagos ni prorrateos. Las comparaciones usan ventanas de igual duración, con días UTC inclusivos y sin rellenar huecos.
 
 ## Ejemplo de DDL para revisión de DBA, no ejecutado
@@ -84,3 +86,7 @@ GRANT SELECT ON public.organization_bi_daily_v1 TO authenticated;
 ## Checkpoint técnico
 
 El conjunto de pruebas puras está en `tests/business-intelligence.test.mjs` y `tests/business-intelligence-export.test.mjs`. Se ejecuta con `node --test tests/business-intelligence*.test.mjs` o desde el script `npm test` existente. El trabajo se conserva exclusivamente en esta rama, sin alterar configuraciones ni archivos de otros frentes.
+
+## Exportaciones ejecutivas
+
+El parámetro `scope=summary` produce una fila por indicador y compara dos ventanas iguales, incluyendo unidad, fuente, días observados/esperados y fecha de última observación. `scope=detail` exporta exclusivamente observaciones autorizadas en la selección actual. Ambos modos soportan CSV y XLSX y están sujetos a los mismos permisos. Parámetros repetidos se rechazan, no se decide arbitrariamente cuál prevalece. Se rechazan conteos de usuarios activos mayores que los registrados si ambos están disponibles para un mismo día/segmento.

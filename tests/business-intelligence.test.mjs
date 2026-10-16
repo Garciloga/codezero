@@ -109,3 +109,13 @@ test('full 29,160-row fixture yields indexed 180-day KPIs without dropping organ
  assert.equal(r.breakdown.length,9);
  assert.equal(r.observations.length,14580);
 });
+
+test('adoption rejects inconsistent counts instead of displaying over 100 percent',()=>{
+ const rows=[row('2026-10-01','daily_active_users',12),row('2026-10-01','registered_users',10)];
+ assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'}),/INCONSISTENT_ADOPTION_COUNTS/);
+});
+test('valid zero registrations produces unavailable adoption, not division by zero',()=>{
+ const rows=[row('2026-10-01','daily_active_users',0),row('2026-10-01','registered_users',0)];
+ const r=generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'});
+ assert.equal(r.adoption.value,null);
+});

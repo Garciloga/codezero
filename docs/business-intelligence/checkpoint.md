@@ -1,30 +1,29 @@
-# Frente 9 — checkpoint 2026-10-16
+# Frente 9 — checkpoint técnico, 16 octubre 2026
 
-**Rama exclusiva:** `workstream/business-intelligence`  
-**Base auditada:** `main@c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`  
-**Sin merge ni despliegue provocado desde este trabajo.**
+**Rama:** `workstream/business-intelligence`  
+**Base original:** `main@c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`  
+**Sin merge, sin deploy, sin cambio de tablas fuente ni configuración compartida.**
 
-## Implementado
-- Catálogo tipado de nueve indicadores con métricas flow/snapshot; comparaciones UTC de ventanas iguales.
-- Validación fail-closed de alcance multiempresa, duplicados y valores inválidos.
-- Demostración sintética determinista con indicadores y archivos marcados como simulados.
-- Adaptador de lectura autorizado con sesión RLS, paginación, límite de filas y habilitación explicita (apagada por defecto).
-- Tablero responsive por organización con filtros, KPI, gráfico temporal, navegación por día y desglose por segmento.
-- Exportaciones CSV UTF-8 y XLSX generadas en servidor, con cabeceras no-store y escapes preventivos.
-- Pruebas unitarias puras y pruebas de estructura de exportaciones incorporadas al script `npm test` (por coincidencia `tests/*.test.mjs`).
+## Implementado hasta este ciclo
+- Nueve medidas por contrato de lectura; rollups indexados por fecha/indicador/segmento.
+- Total de flujo únicamente con cobertura diaria y segmentación completa; snapshots con fecha de última observación y cobertura declarada.
+- Aritmética entera segura; validación de datos multitenant y rechazo de duplicados.
+- Cifras sintéticas deterministas y visualmente etiquetadas; no son datos de operación.
+- Tablero por organización, selección de fechas y segmentos, tendencia gráfica, variaciones interperíodo, descarga de resumen/detalle CSV y XLSX.
+- API protegida, lectura RLS con sesión del usuario, acceso limitado a owner/admin, máximo de 30,000 filas y paginación.
+- Restricción del modo real mediante `GARCILOGA_BI_APPROVED_VIEW=1`, apagada hasta contar con aprobación de fuente y pruebas RLS de QA.
 
-## Verificación real realizada
-- Consulta del repositorio, rama y archivos fuente; GitHub confirmó los commits de BI.
-- Se ejecutaron **6/6** casos de agregación y validación en runtime JavaScript aislado (no equivale a `npm test` en Node).
-- Se comprobó que el modo live no sustituye valores ausentes por datos demo.
-- No se encontró ejecución de Actions CI para esta rama; el workflow existente se activa en main o PR hacia main.
+## Pruebas ejecutadas
+- **15/15 pruebas de lógica**: ejecutadas como funciones JavaScript en entorno aislado, incluidas ventanas de 180 días, salto bisiesto, 29,160 registros, overflow, completitud, contaminación entre empresas y validación de adopción.
+- Comprobación básica de generación del resumen CSV y sus 13 columnas en el mismo entorno.
+- Guardadas pruebas de exportación XLSX (incluye inspección del ZIP) para ejecutar con Node real.
+- *No* se corrió `npm test`, `npm run typecheck`, `npm run build`, navegador, ni QA con base de datos real. Sin test runner completo no afirmar compatibilidad verificada con Next.js 16.
 
-## Pendiente antes de 100%
-- Ejecutar `node --test tests/business-intelligence*.test.mjs`, `npm run typecheck` y `npm run build` en checkout aislado con dependencias.
-- Validar XLSX en Excel/LibreOffice y CSV en un entorno local o QA; comprobar descargas autenticadas y denegadas.
-- Aprobación de vista, RLS y carga de agregados reales desde los frentes fuente; ver `read-contract.md`.
-- Pruebas multiempresa reales A/B en Supabase QA, revisión de confidencialidad y de rendimiento.
-- Revisión UI/UX y accesibilidad con navegador; no hay evidencias de ejecución de browser tests.
-- Mantener este frente aislado hasta su revisión; no activar vistas productivas ni desplegar.
+## Bloqueos restantes antes del 100%
+1. Ejecutar conjunto Node / TypeScript / build y validación XLSX real.
+2. Vista y cargas agregadas procedentes de fuentes autorizadas, con revisión de los propietarios de cada módulo.
+3. Validar RLS tenant A/B y permisos en Supabase QA; excluir metadatos personales de todos los reportes.
+4. Pruebas E2E y accesibilidad en navegador con cuenta simulada y cuenta real autorizada.
+5. Perfilado de SQL con EXPLAIN ANALYZE, política de retención y tratamiento de segmentos pequeños; confirmar calidad en cada fuente.
 
-**No declarar terminado hasta que estos puntos estén cerrados con evidencia.**
+El trabajo sigue en progreso exclusivamente en este frente. La documentación se actualiza sin atribuir información simulada a empresas reales.
