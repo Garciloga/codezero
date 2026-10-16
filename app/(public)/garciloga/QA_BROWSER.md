@@ -49,3 +49,5 @@ Esta herramienta registra excepciones JavaScript no capturadas de la página. Pu
 ## Medición opcional de rendimiento (no sustituye datos de campo)
 
 Con `GARCILOGA_RUN_VITALS=1`, el script instala observadores PerformanceObserver antes de navegar y recoge una muestra ilustrativa de LCP, CLS y duración máxima de eventos observados en Chromium a 375 px. Los valores se guardan en `results.json` junto con ruta, motor y viewport. Si un navegador no soporta una métrica, el campo será `null`. **La duración máxima de eventos NO es INP real**; el informe marca `inpFieldData: not-measured`. Para validar INP, LCP y CLS reales de usuarios hacen falta RUM/Core Web Vitals y tráfico suficiente; nunca presentar estas muestras de laboratorio como valores de campo. Sin la variable, no se instala el observador ni se introduce la espera adicional.
+
+La muestra de CLS sigue el cálculo por **ventanas de sesión**: máximo cinco segundos de duración y un máximo de un segundo entre desplazamientos elegibles; se excluyen movimientos inmediatamente posteriores a entradas del usuario. De todas maneras es una muestra de laboratorio y no un valor de campo certificado.

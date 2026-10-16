@@ -31,10 +31,24 @@ export function installLabVitalsObserver() {
     const candidate = entry.startTime;
     if (Number.isFinite(candidate)) state.lcpMs = Math.round(candidate);
   });
+  // CLS uses the highest session-window score: maximum 5 seconds per
+  // window and at most 1 second between eligible layout shifts.
+  // Summing every shift for a whole page would overstate the CWV metric.
+  let sessionStart = null;
+  let previousShift = null;
+  let sessionValue = 0;
   observe("layout-shift", "cls", entry => {
-    if (!entry.hadRecentInput && Number.isFinite(entry.value)) {
-      state.cls = Math.round((state.cls + entry.value) * 10000) / 10000;
+    if (entry.hadRecentInput || !Number.isFinite(entry.value) ||
+        !Number.isFinite(entry.startTime)) return;
+    if (sessionStart === null || previousShift === null ||
+        entry.startTime - previousShift > 1000 ||
+        entry.startTime - sessionStart > 5000) {
+      sessionStart = entry.startTime;
+      sessionValue = 0;
     }
+    sessionValue += entry.value;
+    previousShift = entry.startTime;
+    state.cls = Math.round(Math.max(state.cls, sessionValue) * 10000) / 10000;
   });
   observe("event", "eventTiming", entry => {
     if (!Number.isFinite(entry.duration)) return;

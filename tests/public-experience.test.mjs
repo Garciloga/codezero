@@ -490,3 +490,37 @@ test("optional browser QA captures lab LCP and CLS without mislabeling them as f
   assert.match(helper, /event/);
   assert.match(docs, /NO es INP real/);
 });
+
+
+test("lab layout shift probe uses session-window CLS and never reports synthetic INP", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const helper = file(area + "qa/vitals.mjs")
+    .replace("export function installLabVitalsObserver()", "function installLabVitalsObserver()");
+  const callbacks = new Map();
+  class FakeObserver {
+    static supportedEntryTypes = ["largest-contentful-paint", "layout-shift", "event"];
+    constructor(callback) { this.callback = callback; }
+    observe({ type }) { callbacks.set(type, this.callback); }
+  }
+  const browser = { window: {}, PerformanceObserver: FakeObserver };
+  runInNewContext(helper + "\ninstallLabVitalsObserver();", browser, { timeout: 500 });
+  const emit = (type, entries) => callbacks.get(type)({ getEntries: () => entries });
+  emit("largest-contentful-paint", [{ startTime: 207.6 }]);
+  emit("layout-shift", [
+    { startTime: 100, value: 0.04, hadRecentInput: false },
+    { startTime: 150, value: 0.02, hadRecentInput: false },
+    { startTime: 170, value: 0.90, hadRecentInput: true },
+    { startTime: 2000, value: 0.04, hadRecentInput: false },
+    { startTime: 2700, value: 0.08, hadRecentInput: false },
+    { startTime: 8000, value: 0.05, hadRecentInput: false }
+  ]);
+  emit("event", [{ duration: 50 }, { duration: 120 }]);
+  const state = browser.window.__garcilogaLabVitals;
+  assert.equal(state.lcpMs, 208);
+  assert.equal(state.cls, 0.12);
+  assert.equal(state.maxEventDurationMs, 120);
+  assert.equal(state.supported.lcp, true);
+  assert.equal(state.supported.cls, true);
+  assert.equal(state.supported.eventTiming, true);
+  assert.ok(!Object.hasOwn(state, "inp"));
+});
