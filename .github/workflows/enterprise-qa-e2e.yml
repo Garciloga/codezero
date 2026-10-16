@@ -12,6 +12,18 @@ on:
         description: "Run real Chromium desktop/mobile QA smoke"
         type: boolean
         default: false
+      run_public_acceptance:
+        description: "Check public QA pages, demo, mobile and axe (requires authorized access)"
+        type: boolean
+        default: false
+      public_suite:
+        description: "Run short public QA suite separately for reliability"
+        type: choice
+        options:
+          - metadata
+          - demo
+          - mobile
+        default: metadata
 
 permissions:
   contents: read
@@ -43,10 +55,17 @@ jobs:
         if: ${{ inputs.run_remote_http }}
         run: node scripts/enterprise-qa-http-e2e.mjs
       - name: Prepare browser (optional)
-        if: ${{ inputs.run_browser }}
+        if: ${{ inputs.run_browser || inputs.run_public_acceptance }}
         run: npm ci --prefix sandbox-runtime && npx --prefix sandbox-runtime playwright install --with-deps chromium
       - name: Chromium real browser smoke (optional)
         if: ${{ inputs.run_browser }}
         env:
           CODEZERO_BROWSER_ENGINE: chromium
         run: node scripts/enterprise-qa-browser-e2e.mjs
+
+      - name: Public QA acceptance · segmented (optional)
+        if: ${{ inputs.run_public_acceptance }}
+        env:
+          QA_PUBLIC_SUITE: ${{ inputs.public_suite }}
+          CODEZERO_BROWSER_ENGINE: chromium
+        run: node scripts/enterprise-qa-public-acceptance.mjs
