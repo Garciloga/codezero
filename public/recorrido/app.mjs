@@ -21,6 +21,37 @@ function inicio() {
   const active = activePeople(state);
   const lessonsAssigned = state.people.reduce((n, p) => n + p.courses.length, 0);
   const roleTitle = role === "Colaborador" ? "Tu aprendizaje, de principio a fin." : role === "Líder" ? "Tu equipo, en una sola vista." : "Tu organización está en movimiento.";
+  if (role === "Colaborador") {
+    const learner = state.people.find(person => person.id === "p1");
+    const assigned = learner?.courses || [];
+    const currentCourses = state.courses.filter(course => assigned.includes(course.id));
+    return `<section class="hero"><p class="kicker">Vista de colaborador · Datos ficticios</p><h1>Tu aprendizaje, de principio a fin.</h1><p>Explora tus rutas ilustrativas sin inscribirte, sin subir evidencias y sin guardar progreso real.</p><button class="button" type="button" data-route="academia">Ver mis rutas →</button></section>
+    <div class="grid two">
+      ${card("Cursos asignados", assigned.length, "Programa ilustrativo para una persona ficticia")}
+      ${card("Lecciones disponibles", currentCourses.reduce((sum, item) => sum + item.lessons, 0), "Contenido de ejemplo, sin progreso guardado")}
+    </div>
+    <div class="section-heading"><h2>Mis siguientes pasos</h2><span class="chip">Perfil colaborador</span></div>
+    <div class="grid two">${info("Seguir una ruta", "Explora programas por puesto, sin enviar respuestas ni evaluaciones.", "academia")}
+    ${info("Solicitar ayuda", "Prueba un ticket de soporte totalmente local y descartable.", "soporte")}</div>
+    <div class="section-heading"><h2>Rutas de aprendizaje asignadas</h2></div>
+    <div class="grid two">${currentCourses.length ? currentCourses.map(course => `<article class="card"><p class="kicker">${escapeHTML(course.level)} · ${course.lessons} lecciones</p><h2>${escapeHTML(course.title)}</h2><p>Ejemplo, sin calificaciones ni certificados reales.</p></article>`).join("") : `<article class="card"><p>No hay cursos asignados en el escenario actual.</p></article>`}</div>`;
+  }
+  if (role === "Líder") {
+    const team = active.filter(person => person.team === "Customer Success");
+    const assigned = team.reduce((sum, person) => sum + person.courses.length, 0);
+    const peopleList = team.map(person => `<div class="row-item"><div class="row-main"><strong>${escapeHTML(person.name)}</strong><small>${escapeHTML(person.role)} · ${person.courses.length} cursos de ejemplo</small></div><span class="tag">Activo</span></div>`).join("");
+    return `<section class="hero"><p class="kicker">Vista de líder · Datos ficticios</p><h1>Tu equipo, en una sola vista.</h1><p>Explora colaboración, rutas y necesidades de aprendizaje sin acceder a datos de personas reales.</p><button class="button" type="button" data-route="equipos">Explorar mi equipo →</button></section>
+    <div class="grid">
+      ${card("Customer Success", team.length, "Integrantes activos de ejemplo")}
+      ${card("Rutas asignadas", assigned, "Asignaciones del equipo ilustrativo")}
+      ${card("Soporte abierto", state.tickets.filter(item => item.status === "Abierto").length, "Tickets locales de esta visita")}
+    </div>
+    <div class="section-heading"><h2>Personas del equipo</h2><span class="chip">Customer Success · Demo</span></div>
+    <article class="card">${peopleList || `<p class="muted">Sin colaboradores activos en este ejemplo.</p>`}</article>
+    <div class="section-heading"><h2>Acciones del líder</h2></div>
+    <div class="grid two">${info("Asignar rutas", "Prueba asignaciones locales a integrantes activos.", "academia")}
+    ${info("Organizar personas", "Consulta bajas y licencias ficticias para el próximo periodo.", "equipos")}</div>`;
+  }
   return `<section class="hero"><p class="kicker">Espacio de trabajo · ${escapeHTML(role)}</p><h1>${roleTitle}</h1><p>Recorre las funciones previstas para Garciloga. Prueba cada módulo con información inventada; las operaciones reales permanecen desactivadas.</p><button class="button" type="button" data-route="academia">Empezar recorrido →</button></section>
   <div class="grid four">
     ${card("Colaboradores activos", active.length, "Licencias ilustrativas en uso")}

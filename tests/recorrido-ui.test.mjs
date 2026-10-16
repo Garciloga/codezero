@@ -71,8 +71,17 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
   assert.equal(prevented, true);
   assert.equal(runtime.state().tickets.length, 2);
 
+  elements["#role-switch"].value = "Líder";
+  callbacks["#role-switch:change"]({ target: { value: "Líder" } });
+  navigate("inicio");
+  assert.match(elements["#content"].innerHTML, /Tu equipo, en una sola vista/);
+  assert.match(elements["#content"].innerHTML, /Customer Success/);
+
   elements["#role-switch"].value = "Colaborador";
   callbacks["#role-switch:change"]({ target: { value: "Colaborador" } });
+  navigate("inicio");
+  assert.match(elements["#content"].innerHTML, /Tu aprendizaje, de principio a fin/);
+  assert.doesNotMatch(elements["#content"].innerHTML, /Pipeline completamente simulado/);
   navigate("academia");
   action("assign", "c3");
   assert.equal(runtime.state().people.find(p => p.id === "p2").courses.includes("c3"), false);
