@@ -49,7 +49,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
   }
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 850 },
-      reducedMotion: "reduce", locale: "es-MX" });
+      reducedMotion: "reduce", locale: "es-MX", serviceWorkers: "block" });
     if (captureVitals) await page.addInitScript(installLabVitalsObserver);
     let currentPath = "";
     const runtimeErrors = [];
@@ -135,10 +135,18 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
       await page.getByRole("button", { name: "Completado" }).click();
       assert.ok(await page.getByText(/Mostrando 1 de 3 actividades ficticias/).isVisible());
+      await page.locator('input[type="radio"]').first().check();
+      await page.getByRole("button", { name: "Revisar decisión" }).click();
+      assert.ok(await page.getByText("Hay una opción más adecuada.", { exact: false }).isVisible());
       await page.goto(url.origin + "/garciloga/preguntas");
       await page.locator("main summary").first().click();
       assert.ok(await page.getByText(/Puedes recorrer/).isVisible());
       await page.goto(url.origin + "/garciloga");
+      const skipLink = page.getByRole("link", { name: "Saltar al contenido de Garciloga" });
+      await skipLink.focus();
+      await page.keyboard.press("Enter");
+      assert.equal(new URL(page.url()).hash, "#garciloga-public-content");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "garciloga-public-content");
       await page.locator("summary").filter({ hasText: "Explorar secciones" }).click();
       assert.ok(await page.getByRole("link", { name: "Preguntas", exact: true }).last().isVisible());
       await page.keyboard.press("Escape");

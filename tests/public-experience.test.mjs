@@ -536,3 +536,21 @@ test("public story stage selection updates a validated shareable deep link", () 
   assert.match(qa, /searchParams\.get\("etapa"\), "cliente"/);
   assert.doesNotMatch(story, /fetch\(|supabase|stripe|localStorage|sessionStorage/i);
 });
+
+
+test("browser QA blocks service workers so mutation interception cannot be bypassed", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(qa, /serviceWorkers: "block"/);
+  assert.match(qa, /page\.route\("\*\*\/\*"/);
+  assert.match(qa, /route\.abort\("blockedbyclient"\)/);
+  assert.match(qa, /Saltar al contenido de Garciloga/);
+  assert.match(qa, /document\.activeElement\?\.id/);
+  assert.match(qa, /Revisar decisión/);
+});
+
+test("activity filters rely on one status announcement instead of a duplicate live list", () => {
+  const sandbox = file(area + "demo/sandbox.tsx");
+  assert.match(sandbox, /className=\{styles\.recordList\}>/);
+  assert.doesNotMatch(sandbox, /className=\{styles\.recordList\} aria-live/);
+  assert.match(sandbox, /className=\{styles\.filterSummary\} role="status" aria-live="polite"/);
+});
