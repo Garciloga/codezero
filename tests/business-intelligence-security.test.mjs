@@ -9,7 +9,7 @@ const page=file('../app/bi/[organizationId]/page.tsx');
 const schema=file('../docs/business-intelligence/schema-review.sql');
 test('BI live read uses caller session, never privileged service role',()=>{
  assert.match(source,/companyContext\(organizationId\)/);
- assert.match(source,/!context\|\|!context\.manager/);
+ assert.match(source,/canReadBIOrganization\(context,organizationId\)/);
  assert.match(source,/context\.supabase/);
  assert.doesNotMatch(source,/createAdminSupabase|service_role|SUPABASE_SERVICE_ROLE/);
 });

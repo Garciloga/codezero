@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateReport} from '../lib/business-intelligence/engine.mjs';
-import {liveSegmentsApproved,canReadSegment,canExportDetail,restrictReport,assertLiveReadModelV1} from '../lib/business-intelligence/privacy.mjs';
+import {liveSegmentsApproved,canReadSegment,canExportDetail,restrictReport,assertLiveReadModelV1,canReadBIOrganization} from '../lib/business-intelligence/privacy.mjs';
 const organizationId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const sample=[
  {organization_id:organizationId,day:'2026-10-01',segment:'north',metric:'active_employees',value:1},
@@ -48,4 +48,17 @@ test('public BI v1 refuses accidental cohort rows even for approved organization
  assert.throws(()=>assertLiveReadModelV1([{segment:'north',value:1}]),/LIVE_AGGREGATE_SCOPE_VIOLATION/);
  assert.throws(()=>assertLiveReadModelV1([{segment:'overall'},{segment:'south'}]),/LIVE_AGGREGATE_SCOPE_VIOLATION/);
  assert.throws(()=>assertLiveReadModelV1(null),/LIVE_AGGREGATE_SCOPE_VIOLATION/);
+});
+
+test('owner or admin must belong to exact organization and carry a caller-scoped client',()=>{
+ const supabase={from:()=>({})};
+ const valid={manager:true,company:{id:organizationId},membership:{role:'owner'},supabase};
+ assert.equal(canReadBIOrganization(valid,organizationId),true);
+ assert.equal(canReadBIOrganization({...valid,membership:{role:'admin'}},organizationId),true);
+ assert.equal(canReadBIOrganization({...valid,company:{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'}},organizationId),false);
+ assert.equal(canReadBIOrganization({...valid,manager:false},organizationId),false);
+ assert.equal(canReadBIOrganization({...valid,membership:{role:'supervisor'}},organizationId),false);
+ assert.equal(canReadBIOrganization({...valid,supabase:{auth:{}}},organizationId),false);
+ assert.equal(canReadBIOrganization(null,organizationId),false);
+ assert.equal(canReadBIOrganization(valid,'not-an-org'),false);
 });

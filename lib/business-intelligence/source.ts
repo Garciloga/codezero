@@ -3,7 +3,7 @@ import {companyContext} from '../company-server';
 import {isUuid} from '../workspace-sandbox';
 import {generateReport,periodBounds,simulatedRows,type BIReport,type DailyMeasure} from './engine.mjs';
 import {collectBIRows} from './transport.mjs';
-import {liveSegmentsApproved,canReadSegment,restrictReport,assertLiveReadModelV1} from './privacy.mjs';
+import {liveSegmentsApproved,canReadSegment,restrictReport,assertLiveReadModelV1,canReadBIOrganization} from './privacy.mjs';
 
 export {parseBIQuery} from './query.mjs';
 export type {BIQuery,BIMode} from './query.mjs';
@@ -15,7 +15,7 @@ export async function loadBIReport(organizationId:string,query:BIQuery):Promise<
  if(!isUuid(organizationId))throw new BIRequestError('NOT_FOUND',404);
  const context=await companyContext(organizationId);
  // Only active org owners/admins. Not platform-level roles, supervisors or generic team viewers.
- if(!context||!context.manager)throw new BIRequestError('NOT_FOUND',404);
+ if(!canReadBIOrganization(context,organizationId))throw new BIRequestError('NOT_FOUND',404);
  const segmentsApproved=liveSegmentsApproved(process.env,organizationId);
  if(!canReadSegment(query,segmentsApproved))throw new BIRequestError('LIVE_SEGMENTS_NOT_APPROVED',403);
  const bounds=periodBounds(query.from,query.to);

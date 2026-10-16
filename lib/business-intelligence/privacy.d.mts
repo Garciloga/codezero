@@ -5,3 +5,5 @@ export function canExportDetail(query:{mode:'simulated'|'live'},approved:boolean
 export function restrictReport(report:BIReport,approved:boolean):BIReport;
 
 export function assertLiveReadModelV1<T extends {segment:string}>(rows:T[]):T[];
+
+export function canReadBIOrganization(context:unknown,organizationId:string):boolean;
