@@ -89,3 +89,16 @@ test('claim takes the organization lock before consulting reserved occupancy',()
  assert.match(claim,/RENEWAL_DEADLINE_PASSED/);
  assert.match(claim,/status='needs_reconciliation'/);
 });
+
+
+test('paid renewal updates the Billing order and receipt in one SQL transaction',()=>{
+ const sync=receipt.indexOf('update public.company_seat_orders');
+ const conflict=receipt.indexOf("if not found then raise exception 'SEAT_ORDER_CHANGED'");
+ const insert=receipt.indexOf('insert into public.billing_seat_reduction_receipts');
+ const applied=receipt.indexOf("set status='applied'");
+ assert.ok(sync>0&&conflict>sync&&insert>conflict&&applied>insert);
+ assert.match(receipt,/and requested_seats=v_intent\.current_seats/);
+ assert.match(receipt,/set requested_seats=v_intent\.target_seats,updated_at=now\(\)/);
+ assert.ok(dbTests.includes('SEAT_ORDER_CHANGED'));
+ assert.ok(dbTests.includes('quantities.rows.find'));
+});
