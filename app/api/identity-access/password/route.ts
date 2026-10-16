@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { createServerSupabase } from '../../../../lib/supabase-server';
+import { consumeRateLimit } from '../../../../lib/rate-limit';
+import { authorizePasswordChangeAttempt } from '../../../../lib/identity-access/password-change-throttle.mjs';
 import { isSameOriginMutation } from '../../../../lib/identity-access/session-security.mjs';
 import {
   changeAuthenticatedPassword,
@@ -20,6 +22,12 @@ export async function POST(request: Request) {
   if (!url || !publishableKey) return new Response(null, {status: 503, headers});
   try {
     const serverClient = await createServerSupabase();
+    const throttle = await authorizePasswordChangeAttempt(serverClient.auth, consumeRateLimit);
+    if (throttle.status !== 200) {
+      const responseHeaders = throttle.status === 429 && throttle.retryAfter
+        ? {...headers, 'Retry-After': String(throttle.retryAfter)} : headers;
+      return new Response(null, {status: throttle.status, headers: responseHeaders});
+    }
     const status = await changeAuthenticatedPassword(serverClient.auth, (email: string, oldPassword: string) =>
       verifyCurrentPasswordWithIsolatedClient(() => createClient(url, publishableKey, {
         auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},

@@ -40,3 +40,12 @@
 - GitHub / compare `main...workstream/identity-access` al revisar `96ebc49c...`: **4 commits delante de main, 0 detrás**; sin alteraciones en producción, PR #76, Zona de abordaje, DB cloud ni otros frentes.
 - GitHub no devolvió check-runs para el HEAD `96ebc49c...` a la hora de esta revisión. No interpretar ausencia de checks como éxito de CI.
 - Próximo trabajo: integración de Auth/SMTP/RLS en base de pruebas aislada, corroborar política de cambio seguro (reanálisis de nonce y `current_password`), rate limiting y build de Next.js, antes de finalización.
+
+### Continuación — endurecimiento del cambio de contraseña — 2026-10-16
+
+- Implementado `authorizePasswordChangeAttempt()`, control de tasa por ID obtenido de Supabase Auth (no por correo ni campos del usuario), **5 solicitudes/900 segundos**, con rechazo `429` y cabecera `Retry-After`. Fallos del servicio de control retornan `503` sin permitir ejecutar la operación.
+- El endpoint `POST /api/identity-access/password` aplica el control **antes** de comprobar la contraseña anterior y no usa caché. Reutiliza el contador existente `consumeRateLimit`, sin cambiar configuración global ni migraciones.
+- `/identity-access/change-password` requiere sesión válida desde el layout de servidor. El formulario distingue `429` de errores de contraseña.
+- **Evidencia local real:** `node --test tests/identity-access.test.mjs tests/identity-password-change.test.mjs tests/identity-password-throttle.test.mjs`: **19/19 PASS, 0 FAIL**, Node 22.16.0. Los cuatro archivos TypeScript nuevos o modificados se analizaron con el parser de TypeScript 5.8.3: **sin errores de sintaxis**. Hashes Git del material de prueba cotejados con los blobs publicados.
+- **No es una prueba E2E ni de compilación de toda la app.** Queda por comprobar disponibilidad del RPC `consume_api_rate_limit` en un entorno Supabase aislado, conexión real de correo, MFA/reauth del proveedor, flujos de sesión/roles y políticas RLS, `npm run typecheck`, `npm run build` y CI del HEAD.
+- No modificar otros frentes, PR #76, Zona de abordaje, entornos compartidos, producción ni migraciones cloud.

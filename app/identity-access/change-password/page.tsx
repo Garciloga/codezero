@@ -29,6 +29,7 @@ export default function ChangePasswordPage() {
         setSuccess(true); setStatus('La contraseña se cambió correctamente.');
       } else if (result.status === 401) setStatus('Inicia sesión para continuar.');
       else if (result.status === 403) setStatus('No se pudo verificar la contraseña actual.');
+      else if (result.status === 429) setStatus('Demasiados intentos. Espera antes de volver a intentarlo.');
       else if (result.status === 400 || result.status === 422) setStatus('No se pudo cambiar la contraseña. Revisa los requisitos e inténtalo de nuevo.');
       else setStatus('El servicio no está disponible en este momento. Inténtalo más tarde.');
     } catch { setStatus('No pudimos conectar. Inténtalo de nuevo.'); }
