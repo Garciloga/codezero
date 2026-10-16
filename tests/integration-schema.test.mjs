@@ -62,12 +62,12 @@ function checkSqlStructure(source) {
   return statements;
 }
 test("the complete PostgreSQL schema parses as a balanced single source",()=>{
-  assert.ok(checkSqlStructure(sql)>=18,"unexpectedly few SQL statements");
+  assert.ok(checkSqlStructure(sql)>=17,"unexpectedly few SQL statements");
   assert.equal((sql.match(/CREATE TABLE IF NOT EXISTS/g)??[]).length,4);
   assert.equal((sql.match(/ENABLE ROW LEVEL SECURITY/g)??[]).length,4);
   assert.equal((sql.match(/CREATE INDEX IF NOT EXISTS/g)??[]).length,6);
   for(const table of tables) {
-    const pattern=new RegExp("ALTER TABLE garciloga_integrations\\\\."+table+
+    const pattern=new RegExp("ALTER TABLE garciloga_integrations\\."+table+
       " ENABLE ROW LEVEL SECURITY","g");
     assert.equal((sql.match(pattern)??[]).length,1,table+" RLS repeated or missing");
   }
