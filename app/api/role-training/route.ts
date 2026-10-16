@@ -7,6 +7,7 @@ import {hasCustomerSuccessCourse} from '../../../lib/customer-success-course';
 import {findTrainingActivity,gradeTrainingDecisions} from '../../../lib/role-training-content';
 import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
 import {readTrainingScores} from '../../../lib/training-score-input';
+import {readTrainingDecisions} from '../../../lib/training-decision-input';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
 
@@ -26,7 +27,8 @@ export async function POST(req:Request){
   if(activity.route!=='common'&&!hasCustomerSuccessCourse(session.profile))return new Response(null,{status:403});
   const {data:catalog,error:catalogError}=await session.supabase.from('learning_activity_catalog').select('id').eq('content_key',activity.key).eq('active',true).single();
   if(catalogError||!catalog)return new Response(null,{status:409});
-  const answers=activity.decisions.map((_,i)=>{const v=f.get('decision_'+i);return typeof v==='string'&&/^[0-9]$/.test(v)?Number(v):NaN;});
+  const answers=readTrainingDecisions(f,activity.decisions);
+  if(!answers)return new Response(null,{status:400});
   try{if(answers.length)gradeTrainingDecisions(activity,answers);}catch{return new Response(null,{status:400});}
   const scores=activity.kind==='exercise'?Object.fromEntries(activity.competencies.map(k=>[k,1])):readTrainingScores(f,activity.competencies);
   if(!scores||!validScores(scores))return new Response(null,{status:400});
