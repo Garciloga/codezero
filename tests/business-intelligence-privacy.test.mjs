@@ -9,9 +9,11 @@ const sample=[
 ];
 const full=()=>generateReport(sample,{organizationId,from:'2026-10-01',to:'2026-10-01',source:'live'});
 test('live detail is disabled by default and release flag requires exact approval',()=>{
- assert.equal(liveSegmentsApproved({}),false);
- assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'true'}),false);
- assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'1'}),true);
+ assert.equal(liveSegmentsApproved({},organizationId),false);
+ assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'true'},organizationId),false);
+ assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'1'},organizationId),false);
+ assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'1',GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST:organizationId},organizationId),true);
+ assert.equal(liveSegmentsApproved({GARCILOGA_BI_SEGMENTS_APPROVED:'1',GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST:organizationId},'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),false);
  assert.equal(canReadSegment({mode:'live',segment:'north'},false),false);
  assert.equal(canReadSegment({mode:'live',segment:'all'},false),true);
  assert.equal(canExportDetail({mode:'live'},false),false);

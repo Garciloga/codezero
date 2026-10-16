@@ -18,7 +18,7 @@ export async function GET(request:Request,{params}:{params:Promise<{organization
  catch{return Response.json({error:'INVALID_QUERY'},{status:400,headers:{'Cache-Control':'no-store'}});}
  try{
   const {report}=await loadBIReport(organizationId,query);
-  if(scope==='detail'&&!canExportDetail(query,liveSegmentsApproved(process.env)))
+  if(scope==='detail'&&!canExportDetail(query,liveSegmentsApproved(process.env,organizationId)))
    return Response.json({error:'LIVE_DETAIL_NOT_APPROVED'},{status:403,headers:{'Cache-Control':'private, no-store'}});
   const body=format==='csv'?(scope==='summary'?csvExecutiveSummary(report):csvReport(report)):xlsxReport(report,scope);
   const headers={

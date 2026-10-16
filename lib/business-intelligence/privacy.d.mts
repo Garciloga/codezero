@@ -1,5 +1,5 @@
 import type {BIReport} from './engine.mjs';
-export function liveSegmentsApproved(env:Record<string,string|undefined>):boolean;
+export function liveSegmentsApproved(env:Record<string,string|undefined>,organizationId:string):boolean;
 export function canReadSegment(query:{mode:'simulated'|'live';segment:string},approved:boolean):boolean;
 export function canExportDetail(query:{mode:'simulated'|'live'},approved:boolean):boolean;
 export function restrictReport(report:BIReport,approved:boolean):BIReport;
