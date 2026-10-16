@@ -144,3 +144,14 @@ test("invitaciones por equipo no modifican otras áreas", () => {
   assert.equal(all.people.find(p => p.name === "Invitada Comercial").status, "Invitado (demo)");
   assert.equal(activePeople(all).length, 7);
 });
+
+test("nombres Unicode equivalentes no generan duplicados ni direcciones invisibles", () => {
+  const one = addPendingPerson(initial, "José Demo", "Comercial");
+  assert.throws(() => addPendingPerson(one, "Jose\u0301 Demo", "Comercial"), RangeError);
+  const normalized = addPendingPerson(initial, "  Jose\u0301   Demo  ", "Comercial");
+  assert.equal(normalized.people.at(-1).name, "José Demo");
+  assert.throws(() => addPendingPerson(initial, "Cliente\u202E Demo", "Comercial"), RangeError);
+  assert.throws(() => addPendingPerson(initial, "Demo\u0000 Persona", "Comercial"), RangeError);
+  assert.throws(() => importRosterCsv(initial, "nombre,equipo\nCliente\u202E Demo,Comercial"), RangeError);
+  assert.equal(initial.people.length, 7);
+});

@@ -35,10 +35,16 @@ const SAMPLE_TEAMS = ["Customer Success", "Comercial", "Operaciones"];
 
 export function addPendingPerson(state, rawName, team) {
   if (typeof rawName !== "string") throw new TypeError("Nombre inválido");
-  const name = rawName.trim().replace(/\s+/g, " ");
-  if (name.length < 2 || name.length > 60) throw new RangeError("El nombre debe tener entre 2 y 60 caracteres");
+  // Treat canonically-equivalent names as the same identity in this local demo.
+  // Reject invisible direction overrides/control characters before displaying them.
+  if (/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/.test(rawName)) {
+    throw new RangeError("El nombre contiene caracteres de control no permitidos");
+  }
+  const name = rawName.trim().replace(/\s+/g, " ").normalize("NFC");
+  const length = [...name].length;
+  if (length < 2 || length > 60) throw new RangeError("El nombre debe tener entre 2 y 60 caracteres");
   if (!SAMPLE_TEAMS.includes(team)) throw new RangeError("Equipo desconocido");
-  if (state.people.some(p => p.name.toLocaleLowerCase("es-MX") === name.toLocaleLowerCase("es-MX"))) {
+  if (state.people.some(p => p.name.normalize("NFC").toLocaleLowerCase("es-MX") === name.toLocaleLowerCase("es-MX"))) {
     throw new RangeError("La persona ya aparece en el escenario de demostración");
   }
   const id = "p" + (state.people.reduce((max, p) => Math.max(max, Number(p.id.slice(1)) || 0), 0) + 1);
