@@ -40,15 +40,17 @@ const isUuid = (value: unknown) => typeof value === "string"
 
 /**
  * A delayed termination must NEVER disable a subsequently reactivated user.
- * The consumer must reread the current employee version and reject stale events.
- * The version check is enforced here as a contract invariant and again by the
- * identity owner when processing requests. A signal is NOT a completed action.
+ * The consumer must reread the current employee and last lifecycle transition.
+ * The optional fifth argument is the last lifecycle transition version. Without
+ * it, behavior conservatively treats all later edits as stale (fail-closed).
+ * Consumers must recheck both before processing. A signal is NOT a completed action.
  */
 export function planHrLifecycleChange(
   employee: Readonly<Pick<Employee, "id" | "organizationId" | "status" | "version" | "licenseReleaseOnRenewal">>,
   event: Readonly<Pick<HrEvent, "id" | "organizationId" | "employeeId" | "version" | "action">>,
   licenseEvent: Readonly<Pick<LicenseEvent, "id" | "organizationId" | "employeeId" | "sourceEventId" | "event">>,
   identityUserId: string | null,
+  latestLifecycleVersion: number = employee.version,
 ): HrLifecycleDecision {
   if (!isUuid(employee.id) || !isUuid(employee.organizationId) || !isUuid(event.id)
       || !isUuid(licenseEvent.id)
@@ -56,7 +58,9 @@ export function planHrLifecycleChange(
       || licenseEvent.organizationId !== employee.organizationId
       || licenseEvent.employeeId !== employee.id || licenseEvent.sourceEventId !== event.id
       || !Number.isSafeInteger(event.version) || event.version < 1
-      || !Number.isSafeInteger(employee.version) || employee.version < 1) {
+      || !Number.isSafeInteger(employee.version) || employee.version < 1
+      || !Number.isSafeInteger(latestLifecycleVersion) || latestLifecycleVersion < 1
+      || latestLifecycleVersion > employee.version) {
     throw new HrLifecycleContractError("HR_LIFECYCLE_INVALID_SCOPE");
   }
   if (!["terminated", "reactivated"].includes(event.action))
@@ -65,8 +69,11 @@ export function planHrLifecycleChange(
   if (licenseEvent.event !== (termination ? "release_at_renewal" : "cancel_release"))
     throw new HrLifecycleContractError("HR_LIFECYCLE_EVENT_MISMATCH");
 
-  // A superseded version cannot produce outbound access changes.
-  if (employee.version !== event.version ||
+  // The latest *lifecycle* transition, not an unrelated job-title edit,
+  // determines relevance. Ordinary HR edits must not suppress a valid
+  // reactivation signal, while a later termination/reactivation supersedes it.
+  if (latestLifecycleVersion !== event.version ||
+      employee.version < event.version ||
       employee.status !== (termination ? "inactive" : "active") ||
       employee.licenseReleaseOnRenewal !== termination) {
     return { status: "stale", identity: null, license: null };
