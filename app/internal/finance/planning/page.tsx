@@ -6,7 +6,7 @@ import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {getInternalAccess} from '../../../../lib/internal-access';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
-import {loadFinanceSnapshot,mexicoCityDate} from '../../../../lib/finance-reporting';
+import {loadFinanceSnapshot,isFinanceObligationSnapshotRow,mexicoCityDate} from '../../../../lib/finance-reporting';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
@@ -17,7 +17,8 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  const t=forecastCopy((await localeContext()).locale);
  // One consistent database snapshot prevents conflicting financial forecasts.
  const data=await loadFinanceSnapshot<Obligation>(
-   ()=>createAdminSupabase().rpc('finance_obligations_consistent_snapshot'));
+   ()=>createAdminSupabase().rpc('finance_obligations_consistent_snapshot'),
+   isFinanceObligationSnapshotRow);
  const limited=data.length>500,obligations=data.slice(0,500) as Obligation[];
  const today=mexicoCityDate();
  const summary=cashPlanning(data as Obligation[],today);

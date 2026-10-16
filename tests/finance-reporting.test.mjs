@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../lib/finance-reporting.ts',import.meta.url)
 const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const mod={exports:{}};
 new Function('module','exports','require',code)(mod,mod.exports,createRequire(import.meta.url));
-const {loadCompleteFinanceRows,loadFinanceSnapshot,mexicoCityDate}=mod.exports;
+const {loadCompleteFinanceRows,loadFinanceSnapshot,isFinanceEntrySnapshotRow,isFinanceObligationSnapshotRow,mexicoCityDate}=mod.exports;
 const fixture=(length)=>Array.from({length},(_,id)=>({id,amount_net:100}));
 const paged=(entries)=>async(from,to)=>({data:entries.slice(from,to+1),error:null});
 test('500 rows returned exactly: follow-on empty page confirms complete collection',async()=>{
@@ -51,12 +51,13 @@ test('integrated finance entry and obligation forms retain immutable idempotency
 });
 
 test('single-response snapshot rejects missing, malformed and oversized source data',async()=>{
- const rows=fixture(1001);
- assert.equal((await loadFinanceSnapshot(async()=>({data:rows,error:null}))).length,1001);
- await assert.rejects(loadFinanceSnapshot(async()=>({data:null,error:null})),/FINANCE_SNAPSHOT_UNAVAILABLE/);
- await assert.rejects(loadFinanceSnapshot(async()=>({data:[null],error:null})),/FINANCE_SNAPSHOT_UNAVAILABLE/);
- await assert.rejects(loadFinanceSnapshot(async()=>({data:[],error:{message:'db unavailable'}})),/FINANCE_SNAPSHOT_UNAVAILABLE/);
- await assert.rejects(loadFinanceSnapshot(async()=>({data:fixture(20001),error:null})),/FINANCE_REPORT_LIMIT_EXCEEDED/);
+ const rows=fixture(1001), accept=()=>true;
+ assert.equal((await loadFinanceSnapshot(async()=>({data:rows,error:null}),accept)).length,1001);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:null,error:null}),accept),/FINANCE_SNAPSHOT_UNAVAILABLE/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:[null],error:null}),accept),/FINANCE_SNAPSHOT_UNAVAILABLE/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:[],error:{message:'db unavailable'}}),accept),/FINANCE_SNAPSHOT_UNAVAILABLE/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:fixture(20001),error:null}),accept),/FINANCE_REPORT_LIMIT_EXCEEDED/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:[{id:1}],error:null}),()=>false),/FINANCE_SNAPSHOT_INVALID_ROW/);
 });
 test('both finance pages use authorized one-shot RPC snapshots and preserve retry keys',()=>{
  const entry=readFileSync(new URL('../app/internal/finance/page.tsx',import.meta.url),'utf8');
@@ -74,4 +75,24 @@ test('both finance pages use authorized one-shot RPC snapshots and preserve retr
  }
  assert.equal((sql.match(/STABLE SECURITY INVOKER SET search_path = ''/g)||[]).length,2);
  assert.equal((sql.match(/LIMIT 20001/g)||[]).length,2);
+});
+
+test('snapshot rows fail closed on nonfinite money, invalid dates and impossible balances',async()=>{
+ const id='00000000-0000-4000-8000-000000000001';
+ const entry={id,operation_date:'2026-10-15',kind:'income',status:'confirmed',description:'Synthetic QA',amount_net:100,
+  iva_rate:0.16,iva_creditable:false,retention_code:'none',iva_amount:16,withheld_isr:0,withheld_iva:0};
+ const ob={id,due_date:'2026-10-16',direction:'receivable',state:'open',counterparty:'Client',description:'Invoice',
+  amount_total:100,amount_paid:30};
+ assert.equal(isFinanceEntrySnapshotRow(entry),true);
+ assert.equal(isFinanceObligationSnapshotRow(ob),true);
+ for(const v of [NaN,Infinity,-1,1.333]){
+  assert.equal(isFinanceEntrySnapshotRow({...entry,amount_net:v}),false);
+  assert.equal(isFinanceObligationSnapshotRow({...ob,amount_paid:v}),false);
+ }
+ assert.equal(isFinanceEntrySnapshotRow({...entry,operation_date:'2026-02-31'}),false);
+ assert.equal(isFinanceObligationSnapshotRow({...ob,amount_paid:101}),false);
+ assert.equal(isFinanceObligationSnapshotRow({...ob,due_date:'2026-13-01'}),false);
+ await assert.rejects(
+  loadFinanceSnapshot(async()=>({data:[entry,{...entry,amount_net:Infinity}],error:null}),isFinanceEntrySnapshotRow),
+  /FINANCE_SNAPSHOT_INVALID_ROW/);
 });
