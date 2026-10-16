@@ -34,6 +34,12 @@ BEGIN
    PERFORM public.assign_training_reinforcement(org_a,owner_b,learner,ARRAY[activity],now()+interval '3 days','{}'::jsonb);
   EXCEPTION WHEN raise_exception THEN IF SQLERRM='FORBIDDEN' THEN denied:=true; ELSE RAISE; END IF; END;
   IF NOT denied THEN RAISE EXCEPTION 'FAIL cross-tenant reinforcement accepted'; END IF;
+
+  denied:=false;
+  BEGIN
+   PERFORM public.assign_training_reinforcement(org_a,peer_a,learner,ARRAY[activity],now()+interval '3 days','{}'::jsonb);
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='FORBIDDEN' THEN denied:=true; ELSE RAISE; END IF; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL peer could assign training'; END IF;
   result_id:=public.submit_training_practice(learner,activity,request_id,org_a,base_draft,rubric,'guided','[]'::jsonb,'[]'::jsonb,null);
   IF result_id<>request_id THEN RAISE EXCEPTION 'FAIL initial submit'; END IF;
   result_id:=public.submit_training_practice(learner,activity,request_id,org_a,base_draft,rubric,'guided','[]'::jsonb,'[]'::jsonb,null);
@@ -57,10 +63,32 @@ BEGIN
    PERFORM public.review_training_practice(owner_b,request_id,rubric,repeat('This feedback is detailed and objectively supported. ',2),'{}'::text[],null,'independent',null,'approve');
   EXCEPTION WHEN raise_exception THEN IF SQLERRM IN ('FORBIDDEN','SELF_REVIEW_FORBIDDEN') THEN denied:=true; ELSE RAISE; END IF; END;
   IF NOT denied THEN RAISE EXCEPTION 'FAIL cross-tenant review allowed'; END IF;
+
+  denied:=false;
+  BEGIN
+   PERFORM public.review_training_practice(peer_a,request_id,rubric,repeat('Peer should not have review permissions. ',3),'{}'::text[],null,'independent',null,'approve');
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='FORBIDDEN' THEN denied:=true; ELSE RAISE; END IF; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL peer could review subordinate without role'; END IF;
+  denied:=false;
+  BEGIN
+   PERFORM public.review_training_practice(learner,request_id,rubric,repeat('Self review must be forbidden. ',3),'{}'::text[],null,'independent',null,'approve');
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='SELF_REVIEW_FORBIDDEN' THEN denied:=true; ELSE RAISE; END IF; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL learner could self-review'; END IF;
   vote_id:=public.review_training_practice(manager_a,request_id,rubric,repeat('Evidence-based feedback for the practice with reproducible steps. ',2),'{}'::text[],null,'independent',null,'approve');
   IF vote_id IS NULL THEN RAISE EXCEPTION 'FAIL manager review'; END IF;
   SELECT count(*) INTO n FROM public.learning_evidence_history WHERE submission_id=request_id AND reviewed_by=manager_a AND review_source='manager';
   IF n<>1 THEN RAISE EXCEPTION 'FAIL review evidence'; END IF;
+
+  denied:=false;
+  BEGIN
+   PERFORM public.complete_training_reinforcement(peer_a,org_a,learner,activity,'{}'::jsonb);
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='FORBIDDEN' THEN denied:=true; ELSE RAISE; END IF; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL peer could close reinforcement snapshot'; END IF;
+  denied:=false;
+  BEGIN
+   PERFORM public.complete_training_reinforcement(owner_b,org_a,learner,activity,'{}'::jsonb);
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM='FORBIDDEN' THEN denied:=true; ELSE RAISE; END IF; END;
+  IF NOT denied THEN RAISE EXCEPTION 'FAIL other tenant could close reinforcement snapshot'; END IF;
   PERFORM public.complete_training_reinforcement(manager_a,org_a,learner,activity,'{"profile_version":1,"competencies":[]}'::jsonb);
   SELECT count(*) INTO n FROM public.learning_assignments WHERE organization_id=org_a AND user_id=learner AND activity_id=activity AND reinforcement_after IS NOT NULL;
   IF n<>1 THEN RAISE EXCEPTION 'FAIL reinforcement snapshot'; END IF;
