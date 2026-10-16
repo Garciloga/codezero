@@ -116,3 +116,20 @@ test('XLSX cell representation has an explicit high-precision boundary',()=>{
  assert.equal(xlsxCell(null,'D2'),'<c r="D2" t="inlineStr"><is><t></t></is></c>');
  assert.match(xlsxCell('<unsafe>','D2'),/&lt;unsafe&gt;/);
 });
+
+test('XLSX worksheets freeze header row and enable filters for both scopes',()=>{
+ for(const scope of ['detail','summary']){
+  const zip=xlsxReport(report,scope);
+  let xml='',pos=0;
+  while(pos<zip.length&&zip.readUInt32LE(pos)===0x04034b50){
+   const size=zip.readUInt32LE(pos+18),nl=zip.readUInt16LE(pos+26),extra=zip.readUInt16LE(pos+28);
+   const name=zip.subarray(pos+30,pos+30+nl).toString('utf8');
+   const begin=pos+30+nl+extra;
+   if(name==='xl/worksheets/sheet1.xml')xml=inflateRawSync(zip.subarray(begin,begin+size)).toString('utf8');
+   pos=begin+size;
+  }
+  assert.match(xml,/<pane ySplit="1" topLeftCell="A2"/);
+  assert.match(xml,/<cols><col min="1"/);
+  assert.match(xml,scope==='summary'?/<autoFilter ref="A1:M11"\/>/:/<autoFilter ref="A1:E2"\/>/);
+ }
+});
