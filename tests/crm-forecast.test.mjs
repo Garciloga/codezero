@@ -30,6 +30,7 @@ test("invalid currency, stage, amount or unsafe count aborts aggregation",()=>{
   assert.throws(()=>crmForecast([{...row,stage:"__proto__"}]));
   assert.throws(()=>crmForecast([{...row,amount_cents:"-10"}]));
   assert.throws(()=>crmForecast([{...row,opportunity_count:"9007199254740993"}]));
+  assert.throws(()=>crmForecast([{...row,amount_cents:Number.MAX_SAFE_INTEGER+2}]));
   assert.deepEqual(crmForecast([]),[]);
 });
 test("probabilities are explicitly illustrative and cover declared sales stages",()=>{
