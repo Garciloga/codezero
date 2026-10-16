@@ -15,5 +15,5 @@
       "gpt-work/fast-track-qa-training-rls-20261015": false
     }
   },
-  "buildCommand": "node scripts/mvp0-qa-guard.mjs && node --test tests/pilot-isolation.test.mjs tests/training-decision-input.test.mjs tests/training-form-routes.test.mjs && npm run build"
+  "buildCommand": "node scripts/mvp0-qa-guard.mjs && npm test && npm run build"
 }
