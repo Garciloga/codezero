@@ -6,7 +6,7 @@ import {getServerUser} from '../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../lib/admin';
 import {getInternalAccess} from '../../../lib/internal-access';
 import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
-import {loadCompleteFinanceRows,mexicoCityDate} from '../../../lib/finance-reporting';
+import {loadFinanceSnapshot,mexicoCityDate} from '../../../lib/finance-reporting';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {forecastCopy} from '../../../lib/localization/finance-planning';
@@ -17,14 +17,9 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  const locale=(await localeContext()).locale;
  const t=internalCopy(locale),forecast=forecastCopy(locale),params=await searchParams;
  const month=params.month&&/^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)?params.month:mexicoCityDate().slice(0,7);
- const [y,m]=month.split('-').map(Number);
- const end=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
- const admin=createAdminSupabase();
- // All pages contribute to totals; only the visible ledger is limited to 500 rows.
- const data=await loadCompleteFinanceRows((from,to)=>admin.from('finance_entries')
- .select('id,operation_date,kind,description,amount_net,iva_rate,iva_creditable,retention_code,iva_amount,withheld_isr,withheld_iva,status')
- .gte('operation_date',month+'-01').lt('operation_date',end)
- .order('operation_date',{ascending:false}).order('id',{ascending:false}).range(from,to));
+ // One STABLE PostgreSQL query, not several paged requests with shifting rows.
+ const data=await loadFinanceSnapshot<FinanceEntry>(
+   ()=>createAdminSupabase().rpc('finance_entries_consistent_snapshot',{p_month:month}));
  const limited=data.length>500,entries=data.slice(0,500) as FinanceEntry[],s=financeSummary(data as FinanceEntry[]);
  const mxn=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
  const metrics=[

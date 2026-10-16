@@ -7,7 +7,7 @@ const source=readFileSync(new URL('../lib/finance-reporting.ts',import.meta.url)
 const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const mod={exports:{}};
 new Function('module','exports','require',code)(mod,mod.exports,createRequire(import.meta.url));
-const {loadCompleteFinanceRows,mexicoCityDate}=mod.exports;
+const {loadCompleteFinanceRows,loadFinanceSnapshot,mexicoCityDate}=mod.exports;
 const fixture=(length)=>Array.from({length},(_,id)=>({id,amount_net:100}));
 const paged=(entries)=>async(from,to)=>({data:entries.slice(from,to+1),error:null});
 test('500 rows returned exactly: follow-on empty page confirms complete collection',async()=>{
@@ -45,7 +45,33 @@ test('integrated finance entry and obligation forms retain immutable idempotency
  for(const [name,src] of [['entry',entry],['obligation',plan]]){
   assert.match(src,/name="request_key" value=\{randomUUID\(\)\}/,name+' missing request key');
   assert.match(src,/mexicoCityDate\(\)/,name+' must use Mexican local date');
-  assert.match(src,/loadCompleteFinanceRows\(/,name+' must aggregate complete paged dataset');
+  assert.match(src,/loadFinanceSnapshot/,name+' must aggregate a consistent dataset');
  }
  assert.match(api,/p_request_key:requestKey/,'obligation API must forward request key');
+});
+
+test('single-response snapshot rejects missing, malformed and oversized source data',async()=>{
+ const rows=fixture(1001);
+ assert.equal((await loadFinanceSnapshot(async()=>({data:rows,error:null}))).length,1001);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:null,error:null})),/FINANCE_SNAPSHOT_UNAVAILABLE/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:[null],error:null})),/FINANCE_SNAPSHOT_UNAVAILABLE/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:[],error:{message:'db unavailable'}})),/FINANCE_SNAPSHOT_UNAVAILABLE/);
+ await assert.rejects(loadFinanceSnapshot(async()=>({data:fixture(20001),error:null})),/FINANCE_REPORT_LIMIT_EXCEEDED/);
+});
+test('both finance pages use authorized one-shot RPC snapshots and preserve retry keys',()=>{
+ const entry=readFileSync(new URL('../app/internal/finance/page.tsx',import.meta.url),'utf8');
+ const plan=readFileSync(new URL('../app/internal/finance/planning/page.tsx',import.meta.url),'utf8');
+ assert.match(entry,/\.rpc\('finance_entries_consistent_snapshot',\{p_month:month\}\)/);
+ assert.match(plan,/\.rpc\('finance_obligations_consistent_snapshot'\)/);
+ for(const s of [entry,plan]){
+   assert.match(s,/loadFinanceSnapshot/);
+   assert.match(s,/name="request_key" value=\{randomUUID\(\)\}/);
+ }
+ const sql=readFileSync(new URL('../supabase/drafts/2026-10/finance-consistent-snapshot.DRAFT.sql',import.meta.url),'utf8');
+ for(const fn of ['finance_entries_consistent_snapshot','finance_obligations_consistent_snapshot']){
+  assert.match(sql,new RegExp('FUNCTION public\\.'+fn));
+  assert.match(sql,new RegExp('GRANT EXECUTE ON FUNCTION public\\.'+fn));
+ }
+ assert.equal((sql.match(/STABLE SECURITY INVOKER SET search_path = ''/g)||[]).length,2);
+ assert.equal((sql.match(/LIMIT 20001/g)||[]).length,2);
 });
