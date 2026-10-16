@@ -1,11 +1,11 @@
 /** Browser-safe CSV serialization for CRM exports. No database or external dependencies. */
 export type CrmCsvValue = string | number | boolean | null | undefined;
 
-/** Neutralize spreadsheet formula injection, CRLF and control characters. */
+/** Neutralize spreadsheet formulas, CRLF, bidi controls and invisible Unicode format characters. */
 export function crmCsvCell(value: CrmCsvValue): string {
   const text = String(value ?? "")
     .normalize("NFC")
-    .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g," ")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g," ")
     .trim();
   const safe = /^[=+\-@＝＋－＠]/u.test(text) ? "'" + text : text;
   return '"' + safe.replace(/"/g,'""') + '"';
