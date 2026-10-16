@@ -70,6 +70,8 @@ create table public.hr_invitation_intents (
   status text not null default 'requested' check(status='requested'),
   created_at timestamptz not null default now(),
   unique(organization_id,employee_id),
+  -- Triple-column tenant key is referenced by the private Identity handoff.
+  unique(organization_id,employee_id,id),
   foreign key(organization_id,employee_id) references public.hr_employee_records(organization_id,id),
   foreign key(organization_id,employee_id,source_event_id) references public.hr_employee_events(organization_id,employee_id,id)
 );
