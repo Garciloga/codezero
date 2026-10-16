@@ -121,6 +121,16 @@ try {
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
   [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
   "accepted Identity invitation without trusted intent link is rejected");
+ // Simulate an accidental elevated write to the HR-owned table.
+ // The composite FK, not just the guarded RPC, must catch tenant/employee
+ // mismatches even if the caller has owner-level privileges.
+ await db.exec("reset role");
+ await assert.rejects(()=>db.query(
+  "insert into public.hr_identity_invitation_links(intent_id,organization_id,employee_id,identity_invitation_id) values($1,$2,$3,$4)",
+  [prepared.rows[0].request_id,A,imported.rows[0].ids[0],identityInvitation]),
+  /foreign key constraint/);
+ checks++;
+ await db.exec("set role service_role");
  const linked=await db.query(
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid) as id",
   [A,employee,prepared.rows[0].request_id,identityInvitation]);
