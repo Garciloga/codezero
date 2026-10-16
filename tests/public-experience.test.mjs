@@ -410,7 +410,7 @@ test("browser QA records JavaScript exceptions and supports opt-in axe accessibi
   assert.match(qa, /GARCILOGA_RUN_AXE/);
   assert.match(qa, /@axe-core\/playwright/);
   assert.match(qa, /"wcag21aa"/);
-  assert.match(qa, /"serious", "critical"/);
+  assert.match(qa, /report\.audits\.push/);
   assert.match(qa, /phase: "accessibility"/);
   assert.match(docs, /auditoría axe y navegación real todavía no ejecutadas/i);
 });
@@ -565,4 +565,18 @@ test("remote browser QA requires exact approved Vercel preview hostname", () => 
   assert.match(qa, /url\.protocol === "https:"/);
   assert.match(qa, /if \(!local && !remoteAllowed\)/);
   assert.match(docs, /confirma entorno y commit/i);
+});
+
+
+test("axe results record every WCAG A and AA violation without inflating route visits", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /audits: \[\]/);
+  assert.match(qa, /const violations = audit\.violations\.map/);
+  assert.match(qa, /for \(const violation of violations\)/);
+  assert.match(qa, /report\.errors\.push\(\{ engine, width, path, phase: "accessibility", \.\.\.violation \}\)/);
+  assert.match(qa, /report\.audits\.push/);
+  assert.doesNotMatch(qa, /report\.visited\.push\(\{ engine, width, path,\s*axeRules:/);
+  assert.match(docs, /Todas/);
+  assert.match(docs, /minor, moderate, serious o critical/);
 });

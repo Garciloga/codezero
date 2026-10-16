@@ -43,7 +43,7 @@ const urls = ["/garciloga", "/garciloga/modulos",
   "/garciloga/planes", "/garciloga/contacto"];
 const widths = [320, 375, 768, 1024, 1440];
 const directory = await mkdtemp(join(tmpdir(), "garciloga-public-qa-"));
-const report = { origin: url.origin, visited: [], errors: [], screenshots: directory, vitals: [] };
+const report = { origin: url.origin, visited: [], errors: [], audits: [], screenshots: directory, vitals: [] };
 
 for (const engine of ["chromium", "firefox", "webkit"]) {
   let browser;
@@ -101,14 +101,16 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           if (auditAccessibility && engine === "chromium" && width === 375) {
             const audit = await new AxeBuilder({ page })
               .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-            for (const violation of audit.violations) {
-              if (["serious", "critical"].includes(violation.impact)) {
-                report.errors.push({ engine, width, path, phase: "accessibility",
-                  rule: violation.id, impact: violation.impact, affectedNodes: violation.nodes.length });
-              }
+            const violations = audit.violations.map(violation => ({
+              rule: violation.id, impact: violation.impact ?? "unknown",
+              affectedNodes: violation.nodes.length
+            }));
+            report.audits.push({ engine, width, path, passedRules: audit.passes.length, violations });
+            // A and AA rule violations are actionable regardless of severity.
+            // Do not silently treat low-impact WCAG findings as a passing audit.
+            for (const violation of violations) {
+              report.errors.push({ engine, width, path, phase: "accessibility", ...violation });
             }
-            report.visited.push({ engine, width, path,
-              axeRules: audit.passes.length, axeViolations: audit.violations.length });
           }
           if (width === 375 || width === 1440) {
             await page.screenshot({
@@ -131,9 +133,11 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       assert.equal(new URL(page.url()).searchParams.get("etapa"), "cliente");
       await page.getByRole("button", { name: "Próximo paso" }).click();
       assert.equal(await page.getByRole("button", { name: "Próximo paso" }).getAttribute("aria-pressed"), "true");
-      await page.goto(url.origin + "/garciloga/recorrido?etapa=solucion");
+      currentPath = "/garciloga/recorrido?etapa=solucion";
+      await page.goto(url.origin + currentPath);
       assert.ok(await page.getByRole("heading", { name: "Una incidencia requiere atención" }).isVisible());
-      await page.goto(url.origin + "/garciloga/demo?area=soporte");
+      currentPath = "/garciloga/demo?area=soporte";
+      await page.goto(url.origin + currentPath);
       assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
       await page.getByRole("tab", { name: "Personas" }).focus();
       await page.keyboard.press("End");
@@ -143,10 +147,12 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.locator('input[type="radio"]').first().check();
       await page.getByRole("button", { name: "Revisar decisión" }).click();
       assert.ok(await page.getByText("Hay una opción más adecuada.", { exact: false }).isVisible());
-      await page.goto(url.origin + "/garciloga/preguntas");
+      currentPath = "/garciloga/preguntas";
+      await page.goto(url.origin + currentPath);
       await page.locator("main summary").first().click();
       assert.ok(await page.getByText(/Puedes recorrer/).isVisible());
-      await page.goto(url.origin + "/garciloga");
+      currentPath = "/garciloga";
+      await page.goto(url.origin + currentPath);
       const skipLink = page.getByRole("link", { name: "Saltar al contenido de Garciloga" });
       await skipLink.focus();
       await page.keyboard.press("Enter");

@@ -41,7 +41,7 @@ Esta herramienta registra excepciones JavaScript no capturadas de la página. Pu
 - Instalar sólo en QA: `npm i --no-save --no-package-lock playwright @axe-core/playwright`.
 - Ejecutar con `GARCILOGA_RUN_AXE=1` además de `GARCILOGA_PREVIEW_BASE_URL=http://localhost:3000`.
 - La auditoría inspecciona once rutas con Chromium y ancho de 375 px, evaluando WCAG 2.0 y 2.1 (A y AA).
-- Las violaciones axe de gravedad `serious` y `critical` cuentan como fallos. Las restantes requieren inspección del reporte y revisión manual.
+- **Todas** las violaciones que axe asigne a las reglas WCAG A y AA activadas cuentan como fallos, independientemente de que su impacto sea minor, moderate, serious o critical. El reporte separa `audits` de `visited` para no contar cada auditoría como una visita duplicada.
 - El reporte guarda identificadores de reglas, impacto y número de nodos afectados, sin copiar información personal ni contenidos de las páginas.
 
 **Estado:** script ampliado; auditoría axe y navegación real todavía no ejecutadas. La ejecución sigue bloqueada hasta contar con un entorno local o preview autorizado.
