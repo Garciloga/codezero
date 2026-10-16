@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS public.finance_obligations (
  amount_total numeric(14,2) NOT NULL CHECK (amount_total > 0 AND amount_total <= 9999999999),
  amount_paid numeric(14,2) NOT NULL DEFAULT 0 CHECK (amount_paid >= 0 AND amount_paid <= amount_total),
  due_date date NOT NULL,
+ request_key uuid NOT NULL UNIQUE,
  state text NOT NULL DEFAULT 'open' CHECK (state IN ('open','cancelled')),
  created_by uuid NOT NULL REFERENCES public.profiles(id),
  created_at timestamptz NOT NULL DEFAULT now(),
@@ -81,21 +82,43 @@ REVOKE ALL ON FUNCTION public.finance_record_manual_payment(uuid,numeric,date,uu
 GRANT EXECUTE ON FUNCTION public.finance_record_manual_payment(uuid,numeric,date,uuid,uuid) TO service_role;
 
 -- BEGIN additional DRAFT hardening: obligation creation and audit are one transaction.
+-- Remove the obsolete non-idempotent overload to prevent accidental duplicate creation.
+DROP FUNCTION IF EXISTS public.finance_create_manual_obligation(text,text,text,numeric,date,uuid);
 CREATE OR REPLACE FUNCTION public.finance_create_manual_obligation(
  p_direction text,p_counterparty text,p_description text,p_amount_total numeric,
- p_due_date date,p_actor uuid)
+ p_due_date date,p_actor uuid,p_request_key uuid)
 RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path = ''
 AS $$
 DECLARE v_obligation uuid;
+DECLARE previous_obligation public.finance_obligations%ROWTYPE;
 BEGIN
- IF p_actor IS NULL THEN RAISE EXCEPTION 'ACTOR_REQUIRED' USING ERRCODE='22023'; END IF;
- INSERT INTO public.finance_obligations(direction,counterparty,description,amount_total,due_date,created_by)
- VALUES(p_direction,p_counterparty,p_description,p_amount_total,p_due_date,p_actor)
+ IF p_actor IS NULL OR p_request_key IS NULL THEN
+  RAISE EXCEPTION 'ACTOR_OR_KEY_REQUIRED' USING ERRCODE='22023';
+ END IF;
+ -- Replays of the same form are serialized, including across server instances.
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('finance_obligation:'||p_request_key::text,105));
+ SELECT * INTO previous_obligation FROM public.finance_obligations
+ WHERE request_key=p_request_key;
+ IF FOUND THEN
+  -- The mutable payment balance and state do not change what was originally created.
+  IF ROW(previous_obligation.direction,previous_obligation.counterparty,
+        previous_obligation.description,previous_obligation.amount_total,
+        previous_obligation.due_date,previous_obligation.created_by)
+     IS DISTINCT FROM
+     ROW(p_direction,p_counterparty,p_description,p_amount_total,p_due_date,p_actor) THEN
+   RAISE EXCEPTION 'IDEMPOTENCY_CONFLICT' USING ERRCODE='23505';
+  END IF;
+  RETURN previous_obligation.id;
+ END IF;
+ INSERT INTO public.finance_obligations
+  (direction,counterparty,description,amount_total,due_date,created_by,request_key)
+ VALUES (p_direction,p_counterparty,p_description,p_amount_total,p_due_date,p_actor,p_request_key)
  RETURNING id INTO v_obligation;
  INSERT INTO public.admin_audit_log(actor_user_id,action,target_type,target_id,metadata)
- VALUES(p_actor,'finance_obligation_created','finance_obligation',v_obligation::text,
-   jsonb_build_object('direction',p_direction,'amount_total',p_amount_total,'due_date',p_due_date));
+ VALUES (p_actor,'finance_obligation_created','finance_obligation',v_obligation::text,
+   jsonb_build_object('direction',p_direction,'amount_total',p_amount_total,
+                      'due_date',p_due_date,'idempotency_key',p_request_key));
  RETURN v_obligation;
 END $$;
-REVOKE ALL ON FUNCTION public.finance_create_manual_obligation(text,text,text,numeric,date,uuid) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.finance_create_manual_obligation(text,text,text,numeric,date,uuid) TO service_role;
+REVOKE ALL ON FUNCTION public.finance_create_manual_obligation(text,text,text,numeric,date,uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.finance_create_manual_obligation(text,text,text,numeric,date,uuid,uuid) TO service_role;

@@ -9,7 +9,9 @@
       "sandbox/company-learning-expansion": false,
       "fix/runtime-production-url": false,
       "release/notion-suggestions-20261008": false,
-      "gpt-work/finance-payment-idempotency-20261015": false
+      "gpt-work/finance-payment-idempotency-20261015": false,
+      "gpt/finance-obligation-create-idempotency-20261015": false
     }
-  }
+  },
+  "buildCommand": "npm test && npm run build"
 }

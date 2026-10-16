@@ -33,3 +33,20 @@ test('manual finance entry form and RPC require an immutable request key',()=>{
   assert.match(sql,/DROP FUNCTION IF EXISTS public\.finance_create_manual_entry/);
   assert.match(sql,/REVOKE ALL ON FUNCTION public\.finance_create_manual_entry\(date,text,text,numeric,numeric,numeric,boolean,text,numeric,numeric,uuid,uuid\)/);
 });
+
+
+test('obligation creation is idempotent across UI, route and invoker RPC',()=>{
+  const ui=read('app/internal/finance/planning/page.tsx');
+  const route=read('app/api/internal/finance/obligations/route.ts');
+  const sql=read('supabase/drafts/2026-10/20261011124500_finance_obligation_tracking_draft.sql');
+  assert.match(ui,/<input type="hidden" name="request_key" value=\{randomUUID\(\)\}\/\>/);
+  assert.match(route,/!dateOk\(due\)\|\|!idOk\(requestKey\)/);
+  assert.match(route,/p_request_key:requestKey/);
+  assert.match(route,/error\?\.code==='23505'/);
+  assert.match(sql,/request_key uuid NOT NULL UNIQUE/);
+  assert.match(sql,/DROP FUNCTION IF EXISTS public\.finance_create_manual_obligation\(text,text,text,numeric,date,uuid\)/);
+  assert.match(sql,/previous_obligation\.created_by/);
+  assert.match(sql,/pg_advisory_xact_lock/);
+  assert.match(sql,/IDEMPOTENCY_CONFLICT/);
+  assert.match(sql,/GRANT EXECUTE ON FUNCTION public\.finance_create_manual_obligation\(text,text,text,numeric,date,uuid,uuid\) TO service_role/);
+});

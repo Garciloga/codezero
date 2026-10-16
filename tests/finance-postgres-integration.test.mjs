@@ -11,6 +11,9 @@ const key2='00000000-0000-4000-8000-000000000012';
 const key3='00000000-0000-4000-8000-000000000013';
 const entryKey='00000000-0000-4000-8000-000000000031';
 const failedEntryKey='00000000-0000-4000-8000-000000000032';
+const obligationKey='00000000-0000-4000-8000-000000000041';
+const obligationKey2='00000000-0000-4000-8000-000000000042';
+const obligationFailedKey='00000000-0000-4000-8000-000000000043';
 const ms=[
   '20261011121000_internal_rbac_finance_mx_draft.sql',
   '20261011124500_finance_obligation_tracking_draft.sql',
@@ -72,10 +75,26 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
    await db.exec('drop trigger audit_failure on public.admin_audit_log; drop function public.reject_finance_audit();');
 
    const obQuery=`select public.finance_create_manual_obligation(
-      $1::text,$2::text,$3::text,$4::numeric,$5::date,$6::uuid) as id`;
-   const obligation=(await db.query(obQuery,['payable','Proveedor prueba','Prueba factura',500,
-                                          '2026-10-25',sampleUser])).rows[0].id;
-   assert.equal(await count(db,'finance_obligations'),1);
+      $1::text,$2::text,$3::text,$4::numeric,$5::date,$6::uuid,$7::uuid) as id`;
+   const obArgs=['payable','Proveedor prueba','Prueba factura',500,'2026-10-25',sampleUser,obligationKey];
+   const obligation=(await db.query(obQuery,obArgs)).rows[0].id;
+   assert.equal((await db.query(obQuery,obArgs)).rows[0].id,obligation,'identical create retry reuses obligation');
+   for(const changed of [
+     obArgs.map((v,i)=>i===3?501:v),
+     obArgs.map((v,i)=>i===4?'2026-10-26':v),
+     obArgs.map((v,i)=>i===5?'00000000-0000-4000-8000-000000000099':v),
+     obArgs.map((v,i)=>i===0?'receivable':v)
+   ])await assert.rejects(()=>db.query(obQuery,changed),/IDEMPOTENCY_CONFLICT/);
+   assert.equal(await count(db,'finance_obligations'),1,'modified replay cannot create obligations');
+   assert.equal((await db.query("select count(*)::int n from public.admin_audit_log where action='finance_obligation_created'")).rows[0].n,1,'creation audit only once');
+   await db.exec(`create function public.reject_obligation_audit() returns trigger language plpgsql
+    as $audit$ begin raise exception 'AUDIT_DOWN'; end $audit$;
+    create trigger reject_obligation_creation before insert on public.admin_audit_log
+    for each row when (new.action='finance_obligation_created')
+    execute function public.reject_obligation_audit();`);
+   await assert.rejects(()=>db.query(obQuery,['payable','Proveedor prueba','Error de auditoría',20,'2026-10-25',sampleUser,obligationFailedKey]),/AUDIT_DOWN/);
+   assert.equal(await count(db,'finance_obligations'),1,'failed audit rolls back obligation');
+   await db.exec('drop trigger reject_obligation_creation on public.admin_audit_log; drop function public.reject_obligation_audit();');
    const payQuery=`select * from public.finance_record_manual_payment(
       $1::uuid,$2::numeric,$3::date,$4::uuid,$5::uuid)`;
    await db.query(payQuery,[obligation,200,'2026-10-12',sampleUser,key1]);
@@ -100,7 +119,7 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
    assert.equal((await db.query("select count(*)::int n from public.admin_audit_log where action='finance_obligation_payment'")).rows[0].n,2);
    // A different obligation may never re-use a payment's idempotency key.
    const second=(await db.query(obQuery,['receivable','Cliente prueba','Prueba cobro',100,
-                                     '2026-10-27',sampleUser])).rows[0].id;
+                                     '2026-10-27',sampleUser,obligationKey2])).rows[0].id;
    await assert.rejects(()=>db.query(payQuery,[second,10,'2026-10-14',sampleUser,key1]));
  }finally{await db.close()}
 });
