@@ -1,3 +1,5 @@
+import {BASE_PRICES} from '../modular-offers.ts';
+
 /**
  * Side-effect-free Stripe TEST evidence gate for RELEASE of reserved seat capacity.
  * The trusted backend must retrieve schedule, subscription and latest invoice
@@ -8,7 +10,7 @@
 export type ReductionToReconcile={
   id:string;organizationId:string;seatOrderId:string;
   subscriptionId:string;customerId:string;scheduleId:string;
-  originalSeats:number;targetSeats:number;approvedPriceId:string;
+  plan:'starter'|'pro';originalSeats:number;targetSeats:number;approvedPriceId:string;
   effectiveAt:string;status:'scheduled'|'needs_reconciliation'|'applied'|'cancelled';
 };
 export type RetrievedStripeTestRelease={
@@ -17,7 +19,12 @@ export type RetrievedStripeTestRelease={
   schedule:{id:string;status:string;subscriptionId:string|null;customerId:string};
   subscription:{id:string;customerId:string;status:string;cancelAtPeriodEnd:boolean;
     pendingUpdate:boolean;periodEnd:string;items:readonly {priceId:string;quantity:number}[]};
-  latestInvoice:{status:string;paidOutOfBand:boolean;subscriptionId:string;customerId:string};
+  latestInvoice:{
+    status:string;paidOutOfBand:boolean;subscriptionId:string;customerId:string;
+    periodStart:string;periodEnd:string;currency:string;
+    subtotalCents:number;taxCents:number;amountPaidCents:number;
+    lines:readonly {priceId:string;quantity:number;subtotalCents:number}[];
+  };
   verifiedAt:string;
 };
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -40,6 +47,7 @@ export function verifyStripeTestScheduleCancellation(intent:ReductionToReconcile
      !providerId(intent.subscriptionId,'sub_')||!providerId(intent.customerId,'cus_')||
      !providerId(intent.scheduleId,'sub_sched_')||!providerId(intent.approvedPriceId,'price_'))
     throw Error('RECONCILIATION_REFERENCE_INVALID');
+  if(!['starter','pro'].includes(intent.plan))throw Error('RECONCILIATION_PLAN_INVALID');
   if(!Number.isSafeInteger(intent.originalSeats)||!Number.isSafeInteger(intent.targetSeats)||
      intent.targetSeats<5||intent.originalSeats<=intent.targetSeats||intent.originalSeats>100000)
     throw Error('RECONCILIATION_SEATS_INVALID');
@@ -59,6 +67,20 @@ export function verifyStripeTestScheduleCancellation(intent:ReductionToReconcile
     throw Error('ORIGINAL_PAID_CAPACITY_NOT_RESTORED');
   if(latestInvoice.status!=='paid'||latestInvoice.paidOutOfBand)
     throw Error('LAST_INVOICE_NOT_VERIFIED_PAID');
+  // A "paid" historic invoice alone is not proof that the original seven
+  // seats are still paid for in the CURRENT cycle. Require one exact line.
+  const start=time(latestInvoice.periodStart),end=time(latestInvoice.periodEnd);
+  if(start>=end||start>now||end!==due)
+    throw Error('LATEST_INVOICE_NOT_CURRENT_PERIOD');
+  const expectedBase=BASE_PRICES[intent.plan]*intent.originalSeats;
+  const line=latestInvoice.lines?.[0];
+  if(latestInvoice.currency!=='mxn'||latestInvoice.lines?.length!==1||
+     line?.priceId!==intent.approvedPriceId||line?.quantity!==intent.originalSeats||
+     line?.subtotalCents!==expectedBase||latestInvoice.subtotalCents!==expectedBase||
+     !Number.isSafeInteger(latestInvoice.taxCents)||latestInvoice.taxCents<0||
+     !Number.isSafeInteger(latestInvoice.amountPaidCents)||
+     latestInvoice.amountPaidCents!==expectedBase+latestInvoice.taxCents)
+    throw Error('LATEST_PAID_CAPACITY_MISMATCH');
   return {
     organizationId:intent.organizationId,seatOrderId:intent.seatOrderId,
     intentId:intent.id,subscriptionId:intent.subscriptionId,
