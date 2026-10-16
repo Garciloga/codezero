@@ -48,8 +48,10 @@ create index crm_milestones_due_idx on public.crm_onboarding_milestones(organiza
 create function crm_private.stamp_milestone_completion()
 returns trigger language plpgsql security invoker set search_path = '' as $$
 begin
-  if NEW.status = 'done' then
-    if TG_OP = 'INSERT' or OLD.status is distinct from 'done' then
+  if TG_OP = 'INSERT' then
+    NEW.completed_at := case when NEW.status = 'done' then now() else null end;
+  elsif NEW.status = 'done' then
+    if OLD.status is distinct from 'done' then
       NEW.completed_at := now();
     else
       NEW.completed_at := OLD.completed_at;
