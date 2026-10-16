@@ -1,0 +1,154 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  HrEmployeeLedger, HrError, HR_CSV_TEMPLATE, HR_MAX_IMPORT_ROWS,
+  previewEmployeeCsv, validateEmployee, requireHrAccess,
+} from "../lib/hr-employees/domain.ts";
+
+const uuid = n => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const orgA = uuid(11), orgB = uuid(12);
+const admin = (organizationId = orgA) => ({
+  userId: uuid(1), organizationId, active: true,
+  permissions: ["hr:read", "hr:write", "hr:import", "hr:terminate", "hr:invite"],
+});
+const blocked = { userId: uuid(2), organizationId: orgA, active: true, permissions: ["hr:read"] };
+const input = (code, email = code.toLowerCase() + "@example.com") => ({
+  code, email, fullName: "Ana López", jobTitle: "Analista",
+  department: "Operaciones", team: "Norte", startDate: "2026-01-15",
+});
+const ledger = () => {
+  let n = 100;
+  return new HrEmployeeLedger(() => "2026-10-16T16:00:00.000Z", () => uuid(++n));
+};
+function errorCode(fn, code) {
+  assert.throws(fn, err => err instanceof HrError && err.code === code);
+}
+test("validates identity and employee profile fields without trusting input", () => {
+  const row = validateEmployee({ ...input("EMP_01", " EXAMPLE@TEST.COM "), fullName: " Ana " });
+  assert.equal(row.email, "example@test.com");
+  assert.equal(row.fullName, "Ana");
+  for (const change of [{ code: "=HACK" }, { email: "bad" }, { jobTitle: "" },
+    { startDate: "2026-02-31" }, { fullName: "N".repeat(161) }, { code: "A B" }]) {
+    assert.throws(() => validateEmployee({ ...input("EMP1"), ...change }), HrError);
+  }
+  errorCode(() => requireHrAccess({ ...admin(), active: false }, orgA, "hr:write"), "HR_FORBIDDEN");
+  errorCode(() => requireHrAccess({ ...admin(), organizationId: orgB }, orgA, "hr:write"), "HR_FORBIDDEN");
+});
+test("create/list/get preserve strict company isolation and deny unauthorized mutations", () => {
+  const l = ledger();
+  const employee = l.create(admin(), orgA, input("A1"));
+  assert.equal(employee.status, "pending");
+  assert.equal(l.list(admin(), orgA).length, 1);
+  assert.equal(l.list(admin(orgB), orgB).length, 0);
+  errorCode(() => l.get(admin(orgB), orgB, employee.id), "HR_NOT_FOUND");
+  errorCode(() => l.patch(blocked, orgA, employee.id, 1, { jobTitle: "Líder" }), "HR_FORBIDDEN");
+  errorCode(() => l.terminate(blocked, orgA, employee.id, 1, "other", "2026-10-16"), "HR_FORBIDDEN");
+  errorCode(() => l.create({ ...admin(), active: false }, orgA, input("A2")), "HR_FORBIDDEN");
+  l.create(admin(orgB), orgB, input("A1"));
+  assert.equal(l.list(admin(), orgA).length, 1);
+});
+test("duplicate codes and emails cannot be reused in the same company, even across status", () => {
+  const l = ledger();
+  l.create(admin(), orgA, input("HR11"));
+  errorCode(() => l.create(admin(), orgA, input("hr11", "unique@example.com")), "HR_DUPLICATE_EMPLOYEE");
+  errorCode(() => l.create(admin(), orgA, input("NEW", "HR11@example.com")), "HR_DUPLICATE_EMPLOYEE");
+  assert.equal(l.list(admin(), orgA).length, 1);
+});
+test("changes enforce optimistic versions and produce PII-minimized audit movements", () => {
+  const l = ledger(), e = l.create(admin(), orgA, input("E1"));
+  const edited = l.patch(admin(), orgA, e.id, 1, { jobTitle: "Supervisor", department: "Ventas" });
+  assert.equal(edited.version, 2);
+  assert.equal(edited.jobTitle, "Supervisor");
+  errorCode(() => l.patch(admin(), orgA, e.id, 1, { jobTitle: "Director" }), "HR_VERSION_CONFLICT");
+  errorCode(() => l.patch(admin(), orgA, e.id, 2, { organizationId: orgB }), "HR_INVALID_FIELD");
+  assert.equal(l.audit(admin(), orgA, e.id).length, 2);
+  assert.deepEqual(l.audit(admin(), orgA, e.id)[1].data.fields.sort(), ["department", "jobTitle"]);
+  assert.ok(!JSON.stringify(l.audit(admin(), orgA)).includes("Ana López"));
+  assert.equal(l.get(admin(), orgA, e.id).jobTitle, "Supervisor");
+});
+test("CSV preview detects duplicates, invalid dates and malformed records without writing", () => {
+  const csv = HR_CSV_TEMPLATE + [
+    "A01,Ana López,ana@example.com,Analista,RRHH,Norte,2026-03-01",
+    "A02,Pedro,pedro@example.com,Analista,RRHH,Sur,2026-03-02",
+    "a01,Camila,other@example.com,Analista,RRHH,Sur,2026-03-03",
+    "A03,Luis,pedro@example.com,Analista,RRHH,Sur,2026-03-04",
+    "A04,Ada,ada@example.com,Analista,RRHH,Sur,2026-02-31",
+  ].join("\r\n");
+  const preview = previewEmployeeCsv(csv);
+  assert.equal(preview.valid.length, 2);
+  assert.deepEqual(preview.errors.map(e => e.row), [4, 5, 6]);
+  assert.ok(preview.errors.some(e => e.code === "HR_DUPLICATE_EMPLOYEE"));
+  const l = ledger();
+  errorCode(() => l.importCsv(admin(), orgA, csv), "HR_IMPORT_REQUIRES_CORRECTION");
+  assert.equal(l.list(admin(), orgA).length, 0);
+});
+test("CSV escaped commas, quotes and multiline values parse without row corruption", () => {
+  const text = "\uFEFF" + HR_CSV_TEMPLATE + 'R1,"Ana, ""López""",ana@example.com,"Especialista",Operaciones,Norte,2026-02-01\r\n';
+  const preview = previewEmployeeCsv(text);
+  assert.equal(preview.errors.length, 0);
+  assert.equal(preview.valid[0].fullName, 'Ana, "López"');
+  // Newlines within a quoted name are correctly parsed, then rejected as unsafe profile data.
+  const multiline = previewEmployeeCsv(HR_CSV_TEMPLATE + 'R1,"Ana\nLopez",ana@example.com,Analista,Ops,Norte,2026-02-01');
+  assert.equal(multiline.errors[0].code, "HR_INVALID_NAME");
+  errorCode(() => previewEmployeeCsv("name,email\nx,y"), "HR_CSV_INVALID_HEADER");
+  errorCode(() => previewEmployeeCsv(HR_CSV_TEMPLATE + 'R1,"unfinished'), "HR_CSV_MALFORMED");
+  errorCode(() => previewEmployeeCsv(HR_CSV_TEMPLATE + "A," + "x".repeat(2 * 1024 * 1024)), "HR_CSV_TOO_LARGE_OR_INVALID");
+});
+test("import preflight is atomic and all new records remain invitation-prepared", () => {
+  const l = ledger();
+  const result = l.importCsv(admin(), orgA, HR_CSV_TEMPLATE +
+    "A1,Ana,ana@example.com,Analista,Ops,Norte,2026-02-01\r\n" +
+    "A2,Pedro,pedro@example.com,Gerente,Ops,Sur,2026-02-01\r\n");
+  assert.equal(result.created.length, 2);
+  assert.ok(result.created.every(e => e.status === "pending" && e.invitationStatus === "prepared"));
+  errorCode(() => l.importCsv(admin(), orgA, HR_CSV_TEMPLATE +
+    "A3,María,maria@example.com,Analista,Ops,Norte,2026-02-01\r\n" +
+    "A2,Pedro,pedro@example.com,Gerente,Ops,Sur,2026-02-01\r\n"), "HR_IMPORT_REQUIRES_CORRECTION");
+  assert.equal(l.list(admin(), orgA).length, 2);
+});
+test("batch invitation intents are all-or-nothing and never claim email delivery", () => {
+  const l = ledger(), a = l.create(admin(), orgA, input("I1")), b = l.create(admin(), orgA, input("I2"));
+  errorCode(() => l.requestInvitations(admin(), orgA, [a.id, uuid(999)]), "HR_NOT_FOUND");
+  assert.equal(l.get(admin(), orgA, a.id).invitationStatus, "prepared");
+  errorCode(() => l.requestInvitations(admin(), orgA, [a.id, a.id]), "HR_INVITATION_BATCH_INVALID");
+  const requests = l.requestInvitations(admin(), orgA, [a.id, b.id]);
+  assert.equal(requests.length, 2);
+  assert.ok(requests.every(r => !!r.requestId));
+  assert.equal(l.get(admin(), orgA, b.id).invitationStatus, "requested");
+  errorCode(() => l.activate(admin(), orgA, a.id, 2), "HR_NOT_READY_FOR_ACTIVATION");
+  errorCode(() => l.requestInvitations(admin(), orgA, [a.id]), "HR_INVITATION_STATE");
+  const accepted = l.markInvitationAccepted(admin(), orgA, a.id);
+  assert.equal(l.activate(admin(), orgA, a.id, accepted.version).status, "active");
+});
+test("termination preserves history and schedules license release only at renewal, without charging", () => {
+  const l = ledger(), row = l.create(admin(), orgA, input("TERM1"));
+  l.requestInvitations(admin(), orgA, [row.id]);
+  const accepted = l.markInvitationAccepted(admin(), orgA, row.id);
+  const active = l.activate(admin(), orgA, row.id, accepted.version);
+  errorCode(() => l.terminate(admin(), orgA, row.id, active.version, "other", "2025-12-31"), "HR_TERMINATION_BEFORE_HIRE");
+  errorCode(() => l.terminate(admin(), orgA, row.id, active.version - 1, "other", "2026-10-16"), "HR_VERSION_CONFLICT");
+  const ended = l.terminate(admin(), orgA, row.id, active.version, "voluntary_resignation", "2026-10-16");
+  assert.equal(ended.status, "inactive");
+  assert.equal(ended.terminationReason, "voluntary_resignation");
+  assert.equal(ended.licenseReleaseOnRenewal, true);
+  assert.equal(l.licenseEvents(admin(), orgA)[0].event, "release_at_renewal");
+  errorCode(() => l.terminate(admin(), orgA, row.id, ended.version, "other", "2026-10-16"), "HR_TERMINATION_INVALID");
+  errorCode(() => l.patch(admin(), orgA, row.id, ended.version, { jobTitle: "new" }), "HR_INACTIVE_EMPLOYEE");
+  const revived = l.reactivate(admin(), orgA, row.id, ended.version);
+  assert.equal(revived.status, "active");
+  assert.equal(revived.licenseReleaseOnRenewal, false);
+  assert.deepEqual(l.licenseEvents(admin(), orgA).map(e => e.event), ["release_at_renewal", "cancel_release"]);
+  assert.deepEqual(l.audit(admin(), orgA, row.id).map(e => e.action),
+    ["created", "invitation_requested", "updated", "activated", "terminated", "reactivated"]);
+});
+test("counts and movement reports never mix organizations", () => {
+  const l = ledger();
+  l.create(admin(), orgA, input("A1"));
+  l.create(admin(orgB), orgB, input("B1"));
+  assert.deepEqual(l.report(admin(), orgA), { total: 1, pending: 1, active: 0, inactive: 0, movements: { created: 1 } });
+  assert.equal(l.audit(admin(), orgA).length, 1);
+  assert.equal(l.licenseEvents(admin(orgB), orgB).length, 0);
+});
+test("CSV hard import cap is exported for server adapters", () => {
+  assert.equal(HR_MAX_IMPORT_ROWS, 2000);
+});
