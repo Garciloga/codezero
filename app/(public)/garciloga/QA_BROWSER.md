@@ -14,7 +14,7 @@ Preparación de pruebas de solo lectura. No realiza merges, despliegues, autenti
 ## Cobertura automatizada preparada, todavía NO ejecutada
 
 - Chromium, Firefox, WebKit; resoluciones 320, 375, 768, 1024, 1440.
-- Siete rutas públicas, códigos HTTP, H1, overflow horizontal.
+- Once rutas públicas, códigos HTTP, H1, meta noindex y overflow horizontal.
 - Capturas a 375 y 1440 píxeles y reporte JSON fuera del repositorio.
 - Selector de etapa, cambio de perspectiva, pestañas, filtros y FAQ.
 - Preferencia de movimiento reducido.
@@ -33,3 +33,15 @@ El script es optativo; no se incorpora al pipeline ordinario y requiere una URL 
 
 - El script cubre 11 rutas (incluidas 4 fichas por módulo), valida exactamente un H1 por ruta y comprueba noindex de la vista previa salvo si GARCILOGA_EXPECT_INDEXABLE=1 se establece tras autorización de publicación.
 - También ejercita deep links ?etapa=solucion y ?area=soporte, navegación de pestañas por teclado con End y cierre del menú móvil mediante Escape.
+
+## Auditoría automática opcional y errores de JavaScript
+
+Esta herramienta registra excepciones JavaScript no capturadas de la página. Puede analizar accesibilidad con el paquete `@axe-core/playwright` instalado temporalmente **en un worktree aislado**, sin modificar `package.json` ni las dependencias del repositorio.
+
+- Instalar sólo en QA: `npm i --no-save --no-package-lock playwright @axe-core/playwright`.
+- Ejecutar con `GARCILOGA_RUN_AXE=1` además de `GARCILOGA_PREVIEW_BASE_URL=http://localhost:3000`.
+- La auditoría inspecciona once rutas con Chromium y ancho de 375 px, evaluando WCAG 2.0 y 2.1 (A y AA).
+- Las violaciones axe de gravedad `serious` y `critical` cuentan como fallos. Las restantes requieren inspección del reporte y revisión manual.
+- El reporte guarda identificadores de reglas, impacto y número de nodos afectados, sin copiar información personal ni contenidos de las páginas.
+
+**Estado:** script ampliado; auditoría axe y navegación real todavía no ejecutadas. La ejecución sigue bloqueada hasta contar con un entorno local o preview autorizado.
