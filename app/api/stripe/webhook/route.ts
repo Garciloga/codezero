@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import {randomUUID} from "node:crypto";
 import {stripeRuntimeMode} from "../../../../lib/stripe-payment-gates";
 import {stripePaidInvoiceBreakdown} from "../../../../lib/stripe-finance-invoice";
+import {canBindPaidCheckout} from "../../../../lib/stripe-owner-binding";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -140,6 +141,16 @@ export async function POST(req: Request) {
           if (error) throw error;
         }
       } else if (userId && validPlan && session.payment_status === "paid") {
+        const {data:boundProfile,error:boundError}=await admin.from("profiles")
+          .select("id,status,stripe_customer_id,stripe_subscription_id")
+          .eq("id",userId).maybeSingle();
+        const checkoutCustomer=customerIdOf(session.customer);
+        const checkoutSubscription=typeof session.subscription==="string"
+          ?session.subscription:session.subscription?.id??null;
+        if(boundError||!canBindPaidCheckout({
+          userId,referenceId:session.client_reference_id,customerId:checkoutCustomer,
+          subscriptionId:checkoutSubscription,profile:boundProfile
+        }))throw Error("STRIPE_CHECKOUT_IDENTITY_MISMATCH");
         const { error } = await admin
           .from("profiles")
           .update({
