@@ -1,4 +1,7 @@
 import Stripe from "stripe";
+import {randomUUID} from "node:crypto";
+import {stripeRuntimeMode} from "../../../../lib/stripe-payment-gates";
+import {stripePaidInvoiceBreakdown} from "../../../../lib/stripe-finance-invoice";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -29,6 +32,8 @@ function customerIdOf(value: Stripe.Subscription["customer"] | Stripe.Invoice["c
 export async function POST(req: Request) {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const stripeMode = stripeRuntimeMode(process.env);
+  if(!stripeMode)return new Response("Stripe environment unavailable",{status:503});
 
   if (!stripeSecretKey || !webhookSecret) {
     return new Response("Stripe not configured", { status: 503 });
@@ -48,59 +53,23 @@ export async function POST(req: Request) {
     return new Response("Invalid signature", { status: 400 });
   }
 
+  // Signed event mode must match the current isolated Stripe account mode.
+  if(Boolean(event.livemode)!==(stripeMode==="live"))
+    return new Response("Stripe event mode mismatch",{status:400});
   const admin = createAdminSupabase();
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
-    .from("stripe_webhook_events")
-    .select("event_id,status,attempts,updated_at")
-    .eq("event_id", event.id)
-    .maybeSingle();
-
-  if (existing?.status === "processed") {
-    return Response.json({ received: true, duplicate: true });
-  }
-
-  if (
-    existing?.status === "processing" &&
-    existing.updated_at &&
-    now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
-  ) {
-    return Response.json({ received: true, processing: true });
-  }
-
-  if (existing) {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (error) return new Response("Webhook claim failed", { status: 500 });
-  } else {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .insert({
-        event_id: event.id,
-        event_type: event.type,
-        status: "processing",
-        attempts: 1,
-        processed_at: null,
-        updated_at: nowIso,
-      });
-
-    if (error) {
-      if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
-      }
-      return new Response("Webhook claim failed", { status: 500 });
-    }
-  }
+  // One atomic event claim. Never acknowledge in-flight duplicates with 2xx;
+  // Stripe must retry if another worker has not committed the side effects.
+  const lease = randomUUID();
+  const {data:claim,error:claimError}=await admin.rpc("stripe_claim_webhook_event",{
+    p_event_id:event.id,p_event_type:event.type,p_claim:lease
+  });
+  if(claimError||!claim)return new Response("Webhook claim unavailable",{status:503});
+  if(claim==="processed")return Response.json({received:true,duplicate:true});
+  if(claim==="busy")return new Response("Webhook in progress",{status:503,headers:{"Retry-After":"15"}});
+  if(claim!=="claimed")return new Response("Invalid webhook claim",{status:503});
 
   try {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
@@ -133,7 +102,7 @@ export async function POST(req: Request) {
           if (month1 && month3) {
             const schedule = await stripe.subscriptionSchedules.create({
               from_subscription: subscriptionId,
-            });
+            },{idempotencyKey:`cz-ai-schedule-${event.id}`});
 
             if (schedule.current_phase) {
               const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
@@ -150,7 +119,7 @@ export async function POST(req: Request) {
                     metadata: { user_id: userId, addon_key: "ai_tutor", phase: "2+" },
                   },
                 ],
-              });
+              },{idempotencyKey:`cz-ai-schedule-update-${event.id}`});
               scheduleId = updatedSchedule.id;
             }
           }
@@ -304,6 +273,17 @@ export async function POST(req: Request) {
     if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
       const notifiedInvoice = event.data.object as Stripe.Invoice;
       const invoice = await stripe.invoices.retrieve(notifiedInvoice.id!);
+      if(event.type==="invoice.paid"){
+        // Do not equate payments, taxes, fees or CFDI: persist source amounts only.
+        const statement=stripePaidInvoiceBreakdown(invoice);
+        if(!statement)throw Error("STRIPE_FINANCE_RECONCILIATION_REQUIRED");
+        const {data:recorded,error:financeError}=await admin.rpc("finance_record_stripe_invoice",{
+          p_invoice_id:statement.invoiceId,p_customer_id:statement.customerId,
+          p_total_cents:statement.totalCents,p_base_cents:statement.baseCents,
+          p_tax_cents:statement.taxCents,p_paid_cents:statement.paidCents
+        });
+        if(financeError||recorded!==true)throw Error("STRIPE_FINANCE_LEDGER_UNAVAILABLE");
+      }
       const customerId = customerIdOf(invoice.customer);
       const invoiceLines = invoice.lines?.data ?? [];
       const aiTutorInvoice = invoiceLines.some((line) => {
@@ -329,30 +309,19 @@ export async function POST(req: Request) {
       }
     }
 
-    const { error: completeError } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processed",
-        processed_at: nowIso,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (completeError) throw completeError;
+    const {data:completed,error:completeError}=await admin.rpc("stripe_finish_webhook_event",{
+      p_event_id:event.id,p_claim:lease,p_success:true,p_error:null
+    });
+    if(completeError||completed!==true)throw Error("WEBHOOK_FINISH_FAILED");
 
     return Response.json({ received: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Webhook processing failed";
 
-    await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "failed",
-        last_error: message.slice(0, 1000),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("event_id", event.id);
+    // Fence failed updates too; stale workers cannot overwrite the next lease.
+    await admin.rpc("stripe_finish_webhook_event",{
+      p_event_id:event.id,p_claim:lease,p_success:false,p_error:message.slice(0,400)
+    });
 
     return new Response("Webhook processing failed", { status: 500 });
   }
