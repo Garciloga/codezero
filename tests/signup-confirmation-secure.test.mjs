@@ -54,9 +54,10 @@ test('callback removes all PKCE secrets from browser URL for each outcome',()=>{
     assert.ok(!result.headers.get('location').includes('one-use-code'));
   }
 });
-test('callback denies unsafe canonical URLs and cannot be redirected to injected origin',()=>{
+test('callback denies unsafe canonical URLs, missing public origins and injected hosts',()=>{
   for(const app of ['javascript:alert(1)','http://evil.example','https://a.example/#bad','https://a.example/?code=bad','https://alice:pass@a.example/']) {
     assert.equal(signupCallbackResponse(url,'verified',app).status,503);
   }
-  assert.equal(signupCallbackResponse('https://preview.example.test/auth/callback?code=secret','verified').headers.get('location'),'https://preview.example.test/login');
+  assert.equal(signupCallbackResponse('https://preview.example.test/auth/callback?code=secret','verified').status,503);
+  assert.equal(signupCallbackResponse('http://localhost:3000/auth/callback?code=secret','verified').headers.get('location'),'http://localhost:3000/login');
 });
