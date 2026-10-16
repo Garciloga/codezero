@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { signWebhook, verifyWebhookSignature, validateWebhookDestination,
-  makeOutboundWebhookHandler, makeIncomingWebhookConsumer } from "../lib/integration-engine/webhooks.mjs";
+  makeOutboundWebhookHandler, makeIncomingWebhookConsumer,
+  verifyRotatedWebhookSignature } from "../lib/integration-engine/webhooks.mjs";
 import { createIntegrationEngine, createMemoryIntegrationStore } from "../lib/integration-engine/core.mjs";
 
 const secret = "fixture-only-not-a-real-secret-0000000000000";
@@ -79,4 +80,36 @@ test("missing egress policy is configuration error and denied endpoints never lo
   assert.equal(checked,1);
   assert.equal(lookedUp,0);
   assert.equal(fetched,0);
+});
+
+test("vault-resolved key rotation honors explicit expiry and max 24h overlap",()=>{
+  const old="old-webhook-fixture-secret-00000000000";
+  const nowSeconds=10000;
+  const oldSig=signWebhook({secret:old,body,timestamp:nowSeconds});
+  const currentSig=signWebhook({secret,body,timestamp:nowSeconds});
+  const options={activeSecret:secret,previousSecret:old,previousValidUntilSeconds:nowSeconds+600,
+    body,nowSeconds};
+  assert.equal(verifyRotatedWebhookSignature({...options,signature:oldSig}),true);
+  assert.equal(verifyRotatedWebhookSignature({...options,signature:currentSig}),true);
+  assert.throws(()=>verifyRotatedWebhookSignature({...options,signature:oldSig,
+    previousValidUntilSeconds:nowSeconds-1}),{code:"INVALID_SIGNATURE"});
+  assert.throws(()=>verifyRotatedWebhookSignature({...options,signature:oldSig,
+    previousValidUntilSeconds:nowSeconds+90000}),{code:"INVALID_CONFIG"});
+  assert.throws(()=>verifyRotatedWebhookSignature({...options,signature:oldSig,
+    previousSecret:null}),{code:"INVALID_CONFIG"});
+});
+
+test("incoming webhook accepts prior signing key only within approved rotation window",async()=>{
+  const old="old-webhook-fixture-secret-00000000000";
+  const engine={publish:async(event)=>({accepted:true,runIds:[event.id]})};
+  const handler=makeIncomingWebhookConsumer({engine,providerId:"demo",
+    resolveSecret:async()=>({
+      activeSecret:secret,previousSecret:old,previousValidUntilSeconds:1500,
+    }),
+  });
+  const signature=signWebhook({secret:old,body,timestamp:1000});
+  assert.deepEqual(await handler({tenantId:"org-a",actor:{tenantId:"org-a"},
+    rawBody:body,signature,nowSeconds:1000}),{accepted:true,runIds:["demo.evt-1"]});
+  await assert.rejects(handler({tenantId:"org-a",actor:{tenantId:"org-a"},
+    rawBody:body,signature,nowSeconds:1600}),{code:"INVALID_SIGNATURE"});
 });
