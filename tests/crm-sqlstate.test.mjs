@@ -41,7 +41,10 @@ test("malformed SQLSTATE expectations are rejected before the query executes",as
 test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   const source=readFileSync("scripts/crm-db-check.mjs","utf8");
   const matches=[...source.matchAll(/await deniedWithSqlState\("([^"]+)",[\s\S]*?,"([A-Z0-9]{5})"\);/g)];
-  assert.ok(matches.length>=17,"expected all previously defined CRM negative cases");
+  assert.ok(matches.length>=19,"expected the full CRM negative/role-revocation cases");
+  const names=matches.map(([,name])=>name);
+  assert.ok(names.includes("supervisor cannot update CRM accounts"));
+  assert.ok(names.includes("downgraded manager cannot insert CRM accounts"));
   for(const [,name,state] of matches) {
     assert.ok(name.length>8);
     assert.match(state,/^[A-Z0-9]{5}$/);
