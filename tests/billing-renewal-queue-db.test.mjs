@@ -139,10 +139,23 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    const row=(await db.query('select status from public.billing_seat_reduction_intents where id=$1',[x.request2])).rows[0];
    assert.equal(row.status,'needs_reconciliation');
   });
+  await t.test('known schedule ID is retained when Stripe readback is inconclusive',async()=>{
+   // An unknown response must not discard an ID observed from Stripe.
+   await db.query("update public.billing_seat_reduction_intents set status='cancelled' where id=$1",[x.request2]);
+   const req='b240ea22-2222-4222-8222-222222222223';
+   const token='b250ea22-2222-4222-8222-222222222223';
+   assert.equal(await rpc(enqueue,args(req,x.org2,x.actor2,'sub_bbb222',5)),req);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[req,token]),true);
+   await mustReject(()=>rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[req,token,'not_schedule',false]),'INVALID_STRIPE_SCHEDULE');
+   assert.equal(await rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[req,token,'sub_sched_known223',false]),true);
+   const state=(await db.query('select status,schedule_id,last_error_code from public.billing_seat_reduction_intents where id=$1',[req])).rows[0];
+   assert.deepEqual(state,{status:'needs_reconciliation',schedule_id:'sub_sched_known223',last_error_code:'STRIPE_OUTCOME_UNKNOWN'});
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[req,x.claim1]),false);
+  });
   await t.test('late invitation after Stripe schedule creation flags reconciliation',async()=>{
    // Fixture-only operator override: previous unknown-outcome intent is
    // manually retired before this independent test case.
-   await db.query("update public.billing_seat_reduction_intents set status='cancelled' where id=$1",[x.request2]);
+   await db.query("update public.billing_seat_reduction_intents set status='cancelled' where stripe_subscription_id='sub_bbb222' and status='needs_reconciliation'");
    const req='b240ea22-2222-4222-8222-222222222224';
    const token='b250ea22-2222-4222-8222-222222222224';
    assert.equal(await rpc(enqueue,args(req,x.org2,x.actor2,'sub_bbb222',5)),req);
