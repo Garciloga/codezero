@@ -450,3 +450,31 @@ El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**;
 1. Ejecutar `node scripts/crm-test.mjs --database` contra instancia PostgreSQL desechable en checkout privado autorizado.
 2. Validar typecheck y build de Next.js con dependencias y abrir las pantallas de cuentas, leads, pipeline y reportes con roles y empresas A/B.
 3. No declarar `terminado` ni porcentaje 100% sin evidencias de estas verificaciones integrales.
+
+## Continuación CRM · exportación CSV robusta y auditoría paginada (2026-10-16)
+
+### Recuperación y aislamiento
+- Punto de partida verificado: `b5a77d968f8a70195b2aaa25a761eae5a38ddabc` (140 commits delante de `main`, ninguno detrás).
+- HEAD de funcionalidades y pruebas antes de este checkpoint: `4ae753d24dec6b20c62ac10539cb556492cdcae8` (147 delante, 0 detrás, 37 rutas exclusivamente CRM).
+- No se modificaron los otros frentes, scripts globales, `main`, PR #76 ni los entornos de producción/QA compartida. Ningún despliegue o merge.
+
+### Correcciones de exportación comercial
+1. `lib/crm/reports.ts` elimina o neutraliza caracteres invisibles de formato Unicode (`U+00AD`, `U+034F`, `U+061C`, `U+180E`, `U+200B–U+200F`, `U+2060–U+206F`, `U+FEFF`) además de controles, bidi y CRLF. Después aplica protección habitual para prefijos de fórmulas (`=,+,-,@` y variantes fullwidth).
+2. `tests/crm-reports.test.mjs` agrega dos casos sobre fórmulas ocultas, límites de columna e invariantes CSV, manteniendo Unicode visible y cifras originales.
+3. La API `app/api/crm/report/route.ts` conserva lista cerrada de reportes/columnas, 500 registros por archivo, consulta por tenant y descarga con `no-store`; no se modifican API ni permisos.
+
+### Nueva consulta integral de auditoría
+1. `lib/crm/audit-filters.ts`: acepta exclusivamente los diez tipos de entidades CRM realmente auditadas, eventos `INSERT/UPDATE` o todos y páginas `0..9999`; valida parámetros y recrea URLs conservando tenant y filtros.
+2. `app/crm/audit/page.tsx`: ruta dinámica de lectura, con sesión/correo verificado, pertenencia a organización activa y permiso de lectura CRM. Consulta `crm_audit` solamente con `organization_id`, filtros exactos y orden estable `occurred_at/id`; paginación de 50 eventos + uno de lookahead. Muestra únicamente campos del registro de auditoría permitidos, sin actor_id ni búsqueda de emails/notas. Enlaces de cuentas/leads se mantienen bajo el contexto del tenant.
+3. `app/crm/page.tsx`: enlace desde la auditoría reciente (20 eventos) al histórico completo.
+4. `tests/crm-audit.test.mjs`: seis pruebas de allowlists, inyección, paginación, auth, tenant, navegación y minimización de datos; incluido en `scripts/crm-test.mjs` exclusivo de este frente.
+
+### Verificación y límites
+- **11/11 casos focalizados PASS** usando exactamente el código de GitHub: cinco de CSV y seis de auditoría, con TypeScript retirado solo en memoria y utilidades URL reemplazadas en el comprobador V8 (no en GitHub).
+- En los últimos ciclos ya existían casos PGlite, pero **siguen sin ejecución**: falta checkout privado autenticado con dependencias instaladas para ejecutar `node scripts/crm-test.mjs --database`, `npm run typecheck`, `npm run build` y E2E.
+- No declarar 100%/terminado, certificación de RLS PostgreSQL, E2E o build a partir de pruebas V8 focalizadas.
+
+### Próxima puerta técnica
+1. Ejecutar todas las pruebas CRM sobre checkout con PGlite/PostgreSQL local efímero, incluyendo SQLSTATE, roles, `SECURITY INVOKER`, FK y conversiones idempotentes.
+2. Verificar typecheck y build Next y recorridos de auditoría, leads, cuentas, pipeline y exportación con roles y dos organizaciones de pruebas.
+3. Medir rendimiento del historial profundo y buscar posible paginación por cursor en conjuntos grandes antes del lanzamiento empresarial. Conservar rama aislada y Zona de abordaje intacta.
