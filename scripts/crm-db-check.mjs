@@ -25,15 +25,24 @@ async function actingAs(user,fn) {
     throw error;
   }
 }
-async function denied(label,operation) {
-  await assert.rejects(operation,label);
-  passed++;
-  console.log("PASS",label);
-}
 async function verified(label,operation) {
   await operation();
   passed++;
   console.log("PASS",label);
+}
+/**
+ * A generic rejected promise is not enough for a security test: a missing
+ * table, bad fixture or syntax error must not masquerade as denied access.
+ * Match PostgreSQL SQLSTATE to the restriction the test expects.
+ */
+async function deniedWithSqlState(label,operation,expectedCode) {
+  let received;
+  try { await operation(); }
+  catch (error) { received = error; }
+  assert.ok(received, label + ": expected a SQL rejection");
+  assert.equal(received.code,expectedCode,label + ": wrong SQLSTATE: " + String(received.code));
+  passed++;
+  console.log("PASS",label,"SQLSTATE",expectedCode);
 }
 
 try {
@@ -101,20 +110,20 @@ try {
   await verified("supervisor is read-only",async()=>{
     assert.equal((await actingAs(uid(2),()=>db.query("select id from public.crm_leads"))).rows.length,1);
   });
-  await denied("supervisor cannot add leads",()=>actingAs(uid(2),()=>db.query(
+  await deniedWithSqlState("supervisor cannot add leads",()=>actingAs(uid(2),()=>db.query(
     "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Empresa','Persona',$2)",
     [orgA,uid(2)]
-  )));
+  )),"42501");
   await verified("learner has no CRM access",async()=>{
     assert.equal((await actingAs(uid(3),()=>db.query("select id from public.crm_leads"))).rows.length,0);
   });
   await verified("deactivated membership loses CRM read and insert immediately",async()=>{
     await db.query("update public.organization_memberships set active=false where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
-    await denied("disabled CRM manager cannot create lead",()=>actingAs(uid(5),()=>db.query(
+    await deniedWithSqlState("disabled CRM manager cannot create lead",()=>actingAs(uid(5),()=>db.query(
       "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Otro cliente','Persona Nuevo',$2)",
       [orgA,uid(5)]
-    )));
+    )),"42501");
     await db.query("update public.organization_memberships set active=true where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
   });
@@ -127,23 +136,23 @@ try {
   await verified("unconfirmed email blocks direct CRM reads and writes despite active role",async()=>{
     await db.query("update auth.users set email_confirmed_at=null where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
-    await denied("unconfirmed manager cannot insert CRM lead",()=>actingAs(uid(5),()=>db.query(
+    await deniedWithSqlState("unconfirmed manager cannot insert CRM lead",()=>actingAs(uid(5),()=>db.query(
       "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Empresa no verificada','Contacto',$2)",
       [orgA,uid(5)]
-    )));
+    )),"42501");
     await db.query("update auth.users set email_confirmed_at=now() where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
   });
-  await denied("lead INSERT cannot forge a preconverted state",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("lead INSERT cannot forge a preconverted state",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_leads(organization_id,company_name,contact_name,status,converted_at,converted_account_id,created_by) values($1,'Fake','Client','converted',now(),$2,$3)",
     [orgA,uid(101),uid(1)]
-  )));
-  await denied("lead cannot bypass conversion by changing status",()=>actingAs(uid(1),()=>db.query(
+  )),"42501");
+  await deniedWithSqlState("lead cannot bypass conversion by changing status",()=>actingAs(uid(1),()=>db.query(
     "update public.crm_leads set status='converted' where id=$1",[lead]
-  )));
-  await denied("tenant B cannot convert tenant A lead",()=>actingAs(uid(4),()=>db.query(
+  )),"23514");
+  await deniedWithSqlState("tenant B cannot convert tenant A lead",()=>actingAs(uid(4),()=>db.query(
     "select public.crm_convert_lead($1,$2)",[orgB,lead]
-  )));
+  )),"P0002");
 
   let account;
   await verified("conversion inserts one account and one contact atomically",async()=>{
@@ -171,17 +180,17 @@ try {
     await actingAs(uid(1),()=>db.query(
       "update public.crm_leads set status='disqualified' where organization_id=$1 and id=$2",[orgA,rejected]
     ));
-    await denied("disqualified lead conversion is forbidden",()=>actingAs(uid(1),()=>db.query(
+    await deniedWithSqlState("disqualified lead conversion is forbidden",()=>actingAs(uid(1),()=>db.query(
       "select public.crm_convert_lead($1,$2)",[orgA,rejected]
-    )));
+    )),"22023");
     assert.equal((await actingAs(uid(1),()=>db.query(
       "select count(*)::integer as amount from public.crm_accounts where organization_id=$1",[orgA]
     ))).rows[0].amount,1);
   });
-  await denied("converted lead cannot revert to an unconverted status",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("converted lead cannot revert to an unconverted status",()=>actingAs(uid(1),()=>db.query(
     "update public.crm_leads set status='qualified' where organization_id=$1 and id=$2",
     [orgA,lead]
-  )));
+  )),"23514");
   await verified("pipeline view preserves exact decimal types and tenant isolation",async()=>{
     await actingAs(uid(1),()=>db.query(
       "insert into public.crm_opportunities(organization_id,account_id,title,stage,amount_cents,currency,opportunity_type,created_by) values($1,$2,'New order','proposal',25000,'USD','new_business',$3)",
@@ -217,17 +226,17 @@ try {
       [orgA]
     ))).rows.length,0);
   });
-  await denied("CRM opportunity currency constraints reject unsupported ISO codes",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("CRM opportunity currency constraints reject unsupported ISO codes",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_opportunities(organization_id,account_id,title,amount_cents,currency,created_by) values($1,$2,'Moneda inválida',1234,'EUR',$3)",
     [orgA,account,uid(1)]
-  )));
-  await denied("FK prevents cross-tenant contacts",()=>actingAs(uid(4),()=>db.query(
+  )),"23514");
+  await deniedWithSqlState("FK prevents cross-tenant contacts",()=>actingAs(uid(4),()=>db.query(
     "insert into public.crm_contacts(organization_id,account_id,full_name,created_by) values($1,$2,'Intruso',$3)",
     [orgB,account,uid(4)]
-  )));
-  await denied("organization_id is immutable",()=>actingAs(uid(1),()=>db.query(
+  )),"23503");
+  await deniedWithSqlState("organization_id is immutable",()=>actingAs(uid(1),()=>db.query(
     "update public.crm_accounts set organization_id=$1 where id=$2",[orgB,account]
-  )));
+  )),"P0001");
 
   const milestone=(await actingAs(uid(1),()=>db.query(
     "insert into public.crm_onboarding_milestones(organization_id,account_id,milestone_code,created_by) values($1,$2,'kickoff',$3) returning id",
@@ -243,10 +252,10 @@ try {
     ))).rows[0];
     assert.equal(reopened.completed_at,null);
   });
-  await denied("duplicate milestone code is prevented",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("duplicate milestone code is prevented",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_onboarding_milestones(organization_id,account_id,milestone_code,created_by) values($1,$2,'kickoff',$3)",
     [orgA,account,uid(1)]
-  )));
+  )),"23505");
   await verified("tenant B cannot see onboarding",async()=>{
     assert.equal((await actingAs(uid(4),()=>db.query("select id from public.crm_onboarding_milestones"))).rows.length,0);
   });
@@ -273,16 +282,16 @@ try {
     ))).rows;
     assert.equal(rows.length,2);
   });
-  await denied("raw client cannot spoof a CRM automation key",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("raw client cannot spoof a CRM automation key",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_tasks(organization_id,account_id,title,automation_key,created_by) values($1,$2,'Falso','renewal:spoof',$3)",
     [orgA,account,uid(1)]
-  )));
-  await denied("supervisor cannot run privileged playbooks",()=>actingAs(uid(2),()=>db.query(
+  )),"42501");
+  await deniedWithSqlState("supervisor cannot run privileged playbooks",()=>actingAs(uid(2),()=>db.query(
     "select public.crm_generate_playbook_tasks($1,$2)",[orgA,account]
-  )));
-  await denied("other tenant cannot trigger a CRM playbook",()=>actingAs(uid(4),()=>db.query(
+  )),"42501");
+  await deniedWithSqlState("other tenant cannot trigger a CRM playbook",()=>actingAs(uid(4),()=>db.query(
     "select public.crm_generate_playbook_tasks($1,$2)",[orgA,account]
-  )));
+  )),"42501");
   await verified("audit is visible only to tenant A",async()=>{
     const a=(await actingAs(uid(1),()=>db.query("select id from public.crm_audit"))).rows;
     const b=(await actingAs(uid(4),()=>db.query("select id from public.crm_audit"))).rows;
@@ -316,9 +325,9 @@ try {
     assert.equal((await actingAs(uid(4),()=>db.query("select * from public.crm_account_evidence"))).rows.length,0);
     assert.equal((await actingAs(uid(3),()=>db.query("select * from public.crm_adoption_observations"))).rows.length,0);
   });
-  await denied("observations remain append-only even for CRM owners",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("observations remain append-only even for CRM owners",()=>actingAs(uid(1),()=>db.query(
     "update public.crm_adoption_observations set adoption_percent=100 where account_id=$1",[account]
-  )));
+  )),"42501");
   await verified("onboarding summary counts all milestones",async()=>{
     const row=(await actingAs(uid(1),()=>db.query(
       "select milestone_count,completed_count from public.crm_onboarding_summary where account_id=$1",[account]
@@ -326,9 +335,9 @@ try {
     assert.equal(row.milestone_count,1);
     assert.equal(row.completed_count,0);
   });
-  await denied("direct audit log writes are never authorized",()=>actingAs(uid(1),()=>db.query(
+  await deniedWithSqlState("direct audit log writes are never authorized",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_audit(organization_id,entity_type,entity_id,event_type) values($1,'fake',$2,'INSERT')",[orgA,lead]
-  )));
+  )),"42501");
 
   await verified("inactive organization immediately loses CRM access",async()=>{
     await db.query("update public.organizations set active=false where id=$1",[orgA]);
