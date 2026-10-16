@@ -136,3 +136,19 @@ Se creó `scripts/enterprise-qa-server-key-check.mjs` con prueba HEAD read-only 
 **Pendiente de intervención legítima y acotada:** el conector Supabase disponible puede listar publishable keys pero **no recuperar/provisionar server secret**. El titular debe utilizar **Supabase QA → Settings → API Keys** para obtener/crear una clave de servidor vigente e ingresarla en la variable cifrada **SUPABASE_SECRET_KEY** para la rama de Vercel **qa/enterprise-integrated-20261016** (solo Preview). Nunca pegarla en chat, Git o Notion. Una vez actualizada, desplegar manualmente y comprobar 200 en el preflight y `/api/health`; recién entonces reanudar autenticación empresarial E2E.
 
 **Criterio de aceptación sin cambio:** cero de 35 E2E integrales certificados. La cobertura funcional pública previa permanece válida en el SHA probado, pero no resuelve las dependencias del backend autenticado.
+
+## Tres navegadores reales: Chromium, Firefox, WebKit — 16/oct/2026
+
+**Evidencia nueva, de aplicación real (sin mocks):** la preview protegida con Vercel SSO fue probada mediante Playwright 1.62.1 desde un Vercel Sandbox separado contra el despliegue que seguía **READY**, SHA `3dfd566e0b68b511e21bff1a4dd967431d4dd9cf`. Para cada motor se corrieron 13 comprobaciones iniciales y, después de crear y verificar el runner versionado `scripts/enterprise-qa-cross-browser-e2e.mjs`, **14/14** en el **mismo motor**:
+- Chromium: **14/14 PASS**.
+- Firefox: **14/14 PASS**.
+- WebKit (motor de Safari): **14/14 PASS**.
+- Total: **42/42 comprobaciones de visitantes** del runner versionado, **0 FAIL**.
+- Cada motor verificó acceso autorizado a la preview, HTTP 200 y `h1` visible en seis páginas (`/`, `/login`, `/pricing`, `/companies`, `/programas`, `/contact`), sin scroll horizontal con viewport **390×844**.
+- También verificó la CTA de registro, los tres botones de la demo empresarial accesibles con foco de teclado + tecla Enter y `aria-pressed=true`, redirección a login de las tres páginas privadas (`/dashboard`, `/profile`, `/teams`), sin excepciones JavaScript ni tráfico a orígenes ajenos autorizados.
+
+**Código y verificación del runner:** se agregaron `scripts/enterprise-qa-cross-browser-e2e.mjs` y `tests/enterprise-qa-cross-browser.test.mjs`. **4/4 tests Node PASS**, ejecutados en el mismo sandbox, sobre validación del host, SSO, motores permitidos y rechazo de producción. La compilación de QA y el workflow manual incluyen estos tests; el workflow cuenta con nuevo interruptor `run_cross_browser` **apagado por defecto** para instalar los tres motores y ejecutarlos solo tras autorización y disponibilidad del secreto temporal de SSO. **No se ejecutó GitHub Actions** por su bloqueo de cuota.
+
+**Alcance y límites:** la prueba es navegador real de **visitante**, no un login Supabase Auth como usuario real. El control de base de datos `/api/health` está expresamente fuera de las 42 comprobaciones y permanece en 503 por la clave P0 [#130](https://github.com/Garciloga/codezero/issues/130). No marcar **X-04** ni **PUB-03** como E2E empresarial completo; todavía faltan el gate del sistema, autenticación, permisos tenant y demás criterios de la matriz **0/35 certificados**. No se implementaron ni tocaron Stripe, emails, tablas o producción.
+
+**Gobernanza:** solo cambios en la rama Draft del PR #129. El código nuevo no se desplegó ni se ejecutó en producción; el resultado de navegador corresponde a SHA `3dfd566`, no al SHA posterior del PR.
