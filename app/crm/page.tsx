@@ -311,6 +311,22 @@ export default async function CRMPage({
     </section>
 
     <section className="card">
+      <h2>Reportes descargables</h2>
+      <p>Exportación por empresa de hasta 500 registros por archivo, ordenados por fecha de creación. Para registros anteriores, utiliza la siguiente página. Los importes se exportan en centavos y su moneda sin conversiones implícitas.</p>
+      <form method="get" action="/api/crm/report">
+        <HiddenOrg id={org}/>
+        <label>Reporte <select name="report" defaultValue="accounts">
+          <option value="accounts">Cuentas</option><option value="leads">Leads</option>
+          <option value="contacts">Contactos</option><option value="opportunities">Oportunidades</option>
+          <option value="tasks">Tareas</option><option value="success_plans">Planes de éxito</option>
+          <option value="milestones">Onboarding</option><option value="activities">Interacciones</option>
+        </select></label>{" "}
+        <label>Página <input type="number" name="page" min={0} max={9999} step={1} defaultValue={0} required/></label>{" "}
+        <button type="submit">Descargar CSV</button>
+      </form>
+    </section>
+
+    <section className="card">
       <h2>Auditoría CRM (20 eventos recientes)</h2>
       {audit.length?<ul>{audit.map(a=><li key={a.id}>{new Date(a.occurred_at).toLocaleString("es-MX")} · {a.entity_type} · {a.event_type}
         {Object.entries(a.changes??{}).length>0&&<ul>{Object.entries(a.changes).map(([field,change])=><li key={field}>{field}: {String(change.before??"—")} → {String(change.after??"—")}</li>)}</ul>}
