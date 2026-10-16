@@ -28,7 +28,10 @@ function archive(input: Uint8Array): Map<string, Buffer> {
     if (at > end || local + 30 > start || b.readUInt32LE(local) !== 0x04034b50 ||
         b.readUInt16LE(local + 8) !== method) BAD();
     if (name.endsWith("/")) continue;
-    const pos = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
+    const localNameSize = b.readUInt16LE(local + 26);
+    const localExtraSize = b.readUInt16LE(local + 28);
+    const pos = local + 30 + localNameSize + localExtraSize;
+    if (pos > start || b.subarray(local + 30, local + 30 + localNameSize).toString("utf8") !== name) BAD();
     if (pos < local || pos + packed > start) BAD();
     let decoded: Buffer;
     try {
