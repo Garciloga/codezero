@@ -85,3 +85,16 @@ Los dos SQL existentes continúan como borradores no aplicados. No se actualizó
 **Pruebas/estado real:** GitHub Actions venía fallando antes de asignar runner, con cero pasos; comprobar la última ejecución sobre la SHA exacta. Los borradores SQL reparados todavía NO han sido aplicados ni validados en PGlite/PostgreSQL desechable. Todos los contratos hacia Identidad y Facturación son señales/dobles de prueba, no integraciones reales. No declarar el frente terminado.
 
 **Siguientes prioridades:** 1) ejecutar Node/TypeScript y PGlite aislado, resolver fallos; 2) probar concurrencia/RLS 2 empresas; 3) completar contrato de aceptación verificada con Identidad y contrato de bajas que no afecte a otras empresas; 4) UI E2E real/Android y pruebas de XLSX genuinos; 5) checklist completo de permisos, histórico, licencias y exportaciones. Ante «Continúa», leer este checkpoint y HEAD antes de desarrollar; no repetir ni modificar otros dominios.
+
+## Ciclo 16/oct/2026: aceptación de Identidad verificada y atomicidad en memoria
+
+- Rama aislada workstream/hr-employees. No merges, despliegues ni modificaciones de Supabase/Stripe/Auth.
+- lib/hr-employees/domain.ts: markInvitationAccepted ahora exige comprobante completo, versionado, vinculado a empresa/empleado/correo y solicitud de invitación, validado por un callback de Identidad; sin callback, rechaza todas las confirmaciones.
+- Se añadió atomic() con rollback de cambios de expedientes, historial y eventos de licencias si falla un ID durante edición, aceptación, solicitud masiva, baja, reactivación o activación.
+- lib/hr-employees/invitations.ts: rechaza UUID inválidos, identificadores de empleado duplicados y correos no canónicos antes del handoff con Identidad.
+- Tests adicionales en tests/hr-employees-domain.test.mjs y tests/hr-employees-invitations.test.mjs para comprobantes falsos, cruce de empresas, versiones caducadas y fallos inyectados de auditoría.
+- Verificación puntual mediante cuerpo de markInvitationAccepted obtenido del commit de GitHub con dependencias simuladas: 8/8 comprobaciones aprobadas. No es la suite de Node ni typecheck.
+- GitHub Actions sigue sin asignar runner: la última ejecución sobre el HEAD previo terminó en failure antes de cualquier paso.
+
+Pendientes prioritarios: ejecutar suite real, solucionar defectos de los nuevos tests, ejecutar borradores SQL con PGlite aislado, probar RLS/concurrencia entre empresas, validar el contrato con el dueño de Identidad sin aceptar tokens construidos por personal de HR, E2E móvil.
+Ante Continúa continuar solo Frente 2 a partir del HEAD y checkpoint; nunca declarar terminado sin evidencia integral.
