@@ -1,21 +1,8 @@
 name: Garciloga Visual QA
 
+# Manual only while the account cannot allocate GitHub-hosted runners.
+# Re-enable PR triggers after GitHub Actions quota/runner availability is verified.
 on:
-  pull_request:
-    branches:
-      - release/visual-exhibition-20261015
-      - release/zona-de-abordaje-20261013
-    paths:
-      - 'app/(public)/**'
-      - 'app/launch-visual.css'
-      - 'app/public-design.css'
-      - 'public/recorrido/**'
-      - 'public/experience-center/**'
-      - 'tests/recorrido*.test.mjs'
-      - 'tests/experience-center-static.test.mjs'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/visual-qa.yml'
   workflow_dispatch:
 
 permissions:

@@ -122,6 +122,10 @@ function equipos() {
 }
 
 function crm() {
+  if (!adminOnly()) {
+    return heading("CRM · Vista de demostración", "El pipeline completo es ilustrativo y solo está disponible para el perfil administrador.", "Acceso restringido · demo") +
+      `<article class="card"><h2>Pipeline disponible para administración</h2><p>Esta vista demuestra una separación de permisos. No hay datos de clientes reales, contratos ni oportunidades comerciales activas.</p><button type="button" class="button outline" data-route="inicio">Regresar al inicio</button></article>`;
+  }
   const won = state.deals.filter(d => d.stage === "Ganado").length;
   return heading("Un CRM conectado a tu operación", "Mueve oportunidades ficticias de una etapa a la siguiente y conoce la estructura del pipeline.", "CRM · demo") +
     `<div class="grid">${card("Oportunidades", state.deals.length, "Cuentas inventadas")}
@@ -222,6 +226,7 @@ document.addEventListener("click", (event) => {
       state = deactivatePerson(state, id, reason);
       note("Baja simulada. Se actualizó la cantidad de licencias para renovar.");
     } else if (action === "move") {
+      if (!adminOnly()) throw new RangeError("Solo el administrador puede mover oportunidades del CRM.");
       state = moveOpportunity(state, id);
       note("Oportunidad avanzada en la demostración.");
     } else if (action === "activate-invite") {

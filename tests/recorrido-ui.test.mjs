@@ -152,6 +152,12 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   action("assign", "c2");
   assert.match(elements["#flash"].textContent, /fuera de tu equipo/);
   assert.equal(runtime.state().people.find(p => p.id === "p3").courses.includes("c2"), false);
+  navigate("crm");
+  assert.match(elements["#content"].innerHTML, /Pipeline disponible para administración/);
+  assert.doesNotMatch(elements["#content"].innerHTML, /Lumen \(ficticia\)|18,500/);
+  action("move", "d1");
+  assert.match(elements["#flash"].textContent, /Solo el administrador/);
+  assert.equal(runtime.state().deals.find(d => d.id === "d1").stage, "Propuesta");
   navigate("finanzas");
   assert.match(elements["#content"].innerHTML, /solo para tu equipo de Customer Success/);
   assert.match(elements["#content"].innerHTML, /Asientos activos/);
@@ -164,6 +170,11 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   navigate("equipos");
   assert.match(elements["#content"].innerHTML, /Ana Torres/);
   assert.doesNotMatch(elements["#content"].innerHTML, /Leo Cruz|Mar Vega/);
+  navigate("crm");
+  assert.match(elements["#content"].innerHTML, /Pipeline disponible para administración/);
+  assert.doesNotMatch(elements["#content"].innerHTML, /Punto Norte \(ficticia\)/);
+  action("move", "d2");
+  assert.match(elements["#flash"].textContent, /solo lectura/);
   navigate("finanzas");
   assert.match(elements["#content"].innerHTML, /Vista no disponible para colaboradores/);
   assert.doesNotMatch(elements["#content"].innerHTML, /Total hipotético/);
