@@ -207,11 +207,18 @@ grant all on public.notification_email_daily_quota,public.notification_email_quo
 create or replace function public.reserve_notification_email_quota(
  p_id uuid,p_attempt integer
 ) returns text language plpgsql security invoker set search_path='' as $fn$
-declare actor_id uuid; utc_day date; tally integer;
+declare actor_id uuid; utc_day date; tally integer; lease_started timestamptz;
 begin
  if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
  if p_id is null or p_attempt not between 1 and 5 then raise exception 'INVALID_QUOTA_REQUEST';end if;
- -- Protect against a stale/replayed reservation and serialize this specific claimed attempt.
+ -- Lock the exact attempt first. The worker must NOT contact the provider when
+ -- its 15-minute lease has expired or another worker has reclaimed this job.
+ select q.locked_at into lease_started
+ from public.notification_email_outbox q
+ where q.id=p_id and q.attempts=p_attempt and q.status='sending'
+ for update;
+ if lease_started is null or lease_started<=now()-interval '15 minutes'
+ then return 'stale_claim';end if;
  -- Recheck consent, activity, tenant membership and suppression inside the quota
  -- transaction, not only in application-level snapshots before rendering.
  select q.user_id into actor_id

@@ -2,6 +2,7 @@ import 'server-only';
 import {createAdminSupabase} from './admin';
 import {sendNotificationEmail} from './notification-email-adapters.mjs';
 import {notificationFailureDisposition} from './notification-email-failures.mjs';
+import {notificationQuotaDisposition} from './notification-email-quota-policy.mjs';
 import {
  validNotificationOrganization,scheduledNotificationAt,canDeliverNotificationOrganization,
  validNotificationLocale,renderNotificationOverride
@@ -80,7 +81,7 @@ async function markFailed(admin:ReturnType<typeof createAdminSupabase>,job:Claim
   last_error_code:code
  });
 }
-export type EmailDispatchSummary={claimed:number;accepted:number;simulated:number;suppressed:number;retried:number;failed:number};
+export type EmailDispatchSummary={claimed:number;accepted:number;simulated:number;suppressed:number;retried:number;stale:number;failed:number};
 /** Authenticated backend batch. 2xx from provider means *accepted*, not delivered.
  * The code deliberately defaults to dry_run; provider use requires explicit later activation.
  */
@@ -89,7 +90,7 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
  const admin=createAdminSupabase();
  const {data:batch,error}=await admin.rpc('claim_notification_email_batch',{p_limit:10});
  if(error||!Array.isArray(batch))throw Error('EMAIL_QUEUE_UNAVAILABLE');
- const result:EmailDispatchSummary={claimed:batch.length,accepted:0,simulated:0,suppressed:0,retried:0,failed:0};
+ const result:EmailDispatchSummary={claimed:batch.length,accepted:0,simulated:0,suppressed:0,retried:0,stale:0,failed:0};
  const origin=safeOrigin(process.env.NEXT_PUBLIC_APP_URL);
  for(const job of batch as ClaimedEmail[]){
   try{
@@ -139,11 +140,14 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     p_id:job.id,p_attempt:job.attempts
    });
    if(quotaError)throw Error('QUOTA_UNAVAILABLE');
-   if(!['reserved','quota_exhausted','ineligible'].includes(reserved))throw Error('QUOTA_UNAVAILABLE');
-   if(reserved!=='reserved'){
-    // A revoked membership or opt-out is not a quota exhaustion.
-    const reason=reserved==='ineligible'?'ELIGIBILITY_CHANGED':'DAILY_LIMIT';
-    if(!await updateClaim(admin,job,'suppressed',{last_error_code:reason}))throw Error('UPDATE_FAILED');
+   const quota=notificationQuotaDisposition(reserved);
+   if(quota.action==='retry')throw Error('QUOTA_UNAVAILABLE');
+   if(quota.action==='skip'){
+    // Leave a lost lease untouched: another worker may already own the next attempt.
+    result.stale++;continue;
+   }
+   if(quota.action==='suppress'){
+    if(!await updateClaim(admin,job,'suppressed',{last_error_code:quota.errorCode}))throw Error('UPDATE_FAILED');
     result.suppressed++;continue;
    }
    const sent=await sendNotificationEmail({id:job.id,recipient:recipient!,subject:rendered.subject,text:rendered.text});

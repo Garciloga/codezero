@@ -28,7 +28,7 @@ test('SQL draft applies; per-user atomic reservations stop at 10',async()=>{
  const db=await setup();
  try{
   for(let i=0;i<ids.length;i++)await db.query(
-   "insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts) values ($1,$2,$3,$4,'ticket','sending',1)",
+   "insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts,locked_at) values ($1,$2,$3,$4,'ticket','sending',1,now())",
    [ids[i],user,org,'test-queue:'+i]);
   await db.exec('set role service_role');
   const verdicts=[];
@@ -123,7 +123,7 @@ test('atomic quota requires opt-in, organization membership and no suppression',
  const db=await setup();
  try{
   const job=ids[0];
-  await db.query("insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts) values($1,$2,$3,'eligibility:1','ticket','sending',1)",[job,user,org]);
+  await db.query("insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts,locked_at) values($1,$2,$3,'eligibility:1','ticket','sending',1,now())",[job,user,org]);
   await db.exec('set role service_role');
   const reserve=async()=> (await db.query('select public.reserve_notification_email_quota($1::uuid,1) as ok',[job])).rows[0].ok;
   await db.query('update public.notification_email_preferences set opted_in=false where user_id=$1',[user]);
@@ -196,5 +196,28 @@ test('deduplication distinguishes tenant IDs and treats a missing tenant consist
   );
   assert.equal(rows.length,4);
   assert.equal(rows.filter(r=>r.event_key==='same-event:1').length,3);
+ }finally{await db.close();}
+});
+
+test('lease expiration prevents quota reservation and cannot be used to send',async()=>{
+ const db=await setup();
+ try{
+  const id=ids[0];
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts,locked_at) values($1,$2,$3,'expired-lease:1','ticket','sending',1,now()-interval '16 minutes')",
+   [id,user,org]
+  );
+  await db.exec('set role service_role');
+  const reserve=async(attempt=1)=>(await db.query(
+   'select public.reserve_notification_email_quota($1::uuid,$2::integer) as status',[id,attempt]
+  )).rows[0].status;
+  assert.equal(await reserve(),'stale_claim','expired reservation is refused');
+  assert.equal(await reserve(2),'stale_claim','different attempt is refused');
+  let counts=await db.query('select count(*)::integer as n from public.notification_email_quota_reservations');
+  assert.equal(counts.rows[0].n,0,'no quota reservation may occur');
+  await db.query('update public.notification_email_outbox set locked_at=now() where id=$1',[id]);
+  assert.equal(await reserve(),'reserved','the same still-owned lease can be validated when renewed');
+  counts=await db.query('select reserved_count from public.notification_email_daily_quota where user_id=$1',[user]);
+  assert.equal(counts.rows[0].reserved_count,1);
  }finally{await db.close();}
 });

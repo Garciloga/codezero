@@ -101,8 +101,8 @@ test('quota reservations are atomic and scoped to a single claimed attempt',()=>
  const worker=read('lib/notification-email-server.ts');
  const draft=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
  assert.match(worker,/rpc\('reserve_notification_email_quota'/);
- assert.match(worker,/reserved!=='reserved'/);
- assert.match(worker,/ELIGIBILITY_CHANGED/);
+ assert.match(worker,/notificationQuotaDisposition\(reserved\)/);
+ assert.match(read('lib/notification-email-quota-policy.mjs'),/ELIGIBILITY_CHANGED/);
  assert.match(worker,/QUOTA_UNAVAILABLE/);
  assert.doesNotMatch(worker,/\.in\('status',\['accepted','simulated'\]\)/);
  assert.match(draft,/primary key\(job_id,attempt_no\)/);
@@ -153,4 +153,14 @@ test('failure disposition is applied uniformly to permanent and retryable outcom
  assert.match(worker,/notificationFailureDisposition\(code,job\.attempts\)/);
  assert.match(adapter,/notificationHttpFailureCode\(response\.status\)/);
  assert.doesNotMatch(worker,/const permanent=\[/);
+});
+
+test('expired claims never contact provider and remain untouched for the worker that owns them',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ const draft=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ assert.match(draft,/lease_started<=now\(\)-interval '15 minutes'/);
+ assert.match(draft,/return 'stale_claim'/);
+ assert.match(worker,/if\(quota\.action==='skip'\)/);
+ assert.match(worker,/result\.stale\+\+;continue/);
+ assert.ok(worker.indexOf("if(quota.action==='skip')")<worker.indexOf('const sent=await sendNotificationEmail'));
 });
