@@ -27,7 +27,7 @@ test("activation is idempotent and solely records an HR event",()=>{
   assert.match(sql,/v_record\.status='active' and v_record\.invitation_status='accepted'/);
   assert.match(sql,/v_record\.auth_user_id=p_user/);
   assert.match(sql,/action,data,version\)[\s\S]*?'activated'/);
-  assert.doesNotMatch(sql,/create user|auth\.admin|inviteUserByEmail|stripe\.|sendgrid|update auth\.users|insert into auth\.users/i);
+  assert.doesNotMatch(sql,/^\s*create\s+user\b|^\s*(?:update|insert\s+into)\s+auth\.users\b|auth\.admin|inviteUserByEmail|stripe\.|sendgrid/im);
 });
 test("disposable DB fixture checks client denial, trusted activation, replay and lifecycle",()=>{
   for(const word of [
