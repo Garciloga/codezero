@@ -57,7 +57,7 @@ test("disposable DB fixture checks client denial, trusted activation, replay and
 test("only the exact six-argument, service-only invitation acceptance contract is exposed",()=>{
   const signature=/uuid,uuid,uuid,uuid,uuid,text/g;
   assert.equal((sql.match(signature)??[]).length,2,"revoked and granted signature must agree");
-  assert.doesNotMatch(sql,/uuid,uuid,uuid,uuid,text\s*\)/);
+  assert.doesNotMatch(sql,/hr_acknowledge_verified_identity\(\s*uuid,uuid,uuid,uuid,text\s*\)/);
   assert.match(sql,/e\.data->>'identityInvitationId'=p_identity_invitation::text/);
   assert.match(sql,/e\.data->>'requestId'=p_intent::text/);
   assert.match(sql,/'identityInvitationId',p_identity_invitation,'requestId',p_intent/);
