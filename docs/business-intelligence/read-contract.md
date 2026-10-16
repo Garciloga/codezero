@@ -30,41 +30,9 @@ Las métricas de flujo sólo producen un total si existe cobertura explícita **
 
 La adopción diaria se calcula como `daily_active_users / registered_users * 100` únicamente si ambos valores existen en el **mismo día**, con denominador positivo. No es una medición de usuarios únicos en el período. Los valores monetarios vienen preparados por Billing: BI no calcula impuestos, pagos ni prorrateos. Las comparaciones usan ventanas de igual duración, con días UTC inclusivos y sin rellenar huecos.
 
-## Ejemplo de DDL para revisión de DBA, no ejecutado
+## Diseño SQL bajo revisión (no ejecutado)
 
-La siguiente propuesta crea objetos **propios de BI**, sin modificar las tablas de los módulos productores. Debe pasar una revisión de seguridad, migraciones e índices en QA antes de habilitar el modo live.
-
-```sql
-CREATE TABLE public.bi_daily_metrics_v1 (
-  organization_id uuid NOT NULL,
-  day date NOT NULL,
-  segment text NOT NULL CHECK(segment ~ '^[a-z0-9_-]{1,32}$' AND segment <> 'all'),
-  metric text NOT NULL CHECK(metric IN (
-    'daily_active_users','registered_users','activity_events','active_customers',
-    'active_employees','tickets_created','tickets_resolved','revenue_cents','paid_subscriptions'
-  )),
-  value bigint NOT NULL CHECK(value >= 0),
-  PRIMARY KEY (organization_id, day, segment, metric)
-);
-ALTER TABLE public.bi_daily_metrics_v1 ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.bi_daily_metrics_v1 FROM anon, authenticated;
-GRANT SELECT ON public.bi_daily_metrics_v1 TO authenticated;
-CREATE POLICY bi_read_org_admin_v1 ON public.bi_daily_metrics_v1
- FOR SELECT TO authenticated USING (
-  EXISTS (
-   SELECT 1 FROM public.organization_memberships m
-   JOIN public.profiles p ON p.id=m.user_id
-   WHERE m.organization_id=bi_daily_metrics_v1.organization_id
-     AND m.user_id=auth.uid() AND m.active=true
-     AND m.role IN ('owner','admin') AND p.status='active'
-  )
- );
-CREATE VIEW public.organization_bi_daily_v1
- WITH (security_invoker=true,security_barrier=true)
- AS SELECT organization_id,day,segment,metric,value
-    FROM public.bi_daily_metrics_v1;
-GRANT SELECT ON public.organization_bi_daily_v1 TO authenticated;
-```
+La propuesta SQL vigente es exclusivamente [`schema-review.sql`](./schema-review.sql), acompañada por [`qa-preflight.md`](./qa-preflight.md). El ejemplo preliminar anterior queda sustituido para evitar un contrato RLS discrepante. La propuesta exige organización activa, membresía activa owner/admin, perfil activo, vista `security_invoker`, privilegios de sólo lectura para `authenticated`, e impide valores superiores al límite entero seguro de JavaScript. **No se ha aplicado a QA ni a producción.**
 
 **Pendiente en el frente de origen:** productores/adaptadores publicar agregados previamente validados en la tabla BI, sin exponer PII. Es responsabilidad de los módulos propietarios la exactitud y el significado de cada valor. La ingestión debe ser transaccional e idempotente mediante upsert con clave compuesta, sin sobrescribir conteos de días históricamente cerrados sin registro de corrección.
 

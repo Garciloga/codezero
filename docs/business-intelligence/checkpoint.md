@@ -50,3 +50,15 @@ El trabajo sigue en progreso exclusivamente en este frente. La documentación se
 - Durante las pruebas se detectaron dos afirmaciones de pruebas inconsistentes: una validaba la métrica equivocada y otra confundía cero de cobertura con cero de negocio. Ambas corregidas en commit `f7efaab02a3b3c0e38d91f6d35440af178192fd0` antes de ejecutar 25/25 sin fallas.
 
 **Pendiente real y no inferido:** aún NO se ha ejecutado `npm test` completo, `npm run typecheck`, `npm run build` ni browser/E2E desde un checkout completo del repositorio. Tampoco se ha aprobado/desplegado la vista SQL ni probado RLS auténtico con usuarios A/B en Supabase QA. Sin estas evidencias y fuentes reales, el frente sigue abierto; no se habilita modo live ni se despliega.
+
+## Ciclo posterior — verificación de preflight QA (16 octubre 2026)
+
+- Se confirmó `garciloga-qa` activo sobre PostgreSQL 17.11.
+- `public.organization_memberships`, `public.organizations` y `public.profiles` existen con RLS; se revisaron sin leer datos personales.
+- `public.bi_daily_metrics_v1` y `public.organization_bi_daily_v1` **no existen en QA**: el modo live continúa **bloqueado**. No se creó ningún objeto, ni se modificaron filas en Supabase.
+- Se añadió una propuesta BI-only, `docs/business-intelligence/schema-review.sql`, y `qa-preflight.md`.
+- Las **4 pruebas estáticas SQL** se ejecutaron en un evaluador JS aislado y aprobaron 4/4: dominios ajenos intactos, vista invoker, permisos select-only y alcance organizacional. **No equivalen** a pruebas SQL ni RLS ejecutadas en base de datos.
+- Se eliminó del contrato la propuesta SQL antigua para conservar una sola fuente de revisión.
+- Sin merge, PR, build completo, despliegue ni cambios globales.
+
+**Próximo trabajo:** validar la propuesta con PostgreSQL descartable + pruebas RLS de dos organizaciones *después* de autorización de entorno; revisar con productores los feeds de cada KPI. La completitud del BI sigue pendiente.
