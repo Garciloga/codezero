@@ -181,8 +181,18 @@ export class HrEmployeeLedger {
     const employee: Employee = { ...input, id, organizationId, status: "pending", invitationStatus: "prepared",
       version: 1, createdAt: stamp, updatedAt: stamp, terminationDate: null,
       terminationReason: null, licenseReleaseOnRenewal: false };
+    // Build the audit entry BEFORE inserting the employee, avoiding partial
+    // records if the ID generator fails while creating an audit identifier.
+    const eventId = this.makeId();
+    if (!uuid.test(eventId) || eventId === id ||
+        this.history.some(entry => entry.id === eventId))
+      throw new HrError("HR_ID_COLLISION");
+    const event: HrEvent = {
+      id: eventId, organizationId, employeeId: id, actorId: actor.userId,
+      action: "created", occurredAt: stamp, version: 1, data: { source: "individual" },
+    };
     this.records.set(id, employee);
-    this.record(actor, employee, "created", { code: employee.code });
+    this.history.push(event);
     return structuredClone(employee);
   }
   importCsv(actor: HrActor, organizationId: string, csv: string): { created: Employee[]; preview: CsvPreview } {
