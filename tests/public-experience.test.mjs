@@ -729,3 +729,39 @@ test("browser QA covers small Android viewport breakpoints", () => {
   assert.match(qa, /widths = \[320, 360, 375, 390, 412, 768, 1024, 1440\]/);
   assert.match(docs, /320, 360, 375, 390, 412, 768, 1024 y 1440/);
 });
+
+
+test("request interception behavior prevents remote writes and side-effecting local API GETs", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = file(area + "qa/browser-smoke.mjs");
+  const body = source.match(/await page\.route\("\*\*\/\*", async route => \{([\s\S]*?)\n    \}\);/);
+  assert.ok(body, "The browser QA interception callback must be present");
+  const cases = [
+    { method: "GET", href: "http://localhost:3000/garciloga", expected: "continue" },
+    { method: "GET", href: "http://localhost:3000/api/news/read", expected: "blocked-api-read" },
+    { method: "POST", href: "http://localhost:3000/api/news/read", expected: "blocked-http-write" },
+    { method: "GET", href: "https://assets.example/file.js", expected: "continue" },
+    { method: "PATCH", href: "https://assets.example/events", expected: "blocked-http-write" }
+  ];
+  for (const { method, href, expected } of cases) {
+    const report = { errors: [] };
+    const actions = [];
+    const context = {
+      report, engine: "chromium", currentPath: "/garciloga/demo",
+      url: new URL("http://localhost:3000"), URL
+    };
+    // Evaluate only the repo-owned callback inside an isolated VM. Every
+    // request and abort/continue method is simulated; no network call exists.
+    const guard = runInNewContext("(async route => {" + body[1] + "})", context, { timeout: 500 });
+    const request = {
+      request: () => ({ method: () => method, url: () => href }),
+      abort: async reason => { actions.push("abort:" + reason); },
+      continue: async () => { actions.push("continue"); }
+    };
+    await guard(request);
+    const phase = report.errors[0]?.phase ?? (actions[0] === "continue" ? "continue" : "unknown");
+    assert.equal(phase, expected, method + " " + href);
+    assert.equal(actions.length, 1, "Only one network decision allowed");
+    assert.equal(actions[0], expected === "continue" ? "continue" : "abort:blockedbyclient");
+  }
+});
