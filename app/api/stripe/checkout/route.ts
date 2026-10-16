@@ -2,15 +2,19 @@ import Stripe from "stripe";
 import { randomInt } from "node:crypto";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
-import { isTrustedBrowserRequest } from "../../../../lib/security";
+import { isTrustedFinanceBrowserRequest } from "../../../../lib/security";
+import { stripeRuntimeMode,stripeTaxReady,verifiedCheckoutPrice } from "../../../../lib/stripe-payment-gates";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
 
 export async function POST(req: Request) {
-  if (!isTrustedBrowserRequest(req)) {
+  if (!isTrustedFinanceBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+  const stripeMode = stripeRuntimeMode(process.env);
+  if (!stripeMode) return NextResponse.json({error:"STRIPE_MODE_UNSAFE"},{status:503});
+  if (!stripeTaxReady(process.env)) return NextResponse.json({error:"TAX_NOT_CONFIGURED"},{status:503});
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
   if (!stripeSecretKey) {
@@ -69,6 +73,12 @@ export async function POST(req: Request) {
   if (!price) {
     return NextResponse.json({ error: "PRICE_NOT_CONFIGURED" }, { status: 400 });
   }
+  // Verify remote price before any customer or subscription write.
+  try {
+    const priceObject=await stripe.prices.retrieve(price);
+    if (!verifiedCheckoutPrice(priceObject,price,interval,stripeMode))
+      return NextResponse.json({error:"INVALID_CHECKOUT_PRICE"},{status:503});
+  }catch{return NextResponse.json({error:"PRICE_LOOKUP_UNAVAILABLE"},{status:503});}
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -97,6 +107,9 @@ export async function POST(req: Request) {
   const session = await stripe.checkout.sessions.create({
     integration_identifier: "codezero-base-" + Array.from({length:8},()=>String.fromCharCode(97+randomInt(26))).join(""),
     mode: "subscription",
+    automatic_tax: {enabled:true},
+    billing_address_collection: "required",
+    tax_id_collection: {enabled:true},
     line_items: [{ price, quantity: 1 }],
     ...(profile.stripe_customer_id
       ? { customer: profile.stripe_customer_id }
