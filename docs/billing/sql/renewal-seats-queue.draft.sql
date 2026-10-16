@@ -232,11 +232,16 @@ begin
  if p_confirmed then
   if v_intent.effective_at<=now() then
    v_reason='RENEWAL_DEADLINE_PASSED';
+  elsif not exists(select 1 from public.organizations where id=v_org and active) then
+   v_reason='ORGANIZATION_DISABLED_AFTER_STRIPE';
   elsif public.company_seat_usage(v_org)>v_intent.target_seats then
    v_reason='RESERVATIONS_CHANGED_AFTER_STRIPE';
   elsif not exists(
     select 1 from public.organization_contracts c
     join public.company_seat_orders o on o.id=v_intent.seat_order_id
+    join public.profiles p on p.id=v_intent.requested_by and p.status='active'
+    join public.organization_memberships m on m.organization_id=v_org
+      and m.user_id=v_intent.requested_by and m.active and m.role='owner'
     where c.organization_id=v_org and c.active and c.valid_until>now()
       and c.reference=v_intent.stripe_subscription_id
       and c.seat_limit=v_intent.current_seats and c.plan_name=v_intent.plan_name
