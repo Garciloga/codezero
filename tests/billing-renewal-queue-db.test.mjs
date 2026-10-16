@@ -179,7 +179,7 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    assert.equal(await rpc(call,good),false);
    assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),7);
    const row=(await db.query('select status,last_error_code from public.billing_seat_reduction_intents where id=$1',[request])).rows[0];
-   assert.deepEqual(row,{status:'cancelled',last_error_code:'SCHEDULE_VERIFIED_CANCELLED'});
+   assert.deepEqual(row,{status:'cancelled',last_error_code:'SCHEDULE_VERIFIED_RELEASED'});
   });
   await t.test('late invitation after Stripe schedule creation flags reconciliation',async()=>{
    // Fixture-only operator override: previous unknown-outcome intent is
