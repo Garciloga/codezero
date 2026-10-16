@@ -2,7 +2,7 @@ import {internalCenterEnabled} from '../../../../../lib/internal-feature';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {requireInternalPermission} from '../../../../../lib/internal-access';
-import {isTrustedBrowserRequest} from '../../../../../lib/security';
+import {isTrustedFinanceBrowserRequest} from '../../../../../lib/security';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {validFinanceFormFields} from '../../../../../lib/finance-form-fields';
@@ -12,7 +12,7 @@ const idOk=(s:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 const moneyOk=(s:string)=>/^\d{1,10}(\.\d{1,2})?$/.test(s)&&Number(s)>0&&Number(s)<=9999999999;
 export async function POST(req:Request){
  if(!internalCenterEnabled())return Response.json({error:'NOT_FOUND'},{status:404});
- if(!isTrustedBrowserRequest(req))return Response.json({error:'INVALID_ORIGIN'},{status:403});
+ if(!isTrustedFinanceBrowserRequest(req))return Response.json({error:'INVALID_ORIGIN'},{status:403});
  const {data:{user}}=await getServerUser();if(!user)return Response.json({error:'UNAUTHENTICATED'},{status:401});
  try{await requireInternalPermission(user.id,'finance.write')}catch{return Response.json({error:'FORBIDDEN'},{status:403})}
  const limit=await consumeRateLimit('finance-obligation:'+user.id,30,600);
