@@ -162,3 +162,15 @@ test("Excel 1904 numeric dates permit zero and have an independent maximum", () 
   assert.throws(() => previewEmployeeXlsx(workbookWithNumericDate(2957004,true)), error =>
     error instanceof HrError && error.code === "HR_XLSX_INVALID");
 });
+
+test("XLSX rejects archive entries when ZIP local and directory names disagree", () => {
+  const file = zip(workbook([header, [
+    "E19","Rosa","rosa@example.com","Analista","Ops","Norte","2026-01-02",
+  ]]));
+  const copy = Buffer.from(file);
+  const index = copy.indexOf(Buffer.from("xl/worksheets/sheet1.xml","utf8"));
+  assert.ok(index >= 0);
+  copy[index] = "y".charCodeAt(0);
+  assert.throws(() => previewEmployeeXlsx(copy), error =>
+    error instanceof HrError && error.code === "HR_XLSX_INVALID");
+});
