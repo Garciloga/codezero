@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../lib/workspace-sandbox";
-import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmCanWrite, crmCommercialSignals } from "../../lib/crm/domain";
+import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES, crmCanWrite, crmCommercialSignals, crmAccountAlerts, crmOnboardingProgress } from "../../lib/crm/domain";
 
 type Account = { id:string; name:string; segment:string|null; lifecycle:string; renewal_on:string|null };
+type Lead = { id:string; company_name:string; contact_name:string; email:string|null; source:string|null; status:string; converted_account_id:string|null };
+type Milestone = { id:string; account_id:string; milestone_code:string; status:string; due_on:string|null; completed_at:string|null };
 type Contact = { id:string; account_id:string; full_name:string; email:string|null; job_title:string|null };
 type Opportunity = { id:string; account_id:string; title:string; stage:string; amount_cents:number|string; currency:string; opportunity_type:string; close_on:string|null };
 type Task = { id:string; account_id:string; title:string; state:string; due_on:string|null };
@@ -21,6 +23,9 @@ const LABELS: Record<string,string> = {
   open:"Abierta",done:"Completada",call:"Llamada",meeting:"Reunión",email:"Correo",note:"Nota",
   new_business:"Nuevo negocio",renewal:"Renovación",expansion:"Expansión",
   planned:"Planificado",active:"En curso",paused:"Pausado",completed:"Completado",
+  new:"Nuevo lead",qualified:"Calificado",disqualified:"Descartado",converted:"Convertido",
+  pending:"Pendiente",in_progress:"En proceso",done:"Completado",
+  kickoff:"Reunión inicial",configuration:"Configuración",training:"Capacitación",go_live:"Puesta en marcha",
 };
 
 const money = (cents:number|string,currency:string) =>
@@ -58,7 +63,7 @@ export default async function CRMPage({
   const company = orgs.find(x=>x.id===org)!;
   const membership = allowed.find(x=>x.organization_id===org);
   const canWrite = crmCanWrite(membership?.role);
-  const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult] = await Promise.all([
+  const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult] = await Promise.all([
     db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
@@ -67,12 +72,14 @@ export default async function CRMPage({
     db.from("crm_audit").select("id,entity_type,event_type,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(20),
     db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_pipeline_summary").select("stage,currency,opportunity_type,opportunity_count,amount_cents").eq("organization_id",org).limit(100),
+    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
   ]);
   const signalsResult = accountsResult.data?.length
     ? await db.from("crm_account_signals").select("account_id,last_interaction_at,overdue_open_tasks,has_active_renewal_opportunity,renewal_on")
         .eq("organization_id",org).in("account_id",accountsResult.data.map(a=>a.id)).limit(100)
     : { data: [] as Signal[], error: null };
-  if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,signalsResult].some(r=>r.error)) {
+  if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult,signalsResult].some(r=>r.error)) {
     return <main className="wrap"><h1>CRM empresarial</h1><p role="alert">El CRM no está disponible en esta base de datos. Falta aplicar o validar la migración CRM aislada.</p><Link href="/dashboard">Volver</Link></main>;
   }
   const accounts = (accountsResult.data ?? []) as Account[];
@@ -84,6 +91,8 @@ export default async function CRMPage({
   const successPlans = (plansResult.data ?? []) as SuccessPlan[];
   const pipelineTotals = (totalsResult.data ?? []) as PipelineTotal[];
   const signals = (signalsResult.data ?? []) as Signal[];
+  const leads = (leadsResult.data ?? []) as Lead[];
+  const milestones = (milestonesResult.data ?? []) as Milestone[];
   const accountName = (id:string) => accounts.find(a=>a.id===id)?.name ?? "Cuenta fuera de la muestra";
   const stages = CRM_STAGES.map(stage=>({
     stage,
@@ -106,12 +115,41 @@ export default async function CRMPage({
 
     <section className="card" aria-label="Indicadores del CRM">
       <h2>Indicadores de la muestra</h2>
-      <p>{accounts.length} cuentas · {contacts.length} contactos · {opportunities.length} oportunidades · {tasks.filter(t=>t.state==="open").length} tareas abiertas · {tasks.filter(t=>t.state==="open"&&t.due_on&&t.due_on<today).length} vencidas</p>
+      <p>{accounts.length} cuentas · {leads.filter(l=>l.status!=="converted").length} leads sin convertir · {contacts.length} contactos · {opportunities.length} oportunidades · {tasks.filter(t=>t.state==="open").length} tareas abiertas · {tasks.filter(t=>t.state==="open"&&t.due_on&&t.due_on<today).length} vencidas</p>
       <p>Oportunidades ganadas en muestra: {opportunities.filter(o=>o.stage==="won").length}. Perdidas: {opportunities.filter(o=>o.stage==="lost").length}.</p>
       <h3>Reporte agregado completo por etapa y moneda</h3>
       {pipelineTotals.length?<ul>{pipelineTotals.map(t=><li key={t.stage+"-"+t.currency+"-"+t.opportunity_type}>
         {LABELS[t.stage]??t.stage} · {LABELS[t.opportunity_type]??t.opportunity_type} · {t.opportunity_count} oportunidades · {money(t.amount_cents,t.currency)}
       </li>)}</ul>:<p>Sin ingresos potenciales registrados.</p>}
+    </section>
+
+    <section className="card">
+      <h2>Leads y calificación</h2>
+      {leads.length?<ul>{leads.map(l=><li key={l.id}>
+        <strong>{l.company_name}</strong> · {l.contact_name} · {LABELS[l.status]??l.status}
+        {l.email&&<> · {l.email}</>}{l.source&&<> · origen: {l.source}</>}
+        {l.status==="converted"&&<span> · cuenta creada: {accountName(l.converted_account_id??"")}</span>}
+        {canWrite&&l.status!=="converted"&&<div>
+          <form method="post" action="/api/crm" style={{display:"inline-block",marginRight:8}}>
+            <HiddenOrg id={org}/><input type="hidden" name="action" value="set_lead_status"/><input type="hidden" name="id" value={l.id}/>
+            <label>Estado <select name="status" defaultValue={l.status}>{CRM_LEAD_STATES.map(st=><option key={st} value={st}>{LABELS[st]}</option>)}</select></label>{" "}
+            <button type="submit">Actualizar</button>
+          </form>
+          {l.status!=="disqualified"&&<form method="post" action="/api/crm" style={{display:"inline-block"}}>
+            <HiddenOrg id={org}/><input type="hidden" name="action" value="convert_lead"/><input type="hidden" name="id" value={l.id}/>
+            <button type="submit">Convertir a cuenta y contacto</button>
+          </form>}
+        </div>}
+      </li>)}</ul>:<p>Aún no hay leads.</p>}
+      {canWrite&&<form method="post" action="/api/crm">
+        <h3>Registrar lead</h3><HiddenOrg id={org}/><input type="hidden" name="action" value="create_lead"/>
+        <label>Empresa <input name="company_name" minLength={2} maxLength={160} required/></label>{" "}
+        <label>Contacto <input name="contact_name" minLength={2} maxLength={160} required/></label>{" "}
+        <label>Correo <input name="email" type="email" maxLength={200}/></label>{" "}
+        <label>Origen <input name="source" maxLength={80}/></label>{" "}
+        <label>Notas <textarea name="notes" maxLength={2000} rows={2}/></label>{" "}
+        <button type="submit">Crear lead</button>
+      </form>}
     </section>
 
     <section className="card">
@@ -144,7 +182,12 @@ export default async function CRMPage({
           lastInteractionAt:signal.last_interaction_at,overdueOpenTasks:Number(signal.overdue_open_tasks),
           renewalOn:signal.renewal_on,hasActiveRenewalOpportunity:signal.has_active_renewal_opportunity,
         },today):null;
-        return <li key={a.id}><strong>{a.name}</strong> · {health?.score===null||!health?"Sin datos":health.score+"/100"}
+        const alerts = signal?crmAccountAlerts({
+          lastInteractionAt:signal.last_interaction_at,overdueOpenTasks:Number(signal.overdue_open_tasks),
+          renewalOn:signal.renewal_on,hasActiveRenewalOpportunity:signal.has_active_renewal_opportunity,
+        },today):[];
+        const alertNames: Record<string,string> = {tasks_overdue:"Tareas vencidas",renewal_attention:"Revisar renovación",stale_relationship:"Sin contacto reciente"};
+        return <li key={a.id}><strong>{a.name}</strong> · {health?.score===null||!health?"Sin datos":health.score+"/100"}{alerts.length?<> · Alertas: {alerts.map(x=>alertNames[x]??x).join(", ")}</>:null}
           {health?.reasons.length?<> · {health.reasons.join("; ")}</>:null}
         </li>;
       })}</ul>:<p>Registra cuentas para ver sus señales.</p>}
@@ -208,6 +251,32 @@ export default async function CRMPage({
         <label>Objetivo <textarea name="objective" minLength={2} maxLength={1200} required rows={2}/></label>{" "}
         <label>Fecha meta <input type="date" name="target_on"/></label>{" "}
         <button type="submit" disabled={!accounts.length}>Crear plan</button>
+      </form>}
+    </section>
+
+    <section className="card">
+      <h2>Onboarding · hitos por cliente</h2>
+      {accounts.length?<ul>{accounts.map(a=>{
+        const companyMilestones=milestones.filter(m=>m.account_id===a.id);
+        const progress=crmOnboardingProgress(companyMilestones.map(m=>m.status));
+        return <li key={a.id}><strong>{a.name}</strong> · {progress===null?"Sin hitos":progress+"% completado"}
+          {companyMilestones.length?<ul>{companyMilestones.map(m=><li key={m.id}>{LABELS[m.milestone_code]??m.milestone_code} · {LABELS[m.status]??m.status}
+            {m.due_on&&<> · fecha objetivo {m.due_on}</>}
+            {canWrite&&<form action="/api/crm" method="post" style={{display:"inline-block",marginLeft:8}}>
+              <HiddenOrg id={org}/><input type="hidden" name="action" value="set_milestone_status"/><input type="hidden" name="id" value={m.id}/>
+              <label>Estado <select name="status" defaultValue={m.status}>{CRM_MILESTONE_STATES.map(x=><option key={x} value={x}>{LABELS[x]}</option>)}</select></label>{" "}
+              <button type="submit">Guardar hito</button>
+            </form>}
+          </li>)}</ul>:null}
+        </li>;
+      })}</ul>:<p>Registra una cuenta para iniciar el onboarding.</p>}
+      {canWrite&&<form action="/api/crm" method="post">
+        <h3>Agregar hito de onboarding</h3><HiddenOrg id={org}/><input type="hidden" name="action" value="create_milestone"/>
+        <label>Cuenta <AccountSelect accounts={accounts}/></label>{" "}
+        <label>Hito <select name="milestone_code">{CRM_MILESTONE_CODES.map(x=><option key={x} value={x}>{LABELS[x]}</option>)}</select></label>{" "}
+        <label>Fecha objetivo <input name="due_on" type="date"/></label>{" "}
+        <label>Notas <textarea name="notes" rows={2} maxLength={2000}/></label>{" "}
+        <button type="submit" disabled={!accounts.length}>Agregar hito</button>
       </form>}
     </section>
 
