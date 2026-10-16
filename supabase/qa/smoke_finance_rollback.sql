@@ -38,6 +38,9 @@ BEGIN
  IF NOT conflicted THEN RAISE EXCEPTION 'OBLIGATION_CHANGE_ACCEPTED'; END IF;
  SELECT paid_total INTO paid FROM public.finance_record_manual_payment(ob_id,120,current_date,actor_id,key_payment);
  IF paid<>120 THEN RAISE EXCEPTION 'PAYMENT_TOTAL_BAD'; END IF;
+ -- Replay a creation AFTER payment: only immutable creation inputs count.
+ IF public.finance_create_manual_obligation('payable','QA synthetic provider','QA synthetic rollback obligation',300,current_date+7,actor_id,key_obligation)<>ob_id
+ THEN RAISE EXCEPTION 'OBLIGATION_REPLAY_AFTER_PAYMENT_BAD'; END IF;
  SELECT paid_total INTO paid FROM public.finance_record_manual_payment(ob_id,120,current_date,actor_id,key_payment);
  IF paid<>120 THEN RAISE EXCEPTION 'PAYMENT_REPLAY_BAD'; END IF;
  conflicted:=false;

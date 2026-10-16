@@ -90,6 +90,9 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
    const payQuery=`select * from public.finance_record_manual_payment(
       $1::uuid,$2::numeric,$3::date,$4::uuid,$5::uuid)`;
    await db.query(payQuery,[obligation,200,'2026-10-12',sampleUser,key1]);
+   const replayAfterPayment=(await db.query(obQuery,['payable','Proveedor prueba','Prueba factura',500,
+                                          '2026-10-25',sampleUser,obligationKey1])).rows[0].id;
+   assert.equal(replayAfterPayment,obligation,'creation retry after partial payment must be stable');
    const same=(await db.query(payQuery,[obligation,200,'2026-10-12',sampleUser,key1])).rows[0];
    assert.equal(Number(same.paid_total),200,'replayed payment must not duplicate');
    assert.equal(await count(db,'finance_obligation_payments'),1);
