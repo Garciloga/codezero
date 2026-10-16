@@ -9,7 +9,7 @@ const biLabel=(measure:{key:MeasureKey;label:string})=>measure.key==='revenue_ce
 const COMPARISON_REASONS={
  valid:'Comparable',missing_current:'Sin datos actuales',missing_previous:'Sin datos anteriores',
  stale_current:'Corte actual desactualizado',stale_previous:'Corte anterior desactualizado',
- zero_baseline:'Base anterior igual a cero'
+ zero_baseline:'Base anterior igual a cero',unsafe_ratio:'Variación fuera del rango de precisión seguro'
 } as const;
 export default function BIDashboard({report,organizationName}:{report:Omit<BIReport,'observations'>;organizationName:string}){
  const measureLabel=(key:MeasureKey)=>biLabel(report.measures.find(m=>m.key===key)??{key,label:key});

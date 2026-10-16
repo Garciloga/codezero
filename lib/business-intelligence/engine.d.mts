@@ -2,7 +2,7 @@ export type MeasureKey =
   'daily_active_users'|'registered_users'|'activity_events'|'active_customers'|'active_employees'|
   'tickets_created'|'tickets_resolved'|'revenue_cents'|'paid_subscriptions';
 export type DailyMeasure={organization_id:string;day:string;segment:string;metric:MeasureKey;value:number};
-export type MeasureSummary={key:MeasureKey;label:string;unit:string;domain:string;kind:'flow'|'snapshot';value:number|null;previous:number|null;changePct:number|null;comparisonStatus:'valid'|'missing_current'|'missing_previous'|'stale_current'|'stale_previous'|'zero_baseline';coveredDays:number;expectedDays:number;asOfDay:string|null;previousCoveredDays:number;previousExpectedDays:number;previousAsOfDay:string|null};
+export type MeasureSummary={key:MeasureKey;label:string;unit:string;domain:string;kind:'flow'|'snapshot';value:number|null;previous:number|null;changePct:number|null;comparisonStatus:'valid'|'missing_current'|'missing_previous'|'stale_current'|'stale_previous'|'zero_baseline'|'unsafe_ratio';coveredDays:number;expectedDays:number;asOfDay:string|null;previousCoveredDays:number;previousExpectedDays:number;previousAsOfDay:string|null};
 export type TrendPoint={day:string;values:Record<MeasureKey,number|null>;adoptionRatePct:number|null};
 export type BIQuality={
  availableMeasures:number;totalMeasures:number;missingMeasures:MeasureKey[];
@@ -27,3 +27,5 @@ export function simulatedRows(organizationId:string,from:string,to:string):Daily
 export function generateReport(rows:unknown,options:{organizationId:string;from:string;to:string;segment?:string;source?:'simulated'|'live'}):BIReport;
 
 export function assessBIQuality(measures:MeasureSummary[],adoption:BIReport['adoption'],asOfDay:string):BIQuality;
+
+export function preciseChangePercent(value:number,previous:number):number|null;

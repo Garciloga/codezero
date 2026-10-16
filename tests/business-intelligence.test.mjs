@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateReport,simulatedRows,periodBounds,validateRows,MEASURE_KEYS} from '../lib/business-intelligence/engine.mjs';
+import {generateReport,simulatedRows,periodBounds,validateRows,MEASURE_KEYS,preciseChangePercent} from '../lib/business-intelligence/engine.mjs';
 const ORG='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const row=(day,metric,value,organization_id=ORG,segment='north')=>({day,metric,value,organization_id,segment});
@@ -212,4 +212,26 @@ test('zero previous baseline is explained and aligned snapshots compare',()=>{
  assert.equal(measures.find(m=>m.key==='active_employees').changePct,20);
  assert.equal(measures.find(m=>m.key==='tickets_created').comparisonStatus,'zero_baseline');
  assert.equal(measures.find(m=>m.key==='tickets_created').changePct,null);
+});
+
+test('change percent is rounded with exact integers and never hides overflow',()=>{
+ assert.equal(preciseChangePercent(4,3),33.3);
+ assert.equal(preciseChangePercent(12,10),20);
+ assert.equal(preciseChangePercent(2001,2000),0.1);
+ assert.equal(preciseChangePercent(1999,2000),0);
+ assert.equal(preciseChangePercent(0,10),-100);
+ assert.equal(preciseChangePercent(Number.MAX_SAFE_INTEGER,1),null);
+ assert.throws(()=>preciseChangePercent(1,0),/INVALID_CHANGE_INPUT/);
+ assert.throws(()=>preciseChangePercent(-1,5),/INVALID_CHANGE_INPUT/);
+});
+test('unrepresentable percent change marks the summary without losing source values',()=>{
+ const measures=generateReport([
+  row('2026-10-01','revenue_cents',1),
+  row('2026-10-02','revenue_cents',Number.MAX_SAFE_INTEGER)
+ ],{organizationId:ORG,from:'2026-10-02',to:'2026-10-02'}).measures;
+ const revenue=measures.find(m=>m.key==='revenue_cents');
+ assert.equal(revenue.previous,1);
+ assert.equal(revenue.value,Number.MAX_SAFE_INTEGER);
+ assert.equal(revenue.comparisonStatus,'unsafe_ratio');
+ assert.equal(revenue.changePct,null);
 });
