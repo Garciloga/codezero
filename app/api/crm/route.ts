@@ -1,0 +1,129 @@
+import { boundedForm } from "../../../lib/bounded-form";
+import { consumeRateLimit } from "../../../lib/rate-limit";
+import { workspaceUser } from "../../../lib/workspace-server";
+import { trustedWorkspaceMutation, workspaceEnabled } from "../../../lib/workspace-sandbox";
+import {
+  CrmValidationError, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmText, crmUuid,
+  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES,
+} from "../../../lib/crm/domain";
+
+export const runtime = "nodejs";
+const CURRENCIES = ["MXN", "USD"] as const;
+
+export async function POST(req: Request) {
+  if (!workspaceEnabled()) return new Response(null, { status: 404 });
+  if (!trustedWorkspaceMutation(req, process.env.NEXT_PUBLIC_APP_URL)) return new Response(null, { status: 403 });
+  const session = await workspaceUser();
+  if (!session || !session.user.email_confirmed_at) return new Response(null, { status: 401 });
+
+  let form: FormData;
+  try { form = await boundedForm(req, 16000); }
+  catch { return new Response("Formulario demasiado grande o inválido", { status: 413 }); }
+
+  try {
+    const org = crmUuid(form.get("organization_id"), "organización")!;
+    const [membership, organization] = await Promise.all([
+      session.supabase.from("organization_memberships").select("role").eq("organization_id", org).eq("user_id", session.user.id).eq("active", true).maybeSingle(),
+      session.supabase.from("organizations").select("id").eq("id", org).eq("active", true).maybeSingle(),
+    ]);
+    if (membership.error || organization.error) return new Response("No se pudo verificar el acceso", { status: 503 });
+    if (!membership.data || !organization.data) return new Response(null, { status: 404 });
+    if (!["owner", "admin", "manager"].includes(membership.data.role)) return new Response(null, { status: 403 });
+
+    const rate = await consumeRateLimit("crm:" + session.user.id, 60, 600);
+    if (!rate.allowed) return new Response("Límite temporal de acciones CRM", { status: 429 });
+
+    const value = (key: string) => form.get(key);
+    const accountId = () => crmUuid(value("account_id"), "cuenta")!;
+    const rowId = () => crmUuid(value("id"), "registro")!;
+    const action = value("action");
+    const db = session.supabase;
+    let error: { message: string } | null = null;
+    let changed = true;
+
+    switch (action) {
+      case "create_account": {
+        ({ error } = await db.from("crm_accounts").insert({
+          organization_id: org,
+          name: crmText(value("name"), 160, "cuenta"),
+          segment: crmText(value("segment") ?? "", 80, "segmento", false),
+          lifecycle: crmEnum(value("lifecycle") ?? "prospect", CRM_LIFECYCLES, "ciclo"),
+          renewal_on: crmDate(value("renewal_on"), "renovación"),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "update_account": {
+        const r = await db.from("crm_accounts").update({
+          lifecycle: crmEnum(value("lifecycle"), CRM_LIFECYCLES, "ciclo"),
+          renewal_on: crmDate(value("renewal_on"), "renovación"),
+        }).eq("organization_id", org).eq("id", rowId()).select("id").maybeSingle();
+        error = r.error; changed = Boolean(r.data); break;
+      }
+      case "create_contact": {
+        ({ error } = await db.from("crm_contacts").insert({
+          organization_id: org, account_id: accountId(),
+          full_name: crmText(value("full_name"), 160, "contacto"),
+          email: crmContactEmail(value("email")),
+          job_title: crmText(value("job_title") ?? "", 120, "puesto", false),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "create_opportunity": {
+        ({ error } = await db.from("crm_opportunities").insert({
+          organization_id: org, account_id: accountId(),
+          title: crmText(value("title"), 160, "oportunidad"),
+          stage: "qualification",
+          amount_cents: crmAmountCents(value("amount")),
+          currency: crmEnum(value("currency"), CURRENCIES, "moneda"),
+          close_on: crmDate(value("close_on"), "cierre"),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "move_opportunity": {
+        const r = await db.from("crm_opportunities").update({
+          stage: crmEnum(value("stage"), CRM_STAGES, "etapa"),
+        }).eq("organization_id", org).eq("id", rowId()).select("id").maybeSingle();
+        error = r.error; changed = Boolean(r.data); break;
+      }
+      case "log_activity": {
+        ({ error } = await db.from("crm_activities").insert({
+          organization_id: org, account_id: accountId(),
+          kind: crmEnum(value("kind"), CRM_ACTIVITY_KINDS, "actividad"),
+          summary: crmText(value("summary"), 2000, "resumen"),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "create_task": {
+        ({ error } = await db.from("crm_tasks").insert({
+          organization_id: org, account_id: accountId(),
+          title: crmText(value("title"), 200, "tarea"),
+          due_on: crmDate(value("due_on"), "vencimiento"),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "set_task_state": {
+        const state = crmEnum(value("state"), ["open", "done"] as const, "estado");
+        const r = await db.from("crm_tasks").update({ state })
+          .eq("organization_id", org).eq("id", rowId()).select("id").maybeSingle();
+        error = r.error; changed = Boolean(r.data); break;
+      }
+      default: throw new CrmValidationError("acción CRM inválida");
+    }
+    if (error) return new Response("No se pudo guardar el registro CRM", { status: 409 });
+    if (!changed) return new Response(null, { status: 404 });
+    const url = new URL("/crm", req.url);
+    url.searchParams.set("organization_id", org);
+    url.searchParams.set("result", "saved");
+    return Response.redirect(url, 303);
+  } catch (error) {
+    if (error instanceof CrmValidationError) {
+      return new Response(error.message, { status: 422 });
+    }
+    return new Response("Error al procesar la operación CRM", { status: 503 });
+  }
+}
