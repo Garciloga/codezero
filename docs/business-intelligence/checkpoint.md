@@ -76,3 +76,21 @@ El trabajo sigue en progreso exclusivamente en este frente. La documentación se
 **Verificación de este ciclo:** 35/35 pruebas puras y estáticas del motor, transporte, consultas, privacidad y SQL ejecutadas en entorno JavaScript aislado; adicionalmente 4/4 comprobaciones estáticas del acceso del servidor/API, **39/39 en total**. No se incluye en el total la suite Node de exportaciones (5/5 previamente verificada), para no confundir entornos ni repetir evidencias.
 
 **Bloqueos de salida:** SQL propuesto y no ejecutado; faltan fuentes BI de dominio y el contrato de segmentos, QA con JWT de organizaciones A/B, consulta EXPLAIN, compilación TypeScript/Next completa y E2E/accesibilidad. No hay 100% ni se concede acceso real todavía. Esta rama no se fusionó ni desplegó.
+
+## Ciclo BI posterior al commit 8aad128 — 16 octubre 2026
+
+### Cambios realizados y guardados en la rama
+- Evitar duplicación al mezclar el total certificado `overall` con segmentos aditivos: `MIXED_OVERALL_SEGMENTS` detiene el reporte.
+- Rechazar datos de fechas externas a la ventana vigente y a la ventana anterior: `OUT_OF_RANGE_ROW` detiene el reporte.
+- Preservar enteros monetarios de **16 dígitos** en Excel como texto exacto (Excel solo garantiza 15 dígitos en celdas numéricas). El detalle de CSV evita la reinterpretación automática que podría redondear grandes cantidades.
+- Distinguir valores negativos numéricos de cadenas potencialmente ejecutables como fórmulas; la exportación CSV conserva porcentajes negativos numéricos y sigue neutralizando expresiones de texto.
+- Extraer la serialización de celda `xlsxCell` como función determinista con declaración TypeScript y pruebas.
+- Mostrar importes MXN desde centavos exactos con `BigInt` en una función independiente `formatMXNCents`; se evita la pérdida de centavos al dividir flotantes de grandes valores.
+
+### Evidencia reproducible de este ciclo
+- **45/45 pruebas aisladas** ejecutadas en evaluador JavaScript para núcleo, transporte, parser, privacidad, formato, esquema SQL, seguridad de rutas y serialización de celdas. Los módulos y pruebas se leyeron del head exacto de la rama al ejecutarse.
+- Las pruebas exhaustivas de ZIP/XLSX a nivel `node:test` y ZIP real necesitan **revalidarse** después de los últimos cambios de exportación. No atribuirles resultado reciente por analogía. El resultado Node 25/25 documentado corresponde a un commit anterior.
+- Sigue sin ejecutarse el `npm run typecheck`/`npm run build` del repositorio entero ni E2E de navegador. El aislamiento del entorno impide usar el checkout privado completo con dependencias.
+- La propuesta SQL está guardada, **no aplicada** a QA o producción; faltan identidades QA A/B, RLS autenticado, productores reales, datos de conciliación y plan de privacidad para cohortes.
+
+**Estado:** trabajo de Frente 9 en curso, no 100%. Sin fusiones, despliegues, modificaciones de otras ramas o cambios en Supabase.

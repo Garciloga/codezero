@@ -70,3 +70,7 @@ La lectura real utiliza un transportador de páginas con límite explícito. Un 
 ## Compuertas de privacidad y entrega (16 octubre 2026)
 
 El acceso real segmentado exige aprobación explícita tanto de funcionalidad como de **cada organización**; las variables BI de lectura son `GARCILOGA_BI_SEGMENTS_APPROVED=1` y `GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST=uuid1,uuid2`. Su presencia por sí sola no valida RLS, y la estructura SQL v1 solamente acepta `overall`. El resumen real de la organización no entrega observaciones ni desgloses segmentados al cliente mientras falte aprobación, y la descarga de detalle real responde 403. La vista SQL de datos reales sigue desactivada hasta completar verificaciones de seguridad, datos y calidad.
+
+## Integridad aritmética y exportación exacta
+
+El reporte rechaza mezclas de `overall` y segmentos (no sumar totales ya agregados a sus componentes) y registros fuera de la ventana presente/anterior. Las cifras de centavos MXN se formatean en el tablero mediante aritmética entera exacta (`BigInt`). CSV distingue cambios porcentuales negativos numéricos de texto potencialmente interpretable como fórmula. XLSX guarda enteros con más de 15 dígitos como celdas de texto para evitar el redondeo silencioso de Excel. Estas protecciones complementan —no reemplazan— la certificación de métricas por los módulos productores.
