@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       run_remote_http:
-        description: "Run 14 HTTP checks against the protected QA alias"
+        description: "Run 14 HTTP checks against the protected QA alias (requires short-lived access)"
         type: boolean
         default: false
       run_browser:
@@ -25,6 +25,7 @@ jobs:
     env:
       QA_BASE_URL: https://codezero-git-qa-enterprise-integrated-20261016-codezerov1.vercel.app
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.GARCILOGA_QA_AUTOMATION_BYPASS }}
+      QA_SHARE_URL: ${{ secrets.GARCILOGA_QA_SHORTLIVED_SHARE_URL }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,7 +36,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: QA deterministic regression suite (no remote auth)
-        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/enterprise-qa-auth-probes.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
+        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/enterprise-qa-auth-probes.test.mjs tests/enterprise-qa-browser-access.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
       - name: TypeScript validation
         run: npm run typecheck
       - name: Protected QA alias HTTP checks (optional)
