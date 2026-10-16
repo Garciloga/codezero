@@ -691,3 +691,24 @@ test("native mobile and FAQ disclosures show focus in standard and forced-color 
   assert.match(faq, /<details key=\{question\}>/);
   assert.match(faq, /<summary>\{question\}<\/summary>/);
 });
+
+
+test("browser QA treats blocked writes and side-effecting API reads as failures", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /phase: "blocked-http-write", method/);
+  assert.match(qa, /phase: "blocked-api-read"/);
+  assert.match(qa, /destination\.origin === url\.origin/);
+  assert.match(qa, /destination\.pathname\.startsWith\("\/api\/"\)/);
+  assert.match(qa, /route\.abort\("blockedbyclient"\)/);
+  assert.match(docs, /blocked-http-write/);
+  assert.match(docs, /blocked-api-read/);
+});
+
+test("browser QA records uncaught JavaScript errors exactly once", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(qa, /page\.on\("pageerror"/);
+  assert.match(qa, /runtimeErrors\.map\(error => \(\{ engine, phase: "javascript"/);
+  assert.doesNotMatch(qa, /assert\.equal\(runtimeErrors\.length, errorsBefore/);
+  assert.doesNotMatch(qa, /const errorsBefore = runtimeErrors\.length/);
+});

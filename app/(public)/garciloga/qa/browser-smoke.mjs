@@ -62,8 +62,22 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
     // Block *every* HTTP mutation, even if a shared layout later adds analytics.
     // Intercept before the first navigation; never allow requests to update test data.
     await page.route("**/*", async route => {
-      const method = route.request().method();
+      const request = route.request();
+      const method = request.method();
       if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+        // A read-only test must fail if any page tries to write, even when
+        // the attempted request was successfully aborted by our interceptor.
+        report.errors.push({ engine, path: currentPath, phase: "blocked-http-write", method });
+        await route.abort("blockedbyclient");
+        return;
+      }
+      const destination = new URL(request.url());
+      if (destination.origin === url.origin &&
+          (destination.pathname === "/api" || destination.pathname.startsWith("/api/"))) {
+        // Do not allow potentially side-effecting application API GETs to run.
+        // Record only the endpoint path, never the query, headers or body.
+        report.errors.push({ engine, path: currentPath, phase: "blocked-api-read",
+          endpoint: destination.pathname });
         await route.abort("blockedbyclient");
         return;
       }
@@ -74,7 +88,6 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       for (const path of urls) {
         try {
           currentPath = path;
-          const errorsBefore = runtimeErrors.length;
           const response = await page.goto(url.origin + path, { waitUntil: "domcontentloaded" });
           assert.ok(response?.ok(), "HTTP not successful");
           await page.locator("main h1").first().waitFor();
@@ -118,8 +131,6 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
               animations: "disabled", fullPage: true
             });
           }
-          assert.equal(runtimeErrors.length, errorsBefore,
-            "Uncaught JavaScript error(s) during page load");
           report.visited.push({ engine, width, path });
         } catch (error) { report.errors.push({ engine, width, path, error: String(error) }); }
       }
@@ -195,6 +206,8 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       const menuOpen = await page.locator("details").filter({ hasText: "Explorar secciones" }).evaluate(details => details.open);
       assert.equal(menuOpen, false, "Mobile menu did not close on Escape");
     } catch (error) { report.errors.push({ engine, interaction: true, error: String(error) }); }
+    // Report every uncaught exception exactly once, including the
+    // interaction phase; never duplicate it as a route-level failure.
     if (runtimeErrors.length) {
       report.errors.push(...runtimeErrors.map(error => ({ engine, phase: "javascript", ...error })));
     }

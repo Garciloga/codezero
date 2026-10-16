@@ -15,7 +15,7 @@ Preparación de pruebas de solo lectura. No realiza merges, despliegues, autenti
 
 - Chromium, Firefox, WebKit; resoluciones 320, 375, 768, 1024, 1440.
 - Once rutas públicas, códigos HTTP, H1, meta noindex y overflow horizontal.
-- Capturas a 375 y 1440 píxeles y reporte JSON fuera del repositorio.
+- Capturas a 375 y 1440 píxeles y reporte JSON fuera del repositorio. Cada intento HTTP de escritura bloqueado se registra como fallo en `blocked-http-write`; las peticiones GET a `/api/**` se bloquean y se reportan como `blocked-api-read`. Las excepciones JS aparecen una sola vez con su ruta de origen, sin datos de solicitudes ni información personal.
 - Selector de etapa, cambio de perspectiva, pestañas, filtros y FAQ.
 - Preferencia de movimiento reducido.
 
