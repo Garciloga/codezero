@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../lib/workspace-sandbox";
-import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmCommercialSignals } from "../../lib/crm/domain";
+import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmCanWrite, crmCommercialSignals } from "../../lib/crm/domain";
 
 type Account = { id:string; name:string; segment:string|null; lifecycle:string; renewal_on:string|null };
 type Contact = { id:string; account_id:string; full_name:string; email:string|null; job_title:string|null };
@@ -57,7 +57,7 @@ export default async function CRMPage({
     ? params.organization_id : orgs[0].id;
   const company = orgs.find(x=>x.id===org)!;
   const membership = allowed.find(x=>x.organization_id===org);
-  const canWrite = membership ? ["owner","admin","manager"].includes(membership.role) : false;
+  const canWrite = crmCanWrite(membership?.role);
   const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult] = await Promise.all([
     db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
     db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
