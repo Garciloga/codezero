@@ -57,6 +57,17 @@ try {
  check(updated.rows[0].v===2,"edit increments version");
  const prepared=await db.query("select * from public.hr_request_invitation_intents($1::uuid,$2::uuid[])",[A,[employee]]);
  check(prepared.rows.length===1&&!!prepared.rows[0].request_id,"invitation intent persists");
+ const auditRequest=await db.query(
+  "select i.id as intent_id,e.id as event_id,e.data->>'requestId' as audit_request_id "+
+  "from public.hr_invitation_intents i join public.hr_employee_events e on "+
+  "e.id=i.source_event_id and e.organization_id=i.organization_id and e.employee_id=i.employee_id "+
+  "where i.organization_id=$1 and i.employee_id=$2",
+  [A,employee]);
+ check(auditRequest.rows.length===1&&
+  auditRequest.rows[0].audit_request_id===prepared.rows[0].request_id&&
+  auditRequest.rows[0].intent_id===prepared.rows[0].request_id&&
+  auditRequest.rows[0].event_id!==prepared.rows[0].request_id,
+  "immutable HR event points to exact invitation intent id returned to Identity");
  await denied(()=>db.query("select * from public.hr_request_invitation_intents($1::uuid,$2::uuid[])",[A,[employee,uuid(999)]]),"missing employee rejects batch");
  // Test immutable history with elevated fixture privileges, not an ACL rejection.
  await db.exec("reset role");
