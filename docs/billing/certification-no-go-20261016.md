@@ -56,3 +56,20 @@ La cuenta conectada expone Test y Live; se usó **solo Test**, vía GET. No exis
 **Decisión de certificación:** mantener desactivadas todas las reducciones automáticas, la liberación de cupos y los recibos automáticos de renovación hasta demostrar los criterios de salida. **No autorizado para producción.**
 
 Este documento es un dictamen de pruebas basado en evidencia técnica, no una auditoría de un tercero ni una certificación de cumplimiento legal.
+
+
+## Complemento de certificación · siguiente ciclo de 2026-10-16 · preparación PostgreSQL medible
+
+**No modifica el dictamen NO-GO.** Nuevas acciones ejecutadas, todas de solo lectura en Supabase:
+
+1. Se agregó [certification-readiness.readonly.sql](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/docs/billing/sql/certification-readiness.readonly.sql), SELECT de **21 comprobaciones** de existencia de tablas, funciones, RLS y permisos de servicio (sin tablas temporales, escrituras, migraciones, bloqueo explícito ni datos de clientes).
+2. **Ejecución REAL de esta consulta en PostgreSQL 17.11:**
+   - **garciloga-qa:** **6/21 PASS**, **15/21 FAIL**. Están presentes organizations, profiles, memberships, invitations, organization_contracts y company_seat_usage. Faltan `company_seat_orders`, sync de Billing y las nuevas tablas/funciones de la cola de reducción con sus permisos/RLS.
+   - **codezero:** **8/21 PASS**, **13/21 FAIL**. Tiene las seis bases anteriores, más `company_seat_orders` y `sync_company_seat_subscription`; no tiene aplicada la cola de reducción ni sus RPCs/RLS.
+   - El conteo es de preparación de estructura; **no mide porcentaje de calidad del producto** ni acredita pruebas de datos o concurrencia.
+3. **Fallo funcional corregido en SQL BORRADOR:** `billing_record_seat_renewal` aceptaba contrato con seat limit y referencia correctos pero `plan_name` diferente del plan autorizado de la intención. Se exige ahora `plan_name=v_intent.plan_name` en la comprobación de contrato pagado; se añade a la prueba PGlite pendiente un intento de usar plan `pro` para reducción originalmente `starter`, y se devuelve `CONTRACT_NOT_SYNCED`. El SQL sigue sin aplicarse a ninguna base.
+4. **Batería estructural de código ejecutada, no solo inspeccionada:** las 21 pruebas de `tests/billing-sql-contract.test.mjs` se ejecutaron como callbacks JS sobre los **cuatro blobs reales y exactos** de GitHub. Primera corrida **20/21 PASS**: una búsqueda del primer `SEAT_ORDER_CHANGED` miraba el bloqueo inicial en lugar de la verificación posterior a actualizar el pedido. Se corrigió esa regresión del test para usar `indexOf(...,sync)` y la segunda corrida pasó **21/21, 0 fallos**. Esta ejecución corresponde a JS en un motor V8 con aserciones equivalentes para métodos usados; **no es `node --test` ni PostgreSQL**.
+5. Se repitieron los **15/15 tests locales Node** del reader Stripe Test ya disponible en `/mnt/data/billing-readonly-smoke`: PASS. No son la suite completa del repositorio. PGlite sigue indisponible, `npm view @electric-sql/pglite` devolvió `EAI_AGAIN registry.npmjs.org`, y no hay servidor PostgreSQL/binario psql en el contenedor.
+6. No se ejecutó ninguna migración ni procedimiento de cobro, no se crearon nuevas facturas/schedules, no se escribió sobre Supabase QA o codezero, Stripe Live/Test, `main` ni otros frentes. La rama de Billing se conserva aislada.
+
+**Siguiente requisito estricto de certificación:** habilitar un motor PostgreSQL **desechable** que pueda reproducir el esquema principal; ejecutar realmente `tests/billing-renewal-queue-db.test.mjs` con PGlite, roles y concurrencia; cerrar paridad de QA y prueba end-to-end autorizada de schedule 7→5 en Stripe Test. Hasta entonces **NO-GO**.
