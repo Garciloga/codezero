@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const draft = name => fs.readFileSync(new URL(
+  "../docs/hr-employees/"+name, import.meta.url), "utf8");
+const unique = (input, phrase) => input.split(phrase).length - 1;
+
+test("HR record schema has one complete migration transaction and no corrupted SQL fragments", () => {
+  const sql = draft("20261016_hr_records.DRAFT.sql");
+  assert.equal(unique(sql,"begin;"),1,"only one top-level transaction");
+  assert.equal(unique(sql,"commit;"),1,"only one end-of-draft commit");
+  assert.equal(unique(sql,"create table public.hr_employee_records"),1);
+  assert.equal(unique(sql,"create table public.hr_employee_events"),1);
+  assert.equal(unique(sql,"create table public.hr_license_events"),1);
+  assert.equal(unique(sql,"create table public.hr_invitation_intents"),1);
+  assert.equal(unique(sql,"create function public.hr_create_employee"),1);
+  assert.equal(unique(sql,"create function public.hr_terminate_employee"),1);
+  assert.equal(unique(sql,"create function public.hr_reactivate_employee"),1);
+  assert.match(sql, /employee_code ~ '\^\[A-Za-z0-9\].*?\$'\)/);
+  assert.match(sql, /email ~ '\^.*?\$'\)/);
+  assert.doesNotMatch(sql, /employee_code ~ '[^'\n]*\),/);
+  assert.doesNotMatch(sql, /email ~ '[^'\n]*\),/);
+});
+test("events and invitation/seat signals have enforced 3-part tenant-scoped foreign keys", () => {
+  const sql = draft("20261016_hr_records.DRAFT.sql");
+  assert.match(sql,/unique\(organization_id,employee_id,id\)/);
+  assert.equal(
+    unique(sql,"foreign key(organization_id,employee_id,source_event_id) references public.hr_employee_events(organization_id,employee_id,id)"),2);
+  assert.equal(unique(sql,"source_event_id uuid not null unique references public.hr_employee_events(id)"),0);
+  assert.match(sql,/enable row level security/);
+});
+test("HR workflow draft is a single transaction with strictly bounded import dates", () => {
+  const sql=draft("20261016_hr_workflows.DRAFT.sql");
+  assert.equal(unique(sql,"commit;"),1);
+  for(const fn of [
+    "hr_import_employees","hr_update_employee",
+    "hr_request_invitation_intents","hr_employee_summary",
+  ]) assert.equal(unique(sql,"create function public."+fn+"("),1,fn);
+  assert.match(sql, /v_new !~ '\^\[0-9\]\{4\}-\[0-9\]\{2\}-\[0-9\]\{2\}\$'/);
+  assert.match(sql, /v_row->>'startDate'\) !~ '\^\[0-9\]\{4\}-\[0-9\]\{2\}-\[0-9\]\{2\}\$'/);
+  assert.doesNotMatch(sql,/(\^.{0,120})(or v_code !~)/);
+  assert.doesNotMatch(sql,/stripe\.|checkout\.sessions|auth\.admin/i);
+});
