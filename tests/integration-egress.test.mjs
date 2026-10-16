@@ -75,7 +75,8 @@ test("DNS rebinding, private A records, IPv6-only and broken resolver deny all o
     const transport=createPinnedHttpsFetch({
       allowHosts:["partner.example"],resolveHost:async()=>addresses,requestImpl:h.requestImpl,
     });
-    await assert.rejects(transport("https://partner.example/",options),{code:"NETWORK_FAILURE"});
+    await assert.rejects(transport("https://partner.example/",options),
+      {code:"EGRESS_DENIED",retryable:false});
     assert.equal(h.calls[0]?.ip,null);
   }
 });
@@ -88,7 +89,8 @@ test("transport rejects unsafe destinations, altered methods, unsigned requests 
  await assert.rejects(transport("http://partner.example/",options),{code:"INVALID_DESTINATION"});
  await assert.rejects(transport("https://partner.example/",{...options,method:"GET"}),{code:"EGRESS_DENIED"});
  await assert.rejects(transport("https://partner.example/",{...options,headers:{"content-type":"application/json"}}),{code:"EGRESS_DENIED"});
- await assert.rejects(transport("https://partner.example/",options),{code:"NETWORK_FAILURE"});
+ await assert.rejects(transport("https://partner.example/",options),
+   {code:"EGRESS_RESPONSE_LIMIT",retryable:false});
 });
 
 test("hardened outbound handler applies tenant egress gate before vault and DNS",async()=>{
@@ -125,4 +127,16 @@ test("hardened webhook handler signs delivery and classifies HTTP redirects as p
  assert.equal(h.calls.length,1);
  assert.equal(h.calls[0].ip,"8.8.8.8");
  assert.ok(h.calls[0].requestOptions.headers["x-garciloga-signature"].startsWith("t="));
+});
+
+test("temporary DNS resolver errors remain retryable, unsafe DNS answers never retry",async()=>{
+ const h=makeRequestHarness();
+ const failDns=createPinnedHttpsFetch({allowHosts:["partner.example"],
+   resolveHost:async()=>{throw Error("resolver unavailable");},requestImpl:h.requestImpl});
+ await assert.rejects(failDns("https://partner.example/",options),
+   {code:"NETWORK_FAILURE",retryable:true});
+ const denyDns=createPinnedHttpsFetch({allowHosts:["partner.example"],
+   resolveHost:async()=>[{family:4,address:"169.254.169.254"}],requestImpl:h.requestImpl});
+ await assert.rejects(denyDns("https://partner.example/",options),
+   {code:"EGRESS_DENIED",retryable:false});
 });
