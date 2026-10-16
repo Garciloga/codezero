@@ -18,7 +18,7 @@
 | 8 Notificaciones | NOT-01 evento→bandeja→leído; NOT-02 correo de prueba→plantilla→estado; NOT-03 preferencias→deduplicación→reintento | Pendientes |
 | 9 BI | BI-01 consolidado→dashboard; BI-02 período/segmento→filtros aislados; BI-03 métricas→CSV/XLSX→validación de cifras | Pendientes |
 | 10 Infraestructura | OPS-01 readiness real→dependencias; OPS-02 preview protegida→smoke→logs; OPS-03 fallo controlado→recuperación/latencia | Pendientes (HTTP parcial) |
-| Transversales | X-01 dos empresas sin filtración; X-02 roles cruzados a todos los módulos; X-03 webhook/cobro no autorizado; X-04 Chromium/Firefox/WebKit; X-05 limpieza de fixtures y auditoría | Pendientes (SQL parcial) |
+| Transversales | X-01 dos empresas sin filtración; X-02 roles cruzados a todos los módulos; X-03 webhook/cobro no autorizado; X-04 Chromium/Firefox/WebKit; X-05 limpieza de fixtures y auditoría | **X-04 con pruebas reales de visitante 42/42 PASS en tres motores**, no certificado integral por salud de QA 503; X-01/02/03/05 pendientes (SQL parcial) |
 
 ## Gates para pasar cada caso
 
