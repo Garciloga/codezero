@@ -15,10 +15,12 @@ RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=''
 AS $$
 DECLARE contracted boolean:=false;limit_seats integer;active_contract boolean;until_date timestamptz;actual integer;
 BEGIN
- IF TG_TABLE_NAME='organization_memberships' AND NOT NEW.active THEN RETURN NEW;END IF;
- IF TG_TABLE_NAME='organization_invitations' AND
-   (NEW.accepted_at IS NOT NULL OR NEW.revoked_at IS NOT NULL OR NEW.expires_at<=now())
- THEN RETURN NEW;END IF;
+ IF TG_TABLE_NAME='organization_memberships' THEN
+  IF NOT NEW.active THEN RETURN NEW;END IF;
+ ELSIF TG_TABLE_NAME='organization_invitations' THEN
+  IF NEW.accepted_at IS NOT NULL OR NEW.revoked_at IS NOT NULL OR NEW.expires_at<=now()
+  THEN RETURN NEW;END IF;
+ ELSE RAISE EXCEPTION 'UNEXPECTED_COMPANY_CAPACITY_TABLE' USING ERRCODE='22023';END IF;
  -- All same-company writers serialize on the parent org row, matching existing QA locks.
  PERFORM 1 FROM public.organizations WHERE id=NEW.organization_id FOR UPDATE;
  SELECT true,seat_limit,active,valid_until INTO contracted,limit_seats,active_contract,until_date
