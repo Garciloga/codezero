@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 const file=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const source=file('../lib/business-intelligence/source.ts');
 const route=file('../app/api/bi/[organizationId]/export/route.ts');
+const http=file('../lib/business-intelligence/http-export.mjs');
 const page=file('../app/bi/[organizationId]/page.tsx');
 const schema=file('../docs/business-intelligence/schema-review.sql');
 test('BI live read uses caller session, never privileged service role',()=>{
@@ -20,11 +21,12 @@ test('live release requires approved view and per-org privacy gate',()=>{
  assert.match(schema,/segment\s*=\s*'overall'/);
 });
 test('CSV and XLSX exports share authorization, no-store and privacy rejection',()=>{
- assert.match(route,/await loadBIReport\(organizationId,query\)/);
- assert.match(route,/canExportDetail\(query,liveSegmentsApproved\(process\.env,organizationId\)\)/);
- assert.match(route,/AMBIGUOUS_QUERY/);
- assert.match(route,/Cache-Control':['"]?\s*'private, no-store/);
- assert.match(route,/new Uint8Array\(body as Buffer\)/);
+ assert.match(route,/handleBIExportRequest\(request,organizationId,loadBIReport,process\.env\)/);
+ assert.match(http,/await loadBIReport\(organizationId,query\)/);
+ assert.match(http,/canExportDetail\(query,liveSegmentsApproved\(env,organizationId\)\)/);
+ assert.match(http,/AMBIGUOUS_QUERY/);
+ assert.match(http,/'Cache-Control':'private, no-store/);
+ assert.match(http,/new Uint8Array\(body\)/);
 });
 test('React client receives report summary without raw observations',()=>{
  assert.match(page,/observations:\s*_serverOnlyRows/);
