@@ -107,7 +107,7 @@ export default async function CRMSearchPage({
       <section className="card">
         <h2>Cuentas ({accounts.length} en esta página)</h2>
         {accounts.length?<ul>{accounts.map(a=><li key={a.id}>
-          <strong>{a.name}</strong> · {a.lifecycle}{a.segment&&<> · {a.segment}</>}
+          <Link href={"/crm/account/"+encodeURIComponent(a.id)+"?organization_id="+encodeURIComponent(org)}><strong>{a.name}</strong></Link> · {a.lifecycle}{a.segment&&<> · {a.segment}</>}
         </li>)}</ul>:<p>No hay cuentas que coincidan en esta página.</p>}
       </section>
       <section className="card">
