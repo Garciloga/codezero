@@ -45,6 +45,11 @@ function count(value: string | number): number {
   if (!Number.isSafeInteger(n)) throw Error("CRM_FORECAST_COUNT_UNSAFE");
   return n;
 }
+function safeCountAdd(left: number, right: number): number {
+  const total=left+right;
+  if (!Number.isSafeInteger(total)) throw Error("CRM_FORECAST_COUNT_OVERFLOW");
+  return total;
+}
 
 export function crmForecast(entries: readonly CrmForecastEntry[]): CrmCurrencyForecast[] {
   const groups = new Map<"MXN" | "USD",{
@@ -61,12 +66,12 @@ export function crmForecast(entries: readonly CrmForecastEntry[]): CrmCurrencyFo
       openCount:0,wonCount:0,lostCount:0
     };
     if (row.stage === "won") {
-      state.wonCents += value; state.wonCount += qty;
+      state.wonCents += value; state.wonCount = safeCountAdd(state.wonCount,qty);
     } else if (row.stage === "lost") {
-      state.lostCents += value; state.lostCount += qty;
+      state.lostCents += value; state.lostCount = safeCountAdd(state.lostCount,qty);
     } else {
       state.openCents += value;
-      state.openCount += qty;
+      state.openCount = safeCountAdd(state.openCount,qty);
       const pct = BigInt(CRM_STAGE_WEIGHTS[row.stage as keyof typeof CRM_STAGE_WEIGHTS]);
       state.weightedOpenCents += (value * pct + 50n) / 100n;
     }
