@@ -37,3 +37,16 @@ El trabajo sigue en progreso exclusivamente en este frente. La documentación se
 - **Prueba real de XLSX con Node.js 22:** los formatos resumen y detalle pasaron generación y `unzip -t`, se comprobaron workbook, hoja y valor numérico. Archivo `export.mjs` contrastado bit a bit con blob GitHub.
 - Los campos ausentes de CSV/XLSX ejecutivos se marcan explícitamente `Sin datos`.
 - Todavía faltan el `npm test` total del repo, `typecheck`, build Next y verificaciones RLS/QA autenticadas; se conservan los bloqueos ya enumerados.
+
+## Verificación reproducible: Node.js 22 y XLSX — 16 octubre 2026
+
+**Resultado:** `node --test tests/business-intelligence*.test.mjs` sobre copias locales fieles (SHA Git verificado archivo por archivo) de los tres módulos y sus tres suites BI: **25 pruebas aprobadas, 0 fallidas**. Esto verifica el dominio BI aislado, no la suite completa del monorepo.
+
+**Cobertura:**
+- 15 pruebas de indicadores y agregación (ventanas, fechas, cobertura, cifras inválidas, inquilinos, simulados, estrés con 29,160 registros).
+- 5 pruebas de transporte de PostgREST (bigint decimales, rechazo de null, paginación, límite y aislamiento).
+- 5 pruebas reales de CSV/XLSX (ZIP, hoja, valores, cobertura y valores ausentes).
+- Los exportadores de resumen y detalle pasaron `unzip -t`. Ambos libros fueron abiertos mediante un lector de XLSX y las celdas principales coincidieron: `Resumen` y `Indicadores`, respectivamente.
+- Durante las pruebas se detectaron dos afirmaciones de pruebas inconsistentes: una validaba la métrica equivocada y otra confundía cero de cobertura con cero de negocio. Ambas corregidas en commit `f7efaab02a3b3c0e38d91f6d35440af178192fd0` antes de ejecutar 25/25 sin fallas.
+
+**Pendiente real y no inferido:** aún NO se ha ejecutado `npm test` completo, `npm run typecheck`, `npm run build` ni browser/E2E desde un checkout completo del repositorio. Tampoco se ha aprobado/desplegado la vista SQL ni probado RLS auténtico con usuarios A/B en Supabase QA. Sin estas evidencias y fuentes reales, el frente sigue abierto; no se habilita modo live ni se despliega.
