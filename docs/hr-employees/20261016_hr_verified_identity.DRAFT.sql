@@ -95,7 +95,7 @@ revoke all on function public.hr_acknowledge_verified_identity(
   uuid,uuid,uuid,uuid,uuid,text
 ) from public,anon,authenticated;
 grant execute on function public.hr_acknowledge_verified_identity(
-  uuid,uuid,uuid,uuid,text
+  uuid,uuid,uuid,uuid,uuid,text
 ) to service_role;
 
 commit;
