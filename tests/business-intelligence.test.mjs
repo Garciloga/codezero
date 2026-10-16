@@ -249,3 +249,27 @@ test('quality distinguishes comparable changes from KPI values that are availabl
  assert.ok(report.quality.notComparableMeasures.includes('revenue_cents'));
  assert.equal(report.quality.notComparableMeasures.length,MEASURE_KEYS.length);
 });
+
+test('adoption cannot divide different cohorts when aggregate count exists',()=>{
+ const r=generateReport([
+  row('2026-10-01','daily_active_users',4,ORG,'north'),
+  row('2026-10-01','registered_users',20,ORG,'south')
+ ],{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'});
+ assert.equal(r.adoption.value,null);
+ assert.equal(r.quality.adoptionAvailable,false);
+ assert.equal(r.trend[0].adoptionRatePct,null);
+});
+test('adoption accepts matching daily cohorts and rounds exact ratios',()=>{
+ const r=generateReport([
+  row('2026-10-01','daily_active_users',1,ORG,'north'),
+  row('2026-10-01','registered_users',6,ORG,'north'),
+  row('2026-10-01','daily_active_users',1,ORG,'south'),
+  row('2026-10-01','registered_users',6,ORG,'south')
+ ],{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'});
+ assert.equal(r.adoption.value,16.7);
+ const large=generateReport([
+  row('2026-10-01','daily_active_users',Number.MAX_SAFE_INTEGER-1,ORG,'overall'),
+  row('2026-10-01','registered_users',Number.MAX_SAFE_INTEGER,ORG,'overall')
+ ],{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'});
+ assert.equal(large.adoption.value,100);
+});
