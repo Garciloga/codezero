@@ -228,15 +228,31 @@ grant execute on function public.billing_finish_seat_reduction(uuid,uuid,text,bo
 create function public.billing_record_seat_renewal(
  p_intent uuid,p_stripe_event_id text,p_subscription text,p_schedule text,p_invoice text)
 returns boolean language plpgsql security invoker set search_path='' as $$
-declare v_intent public.billing_seat_reduction_intents;v_receipt public.billing_seat_reduction_receipts;
+declare
+ v_intent public.billing_seat_reduction_intents;
+ v_receipt public.billing_seat_reduction_receipts;
+ v_org uuid;
+ v_order_id uuid;
 begin
  if p_stripe_event_id is null or p_stripe_event_id !~ '^evt_[A-Za-z0-9_]+$' or
     p_subscription is null or p_schedule is null or
     p_invoice is null or p_invoice !~ '^in_[A-Za-z0-9_]+$'
  then raise exception 'INVALID_RENEWAL_RECEIPT'; end if;
 
+ -- Respect the existing seat synchronizer's lock order: ORDER -> ORG -> INTENT.
+ -- First locate without locking, then lock both parent rows before the intent.
+ select organization_id,seat_order_id into v_org,v_order_id
+  from public.billing_seat_reduction_intents where id=p_intent;
+ if v_org is null or v_order_id is null then raise exception 'RENEWAL_RECEIPT_MISMATCH'; end if;
+ perform 1 from public.company_seat_orders where id=v_order_id for update;
+ if not found then raise exception 'SEAT_ORDER_CHANGED'; end if;
+ perform 1 from public.organizations where id=v_org for update;
+ if not found then raise exception 'RENEWAL_RECEIPT_MISMATCH'; end if;
+
  select * into v_intent from public.billing_seat_reduction_intents where id=p_intent for update;
- if v_intent.id is null or v_intent.stripe_subscription_id<>p_subscription or
+ if v_intent.id is null or v_intent.organization_id<>v_org or
+    v_intent.seat_order_id<>v_order_id or
+    v_intent.stripe_subscription_id<>p_subscription or
     v_intent.schedule_id is distinct from p_schedule or
     v_intent.status not in ('scheduled','applied')
  then raise exception 'RENEWAL_RECEIPT_MISMATCH'; end if;
