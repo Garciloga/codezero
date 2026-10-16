@@ -87,3 +87,22 @@ The current branch preview service-side `SUPABASE_SECRET_KEY` returns **HTTP 401
 - **Matriz mínima explícita:** [35 escenarios E2E por 10 frentes + transversales](https://github.com/Garciloga/codezero/blob/qa/enterprise-integrated-20261016/docs/enterprise-e2e-coverage-20261016.md). Estado: **0/35 completos certificados**. Es la línea base de aceptación propuesta, no el universo total de regresión.
 - No se modificó producción, PR #76, Stripe Live, ni se ejecutaron altas de prueba persistentes. La rama de QA sigue sin autodespliegues y PR #129 permanece Draft.
 
+
+## Evidencia de navegador real — Chromium · 16/oct/2026
+
+**Nuevo avance:** se ejecutó Playwright **1.62.1 / Chromium headless** desde un Vercel Sandbox aislado, con acceso temporal autorizado a la preview protegida. Se instaló Chromium y sus dependencias únicamente dentro del sandbox efímero. Se volvió a ejecutar el script del repositorio `scripts/enterprise-qa-browser-e2e.mjs` con resolución de import Playwright adaptada a la carpeta de test (sin alterar la lógica).
+
+**Resultado real: 15 PASS / 1 FAIL**, frente a la aplicación desplegada en alias QA (build SHA `7ac7c83d45a3ac0ae670d317831950215d2f9de5`):
+1. SSO temporal QA en Chromium: PASS, HTTP 200.
+2. Páginas con encabezado visible `h1`: `/`, `/login`, `/pricing`, `/terms`, `/privacy`, `/companies`, `/programas`, `/contact`: 8 PASS.
+3. CTA `Empezar gratis` navega a `/login?modo=registro`: PASS.
+4. Viewport móvil **390 × 844**: PASS, ancho de documento = 390px, sin desbordamiento horizontal.
+5. Invitado: `/dashboard`, `/profile`, `/teams` redirigen a `/login`: 3 PASS.
+6. Errores JavaScript sin controlar durante los recorridos: **0**, PASS.
+7. **FAIL**: `GET /api/health` → HTTP **503**, `database:false` (bloqueo P0 [#130](https://github.com/Garciloga/codezero/issues/130)).
+
+La restricción de red a los hosts de la propia QA y Supabase QA, más el bloqueo adicional de recursos externos no autorizados en el script, registró **0 hosts externos bloqueados** para ese recorrido. La protección SSO de Vercel permanece habilitada. No se usaron usuarios ficticios persistentes, ni credenciales de producción, ni Stripe Live.
+
+**Reproducibilidad en PR #129:** `scripts/enterprise-qa-browser-e2e.mjs` ahora soporta un enlace temporal de acceso `QA_SHARE_URL` validado estrictamente contra el alias QA, además de `VERCEL_AUTOMATION_BYPASS_SECRET` cuando el operador tenga un bypass autorizado. Se añadió `tests/enterprise-qa-browser-access.test.mjs` para impedir que enlaces de otras URLs, HTTP, consultas extra o rutas arbitrarias puedan emplearse. Nunca imprimir enlaces temporales ni guardarlos en Git/Notion.
+
+**Limitaciones explícitas:** las comprobaciones son navegación real de visitante y no cubren login por correo/password, cookies Supabase Auth de un usuario real, operaciones empresariales con roles, exportaciones autenticadas, pagos, webhooks o email. Las 35 E2E de la matriz siguen **0/35 certificadas**. Firefox se descargó, pero la sesión temporal terminó antes de ejecutar Firefox; **no atribuirle resultado**. GitHub Actions sigue sin ejecutar pasos de runner (job 0 steps); intentos de recuperar logs históricos no devolvieron logs, así que la causa exacta del fallo de runners sigue sin verificarse.
