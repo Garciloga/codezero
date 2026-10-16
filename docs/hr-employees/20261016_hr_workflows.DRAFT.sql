@@ -591,4 +591,41 @@ end $$;
 revoke all on function public.hr_request_invitation_intents(uuid,uuid[]) from public,anon;
 grant execute on function public.hr_request_invitation_intents(uuid,uuid[]) to authenticated;
 
+
+-- Aggregates across the complete tenant roster and movement ledger. No inferred
+-- license charges or financial calculations are returned.
+create function public.hr_employee_summary(p_org uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare
+  v_people jsonb;
+  v_movements jsonb;
+  v_departments jsonb;
+begin
+  if not public.hr_can_administer(p_org) then raise exception 'HR_FORBIDDEN'; end if;
+  select jsonb_build_object(
+    'total',count(*),
+    'pending',count(*) filter(where status='pending'),
+    'active',count(*) filter(where status='active'),
+    'inactive',count(*) filter(where status='inactive'),
+    'invitationRequests',count(*) filter(where invitation_status='requested'),
+    'licenseReleaseAtRenewal',count(*) filter(where license_release_on_renewal)
+  ) into v_people from public.hr_employee_records where organization_id=p_org;
+  select coalesce(jsonb_object_agg(t.action,t.total),'{}'::jsonb)
+    into v_movements from (
+      select action,count(*) as total from public.hr_employee_events
+      where organization_id=p_org group by action
+    ) t;
+  select coalesce(jsonb_object_agg(t.department,t.total),'{}'::jsonb)
+    into v_departments from (
+      select coalesce(department,'Sin departamento') as department,count(*) as total
+      from public.hr_employee_records where organization_id=p_org
+      group by coalesce(department,'Sin departamento')
+    ) t;
+  return jsonb_build_object(
+    'people',v_people,'movements',v_movements,'departments',v_departments
+  );
+end $$;
+revoke all on function public.hr_employee_summary(uuid) from public,anon;
+grant execute on function public.hr_employee_summary(uuid) to authenticated;
+
 commit;
