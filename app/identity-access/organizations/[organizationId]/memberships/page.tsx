@@ -30,6 +30,7 @@ export default async function IdentityMembershipsPage({params}:PageProps) {
           {member.id === actorId ? <p>No puedes cambiar tu propia membresía desde este formulario.</p> :
             <MembershipEditor member={member} allMembers={members} actorRole={actorRole} organizationId={organizationId}/>}
         </section>)}</div>}
+    <p><Link className="btn secondary" href={'/identity-access/organizations/'+organizationId+'/invitations'}>Ver invitaciones pendientes</Link></p>
     <p className="muted">Solo se muestran membresías activas que la base de datos permite consultar.
       Los cambios de rol y de responsables están sujetos a controles adicionales en el servidor.</p>
   </main>;
