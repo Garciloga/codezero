@@ -8,8 +8,8 @@ const headers = {'Cache-Control': 'private, no-store', 'Vary': 'Cookie'};
 export async function GET() {
   try {
     const supabase = await createServerSupabase();
-    const {data: {user}, error} = await supabase.auth.getUser();
-    if (error || !user) return new Response(null, {status: 401, headers});
+    const {data, error} = await supabase.auth.getUser();
+    if (error || !data?.user) return new Response(null, {status: 401, headers});
     return Response.json({authenticated: true}, {status: 200, headers});
   } catch { return new Response(null, {status: 503, headers}); }
 }
