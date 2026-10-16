@@ -51,3 +51,16 @@ test("disposable CRM integration fixture mirrors real profile statuses and manda
   assert.match(gate,/manager writes are allowed and created_by cannot be forged/);
   assert.match(gate,/downgrading manager membership immediately revokes CRM mutation/);
 });
+
+test("ephemeral enterprise memberships reproduce mandatory display name and role constraints",()=>{
+  const gate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  const sharedMembership=table(workspace,"organization_memberships");
+  assert.match(sharedMembership,/display_name\s+text\s+not null\s+check\(length\(display_name\) between 1 and 120\)/);
+  assert.match(sharedMembership,/role\s+text\s+not null\s+check\(role in \('owner','admin','manager','supervisor','learner'\)\)/);
+  assert.match(gate,/display_name\s+text\s+not null\s+check\(length\(display_name\) between 1 and 120\)/);
+  assert.match(gate,/role\s+text\s+not null\s+check\(role in \('owner','admin','manager','supervisor','learner'\)\)/);
+  assert.match(gate,/insert into public\.organization_memberships\(organization_id,user_id,role,display_name\)/);
+  assert.match(gate,/workspace fixture rejects undeclared roles/);
+  assert.match(gate,/workspace fixture requires membership display_name/);
+  assert.match(gate,/foreign key\(organization_id,reports_to\)/);
+});
