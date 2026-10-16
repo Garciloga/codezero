@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation';
 import {notificationOrganizationAdminContext} from '../../../../lib/notification-org-server';
 import {EMAIL_NOTICE_TYPES} from '../../../../lib/notification-email-policy.mjs';
 import {NOTICE_TYPES} from '../../../../lib/notification-types';
+import {diagnoseNotificationEmailJob,summarizeNotificationEmailHealth} from '../../../../lib/notification-email-health.mjs';
 export const dynamic='force-dynamic';
 type PageProps={params:Promise<{organizationId:string}>,searchParams:Promise<{result?:string}>};
 export default async function NotificationOrganizationPage({params,searchParams}:PageProps){
@@ -14,7 +15,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
   context.admin.from('notification_email_templates').select('category,locale,subject,body,updated_at')
    .eq('organization_id',organizationId).order('category').order('locale').limit(40),
   context.admin.from('notification_email_outbox')
-   .select('id,status,attempts,scheduled_for,next_attempt_at,created_at,last_error_code')
+   .select('id,status,attempts,scheduled_for,next_attempt_at,locked_at,created_at,last_error_code')
    .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(50)
  ]);
  if(templates.error||deliveries.error)throw Error('NOTIFICATION_ADMIN_UNAVAILABLE');
@@ -26,6 +27,15 @@ export default async function NotificationOrganizationPage({params,searchParams}
    .in('job_id',jobIds).order('occurred_at',{ascending:false}).limit(150)
   :{data:[],error:null};
  if(history.error)throw Error('NOTIFICATION_AUDIT_UNAVAILABLE');
+ const now=Date.now();
+ const health=summarizeNotificationEmailHealth(deliveries.data??[],now);
+ const healthLabels:Record<string,string>={
+  'scheduled':'Programado','waiting-retry':'Esperando reintento','ready':'Listo',
+  'overdue':'Atrasado','processing':'En proceso','lease-expired':'Trabajador vencido',
+  'awaiting-receipt':'Pendiente de acuse','delivered':'Entregado','bounced':'Rebotado',
+  'complained':'Queja','simulated':'Simulado','suppressed':'Suprimido',
+  'dead':'Sin más reintentos','cancelled':'Cancelado','unknown':'Sin diagnóstico'
+ };
  const counts=new Map<string,number>();
  for(const row of deliveries.data??[])counts.set(row.status,(counts.get(row.status)??0)+1);
  return <main className="wrap">
@@ -61,9 +71,10 @@ export default async function NotificationOrganizationPage({params,searchParams}
   <section className="card"><h2>Seguimiento de envíos</h2>
    <p>Estados en los últimos 50 trabajos de esta organización; no incluye destinatarios ni contenido. «Aceptado» no significa «entregado».</p>
    <p>{[...counts].map(([state,total])=>`${state}: ${total}`).join(' · ')||'No hay trabajos registrados.'}</p>
-   <div style={{overflowX:'auto'}}><table><thead><tr><th>Estado</th><th>Intentos</th><th>Programado</th><th>Próximo intento</th><th>Error técnico</th></tr></thead><tbody>
+   <p role="status">Diagnóstico de estos últimos 50 trabajos: {health.overdue} atrasados · {health.leaseExpired} trabajadores vencidos · {health.unknown} sin diagnóstico. No representa toda la cola.</p>
+   <div style={{overflowX:'auto'}}><table><thead><tr><th>Estado</th><th>Diagnóstico</th><th>Intentos</th><th>Programado</th><th>Próximo intento</th><th>Error técnico</th></tr></thead><tbody>
     {(deliveries.data??[]).map((row,i)=><tr key={i}>
-      <td>{row.status}</td><td>{row.attempts}</td><td>{row.scheduled_for?.slice(0,16).replace('T',' ')}</td>
+      <td>{row.status}</td><td>{healthLabels[diagnoseNotificationEmailJob(row,now)]}</td><td>{row.attempts}</td><td>{row.scheduled_for?.slice(0,16).replace('T',' ')}</td>
       <td>{row.next_attempt_at?.slice(0,16).replace('T',' ')}</td><td>{row.last_error_code??'—'}</td>
     </tr>)}
    </tbody></table></div>

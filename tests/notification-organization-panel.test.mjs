@@ -46,3 +46,18 @@ test('draft preserves durable schedule, event audit, tenant isolated tables and 
  assert.match(sql,/grant execute on function public\.claim_notification_email_batch/);
  assert.doesNotMatch(sql,/security definer/i);
 });
+
+test('tenant-scoped panel includes read-only queue diagnosis without modifying jobs',()=>{
+ const page=read('app/notifications/organization/[organizationId]/page.tsx');
+ const health=read('lib/notification-email-health.mjs');
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ assert.match(page,/summarizeNotificationEmailHealth/);
+ assert.match(page,/diagnoseNotificationEmailJob\(row,now\)/);
+ assert.match(page,/\.eq\('organization_id',organizationId\)/);
+ assert.match(page,/locked_at,created_at/);
+ assert.match(page,/No representa toda la cola/);
+ assert.match(health,/const LEASE_MS=15\*60\*1000/);
+ assert.match(sql,/locked_at<now\(\)-interval '15 minutes'/);
+ assert.doesNotMatch(page,/\.update\(/);
+ assert.doesNotMatch(page,/\.delete\(/);
+});
