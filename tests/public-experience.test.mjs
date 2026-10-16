@@ -184,7 +184,8 @@ test("key small-type foregrounds satisfy WCAG AA contrast in the public palette"
     ["#52675e","#f4f6ef","fine print"],
     ["#50675c","#f1f6ee","dashboard preview captions"],
     ["#44705c","#ffffff","module numbering"],
-    ["#4b7765","#f4f6ef","eyebrow on paper"]
+    ["#4b7765","#f4f6ef","eyebrow on paper"],
+    ["#526a5a","#f4f6ef","journey disclaimer"]
   ];
   for (const [foreground, background, label] of pairs) {
     assert.ok(css.includes("color:" + foreground), label + ": declared foreground");
