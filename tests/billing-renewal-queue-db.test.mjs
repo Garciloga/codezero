@@ -155,6 +155,23 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    // A successfully created external schedule must NOT be auto-retried.
    assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[req,x.claim1]),false);
   });
+  await t.test('concurrent changed order after Stripe call requires manual reconciliation',async()=>{
+   // Each isolated case manually retires the prior unresolved synthetic intent.
+   // This is fixture setup, NOT an administrative recovery function.
+   await db.query("update public.billing_seat_reduction_intents set status='cancelled' where stripe_subscription_id='sub_bbb222' and status='needs_reconciliation'");
+   await db.query('delete from public.billing_test_reservations where organization_id=$1',[x.org2]);
+   const request='b240ea22-2222-4222-8222-222222222226';
+   const token='b250ea22-2222-4222-8222-222222222226';
+   assert.equal(await rpc(enqueue,args(request,x.org2,x.actor2,'sub_bbb222',5)),request);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[request,token]),true);
+   // Subscription sync or plan update may have modified this paid order.
+   await db.query('update public.company_seat_orders set requested_seats=6 where id=$1',[x.order2]);
+   assert.equal(await rpc('select public.billing_finish_seat_reduction($1,$2,$3,$4) result',[request,token,'sub_sched_drift226',true]),true);
+   const snapshot=(await db.query('select status,schedule_id,last_error_code from public.billing_seat_reduction_intents where id=$1',[request])).rows[0];
+   assert.deepEqual(snapshot,{status:'needs_reconciliation',schedule_id:'sub_sched_drift226',last_error_code:'CONTRACT_CHANGED_AFTER_STRIPE'});
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[request,x.claim1]),false);
+   await db.query('update public.company_seat_orders set requested_seats=7 where id=$1',[x.order2]);
+  });
   await t.test('owner deactivation during provider call requires reconciliation',async()=>{
    // Synthetic fixture-only operator resolution; real review remains manual.
    await db.query("update public.billing_seat_reduction_intents set status='cancelled' where stripe_subscription_id='sub_bbb222' and status='needs_reconciliation'");
