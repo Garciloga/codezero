@@ -165,3 +165,29 @@ test("each conceptual module links into its matching story stage without externa
   assert.match(story, /aria-label="Profundizar en esta etapa"/);
   assert.doesNotMatch(story, /fetch\(|supabase|stripe/i);
 });
+
+
+function relativeLuminance(hex) {
+  const rgb = [1,3,5].map(i => Number.parseInt(hex.slice(i, i+2), 16) / 255)
+    .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function contrastRatio(a, b) {
+  const lighter = Math.max(relativeLuminance(a), relativeLuminance(b));
+  const darker = Math.min(relativeLuminance(a), relativeLuminance(b));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("key small-type foregrounds satisfy WCAG AA contrast in the public palette", () => {
+  const css = file(area + "showcase.module.css");
+  const pairs = [
+    ["#52675e","#f4f6ef","fine print"],
+    ["#50675c","#f1f6ee","dashboard preview captions"],
+    ["#44705c","#ffffff","module numbering"],
+    ["#4b7765","#f4f6ef","eyebrow on paper"]
+  ];
+  for (const [foreground, background, label] of pairs) {
+    assert.ok(css.includes("color:" + foreground), label + ": declared foreground");
+    assert.ok(contrastRatio(foreground,background) >= 4.5, label + ": contrast below 4.5:1");
+  }
+});
