@@ -22,12 +22,14 @@ export async function POST(req:Request){
   const direction=String(form.get('direction')??'');
   const name=String(form.get('counterparty')??'').trim(),description=String(form.get('description')??'').trim();
   const amount=String(form.get('amount_total')??''),due=String(form.get('due_date')??'');
-  if(!['receivable','payable'].includes(direction)||name.length<2||name.length>140||description.length<3||description.length>240||!moneyOk(amount)||!dateOk(due))return Response.json({error:'INVALID_FORM'},{status:400});
+  const requestKey=String(form.get('request_key')??'');
+  if(!['receivable','payable'].includes(direction)||name.length<2||name.length>140||description.length<3||description.length>240||!moneyOk(amount)||!dateOk(due)||!idOk(requestKey))return Response.json({error:'INVALID_FORM'},{status:400});
   // Atomic create and mandatory audit: a failed audit rolls back the obligation.
   const {data:obligationId,error}=await admin.rpc('finance_create_manual_obligation',{
     p_direction:direction,p_counterparty:name,p_description:description,
-    p_amount_total:Number(amount),p_due_date:due,p_actor:user.id
+    p_amount_total:Number(amount),p_due_date:due,p_actor:user.id,p_request_key:requestKey
   });
+  if(error?.code==='23505')return Response.json({error:'IDEMPOTENCY_CONFLICT'},{status:409});
   if(error||!obligationId)return Response.json({error:'WRITE_FAILED'},{status:500});
   return Response.redirect(new URL('/internal/finance/planning?updated=1',req.url),303);
  }
