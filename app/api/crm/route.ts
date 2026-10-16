@@ -3,7 +3,7 @@ import { consumeRateLimit } from "../../../lib/rate-limit";
 import { workspaceUser } from "../../../lib/workspace-server";
 import { trustedWorkspaceMutation, workspaceEnabled } from "../../../lib/workspace-sandbox";
 import {
-  CrmValidationError, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmPercent, crmText, crmUuid,
+  CrmValidationError, crmCanWrite, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmPercent, crmText, crmUuid,
   CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES,
 } from "../../../lib/crm/domain";
 
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     ]);
     if (membership.error || organization.error) return new Response("No se pudo verificar el acceso", { status: 503 });
     if (!membership.data || !organization.data) return new Response(null, { status: 404 });
-    if (!["owner", "admin", "manager"].includes(membership.data.role)) return new Response(null, { status: 403 });
+    if (!crmCanWrite(membership.data.role)) return new Response(null, { status: 403 });
 
     const rate = await consumeRateLimit("crm:" + session.user.id, 60, 600);
     if (!rate.allowed) return new Response("Límite temporal de acciones CRM", { status: 429 });
