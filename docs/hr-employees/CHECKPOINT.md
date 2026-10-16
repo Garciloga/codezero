@@ -201,3 +201,16 @@ SIGUIENTE: verificar tests estructurales actualizados, preparar paquete de hando
 - docs/hr-employees/IDENTITY_HANDOFF.md describe llamada al enlace antes de la aceptación. SQL son borradores SIN APLICAR y requieren integración real del dueño del Frente 1.
 
 SIGUIENTE: ejecutar los cuatro borradores contra PostgreSQL efímero, pruebas Node y TypeScript, E2E de aislamiento multiempresa, y coordinación con el servicio confiable de Identidad. No marcar terminado mientras permanezcan los bloqueos de runner y pruebas reales.
+
+## Continuación — ACL del vínculo de Identidad y pertenencia compuesta
+
+- HEAD de inicio verificado: bd35db2e8ae88d89bcdee780e65aec613b2d5641; trabajo exclusivamente en workstream/hr-employees.
+- Seguridad: el borrador `20261016_hr_identity_links.DRAFT.sql` ahora revoca explícitamente todos los privilegios directos sobre `public.hr_identity_invitation_links` también a `service_role`, además de `public/anon/authenticated`. La integración confiable puede usar la RPC SECURITY DEFINER, pero no INSERT/UPDATE/DELETE/SELECT directos sobre la tabla privada.
+- Integridad relacional: `20261016_hr_records.DRAFT.sql` declara clave única compuesta `(organization_id,employee_id,id)` para `hr_invitation_intents`; `20261016_hr_identity_links.DRAFT.sql` añade FK `(organization_id,employee_id,intent_id)` a esa clave. Esto rechaza a nivel de PostgreSQL vínculos donde el empleado y la intención pertenezcan a expedientes o empresas diferentes, incluso bajo intento de INSERT privilegiado.
+- `scripts/hr-employees-db-check.mjs`: añade pruebas negativas de acceso directo con service_role y comprobación de inmutabilidad con rol propietario (para no confundir error de permisos con protección del trigger), además de intento de FK contradictoria con un empleado diferente del mismo tenant. Fixture sigue preparado y no ejecutado contra PostgreSQL/PGlite.
+- `tests/hr-employees-verified-identity.test.mjs`: assert sobre `REVOKE` explícito a service_role, clave foránea y escenarios adversariales. Se corrieron los cuerpos reales de los 14 tests estructurales de SQL e Identidad contra archivos exactos de GitHub en arnés JS: 14/14 PASS. Un parseo del fixture de pruebas completó sin error de sintaxis JavaScript, pero no ejecuta consultas.
+- `lib/hr-employees/domain.ts`: cinco comprobaciones runtime aisladas ejecutaron su cuerpo exacto del método `markInvitationAccepted`, obteniendo 5/5: comprobante válido, invitación Identity omitida, UUID malformado, requestId incorrecto y verificador no confiable. No equivalen a tests Node completos ni E2E.
+- Contrato `IDENTITY_HANDOFF.md` actualizado con ACL, FK triple y requisito de flujo coordinado para corregir invitaciones vencidas; no reasignar intenciones históricas sin un procedimiento definido.
+- Restricciones: los cuatro archivos SQL siguen DRAFT sin aplicar; producción, QA compartido, otros frentes, merges y despliegues no tocados.
+
+Pendientes: runner funcional / PostgreSQL efímero para ejecutar las cuatro capas de esquema, permisos reales, RLS, triggers, suite Node, TypeScript y E2E; integración confiable del Frente 1 que verifique el origen del enlace. No certificar como terminado.
