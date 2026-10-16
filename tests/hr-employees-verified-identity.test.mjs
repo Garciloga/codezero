@@ -29,6 +29,11 @@ test("HR activation requires matching verified Auth email, membership and reques
    "identity_invitation.accepted_at < identity_invitation.expires_at",
    "identity_invitation.accepted_at >= intent.created_at",
    "HR_IDENTITY_INVITATION_NOT_ACCEPTED",
+   "HR_IDENTITY_LINK_REQUIRED",
+   "link.intent_id=p_intent",
+   "link.organization_id=p_org",
+   "link.employee_id=p_employee",
+   "link.identity_invitation_id=p_identity_invitation",
    "HR_IDENTITY_UNVERIFIED_EMAIL","HR_IDENTITY_MEMBERSHIP_REQUIRED",
   ]) assert.ok(sql.includes(gate),gate);
 });
@@ -46,6 +51,10 @@ test("disposable DB fixture checks client denial, trusted activation, replay and
    "verified Identity acknowledgment activates pending employee",
    "verified callback retry is idempotent",
    "unaccepted Identity invitation cannot activate HR employee",
+   "accepted Identity invitation without trusted intent link is rejected",
+   "trusted Identity adapter links exact invitation to durable HR intent",
+   "same Identity-to-HR invitation link is idempotent",
+   "unknown HR intent cannot be linked",
    "Identity invitation ID cannot be forged",
    "revoked Identity invitation cannot activate an employee",
    "expired Identity invitation cannot activate HR employee",
@@ -66,4 +75,18 @@ test("only the exact six-argument, service-only invitation acceptance contract i
   assert.match(sql,/e\.data->>'requestId'=p_intent::text/);
   assert.match(sql,/'identityInvitationId',p_identity_invitation,'requestId',p_intent/);
   assert.match(fixture,/create table public\.organization_invitations/);
+});
+
+test("Identity-to-HR invitation provenance is durable, private and append-only",()=>{
+  const handoff=readFileSync(new URL("../docs/hr-employees/20261016_hr_identity_links.DRAFT.sql",import.meta.url),"utf8");
+  assert.match(handoff,/create table public\.hr_identity_invitation_links/);
+  assert.match(handoff,/identity_invitation_id uuid not null unique references public\.organization_invitations\(id\)/);
+  assert.match(handoff,/intent_id uuid primary key references public\.hr_invitation_intents\(id\)/);
+  assert.match(handoff,/create trigger hr_identity_invitation_links_immutable/);
+  assert.match(handoff,/alter table public\.hr_identity_invitation_links enable row level security/);
+  assert.match(handoff,/revoke all on public\.hr_identity_invitation_links from public,anon,authenticated/);
+  assert.match(handoff,/revoke all on function public\.hr_link_identity_invitation\(uuid,uuid,uuid,uuid\)[\s\S]*?from public,anon,authenticated/);
+  assert.match(handoff,/grant execute on function public\.hr_link_identity_invitation\(uuid,uuid,uuid,uuid\)[\s\S]*?to service_role/);
+  assert.match(handoff,/if v_existing=p_identity_invitation then return p_identity_invitation/);
+  assert.match(handoff,/raise exception 'HR_IDENTITY_LINK_CONFLICT'/);
 });
