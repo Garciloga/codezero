@@ -100,3 +100,18 @@ test("SQL delimiter guard catches both malformed wrapper syntax and unclosed fun
   assert.ok(dollarQuoteProblems(invalidSingle).length > 0);
   assert.ok(dollarQuoteProblems(unclosed).length > 0);
 });
+
+test("CRM financial aggregates cross the API boundary as exact decimal strings",()=>{
+  const report=load(migrations[1]);
+  assert.match(report,/count\(\*\)::text\s+as\s+opportunity_count/i);
+  assert.match(report,/coalesce\(sum\(amount_cents\),0\)::text\s+as\s+amount_cents/i);
+  assert.doesNotMatch(report,/sum\(amount_cents\)::numeric\s+as\s+amount_cents/i);
+});
+
+test("CRM-only unit-test runner declares Node type-stripping explicitly",()=>{
+  const source=readFileSync("scripts/crm-test.mjs","utf8");
+  assert.match(source,/--experimental-strip-types/);
+  assert.match(source,/tests\/crm-health\.test\.mjs/);
+  assert.match(source,/tests\/crm-forecast\.test\.mjs/);
+  assert.match(source,/tests\/crm-migrations-contract\.test\.mjs/);
+});
