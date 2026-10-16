@@ -17,6 +17,7 @@ export type RenewalSeatRequest={
  occupiedSeats:number;
  requestedSeats:number;
  currentRenewalAt:string;
+ snapshotVerifiedAt:string;
  nextUnfinalizedRenewalAt?:string|null;
  upcomingInvoiceFinalized:boolean;
  paymentPending?:boolean;
@@ -28,6 +29,8 @@ const SUB_ID=/^sub_[A-Za-z0-9_]+$/;
 const ISO_UTC=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/;
 function timestamp(raw:string){
  if(typeof raw!=='string'||!ISO_UTC.test(raw)||!Number.isFinite(Date.parse(raw)))throw Error('INVALID_RENEWAL_DATE');
+ const normalized=new Date(raw).toISOString();
+ if(raw!==normalized&&raw!==normalized.replace(/\.000Z$/,'Z'))throw Error('INVALID_RENEWAL_DATE');
  return Date.parse(raw);
 }
 function assertSafeCents(value:number){if(!Number.isSafeInteger(value)||value<0)throw Error('UNSAFE_AMOUNT');return value;}
@@ -56,6 +59,7 @@ export function planSeatReductionAtRenewal(request:RenewalSeatRequest,tax:TaxTre
  if(request.requestedSeats>request.contractedSeats)throw Error('INCREASE_REQUIRES_SEPARATE_FLOW');
  if(request.requestedSeats<request.occupiedSeats)throw Error('SEATS_BELOW_OCCUPANCY');
  if(request.paymentPending)throw Error('PAYMENT_PENDING_REQUIRES_RECONCILIATION');
+ const verifiedAt=timestamp(request.snapshotVerifiedAt);
  const renewal=timestamp(request.currentRenewalAt);
  let effective=renewal;
  if(request.upcomingInvoiceFinalized){
@@ -63,6 +67,7 @@ export function planSeatReductionAtRenewal(request:RenewalSeatRequest,tax:TaxTre
   effective=timestamp(request.nextUnfinalizedRenewalAt);
   if(effective<=renewal)throw Error('NEXT_RENEWAL_NOT_AFTER_FINALIZED');
  }
+ if(effective<=verifiedAt)throw Error('RENEWAL_NOT_FUTURE');
  if(request.requestedSeats===request.contractedSeats)return {kind:'no_change' as const,subscriptionId:request.subscriptionId,organizationId:request.organizationId,requestId:request.requestId,applyStripe:false};
  const current=quoteTeamSeats(request.plan,request.contractedSeats,tax);
  const next=quoteTeamSeats(request.plan,request.requestedSeats,tax);
