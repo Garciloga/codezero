@@ -17,7 +17,7 @@ function build({user=true,role='owner',enabled=true,allowed=true,rpcError=null}=
  const rows={profiles:[{id:ACTOR,status:'active'}],organizations:[{id:ORG,active:true}],organization_memberships:[
  {organization_id:ORG,user_id:ACTOR,role,active:true},
  {organization_id:ORG,user_id:USER,role:'learner',active:true}]};
- const client={auth:{getUser:async()=>{calls.auth++;return {data:{user:user?{id:ACTOR}:null},error:null}}},
+ const client={auth:{getUser:async()=>{calls.auth++;return {data:{user:user?{id:ACTOR,email_confirmed_at:'2026-10-16T12:00:00Z',is_anonymous:false}:null},error:null}}},
   from(table){const filters=[];const q={select(){return q},eq(k,v){filters.push([k,v]);return q},
     async maybeSingle(){calls.reads.push({table,filters});return {data:rows[table].find(r=>filters.every(([k,v])=>r[k]===v))??null,error:null}}};return q;}};
  const exports={};

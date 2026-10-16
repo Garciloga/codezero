@@ -14,8 +14,12 @@ export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return new Response(null,{status:403,headers});
   try {
     const client = await createServerSupabase();
-    const {data:{user},error} = await client.auth.getUser();
-    if (error || !user) return new Response(null,{status:401,headers});
+    const {data,error} = await client.auth.getUser();
+    const user = data?.user;
+    // Privileged role changes require a confirmed, non-anonymous identity.
+    // Authorization reads and the atomic RPC perform further tenant checks.
+    if (error || !user || !user.email_confirmed_at || user.is_anonymous === true)
+      return new Response(null,{status:401,headers});
     // Throttle before parsing or processing privilege changes, using a verified account ID.
     const gate = await consumeRateLimit(`${MEMBERSHIP_MUTATION_BUCKET}:${user.id}`,10,600);
     if (!gate || typeof gate.allowed !== 'boolean') return new Response(null,{status:503,headers});

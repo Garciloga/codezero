@@ -1,23 +1,13 @@
 name: Garciloga · Identity Access QA
 
+# Avoid repeated failed runner starts. Push only a dedicated trigger file to run CI.
+# workflow_dispatch from feature branches needs this workflow on the default branch.
 on:
   push:
     branches:
       - workstream/identity-access
     paths:
-      - .github/workflows/identity-access-qa.yml
-      - app/api/identity-access/**
-      - app/auth/**
-      - app/identity-access/**
-      - lib/identity-access/**
-      - lib/signup-confirmation.mjs
-      - scripts/identity-invitation-db-check.mjs
-      - tests/identity-*.test.mjs
-      - tests/signup-*.test.mjs
-      - tests/recovery-session-boundary.test.mjs
-      - docs/identity-access/**
-      - package.json
-      - package-lock.json
+      - docs/identity-access/RUN_CI.trigger
   workflow_dispatch:
 
 permissions:
@@ -29,6 +19,7 @@ concurrency:
 
 jobs:
   identity-qa:
+    if: github.ref == 'refs/heads/workstream/identity-access'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
