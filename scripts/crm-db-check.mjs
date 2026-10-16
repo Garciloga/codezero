@@ -108,6 +108,22 @@ try {
   await verified("learner has no CRM access",async()=>{
     assert.equal((await actingAs(uid(3),()=>db.query("select id from public.crm_leads"))).rows.length,0);
   });
+  await verified("deactivated membership loses CRM read and insert immediately",async()=>{
+    await db.query("update public.organization_memberships set active=false where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
+    assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
+    await denied("disabled CRM manager cannot create lead",()=>actingAs(uid(5),()=>db.query(
+      "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Otro cliente','Persona Nuevo',$2)",
+      [orgA,uid(5)]
+    )));
+    await db.query("update public.organization_memberships set active=true where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
+    assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
+  });
+  await verified("disabled profile loses access even with an active membership",async()=>{
+    await db.query("update public.profiles set status='disabled' where id=$1",[uid(5)]);
+    assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
+    await db.query("update public.profiles set status='active' where id=$1",[uid(5)]);
+    assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
+  });
   await denied("lead INSERT cannot forge a preconverted state",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_leads(organization_id,company_name,contact_name,status,converted_at,converted_account_id,created_by) values($1,'Fake','Client','converted',now(),$2,$3)",
     [orgA,uid(101),uid(1)]
