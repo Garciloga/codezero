@@ -7,6 +7,7 @@ DECLARE
  actor_id uuid;
  key_entry uuid:=gen_random_uuid();
  key_payment uuid:=gen_random_uuid();
+ key_obligation uuid:=gen_random_uuid();
  entry_id uuid;
  replay_id uuid;
  ob_id uuid;
@@ -27,9 +28,19 @@ BEGIN
  IF n<>1 THEN RAISE EXCEPTION 'ENTRY_COUNT_BAD'; END IF;
  SELECT count(*) INTO n FROM public.admin_audit_log a WHERE a.action='finance_entry_manual_created' AND a.target_id=entry_id::text;
  IF n<>1 THEN RAISE EXCEPTION 'ENTRY_AUDIT_COUNT_BAD'; END IF;
- ob_id:=public.finance_create_manual_obligation('payable','QA synthetic provider','QA synthetic rollback obligation',300,current_date+7,actor_id);
+ ob_id:=public.finance_create_manual_obligation('payable','QA synthetic provider','QA synthetic rollback obligation',300,current_date+7,actor_id,key_obligation);
+ IF public.finance_create_manual_obligation('payable','QA synthetic provider','QA synthetic rollback obligation',300,current_date+7,actor_id,key_obligation)<>ob_id
+ THEN RAISE EXCEPTION 'OBLIGATION_REPLAY_BAD'; END IF;
+ conflicted:=false;
+ BEGIN
+  PERFORM public.finance_create_manual_obligation('payable','QA synthetic provider','QA synthetic rollback obligation',301,current_date+7,actor_id,key_obligation);
+ EXCEPTION WHEN unique_violation THEN conflicted:=true; END;
+ IF NOT conflicted THEN RAISE EXCEPTION 'OBLIGATION_CHANGE_ACCEPTED'; END IF;
  SELECT paid_total INTO paid FROM public.finance_record_manual_payment(ob_id,120,current_date,actor_id,key_payment);
  IF paid<>120 THEN RAISE EXCEPTION 'PAYMENT_TOTAL_BAD'; END IF;
+ -- Replay a creation AFTER payment: only immutable creation inputs count.
+ IF public.finance_create_manual_obligation('payable','QA synthetic provider','QA synthetic rollback obligation',300,current_date+7,actor_id,key_obligation)<>ob_id
+ THEN RAISE EXCEPTION 'OBLIGATION_REPLAY_AFTER_PAYMENT_BAD'; END IF;
  SELECT paid_total INTO paid FROM public.finance_record_manual_payment(ob_id,120,current_date,actor_id,key_payment);
  IF paid<>120 THEN RAISE EXCEPTION 'PAYMENT_REPLAY_BAD'; END IF;
  conflicted:=false;

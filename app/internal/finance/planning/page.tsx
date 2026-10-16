@@ -6,6 +6,7 @@ import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {getInternalAccess} from '../../../../lib/internal-access';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
+import {loadCompleteFinanceRows,mexicoCityDate} from '../../../../lib/finance-reporting';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
@@ -14,13 +15,14 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  const access=await getInternalAccess(user.id);
  if(!access.permissions.has('finance.view'))redirect('/internal');
  const t=forecastCopy((await localeContext()).locale);
- const {data,error}=await createAdminSupabase().from('finance_obligations')
+ const admin=createAdminSupabase();
+ // Include every obligation in projections even when only 500 appear in the list.
+ const data=await loadCompleteFinanceRows((from,to)=>admin.from('finance_obligations')
  .select('id,direction,counterparty,description,amount_total,amount_paid,due_date,state')
- .order('due_date',{ascending:true}).limit(501);
- if(error)throw new Error('FINANCE_OBLIGATIONS_UNAVAILABLE');
- const limited=(data??[]).length>500,obligations=(data??[]).slice(0,500) as Obligation[];
- const today=new Date().toISOString().slice(0,10);
- const summary=cashPlanning(obligations,today);
+ .order('due_date',{ascending:true}).order('id',{ascending:true}).range(from,to));
+ const limited=data.length>500,obligations=data.slice(0,500) as Obligation[];
+ const today=mexicoCityDate();
+ const summary=cashPlanning(data as Obligation[],today);
  const metrics=[
  [t.receivable,summary.outstandingReceivable],[t.payable,summary.outstandingPayable],
  [t.collected,summary.paidReceivables],[t.paid,summary.paidPayables],
@@ -40,6 +42,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  <section className="card"><h2>{t.recommend}</h2><h3>{recommendation[0]}</h3><p>{recommendation[1]}</p><p><b>{t.review}</b> <time dateTime={summary.nextReview}>{summary.nextReview}</time></p><p className="muted">{t.advice}</p></section>
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.newTitle}</h2><form action="/api/internal/finance/obligations" method="post" style={{display:'grid',gap:12,maxWidth:600}}>
  <input name="action" type="hidden" value="create"/>
+ <input name="request_key" type="hidden" value={randomUUID()}/>
  <label>{t.type}<select name="direction"><option value="receivable">{t.client}</option><option value="payable">{t.supplier}</option></select></label>
  <label>{t.counterparty}<input name="counterparty" required minLength={2} maxLength={140}/></label>
  <label>{t.description}<input name="description" required minLength={3} maxLength={240}/></label>
