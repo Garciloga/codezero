@@ -41,3 +41,19 @@ Requisito indispensable para el consumidor (a implementar): comprobar firma/aute
 6. Resolver impuestos/CFDI y revisar visualmente el precio total previo a autorizar un cobro. No activar venta Live hasta QA integral y autorización explícita.
 
 **Checkpoint**: continuar exclusivamente en `workstream/billing-stripe`; ver el último commit de esa rama. No declarar 100 % de Billing con los tests de este paquete.
+
+
+## Checkpoint de continuación · segundo ciclo · 2026-10-16
+
+**Resultado real:** 7 archivos de Billing propios desde main, sin editar archivos de otros frentes. SQL solo como borrador no desplegable en docs/billing/sql/renewal-seats-queue.draft.sql. Ninguna migración aplicada. No PR, cambios en #76 ni despliegue.
+
+- lib/billing/renewal-seats.ts: snapshotVerifiedAt obligatorio para rechazar renovaciones vencidas; rechazo de fechas calendario imposibles normalizadas por Date.parse. No hay endpoint activado.
+- lib/billing/stripe-verified-seat-intent.ts: evaluador puro exclusivo Stripe Test; falla ante cliente o suscripción ajenos, precio incorrecto, estatus no renovable, schedule preexistente, cobro pendiente, factura pagada fuera de banda, múltiples ítems y cantidades inconsistentes. Requiere datos verificados por backend y no por el navegador/RH.
+- docs/billing/sql/renewal-seats-queue.draft.sql: nuevas tablas propuestas, RLS fail closed, mínimo y ocupación incluyendo invitaciones, deduplicación, único intento no resuelto por suscripción, claim por token, conciliación obligatoria de resultados Stripe inciertos y recibos de webhook sin PII. Exige contrato sincronizado antes de marcar como aplicado. Funciones security invoker con acceso solo service_role. Pendiente QA PostgreSQL y revisión de seguridad.
+- tests/billing-renewal-queue-db.test.mjs: suite PGlite escrita con organizaciones sintéticas, permisos de base, tenant ajeno, reservas, repetición, token del worker y recibos. **No ejecutada**: PGlite no instalado en copia local, y no se activó GitHub Actions por restricción de cuota. No certificar SQL ni transacciones.
+- Pruebas locales realmente ejecutadas en copia aislada con Node 22.16.0: node --experimental-strip-types --test tests/billing-renewal-seats.test.mjs tests/billing-stripe-verified-seat-intent.test.mjs → **22/22 PASS, 0 FAIL**. Constantes comerciales y validador de Price ID replicados del repositorio actual para pruebas locales, sin modificar archivos compartidos. TypeScript aislado de ambos módulos: tsc --noEmit --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions → PASS. **No equivale a npm test del repositorio, build Next, CI ni E2E de Stripe**.
+- Stripe Test: se conserva la evidencia del Checkout abierto/impago documentado en el ciclo anterior. **Este ciclo: 0 operaciones Stripe, 0 cargos, 0 webhooks firmados, 0 nuevas suscripciones, 0 escrituras a QA o producción**.
+
+**P0 pendiente:** ejecutar suite PGlite y validar SQL/RLS/locks; ejecutar CI y typecheck integrales; implementar adaptador Billing entre Stripe Test, PostgreSQL desechable y cola de eventos, con verificación firmada, conciliación y rollback; resolver conflictos de PR #59/#80/#82 sin tocar esas ramas; probar dos organizaciones, renovación, bajas, pagos fallidos y reconciliación. Impuestos/CFDI y total comercial siguen pendientes.
+
+**Checkpoint de código antes de esta nota:** 8d9ccc0de9870c38597ba1afd95fa1b15fb191d9. Consultar HEAD de workstream/billing-stripe al continuar. NO MERGE, NO DEPLOY, NO STRIPE LIVE.
