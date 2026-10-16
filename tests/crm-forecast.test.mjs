@@ -40,3 +40,19 @@ test("probabilities are explicitly illustrative and cover declared sales stages"
   assert.equal(CRM_STAGE_WEIGHTS.won,100);
   assert.equal(CRM_STAGE_WEIGHTS.lost,0);
 });
+
+test("aggregate opportunity counts cannot overflow JS safe integer even when rows are individually valid",()=>{
+  const base={currency:"MXN",stage:"proposal",amount_cents:"1"};
+  const max=String(Number.MAX_SAFE_INTEGER);
+  assert.throws(()=>crmForecast([
+    {...base,opportunity_count:max},
+    {...base,opportunity_count:"1"},
+  ]),/CRM_FORECAST_COUNT_OVERFLOW/);
+  // Each currency keeps its own count, avoiding invalid cross-currency sums.
+  const valid=crmForecast([
+    {...base,opportunity_count:max},
+    {...base,currency:"USD",opportunity_count:max},
+  ]);
+  assert.equal(valid[0].openCount,Number.MAX_SAFE_INTEGER);
+  assert.equal(valid[1].openCount,Number.MAX_SAFE_INTEGER);
+});
