@@ -192,3 +192,20 @@ test("XLSX rejects mismatched ZIP general-purpose flags, including forged encryp
   assert.throws(() => previewEmployeeXlsx(corruptedCentral), error =>
     error instanceof HrError && error.code === "HR_XLSX_INVALID");
 });
+
+test("XLSX rejects XML comments and CDATA that could be misread as employee rows", () => {
+  const contents = workbook([
+    header, ["E22","Carmen","carmen@example.com","Analista","Ops","Sur","2026-06-01"],
+  ]);
+  const ghost = '<row r="3"><c r="A3" t="inlineStr"><is><t>FORGED</t></is></c></row>';
+  for (const masked of [
+    '<!--' + ghost + '-->',
+    '<![CDATA[' + ghost + ']]>',
+  ]) {
+    const modified = {...contents};
+    modified["xl/worksheets/sheet1.xml"] = modified["xl/worksheets/sheet1.xml"]
+      .replace("</sheetData>", masked + "</sheetData>");
+    assert.throws(() => previewEmployeeXlsx(zip(modified)), error =>
+      error instanceof HrError && error.code === "HR_XLSX_INVALID");
+  }
+});
