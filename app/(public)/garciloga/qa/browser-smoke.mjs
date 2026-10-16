@@ -11,8 +11,13 @@ if (!raw) throw new Error("Set GARCILOGA_PREVIEW_BASE_URL to a local or authoriz
 const url = new URL(raw);
 const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
 const explicitRemotePermission = process.env.GARCILOGA_ALLOW_EXTERNAL_QA === "1";
-if (!local && !(explicitRemotePermission && url.protocol === "https:"))
-  throw new Error("Remote previews require HTTPS and GARCILOGA_ALLOW_EXTERNAL_QA=1.");
+const approvedHost = process.env.GARCILOGA_QA_APPROVED_HOST;
+// Remote QA must target one exact pre-authorized host, never a free-form production URL.
+const remoteAllowed = explicitRemotePermission && url.protocol === "https:" &&
+  url.hostname.endsWith(".vercel.app") && approvedHost === url.hostname;
+if (!local && !remoteAllowed) {
+  throw new Error("Remote QA requires an exact approved *.vercel.app host over HTTPS.");
+}
 
 let playwright;
 try { const loaded = await import("playwright"); playwright = loaded.default ?? loaded; }

@@ -554,3 +554,15 @@ test("activity filters rely on one status announcement instead of a duplicate li
   assert.doesNotMatch(sandbox, /className=\{styles\.recordList\} aria-live/);
   assert.match(sandbox, /className=\{styles\.filterSummary\} role="status" aria-live="polite"/);
 });
+
+
+test("remote browser QA requires exact approved Vercel preview hostname", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /GARCILOGA_QA_APPROVED_HOST/);
+  assert.match(qa, /approvedHost === url\.hostname/);
+  assert.match(qa, /url\.hostname\.endsWith\("\.vercel\.app"\)/);
+  assert.match(qa, /url\.protocol === "https:"/);
+  assert.match(qa, /if \(!local && !remoteAllowed\)/);
+  assert.match(docs, /confirma entorno y commit/i);
+});

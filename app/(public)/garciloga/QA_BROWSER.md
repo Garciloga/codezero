@@ -54,3 +54,7 @@ La muestra de CLS sigue el cálculo por **ventanas de sesión**: máximo cinco s
 
 - Los service workers quedan deshabilitados mediante `serviceWorkers: "block"`; Playwright no intercepta de forma fiable los requests procesados por service workers, lo que invalidaría la prohibición de métodos HTTP de escritura.
 - La prueba de interacción ahora verifica la decisión ficticia del módulo de soporte y la activación con teclado del enlace "Saltar al contenido". El filtro anuncia el resultado con un único `role="status"` en lugar de duplicar anuncios al marcar toda la lista como live region.
+
+## Destino remoto seguro
+
+Las pruebas locales usan `localhost` por defecto. Para una previsualización externa de Vercel deben cumplirse **las tres condiciones**: `GARCILOGA_ALLOW_EXTERNAL_QA=1`, URL `https://<nombre>.vercel.app` y `GARCILOGA_QA_APPROVED_HOST=<nombre>.vercel.app` idéntico al dominio de la URL. No se permiten dominios de producción personalizados ni destinos remotos arbitrarios. Usa únicamente una URL de preview que haya sido expresamente autorizada y verificada para la rama. El mecanismo no garantiza por sí mismo que una URL `.vercel.app` no apunte a producción; confirma entorno y commit antes de usarla.
