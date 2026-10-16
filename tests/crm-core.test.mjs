@@ -125,3 +125,25 @@ test("invalid renewal cannot cause customer-health rendering to throw when other
   assert.equal(score.score,90);
   assert.deepEqual(score.reasons,["1 tareas vencidas abiertas"]);
 });
+
+test("CRM alerts survive malformed renewal evidence without losing valid task signals",()=>{
+  const today="2026-10-16";
+  const base={hasActiveRenewalOpportunity:false,overdueOpenTasks:2,lastInteractionAt:"2026-08-01T00:00:00Z"};
+  for(const invalid of ["malformed","2026-02-30","2026-99-99"]) {
+    assert.deepEqual(crmAccountAlerts({...base,renewalOn:invalid},today),[
+      "tasks_overdue","stale_relationship"
+    ]);
+  }
+  assert.deepEqual(crmAccountAlerts({...base,renewalOn:"2026-10-25"},today),[
+    "tasks_overdue","renewal_attention","stale_relationship"
+  ]);
+});
+
+test("CRM alert classifier does not treat invalid task counts as overdue tasks",()=>{
+  const today="2026-10-16";
+  for(const overdueOpenTasks of [0.5,-1,NaN,Infinity,Number.MAX_SAFE_INTEGER+1]) {
+    assert.deepEqual(crmAccountAlerts({
+      hasActiveRenewalOpportunity:false,overdueOpenTasks
+    },today),[]);
+  }
+});
