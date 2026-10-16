@@ -38,8 +38,11 @@ begin
     or jsonb_array_length(p_rows) < 1 or jsonb_array_length(p_rows) > 2000 then
     raise exception 'HR_INVALID_IMPORT_SIZE';
   end if;
-  perform 1 from public.organizations where id=p_org and active for update;
-  if not found then raise exception 'HR_ORGANIZATION_UNAVAILABLE'; end if;
+  -- HR namespaced transaction lock: do not lock shared organizations rows.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('garciloga:hr:' || p_org::text,0));
+  if not exists (select 1 from public.organizations where id=p_org and active) then
+    raise exception 'HR_ORGANIZATION_UNAVAILABLE';
+  end if;
   -- Lock scope serializes HR intake independently from other tenants.
   for v_row in select value from jsonb_array_elements(p_rows)
   loop
@@ -183,8 +186,11 @@ begin
     or array_position(p_employees,null) is not null then
     raise exception 'HR_INVALID_INVITATION_BATCH';
   end if;
-  perform 1 from public.organizations where id=p_org and active for update;
-  if not found then raise exception 'HR_ORGANIZATION_UNAVAILABLE'; end if;
+  -- HR namespaced transaction lock: do not lock shared organizations rows.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('garciloga:hr:' || p_org::text,0));
+  if not exists (select 1 from public.organizations where id=p_org and active) then
+    raise exception 'HR_ORGANIZATION_UNAVAILABLE';
+  end if;
   for v_employee in
     select * from public.hr_employee_records
     where organization_id=p_org and id=any(p_employees) order by id for update
