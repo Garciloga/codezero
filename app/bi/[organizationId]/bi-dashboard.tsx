@@ -12,6 +12,7 @@ const COMPARISON_REASONS={
  zero_baseline:'Base anterior igual a cero'
 } as const;
 export default function BIDashboard({report,organizationName}:{report:Omit<BIReport,'observations'>;organizationName:string}){
+ const measureLabel=(key:MeasureKey)=>biLabel(report.measures.find(m=>m.key===key)??{key,label:key});
  const [metric,setMetric]=useState<MeasureKey>('activity_events');
  const [index,setIndex]=useState(Math.max(0,report.trend.length-1));
  const series=report.trend.map(p=>p.values[metric]);
@@ -62,9 +63,9 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    <section className={styles.panel} aria-labelledby="bi-quality">
     <h2 id="bi-quality">Calidad y cobertura de indicadores</h2>
     <p role="status">Indicadores con valor disponible: <strong>{report.quality.availableMeasures} de {report.quality.totalMeasures}</strong>. Los valores disponibles pueden corresponder a fechas anteriores.</p>
-    {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>(report.measures.find(m=>m.key===key)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===key)?.label??key)).join(', ')}.</p>}
-    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>(report.measures.find(m=>m.key===key)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===key)?.label??key)).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
-    {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>(report.measures.find(m=>m.key===key)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===key)?.label??key)).join(', ')}.</p>}
+    {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>measureLabel(key)).join(', ')}.</p>}
+    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>measureLabel(key)).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
+    {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>measureLabel(key)).join(', ')}.</p>}
     {!report.quality.adoptionAvailable&&<p>La adopción del último día no puede calcularse con los datos disponibles.</p>}
     {!report.quality.missingMeasures.length&&!report.quality.incompleteFlows.length&&!report.quality.staleSnapshots.length&&report.quality.adoptionAvailable&&<p>Hay valores disponibles al cierre para los indicadores previstos. Esto no certifica exactitud ni conciliación con las fuentes de origen.</p>}
     <p><small>El diagnóstico usa solo los agregados autorizados para el período seleccionado; no accede a expedientes ni datos personales.</small></p>
@@ -96,7 +97,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <label>Indicador<select value={metric} onChange={e=>{setMetric(e.target.value as MeasureKey);setIndex(report.trend.length-1);}}>
      {report.measures.map(m=><option key={m.key} value={m.key}>{biLabel(m)}</option>)}
     </select></label>
-    <svg role="img" aria-label={'Serie temporal de '+(report.measures.find(m=>m.key===metric)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===metric)?.label)} className={styles.chart} viewBox="0 0 760 240">
+    <svg role="img" aria-label={'Serie temporal de '+measureLabel(metric)} className={styles.chart} viewBox="0 0 760 240">
       <path d="M32 30 V202 H728" fill="none" stroke="currentColor" strokeOpacity=".6"/>
       <path d="M32 116 H728" stroke="currentColor" strokeOpacity=".2" strokeDasharray="4 4"/>
       {path&&<path d={path} stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
@@ -112,7 +113,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
      <summary>Consultar datos de la tendencia en tabla</summary>
      <div className={styles.scroller}>
       <table>
-       <caption>Serie diaria del indicador seleccionado: {(report.measures.find(m=>m.key===metric)?.key==='revenue_cents'?'Ingresos confirmados (MXN)':report.measures.find(m=>m.key===metric)?.label)}. Fechas UTC; «Sin datos» indica valor desconocido.</caption>
+       <caption>Serie diaria del indicador seleccionado: {measureLabel(metric)}. Fechas UTC; «Sin datos» indica valor desconocido.</caption>
        <thead><tr><th scope="col">Día (UTC)</th><th scope="col">Valor</th><th scope="col">Adopción diaria</th></tr></thead>
        <tbody>{report.trend.map(row=><tr key={row.day}>
         <th scope="row">{row.day}</th>
