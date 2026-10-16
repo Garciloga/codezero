@@ -369,4 +369,25 @@ revoke all on function public.billing_record_seat_renewal(uuid,text,text,text,te
 grant execute on function public.billing_record_seat_renewal(uuid,text,text,text,text)
  to service_role;
 
+
+-- Read-only capacity contract for the Identity/HR integration owner.
+-- It is NOT wired to invitation or membership mutations in this Billing branch.
+-- Consumers must hold the normal organization lock when enforcing the result.
+-- On missing/inactive contract return NULL and fail closed; unresolved Stripe
+-- schedules reserve capacity until independently reconciled and cancelled.
+create function public.billing_future_seat_capacity(p_org uuid)
+returns integer language sql stable security invoker set search_path='' as $$
+ select least(c.seat_limit,coalesce((
+   select min(i.target_seats)
+   from public.billing_seat_reduction_intents i
+   where i.organization_id=c.organization_id
+     and i.status in ('pending','processing','scheduled','needs_reconciliation')
+ ),c.seat_limit))
+ from public.organization_contracts c
+ join public.organizations o on o.id=c.organization_id and o.active
+ where c.organization_id=p_org and c.active and c.valid_until>now()
+$$;
+revoke all on function public.billing_future_seat_capacity(uuid) from public,anon,authenticated;
+grant execute on function public.billing_future_seat_capacity(uuid) to service_role;
+
 commit;
