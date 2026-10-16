@@ -30,3 +30,6 @@ El script es optativo; no se incorpora al pipeline ordinario y requiere una URL 
 **Protección de destino:** sólo localhost está permitido por defecto. Una vista previa externa HTTPS necesita GARCILOGA_ALLOW_EXTERNAL_QA=1 además de su URL expresamente autorizada. Nunca usar producción como destino de estas pruebas.
 
 - Se incluye un estilo específico para contraste forzado de Windows; validar con la opción del sistema activada, además de los cinco tamaños y el uso con teclado.
+
+- El script cubre 11 rutas (incluidas 4 fichas por módulo), valida exactamente un H1 por ruta y comprueba noindex de la vista previa salvo si GARCILOGA_EXPECT_INDEXABLE=1 se establece tras autorización de publicación.
+- También ejercita deep links ?etapa=solucion y ?area=soporte, navegación de pestañas por teclado con End y cierre del menú móvil mediante Escape.

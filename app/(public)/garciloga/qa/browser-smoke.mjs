@@ -17,8 +17,11 @@ let playwright;
 try { const loaded = await import("playwright"); playwright = loaded.default ?? loaded; }
 catch { throw new Error("Install Playwright temporarily in the independent worktree."); }
 
-const urls = ["/garciloga", "/garciloga/modulos", "/garciloga/recorrido",
-  "/garciloga/demo", "/garciloga/preguntas", "/garciloga/planes", "/garciloga/contacto"];
+const urls = ["/garciloga", "/garciloga/modulos",
+  "/garciloga/modulos/personas", "/garciloga/modulos/relaciones",
+  "/garciloga/modulos/formacion", "/garciloga/modulos/soporte",
+  "/garciloga/recorrido", "/garciloga/demo", "/garciloga/preguntas",
+  "/garciloga/planes", "/garciloga/contacto"];
 const widths = [320, 375, 768, 1024, 1440];
 const directory = await mkdtemp(join(tmpdir(), "garciloga-public-qa-"));
 const report = { origin: url.origin, visited: [], errors: [], screenshots: directory };
@@ -45,6 +48,12 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           const response = await page.goto(url.origin + path, { waitUntil: "domcontentloaded" });
           assert.ok(response?.ok(), "HTTP not successful");
           await page.locator("main h1").first().waitFor();
+          assert.equal(await page.locator("main h1").count(), 1, "Expected one page heading");
+          // Marketing preview pages must remain unindexed until expressly released.
+          if (process.env.GARCILOGA_EXPECT_INDEXABLE !== "1") {
+            const robots = await page.locator('meta[name="robots"]').first().getAttribute("content");
+            assert.match(robots ?? "", /noindex/i, "Unexpected indexable preview");
+          }
           const overflow = await page.evaluate(() =>
             document.documentElement.scrollWidth - document.documentElement.clientWidth);
           assert.ok(overflow <= 1, "Horizontal overflow: " + overflow + "px");
@@ -65,8 +74,13 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       assert.ok(await page.getByRole("heading", { name: "Una cuenta abre una nueva oportunidad" }).isVisible());
       await page.getByRole("button", { name: "Próximo paso" }).click();
       assert.equal(await page.getByRole("button", { name: "Próximo paso" }).getAttribute("aria-pressed"), "true");
-      await page.goto(url.origin + "/garciloga/demo");
-      await page.getByRole("tab", { name: "Soporte" }).click();
+      await page.goto(url.origin + "/garciloga/recorrido?etapa=solucion");
+      assert.ok(await page.getByRole("heading", { name: "Una incidencia requiere atención" }).isVisible());
+      await page.goto(url.origin + "/garciloga/demo?area=soporte");
+      assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
+      await page.getByRole("tab", { name: "Personas" }).focus();
+      await page.keyboard.press("End");
+      assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
       assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
       await page.getByRole("button", { name: "Completado" }).click();
       assert.ok(await page.getByText(/Mostrando 1 de 3 actividades ficticias/).isVisible());
@@ -77,6 +91,8 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.locator("summary").filter({ hasText: "Explorar secciones" }).click();
       assert.ok(await page.getByRole("link", { name: "Preguntas", exact: true }).last().isVisible());
       await page.keyboard.press("Escape");
+      const menuOpen = await page.locator("details").filter({ hasText: "Explorar secciones" }).evaluate(details => details.open);
+      assert.equal(menuOpen, false, "Mobile menu did not close on Escape");
     } catch (error) { report.errors.push({ engine, interaction: true, error: String(error) }); }
     await page.close();
   } finally { await browser.close(); }

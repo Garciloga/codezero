@@ -356,3 +356,18 @@ test("scoped high-contrast support preserves focus, current and pressed selectio
   assert.match(css, /decisionOption:has\(input:checked\)/);
   assert.match(css, /\.filterGroup button\{[^}]*min-height:44px/);
 });
+
+
+test("browser QA covers every module detail and preview indexing safeguards", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  for (const id of ["personas", "relaciones", "formacion", "soporte"]) {
+    assert.match(qa, new RegExp('"/garciloga/modulos/' + id + '"'));
+  }
+  assert.match(qa, /GARCILOGA_EXPECT_INDEXABLE/);
+  assert.match(qa, /noindex/i);
+  assert.match(qa, /main h1/);
+  assert.match(qa, /etapa=solucion/);
+  assert.match(qa, /area=soporte/);
+  assert.match(qa, /keyboard\.press\("End"\)/);
+  assert.match(qa, /keyboard\.press\("Escape"\)/);
+});
