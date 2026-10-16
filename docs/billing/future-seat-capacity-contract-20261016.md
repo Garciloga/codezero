@@ -44,3 +44,16 @@ Para cada invitación nueva, reactivación o aceptación que ocupe una licencia:
 - El RPC devuelve una fotografía transaccional; **sin uso obligatorio bajo el bloqueo de organización en Identidad no elimina la carrera**. La función no ha sido ejecutada aún sobre PostgreSQL; PGlite no está disponible en este entorno.
 - Stripe Test no está conectado con este contrato, no existe prueba de facturas ni schedule firmado y **no deben habilitarse mutaciones automáticas de reducción** todavía.
 - Esta propuesta no altera las políticas comerciales: Starter MXN 249, Pro MXN 699 por licencia/mes, mínimo cinco; IVA/CFDI se evalúa por separado y no se emiten reembolsos de periodos pagados.
+
+
+## Conciliación y liberación de cupos · contrato ampliado 16/10/2026
+
+Cuando una reducción futura quedó en estado `scheduled` o `needs_reconciliation`, solo puede liberarse su reserva una vez que el backend de Billing obtenga **evidencia nueva** de Stripe Test: schedule conocido `released` o `canceled`, suscripción y customer originales, un único Price ID aprobado y cantidad de licencias original, invoice actual realmente `paid` y sin pago fuera de Stripe, ninguna modificación pendiente, y **fecha anterior a la renovación**.
+
+La puerta pura `lib/billing/reconcile-cancelled-reduction.ts` devuelve únicamente autorización para **revisión manual**, nunca ejecuta Stripe, emite pagos, cancela schedules ni escribe contratos. Su entrada debe construirse de lecturas confiables del backend, **nunca** con flags de un cliente. El backend debe volver a vincular `intentId`, `organizationId` y `seatOrderId` con los registros reales.
+
+Una vez aprobada la revisión, el borrador SQL define `public.billing_release_reconciled_seat_reduction(intent,subscription,schedule,customer,verified_at)`, disponible solo para `service_role`. La función verifica que la evidencia tenga máximo 120 segundos de antigüedad respecto al reloj SQL, que el pedido/cliente y la programación coincidan (con comparación segura ante NULL), que la organización y contrato estén activos con la **capacidad original todavía pagada**, y que la fecha efectiva no se haya alcanzado. Adquiere locks en orden **pedido → organización → intención**. Si es elegible pasa a `cancelled`; si ya fue cancelada devuelve false sin liberar nuevamente. Si falla, no libera cupos.
+
+**Límite crítico:** SQL **no puede comprobar por sí solo** el estado ni el pago en Stripe. Solo un adaptador backend confiable, todavía pendiente, puede combinar la validación del proveedor, la lectura actual de organización/cliente y la transición transaccional. No habilitar la liberación automática ni tratar este borrador como migración aplicada.
+
+**QA de este ciclo:** 14/14 tests Node locales del nuevo validador PASS y TypeScript PASS, blobs cotejados con GitHub; 19/19 invariantes estáticas de SQL, contratos y fixtures PASS. Los casos PostgreSQL sobre dos tenants, RLS, fecha de evidencia, idempotencia, ownership y capacidad futura **están escritos pero no ejecutados** por ausencia de PGlite/postgres.
