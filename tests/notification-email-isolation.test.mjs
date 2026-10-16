@@ -63,8 +63,7 @@ test('worker requires consent again at dispatch and retries with a bounded limit
  assert.match(worker,/pref\.data\?\.opted_in/);
  assert.match(worker,/email_confirmed_at/);
  assert.match(worker,/approvedEmailRecipient\(recipient\)/);
- assert.match(worker,/CODEZERO_NOTIFICATION_SENDING_APPROVED/);
- assert.match(worker,/Idempotency-Key/);
+ assert.match(worker,/sendNotificationEmail/);
  assert.match(worker,/attempts>=5/);
  assert.match(worker,/status','sending'/);
 });

@@ -1,5 +1,6 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
+import {sendNotificationEmail} from './notification-email-adapters.mjs';
 import {
  approvedEmailRecipient,isEmailNoticeType,notificationEmailSandboxEnabled,
  notificationEmailTemplate,validNotificationKey,validNotificationUser
@@ -80,31 +81,15 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     result.suppressed++;continue;
    }
    const rendered=notificationEmailTemplate(job.category,pref.data?.locale ?? 'es',origin!);
-   if(process.env.CODEZERO_NOTIFICATION_SEND_MODE!=='resend'){
+   const sent=await sendNotificationEmail({id:job.id,recipient:recipient!,subject:rendered.subject,text:rendered.text});
+   if(sent.status==='simulated'){
     if(!await updateClaim(admin,job,'simulated',{last_error_code:null}))throw Error('UPDATE_FAILED');
     result.simulated++;continue;
    }
-   // No real provider requests until an explicit deployment decision and allowlist.
-   if(process.env.CODEZERO_NOTIFICATION_SENDING_APPROVED!=='1'
-    ||!process.env.RESEND_API_KEY||!process.env.CODEZERO_NOTIFICATION_FROM
-    ||/[\r\n]/.test(process.env.CODEZERO_NOTIFICATION_FROM))throw Error('PROVIDER_DISABLED');
-   const response=await fetch('https://api.resend.com/emails',{
-    method:'POST',
-    headers:{
-     'Authorization':'Bearer '+process.env.RESEND_API_KEY,
-     'Content-Type':'application/json',
-     'Idempotency-Key':'garciloga-notice-'+job.id
-    },
-    body:JSON.stringify({from:process.env.CODEZERO_NOTIFICATION_FROM,to:[recipient],subject:rendered.subject,text:rendered.text}),
-    signal:AbortSignal.timeout(10000)
-   });
-   if(!response.ok)throw Error('PROVIDER_REJECTED');
-   const payload=await response.json().catch(()=>null);
-   if(!payload||typeof payload.id!=='string'||payload.id.length>200)throw Error('PROVIDER_UNCERTAIN');
-   if(!await updateClaim(admin,job,'accepted',{provider_id:payload.id,accepted_at:new Date().toISOString(),last_error_code:null}))throw Error('UPDATE_FAILED');
+   if(!await updateClaim(admin,job,'accepted',{provider_id:sent.providerId,accepted_at:new Date().toISOString(),last_error_code:null}))throw Error('UPDATE_FAILED');
    result.accepted++;
   }catch(err){
-   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','COUNT_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_REJECTED','PROVIDER_UNCERTAIN','UPDATE_FAILED'].includes(err.message)?err.message:'PROCESSING_ERROR';
+   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','COUNT_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_REJECTED','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE'].includes(err.message)?err.message:'PROCESSING_ERROR';
    try{if(await markFailed(admin,job,code))result.retried++;else result.failed++;}
    catch{result.failed++;}
   }
