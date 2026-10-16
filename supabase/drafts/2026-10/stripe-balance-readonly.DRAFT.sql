@@ -1,0 +1,1 @@
+SELECT transaction_id,source_id,kind,amount_cents,fee_cents,net_cents,status FROM public.stripe_balance_finance_movements ORDER BY transaction_id LIMIT 20001;
