@@ -1,4 +1,4 @@
-import { CRM_STAGES } from "./domain";
+import { CRM_STAGES } from "./domain.ts";
 
 /**
  * Illustrative stage weighting, NOT an approved sales forecast or promise.
