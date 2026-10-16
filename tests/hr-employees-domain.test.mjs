@@ -338,3 +338,17 @@ test("invitation acknowledgment never accepts the audit event ID as the intentio
   });
   assert.equal(verified.invitationStatus, "accepted");
 });
+
+
+test("invitation intent ID collision with the just-created audit event is rejected atomically", () => {
+  const sequence = [uuid(1701), uuid(1702), uuid(1703), uuid(1703)];
+  let n=0;
+  const l=new HrEmployeeLedger(
+    ()=>"2026-10-16T16:00:00Z",()=>sequence[n++],
+  );
+  const e=l.create(admin(),orgA,input("COLLIDE1"));
+  errorCode(()=>l.requestInvitations(admin(),orgA,[e.id]),"HR_ID_COLLISION");
+  assert.equal(l.get(admin(),orgA,e.id).invitationStatus,"prepared");
+  assert.equal(l.get(admin(),orgA,e.id).version,1);
+  assert.equal(l.audit(admin(),orgA,e.id).length,1);
+});
