@@ -33,3 +33,23 @@ test('malformed pages cannot be silently accepted',async()=>{
  await assert.rejects(()=>collectBIRows(async()=>[row(1),row(2)],A,{pageSize:1}),/INVALID_BI_PAGE/);
  await assert.rejects(()=>collectBIRows(async()=>{throw Error('SOURCE_OFFLINE')},A),/SOURCE_OFFLINE/);
 });
+
+test('BI reader fails closed when a page overlaps or arrives out of order',async()=>{
+ const one=row(1),two=row(2),three=row(3);
+ const duplicate=async(offset)=>offset===0?[one,two]:[two,three];
+ await assert.rejects(()=>collectBIRows(duplicate,A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
+ await assert.rejects(()=>collectBIRows(async()=>[two,one],A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
+ const reversed=async(offset)=>offset===0?[one,two]:[row(0)];
+ await assert.rejects(()=>collectBIRows(reversed,A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
+});
+test('BI reader rejects malformed ordering keys without trusting the upstream view',async()=>{
+ const invalid=[
+  {...row(1),day:null},
+  {...row(1),day:'2026-10-01|bad'},
+  {...row(1),metric:'a|b'},
+  {...row(1),segment:'équipe'}
+ ];
+ for(const r of invalid)await assert.rejects(
+  ()=>collectBIRows(async()=>[r],A,{pageSize:2,maxRows:9}),/INVALID_BI_SORT_KEY/
+ );
+});
