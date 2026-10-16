@@ -15,7 +15,7 @@ const ORG='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const OTHER='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 function mockClient({profileStatus='active',membership=true,activeOrg=true,user=true}={}){
  const rows={profiles:[{id:USER,status:profileStatus}],organization_memberships:membership?[{organization_id:ORG,user_id:USER,role:'learner',active:true}]:[],organizations:[{id:ORG,name:'Empresa Activa',active:activeOrg}]};
- return {auth:{getUser:async()=>({data:{user:user?{id:USER}:null},error:null})},from(table){
+ return {auth:{getUser:async()=>({data:{user:user?{id:USER,email_confirmed_at:'2026-10-16T12:00:00Z',is_anonymous:false}:null},error:null})},from(table){
   const where=[];let cap=Infinity;
   const b={select(){return b},eq(k,v){where.push(x=>x[k]===v);return b},in(k,vals){where.push(x=>vals.includes(x[k]));return b},limit(n){cap=n;return b},
     async maybeSingle(){return {data:rows[table].filter(row=>where.every(fn=>fn(row)))[0]??null,error:null}},

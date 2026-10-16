@@ -10,8 +10,9 @@ export default async function IdentityInvitationsPage({params,searchParams}:Page
   if (!workspaceEnabled()) notFound();
   const {organizationId} = await params;
   const client = await createServerSupabase();
-  const {data:{user},error} = await client.auth.getUser();
-  if (error || !user) redirect('/login');
+  const {data,error} = await client.auth.getUser();
+  const user = data?.user;
+  if (error || !user || !user.email_confirmed_at || user.is_anonymous === true) redirect('/login');
   const result = await readPendingInvitations(client,user.id,organizationId);
   if (result.status === 400 || result.status === 403) notFound();
   if (result.status !== 200 || !result.invitations) throw new Error('IDENTITY_INVITATIONS_UNAVAILABLE');

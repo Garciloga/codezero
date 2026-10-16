@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     const client = await createServerSupabase();
     const {data,error} = await client.auth.getUser();
     const user = data?.user;
-    if (error || !user) return new Response(null,{status:401,headers});
+    if (error || !user || !user.email_confirmed_at || user.is_anonymous === true) return new Response(null,{status:401,headers});
     let form: FormData;
     try { form = await boundedForm(request,2048); }
     catch { return new Response(null,{status:400,headers}); }

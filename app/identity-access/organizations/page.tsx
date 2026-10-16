@@ -12,8 +12,9 @@ type PageProps = {searchParams: Promise<{seleccionada?: string}>};
 export default async function OrganizationsPage({searchParams}: PageProps) {
   if (!workspaceEnabled()) notFound();
   const supabase = await createServerSupabase();
-  const {data:{user},error} = await supabase.auth.getUser();
-  if (error || !user) redirect('/login');
+  const {data,error} = await supabase.auth.getUser();
+  const user = data?.user;
+  if (error || !user || !user.email_confirmed_at || user.is_anonymous === true) redirect('/login');
   const listing = await readOwnOrganizations(supabase,user.id);
   if (listing.status === 403) redirect('/dashboard');
   if (listing.status !== 200 || !listing.organizations) throw new Error('IDENTITY_ORGANIZATIONS_UNAVAILABLE');
