@@ -45,7 +45,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CRMPage({
   searchParams,
-}: {searchParams:Promise<{organization_id?:string;result?:string}>}) {
+}: {searchParams:Promise<{organization_id?:string;result?:string;page?:string}>}) {
   if (!workspaceEnabled()) notFound();
   const session = await workspaceUser();
   if (!session) redirect("/login");
@@ -61,22 +61,24 @@ export default async function CRMPage({
     .select("id,name").eq("active",true).in("id",allowed.map(m=>m.organization_id)).order("name");
   if (orgError || !orgs?.length) return <main className="wrap"><h1>CRM empresarial</h1><p>No se pudo validar la empresa seleccionada.</p></main>;
   const params = await searchParams;
+  const page = typeof params.page==="string" && /^(0|[1-9][0-9]{0,3})$/.test(params.page) ? Number(params.page) : 0;
+  const offset = page * 100;
   const org = isUuid(params.organization_id) && orgs.some(x=>x.id===params.organization_id)
     ? params.organization_id : orgs[0].id;
   const company = orgs.find(x=>x.id===org)!;
   const membership = allowed.find(x=>x.organization_id===org);
   const canWrite = crmCanWrite(membership?.role);
   const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult] = await Promise.all([
-    db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
-    db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
-    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
-    db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
-    db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(100),
+    db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).range(offset,offset+99),
     db.from("crm_audit").select("id,entity_type,event_type,occurred_at,changes").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(20),
-    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
     db.from("crm_pipeline_summary").select("stage,currency,opportunity_type,opportunity_count,amount_cents").eq("organization_id",org).limit(100),
-    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
-    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
   ]);
   const ids=accountsResult.data?.map(a=>a.id)??[];
   const [evidenceResult,onboardingSummaryResult]=ids.length
@@ -125,7 +127,11 @@ export default async function CRMPage({
           aria-current={o.id===org?"page":undefined} style={{marginRight:14}}>{o.name}</Link>)}
       </nav>
       {params.result==="saved"&&<p role="status">Cambio CRM guardado.</p>}
-      <p><small>Vista de trabajo: se muestran hasta 100 registros recientes por sección; los indicadores son de esta muestra, no de toda la cartera.</small></p>
+      <p><small>Página {page+1}: hasta 100 registros recientes por sección. Los indicadores de actividad cuentan solo esta página; los totales de pipeline son globales y separan monedas.</small></p>
+      <nav aria-label="Paginación CRM">
+        {page>0&&<Link href={"/crm?organization_id="+encodeURIComponent(org)+"&page="+(page-1)} style={{marginRight:16}}>Página anterior</Link>}
+        <Link href={"/crm?organization_id="+encodeURIComponent(org)+"&page="+(page+1)}>Página siguiente</Link>
+      </nav>
     </header>
 
     <section className="card" aria-label="Indicadores del CRM">
