@@ -73,7 +73,11 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
   const rel = [...relations.matchAll(/<Relationship\b[^>]*\/?>/g)].find(m => attr(m[0], "Id") === rid);
   if (!rid || !rel || !attr(rel[0], "Type").endsWith("/worksheet")) BAD();
   const target = attr(rel[0], "Target");
-  const path = target.startsWith("/xl/") ? target.slice(1) : "xl/" + target.replace(/^\//, "");
+  // Office generators may express the same worksheet as an absolute
+  // package part, workbook-relative part or already xl-rooted part.
+  const path = target.startsWith("/xl/") ? target.slice(1)
+    : target.startsWith("xl/") ? target
+    : "xl/" + target.replace(/^\//, "");
   if (!/^xl\/worksheets\/[\w.-]+\.xml$/.test(path)) BAD();
   const xml = readXml(files, path);
   if (/<(?:[A-Za-z_][\w.-]*:)?f(?:\s|\/>|>)/i.test(xml)) BAD(); // Reject formulas, including namespace-prefixed and self-closing cells.
