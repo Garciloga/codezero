@@ -46,3 +46,17 @@ Rama exclusiva: `workstream/public-experience`
 En el próximo «Continúa», recuperar de nuevo el HEAD real de main y `workstream/public-experience`, porque otro proceso puede escribir en la misma rama. No repetir tareas ya completadas y usar comprobación optimista de HEAD o SHA del blob antes de escribir. Sólo editar `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`.
 
 **Estado: avance verificado en GitHub; compilación, navegador y auditoría integral pendientes. No terminado.**
+
+## Adenda — enlace de teclado y coordinación (misma fecha)
+
+Cambios del ciclo actual preservados de forma concurrente y verificados después de actualizar el HEAD:
+
+- `10415305bd5c998729f6298524362303bc017db7`: límites ilimitados explicados correctamente en planes y deep links de la demo sincronizados con la selección.
+- `ba56d978658e3893a1f7c5143f540cced58ad558`: mejora de contraste de texto pequeño del tablero.
+- `cf5bb07923839ad8d3966b4a2c08cbab1c60e622`: enlace "Saltar al contenido de Garciloga" con destino enfocable dentro del layout propio y visibilidad al enfocar.
+- `df8ecd059304fdc224e2c7dc700473085d6c58ba`: prueba estructural del enlace y foco.
+- `db0f09eaf2fcd5e93003511de1d769acfa440766`: `INTEGRATION_HANDOFF.md` con contrato exacto para tratar `/garciloga` y todas las rutas hijas como públicas dentro de `VivoShell` **por el responsable del shell**, sin invadir el archivo compartido.
+
+**Concurrencia observada:** otros commits de QA/axe fueron incorporados sobre la misma rama durante esta sesión; se detectó el cambio de HEAD y se ajustaron nuestras escrituras sobre el último estado conocido. No revertir ni sobrescribir esas mejoras. Todas las modificaciones verificadas siguen dentro del dominio exclusivo de este frente.
+
+**Comprobaciones puntuales** sobre los archivos recuperados de GitHub: 8/8 de fuente de precios aprobada, formato de límites, enlace compartible, skip link, foco, contraste de caption, tests y contrato de handoff. La suite completa de Node, TypeScript/Next build, Playwright, axe y Core Web Vitals **sigue sin ejecutarse**; no afirmar 100%. No merger ni despliegue.
