@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createConnectorRegistry, createMemoryTenantConnectorStore, createConnectorManager,
+  DEVELOPMENT_CONNECTORS } from "../lib/integration-engine/catalog.mjs";
+
+const records = [...DEVELOPMENT_CONNECTORS, { id: "external-demo", label: "External placeholder",
+  kind: "external", auth: "api_key", triggers: [], actions: [{ id: "sync", label: "Sync" }] }];
+const actor = (tenantId, perms = ["integrations:manage", "integrations:read"]) => ({ tenantId, perms });
+const setup = verifyExternal => createConnectorManager({ registry: createConnectorRegistry(records),
+  store: createMemoryTenantConnectorStore(),
+  authorize: ({ actor, permission }) => actor.perms.includes(permission), verifyExternal });
+test("catalog validates unique operations and returns defensive copies", () => {
+  const registry = createConnectorRegistry(records);
+  const listed = registry.list();
+  listed[0].label = "tampered";
+  assert.equal(registry.get("mock").label, "Demonstration adapter");
+  assert.equal(registry.hasAction("external-demo", "sync"), true);
+  assert.throws(() => createConnectorRegistry([...records, records[0]]), { code: "DUPLICATE_CONNECTOR" });
+});
+test("connector cannot be called real when simulated; external stays unverified", async () => {
+  const manager = setup();
+  const a = actor("org-a");
+  assert.equal((await manager.configure({ tenantId: "org-a", connectorId: "mock" }, a)).status, "simulated");
+  assert.equal((await manager.configure({ tenantId: "org-a", connectorId: "external-demo", secretRef: "vault-ref-1" }, a)).status, "unverified");
+  await assert.rejects(manager.verify("org-a", "external-demo", a), { code: "VERIFICATION_UNAVAILABLE" });
+  assert.equal((await manager.listInstallations("org-a", a))[1].secretRef, "(managed reference)");
+});
+test("real connector verification requires explicit checker and never exposes raw secret", async () => {
+  const manager = setup(async ({ tenantId, secretRef }) => ({ verified: tenantId === "org-a" && secretRef === "vault-ref-1" }));
+  const a = actor("org-a");
+  await manager.configure({ tenantId: "org-a", connectorId: "external-demo", secretRef: "vault-ref-1" }, a);
+  assert.equal((await manager.verify("org-a", "external-demo", a)).status, "verified");
+  assert.equal((await manager.disable("org-a", "external-demo", a)), true);
+  assert.equal((await manager.listInstallations("org-a", a))[0].status, "disabled");
+});
+test("tenant isolation, permission and secrets fail closed", async () => {
+  const manager = setup();
+  await assert.rejects(manager.configure({ tenantId: "org-b", connectorId: "mock" }, actor("org-a")), { code: "FORBIDDEN" });
+  await assert.rejects(manager.catalog("org-a", actor("org-a", [])), { code: "FORBIDDEN" });
+  await assert.rejects(manager.configure({ tenantId: "org-a", connectorId: "external-demo", secretRef: "raw secret 123" }, actor("org-a")), { code: "INVALID_CREDENTIAL_REF" });
+});
