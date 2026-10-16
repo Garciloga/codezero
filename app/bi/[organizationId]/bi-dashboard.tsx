@@ -71,6 +71,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
        <div>{m.label}</div>
        <strong className={styles.value}>{display(m.value,m.key)}</strong>
        <p>Anterior: {display(m.previous,m.key)} · Variación: {m.changePct===null?'No calculable':m.changePct+'%'}</p>
+       <p>Cobertura: {m.coveredDays}/{m.expectedDays} días{m.kind==='snapshot'&&m.asOfDay?' · Dato al '+m.asOfDay:''}{m.coveredDays<m.expectedDays?' · Cobertura parcial':''}</p>
        <small className={styles.source}>{simulated?'SIMULADO':'REAL'} · {m.kind==='flow'?'Total del período':'Último valor'}</small>
       </article>)}
      </div>

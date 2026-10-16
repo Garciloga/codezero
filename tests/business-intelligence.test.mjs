@@ -19,7 +19,7 @@ test('flows sum, snapshots latest day, period comparisons precise',()=>{
   ];
   const report=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-04',source:'live'});
   assert.deepEqual(report.measures.find(x=>x.key==='tickets_created'),{
-    key:'tickets_created',label:'Tickets creados',unit:'tickets',domain:'support',kind:'flow',value:12,previous:5,changePct:140
+    key:'tickets_created',label:'Tickets creados',unit:'tickets',domain:'support',kind:'flow',value:12,previous:5,changePct:140,coveredDays:2,expectedDays:2,asOfDay:'2026-10-04'
   });
   assert.equal(report.measures.find(x=>x.key==='active_employees').value,20);
   assert.equal(report.measures.find(x=>x.key==='active_employees').previous,15);
@@ -73,4 +73,24 @@ test('indexed 180-day report preserves exact sums with 30k input ceiling',()=>{
  assert.equal(result.measures.find(m=>m.key==='activity_events').value,900);
  assert.equal(result.trend.length,180);
  assert.equal(result.trend.at(-1).values.activity_events,5);
+});
+
+test('incomplete flow period does not report a partial total',()=>{
+ const r=generateReport([row('2026-10-03','tickets_created',5)],{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'});
+ const m=r.measures.find(x=>x.key==='tickets_created');
+ assert.equal(m.value,null);assert.equal(m.coveredDays,1);assert.equal(m.expectedDays,2);
+});
+test('incomplete snapshot falls back to last fully observed date',()=>{
+ const rows=[row('2026-10-03','active_employees',10,ORG,'north'),row('2026-10-03','active_employees',5,ORG,'south'),row('2026-10-04','active_employees',12,ORG,'north')];
+ const r=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'});
+ const m=r.measures.find(x=>x.key==='active_employees');
+ assert.equal(m.value,15);assert.equal(m.asOfDay,'2026-10-03');
+ assert.equal(r.trend.at(-1).values.active_employees,null);
+});
+test('missing one segment makes global period flow unknown, not scoped segment',()=>{
+ const rows=[row('2026-10-03','tickets_created',3,ORG,'north'),row('2026-10-03','tickets_created',2,ORG,'south'),row('2026-10-04','tickets_created',4,ORG,'north')];
+ const all=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'});
+ const north=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-04',segment:'north'});
+ assert.equal(all.measures.find(x=>x.key==='tickets_created').value,null);
+ assert.equal(north.measures.find(x=>x.key==='tickets_created').value,7);
 });
