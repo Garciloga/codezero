@@ -91,8 +91,12 @@ test("CRM tables declare tenant access checks and no anonymous writes",()=>{
 });
 
 test("SQL delimiter guard catches both malformed wrapper syntax and unclosed functions",()=>{
-  const invalidSingle = "create function public.crm_convert_lead() returns integer language sql as $\\nselect 1;\\n$;";
-  const unclosed = "create function crm_private.sample() returns integer language sql as $ " + "$" + "\\nselect 1;";
+  const invalidSingle = [
+    "create function public.crm_convert_lead() returns integer language sql as $",
+    "select 1;", "$;"
+  ].join(String.fromCharCode(10));
+  const unclosed = "create function crm_private.sample() returns integer language sql as "
+    + String.fromCharCode(36).repeat(2) + String.fromCharCode(10) + "select 1;";
   assert.ok(dollarQuoteProblems(invalidSingle).length > 0);
   assert.ok(dollarQuoteProblems(unclosed).length > 0);
 });
