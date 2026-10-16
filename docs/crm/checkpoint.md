@@ -324,3 +324,29 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Validar navegación, accesibilidad, renderizado, permisos de supervisión y recuperación de errores de las nuevas fichas de cliente y lead.
 4. Mantener `workstream/crm-enterprise` aislada, sin deploy/merge hasta cumplir criterios.
 
+
+## Continuación CRM · pipeline filtrable por empresa (2026-10-16)
+
+### Base y aislamiento
+- Recuperación inicial verificada: `2d8046cb21b8e20cdb539b60f58c6175aaff7948`, 108 commits por delante de `main`.
+- Último HEAD funcional antes de este checkpoint: `e2a932d508619f8a838a8271f15b7618e589a356`, **116 commits por delante de `main`, cero por detrás**, 32 rutas modificadas exclusivamente dentro del CRM.
+- No se modificaron otros nueve frentes, scripts globales, rama `main`, PR #76 ni ningún proyecto Supabase compartido o de producción. No hubo despliegues, merges ni escrituras en DB.
+
+### Funcionalidad terminada en el repositorio durante este ciclo
+1. `lib/crm/pipeline-filters.ts`: contratos tipados con allowlist de etapa comercial (`CRM_STAGES`), tipo de oportunidad (`CRM_OPPORTUNITY_TYPES`), moneda `MXN/USD` y paginación acotada de 0 a 9999. Rechaza expresiones SQL, valores desconocidos, páginas negativas, decimales y otros tipos no válidos. Genera navegación con el UUID validado de la organización, preservando los filtros.
+2. `app/crm/pipeline/page.tsx`: pantalla de pipeline de lectura, autenticación, correo confirmado, organización activa, membresía activa y rol CRM de lectura. Filtra oportunidades solo dentro de `organization_id`; segmenta por etapa, tipo y moneda; ordena por `created_at/id`, con 50 resultados y lookahead de 51 para detectar página siguiente; los nombres de cuenta también se recuperan exclusivamente para la organización autorizada.
+3. `app/crm/page.tsx`: enlace a la pantalla de pipeline de la empresa actual. No modifica pantallas o contratos del frente BI.
+4. `tests/crm-pipeline.test.mjs` registrado en `scripts/crm-test.mjs`: pruebas de los estados válidos y valores inválidos, URLs con contexto, controles de autorización, restricciones de la consulta y paginación.
+5. `scripts/crm-db-check.mjs`: dos casos SQL adicionales, **redactados pero sin ejecución PostgreSQL**, de segregación de `won/renewal/MXN` frente a `proposal/new_business/USD`, ocultamiento de datos de otra empresa y rechazo de `EUR`.
+
+### Evidencia y límites de este ciclo
+- **6/6 comprobaciones focalizadas** de `tests/crm-pipeline.test.mjs`: tres callbacks de validación lógica de filtros/enlaces (fuente GitHub convertida temporalmente a JS para V8 con URL shims) y tres contratos estáticos sobre el código GitHub de la página, el panel y el test de SQL. Sin fallos.
+- El entorno de ejecución disponible tiene Node 22 y `tsc` global, pero no dispone del checkout Git autenticado ni del paquete `@electric-sql/pglite`, Next.js o las dependencias del repositorio. Por tanto **no** se ha ejecutado `node scripts/crm-test.mjs` sobre el checkout, `npm run typecheck`, `npm run build`, migraciones PostgreSQL, pruebas de roles A/B ni E2E. No confundir contratos estáticos con pruebas de integración.
+- Pruebas relacionadas al CRM de ciclos anteriores se conservan en la rama, y ninguna ejecución previa sustituye la validación nativa pendiente.
+
+### Siguiente validación necesaria
+1. En worktree privado autorizado y aislado: instalar dependencias y ejecutar `node scripts/crm-test.mjs --database`; comprobar que las migraciones y pruebas RLS funcionen en PostgreSQL desechable y resolver fallos únicamente dentro del CRM.
+2. Ejecutar `npm run typecheck`, `npm run build` y recorrido E2E de pipeline, búsqueda y fichas con organizaciones y roles A/B; verificar que filtros y páginas mantienen permisos e identidad.
+3. Instrumentar mediciones de búsqueda `ILIKE` con volumen CRM real de prueba, antes de afirmar rendimiento empresarial.
+4. Mantener intactos producción, QA compartida y demás frentes. No declarar `terminado`/100% hasta contar con esas evidencias.
+
