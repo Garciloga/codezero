@@ -45,3 +45,11 @@ test("search and main list link to leads while converted records link to the sam
   }
   assert.ok(lead.includes('"/crm/account/"+encodeURIComponent(lead.converted_account_id)+"?organization_id="+encodeURIComponent(org)'));
 });
+
+test("disposable database gate protects lead conversion against disqualification and rollback",()=>{
+  const databaseGate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(databaseGate,/disqualified lead cannot be converted or create customer records/);
+  assert.match(databaseGate,/disqualified lead conversion is forbidden/);
+  assert.match(databaseGate,/converted lead cannot revert to an unconverted status/);
+  assert.match(databaseGate,/select public\.crm_convert_lead\(\$1,\$2\)/);
+});
