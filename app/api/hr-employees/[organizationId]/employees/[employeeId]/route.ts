@@ -21,25 +21,32 @@ function validDate(s: string) {
 function allowed() {
   return workspaceSandboxEnabled() && process.env.GARCILOGA_HR_EMPLOYEES === "1";
 }
-export async function GET(_: Request, { params }: Ctx) {
+export async function GET(req: Request, { params }: Ctx) {
   if (!allowed()) return response({ error: "NOT_FOUND" }, 404);
   const { organizationId, employeeId } = await params;
   if (!isUuid(organizationId) || !isUuid(employeeId))
     return response({ error: "INVALID_IDENTIFIER" }, 400);
   const session = await companyContext(organizationId);
   if (!session?.manager) return response({ error: "FORBIDDEN" }, 403);
+  const eventPageRaw = new URL(req.url).searchParams.get("eventPage") ?? "1";
+  if (!/^[1-9]\d{0,3}$/.test(eventPageRaw))
+    return response({ error: "INVALID_EVENT_PAGE" }, 400);
+  const eventPage = Number(eventPageRaw);
+  const eventOffset = (eventPage - 1) * 100;
   const [employee, events] = await Promise.all([
     session.supabase.from("hr_employee_records")
       .select("id,employee_code,full_name,email,job_title,department,team,start_date,status,invitation_status,termination_date,termination_reason,license_release_on_renewal,version")
       .eq("organization_id", organizationId).eq("id", employeeId).maybeSingle(),
-    session.supabase.from("hr_employee_events").select("id,action,occurred_at,version,data")
+    session.supabase.from("hr_employee_events").select("id,action,occurred_at,version,data", { count: "exact" })
       .eq("organization_id", organizationId).eq("employee_id", employeeId)
-      .order("occurred_at", { ascending: false }).order("id").limit(100),
+      .order("occurred_at", { ascending: false }).order("id", { ascending: false })
+      .range(eventOffset, eventOffset + 99),
   ]);
   if (employee.error || events.error) return response({ error: "HR_DATA_UNAVAILABLE" }, 503);
   if (!employee.data) return response({ error: "HR_NOT_FOUND" }, 404);
-  return response({ employee: employee.data, recentEvents: events.data ?? [],
-    historyMayBeTruncated: (events.data?.length ?? 0) === 100 }, 200);
+  return response({ employee: employee.data, history: events.data ?? [],
+    historyTotal: events.count ?? 0, eventPage,
+    nextEventPage: eventOffset + (events.data?.length ?? 0) < (events.count ?? 0) ? eventPage + 1 : null }, 200);
 }
 export async function POST(req: Request, { params }: Ctx) {
   if (!allowed()) return response({ error: "NOT_FOUND" }, 404);
