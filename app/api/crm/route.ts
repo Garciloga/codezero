@@ -3,8 +3,8 @@ import { consumeRateLimit } from "../../../lib/rate-limit";
 import { workspaceUser } from "../../../lib/workspace-server";
 import { trustedWorkspaceMutation, workspaceEnabled } from "../../../lib/workspace-sandbox";
 import {
-  CrmValidationError, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmText, crmUuid,
-  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES,
+  CrmValidationError, crmAmountCents, crmContactEmail, crmDate, crmEnum, crmPercent, crmText, crmUuid,
+  CRM_ACTIVITY_KINDS, CRM_LIFECYCLES, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES,
 } from "../../../lib/crm/domain";
 
 export const runtime = "nodejs";
@@ -75,6 +75,7 @@ export async function POST(req: Request) {
           organization_id: org, account_id: accountId(),
           title: crmText(value("title"), 160, "oportunidad"),
           stage: "qualification",
+          opportunity_type: crmEnum(value("opportunity_type"), CRM_OPPORTUNITY_TYPES, "tipo de oportunidad"),
           amount_cents: crmAmountCents(value("amount")),
           currency: crmEnum(value("currency"), CURRENCIES, "moneda"),
           close_on: crmDate(value("close_on"), "cierre"),
@@ -96,6 +97,25 @@ export async function POST(req: Request) {
           created_by: session.user.id,
         }));
         break;
+      }
+      case "create_success_plan": {
+        ({ error } = await db.from("crm_success_plans").insert({
+          organization_id: org, account_id: accountId(),
+          title: crmText(value("title"), 160, "plan"),
+          objective: crmText(value("objective"), 1200, "objetivo"),
+          target_on: crmDate(value("target_on"), "meta"),
+          created_by: session.user.id,
+        }));
+        break;
+      }
+      case "set_success_plan_progress": {
+        const progress = crmPercent(value("progress_percent"));
+        const status = crmEnum(value("status"), CRM_PLAN_STATES, "estado del plan");
+        if (status === "completed" && progress !== 100) throw new CrmValidationError("Un plan completado requiere avance de 100%");
+        const r = await db.from("crm_success_plans").update({
+          progress_percent: progress, status,
+        }).eq("organization_id", org).eq("id", rowId()).select("id").maybeSingle();
+        error = r.error; changed = Boolean(r.data); break;
       }
       case "create_task": {
         ({ error } = await db.from("crm_tasks").insert({
