@@ -37,24 +37,34 @@ export async function GET(req: Request, {
   // Bounded tenant-scoped lookups, no cross-organization joins or service keys.
   const employeeIds = [...new Set(source.data.map(item => item.employee_id))];
   const eventIds = [...new Set(source.data.map(item => item.source_event_id))];
-  const [employees, events] = await Promise.all([
+  const [employees, events, transitions] = await Promise.all([
     session.supabase.from("hr_employee_records")
       .select("id,organization_id,status,version,license_release_on_renewal,auth_user_id")
       .eq("organization_id", organizationId).in("id", employeeIds),
     session.supabase.from("hr_employee_events")
       .select("id,organization_id,employee_id,version,action")
       .eq("organization_id", organizationId).in("id", eventIds),
+    session.supabase.rpc("hr_latest_lifecycle_versions", {
+      p_org: organizationId, p_employees: employeeIds,
+    }),
   ]);
-  if (employees.error || events.error || !employees.data || !events.data ||
-      employees.data.length !== employeeIds.length || events.data.length !== eventIds.length)
+  if (employees.error || events.error || transitions.error ||
+      !employees.data || !events.data || !transitions.data ||
+      employees.data.length !== employeeIds.length || events.data.length !== eventIds.length ||
+      transitions.data.length !== employeeIds.length)
     return response({ error: "HR_LIFECYCLE_INCOMPLETE" }, 503);
   const byEmployee = new Map(employees.data.map(item => [item.id, item]));
   const byEvent = new Map(events.data.map(item => [item.id, item]));
+  const byTransition = new Map(transitions.data.map(item => [item.employee_id, item.latest_version]));
+  if (byTransition.size !== employeeIds.length)
+    return response({ error: "HR_LIFECYCLE_INCOMPLETE" }, 503);
   try {
     const signals = source.data.map(item => {
       const employee = byEmployee.get(item.employee_id);
       const event = byEvent.get(item.source_event_id);
-      if (!employee || !event) throw new HrLifecycleContractError("HR_LIFECYCLE_INCOMPLETE");
+      const latestTransition = byTransition.get(item.employee_id);
+      if (!employee || !event || typeof latestTransition !== "number")
+        throw new HrLifecycleContractError("HR_LIFECYCLE_INCOMPLETE");
       const planned = planHrLifecycleChange(
         {
           id: employee.id, organizationId: employee.organization_id,
@@ -72,6 +82,7 @@ export async function GET(req: Request, {
           event: item.action as LicenseEvent["event"],
         },
         employee.auth_user_id,
+        latestTransition,
       );
       // User-facing report only: intentionally omit identity user IDs, email,
       // personal profile attributes, credentials or delivery claims.
