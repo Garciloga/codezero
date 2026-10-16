@@ -71,6 +71,14 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    await mustReject(()=>rpc(enqueue,args(x.request1,x.org1,x.actor1,'sub_aaa111',6)),'REDUCTION_REQUEST_REPLAY_MISMATCH');
    await mustReject(()=>rpc(enqueue,args(x.request3,x.org1,x.actor1,'sub_aaa111',6)),'billing_one_unresolved_reduction');
   });
+  await t.test('future capacity reserves reduction seats and hides inactive organizations',async()=>{
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org1]),5);
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),7);
+   await db.query('update public.organization_contracts set active=false where organization_id=$1',[x.org2]);
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),undefined);
+   await db.query('update public.organization_contracts set active=true where organization_id=$1',[x.org2]);
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),7);
+  });
   await t.test('cross tenant, pending reserved seats, contract checks',async()=>{
    await mustReject(()=>rpc(enqueue,args(x.request2,x.org2,x.actor1,'sub_bbb222',5)),'REDUCTION_NOT_AUTHORIZED');
    await db.query('insert into public.billing_test_reservations values ($1,1)',[x.org2]);
