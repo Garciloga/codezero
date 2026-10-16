@@ -6,7 +6,8 @@ import { signWebhook, verifyWebhookSignature, validateWebhookDestination,
 import { createIntegrationEngine, createMemoryIntegrationStore } from "../lib/integration-engine/core.mjs";
 
 const secret = "fixture-only-not-a-real-secret-0000000000000";
-const body = JSON.stringify({ id: "evt-1", type: "external.alert", payload: { state: "ready" } });
+const body = JSON.stringify({ id: "evt-1", type: "external.alert",
+  occurredAt: new Date(1000*1000).toISOString(), payload: { state: "ready" } });
 test("HMAC validates exact body, rejects tampering and expired timestamps", () => {
   const signature = signWebhook({ secret, body, timestamp: 1000 });
   assert.equal(verifyWebhookSignature({ secret, body, signature, nowSeconds: 1000 }), true);
@@ -117,4 +118,24 @@ test("incoming webhook accepts prior signing key only within approved rotation w
   const laterSignature=signWebhook({secret:old,body,timestamp:1600});
   await assert.rejects(handler({tenantId:"org-a",actor:{tenantId:"org-a"},
     rawBody:body,signature:laterSignature,nowSeconds:1600}),{code:"INVALID_SIGNATURE"});
+});
+
+test("incoming consumer rejects stale, future and missing occurrence timestamps",async()=>{
+  const engine={publish:async()=>({accepted:true})};
+  const incoming=makeIncomingWebhookConsumer({engine,providerId:"partner",resolveSecret:async()=>secret,
+    maxEventAgeSeconds:3600,maxFutureSkewSeconds:300});
+  const emit=async occurredAt=>{
+    const raw=JSON.stringify({id:"evt-age",type:"external.alert",payload:{state:"ready"},
+      ...(occurredAt===undefined?{}:{occurredAt})});
+    return incoming({tenantId:"org-a",actor:{tenantId:"org-a"},rawBody:raw,
+      signature:signWebhook({secret,body:raw,timestamp:10000}),nowSeconds:10000});
+  };
+  await assert.rejects(emit(undefined),{code:"INVALID_EVENT_AGE"});
+  await assert.rejects(emit(new Date((10000-3601)*1000).toISOString()),{code:"INVALID_EVENT_AGE"});
+  await assert.rejects(emit(new Date((10000+301)*1000).toISOString()),{code:"INVALID_EVENT_AGE"});
+  assert.equal((await emit(new Date((10000-3599)*1000).toISOString())).accepted,true);
+  assert.equal((await emit(new Date((10000+299)*1000).toISOString())).accepted,true);
+  assert.throws(()=>makeIncomingWebhookConsumer({
+    engine,providerId:"partner",resolveSecret:async()=>secret,maxEventAgeSeconds:9999999,
+  }),{code:"CONFIG_ERROR"});
 });
