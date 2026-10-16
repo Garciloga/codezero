@@ -48,6 +48,7 @@ create table public.hr_employee_events (
   foreign key(organization_id,employee_id) references public.hr_employee_records(organization_id,id)
 );
 create index hr_events_lookup on public.hr_employee_events(organization_id,employee_id,occurred_at,id);
+create index hr_events_lifecycle_latest on public.hr_employee_events(organization_id,employee_id,version desc) where action in ('terminated','reactivated');
 
 create table public.hr_license_events (
   id uuid primary key default gen_random_uuid(),
