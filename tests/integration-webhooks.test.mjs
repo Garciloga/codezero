@@ -23,7 +23,7 @@ test("outbound allowlist blocks HTTP, localhost, credentials, IP and unapproved 
 test("outbound webhook injects signed body, stable idempotency key and tenant-scoped credential lookup", async () => {
   const requests = [];
   const lookup = [];
-  const fn = makeOutboundWebhookHandler({ allowHosts: ["partner.example"],
+  const fn = makeOutboundWebhookHandler({ allowHosts: ["partner.example"], authorizeEgress: async () => true,
     resolveSecret: async arg => { lookup.push(arg); return secret; },
     fetchImpl: async (...args) => { requests.push(args); return { ok: true, status: 200 }; } });
   await fn({ tenantId: "org-a", idempotencyKey: "org-a:run-1", event: { id: "evt-1" },
@@ -37,7 +37,7 @@ test("outbound webhook injects signed body, stable idempotency key and tenant-sc
 });
 test("network/429/503 are retryable; permanent 4xx errors are not", async () => {
   for (const [status, retryable] of [[400, false], [429, true], [503, true]]) {
-    const fn = makeOutboundWebhookHandler({ allowHosts: ["partner.example"], resolveSecret: async () => secret,
+    const fn = makeOutboundWebhookHandler({ allowHosts: ["partner.example"], authorizeEgress: async () => true, resolveSecret: async () => secret,
       fetchImpl: async () => ({ ok: false, status }) });
     await assert.rejects(fn({ tenantId: "org-a", event: { id: "e" }, idempotencyKey: "k",
       configuration: { endpoint: "https://partner.example", secretRef: "ref" } }), error => error.retryable === retryable);
@@ -56,4 +56,27 @@ test("inbound signature and dedup are enforced; tenant cannot be overridden by J
   assert.equal((await incoming({ tenantId: "org-a", actor, rawBody: forged, signature, nowSeconds: 1000 })).accepted, true);
   assert.equal((await incoming({ tenantId: "org-a", actor, rawBody: forged, signature, nowSeconds: 1000 })).accepted, false);
   assert.equal((await engine.listRuns("org-a", actor))[0].event.tenantId, "org-a");
+});
+
+test("missing egress policy is configuration error and denied endpoints never load secrets", async () => {
+  assert.throws(() => makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],resolveSecret:async()=>secret,
+    fetchImpl:async()=>({ok:true,status:200}),
+  }), {code:"CONFIG_ERROR"});
+  let fetched=0, lookedUp=0, checked=0;
+  const fn=makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],
+    authorizeEgress:async ({tenantId,destination})=>{
+      checked++;assert.equal(tenantId,"org-a");
+      assert.equal(destination,"https://partner.example/");return false;
+    },
+    resolveSecret:async()=>{lookedUp++;return secret;},
+    fetchImpl:async()=>{fetched++;return {ok:true,status:200};},
+  });
+  await assert.rejects(fn({tenantId:"org-a",event:{id:"e"},
+    idempotencyKey:"org-a:e",configuration:{endpoint:"https://partner.example",secretRef:"ref"}
+  }),error=>error.code==="EGRESS_DENIED"&&error.retryable===false);
+  assert.equal(checked,1);
+  assert.equal(lookedUp,0);
+  assert.equal(fetched,0);
 });
