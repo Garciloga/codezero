@@ -64,6 +64,10 @@ test("missing egress policy is configuration error and denied endpoints never lo
     allowHosts:["partner.example"],resolveSecret:async()=>secret,
     fetchImpl:async()=>({ok:true,status:200}),
   }), {code:"CONFIG_ERROR"});
+  assert.throws(() => makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],resolveSecret:async()=>secret,
+    authorizeEgress:async()=>true,
+  }), {code:"CONFIG_ERROR"});
   let fetched=0, lookedUp=0, checked=0;
   const fn=makeOutboundWebhookHandler({
     allowHosts:["partner.example"],
