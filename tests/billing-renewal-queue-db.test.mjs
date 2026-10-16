@@ -78,6 +78,24 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    await db.query('delete from public.billing_test_reservations where organization_id=$1',[x.org2]);
    assert.equal(await rpc(enqueue,args(x.request2,x.org2,x.actor2,'sub_bbb222',5)),x.request2);
   });
+  await t.test('queued 7-to-5 reduction is not claimed after a new invitation reserves seat six',async()=>{
+   await db.query('insert into public.billing_test_reservations values ($1,1)',[x.org1]);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request1,x.claim1]),false);
+   const row=(await db.query('select status,last_error_code,claim_token from public.billing_seat_reduction_intents where id=$1',[x.request1])).rows[0];
+   assert.deepEqual(row,{status:'needs_reconciliation',last_error_code:'RESERVATIONS_EXCEED_TARGET',claim_token:null});
+   // Simulation of an explicit human-approved reconciliation in a disposable DB only.
+   await db.query('delete from public.billing_test_reservations where organization_id=$1',[x.org1]);
+   await db.query("update public.billing_seat_reduction_intents set status='pending',last_error_code=null where id=$1",[x.request1]);
+  });
+  await t.test('claim rechecks authorization and contract after enqueue',async()=>{
+   await db.query("update public.company_seat_orders set status='inactive' where id=$1",[x.order1]);
+   assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request1,x.claim1]),false);
+   const row=(await db.query('select status,last_error_code from public.billing_seat_reduction_intents where id=$1',[x.request1])).rows[0];
+   assert.deepEqual(row,{status:'needs_reconciliation',last_error_code:'CONTRACT_REVALIDATION_REQUIRED'});
+   await db.query("update public.company_seat_orders set status='active' where id=$1",[x.order1]);
+   // Fixture-only operator reset; no production recovery RPC is implemented.
+   await db.query("update public.billing_seat_reduction_intents set status='pending',last_error_code=null where id=$1",[x.request1]);
+  });
   await t.test('only claimed worker can finish; no duplicate claim',async()=>{
    assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request1,x.claim1]),true);
    assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request1,x.claim2]),false);
