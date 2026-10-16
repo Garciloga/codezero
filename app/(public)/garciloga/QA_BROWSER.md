@@ -80,3 +80,5 @@ Instala `playwright` y `@axe-core/playwright` sólo en el worktree QA, según la
 ## Comprobar compartir enlaces de demostración
 
 En la demo y el recorrido aparece `Copiar enlace de esta vista`. El enlace se construye únicamente con el origen actual, la ruta pública correspondiente y `area`/`etapa` conocidos; no arrastra otros parámetros de la URL. Validar manualmente que el portapapeles funciona cuando el navegador permite escritura y que, al denegarse el permiso, aparece el enlace seleccionable como alternativa. La funcionalidad no transmite ni almacena información personal.
+
+- El QA de interacciones utiliza un portapapeles **simulado exclusivamente dentro del navegador de pruebas** para comprobar el enlace `/garciloga/demo?area=soporte` y el campo manual cuando se deniega permiso. No escribe en el portapapeles real ni transmite datos fuera de la página.

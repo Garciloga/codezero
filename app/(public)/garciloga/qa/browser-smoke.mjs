@@ -160,6 +160,24 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
         "Changing the answer must reset the previous feedback");
       await page.getByRole("button", { name: "Revisar decisión" }).click();
       assert.ok(await page.getByText("Buena decisión.", { exact: false }).isVisible());
+
+      // Verify the share link contains only the selected fictitious module.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", { configurable: true,
+          value: { writeText: async value => { window.__copiedDemoPreview = value; } } });
+      });
+      await page.getByRole("button", { name: "Copiar enlace de esta vista" }).click();
+      const sharedLink = url.origin + "/garciloga/demo?area=soporte";
+      assert.equal(await page.evaluate(() => window.__copiedDemoPreview), sharedLink);
+      await page.getByText("Enlace copiado.", { exact: true }).waitFor();
+
+      // Browsers without clipboard permission must expose a manually selectable URL.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", { configurable: true,
+          value: { writeText: async () => { throw new Error("Denied in QA"); } } });
+      });
+      await page.getByRole("button", { name: "Copiar enlace de esta vista" }).click();
+      assert.equal(await page.getByRole("textbox", { name: "Enlace de ejemplo para copiar" }).inputValue(), sharedLink);
       currentPath = "/garciloga/preguntas";
       await page.goto(url.origin + currentPath);
       await page.locator("main summary").first().click();

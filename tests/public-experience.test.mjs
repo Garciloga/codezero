@@ -646,3 +646,14 @@ test("share control resets stale clipboard feedback when the selected example ch
   assert.match(demo, /<SharePreviewLink key=\{area\} kind="area" value=\{area\}/);
   assert.match(story, /<SharePreviewLink key=\{step\.id\} kind="etapa" value=\{step\.id\}/);
 });
+
+
+test("browser QA exercises copied preview URL and manual fallback without sending data", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(qa, /__copiedDemoPreview/);
+  assert.match(qa, /"\/garciloga\/demo\?area=soporte"/);
+  assert.match(qa, /Object\.defineProperty\(navigator, "clipboard"/);
+  assert.match(qa, /throw new Error\("Denied in QA"\)/);
+  assert.match(qa, /getByRole\("textbox", \{ name: "Enlace de ejemplo para copiar" \}\)/);
+  assert.match(qa, /sharedLink/);
+});
