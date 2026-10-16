@@ -95,12 +95,13 @@ function parseCsv(text: string): string[][] {
     else if (ch === "\n" || ch === "\r") {
       cells.push(field); rows.push(cells); cells = []; field = ""; end = false;
       if (ch === "\r" && src[i + 1] === "\n") i++;
-      if (rows.length > HR_MAX_IMPORT_ROWS + 2) throw new HrError("HR_CSV_TOO_MANY_ROWS");
+      if (rows.length > HR_MAX_IMPORT_ROWS + 1) throw new HrError("HR_CSV_TOO_MANY_ROWS");
     } else if (end || ch === '"') throw new HrError("HR_CSV_MALFORMED");
     else field += ch;
   }
   if (quotes) throw new HrError("HR_CSV_MALFORMED");
   if (field !== "" || end || cells.length) { cells.push(field); rows.push(cells); }
+  if (rows.length > HR_MAX_IMPORT_ROWS + 1) throw new HrError("HR_CSV_TOO_MANY_ROWS");
   return rows;
 }
 export function previewEmployeeCsv(content: string, existing: readonly Pick<Employee, "code" | "email">[] = []): CsvPreview {
