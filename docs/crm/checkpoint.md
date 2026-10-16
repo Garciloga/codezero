@@ -350,3 +350,29 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Instrumentar mediciones de búsqueda `ILIKE` con volumen CRM real de prueba, antes de afirmar rendimiento empresarial.
 4. Mantener intactos producción, QA compartida y demás frentes. No declarar `terminado`/100% hasta contar con esas evidencias.
 
+
+## Continuación CRM · pruebas de denegación por SQLSTATE y fidelidad del entorno (2026-10-16)
+
+### Recuperación y aislamiento
+- HEAD original recuperado: `507a9d4b9964d2b93fa77089b7f8712f93daa1c1`, 117 commits por delante de `main`.
+- HEAD previo a este documento: `3b5c473e1001e7592082e4f72a1a011dc48e0a0e`, **126 por delante de `main`, 0 detrás**, 34 rutas modificadas estrictamente CRM.
+- Sin despliegues, sin merges, sin PR #76, sin acciones en Supabase QA compartida o producción, sin edición de módulos de identidad/organización ni scripts globales.
+
+### Problemas concretos corregidos
+1. **Falsos positivos de integración SQL**: `scripts/crm-db-check.mjs` antes usaba `assert.rejects` genérico para todas las denegaciones. Un error de sintaxis, tabla inexistente o fixture incorrecto podía hacer pasar una prueba de seguridad. Ahora **19 casos negativos** requieren el SQLSTATE exacto de PostgreSQL (`42501` por permisos/RLS, `23514` por CHECK, `23503` por FK, `23505` por UNIQUE, `P0001` por identidad inmutable, `P0002` por lead inexistente en la empresa, `22023` por lead descartado).
+2. **Afirmaciones verificables de rechazo**: nuevo `scripts/crm-sqlstate.mjs` con `requireSqlState(label,operation,expectedCode)`; falla si la consulta inesperadamente tiene éxito, si el código es incorrecto o falta, y no ejecuta consultas con expectativas mal formadas.
+3. **Pruebas del helper independientes de la base de datos**: nuevo `tests/crm-sqlstate.test.mjs`, incorporado al runner CRM. Valida errores esperados/inesperados, excepciones sin código, consultas que no fallan, expectativas inválidas y cobertura del gate SQL.
+4. **Fixture de perfiles distinto al esquema real**: el checker reproducía `status text` y estado inexistente `disabled`. Ahora declara el mismo `public.account_status` enum (`active/suspended/cancelled`) de `supabase/migrations/001_initial.sql`, requiere `profiles.email` y utiliza `suspended` como estado suspendido.
+5. **Matriz de permisos**: el gate efímero añade escenarios pendientes de ejecución de escrituras permitidas a manager, comprobación del actor real cuando se intenta falsificar `created_by`, lecturas de supervisor, ocultamiento de learner/otro tenant y revocación inmediata de escritura al cambiar manager→supervisor.
+6. `tests/crm-schema-contract.test.mjs` ahora prueba que la configuración efímera reproduzca exactamente el enum real, impida el estado obsoleto y declare casos de revocación.
+
+### Resultados reales y limitaciones
+- **5/5 pruebas puras con Node 22** del verificador SQLSTATE en un espejo local; hashes Git SHA-1 comparados con blobs del repositorio: `scripts/crm-sqlstate.mjs` = `b0207f916e287127c17ba3af5f86ea79c89f54c2`, copia local de los cinco tests = versión anterior del archivo de pruebas, a la que después se agregó la exigencia de 19 casos sin alterar esas cinco pruebas.
+- La sexta prueba de contrato que lee todo `scripts/crm-db-check.mjs` no pudo ejecutarse en ese espejo local porque ese archivo completo no estaba presente; se validó sobre el contenido real recuperado de GitHub: **19/19 llamadas etiquetadas con SQLSTATE, ninguna llamada de rechazo genérico**.
+- **5/5 contratos focalizados V8**: tres contratos originales de esquema de organizaciones y perfiles, uno nuevo de fidelidad de `account_status`, y uno de que el gate requiere SQLSTATE para cada negativa; todos con archivos recuperados de GitHub.
+- **Aún no se han ejecutado** las 19 denegaciones ni las migraciones en PGlite/PostgreSQL, porque faltan checkout privado/instalación de dependencias. Este checkpoint **no** debe presentarse como éxito de PostgreSQL/RLS, typecheck completo, build de Next o E2E.
+
+### Próxima puerta de calidad
+1. Checkout autenticado aislado con dependencias del proyecto. Ejecutar `node scripts/crm-test.mjs --database` y exigir éxito de todos los casos SQLSTATE, investigar cualquier discrepancia con la base real.
+2. Ejecutar typecheck, build y E2E de búsqueda, pipeline, ficha de leads/cuentas con organizaciones y roles A/B.
+3. Mantener los datos comerciales separados de identidad, RH, soporte, monetización y los otros frentes. Sin despliegue ni merge antes de QA integral.
