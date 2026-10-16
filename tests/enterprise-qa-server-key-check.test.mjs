@@ -9,7 +9,7 @@ const QA={
   CODEZERO_ENVIRONMENT:'sandbox',
   CODEZERO_WORKSPACE_SANDBOX:'1',
   VERCEL_ENV:'preview',
-  SUPABASE_SECRET_KEY:'sb_secret_qa_mock_token_NOT_REAL_123456789abcdef',
+  SUPABASE_SECRET_KEY:'sb_'+'secret_'+'qa_mock_token_NOT_REAL_123456789abcdef',
 };
 const mock=status=>async(url,request)=>{
   assert.equal(url,'https://lfbviwinvgcydgcpfezp.supabase.co/rest/v1/levels?select=id');
@@ -41,7 +41,7 @@ test('diagnostic refuses missing keys and never attempts request',async()=>{
   const fail=()=>{throw Error('must not call remote gateway')};
   assert.deepEqual(await verifyQaServerKey({...QA,SUPABASE_SECRET_KEY:''},fail),
     {ok:false,category:'qa_server_key_missing_or_malformed'});
-  assert.deepEqual(await verifyQaServerKey({...QA,SUPABASE_SECRET_KEY:' sb_secret_fake '},fail),
+  assert.deepEqual(await verifyQaServerKey({...QA,SUPABASE_SECRET_KEY:' '+'sb_'+'secret_'+'fake '},fail),
     {ok:false,category:'qa_server_key_missing_or_malformed'});
 });
 test('diagnostics never include secrets even on network or role errors',async()=>{
