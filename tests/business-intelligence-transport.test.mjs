@@ -97,3 +97,15 @@ test('BI read fails closed instead of issuing unbounded sequential API requests'
  await assert.rejects(()=>collectBIRows(async()=>[],A,{maxPages:0}),/INVALID_BI_PAGE_LIMIT/);
  await assert.rejects(()=>collectBIRows(async()=>[],A,{maxPages:97}),/INVALID_BI_PAGE_LIMIT/);
 });
+
+test('BI reader accepts canonical-equivalent UUID case but refuses malformed tenants',async()=>{
+ const mixed=A.toUpperCase();
+ const normalized=normalizeBIRow(row(7,A,'12'),mixed);
+ assert.equal(normalized.organization_id,mixed);
+ assert.equal(normalized.value,12);
+ assert.throws(()=>normalizeBIRow(row(7,B),mixed),/TENANT_SCOPE_VIOLATION/);
+ assert.throws(()=>normalizeBIRow({...row(7),organization_id:'not-a-uuid'},A),/TENANT_SCOPE_VIOLATION/);
+ assert.throws(()=>normalizeBIRow(row(7),''),/TENANT_SCOPE_VIOLATION/);
+ const result=await collectBIRows(async()=>({rows:[row(8,A,'7')],count:1}),mixed,{requireCount:true});
+ assert.equal(result[0].organization_id,mixed);
+});
