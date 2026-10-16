@@ -23,7 +23,7 @@ test('both support evidence diagnostics refuse incomplete ticket-reference reads
   const route=read(path);
   assert.match(route,/\.select\('evidence_path',\{count:'exact'\}\)\.in\('evidence_path',paths\)\.limit\(1001\)/);
   assert.match(route,/count:(?:referenceCount|matchCount)/);
-  assert.match(route,/(?:referenceCount|matchCount)!==(?:\s*\(references\?\.length \?\? 0\)|matched\.length)/);
+  assert.match(route,/(?:referenceCount|matchCount)\s*!==\s*(?:\(references\?\.length \?\? 0\)|matched\.length)/);
   assert.match(route,/status:503/);
  }
 });
