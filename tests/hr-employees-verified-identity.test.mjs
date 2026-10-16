@@ -36,6 +36,9 @@ test("disposable DB fixture checks client denial, trusted activation, replay and
    "trusted callback rejects mismatched email",
    "verified Identity acknowledgment activates pending employee",
    "verified callback retry is idempotent",
+   "Identity email must actually be confirmed in Auth",
+   "unrecognized invitation intent cannot be accepted",
+   "cross-tenant Identity acknowledgment is rejected",
    "select public.hr_terminate_employee",
    "select public.hr_reactivate_employee",
   ]) assert.ok(fixture.includes(word),word);
