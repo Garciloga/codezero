@@ -10,8 +10,12 @@
 - `catalog.mjs`: connector metadata and tenant-scoped installation model. States differentiate `simulated`, `unverified`, `verified`, `verification_failed`, and `disabled`.
 - `schema.sql`: isolated `garciloga_integrations` private PostgreSQL schema with three domain tables, unique event IDs, due-work indexes, private-access defaults and enabled RLS. This SQL file is NOT automatically run and was NOT applied to QA or production.
 - `postgres-store.mjs`: alternate durable store using real PostgreSQL same-connection transactions, per-tenant transaction advisory locks, idempotent ingests, atomic rate limits, row-locked queue claims, fenced lease IDs, bounded run listings and manual dead-letter replay. Requires an injected privileged PostgreSQL driver (such as PGlite for tests).
-- `webhooks.mjs`: inbound HMAC SHA-256 signature and timestamp checks; stable provider event IDs for engine dedup; outbound HMAC, allowlisted HTTPS host validation, no redirects, request timeout, secret references, HTTP failure categorization. **DNS/IP blocking must ALSO be enforced at egress** in production.
-- Test suites: `tests/integration-engine.test.mjs`, `tests/integration-catalog.test.mjs`, `tests/integration-webhooks.test.mjs`, `tests/integration-postgres-contract.test.mjs` and `tests/integration-postgres.test.mjs`.
+- `webhooks.mjs`: inbound HMAC SHA-256 signature and timestamp checks; stable provider event IDs for engine dedup; outbound HMAC, allowlisted HTTPS host validation, no redirects, request timeout, secret references, HTTP failure categorization. Outbound delivery now **requires** an injected `authorizeEgress({tenantId,destination})` policy and fails closed; production policy MUST enforce tenant-specific resolved IP restrictions at the same transport (DNS prechecks alone do not prevent rebinding).
+- `worker.mjs`: bounded worker invocation with a trusted server actor resolver, tenant allowlist, per-process concurrency guard, cancellation between batches, max rounds/duration, redacted metrics and explicit `runIntegrationWorkerTick` scheduling boundary. It is NOT a cron scheduler or durable distributed lock.
+- `admin.mjs`: protected headless operator facade with trusted actor resolution, tenant-bound commands, connector configuration, limited workflow execution history and diagnostic projections excluding raw payload and action configuration. It is not yet an HTTP endpoint or visual panel.
+- `contracts.mjs`: versioned event schemas with strict scalar, required, enum and max-size constraints, optional engine registration and version-matched workflow triggers. Existing producers remain untouched.
+- `core.mjs`: also rejects raw credential fields in workflow configuration, while allowing opaque references; expired in-memory leases cannot be settled by stale workers.
+- Test suites: `tests/integration-*.test.mjs`, including engine, worker, admin, catalog, contracts, webhooks and Postgres contract/embedded-DB suites.
 
 ## Producer and workflow contracts
 
@@ -48,6 +52,31 @@ A durable store must implement `saveWorkflow`, `workflowsFor`, transactionally-a
 5. Route permanent failures to a recoverable dead-letter queue.
 6. Give connectors **at-least-once**, not exactly-once, delivery guarantees; handlers must enforce idempotency externally.
 
+## Trusted adapter composition
+
+```js
+import { createIntegrationWorker, runIntegrationWorkerTick } from "./worker.mjs";
+import { createIntegrationAdmin } from "./admin.mjs";
+import { createEventContractRegistry } from "./contracts.mjs";
+
+// Backend only: the identity workstream resolves authorization and active tenant.
+// Never derive actors, privileges, tenant context, or worker allowlists from client JSON.
+// Run a periodic tick only through a separately approved scheduler.
+const registry = createEventContractRegistry([{
+  type:"external.alert", version:1,
+  fields:{ status:{ type:"string", required:true, enum:["ready","failed"] } },
+}]);
+// Pass registry through createIntegrationEngine({ ..., eventContracts:registry }).
+const worker = createIntegrationWorker({
+  engine, resolveWorkerActor:trustedWorkerActor, isTenantAllowed:trustedTenantAllowlist,
+});
+const admin = createIntegrationAdmin({ engine, connectors, resolveActor:trustedRequestActor });
+// WARNING: none of these interfaces is an authenticated public HTTP route.
+// runIntegrationWorkerTick(worker, approvedTenantIds) is invoked by a trusted scheduler.
+```
+
+For outbound webhooks, `makeOutboundWebhookHandler` refuses creation unless `authorizeEgress` is provided. That function must deny hosts resolving to private/link-local addresses, pin resolution to the transport, block redirects and apply tenant-specific policy. Simply returning `true` is suitable **only for simulated tests**, not for live network use. Keep unverified external connectors disabled until these controls and credential vault dependencies exist.
+
 ## QA activation (NOT performed)
 
 1. Review `schema.sql` in the Frente 7 folder. Create a formally numbered migration through the approved Supabase CLI migration workflow **after** QA scope is verified. Do not apply this standalone file against production.
@@ -58,22 +87,23 @@ A durable store must implement `saveWorkflow`, `workflowsFor`, transactionally-a
 
 ## Verification
 
-- Core: **7/7 tests** executed against the fetched branch source in a separate V8 verification harness.
+- Core: **9/9 tests** executed against current branch source in a separate V8 behavioral verification harness.
 - Catalog: **4/4 tests** executed against the fetched branch source in a separate V8 verification harness.
 - Postgres adapter contract: **4/4 tests** executed against retrieved branch code in a V8 harness with a fake transaction client; SQL not executed.
 - Real PGlite/PostgreSQL tests: written in `tests/integration-postgres.test.mjs` but **NOT executed**. The current container cannot reach npm and has no installed PGlite; no privileged QA DB SQL was executed.
-- Native Node suite **NOT executed** (private GitHub checkout unavailable in this local container, no CI runs on branch).
+- Additional isolated V8 behavioral suites executed from GitHub source: worker **4/4**, admin **3/3**, versioned contracts **2/2**, webhooks **6/6** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
+- Native Node suite **NOT executed** (private GitHub checkout unavailable in this local container; no CI runs on branch as last checked).
 - Webhook cryptography/network tests **written but NOT executed**; therefore no production security assertion.
 - Suggested native command: `node --test tests/integration-*.test.mjs`, then `npm run typecheck`.
 
 ## Pending (required before 100%)
 
 - Apply/review isolated SQL schema against approved Supabase QA; execute live PGlite/PostgreSQL SQL tests and validate lock/RLS behavior. The durable adapter is committed but not yet operationally verified or wired to a worker.
-- Production worker scheduling/observability, audited retries and run retention policy.
+- Wire the bounded worker into an approved scheduler and durable Postgres QA store; audit concurrent workers, lease expiry, retention/archival and external observability (worker module is in place).
 - Vault-backed credential lifecycle, OAuth callback/rotation flows, verified external connector configuration.
-- Real incoming authenticated API endpoint, outbound egress DNS/IP policy and replay-hardening across distributed workers.
-- Versioned connector/event contracts, multi-action workflows and safe schema validation.
-- Protected tenant administration API and connected admin UI.
+- Real incoming authenticated API endpoint and a production network transport that enforces tenant outbound egress DNS/IP policy. The injected policy gate is implemented but cannot independently guarantee network security.
+- Integrate versioned event contracts across producers and consumers, expand validation to nested object schema and multi-action workflows.
+- Build a protected tenant HTTP administration API and visual panel on top of the isolated headless admin service after the identity workstream publishes its authorization adapter.
 - Native tests, integration and security test matrices, cross-workstream integration contracts and production readiness checks.
 
 No edits to identity, CRM, HR, support, billing, email delivery or global infrastructure. No merges, PR, deployments or live external provider connections were initiated.
