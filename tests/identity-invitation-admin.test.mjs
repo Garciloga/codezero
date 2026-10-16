@@ -7,7 +7,7 @@ const ACTOR='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const INVITE='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const DATE=new Date('2026-10-16T16:00:00.000Z');
 const invitation=(overrides={})=>({id:INVITE,organization_id:ORG,email:'invitado@example.test',role:'learner',
-  accepted_at:null,revoked_at:null,expires_at:'2026-10-20T00:00:00Z',...overrides});
+  accepted_at:null,accepted_user_id:null,revoked_at:null,expires_at:'2026-10-20T00:00:00Z',...overrides});
 function client({role='owner',active=true,profileStatus='active',orgActive=true,orgId=ORG,
   invites=[invitation()],errors={},throwOn=null}={}) {
  const tables={profiles:[{id:ACTOR,status:profileStatus}],
@@ -49,7 +49,7 @@ test('invalid identifiers fail closed before reading',async()=>{
  assert.equal((await readPendingInvitations(client(),ACTOR,'bad',DATE)).status,400);
 });
 test('list omits accepted, revoked, expired, and other tenant invitations',async()=>{
- const r=await readPendingInvitations(client({invites:[invitation(),invitation({id:FOREIGN,accepted_at:DATE.toISOString()}),invitation({id:FOREIGN,revoked_at:DATE.toISOString()}),invitation({id:FOREIGN,expires_at:'2025-01-01T00:00:00Z'}),invitation({id:FOREIGN,organization_id:FOREIGN})]}),ACTOR,ORG,DATE);
+ const r=await readPendingInvitations(client({invites:[invitation(),invitation({id:FOREIGN,accepted_at:DATE.toISOString()}),invitation({id:FOREIGN,accepted_user_id:ACTOR}),invitation({id:FOREIGN,revoked_at:DATE.toISOString()}),invitation({id:FOREIGN,expires_at:'2025-01-01T00:00:00Z'}),invitation({id:FOREIGN,organization_id:FOREIGN})]}),ACTOR,ORG,DATE);
  assert.equal(r.status,200);assert.equal(r.invitations.length,1);
 });
 test('unexpected, duplicated, invalid visible invitation data must not be rendered',async()=>{
@@ -81,7 +81,7 @@ test('foreign, expired, accepted, revoked and invalid invitations never reach RP
  assert.equal((await revokePendingInvitation(client(),'invalid',ORG,INVITE,invoke,DATE)).status,401);
  assert.equal((await revokePendingInvitation(client(),ACTOR,ORG,'bad',invoke,DATE)).status,400);
  assert.equal((await revokePendingInvitation(client({role:'manager'}),ACTOR,ORG,INVITE,invoke,DATE)).status,403);
- for(const changes of [{accepted_at:DATE.toISOString()},{revoked_at:DATE.toISOString()},{expires_at:DATE.toISOString()}]){
+ for(const changes of [{accepted_at:DATE.toISOString()},{accepted_user_id:ACTOR},{revoked_at:DATE.toISOString()},{expires_at:DATE.toISOString()}]){
   assert.equal((await revokePendingInvitation(client({invites:[invitation(changes)]}),ACTOR,ORG,INVITE,invoke,DATE)).status,409);
  }
  assert.equal(calls,0);
