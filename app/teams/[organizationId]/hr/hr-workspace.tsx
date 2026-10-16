@@ -212,6 +212,8 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
         {row.status !== "inactive" && <form onSubmit={event => void onAction(event, row.id)}>
           <input type="hidden" name="action" value="edit"/>
           <input type="hidden" name="version" value={row.version}/>
+          <label>Código<input name="code" defaultValue={row.employee_code} maxLength={40} required/></label>
+          <label>Fecha de ingreso<input name="startDate" type="date" defaultValue={row.start_date} required/></label>
           <label>Nombre<input name="fullName" defaultValue={row.full_name} maxLength={160} required/></label>
           <label>Correo<input name="email" defaultValue={row.email} type="email" maxLength={254} required/></label>
           <label>Puesto<input name="jobTitle" defaultValue={row.job_title} maxLength={120} required/></label>
