@@ -57,3 +57,35 @@ test('disposable PostgreSQL suite explicitly exercises replay and deadlines',()=
  for(const marker of ['RENEWAL_NOT_DUE','CONTRACT_NOT_SYNCED','RECEIPT_REPLAY_MISMATCH','REDUCTION_BELOW_RESERVED_SEATS','needs_reconciliation','evt_late222'])
   assert.ok(dbTests.includes(marker),marker);
 });
+
+
+test('all four Billing SQL functions have matched PostgreSQL dollar-quoted bodies',()=>{
+ const names=[
+  'billing_enqueue_seat_reduction',
+  'billing_claim_seat_reduction',
+  'billing_finish_seat_reduction',
+  'billing_record_seat_renewal'
+ ];
+ const definitions=sql.split(/(?=create function public\.billing_)/).filter(x=>x.startsWith('create function public.billing_'));
+ assert.equal(definitions.length,names.length);
+ for(let i=0;i<definitions.length;i++){
+  const body=definitions[i];
+  assert.ok(body.startsWith('create function public.'+names[i]+'('),names[i]);
+  assert.match(body,/language plpgsql security invoker set search_path='' as \$\$\n/);
+  assert.match(body,/\nend \$\$;\n/);
+  assert.doesNotMatch(body,/as \$(?!\$)|\nend \$(?!\$)/);
+  assert.equal((body.match(/\$\$/g)||[]).length,2,names[i]);
+ }
+});
+test('claim takes the organization lock before consulting reserved occupancy',()=>{
+ const claim=sql.split('create function public.billing_claim_seat_reduction(')[1]?.split('revoke all on function public.billing_claim_seat_reduction')[0];
+ assert.ok(claim);
+ const orgLock=claim.indexOf('perform 1 from public.organizations where id=v_org and active for update');
+ const intentLock=claim.indexOf('where id=p_id for update');
+ const count=claim.indexOf('v_used=public.company_seat_usage(v_org)');
+ assert.ok(orgLock>0 && intentLock>orgLock && count>intentLock);
+ assert.match(claim,/RESERVATIONS_EXCEED_TARGET/);
+ assert.match(claim,/CONTRACT_REVALIDATION_REQUIRED/);
+ assert.match(claim,/RENEWAL_DEADLINE_PASSED/);
+ assert.match(claim,/status='needs_reconciliation'/);
+});
