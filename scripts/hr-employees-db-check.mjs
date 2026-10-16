@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 
 const uuid = n => "00000000-0000-4000-8000-" + String(n).padStart(12,"0");
-const A=uuid(101),B=uuid(102),admin=uuid(1),other=uuid(2),learner=uuid(3),verified=uuid(4);
+const A=uuid(101),B=uuid(102),admin=uuid(1),other=uuid(2),learner=uuid(3),verified=uuid(4),unverified=uuid(5);
 const db=new PGlite();
 let checks=0;
 const check=(ok,why)=>{assert.ok(ok,why);checks++};
@@ -23,11 +23,13 @@ try {
  for(const [id,email] of [[admin,"owner@example.com"],[other,"other@example.com"],
     [learner,"learner@example.com"],[verified,"ana@example.com"]])
   await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())",[id,email]);
+ await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,null)",
+   [unverified,"ana@example.com"]);
  for(const org of [A,B])
   await db.query("insert into public.organizations(id) values($1)",[org]);
- for(const id of [admin,other,learner,verified])
+ for(const id of [admin,other,learner,verified,unverified])
   await db.query("insert into public.profiles(id,status) values($1,'active')",[id]);
- for(const [org,id,role] of [[A,admin,"owner"],[B,other,"admin"],[A,learner,"learner"],[A,verified,"learner"]])
+ for(const [org,id,role] of [[A,admin,"owner"],[B,other,"admin"],[A,learner,"learner"],[A,verified,"learner"],[A,unverified,"learner"]])
   await db.query("insert into public.organization_memberships values($1,$2,$3,true)",[org,id,role]);
  for(const name of ["20261016_hr_records.DRAFT.sql","20261016_hr_workflows.DRAFT.sql","20261016_hr_verified_identity.DRAFT.sql"])
   await db.exec(readFileSync(new URL("../docs/hr-employees/"+name,import.meta.url),"utf8"));
@@ -70,6 +72,18 @@ try {
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
   [A,employee,prepared.rows[0].request_id,verified,"wrong@example.com"]),
   "trusted callback rejects mismatched email");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
+  [A,employee,prepared.rows[0].request_id,unverified,"ana@example.com"]),
+  "Identity email must actually be confirmed in Auth");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
+  [A,employee,uuid(999),verified,"ana@example.com"]),
+  "unrecognized invitation intent cannot be accepted");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5)",
+  [B,employee,prepared.rows[0].request_id,verified,"ana@example.com"]),
+  "cross-tenant Identity acknowledgment is rejected");
  const acknowledged=await db.query(
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5) as v",
   [A,employee,prepared.rows[0].request_id,verified,"ana@example.com"]);
