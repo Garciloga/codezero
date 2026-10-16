@@ -32,3 +32,47 @@ The `scripts/enterprise-qa-guard.mjs` preflight blocks non-preview builds, wrong
 - Post-run SELECT: zero synthetic auth users, test organizations, invitations and team memberships.
 
 This branch is preparation for a genuine enterprise QA preview. It is **not** a production release, a finished full-stack E2E suite, or an instruction to merge into main or Zona de abordaje.
+
+
+## Actual QA run — 2026-10-16, latest verified results
+
+### Database integration (Supabase QA only)
+Six **additional real PostgreSQL** probes succeeded with synthetic data and rollback:
+- `supabase/qa/smoke_company_rls_two_tenants.sql`
+- `supabase/qa/smoke_company_invite_capacity_rollback.sql`
+- `supabase/qa/smoke_company_contract_legacy_bypass_rollback.sql`
+- `scripts/qa-tenant-read-isolation.sql` (12 own/cross tenant checks, six anon denials)
+- `scripts/qa-training-team-rls.sql` (eight team RLS checks)
+- `scripts/qa-training-manager-offboarding-rls.sql` (11 offboarding/RLS checks)
+
+The four existing acceptance probes in the same session also passed. All were executed against project ref `lfbviwinvgcydgcpfezp`; none are browser/HTTP E2E. No synthetic tenant or Auth fixtures were intentionally persisted.
+
+### Vercel automated QA build
+- QA build `dpl_9FJYGmZttLwUErY5NVcubLiihFqz` **FAILED intentionally** when the test gate found a stale assertion (it required literal `status:413` although route emits the same status via conditional `?413:400`). Auth route itself was not changed.
+- Corrected in QA-only test commit `4cb14251411b24ab87953b756b73663414dd3e75`.
+- Deployment `dpl_B4GhA2xRar5zbgPhErjeWU4CfByL` finished **READY** with **25 passing deterministic Node tests, zero failing**, TypeScript check, successful Next build, and preflight `ENTERPRISE_QA_ISOLATION_OK`.
+- Branch-scoped URL/flags and publishable key use QA only. Secrets not committed.
+- These deterministic tests use mock HTTP responses where stated and are **not** genuine authenticated E2E.
+
+### Real HTTP checks using protected preview
+After an authenticated, temporary Vercel share-access session, 15 live HTTP routes were checked against the QA branch alias. **14 PASS, 1 FAIL**:
+- PASS: `/`, `/login`, `/pricing`, `/terms`, `/privacy`, `/robots.txt` -> HTTP 200.
+- PASS: guest `/dashboard`, `/profile`, `/teams` -> HTTP 307 redirects.
+- PASS: guest `/api/profile/export` -> HTTP 401.
+- PASS: hostile-origin POST to `/api/teams/accept`, `/api/stripe/checkout`, `/api/support/tickets` -> HTTP 403.
+- PASS: Stripe webhook without configured credentials -> HTTP 503 (expected fail-closed).
+- **FAIL**: `/api/health` -> HTTP 503 instead of 200, reports `{"ok":false,"database":false}`.
+
+The current branch preview service-side `SUPABASE_SECRET_KEY` returns **HTTP 401** from Supabase QA REST even when sent in **only** the `apikey` header, from a non-browser User-Agent. This is a true credential/authorization blocker, not solely an obsolete JWT header formatting issue. The sole distinct `sb_secret_` value in branch-scoped preview credentials (also present in an earlier finance QA branch) did not authenticate. Do **not** substitute a production key. A valid key created/retrieved in the QA project is needed via secure dashboard integration. Onboarding, RPCs, login/session and full enterprise E2E remain unverified.
+
+### Payment/mail setup
+- Stripe **TEST** account has two real, active QA products and monthly prices. Only nonsecret `STRIPE_TEST_STARTER_PRICE_ID`, `STRIPE_TEST_PRO_PRICE_ID`, and `STRIPE_TEST_APP_URL` were configured on the QA preview branch. No Stripe key or webhook secret is installed, and no checkout or real payment was attempted.
+- Stripe TEST has no webhook endpoint; do not create a live-traffic endpoint on an SSO-protected preview without a test-only key and functioning callback.
+- Resend has no verified sender domain. Mail delivery remains OFF; invitation deduplication tested at SQL transaction level.
+
+### Reproducible E2E harness and outstanding work
+- `scripts/enterprise-qa-http-e2e.mjs`: 14 guarded HTTP checks, explicit QA hostname whitelist; fail-closed if health is not ready.
+- `tests/enterprise-qa-http-e2e.test.mjs`: mock-based tests of the harness (not live HTTP).
+- `scripts/enterprise-qa-browser-e2e.mjs`: opt-in real Chromium/Firefox/WebKit check, desktop/mobile, network restrictions, JavaScript error detection. **Created; not yet executed against the protected preview.**
+- `.github/workflows/enterprise-qa-e2e.yml`: manual-only CI. GitHub Actions hosted runners remain unavailable for the private repo. It does not auto-run or deploy.
+- Vercel SSO was preserved. A temporary share URL used for HTTP testing was revoked. No production aliases, data, Stripe Live configuration, or source branch outside the QA PR were changed.
