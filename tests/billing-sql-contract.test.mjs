@@ -81,10 +81,12 @@ test('all four Billing SQL functions have matched PostgreSQL dollar-quoted bodie
 test('claim takes the organization lock before consulting reserved occupancy',()=>{
  const claim=sql.split('create function public.billing_claim_seat_reduction(')[1]?.split('revoke all on function public.billing_claim_seat_reduction')[0];
  assert.ok(claim);
+ const orderLock=claim.indexOf('where id=v_order_id for update');
  const orgLock=claim.indexOf('perform 1 from public.organizations where id=v_org and active for update');
  const intentLock=claim.indexOf('where id=p_id for update');
  const count=claim.indexOf('v_used=public.company_seat_usage(v_org)');
- assert.ok(orgLock>0 && intentLock>orgLock && count>intentLock);
+ assert.ok(orderLock>0 && orgLock>orderLock && intentLock>orgLock && count>intentLock);
+ assert.match(claim,/v_intent\.seat_order_id<>v_order_id/);
  assert.match(claim,/RESERVATIONS_EXCEED_TARGET/);
  assert.match(claim,/CONTRACT_REVALIDATION_REQUIRED/);
  assert.match(claim,/RENEWAL_DEADLINE_PASSED/);
@@ -127,10 +129,12 @@ test('renewal receipt follows existing order-organization-intent locking',()=>{
 });
 test('post-Stripe race is detected without discarding verified schedule',()=>{
  const finish=sql.split('create function public.billing_finish_seat_reduction(')[1]?.split('revoke all on function public.billing_finish_seat_reduction')[0]??'';
+ const order=finish.indexOf('where id=v_order_id for update');
  const org=finish.indexOf('where id=v_org for update');
  const intent=finish.indexOf('where id=p_id for update');
  const usage=finish.indexOf('public.company_seat_usage(v_org)');
- assert.ok(org>0&&intent>org&&usage>intent);
+ assert.ok(order>0&&org>order&&intent>org&&usage>intent);
+ assert.match(finish,/v_intent\.seat_order_id<>v_order_id/);
  for(const warning of ['RESERVATIONS_CHANGED_AFTER_STRIPE','CONTRACT_CHANGED_AFTER_STRIPE','RENEWAL_DEADLINE_PASSED'])
   assert.ok(finish.includes(warning),warning);
  assert.match(finish,/schedule_id=case when p_confirmed then p_schedule_id else schedule_id end/);
@@ -145,4 +149,15 @@ test('post-Stripe confirmation also rechecks owner and organization status',()=>
  assert.match(finish,/m\.user_id=v_intent\.requested_by and m\.active and m\.role='owner'/);
  assert.ok(dbTests.includes('owner deactivation during provider call'));
  assert.ok(dbTests.includes('sub_sched_revoked222'));
+});
+
+test('claim and finish serialize against subscription sync using an order row lock',()=>{
+ for(const name of ['billing_claim_seat_reduction','billing_finish_seat_reduction']){
+  const code=sql.split('create function public.'+name+'(')[1]?.split('revoke all on function public.'+name)[0]??'';
+  const order=code.indexOf('where id=v_order_id for update');
+  const org=code.indexOf('where id=v_org');
+  const intent=code.indexOf('where id=p_id for update');
+  assert.ok(order>0&&org>order&&intent>org,name);
+  assert.match(code,/v_intent\.seat_order_id<>v_order_id/);
+ }
 });
