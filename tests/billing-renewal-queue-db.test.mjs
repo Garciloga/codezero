@@ -89,6 +89,12 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    const r=[x.request1,'evt_aaa111','sub_aaa111','sub_sched_abc','in_aaa111'];
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
    await db.query('update public.organization_contracts set seat_limit=5 where organization_id=$1',[x.org1]);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'RENEWAL_NOT_DUE');
+   // Move only the synthetic, disposable test-clock fixture past its due date.
+   await db.query("update public.billing_seat_reduction_intents set effective_at=now()-interval '1 minute' where id=$1",[x.request1]);
+   await db.query("update public.organization_contracts set valid_until=now()-interval '1 minute' where organization_id=$1",[x.org1]);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
+   await db.query("update public.organization_contracts set valid_until=now()+interval '30 days' where organization_id=$1",[x.org1]);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),true);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),false);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[...r.slice(0,4),'in_wrong']),'RECEIPT_REPLAY_MISMATCH');
