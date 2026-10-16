@@ -1,0 +1,207 @@
+-- GARCILOGA BILLING ONLY. DRAFT SQL, NOT AN APPLIED MIGRATION.
+-- PostgreSQL 15+/Supabase compatible; to be executed only in a disposable isolated DB
+-- after a security review and PostgreSQL transaction/role tests.
+-- No changes to existing tables or functions.
+
+begin;
+
+create table public.billing_seat_reduction_intents (
+ id uuid primary key,
+ organization_id uuid not null references public.organizations(id),
+ seat_order_id uuid not null references public.company_seat_orders(id),
+ requested_by uuid not null references public.profiles(id),
+ stripe_subscription_id text not null check(stripe_subscription_id ~ '^sub_[A-Za-z0-9_]+$'),
+ plan_name text not null check(plan_name in ('starter','pro')),
+ current_seats integer not null check(current_seats between 5 and 100000),
+ target_seats integer not null check(target_seats between 5 and 100000),
+ occupied_at_request integer not null check(occupied_at_request >= 0),
+ effective_at timestamptz not null,
+ status text not null default 'pending'
+   check(status in ('pending','processing','scheduled','needs_reconciliation','applied','cancelled')),
+ claim_token uuid unique,
+ schedule_id text,
+ attempt_count integer not null default 0 check(attempt_count between 0 and 100),
+ last_error_code text check(last_error_code is null or length(last_error_code)<=80),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ check(target_seats < current_seats),
+ check(occupied_at_request <= target_seats)
+);
+
+-- Never queue two competing reductions on the same live subscription.
+create unique index billing_one_unresolved_reduction
+ on public.billing_seat_reduction_intents(organization_id,stripe_subscription_id)
+ where status in ('pending','processing','scheduled','needs_reconciliation');
+
+create index billing_reduction_queue
+ on public.billing_seat_reduction_intents(status,created_at)
+ where status='pending';
+
+alter table public.billing_seat_reduction_intents enable row level security;
+revoke all on public.billing_seat_reduction_intents from public,anon,authenticated;
+grant select,insert,update on public.billing_seat_reduction_intents to service_role;
+
+-- Minimal event receipt ledger. No customer PII or raw Stripe payloads.
+create table public.billing_seat_reduction_receipts (
+ stripe_event_id text primary key check(length(stripe_event_id) between 8 and 200),
+ intent_id uuid not null references public.billing_seat_reduction_intents(id),
+ stripe_subscription_id text not null,
+ invoice_id text not null check(invoice_id ~ '^in_[A-Za-z0-9_]+$'),
+ recorded_at timestamptz not null default now()
+);
+alter table public.billing_seat_reduction_receipts enable row level security;
+revoke all on public.billing_seat_reduction_receipts from public,anon,authenticated;
+grant select,insert on public.billing_seat_reduction_receipts to service_role;
+
+-- The trusted Billing server must authenticate the actual caller and retrieve
+-- customer, Stripe price, latest invoice, and phase facts directly from Stripe TEST
+-- before submitting a request. The RPC independently verifies local ownership.
+create function public.billing_enqueue_seat_reduction(
+ p_id uuid,
+ p_org uuid,
+ p_actor uuid,
+ p_subscription text,
+ p_current integer,
+ p_target integer,
+ p_effective timestamptz
+) returns uuid
+language plpgsql security invoker set search_path='' as $$
+declare
+ v_order public.company_seat_orders;
+ v_contract public.organization_contracts;
+ v_old public.billing_seat_reduction_intents;
+ v_used integer;
+begin
+ if p_id is null or p_org is null or p_actor is null or
+    p_subscription is null or p_subscription !~ '^sub_[A-Za-z0-9_]+$' or
+    p_current is null or p_target is null or p_current<=p_target or
+    p_target<5 or p_current>100000 or p_effective is null or p_effective<=now() then
+  raise exception 'INVALID_REDUCTION_INTENT';
+ end if;
+
+ -- Existing workspace procedures use this same org lock for seat mutations.
+ perform 1 from public.organizations where id=p_org and active for update;
+ if not found then raise exception 'ORGANIZATION_UNAVAILABLE'; end if;
+
+ select * into v_order from public.company_seat_orders
+  where organization_id=p_org and stripe_subscription_id=p_subscription for update;
+ if v_order.id is null or v_order.requester_id<>p_actor or
+    v_order.status<>'active' or
+    not exists(select 1 from public.profiles where id=p_actor and status='active') or
+    not exists(select 1 from public.organization_memberships
+      where organization_id=p_org and user_id=p_actor and role='owner' and active)
+ then raise exception 'REDUCTION_NOT_AUTHORIZED'; end if;
+
+ select * into v_old from public.billing_seat_reduction_intents where id=p_id for update;
+ if v_old.id is not null then
+  if v_old.organization_id<>p_org or v_old.seat_order_id<>v_order.id or
+     v_old.requested_by<>p_actor or v_old.stripe_subscription_id<>p_subscription or
+     v_old.current_seats<>p_current or v_old.target_seats<>p_target or
+     v_old.effective_at<>p_effective then
+   raise exception 'REDUCTION_REQUEST_REPLAY_MISMATCH';
+  end if;
+  return v_old.id;
+ end if;
+
+ select * into v_contract from public.organization_contracts
+  where organization_id=p_org for update;
+ if v_contract.organization_id is null or not v_contract.active or
+    v_contract.valid_until<=now() or v_contract.reference<>p_subscription or
+    v_contract.plan_name not in ('starter','pro') or
+    v_contract.plan_name<>v_order.plan_name or
+    v_contract.seat_limit<>p_current or v_order.requested_seats<>p_current
+ then raise exception 'REDUCTION_CONTRACT_CHANGED'; end if;
+
+ v_used=public.company_seat_usage(p_org);
+ if v_used>p_target then raise exception 'REDUCTION_BELOW_RESERVED_SEATS'; end if;
+
+ insert into public.billing_seat_reduction_intents(
+  id,organization_id,seat_order_id,requested_by,stripe_subscription_id,
+  plan_name,current_seats,target_seats,occupied_at_request,effective_at)
+ values(p_id,p_org,v_order.id,p_actor,p_subscription,v_order.plan_name,
+        p_current,p_target,v_used,p_effective);
+ return p_id;
+end $$;
+revoke all on function public.billing_enqueue_seat_reduction(uuid,uuid,uuid,text,integer,integer,timestamptz)
+ from public,anon,authenticated;
+grant execute on function public.billing_enqueue_seat_reduction(uuid,uuid,uuid,text,integer,integer,timestamptz)
+ to service_role;
+
+-- Exactly one worker gets a claim. Processing outcomes are not retried
+-- automatically because Stripe may have accepted an unacknowledged schedule.
+create function public.billing_claim_seat_reduction(p_id uuid,p_claim_token uuid)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare v_id uuid;
+begin
+ if p_id is null or p_claim_token is null then raise exception 'INVALID_CLAIM'; end if;
+ update public.billing_seat_reduction_intents
+  set status='processing',claim_token=p_claim_token,attempt_count=attempt_count+1,updated_at=now()
+  where id=p_id and status='pending' and claim_token is null
+  returning id into v_id;
+ return v_id is not null;
+end $$;
+revoke all on function public.billing_claim_seat_reduction(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.billing_claim_seat_reduction(uuid,uuid) to service_role;
+
+-- The caller MUST verify a retrieved Stripe TEST schedule before signaling success.
+-- Failures and unknown outcomes always enter manual reconciliation, never automatic retry.
+create function public.billing_finish_seat_reduction(
+ p_id uuid,p_claim_token uuid,p_schedule_id text,p_confirmed boolean)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare v_id uuid;
+begin
+ if p_id is null or p_claim_token is null or p_confirmed is null then raise exception 'INVALID_FINISH'; end if;
+ if p_confirmed and (p_schedule_id is null or p_schedule_id !~ '^sub_sched_[A-Za-z0-9_]+$')
+ then raise exception 'INVALID_STRIPE_SCHEDULE'; end if;
+ update public.billing_seat_reduction_intents
+  set status=case when p_confirmed then 'scheduled' else 'needs_reconciliation' end,
+      schedule_id=case when p_confirmed then p_schedule_id else schedule_id end,
+      last_error_code=case when p_confirmed then null else 'STRIPE_OUTCOME_UNKNOWN' end,
+      updated_at=now()
+  where id=p_id and status='processing' and claim_token=p_claim_token
+  returning id into v_id;
+ return v_id is not null;
+end $$;
+revoke all on function public.billing_finish_seat_reduction(uuid,uuid,text,boolean)
+ from public,anon,authenticated;
+grant execute on function public.billing_finish_seat_reduction(uuid,uuid,text,boolean) to service_role;
+
+-- This is a receipt of the caller's separately-verified provider event, NOT
+-- a payment validator. Caller must check Stripe signature and retrieve invoice,
+-- subscription, customer, exact Price ID, amount, status, and period FIRST.
+create function public.billing_record_seat_renewal(
+ p_intent uuid,p_stripe_event_id text,p_subscription text,p_schedule text,p_invoice text)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare v_intent public.billing_seat_reduction_intents;v_receipt public.billing_seat_reduction_receipts;
+begin
+ if p_stripe_event_id is null or p_stripe_event_id !~ '^evt_[A-Za-z0-9_]+$' or
+    p_subscription is null or p_schedule is null or
+    p_invoice is null or p_invoice !~ '^in_[A-Za-z0-9_]+$'
+ then raise exception 'INVALID_RENEWAL_RECEIPT'; end if;
+
+ select * into v_intent from public.billing_seat_reduction_intents where id=p_intent for update;
+ if v_intent.id is null or v_intent.stripe_subscription_id<>p_subscription or
+    v_intent.schedule_id is distinct from p_schedule or
+    v_intent.status not in ('scheduled','applied')
+ then raise exception 'RENEWAL_RECEIPT_MISMATCH'; end if;
+
+ select * into v_receipt from public.billing_seat_reduction_receipts
+  where stripe_event_id=p_stripe_event_id;
+ if v_receipt.stripe_event_id is not null then
+  if v_receipt.intent_id<>p_intent or v_receipt.stripe_subscription_id<>p_subscription or
+     v_receipt.invoice_id<>p_invoice then raise exception 'RECEIPT_REPLAY_MISMATCH'; end if;
+  return false;
+ end if;
+ if v_intent.status='applied' then raise exception 'RENEWAL_ALREADY_APPLIED'; end if;
+
+ insert into public.billing_seat_reduction_receipts(stripe_event_id,intent_id,stripe_subscription_id,invoice_id)
+ values(p_stripe_event_id,p_intent,p_subscription,p_invoice);
+ update public.billing_seat_reduction_intents set status='applied',updated_at=now() where id=p_intent;
+ return true;
+end $$;
+revoke all on function public.billing_record_seat_renewal(uuid,text,text,text,text)
+ from public,anon,authenticated;
+grant execute on function public.billing_record_seat_renewal(uuid,text,text,text,text)
+ to service_role;
+
+commit;
