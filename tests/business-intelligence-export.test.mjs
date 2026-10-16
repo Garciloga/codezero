@@ -82,3 +82,23 @@ test('unknown summary values are exported explicitly rather than fabricated zero
  const workbook=xlsxReport(empty,'summary');
  assert.ok(workbook.length>400);
 });
+
+test('large integers retain exact spreadsheet precision without numeric rounding',()=>{
+ const value=1000000000000001;
+ const largeReport=generateReport([{organization_id:id,day:'2026-10-01',segment:'north',metric:'revenue_cents',value}],{
+   organizationId:id,from:'2026-10-01',to:'2026-10-01'
+ });
+ assert.match(csvReport(largeReport),/1000000000000001/);
+ assert.ok(csvValue(value).includes("'1000000000000001"));
+ const buf=xlsxReport(largeReport,'detail');
+ let xml='',off=0;
+ while(off<buf.length&&buf.readUInt32LE(off)===0x04034b50){
+  const len=buf.readUInt32LE(off+18),nl=buf.readUInt16LE(off+26),ex=buf.readUInt16LE(off+28);
+  const name=buf.subarray(off+30,off+30+nl).toString('utf8');
+  const next=off+30+nl+ex;
+  if(name==='xl/worksheets/sheet1.xml')xml=inflateRawSync(buf.subarray(next,next+len)).toString('utf8');
+  off=next+len;
+ }
+ assert.match(xml,/t="inlineStr"><is><t>1000000000000001<\/t>/);
+ assert.doesNotMatch(xml,/<v>1000000000000001<\/v>/);
+});
