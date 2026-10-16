@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { signWebhook, verifyWebhookSignature, validateWebhookDestination,
+  makeOutboundWebhookHandler, makeIncomingWebhookConsumer } from "../lib/integration-engine/webhooks.mjs";
+import { createIntegrationEngine, createMemoryIntegrationStore } from "../lib/integration-engine/core.mjs";
+
+const secret = "fixture-only-not-a-real-secret-0000000000000";
+const body = JSON.stringify({ id: "evt-1", type: "external.alert", payload: { state: "ready" } });
+test("HMAC validates exact body, rejects tampering and expired timestamps", () => {
+  const signature = signWebhook({ secret, body, timestamp: 1000 });
+  assert.equal(verifyWebhookSignature({ secret, body, signature, nowSeconds: 1000 }), true);
+  assert.throws(() => verifyWebhookSignature({ secret, body: body + " ", signature, nowSeconds: 1000 }), { code: "INVALID_SIGNATURE" });
+  assert.throws(() => verifyWebhookSignature({ secret, body, signature, nowSeconds: 1301 }), { code: "EXPIRED_SIGNATURE" });
+  assert.throws(() => verifyWebhookSignature({ secret, body, signature: "t=1000,v1=" + "0".repeat(64), nowSeconds: 1000 }), { code: "INVALID_SIGNATURE" });
+});
+test("outbound allowlist blocks HTTP, localhost, credentials, IP and unapproved hosts", () => {
+  assert.equal(validateWebhookDestination("https://partner.example/hook", ["partner.example"]), "https://partner.example/hook");
+  for (const url of ["http://partner.example", "https://localhost", "https://127.0.0.1",
+    "https://wrong.example", "https://user:pass@partner.example", "https://partner.example:8443"]) {
+    assert.throws(() => validateWebhookDestination(url, ["partner.example"]), { code: "INVALID_DESTINATION" });
+  }
+});
+test("outbound webhook injects signed body, stable idempotency key and tenant-scoped credential lookup", async () => {
+  const requests = [];
+  const lookup = [];
+  const fn = makeOutboundWebhookHandler({ allowHosts: ["partner.example"],
+    resolveSecret: async arg => { lookup.push(arg); return secret; },
+    fetchImpl: async (...args) => { requests.push(args); return { ok: true, status: 200 }; } });
+  await fn({ tenantId: "org-a", idempotencyKey: "org-a:run-1", event: { id: "evt-1" },
+    configuration: { endpoint: "https://partner.example/hook", secretRef: "partner-key" } });
+  assert.deepEqual(lookup, [{ tenantId: "org-a", secretRef: "partner-key" }]);
+  const [url, opts] = requests[0];
+  assert.equal(url, "https://partner.example/hook");
+  assert.equal(opts.redirect, "error");
+  assert.equal(opts.headers["idempotency-key"], "org-a:run-1");
+  assert.equal(verifyWebhookSignature({ secret, body: opts.body, signature: opts.headers["x-garciloga-signature"] }), true);
+});
+test("network/429/503 are retryable; permanent 4xx errors are not", async () => {
+  for (const [status, retryable] of [[400, false], [429, true], [503, true]]) {
+    const fn = makeOutboundWebhookHandler({ allowHosts: ["partner.example"], resolveSecret: async () => secret,
+      fetchImpl: async () => ({ ok: false, status }) });
+    await assert.rejects(fn({ tenantId: "org-a", event: { id: "e" }, idempotencyKey: "k",
+      configuration: { endpoint: "https://partner.example", secretRef: "ref" } }), error => error.retryable === retryable);
+  }
+});
+test("inbound signature and dedup are enforced; tenant cannot be overridden by JSON", async () => {
+  const store = createMemoryIntegrationStore();
+  const actor = { tenantId: "org-a" };
+  const engine = createIntegrationEngine({ store, handlers: { "mock.record": async () => {} },
+    authorize: ({ actor, tenantId }) => actor.tenantId === tenantId, clock: () => 100000 });
+  await engine.upsertWorkflow({ id: "flow-1", tenantId: "org-a", enabled: true,
+    trigger: { eventType: "external.alert" }, conditions: [], action: { handler: "mock.record", configuration: {} } }, actor);
+  const incoming = makeIncomingWebhookConsumer({ engine, providerId: "partner", resolveSecret: async () => secret });
+  const forged = JSON.stringify({ ...JSON.parse(body), tenantId: "org-b" });
+  const signature = signWebhook({ secret, body: forged, timestamp: 1000 });
+  assert.equal((await incoming({ tenantId: "org-a", actor, rawBody: forged, signature, nowSeconds: 1000 })).accepted, true);
+  assert.equal((await incoming({ tenantId: "org-a", actor, rawBody: forged, signature, nowSeconds: 1000 })).accepted, false);
+  assert.equal((await engine.listRuns("org-a", actor))[0].event.tenantId, "org-a");
+});
