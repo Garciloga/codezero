@@ -1,4 +1,4 @@
-import { inflateRawSync } from "node:zlib";
+import { crc32, inflateRawSync } from "node:zlib";
 import { HrError, previewEmployeeCsv, HR_MAX_IMPORT_ROWS, type CsvPreview, type Employee } from "./domain.ts";
 
 const BAD = () => { throw new HrError("HR_XLSX_INVALID"); };
@@ -17,6 +17,7 @@ function archive(input: Uint8Array): Map<string, Buffer> {
   for (let i = 0; i < count; i++) {
     if (at + 46 > end || b.readUInt32LE(at) !== 0x02014b50) BAD();
     const method = b.readUInt16LE(at + 10), flags = b.readUInt16LE(at + 8);
+    const expectedCrc = b.readUInt32LE(at + 16);
     const packed = b.readUInt32LE(at + 20), unpacked = b.readUInt32LE(at + 24);
     const len = b.readUInt16LE(at + 28), extra = b.readUInt16LE(at + 30), comment = b.readUInt16LE(at + 32);
     const local = b.readUInt32LE(at + 42);
@@ -34,7 +35,7 @@ function archive(input: Uint8Array): Map<string, Buffer> {
       decoded = method === 8 ? inflateRawSync(b.subarray(pos, pos + packed), { maxOutputLength: 16_777_216 })
         : Buffer.from(b.subarray(pos, pos + packed));
     } catch { BAD(); }
-    if (decoded.length !== unpacked || (total += unpacked) > 16_777_216) BAD();
+    if (decoded.length !== unpacked || crc32(decoded) !== expectedCrc || (total += unpacked) > 16_777_216) BAD();
     map.set(name, decoded);
   }
   if (at !== end) BAD();
@@ -75,7 +76,7 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
   const path = target.startsWith("/xl/") ? target.slice(1) : "xl/" + target.replace(/^\//, "");
   if (!/^xl\/worksheets\/[\w.-]+\.xml$/.test(path)) BAD();
   const xml = readXml(files, path);
-  if (/<f(?:\s|>)/.test(xml)) BAD(); // Never evaluate formulas or their cached values.
+  if (/<(?:[A-Za-z_][\w.-]*:)?f(?:\s|\/>|>)/i.test(xml)) BAD(); // Reject formulas, including namespace-prefixed and self-closing cells.
   const shared = [...readXml(files, "xl/sharedStrings.xml", true).matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)]
     .map(m => richText(m[1]));
   const use1904 = /<workbookPr\b[^>]*date1904="(?:true|1)"/.test(workbook);
