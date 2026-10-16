@@ -75,7 +75,7 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org1]),5);
    assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),7);
    await db.query('update public.organization_contracts set active=false where organization_id=$1',[x.org2]);
-   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),undefined);
+   assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),null);
    await db.query('update public.organization_contracts set active=true where organization_id=$1',[x.org2]);
    assert.equal(await rpc('select public.billing_future_seat_capacity($1) result',[x.org2]),7);
   });
