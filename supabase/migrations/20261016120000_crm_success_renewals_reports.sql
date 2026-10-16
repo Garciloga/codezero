@@ -58,8 +58,9 @@ grant select on public.crm_account_signals to authenticated,service_role;
 
 create view public.crm_pipeline_summary with (security_invoker = true) as
 select organization_id,stage,currency,opportunity_type,
- count(*)::bigint as opportunity_count,
- sum(amount_cents)::numeric as amount_cents
+ -- Encode large aggregate figures as decimal strings: JSON numbers may lose cents.
+ count(*)::text as opportunity_count,
+ coalesce(sum(amount_cents),0)::text as amount_cents
 from public.crm_opportunities
 group by organization_id,stage,currency,opportunity_type;
 revoke all on public.crm_pipeline_summary from public,anon;
