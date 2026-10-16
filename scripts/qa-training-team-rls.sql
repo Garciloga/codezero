@@ -2,6 +2,7 @@
 -- Verifies real PostgreSQL RLS for learner, line manager, same-team peer, other tenant.
 DO $qa$
 DECLARE
+  owner_a uuid:=gen_random_uuid();
   manager_a uuid:=gen_random_uuid();
   learner_a uuid:=gen_random_uuid();
   peer_a uuid:=gen_random_uuid();
@@ -15,14 +16,16 @@ DECLARE
 BEGIN
   BEGIN
     INSERT INTO auth.users(id,email,email_confirmed_at,raw_user_meta_data,raw_app_meta_data)
-    VALUES(manager_a,'qa-'||manager_a||'@codezero.example.test',now(),'{}','{}'),
+    VALUES(owner_a,'qa-'||owner_a||'@codezero.example.test',now(),'{}','{}'),
+          (manager_a,'qa-'||manager_a||'@codezero.example.test',now(),'{}','{}'),
           (learner_a,'qa-'||learner_a||'@codezero.example.test',now(),'{}','{}'),
           (peer_a,'qa-'||peer_a||'@codezero.example.test',now(),'{}','{}'),
           (manager_b,'qa-'||manager_b||'@codezero.example.test',now(),'{}','{}');
     INSERT INTO public.organizations(id,name) VALUES(org_a,'QA RLS team A'),(org_b,'QA RLS team B');
     INSERT INTO codezero_private.qa_organization_seat_limits(organization_id,max_seats) VALUES(org_a,5),(org_b,5);
     INSERT INTO public.organization_memberships(organization_id,user_id,display_name,role,reports_to)
-    VALUES(org_a,manager_a,'QA manager A','owner',null),
+    VALUES(org_a,owner_a,'QA owner A','owner',null),
+          (org_a,manager_a,'QA manager A','manager',owner_a),
           (org_a,learner_a,'QA learner A','learner',manager_a),
           (org_a,peer_a,'QA peer A','learner',manager_a),
           (org_b,manager_b,'QA manager B','owner',null);
@@ -70,7 +73,7 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'QA_TEAM_RLS_ROLLBACK_ONLY' THEN RAISE; END IF;
   END;
-  IF EXISTS(SELECT 1 FROM auth.users WHERE id IN(manager_a,learner_a,peer_a,manager_b))
+  IF EXISTS(SELECT 1 FROM auth.users WHERE id IN(owner_a,manager_a,learner_a,peer_a,manager_b))
   OR EXISTS(SELECT 1 FROM public.learning_practice_submissions WHERE id IN(submission_a,submission_b))
   OR EXISTS(SELECT 1 FROM public.organizations WHERE id IN(org_a,org_b))
   THEN RAISE EXCEPTION 'FAIL RLS fixture rollback'; END IF;
