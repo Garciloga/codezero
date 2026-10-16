@@ -1,5 +1,5 @@
 import { inflateRawSync } from "node:zlib";
-import { HrError, previewEmployeeCsv, HR_MAX_IMPORT_ROWS, type CsvPreview, type Employee } from "./domain";
+import { HrError, previewEmployeeCsv, HR_MAX_IMPORT_ROWS, type CsvPreview, type Employee } from "./domain.ts";
 
 const BAD = () => { throw new HrError("HR_XLSX_INVALID"); };
 function archive(input: Uint8Array): Map<string, Buffer> {
