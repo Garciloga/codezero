@@ -20,3 +20,13 @@ test('cycle 17: webhook verifies account binding before paid-plan update',()=>{
  assert.match(source,/canBindPaidCheckout\(/);
  assert.ok(source.indexOf('canBindPaidCheckout({')<source.indexOf('.update({\n            plan_name: plan'));
 });
+
+test('checkout binding update is conditional on the previously read customer and subscription',()=>{
+ const src=readFileSync(new URL('../app/api/stripe/webhook/route.ts',import.meta.url),'utf8');
+ for(const field of ['stripe_customer_id','stripe_subscription_id']){
+  assert.ok(src.includes('.is("'+field+'",null)'));
+  assert.ok(src.includes('.eq("'+field+'",boundProfile.'+field+')'));
+ }
+ assert.match(src,/changed\?\.length!==1/);
+ assert.ok(src.includes('STRIPE_CHECKOUT_BINDING_CHANGED'));
+});

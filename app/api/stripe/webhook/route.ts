@@ -150,26 +150,24 @@ export async function POST(req: Request) {
         const checkoutCustomer=customerIdOf(session.customer);
         const checkoutSubscription=typeof session.subscription==="string"
           ?session.subscription:session.subscription?.id??null;
-        if(boundError||!canBindPaidCheckout({
+        if(boundError||!boundProfile||!canBindPaidCheckout({
           userId,referenceId:session.client_reference_id,customerId:checkoutCustomer,
           subscriptionId:checkoutSubscription,profile:boundProfile
         }))throw Error("STRIPE_CHECKOUT_IDENTITY_MISMATCH");
-        const { error } = await admin
-          .from("profiles")
-          .update({
-            plan_name: plan,
-            stripe_customer_id: customerIdOf(session.customer),
-            stripe_subscription_id:
-              typeof session.subscription === "string"
-                ? session.subscription
-                : session.subscription?.id ?? null,
-            billing_status: "active",
-            stripe_cancel_at_period_end: false,
-            updated_at: nowIso,
-          })
-          .eq("id", userId);
-
-        if (error) throw error;
+        // Conditional write prevents a parallel paid event from swapping the bound owner.
+        let guardedWrite=admin.from("profiles").update({
+          plan_name:plan,stripe_customer_id:checkoutCustomer,
+          stripe_subscription_id:checkoutSubscription,billing_status:"active",
+          stripe_cancel_at_period_end:false,updated_at:nowIso
+        }).eq("id",userId).eq("status","active");
+        guardedWrite=boundProfile.stripe_customer_id===null
+          ?guardedWrite.is("stripe_customer_id",null)
+          :guardedWrite.eq("stripe_customer_id",boundProfile.stripe_customer_id);
+        guardedWrite=boundProfile.stripe_subscription_id===null
+          ?guardedWrite.is("stripe_subscription_id",null)
+          :guardedWrite.eq("stripe_subscription_id",boundProfile.stripe_subscription_id);
+        const {data:changed,error:writeError}=await guardedWrite.select("id");
+        if(writeError||changed?.length!==1)throw Error("STRIPE_CHECKOUT_BINDING_CHANGED");
       }
     }
 
