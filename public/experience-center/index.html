@@ -15,7 +15,7 @@
 <div class="shell">
 <header class="top"><div class="brand"><i></i>Garciloga<span style="font-weight:400;color:#829692"> / Experience</span></div><span class="tag">DEMO · Datos ficticios</span></header>
 <section class="hero">
- <div><div class="kicker">Garciloga Experience Center</div><h1>Todo tu equipo.<br>Una mejor forma de avanzar.</h1><p>Explora cuatro experiencias que muestran cómo una organización podría aprender, administrar personas, evaluar procesos y crecer con Garciloga.</p><div class="tools"><button class="btn mint" data-go="360">Explorar la demo</button><button class="btn ghost" id="share">Compartir enlace</button></div></div>
+ <div><div class="kicker">Garciloga Experience Center</div><h1>Todo tu equipo.<br>Una mejor forma de avanzar.</h1><p>Explora cuatro experiencias que muestran cómo una organización podría aprender, administrar personas, evaluar procesos y crecer con Garciloga.</p><div class="tools"><button class="btn mint" data-go="360">Explorar la demo</button><button class="btn ghost" id="share">Compartir enlace</button><a class="btn ghost" href="/recorrido/index.html" style="display:inline-flex;align-items:center;text-decoration:none">Recorrer 6 módulos →</a></div></div>
  <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 340 270"><rect x="25" y="22" width="282" height="223" rx="22" fill="#d8eee7" opacity=".10" stroke="#95d7c7"/><rect x="47" y="46" width="238" height="41" rx="10" fill="#d5f7e6" opacity=".92"/><circle cx="69" cy="66" r="11" fill="#1a8a79"/><rect x="91" y="60" width="99" height="7" rx="3" fill="#4f978b"/><rect x="47" y="103" width="109" height="99" rx="13" fill="#dbf4ea"/><rect x="168" y="103" width="117" height="47" rx="13" fill="#dcf7e7" opacity=".85"/><rect x="168" y="163" width="117" height="39" rx="13" fill="#93d9c2" opacity=".8"/><circle cx="101" cy="142" r="21" fill="#1a987c" opacity=".18"/><path d="M88 146l12-12 8 8 14-17" fill="none" stroke="#188a75" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M77 178h50" stroke="#77b9a8" stroke-width="6" stroke-linecap="round"/><rect x="68" y="215" width="147" height="6" rx="3" fill="#8cbcae" opacity=".55"/></svg></div>
 </section>
 <nav class="tabs" role="tablist" aria-label="Experiencias disponibles">
@@ -82,9 +82,27 @@ var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 var notify=function(s){var t=$("toast");t.textContent=s;t.classList.remove("hide");clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(function(){t.classList.add("hide");},3400);};
 var active="360";var role="admin";
-function openTab(id){active=id;document.querySelectorAll(".panel").forEach(function(el){el.classList.toggle("active",el.id==="exp-"+id);});document.querySelectorAll("[data-tab]").forEach(function(el){var selected=el.getAttribute("data-tab")===id;el.setAttribute("aria-selected",selected?"true":"false");});}
-document.querySelectorAll("[data-tab]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-tab"));});});
-document.querySelectorAll("[data-go]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-go"));document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});});});
+var tabIds=["360","sim","control","commercial"];
+function openTab(id,updateUrl){
+if(tabIds.indexOf(id)<0)return;
+active=id;
+document.querySelectorAll(".panel").forEach(function(el){el.classList.toggle("active",el.id==="exp-"+id);});
+document.querySelectorAll("[data-tab]").forEach(function(el){var selected=el.getAttribute("data-tab")===id;el.setAttribute("aria-selected",selected?"true":"false");el.setAttribute("tabindex",selected?"0":"-1");});
+if(updateUrl&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+}
+var tabs=Array.from(document.querySelectorAll("[data-tab]"));
+tabs.forEach(function(el){
+el.addEventListener("click",function(){openTab(el.getAttribute("data-tab"),true);});
+el.addEventListener("keydown",function(e){
+var index=tabs.indexOf(el),direction=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+if(e.key==="Home"||e.key==="End"){var edge=tabs[e.key==="Home"?0:tabs.length-1];openTab(edge.getAttribute("data-tab"),true);edge.focus();e.preventDefault();return;}
+if(!direction)return;
+var next=tabs[(index+direction+tabs.length)%tabs.length];
+openTab(next.getAttribute("data-tab"),true);next.focus();e.preventDefault();
+});
+});
+window.addEventListener("hashchange",function(){if(tabIds.indexOf(location.hash.slice(1))>=0)openTab(location.hash.slice(1),false);});
+document.querySelectorAll("[data-go]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-go"),true);document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});});});
 function copyText(s){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(s).then(function(){notify("Copiado al portapapeles.");},function(){notify("Copia el enlace desde la barra de direcciones.");});}notify("Puedes copiar el enlace desde la barra de direcciones.");return Promise.resolve();}
 $("share").addEventListener("click",function(){if(navigator.share&&/^https?:/.test(location.protocol)){navigator.share({title:"Garciloga Experience Center",url:location.href,text:"Explora una demostración interactiva de Garciloga con datos ficticios."}).catch(function(){});}else{copyText(location.href);}});
 var employees=["María Torres","Daniel Ruiz","Lucía Hernández","Sofía Castillo","Andrés Mora","Valeria León","Pablo Reyes"].map(function(name,i){return {id:i+1,name:name,state:"Activo",reason:""};});
@@ -122,7 +140,7 @@ function renderSegment(){var s=segments[segment];$("segment-headline").textConte
 document.querySelectorAll("[data-segment]").forEach(function(el){el.addEventListener("click",function(){segment=el.dataset.segment;document.querySelectorAll("[data-segment]").forEach(function(x){x.classList.toggle("active",x===el);});renderSegment();});});
 $("copy-summary").addEventListener("click",function(){var s=segments[segment];copyText("Garciloga · Demostración conceptual\n"+s[0]+"\n"+s[1]+"\n• "+s[2].join("\n• ")+"\nNota: funcionalidad y disponibilidad sujetas a validación. Más información: "+location.href);});
 renderPeople();simulate();renderSegment();
-if(location.hash&&["#360","#sim","#control","#commercial"].indexOf(location.hash)>=0){openTab(location.hash.slice(1));}
+openTab(tabIds.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"360",false);
 })();
 </script>
 </body>
