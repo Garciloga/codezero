@@ -99,5 +99,5 @@ test("invitation handoff requestId is identical across immutable audit, intent t
   assert.doesNotMatch(sql,/returning id into v_intent/);
   assert.match(domain,/event\.data\.requestId = requestId/);
   assert.match(fixture,/e\.data->>'requestId' as audit_request_id/);
-  assert.match(fixture,/audit_request\.rows\[0\]\.intent_id===prepared\.rows\[0\]\.request_id/);
+  assert.match(fixture,/auditRequest\.rows\[0\]\.intent_id===prepared\.rows\[0\]\.request_id/);
 });
