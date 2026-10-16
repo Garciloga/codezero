@@ -8,7 +8,7 @@ type EmployeeRow = {
   invitation_status: string; version: number;
   license_release_on_renewal: boolean;
 };
-type ImportPreview = { total: number; valid: EmployeeRow[]; errors: { row: number; code: string }[]; canImport: boolean };
+type ImportPreview = { total: number; validCount: number; sample: { code: string; fullName: string }[]; errors: { row: number; code: string }[]; canImport: boolean };
 type HrSummary = {
   people: { total: number; pending: number; active: number; inactive: number;
     invitationRequests: number; licenseReleaseAtRenewal: number };
@@ -220,12 +220,12 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
       <button className="btn secondary" disabled={busy || !file}
         onClick={() => void onFile("preview")}>Validar y previsualizar</button>
       {preview && <div aria-live="polite">
-        <p>Registros leídos: {preview.total} · Válidos: {preview.valid.length} · Errores: {preview.errors.length}</p>
+        <p>Registros leídos: {preview.total} · Válidos: {preview.validCount} · Errores: {preview.errors.length}</p>
         {preview.errors.slice(0, 30).map((error, index) =>
           <p key={index}>Fila {error.row}: {error.code}</p>)}
-        {preview.valid.slice(0, 10).map((item, index) =>
-          <p key={index}>{String((item as unknown as {code?: string}).code ?? "")} · {String((item as unknown as {fullName?: string}).fullName ?? "")}</p>)}
-        <button className="btn" disabled={busy || !preview.canImport || preview.valid.length === 0}
+        {preview.sample.map((item, index) =>
+          <p key={index}>{item.code} · {item.fullName}</p>)}
+        <button className="btn" disabled={busy || !preview.canImport || preview.validCount === 0}
           onClick={() => void onFile("import")}>Confirmar importación</button>
       </div>}
     </section>
