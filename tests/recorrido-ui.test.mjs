@@ -105,7 +105,8 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   navigate("finanzas");
   action("price");
   assert.equal(runtime.price(), 100);
-  assert.match(elements["#content"].innerHTML, /696/);
+  // El reset restaura siete licencias ficticias: 7 × $100 + IVA = $812.
+  assert.match(elements["#content"].innerHTML, /812/);
 
   navigate("soporte");
   let prevented = false;
