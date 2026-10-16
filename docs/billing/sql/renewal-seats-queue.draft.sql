@@ -127,19 +127,72 @@ revoke all on function public.billing_enqueue_seat_reduction(uuid,uuid,uuid,text
 grant execute on function public.billing_enqueue_seat_reduction(uuid,uuid,uuid,text,integer,integer,timestamptz)
  to service_role;
 
--- Exactly one worker gets a claim. Processing outcomes are not retried
--- automatically because Stripe may have accepted an unacknowledged schedule.
+-- Exactly one worker gets a claim. Before ANY external Stripe operation,
+-- recheck actual occupancy including reserved invitations and the paid contract.
+-- Keep organization lock order consistent with other workspace mutations.
+-- This does NOT prevent new invitations created AFTER the transaction commits:
+-- the external scheduler must recheck immediately and reconcile at renewal.
 create function public.billing_claim_seat_reduction(p_id uuid,p_claim_token uuid)
-returns boolean language plpgsql security invoker set search_path='' as $$
-declare v_id uuid;
+returns boolean language plpgsql security invoker set search_path='' as $
+declare
+ v_id uuid;
+ v_org uuid;
+ v_intent public.billing_seat_reduction_intents;
+ v_used integer;
+ v_reason text;
 begin
  if p_id is null or p_claim_token is null then raise exception 'INVALID_CLAIM'; end if;
+ select organization_id into v_org from public.billing_seat_reduction_intents
+  where id=p_id and status='pending' and claim_token is null;
+ if v_org is null then return false; end if;
+
+ -- All capacity-sensitive actions must serialize on the organization lock.
+ perform 1 from public.organizations where id=v_org and active for update;
+ if not found then return false; end if;
+
+ select * into v_intent from public.billing_seat_reduction_intents
+  where id=p_id for update;
+ if v_intent.id is null or v_intent.status<>'pending' or
+    v_intent.claim_token is not null or v_intent.organization_id<>v_org
+ then return false; end if;
+
+ v_used=public.company_seat_usage(v_org);
+ if v_intent.effective_at<=now() then
+  v_reason='RENEWAL_DEADLINE_PASSED';
+ elsif v_used>v_intent.target_seats then
+  v_reason='RESERVATIONS_EXCEED_TARGET';
+ elsif not exists(
+   select 1 from public.organization_contracts c
+   join public.company_seat_orders o on o.id=v_intent.seat_order_id
+   join public.profiles p on p.id=v_intent.requested_by and p.status='active'
+   join public.organization_memberships m on m.organization_id=v_org
+    and m.user_id=v_intent.requested_by and m.active and m.role='owner'
+   where c.organization_id=v_org and c.active and c.valid_until>now()
+    and c.reference=v_intent.stripe_subscription_id
+    and c.seat_limit=v_intent.current_seats
+    and c.plan_name=v_intent.plan_name
+    and o.organization_id=v_org and o.status='active'
+    and o.requester_id=v_intent.requested_by
+    and o.stripe_subscription_id=v_intent.stripe_subscription_id
+    and o.plan_name=v_intent.plan_name
+    and o.requested_seats=v_intent.current_seats
+ ) then
+  v_reason='CONTRACT_REVALIDATION_REQUIRED';
+ end if;
+
+ if v_reason is not null then
+  update public.billing_seat_reduction_intents
+   set status='needs_reconciliation',last_error_code=v_reason,updated_at=now()
+   where id=p_id and status='pending';
+  return false;
+ end if;
+
  update public.billing_seat_reduction_intents
   set status='processing',claim_token=p_claim_token,attempt_count=attempt_count+1,updated_at=now()
   where id=p_id and status='pending' and claim_token is null
   returning id into v_id;
  return v_id is not null;
-end $$;
+end $;
 revoke all on function public.billing_claim_seat_reduction(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.billing_claim_seat_reduction(uuid,uuid) to service_role;
 
