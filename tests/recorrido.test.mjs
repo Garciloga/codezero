@@ -155,3 +155,19 @@ test("nombres Unicode equivalentes no generan duplicados ni direcciones invisibl
   assert.throws(() => importRosterCsv(initial, "nombre,equipo\nCliente\u202E Demo,Comercial"), RangeError);
   assert.equal(initial.people.length, 7);
 });
+
+test("Vercel aísla las rutas visuales sin bloquear el resto del sitio", () => {
+  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  assert.equal(config.git.deploymentEnabled, false, "seguir sin autodespliegues");
+  const sources = config.headers.map(rule => rule.source);
+  assert.deepEqual(sources, ["/recorrido/(.*)", "/experience-center/(.*)"]);
+  for (const rule of config.headers) {
+    const headers = Object.fromEntries(rule.headers.map(h => [h.key, h.value]));
+    assert.match(headers["Content-Security-Policy"], /connect-src 'none'/);
+    assert.match(headers["Content-Security-Policy"], /form-action 'none'/);
+    assert.match(headers["Content-Security-Policy"], /object-src 'none'/);
+    assert.equal(headers["X-Content-Type-Options"], "nosniff");
+    assert.equal(headers["Referrer-Policy"], "no-referrer");
+    assert.equal(headers["X-Robots-Tag"], "noindex, nofollow");
+  }
+});
