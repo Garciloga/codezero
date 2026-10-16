@@ -206,13 +206,17 @@ begin
     update public.hr_employee_records set invitation_status='requested',
       version=version+1,updated_at=now()
     where organization_id=p_org and id=v_employee.id;
+    -- Assign the durable intent identifier up front so the immutable
+    -- audit event records precisely the same requestId as the handoff RPC.
+    v_intent := pg_catalog.gen_random_uuid();
     insert into public.hr_employee_events
       (organization_id,employee_id,actor_id,action,data,version)
-    values (p_org,v_employee.id,v_actor,'invitation_requested','{}'::jsonb,v_employee.version+1)
+    values (p_org,v_employee.id,v_actor,'invitation_requested',
+      jsonb_build_object('requestId',v_intent),v_employee.version+1)
     returning id into v_event;
     insert into public.hr_invitation_intents
-      (organization_id,employee_id,source_event_id)
-    values (p_org,v_employee.id,v_event) returning id into v_intent;
+      (id,organization_id,employee_id,source_event_id)
+    values (v_intent,p_org,v_employee.id,v_event);
     employee_id:=v_employee.id; email:=v_employee.email; request_id:=v_intent;
     v_seen:=v_seen+1;
     return next;
