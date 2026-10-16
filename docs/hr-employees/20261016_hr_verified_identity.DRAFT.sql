@@ -30,6 +30,12 @@ begin
     select 1 from public.hr_invitation_intents i
     where i.id=p_intent and i.employee_id=p_employee and i.organization_id=p_org
   ) then raise exception 'HR_IDENTITY_INTENT_MISMATCH'; end if;
+  -- Read-only Auth identity verification: the referenced user must own the
+  -- exact confirmed address, independent of any caller-supplied email string.
+  if not exists (
+    select 1 from auth.users u where u.id=p_user
+      and lower(u.email)=v_email and u.email_confirmed_at is not null
+  ) then raise exception 'HR_IDENTITY_UNVERIFIED_EMAIL'; end if;
   if not exists (
     select 1 from public.organization_memberships m
     join public.profiles p on p.id=m.user_id
