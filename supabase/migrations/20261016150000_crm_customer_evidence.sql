@@ -79,4 +79,16 @@ left join lateral (
 ) feedback on true;
 revoke all on public.crm_account_evidence from public,anon;
 grant select on public.crm_account_evidence to authenticated,service_role;
+
+-- Counts every milestone regardless of the frontend's paginated sample.
+create view public.crm_onboarding_summary with (security_invoker=true) as
+select a.organization_id,a.id as account_id,
+ count(m.id)::integer as milestone_count,
+ count(m.id) filter(where m.status='done')::integer as completed_count
+from public.crm_accounts a
+left join public.crm_onboarding_milestones m
+  on m.organization_id=a.organization_id and m.account_id=a.id
+group by a.organization_id,a.id;
+revoke all on public.crm_onboarding_summary from public,anon;
+grant select on public.crm_onboarding_summary to authenticated,service_role;
 commit;
