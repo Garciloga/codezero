@@ -4,7 +4,9 @@ export function stripeRuntimeMode(env:StripeGateEnv):'test'|'live'|null{
  const key=env.STRIPE_SECRET_KEY??'';
  const mode=key.startsWith('sk_test_')?'test':key.startsWith('sk_live_')?'live':null;
  if(!mode)return null;
- const production=env.VERCEL_ENV==='production'&&env.CODEZERO_ENVIRONMENT!=='sandbox';
+ const production=env.VERCEL_ENV==='production';
+ // Never permit a sandbox override to weaken the production deployment boundary.
+ if(production&&env.CODEZERO_ENVIRONMENT==='sandbox')return null;
  if((production&&mode!=='live')||(!production&&mode!=='test'))return null;
  return mode;
 }

@@ -8,6 +8,7 @@ test('cycle 11: preview cannot accept live Stripe keys and production requires l
  assert.equal(stripeRuntimeMode({STRIPE_SECRET_KEY:t,VERCEL_ENV:'production'}),null);
  assert.equal(stripeRuntimeMode({STRIPE_SECRET_KEY:l,VERCEL_ENV:'production'}),'live');
  assert.equal(stripeRuntimeMode({STRIPE_SECRET_KEY:l,VERCEL_ENV:'production',CODEZERO_ENVIRONMENT:'sandbox'}),null);
+ assert.equal(stripeRuntimeMode({STRIPE_SECRET_KEY:t,VERCEL_ENV:'production',CODEZERO_ENVIRONMENT:'sandbox'}),null);
 });
 test('cycle 11: tax gate and remote price contract fail closed',()=>{
  assert.equal(stripeTaxReady({}),false);
