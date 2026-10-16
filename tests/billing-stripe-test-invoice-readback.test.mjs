@@ -51,3 +51,17 @@ test('absent pagination and period fields fail closed rather than infer a single
  err({...original,subscription:{...original.subscription,items:{data:items.data}}},'STRIPE_RENEWAL_LINE_INVALID');
  err({...original,subscription:{...original.subscription,items:{...items,data:[{price:{id:ids.price},quantity:5}]}}},'STRIPE_RENEWAL_LINE_INVALID');
 });
+
+
+test('nullable or malformed customer and provider references never become verified evidence',()=>{
+ err({...original,invoice:{...invoice,customer:null},subscription:{...original.subscription,customer:null},schedule:{...original.schedule,customer:null},paymentIntent:{...original.paymentIntent,customer:null}},'STRIPE_READBACK_OWNERSHIP_MISMATCH');
+ err({...original,subscription:{...original.subscription,id:'not_a_subscription'}},'STRIPE_READBACK_OWNERSHIP_MISMATCH');
+ err({...original,invoice:{...invoice,parent:{type:'subscription_details',subscription_details:{subscription:'sub_' }}},subscription:{...original.subscription,id:'sub_'},schedule:{...original.schedule,subscription:'sub_'}},'STRIPE_READBACK_OWNERSHIP_MISMATCH');
+ err({...original,paymentIntent:{...original.paymentIntent,id:'not_payment_intent'}},'STRIPE_READBACK_OWNERSHIP_MISMATCH');
+});
+test('invoice lines must have provider-shaped price IDs, even when subscription agrees',()=>{
+ const invalid='manually_made_price';
+ const item=original.subscription.items.data[0];
+ const l=invoice.lines.data[0];
+ err({...original,subscription:{...original.subscription,items:{...original.subscription.items,data:[{...item,price:{id:invalid}}]}},invoice:{...invoice,lines:{...invoice.lines,data:[{...l,pricing:{type:'price_details',price_details:{price:invalid}}}]}}},'STRIPE_RENEWAL_LINE_INVALID');
+});
