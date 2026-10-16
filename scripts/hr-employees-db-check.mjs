@@ -18,7 +18,7 @@ try {
   "create table public.organizations(id uuid primary key,active boolean default true);"+
   "create table public.profiles(id uuid primary key,status text not null);"+
   "create table public.organization_memberships(organization_id uuid not null,user_id uuid not null,role text not null,active boolean not null,primary key(organization_id,user_id));"+
-  "create table public.organization_invitations(id uuid primary key,organization_id uuid not null,email text not null,accepted_user_id uuid,accepted_at timestamptz,revoked_at timestamptz);"+
+  "create table public.organization_invitations(id uuid primary key,organization_id uuid not null,email text not null,accepted_user_id uuid,accepted_at timestamptz,revoked_at timestamptz,expires_at timestamptz not null default now()+interval '7 days');"+
   "grant usage on schema public to authenticated;"
  );
  for(const [id,email] of [[admin,"owner@example.com"],[other,"other@example.com"],
@@ -131,7 +131,14 @@ try {
   [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
   "Identity acceptance predating HR intention is not valid proof");
  await db.exec("reset role");
- await db.query("update public.organization_invitations set accepted_at=now() where id=$1",[identityInvitation]);
+ await db.query("update public.organization_invitations set accepted_at=now(),expires_at=now()-interval '1 minute' where id=$1",[identityInvitation]);
+ await db.exec("set role service_role");
+ await denied(()=>db.query(
+  "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
+  "expired Identity invitation cannot activate HR employee");
+ await db.exec("reset role");
+ await db.query("update public.organization_invitations set accepted_at=now(),expires_at=now()+interval '7 days' where id=$1",[identityInvitation]);
  await db.exec("set role service_role");
  const acknowledged=await db.query(
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6) as v",
