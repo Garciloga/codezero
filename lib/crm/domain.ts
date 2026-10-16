@@ -113,20 +113,25 @@ export function crmCommercialSignals(input: {
 }, today: string): { score: number | null; risk: "unknown" | "low" | "medium" | "high"; reasons: string[] } {
   const asOf = crmDate(today, "hoy", true)!;
   const current = Date.parse(asOf + "T00:00:00Z");
-  if (!input.lastInteractionAt && !input.renewalOn && input.overdueOpenTasks === 0) {
+  const interaction = input.lastInteractionAt ? Date.parse(input.lastInteractionAt) : NaN;
+  // End of the requested UTC calendar day, to include interactions recorded
+  // later on that same day without silently accepting future-dated activity.
+  const validInteraction = Number.isFinite(interaction) && interaction < current + 86400000;
+  const validOverdue = Number.isSafeInteger(input.overdueOpenTasks) && input.overdueOpenTasks >= 0;
+  if (!validOverdue) {
+    return { score: null, risk: "unknown", reasons: ["Datos de tareas no verificables"] };
+  }
+  if (!validInteraction && !input.renewalOn && input.overdueOpenTasks === 0) {
     return { score: null, risk: "unknown", reasons: ["No hay señales comerciales suficientes"] };
   }
   let score = 100;
   const reasons: string[] = [];
-  if (input.lastInteractionAt) {
-    const last = Date.parse(input.lastInteractionAt);
-    if (Number.isFinite(last) && last <= current) {
-      const inactiveDays = Math.floor((current - last) / 86400000);
-      if (inactiveDays >= 60) { score -= 45; reasons.push("Más de 60 días sin interacción"); }
-      else if (inactiveDays >= 30) { score -= 25; reasons.push("Más de 30 días sin interacción"); }
-    }
+  if (validInteraction) {
+    const inactiveDays = Math.max(0,Math.floor((current - interaction) / 86400000));
+    if (inactiveDays >= 60) { score -= 45; reasons.push("Más de 60 días sin interacción"); }
+    else if (inactiveDays >= 30) { score -= 25; reasons.push("Más de 30 días sin interacción"); }
   }
-  const overdue = Math.min(3, Math.max(0, Math.trunc(input.overdueOpenTasks)));
+  const overdue = Math.min(3, input.overdueOpenTasks);
   if (overdue) { score -= overdue * 10; reasons.push(overdue + " tareas vencidas abiertas"); }
   if (input.renewalOn) {
     const renewal = Date.parse(crmDate(input.renewalOn, "renovación", true)! + "T00:00:00Z");
