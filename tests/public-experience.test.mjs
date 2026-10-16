@@ -463,3 +463,14 @@ test("pure storyboard and decision data execute consistently after TypeScript co
     assert.equal(journey.initialStoryIndex(item.id), index);
   }
 });
+
+
+test("public layout includes a keyboard skip link and focusable content target", () => {
+  const layout = file(area + "layout.tsx");
+  const css = file(area + "showcase.module.css");
+  assert.match(layout, /href="#garciloga-public-content"/);
+  assert.match(layout, /id="garciloga-public-content"/);
+  assert.match(layout, /tabIndex=\{-1\}/);
+  assert.match(css, /\.skipLink:focus-visible/);
+  assert.match(css, /@media\(forced-colors:active\)/);
+});
