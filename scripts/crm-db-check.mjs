@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { requireSqlState } from "./crm-sqlstate.mjs";
 
 const db = new PGlite();
 const uid = n => `00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
@@ -30,17 +31,8 @@ async function verified(label,operation) {
   passed++;
   console.log("PASS",label);
 }
-/**
- * A generic rejected promise is not enough for a security test: a missing
- * table, bad fixture or syntax error must not masquerade as denied access.
- * Match PostgreSQL SQLSTATE to the restriction the test expects.
- */
 async function deniedWithSqlState(label,operation,expectedCode) {
-  let received;
-  try { await operation(); }
-  catch (error) { received = error; }
-  assert.ok(received, label + ": expected a SQL rejection");
-  assert.equal(received.code,expectedCode,label + ": wrong SQLSTATE: " + String(received.code));
+  await requireSqlState(label,operation,expectedCode);
   passed++;
   console.log("PASS",label,"SQLSTATE",expectedCode);
 }
