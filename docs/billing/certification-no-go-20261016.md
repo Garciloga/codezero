@@ -1,0 +1,58 @@
+# GARCILOGA · Frente 4 Billing · Acta de certificación técnica
+
+**Evaluación:** 16 de octubre de 2026  
+**Resultado formal:** **NO-GO / NO CERTIFICADO PARA PRODUCCIÓN**  
+**Alcance:** reducción de licencias de equipos (ejemplo 7 → 5) únicamente en la siguiente renovación pagada, Stripe Test, SQL de intención/recibo, autorización, aislamiento multiempresa, y posible activación comercial.  
+**Corte de código evaluado:** `cb6845f9c88f8a4e08117b801ba87112556187b6` de `workstream/billing-stripe`. En el corte: **95 commits delante de main, 0 detrás, 24 archivos únicamente Billing**.  
+**Restricciones respetadas:** sin escrituras Stripe Live/Test, Supabase producción/QA, sin creación de pagos ni schedules, sin migraciones, sin despliegue y sin merge. Las consultas SQL y Stripe fueron **solo lectura**.
+
+## Matriz de certificación
+
+| Control de salida | Resultado | Evidencia concreta |
+|---|---|---|
+| Estado y aislamiento GitHub | **APROBADO para trazabilidad** | Commit y comparación de rama verificadas, 24 archivos propios de Billing |
+| Verificación de garantías en código | **APROBADO solo estático** | 30/30 aserciones estructurales ejecutadas contra diez blobs reales del repositorio. No equivalen a SQL/Stripe E2E |
+| Motor PostgreSQL accesible | **PARCIAL** | Supabase QA y codezero reportan PostgreSQL 17.11; el ejecutor local no tiene postgres/psql/PGlite y npm devuelve `EAI_AGAIN` |
+| Esquema homologado en garciloga-qa | **FALLIDO** | QA carece de `public.company_seat_orders` y `public.sync_company_seat_subscription`; sí tiene `organization_contracts`, invitaciones, `company_seat_usage` y `stripe_webhook_events`. Su conjunto de migraciones QA es independiente |
+| SQL nuevo de reducción aplicado y probado | **NO EJECUTADO** | `billing_seat_reduction_intents` no existe ni en QA ni en codezero; `docs/billing/sql/renewal-seats-queue.draft.sql` sigue siendo BORRADOR |
+| RLS, bloqueo, atomicidad y concurrencia de reducción | **BLOQUEADO** | Existen tests PGlite en código; no han sido ejecutados sobre un motor aislado con el esquema completo |
+| Datos reales de Stripe Test | **APROBADO solo para consulta** | Cuenta Test: 3 facturas (dos pagadas, una anulada; todas `subscription_create`), 2 suscripciones activas, 0 schedules. No se consultó ni modificó Stripe Live |
+| Campos completos de pago Test | **APROBADO solo para esquema de lectura** | Una factura Test recuperada con expansión `payments` y `amount_paid_off_stripe`; InvoicePayment `paid`, relación PaymentIntent y periodo de línea presentes; pago fuera de Stripe cero |
+| Renovación real programada 7 → 5 | **BLOQUEADO** | No hay schedule ni factura `subscription_cycle` de reducción en la cuenta Test. No se crearon objetos para no alterar el entorno compartido |
+| Firma criptográfica con Stripe SDK y webhook real | **BLOQUEADO** | Validación por código y mocks previos; ningún evento webhook firmado realmente atravesó el endpoint de Billing |
+| IVA, recibo pagado, CFDI y conciliación E2E | **BLOQUEADO** | No hay ciclo de renovación cobrado/prueba fiscal completa ni escritura transaccional verificable |
+| Build y CI de corte de GitHub | **NO CERTIFICADO** | Para `cb6845f`: `statuses=[]` y 0 workflow runs PR asociados; no hay evidencia de build del repositorio completo |
+
+**Interpretación:** los 30 controles estáticos pasados demuestran que aparecen cláusulas y restricciones esperadas en el código; **no** prueban que el SQL compile, las restricciones se apliquen, el webhook se valide criptográficamente o el pago se concilie.
+
+## Hallazgo de bloqueo P0: paridad de QA
+
+- **garciloga-qa:** PostgreSQL 17.11, `organization_contracts` presente, `company_seat_orders` ausente, `sync_company_seat_subscription` ausente, `billing_seat_reduction_intents` ausente, función `billing_future_seat_capacity` ausente.
+- **codezero:** PostgreSQL 17.11, `company_seat_orders` presente, `sync_company_seat_subscription` presente, `organization_contracts` presente; **`billing_seat_reduction_intents` ausente**.
+- **Acción requerida:** construir en un entorno **desechable y aislado** un esquema homologado que permita crear pedidos, contratos y la nueva cola; probar migración, roles RLS, dos tenants, locks y rollback. No copiar a ciegas migraciones de codezero a QA compartida: las bases tienen fundamentos distintos.
+
+## Hallazgo de bloqueo P0: Stripe Test
+
+La cuenta conectada expone Test y Live; se usó **solo Test**, vía GET. No existe en Test una programación real que simule la disminución 7 → 5 y tampoco existe una factura `subscription_cycle` que pruebe el nuevo periodo. Ningún escenario previo de pago inicial `subscription_create` puede utilizarse como sustituto. El SDK Stripe real, los permisos/expansiones de lectura, el webhook firmado y el recibo de renovación deben probarse conjuntamente. Ninguna factura ni schedule nuevo fue creado.
+
+## Criterios de salida obligatorios para pasar de NO-GO a GO
+
+1. Entorno PostgreSQL desechable con esquema Billing completo y migración validada, sin efectos sobre producción ni QA compartida.
+2. Pruebas realmente ejecutadas y aprobadas de dos organizaciones, privilegios `anon/authenticated/service_role`, RLS, rechazo de reducción por debajo de miembros + invitaciones reservadas, SQL sintáctico, idempotencia, conflictos simultáneos y rollback.
+3. Contrato de capacidad futura consumido **bajo bloqueo de organización** por el propietario de Identidad/RRHH; probar que una invitación posterior a programar 7 → 5 no ocupa el sexto asiento.
+4. Stripe Test controlado con programación al siguiente ciclo y confirmación de que no se prorratea el periodo actual; readback real y sin descuentos/impuestos ambiguos.
+5. Webhook `invoice.paid` con firma criptográfica real de Stripe SDK, deduplicación/concurrencia y reconsulta Invoice, Subscription, Schedule, InvoicePayment y PaymentIntent. Validar periodos, precio y cantidad, IVA y monto de cobro.
+6. Aplicación del recibo y cambio de `company_seat_orders` **atómicos**, sin capacidad inferior a la ocupación, con pruebas de reenvíos y recuperación de fallas.
+7. Integración fiscal y CFDI probada según las decisiones aprobadas, en sandbox.
+8. CI y build integral en verde para el commit candidato; revisión de seguridad y autorización de despliegue mediante la Zona de abordaje.
+
+## Fuentes verificables
+
+- [Rama Billing](https://github.com/Garciloga/codezero/tree/workstream/billing-stripe)
+- [SQL draft de reducciones](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/docs/billing/sql/renewal-seats-queue.draft.sql)
+- [Prueba PGlite pendiente de ejecución](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/tests/billing-renewal-queue-db.test.mjs)
+- [Contrato de Stripe Test invoice readback](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/docs/billing/stripe-test-invoice-readback-contract-20261016.md)
+
+**Decisión de certificación:** mantener desactivadas todas las reducciones automáticas, la liberación de cupos y los recibos automáticos de renovación hasta demostrar los criterios de salida. **No autorizado para producción.**
+
+Este documento es un dictamen de pruebas basado en evidencia técnica, no una auditoría de un tercero ni una certificación de cumplimiento legal.
