@@ -97,8 +97,13 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    await db.query("update public.organization_contracts set valid_until=now()+interval '30 days' where organization_id=$1",[x.org1]);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),true);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),false);
+   assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_other111','sub_aaa111','sub_sched_abc','in_aaa111']),false);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[...r.slice(0,4),'in_wrong']),'RECEIPT_REPLAY_MISMATCH');
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_new111','sub_aaa111','sub_sched_abc','in_new111']),'RENEWAL_ALREADY_APPLIED');
+   // Replays stay safe after an organization's paid coverage expires.
+   await db.query("update public.organization_contracts set active=false,valid_until=now()-interval '1 minute' where organization_id=$1",[x.org1]);
+   assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),false);
+   assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_late222','sub_aaa111','sub_sched_abc','in_aaa111']),false);
   });
   await t.test('unknown provider outcome requires reconciliation, never automatic retry',async()=>{
    assert.equal(await rpc('select public.billing_claim_seat_reduction($1,$2) result',[x.request2,x.claim2]),true);
