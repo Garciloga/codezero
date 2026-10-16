@@ -60,3 +60,32 @@ Cambios del ciclo actual preservados de forma concurrente y verificados después
 **Concurrencia observada:** otros commits de QA/axe fueron incorporados sobre la misma rama durante esta sesión; se detectó el cambio de HEAD y se ajustaron nuestras escrituras sobre el último estado conocido. No revertir ni sobrescribir esas mejoras. Todas las modificaciones verificadas siguen dentro del dominio exclusivo de este frente.
 
 **Comprobaciones puntuales** sobre los archivos recuperados de GitHub: 8/8 de fuente de precios aprobada, formato de límites, enlace compartible, skip link, foco, contraste de caption, tests y contrato de handoff. La suite completa de Node, TypeScript/Next build, Playwright, axe y Core Web Vitals **sigue sin ejecutarse**; no afirmar 100%. No merger ni despliegue.
+
+## Adenda — observadores de rendimiento y enlaces de recorrido
+
+Fecha: 2026-10-16. Rama inspeccionada en `c4ec449a0b291b1d1d02067968458ba9ee521b91`.
+
+### Nuevos cambios del ciclo
+
+- `60ab331da34abd904159e351a3aca2a50dcd02e4`: observadores de laboratorio optativos para LCP, CLS y duración máxima de eventos, sin salida de red y sin presentar duración de eventos como INP de usuarios. Activar únicamente con `GARCILOGA_RUN_VITALS=1` en QA autorizado.
+- `25c0d376d0d3a5bd7e10b8e3d9af2133f85db3b1`: cálculo de CLS corregido por ventanas de sesión (máximo cinco segundos por ventana y separación de un segundo entre desplazamientos). Nuevo test asíncrono con PerformanceObserver simulado.
+- `c4ec449a0b291b1d1d02067968458ba9ee521b91`: selección de etapa del recorrido persistida en el parámetro `?etapa=`, solo con IDs definidos; verificación de deep link incluida en el QA del navegador.
+- El script Playwright y `QA_BROWSER.md` se mantienen dentro de `app/(public)/garciloga/**` y no se ejecutan sin un entorno local o preview autorizado.
+
+### Validaciones realizadas
+
+- **29/29 casos estructurales síncronos** de `tests/public-experience.test.mjs` satisfactorios en evaluaciones JavaScript en memoria, con archivos exactos recuperados de GitHub en dos grupos. **5 pruebas asíncronas** requieren checkout y no han sido ejecutadas. La suite completa `node --test` no se ha corrido en este entorno.
+- Se ejecutó el observador de laboratorio con `PerformanceObserver` simulado: 5/5 comprobaciones satisfactorias. Datos de ejemplo: LCP 208 ms, CLS 0.12 y duración máxima de evento 120 ms. **Valores sintéticos de prueba, no métricas del producto ni de clientes.**
+- Vercel consultado en modo solo lectura: proyecto `codezero` identificado; **no existen deployments listados** para la rama `workstream/public-experience` en la consulta. No se solicitó ni ejecutó despliegue.
+- GitHub no reporta estados CI del commit de la última modificación inspeccionada.
+
+### Pendientes prioritarios
+
+1. Checkout/worktree independiente: `node --test tests/public-experience.test.mjs`, `npm run typecheck` y `npm run build`, incluidas las cinco pruebas asíncronas.
+2. Ejecutar el script Playwright en localhost o vista previa expresamente autorizada, completar axe/WCAG, 200%-400% de zoom, lector de pantalla, capturas, Lighthouse y Core Web Vitals. No usar las métricas sintéticas como resultados.
+3. Validar el comportamiento público de `/garciloga/**` con usuarios autenticados. El contrato está documentado en `INTEGRATION_HANDOFF.md`; **no editar `VivoShell` desde este frente**.
+4. Validar copy de disponibilidad comercial antes de publicar. No fusionar ni desplegar sin autorización.
+
+El próximo «Continúa» debe recuperar HEAD y checkpoint reales antes de escribir, por la posibilidad de commits concurrentes. Solo archivos exclusivos del Frente 6.
+
+**Estado: avances guardados; build, QA navegador y validación visual pendientes. No terminado.**
