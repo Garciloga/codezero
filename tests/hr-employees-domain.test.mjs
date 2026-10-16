@@ -239,3 +239,55 @@ test("identity acceptance verifier defaults to deny without a configured trusted
   errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id, proof), "HR_IDENTITY_PROOF_REQUIRED");
   assert.equal(l.get(admin(), orgA, row.id).invitationStatus, "requested");
 });
+
+test("an audit ID failure rolls back a job-title movement and version increment", () => {
+  let n = 0;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => {
+    if (++n === 3) throw Error("AUDIT_ID_UNAVAILABLE");
+    return uuid(3000+n);
+  });
+  const e = l.create(admin(), orgA, input("AUD1"));
+  assert.throws(() => l.patch(admin(), orgA, e.id, 1, { jobTitle: "Gerente" }), /AUDIT_ID_UNAVAILABLE/);
+  assert.equal(l.get(admin(), orgA, e.id).jobTitle, "Analista");
+  assert.equal(l.get(admin(), orgA, e.id).version, 1);
+  assert.deepEqual(l.audit(admin(), orgA, e.id).map(x => x.action), ["created"]);
+});
+test("invitation batch is atomic even if the second audit ID allocation fails", () => {
+  let n = 0;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => {
+    if (++n === 6) throw Error("SECOND_INVITATION_ID_UNAVAILABLE");
+    return uuid(3200+n);
+  });
+  const first = l.create(admin(), orgA, input("BT1"));
+  const second = l.create(admin(), orgA, input("BT2"));
+  assert.throws(() => l.requestInvitations(admin(), orgA, [first.id, second.id]), /SECOND_INVITATION_ID_UNAVAILABLE/);
+  assert.equal(l.get(admin(), orgA, first.id).invitationStatus, "prepared");
+  assert.equal(l.get(admin(), orgA, second.id).invitationStatus, "prepared");
+  assert.equal(l.get(admin(), orgA, first.id).version, 1);
+  assert.equal(l.audit(admin(), orgA).length, 2);
+});
+test("failed renewal-license event registration rolls back termination and audit together", () => {
+  let n = 0;
+  const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => {
+    if (++n === 7) throw Error("LICENSE_EVENT_UNAVAILABLE");
+    return uuid(3400+n);
+  }, receipt => receipt.verifierToken === "test-identity-adapter");
+  const e = l.create(admin(), orgA, input("LIC1"));
+  l.requestInvitations(admin(), orgA, [e.id]);
+  const accepted = verifiedAcceptance(l, e);
+  const active = l.activate(admin(), orgA, e.id, accepted.version);
+  assert.throws(() => l.terminate(admin(), orgA, e.id, active.version,
+    "voluntary_resignation", "2026-10-16"), /LICENSE_EVENT_UNAVAILABLE/);
+  const persisted = l.get(admin(), orgA, e.id);
+  assert.equal(persisted.status, "active");
+  assert.equal(persisted.licenseReleaseOnRenewal, false);
+  assert.equal(persisted.version, active.version);
+  assert.deepEqual(l.licenseEvents(admin(), orgA), []);
+  assert.ok(!l.audit(admin(), orgA).some(x => x.action === "terminated"));
+});
+test("empty HR CSV import does not falsely report created employee success", () => {
+  const l = ledger();
+  errorCode(() => l.importCsv(admin(), orgA, HR_CSV_TEMPLATE), "HR_IMPORT_EMPTY");
+  assert.deepEqual(l.list(admin(), orgA), []);
+});
+
