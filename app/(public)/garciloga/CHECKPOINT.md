@@ -6,17 +6,16 @@ Rama exclusiva: `workstream/public-experience`
 
 ## Estado vigente (resumen ejecutivo)
 
-Fecha: 2026-10-16 · Rama de trabajo `workstream/public-experience`
-Último commit de código verificado antes de este checkpoint: `b4cbd4406da52f7b238d61118579e0a8adbc430b`
-Diferencia frente a `main`: 57 commits por delante, 0 detrás; 26 archivos en el diff, todos del Frente 6.
+Última revisión: 2026-10-16. Rama: `workstream/public-experience`.
+HEAD de código antes de actualizar este checkpoint: `1b77ef452a338b6d8b4e2a1628fcaff1b9f5d80a`.
+Diferencia con `main`: 62 commits adelantados, 0 atrasados; 26 archivos, **ninguno ajeno al Frente 6**.
 
-- 11 rutas públicas propias, 4 áreas ficticias y recorrido por etapas; precios solo desde el catálogo aprobado, sin operaciones de escritura ni checkout.
-- QA opcional de solo lectura para 11 rutas × **8** anchos × 3 navegadores; informes axe, excepciones JavaScript, pruebas de teclado y laboratorio de LCP/CLS, todavía **sin ejecutar en navegador**.
-- **52 tests definidos:** 46 estructurales síncronos comprobados sin fallos sobre contenido de GitHub en dos lotes, **6 asíncronos pendientes** en checkout completo. No se ha ejecutado `node --test` ni `next build`.
-- Contrato de integración con shell autenticado en `INTEGRATION_HANDOFF.md`; no modificar `VivoShell` desde esta rama.
-- Sin merge, despliegue, validación comercial final ni alteraciones en producción.
-
-**Siguiente acción con mayor impacto:** checkout aislado con `npm ci`; ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build` y `qa/browser-smoke.mjs` sobre localhost o preview explícitamente autorizado. Corregir incidencias observadas antes de declarar 100%.
+- Portal conceptual: landing, catálogo + 4 fichas, demo, recorrido, preguntas, planes y contacto. Las escenas son ficticias, sin escrituras empresariales ni pagos.
+- La demo y el recorrido ahora utilizan entradas de historial con `history.pushState(null, "", ...)` y listeners de `popstate`, restauran el módulo/etapa con Atrás/Adelante, reinician estado temporal y evitan entradas duplicadas.
+- Tests propios: **56 declarados; 49 estructurales síncronos comprobados sobre las fuentes de GitHub sin fallo en dos grupos, 7 asíncronos pendientes** de checkout; verificación aislada adicional **10/10 transiciones de historial** sobre los manejadores reales con navegador simulado. No equivale a un Next build o a una ejecución de navegador real.
+- Script QA opcional: 11 rutas × 8 anchos × 3 navegadores con opción de axe y muestras de laboratorio LCP/CLS. **No ejecutado contra una instancia web**.
+- Pendiente crucial: checkout/worktree independiente con `npm ci`, `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright + axe, accesibilidad manual y métricas. Se requiere coordinación de `VivoShell` con propietario de otro frente.
+- Sin merges ni despliegues comerciales; no tocar archivos fuera del dominio exclusivo.
 
 ## Estado de partida y cambios concurrentes
 
@@ -216,3 +215,14 @@ Fecha: 2026-10-16. Rama `workstream/public-experience`. HEAD de código previo a
 - Restricción permanente: sólo `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`; conservar `noindex` en demo y `noindex` por defecto en otras páginas. No alterar pipeline global ni producción.
 
 **Estado: avance incremental guardado y verificado, pero compilación y QA real pendientes. No terminado.**
+
+## Adenda — Historial del navegador y compatibilidad Next App Router
+
+- `a30e56871ea916561330c9ab2e4b61d5bc92269b`: demo y recorrido registran cambios elegidos mediante `pushState`, restauran estado desde `popstate` y añaden pasos de Atrás/Adelante al guion Playwright. No se escriben datos empresariales.
+- `a348fe5bc11802375f429576759c580273e952f9`: test ejecutable con `node:vm` que extrae los manejadores reales de ambos componentes, simula historial y valida selección, regreso, avance, reinicio y ausencia de duplicados.
+- `3817062f187c88e7e3727059450d0b9da3a55552`: compatibilidad con Next: `pushState(null,...)` en vez de reenviar `window.history.state`. La API nativa de Next copia el estado interno cuando recibe null; reenviar `__NA` puede omitir su sincronización del router.
+- `1b77ef452a338b6d8b4e2a1628fcaff1b9f5d80a`: corrección de regresión en el test que contaba dos comprobaciones de pestaña Soporte; ahora verifica tres lugares funcionalmente distintos (deep link, volver, tecla Fin).
+- Evidencia: 10/10 escenarios de transiciones ejecutados en VM aislada con código de GitHub, 49/49 aserciones síncronas evaluadas en dos lotes sin fallos, **7 pruebas asíncronas no ejecutadas**. Son resultados de harness local / simulado, no aval de navegador real ni certificación WCAG. Pendientes un checkout completo y preview QA autorizado.
+- Revisar navegación de teclado y conservación de foco durante una sesión de Playwright con Next 16 antes de confirmar preparación para publicar.
+
+**Sigue en desarrollo. No terminado.**
