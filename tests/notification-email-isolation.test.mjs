@@ -115,7 +115,7 @@ test('quota reservations are atomic and scoped to a single claimed attempt',()=>
  assert.match(draft,/notification_email_suppressions blocked/);
  assert.match(draft,/return 'quota_exhausted'/);
  assert.match(draft,/return 'ineligible'/);
- assert.match(draft,/current_setting\('role',true\)<>'service_role'/);
+ assert.match(draft,/current_setting\('role',true\) is distinct from 'service_role'/);
 });
 test('bounce and complaint persistently suppress future messages even with prior consent',()=>{
  const worker=read('lib/notification-email-server.ts');

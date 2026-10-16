@@ -151,7 +151,7 @@ create or replace function public.record_notification_email_receipt(
 ) returns boolean language plpgsql security invoker set search_path='' as $fn$
 declare current_id uuid; current_status text; current_attempt integer; current_user_id uuid; inserted_event text;
 begin
- if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'FORBIDDEN';end if;
  if p_status not in ('delivered','bounced','complained')
   or p_provider_id is null or p_provider_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'
   or p_event_id is null or p_event_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'
@@ -210,7 +210,7 @@ create or replace function public.reserve_notification_email_quota(
 ) returns text language plpgsql security invoker set search_path='' as $fn$
 declare actor_id uuid; utc_day date; tally integer; lease_started timestamptz;
 begin
- if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'FORBIDDEN';end if;
  if p_id is null or p_attempt not between 1 and 5 then raise exception 'INVALID_QUOTA_REQUEST';end if;
  -- Lock the exact attempt first. The worker must NOT contact the provider when
  -- its 15-minute lease has expired or another worker has reclaimed this job.
@@ -288,7 +288,7 @@ create or replace function public.cancel_notification_email_job(p_user uuid,p_jo
 returns boolean language plpgsql security invoker set search_path='' as $fn$
 declare cancelled_id uuid;
 begin
- if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
+ if current_setting('role',true) is distinct from 'service_role' then raise exception 'FORBIDDEN';end if;
  if p_user is null or p_job is null then return false;end if;
  update public.notification_email_outbox
  set status='cancelled',locked_at=null,last_error_code=null

@@ -11,7 +11,7 @@ const ids=Array.from({length:12},(_,i)=>'87654321-1234-4321-aaaa-'+String(i+1).p
 async function setup(){
  const db=new PGlite();
  await db.exec('create role anon;create role authenticated;create role service_role bypassrls;'
-  +'grant usage on schema public to service_role;'
+  +'grant usage on schema public to authenticated,service_role;'
   +'create schema auth;grant usage on schema auth to authenticated,service_role;create function auth.uid() returns uuid language sql as $$ select null::uuid $$;'
   +'create table public.profiles(id uuid primary key,status text);'
   +'create table public.organizations(id uuid primary key,active boolean);'
@@ -95,6 +95,21 @@ test('claim respects scheduled work; finalized attempt cannot replay',async()=>{
 test('authenticated role has no access to backend delivery tables or RPCs',async()=>{
  const db=await setup();
  try{
+  // Verify we reached table-level ACLs, not an earlier schema-usage denial.
+  const privileges=await db.query(`
+   select
+    has_schema_privilege('authenticated','public','USAGE') as schema_access,
+    has_table_privilege('authenticated','public.notification_email_preferences','SELECT') as own_pref_read,
+    has_table_privilege('authenticated','public.notification_email_outbox','SELECT') as outbox_read,
+    has_table_privilege('authenticated','public.notification_email_receipts','SELECT') as receipt_read,
+    has_function_privilege('authenticated','public.reserve_notification_email_quota(uuid,integer)','EXECUTE') as quota_execute,
+    has_function_privilege('authenticated','public.cancel_notification_email_job(uuid,uuid)','EXECUTE') as cancel_execute,
+    has_function_privilege('anon','public.claim_notification_email_batch(integer)','EXECUTE') as anon_claim
+  `);
+  assert.deepEqual(privileges.rows[0],{
+   schema_access:true,own_pref_read:true,outbox_read:false,receipt_read:false,
+   quota_execute:false,cancel_execute:false,anon_claim:false
+  });
   await db.exec('set role authenticated');
   await assert.rejects(db.query('select id from public.notification_email_outbox'),/permission denied/i);
   await assert.rejects(db.query('select id from public.notification_email_receipts'),/permission denied/i);
@@ -272,5 +287,21 @@ test('provider receipt IDs must match adapter contract at both table and finaliz
   assert.equal(await finish('provider-valid-123'),true);
   const stored=await db.query('select status,provider_id from public.notification_email_outbox where id=$1',[id]);
   assert.deepEqual(stored.rows[0],{status:'accepted',provider_id:'provider-valid-123'});
+ }finally{await db.close();}
+});
+
+test('service role alone can execute private delivery operations and see the audit tables',async()=>{
+ const db=await setup();
+ try{
+  const {rows}=await db.query(`
+   select
+    has_function_privilege('service_role','public.reserve_notification_email_quota(uuid,integer)','EXECUTE') as quota,
+    has_function_privilege('service_role','public.cancel_notification_email_job(uuid,uuid)','EXECUTE') as cancel,
+    has_function_privilege('service_role','public.record_notification_email_receipt(text,text,text)','EXECUTE') as receipts,
+    has_function_privilege('service_role','public.finish_notification_email_attempt(uuid,integer,text,text,text,timestamptz)','EXECUTE') as finish,
+    has_table_privilege('service_role','public.notification_email_outbox','SELECT') as outbox,
+    has_table_privilege('service_role','public.notification_email_events','SELECT') as events
+  `);
+  assert.deepEqual(rows[0],{quota:true,cancel:true,receipts:true,finish:true,outbox:true,events:true});
  }finally{await db.close();}
 });

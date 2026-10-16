@@ -20,7 +20,7 @@ test('draft records provider receipts idempotently and forbids exposing table to
  assert.match(sql,/enable row level security/);
  assert.match(sql,/for update;/);
  assert.match(sql,/on conflict\(event_id\) do nothing/);
- assert.match(sql,/current_setting\('role',true\)<>'service_role'/);
+ assert.match(sql,/current_setting\('role',true\) is distinct from 'service_role'/);
  assert.match(sql,/revoke all on function public\.record_notification_email_receipt/);
  assert.match(sql,/current_status when 'accepted' then 0 when 'delivered' then 1/);
 });
