@@ -115,3 +115,12 @@ test("CRM-only unit-test runner declares Node type-stripping explicitly",()=>{
   assert.match(source,/tests\/crm-forecast\.test\.mjs/);
   assert.match(source,/tests\/crm-migrations-contract\.test\.mjs/);
 });
+
+test("direct CRM RLS authorization enforces current email confirmation",()=>{
+  const sql=load(migrations[0]);
+  assert.match(sql,/from\s+auth\.users\s+u/i);
+  assert.match(sql,/u\.id\s*=\s*\(select\s+auth\.uid\(\)\)/i);
+  assert.match(sql,/u\.email_confirmed_at\s+is\s+not\s+null/i);
+  assert.match(sql,/crm_private\.crm_access\(organization_id,false\)/i);
+  assert.match(sql,/crm_private\.crm_access\(organization_id,true\)/i);
+});
