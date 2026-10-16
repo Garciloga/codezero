@@ -137,6 +137,21 @@ try {
     assert.equal(second,account);
     assert.equal((await actingAs(uid(1),()=>db.query("select id from public.crm_accounts"))).rows.length,1);
   });
+  await verified("pipeline view preserves exact decimal types and tenant isolation",async()=>{
+    await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_opportunities(organization_id,account_id,title,stage,amount_cents,currency,opportunity_type,created_by) values($1,$2,'New order','proposal',25000,'USD','new_business',$3)",
+      [orgA,account,uid(1)]
+    ));
+    const view=(await actingAs(uid(1),()=>db.query(
+      "select amount_cents,opportunity_count,currency from public.crm_pipeline_summary where organization_id=$1",[orgA]
+    ))).rows[0];
+    assert.equal(view.amount_cents,"25000");
+    assert.equal(view.opportunity_count,"1");
+    assert.equal(view.currency,"USD");
+    assert.equal((await actingAs(uid(4),()=>db.query(
+      "select * from public.crm_pipeline_summary where organization_id=$1",[orgA]
+    ))).rows.length,0);
+  });
   await denied("FK prevents cross-tenant contacts",()=>actingAs(uid(4),()=>db.query(
     "insert into public.crm_contacts(organization_id,account_id,full_name,created_by) values($1,$2,'Intruso',$3)",
     [orgB,account,uid(4)]
