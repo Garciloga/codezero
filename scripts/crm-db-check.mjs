@@ -60,11 +60,19 @@ try {
       name text not null,
       active boolean not null default true
     );
+    -- Match the shared enterprise workspace's required membership columns
+    -- and role allowlist; never allow impossible membership fixtures.
     create table public.organization_memberships(
       organization_id uuid not null references public.organizations(id),
       user_id uuid not null references auth.users(id),
-      role text not null,active boolean not null default true,
-      primary key(organization_id,user_id)
+      display_name text not null check(length(display_name) between 1 and 120),
+      role text not null check(role in ('owner','admin','manager','supervisor','learner')),
+      reports_to uuid,
+      active boolean not null default true,
+      primary key(organization_id,user_id),
+      foreign key(organization_id,reports_to)
+        references public.organization_memberships(organization_id,user_id),
+      check(reports_to is null or reports_to<>user_id)
     );
   `);
   for (const n of [1,2,3,4,5]) {
@@ -76,8 +84,16 @@ try {
     [orgA,uid(1),"owner"],[orgA,uid(2),"supervisor"],
     [orgA,uid(3),"learner"],[orgB,uid(4),"owner"],[orgA,uid(5),"manager"],
   ]) {
-    await db.query("insert into public.organization_memberships(organization_id,user_id,role) values($1,$2,$3)",[org,user,role]);
+    await db.query("insert into public.organization_memberships(organization_id,user_id,role,display_name) values($1,$2,$3,$4)",[org,user,role,"CRM Test "+user.slice(-2)]);
   }
+  await deniedWithSqlState("workspace fixture rejects undeclared roles",()=>db.query(
+    "insert into public.organization_memberships(organization_id,user_id,role,display_name) values($1,$2,'unauthorized','Bad role')",
+    [orgB,uid(3)]
+  ),"23514");
+  await deniedWithSqlState("workspace fixture requires membership display_name",()=>db.query(
+    "insert into public.organization_memberships(organization_id,user_id,role) values($1,$2,'learner')",
+    [orgB,uid(3)]
+  ),"23502");
   for (const file of [
     "20261016110000_crm_enterprise_core.sql",
     "20261016120000_crm_success_renewals_reports.sql",
