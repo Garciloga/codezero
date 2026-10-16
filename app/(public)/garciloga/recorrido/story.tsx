@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { STORY_STEPS } from "./content";
 import styles from "../showcase.module.css";
@@ -14,12 +14,26 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
   const [mode, setMode] = useState<DisplayMode>("observacion");
   const step = STORY_STEPS[active];
 
+  // Restore the correct fictional step when navigating browser history.
+  useEffect(() => {
+    function restoreFromHistory() {
+      const requested = new URLSearchParams(window.location.search).get("etapa");
+      const restored = STORY_STEPS.findIndex(item => item.id === requested);
+      setActive(restored === -1 ? 0 : restored);
+      setMode("observacion");
+    }
+    window.addEventListener("popstate", restoreFromHistory);
+    return () => window.removeEventListener("popstate", restoreFromHistory);
+  }, []);
+
   function selectStep(index: number) {
     if (index < 0 || index >= STORY_STEPS.length) return;
     // Only allow the known storyline stage IDs in the shareable deep link.
     const query = new URLSearchParams(window.location.search);
     query.set("etapa", STORY_STEPS[index].id);
-    window.history.replaceState(null, "", window.location.pathname + "?" + query.toString() + window.location.hash);
+    if (new URLSearchParams(window.location.search).get("etapa") !== STORY_STEPS[index].id) {
+      window.history.pushState(window.history.state, "", window.location.pathname + "?" + query.toString() + window.location.hash);
+    }
     setActive(index);
     setMode("observacion");
   }

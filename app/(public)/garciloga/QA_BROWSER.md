@@ -84,3 +84,7 @@ En la demo y el recorrido aparece `Copiar enlace de esta vista`. El enlace se co
 - El QA de interacciones utiliza un portapapeles **simulado exclusivamente dentro del navegador de pruebas** para comprobar el enlace `/garciloga/demo?area=soporte` y el campo manual cuando se deniega permiso. No escribe en el portapapeles real ni transmite datos fuera de la página.
 
 - Con teclado, comprobar que los elementos nativos `<summary>` del menú móvil y las preguntas frecuentes tengan un indicador visible de foco, también con colores forzados de Windows.
+
+## Compatibilidad con el historial del navegador
+
+Cambiar el módulo de la demo o la etapa del recorrido añade un estado navegable a la URL local, sin solicitudes ni almacenamiento persistente. Los botones Atrás/Adelante restauran la vista ficticia elegida, restableciendo filtros, decisiones pendientes o perspectiva al estado inicial de esa vista. La herramienta Playwright verifica ambos sentidos de navegación para demo y recorrido, en una instancia QA real cuando esté disponible.

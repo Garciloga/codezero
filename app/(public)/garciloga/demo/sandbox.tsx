@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { DECISION_CASES, DEMO_SCENARIOS, DEMO_STEPS, PRODUCT_AREAS } from "../content";
 import styles from "../showcase.module.css";
 import SharePreviewLink from "../share-preview-link";
@@ -18,12 +18,30 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
   const selected = DEMO_SCENARIOS[area];
   const decision = DECISION_CASES[area];
   const rows = selected.rows.filter(row => filter === "Todo" || row.status === filter);
+
+  // Back/Forward must restore the selected demo without reloading or persisting data.
+  useEffect(() => {
+    function restoreFromHistory() {
+      const query = new URLSearchParams(window.location.search);
+      const restored = areas.find(candidate => candidate === query.get("area")) ?? "personas";
+      setArea(restored);
+      setStep(DEMO_STEPS.findIndex(item => item.area === restored));
+      setFilter("Todo");
+      setAnswer(null);
+      setRevealed(false);
+    }
+    window.addEventListener("popstate", restoreFromHistory);
+    return () => window.removeEventListener("popstate", restoreFromHistory);
+  }, []);
+
   function choose(next: Area) {
     // Keep a shareable deep link in sync without navigating or refetching data.
     // Only known keys from PRODUCT_AREAS can reach this code path.
     const nextQuery = new URLSearchParams(window.location.search);
     nextQuery.set("area", next);
-    window.history.replaceState(null, "", window.location.pathname + "?" + nextQuery.toString() + window.location.hash);
+    if (new URLSearchParams(window.location.search).get("area") !== next) {
+      window.history.pushState(window.history.state, "", window.location.pathname + "?" + nextQuery.toString() + window.location.hash);
+    }
     setArea(next);
     setStep(DEMO_STEPS.findIndex(item => item.area === next));
     setFilter("Todo");

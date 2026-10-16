@@ -388,7 +388,7 @@ test("demo module selection stays shareable without external requests", () => {
   const client = file(area + "demo/sandbox.tsx");
   assert.match(client, /URLSearchParams\(window\.location\.search\)/);
   assert.match(client, /nextQuery\.set\("area", next\)/);
-  assert.match(client, /window\.history\.replaceState/);
+  assert.match(client, /window\.history\.pushState/);
   assert.match(client, /PRODUCT_AREAS\.map/);
   assert.doesNotMatch(client, /fetch\(|localStorage|sessionStorage|supabase|stripe/i);
 });
@@ -531,7 +531,7 @@ test("public story stage selection updates a validated shareable deep link", () 
   const qa = file(area + "qa/browser-smoke.mjs");
   assert.match(story, /new URLSearchParams\(window\.location\.search\)/);
   assert.match(story, /query\.set\("etapa", STORY_STEPS\[index\]\.id\)/);
-  assert.match(story, /window\.history\.replaceState/);
+  assert.match(story, /window\.history\.pushState/);
   assert.match(story, /if \(index < 0 \|\| index >= STORY_STEPS\.length\) return/);
   assert.match(qa, /searchParams\.get\("etapa"\), "cliente"/);
   assert.doesNotMatch(story, /fetch\(|supabase|stripe|localStorage|sessionStorage/i);
@@ -764,4 +764,31 @@ test("request interception behavior prevents remote writes and side-effecting lo
     assert.equal(actions.length, 1, "Only one network decision allowed");
     assert.equal(actions[0], expected === "continue" ? "continue" : "abort:blockedbyclient");
   }
+});
+
+
+test("demo restores selected area and clears stale decisions on browser history navigation", () => {
+  const client = file(area + "demo/sandbox.tsx");
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(client, /window\.addEventListener\("popstate", restoreFromHistory\)/);
+  assert.match(client, /window\.removeEventListener\("popstate", restoreFromHistory\)/);
+  assert.match(client, /areas\.find\(candidate => candidate === query\.get\("area"\)\) \?\? "personas"/);
+  assert.match(client, /setFilter\("Todo"\)/);
+  assert.match(client, /setAnswer\(null\)/);
+  assert.match(client, /setRevealed\(false\)/);
+  assert.match(client, /window\.history\.pushState\(window\.history\.state/);
+  assert.match(qa, /page\.goBack\(\)/);
+  assert.match(qa, /page\.goForward\(\)/);
+});
+
+test("story restores its stage and resets perspective when browser Back or Forward is used", () => {
+  const story = file(area + "recorrido/story.tsx");
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(story, /window\.addEventListener\("popstate", restoreFromHistory\)/);
+  assert.match(story, /window\.removeEventListener\("popstate", restoreFromHistory\)/);
+  assert.match(story, /STORY_STEPS\.findIndex\(item => item\.id === requested\)/);
+  assert.match(story, /setActive\(restored === -1 \? 0 : restored\)/);
+  assert.match(story, /setMode\("observacion"\)/);
+  assert.match(story, /window\.history\.pushState\(window\.history\.state/);
+  assert.match(qa, /searchParams\.get\("etapa"\), "equipo"/);
 });
