@@ -95,7 +95,7 @@ grant update(status,due_on,notes)
 
 -- A single database transaction performs lead conversion, so retries cannot
 -- duplicate customer accounts. Only authenticated active CRM writers can call.
-create function public.crm_convert_lead(p_org uuid, p_lead uuid)
+create function crm_private.crm_convert_lead_impl(p_org uuid, p_lead uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare
   v_actor uuid := auth.uid();
@@ -129,6 +129,13 @@ begin
     where organization_id = p_org and id = p_lead;
   return v_account;
 end $$;
+-- Exposed RPC remains SECURITY INVOKER; privileged implementation stays private.
+revoke all on function crm_private.crm_convert_lead_impl(uuid,uuid) from public,anon;
+grant execute on function crm_private.crm_convert_lead_impl(uuid,uuid) to authenticated,service_role;
+create function public.crm_convert_lead(p_org uuid, p_lead uuid)
+returns uuid language sql security invoker set search_path = '' as $
+  select crm_private.crm_convert_lead_impl(p_org,p_lead);
+$;
 revoke all on function public.crm_convert_lead(uuid,uuid) from public,anon;
 grant execute on function public.crm_convert_lead(uuid,uuid) to authenticated,service_role;
 
