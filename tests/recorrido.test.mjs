@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
-import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, STAGES } from "../public/recorrido/model.mjs";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, STAGES } from "../public/recorrido/model.mjs";
 
 const initial = createScenario();
 test("escenario de 7 empleados sin mutar el inicial", () => {
@@ -67,4 +67,19 @@ test("recorrido solo cliente: módulos reales aislados por datos ficticios", () 
   const home = readFileSync(new URL("../app/(public)/page.tsx", import.meta.url), "utf8");
   assert.match(home, /href="\/recorrido\/index\.html"/);
   assert.match(home, /href="\/experience-center\/index\.html"/);
+});
+
+test("altas ficticias permanecen pendientes y no se facturan antes de activarse", () => {
+  const added = addPendingPerson(initial, "  Paula Demo  ", "Customer Success");
+  assert.equal(added.people.length, 8);
+  assert.equal(added.people.at(-1).status, "Pendiente");
+  assert.equal(activePeople(added).length, 7);
+  assert.deepEqual(billingPreview(added, 100), billingPreview(initial, 100));
+  const invited = sendPendingInvitations(added);
+  assert.equal(invited.people.at(-1).status, "Invitado (demo)");
+  assert.equal(activePeople(invited).length, 7);
+  assert.strictEqual(sendPendingInvitations(invited), invited);
+  assert.throws(() => addPendingPerson(added, "Paula Demo", "Customer Success"), RangeError);
+  assert.throws(() => addPendingPerson(initial, "P", "Customer Success"), RangeError);
+  assert.throws(() => addPendingPerson(initial, "Otra Persona", "Otro"), RangeError);
 });

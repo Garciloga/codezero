@@ -9,7 +9,7 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
     .replace(/^import[^\n]+\n/, "").replace(/^export /gm, "");
   const callbacks = {};
   const elements = {};
-  for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title"]) {
+  for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title", "#invite-name", "#invite-team"]) {
     elements[key] = { innerHTML: "", textContent: "", value: "", focus() { callbacks.lastFocused = key; }, addEventListener(type, callback) { callbacks[key + ":" + type] = callback; } };
   }
   elements["#role-switch"].value = "Administrador";
@@ -55,6 +55,16 @@ test("recorrido visual: seis módulos funcionales sin backend", () => {
   navigate("equipos");
   action("offboard", "p7");
   assert.equal(runtime.state().people.find(p => p.id === "p7").active, false);
+
+  navigate("equipos");
+  elements["#invite-name"].value = "Paula Demo";
+  elements["#invite-team"].value = "Customer Success";
+  callbacks.submit({ target: { id: "invite-form" }, preventDefault() {} });
+  assert.equal(runtime.state().people.length, 8);
+  assert.equal(runtime.state().people.at(-1).status, "Pendiente");
+  action("send-invites");
+  assert.equal(runtime.state().people.at(-1).status, "Invitado (demo)");
+  assert.equal(runtime.state().people.filter(p => p.active).length, 6);
 
   navigate("crm");
   action("move", "d1");

@@ -30,6 +30,35 @@ export function createScenario() {
   };
 }
 
+
+const SAMPLE_TEAMS = ["Customer Success", "Comercial", "Operaciones"];
+
+export function addPendingPerson(state, rawName, team) {
+  if (typeof rawName !== "string") throw new TypeError("Nombre inválido");
+  const name = rawName.trim().replace(/\s+/g, " ");
+  if (name.length < 2 || name.length > 60) throw new RangeError("El nombre debe tener entre 2 y 60 caracteres");
+  if (!SAMPLE_TEAMS.includes(team)) throw new RangeError("Equipo desconocido");
+  if (state.people.some(p => p.name.toLocaleLowerCase("es-MX") === name.toLocaleLowerCase("es-MX"))) {
+    throw new RangeError("La persona ya aparece en el escenario de demostración");
+  }
+  const id = "p" + (state.people.reduce((max, p) => Math.max(max, Number(p.id.slice(1)) || 0), 0) + 1);
+  return {
+    ...state,
+    people: [...state.people, { id, name, team, role: "Pendiente de asignación", active: false, status: "Pendiente", courses: [] }],
+    history: [...state.history, { type: "alta-demo", personId: id }],
+  };
+}
+
+export function sendPendingInvitations(state) {
+  const pending = state.people.filter(person => person.status === "Pendiente").length;
+  if (!pending) return state;
+  return {
+    ...state,
+    people: state.people.map(person => person.status === "Pendiente" ? { ...person, status: "Invitado (demo)" } : person),
+    history: [...state.history, { type: "invitaciones-demo", total: pending }],
+  };
+}
+
 export function activePeople(state) {
   return state.people.filter(person => person.active);
 }

@@ -1,4 +1,4 @@
-import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, REASONS, STAGES } from "./model.mjs";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, addPendingPerson, sendPendingInvitations, REASONS, STAGES } from "./model.mjs";
 
 const $ = selector => document.querySelector(selector);
 const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
@@ -86,15 +86,25 @@ function equipos() {
   const active = activePeople(state);
   return heading("Organiza equipos con claridad", "Prueba el flujo de bajas y visualiza cómo se liberaría una licencia al renovar, sin escribir datos reales.", "Gestión · demo") +
     `<div class="grid">${card("Activos", active.length, "Personas habilitadas en este ejemplo")}
-    ${card("Bajas simuladas", state.people.length - active.length, "Sin mensajes enviados")}
+    ${card("Bajas simuladas", state.people.filter(p => !p.active && !p.status).length, "Sin mensajes enviados")}
+    ${card("Invitaciones pendientes", state.people.filter(p => p.status === "Pendiente").length, "Sin correos reales")}
     ${card("Licencias al renovar", active.length, "Capacidad de la siguiente renovación ficticia")}</div>
+    <div class="section-heading"><h2>Altas e invitaciones ficticias</h2></div>
+    <article class="card"><form id="invite-form" class="fields">
+      <label class="field" for="invite-name">Nombre inventado
+      <input id="invite-name" type="text" minlength="2" maxlength="60" required placeholder="Ej. Paula Demo" autocomplete="off" ${writeAllowed() ? "" : "disabled"}></label>
+      <label class="field" for="invite-team">Equipo ilustrativo
+      <select id="invite-team" ${writeAllowed() ? "" : "disabled"}><option>Customer Success</option><option>Comercial</option><option>Operaciones</option></select></label>
+      <button class="button" type="submit" ${writeAllowed() ? "" : "disabled"}>Agregar sin invitar</button>
+      <button class="button outline" type="button" data-action="send-invites" ${writeAllowed() ? "" : "disabled"}>Enviar todas las invitaciones (simulado)</button>
+    </form><p>Los registros quedan pendientes de invitación. Pulsar el botón no envía correos reales ni crea usuarios.</p></article>
     <div class="section-heading"><h2>Colaboradores de ejemplo</h2></div>
     <div class="card"><div class="data-list">${state.people.map(p => `<div class="person">
       <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.role)}</span></div>
       <div><span>${escapeHTML(p.team)}</span></div>
-      <div><span class="tag ${p.active ? "" : "off"}">${p.active ? "Activo" : "Baja simulada"}</span></div>
+      <div><span class="tag ${p.active ? "" : "off"}">${p.active ? "Activo" : (p.status || "Baja simulada")}</span></div>
       <div class="actions">${p.active ? `<label class="field" for="reason-${p.id}"><span>Motivo</span><select id="reason-${p.id}" ${writeAllowed() ? "" : "disabled"}>${REASONS.map(x => `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("")}</select></label>
-      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || "")}</span>`}</div>
+      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || p.status || "")}</span>`}</div>
     </div>`).join("")}</div></div>
     <p class="note" style="margin-top:16px">Política ilustrativa: una baja no implica cobrar automáticamente la licencia para siempre. El próximo periodo de ejemplo utiliza la cantidad de personas activas.</p>`;
 }
@@ -194,6 +204,10 @@ document.addEventListener("click", (event) => {
     } else if (action === "move") {
       state = moveOpportunity(state, id);
       note("Oportunidad avanzada en la demostración.");
+    } else if (action === "send-invites") {
+      const previous = state;
+      state = sendPendingInvitations(state);
+      note(previous === state ? "No existen invitaciones pendientes." : "Invitaciones marcadas como enviadas. No se envió ningún correo.");
     } else if (action === "price") {
       const entered = Number($("#price").value);
       if ($("#price").value.trim() === "") throw new RangeError("Indica un precio de ejemplo.");
@@ -206,6 +220,16 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("submit", (event) => {
+  if (event.target.id === "invite-form") {
+    event.preventDefault();
+    try {
+      if (!writeAllowed()) throw new RangeError("Solo administrador o líder en esta demostración");
+      state = addPendingPerson(state, $("#invite-name").value, $("#invite-team").value);
+      render();
+      note("Persona ficticia agregada, pendiente de invitación. No se envió correo.");
+    } catch (error) { note(error.message || "No fue posible agregar a la persona ficticia."); }
+    return;
+  }
   if (event.target.id !== "ticket-form") return;
   event.preventDefault();
   try {
