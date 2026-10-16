@@ -118,6 +118,19 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   navigate("inicio");
   assert.match(elements["#content"].innerHTML, /Tu equipo, en una sola vista/);
   assert.match(elements["#content"].innerHTML, /Customer Success/);
+  navigate("equipos");
+  assert.match(elements["#content"].innerHTML, /data-action="offboard"[^>]+disabled/);
+  assert.match(elements["#content"].innerHTML, /id="roster-file"[^>]+disabled/);
+  action("offboard", "p1");
+  assert.equal(runtime.state().people.find(p => p.id === "p1").active, true);
+  assert.match(elements["#flash"].textContent, /Solo el administrador/);
+  action("activate-invite", "p8");
+  assert.match(elements["#flash"].textContent, /Solo el administrador/);
+  await callbacks.change({ target: { id: "roster-file", value: "lider.csv", files: [
+    { size: 50, text: async () => "nombre,equipo\\nPersona Ficticia,Comercial" },
+  ] } });
+  assert.equal(runtime.state().people.length, 7);
+  assert.match(elements["#flash"].textContent, /Solo el administrador/);
 
   elements["#role-switch"].value = "Colaborador";
   callbacks["#role-switch:change"]({ target: { value: "Colaborador" } });

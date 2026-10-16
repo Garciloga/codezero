@@ -12,6 +12,8 @@ let unitPrice = 199;
 let route = Object.hasOwn(labels, location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
 
 const writeAllowed = () => role !== "Colaborador";
+const adminOnly = () => role === "Administrador";
+// Solo ilustran los permisos por rol; no sustituyen autorización del backend real.
 const note = (message) => { $("#flash").textContent = message; };
 const heading = (title, description, label = "Datos ficticios") => `<div class="headline"><div><p class="kicker">Garciloga / ${escapeHTML(labels[route])}</p><h1>${title}</h1><p>${description}</p></div><span class="chip">${label}</span></div>`;
 const card = (label, value, detail) => `<article class="card"><p class="kicker">${label}</p><div class="metric">${value}</div><p>${detail}</p></article>`;
@@ -101,16 +103,16 @@ function equipos() {
     </form><p>Los registros quedan pendientes de invitación. Pulsar el botón no envía correos reales ni crea usuarios.</p>
     <div class="section-heading"><h2>Importación CSV ficticia</h2></div>
     <label class="field" for="roster-file">Seleccionar archivo CSV (máximo 40 KB, 100 filas)
-    <input type="file" id="roster-file" accept=".csv,text/csv" ${writeAllowed() ? "" : "disabled"}></label>
+    <input type="file" id="roster-file" accept=".csv,text/csv" ${adminOnly() ? "" : "disabled"}></label>
     <p>Solo nombres inventados. Formato: <code>nombre,equipo</code>. Equipos válidos: Customer Success, Comercial u Operaciones. El archivo se procesa exclusivamente en tu navegador.</p></article>
     <div class="section-heading"><h2>Colaboradores de ejemplo</h2></div>
     <div class="card"><div class="data-list">${state.people.map(p => `<div class="person">
       <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.role)}</span></div>
       <div><span>${escapeHTML(p.team)}</span></div>
       <div><span class="tag ${p.active ? "" : "off"}">${p.active ? "Activo" : (p.status || "Baja simulada")}</span></div>
-      <div class="actions">${p.active ? `<label class="field" for="reason-${p.id}"><span>Motivo</span><select id="reason-${p.id}" ${writeAllowed() ? "" : "disabled"}>${REASONS.map(x => `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("")}</select></label>
-      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || p.status || "")}</span>
-      ${p.status === "Invitado (demo)" ? `<button type="button" class="button small" data-action="activate-invite" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular activación</button>` : ""}`}</div>
+      <div class="actions">${p.active ? `<label class="field" for="reason-${p.id}"><span>Motivo</span><select id="reason-${p.id}" ${adminOnly() ? "" : "disabled"}>${REASONS.map(x => `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("")}</select></label>
+      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${adminOnly() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || p.status || "")}</span>
+      ${p.status === "Invitado (demo)" ? `<button type="button" class="button small" data-action="activate-invite" data-id="${p.id}" ${adminOnly() ? "" : "disabled"}>Simular activación</button>` : ""}`}</div>
     </div>`).join("")}</div></div>
     <p class="note" style="margin-top:16px">Política ilustrativa: una baja no implica cobrar automáticamente la licencia para siempre. El próximo periodo de ejemplo utiliza la cantidad de personas activas.</p>`;
 }
@@ -204,6 +206,7 @@ document.addEventListener("click", (event) => {
       state = assignCourse(state, personId, id);
       note(previous === state ? "Este curso ya estaba asignado en la demo." : "Asignación simulada. No se enviaron invitaciones.");
     } else if (action === "offboard") {
+      if (!adminOnly()) throw new RangeError("Solo el administrador puede simular bajas.");
       const reason = $("#reason-" + id).value;
       state = deactivatePerson(state, id, reason);
       note("Baja simulada. Se actualizó la cantidad de licencias para renovar.");
@@ -211,6 +214,7 @@ document.addEventListener("click", (event) => {
       state = moveOpportunity(state, id);
       note("Oportunidad avanzada en la demostración.");
     } else if (action === "activate-invite") {
+      if (!adminOnly()) throw new RangeError("Solo el administrador puede simular activaciones.");
       state = activateInvitedPerson(state, id);
       note("Cuenta activada solo en la demo. El simulador de licencias mostrará una persona activa adicional.");
     } else if (action === "send-invites") {
@@ -254,11 +258,11 @@ document.addEventListener("change", async (event) => {
   event.target.value = "";
   if (!file) return;
   try {
-    if (!writeAllowed()) throw new RangeError("Este perfil es de solo lectura");
+    if (!adminOnly()) throw new RangeError("Solo el administrador puede importar archivos CSV.");
     if (file.size > 40000) throw new RangeError("CSV demasiado grande; máximo 40 KB.");
     const initialState = state;
     const text = await file.text();
-    if (!writeAllowed()) throw new RangeError("El perfil cambió durante la lectura del archivo");
+    if (!adminOnly()) throw new RangeError("El perfil cambió durante la lectura del archivo; importar CSV requiere administrador.");
     if (state !== initialState) throw new RangeError("El escenario cambió; selecciona el archivo nuevamente");
     const imported = importRosterCsv(initialState, text);
     state = imported.state;

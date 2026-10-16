@@ -1,0 +1,52 @@
+name: Garciloga Visual QA
+
+on:
+  pull_request:
+    branches:
+      - release/visual-exhibition-20261015
+      - release/zona-de-abordaje-20261013
+    paths:
+      - 'app/(public)/**'
+      - 'app/launch-visual.css'
+      - 'app/public-design.css'
+      - 'public/recorrido/**'
+      - 'public/experience-center/**'
+      - 'tests/recorrido*.test.mjs'
+      - 'tests/experience-center-static.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/visual-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garciloga-visual-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-checks:
+    name: Visual regression + Next build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+      NEXT_PUBLIC_APP_URL: http://localhost:3256
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run visual-only Node tests
+        run: npm run test:visual
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Next production build (placeholder environment)
+        run: npm run build
