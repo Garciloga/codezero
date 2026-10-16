@@ -97,3 +97,18 @@ Requisito indispensable para el consumidor (a implementar): comprobar firma/aute
 - **Alcance inalterado:** no edits a PR #76, otros frentes, base QA compartida, producción, Stripe Live, ni llamadas de escritura a Stripe Test. No merge ni despliegue.
 
 **Siguiente checkpoint:** comprobar HEAD de `workstream/billing-stripe`, ejecutar PGlite con PostgreSQL aislado, corregir cualquier test SQL, resolver capacidad futura y adaptar fases a la versión Stripe Test mediante lectura posterior, pruebas firmadas y conciliación. No declarar `terminado`.
+
+## Sexto ciclo Billing · 2026-10-16
+
+**Código y QA del ciclo**
+- Recuperado checkpoint c60cdc817c76a2224499073aa1b5964558e556f3; se verificó que main permanece en el mismo commit base y que la rama sigue aislada del resto de módulos.
+- Identificado y corregido error REAL de sintaxis PL/pgSQL: la función billing_claim_seat_reduction fue creada con apertura/cierre de un solo signo de dólar en vez de dólar doble. La corrección efectiva es commit 8fc611fcd385f3f77e67b1fc47557f33b306e363 y blob a19f5949ebb5a67eceb21847b4a61274ab16067a. Un intento previo no modificó el blob debido a la interpretación especial de dólar doble en String.replace de JavaScript. La corrección final sí fue recuperada y comprobada mediante GitHub.
+- Ampliadas pruebas fuente de SQL: todas las 4 funciones deben contener apertura/cierre PL/pgSQL de dólar doble, y claim debe bloquear organización antes de intención y ocupación. Se verificaron **6/6 comprobaciones estáticas** sobre SQL remoto. No son pruebas PostgreSQL.
+- billing_record_seat_renewal ahora sincroniza company_seat_orders.requested_seats con la cantidad renovada pagada en la misma transacción que registra el primer recibo y marca intención aplicada. Exige coincidencia estricta de pedido, actor, organización, plan, cantidad anterior y suscripción. Ante cambio concurrente, lanza SEAT_ORDER_CHANGED sin insertar recibo.
+- Test PostgreSQL desechable extendido con conflicto entre actualización de pedido y recibo, rollback, nueva cantidad persistida, y aislamiento frente al pedido de segunda organización. Fixture corregido con columna updated_at e inserción explícita de columnas. **Suite PostgreSQL NO ejecutada**.
+- Contratos de SQL comprobados contra GitHub: **8/8 invariantes** adicionales PASS, incluidas sintaxis de dólar doble, RLS, reclamación, deduplicación, orden de escritura, propiedad de pedido y fixtures.
+- Suite local de cinco módulos Billing: node --experimental-strip-types --test tests/*.test.mjs = **60/60 PASS**, tsc --noEmit --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions lib/billing/*.ts = **PASS**. Ambos se ejecutaron en copia local con stubs fieles de las constantes compartidas.
+- Sin binarios postgres, psql, Docker ni PGlite en entorno local; npm estaba inaccesible previamente por EAI_AGAIN. Por ello no hay certificación de SQL, RLS, transacciones, webhook firmado, flujo de Stripe Test ni build/CI integral.
+- Sin cobros, operaciones Stripe Test/Live, escritura en QA compartida, despliegue, merge o modificación de otros frentes/PR #76.
+
+**Próximo paso P0:** ejecutar PostgreSQL desechable y corregir fallos, después conciliar el adaptador de webhook y seat order con PR #59/#80/#82 (sin alterar ramas ajenas), cerrar la ventana de reservas posterior al claim, validar factura y periodo/IVA en Stripe Test firmado, y hacer E2E/rollback. No responder terminado antes del 100 % verificable.
