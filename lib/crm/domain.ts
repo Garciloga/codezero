@@ -5,6 +5,13 @@ export const CRM_TASK_STATES = ["open","done"] as const;
 export const CRM_OPPORTUNITY_TYPES = ["new_business","renewal","expansion"] as const;
 export const CRM_PLAN_STATES = ["planned","active","paused","completed"] as const;
 
+export function crmCanRead(role: unknown): boolean {
+  return role === "owner" || role === "admin" || role === "manager" || role === "supervisor";
+}
+export function crmCanWrite(role: unknown): boolean {
+  return role === "owner" || role === "admin" || role === "manager";
+}
+
 export class CrmValidationError extends Error {
   constructor(message: string) { super(message); this.name = "CrmValidationError"; }
 }
