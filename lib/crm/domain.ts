@@ -4,6 +4,9 @@ export const CRM_ACTIVITY_KINDS = ["call","meeting","email","note"] as const;
 export const CRM_TASK_STATES = ["open","done"] as const;
 export const CRM_OPPORTUNITY_TYPES = ["new_business","renewal","expansion"] as const;
 export const CRM_PLAN_STATES = ["planned","active","paused","completed"] as const;
+export const CRM_LEAD_STATES = ["new","qualified","disqualified"] as const;
+export const CRM_MILESTONE_CODES = ["kickoff","configuration","training","go_live"] as const;
+export const CRM_MILESTONE_STATES = ["pending","in_progress","done"] as const;
 
 export function crmCanRead(role: unknown): boolean {
   return role === "owner" || role === "admin" || role === "manager" || role === "supervisor";
@@ -112,4 +115,38 @@ export function crmCommercialSignals(input: {
   }
   score = Math.max(0, score);
   return { score, risk: score < 50 ? "high" : score < 75 ? "medium" : "low", reasons };
+}
+
+/** Progress is unknown rather than a fabricated percentage when no milestones exist. */
+export function crmOnboardingProgress(statuses: readonly string[]): number | null {
+  if (!statuses.length) return null;
+  const done = statuses.filter(status => status === "done").length;
+  return Math.round((100 * done) / statuses.length);
+}
+
+/** A deterministic, non-scheduled alert classifier; UI evaluates current CRM data on read. */
+export function crmAccountAlerts(input: {
+  renewalOn?: string | null;
+  hasActiveRenewalOpportunity: boolean;
+  overdueOpenTasks: number;
+  lastInteractionAt?: string | null;
+}, today: string): readonly string[] {
+  const current = Date.parse(crmDate(today,"hoy",true)! + "T00:00:00Z");
+  const alerts: string[] = [];
+  if (Number.isFinite(input.overdueOpenTasks) && input.overdueOpenTasks > 0) {
+    alerts.push("tasks_overdue");
+  }
+  if (input.renewalOn) {
+    const due = Date.parse(crmDate(input.renewalOn,"renovación",true)! + "T00:00:00Z");
+    if (Math.ceil((due - current) / 86400000) <= 45 && !input.hasActiveRenewalOpportunity) {
+      alerts.push("renewal_attention");
+    }
+  }
+  if (input.lastInteractionAt) {
+    const at = Date.parse(input.lastInteractionAt);
+    if (Number.isFinite(at) && at <= current && (current - at) / 86400000 >= 30) {
+      alerts.push("stale_relationship");
+    }
+  }
+  return alerts;
 }
