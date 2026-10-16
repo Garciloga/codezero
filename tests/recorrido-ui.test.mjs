@@ -77,6 +77,16 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   await callbacks.change({ target: { id: "roster-file", value: "error.csv", files: [{ size: 50, text: async () => 'nombre,equipo\nFallida,Otro' }] } });
   assert.equal(runtime.state().people.length, 10);
   assert.match(elements["#flash"].textContent, /Equipo desconocido/);
+  let resolveReading;
+  const delayed = new Promise(resolve => { resolveReading = resolve; });
+  const reading = callbacks.change({ target: {
+    id: "roster-file", value: "lento.csv", files: [{ size: 65, text: async () => { await delayed; return "nombre,equipo\nAlguien Demo,Comercial"; } }],
+  } });
+  callbacks.click({ target: { closest: () => ({ id: "reset", dataset: {} }) } });
+  resolveReading();
+  await reading;
+  assert.equal(runtime.state().people.length, 7);
+  assert.match(elements["#flash"].textContent, /escenario cambió/);
 
   navigate("crm");
   action("move", "d1");

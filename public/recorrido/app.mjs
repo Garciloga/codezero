@@ -251,8 +251,11 @@ document.addEventListener("change", async (event) => {
   try {
     if (!writeAllowed()) throw new RangeError("Este perfil es de solo lectura");
     if (file.size > 40000) throw new RangeError("CSV demasiado grande; máximo 40 KB.");
+    const initialState = state;
     const text = await file.text();
-    const imported = importRosterCsv(state, text);
+    if (!writeAllowed()) throw new RangeError("El perfil cambió durante la lectura del archivo");
+    if (state !== initialState) throw new RangeError("El escenario cambió; selecciona el archivo nuevamente");
+    const imported = importRosterCsv(initialState, text);
     state = imported.state;
     render();
     note(imported.imported + " personas ficticias añadidas como pendientes. Ningún correo enviado.");
