@@ -1,5 +1,6 @@
 import { HrError, requireHrAccess, type HrActor } from "./domain.ts";
 
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export type HrInvitationIntent = Readonly<{
   organizationId: string; employeeId: string; email: string; requestId: string;
 }>;
@@ -24,12 +25,17 @@ export async function queueHrInvitationRequests(
   if (!Array.isArray(requests) || requests.length < 1 || requests.length > 2000)
     throw new HrError("HR_INVITATION_BATCH_INVALID");
   const seen = new Set<string>();
+  const employees = new Set<string>();
   for (const req of requests) {
-    if (!req || !req.employeeId || !req.requestId || seen.has(req.requestId) ||
-        typeof req.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email)) {
+    if (!req || !uuid.test(req.employeeId) || !uuid.test(req.requestId) ||
+        seen.has(req.requestId) || employees.has(req.employeeId) ||
+        typeof req.email !== "string" || req.email.length > 254 ||
+        req.email !== req.email.trim().toLowerCase() ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.email)) {
       throw new HrError("HR_INVITATION_BATCH_INVALID");
     }
     seen.add(req.requestId);
+    employees.add(req.employeeId);
   }
   const receipts = await identity.enqueueRequests(requests.map(req => ({ ...req, organizationId })));
   if (!Array.isArray(receipts) || receipts.length !== requests.length ||
