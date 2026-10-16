@@ -137,7 +137,7 @@ test('post-Stripe race is detected without discarding verified schedule',()=>{
  assert.match(finish,/v_intent\.seat_order_id<>v_order_id/);
  for(const warning of ['RESERVATIONS_CHANGED_AFTER_STRIPE','CONTRACT_CHANGED_AFTER_STRIPE','RENEWAL_DEADLINE_PASSED'])
   assert.ok(finish.includes(warning),warning);
- assert.match(finish,/schedule_id=case when p_confirmed then p_schedule_id else schedule_id end/);
+ assert.match(finish,/schedule_id=coalesce\(p_schedule_id,schedule_id\)/);
  assert.match(finish,/status=case when p_confirmed and v_reason is null then 'scheduled' else 'needs_reconciliation' end/);
  assert.ok(dbTests.includes('sub_sched_late222'));
 });
@@ -160,4 +160,14 @@ test('claim and finish serialize against subscription sync using an order row lo
   assert.ok(order>0&&org>order&&intent>org,name);
   assert.match(code,/v_intent\.seat_order_id<>v_order_id/);
  }
+});
+
+test('unconfirmed Stripe results retain known schedule for manual recovery',()=>{
+ const finish=sql.split('create function public.billing_finish_seat_reduction(')[1]?.split('revoke all on function public.billing_finish_seat_reduction')[0]??'';
+ assert.match(finish,/schedule_id=coalesce\(p_schedule_id,schedule_id\)/);
+ assert.match(finish,/last_error_code=case when p_confirmed then v_reason else 'STRIPE_OUTCOME_UNKNOWN' end/);
+ assert.match(finish,/p_schedule_id is not null and p_schedule_id !~/);
+ assert.match(finish,/p_confirmed and p_schedule_id is null/);
+ assert.ok(dbTests.includes('sub_sched_known223'));
+ assert.ok(dbTests.includes('known schedule ID is retained'));
 });
