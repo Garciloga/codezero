@@ -422,3 +422,44 @@ test("browser QA records failed browser launch and avoids redundant support asse
   const repeated = qa.match(/assert\.equal\(await page\.getByRole\("tab", \{ name: "Soporte" \}\)\.getAttribute\("aria-selected"\), "true"\);/g) ?? [];
   assert.equal(repeated.length, 2, "One assertion after deep link and one after End key");
 });
+
+
+test("pure storyboard and decision data execute consistently after TypeScript compilation", async (t) => {
+  let ts;
+  try { const loaded = await import("typescript"); ts = loaded.default ?? loaded; }
+  catch { t.skip("Requires the existing TypeScript dev dependency in a full checkout"); return; }
+  const { runInNewContext } = await import("node:vm");
+  function loadPureModule(relativePath) {
+    const source = file(area + relativePath);
+    assert.doesNotMatch(source, /^\s*import\s/m, "Scenario data must remain dependency-free");
+    const transpiled = ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+    });
+    const exports = {};
+    runInNewContext(transpiled.outputText, { exports }, { timeout: 500,
+      filename: relativePath });
+    return exports;
+  }
+  const product = loadPureModule("content.ts");
+  const journey = loadPureModule("recorrido/content.ts");
+  const areas = product.PRODUCT_AREAS.map(item => item.id);
+  assert.equal(areas.length, 4);
+  assert.equal(new Set(areas).size, areas.length);
+  assert.equal(journey.STORY_STEPS.length, areas.length);
+  assert.equal(new Set(journey.STORY_STEPS.map(item => item.area)).size, areas.length);
+  for (const areaId of areas) {
+    assert.ok(journey.STORY_STEPS.some(item => item.area === areaId), areaId);
+    assert.ok(product.DEMO_SCENARIOS[areaId], areaId);
+    const challenge = product.DECISION_CASES[areaId];
+    assert.ok(challenge, areaId);
+    assert.equal(challenge.choices.length, 3);
+    assert.ok(Number.isInteger(challenge.correct));
+    assert.ok(challenge.correct >= 0 && challenge.correct < challenge.choices.length);
+    assert.ok(challenge.choices.every(choice => typeof choice === "string" && choice.trim()));
+  }
+  assert.equal(journey.initialStoryIndex(undefined), 0);
+  assert.equal(journey.initialStoryIndex("missing"), 0);
+  for (const [index, item] of journey.STORY_STEPS.entries()) {
+    assert.equal(journey.initialStoryIndex(item.id), index);
+  }
+});
