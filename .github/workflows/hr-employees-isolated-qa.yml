@@ -1,0 +1,26 @@
+name: Garciloga HR Employees Isolated QA
+on:
+  push:
+    branches:
+      - workstream/hr-employees
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hr-employees-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  hr-domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: HR domain tests (synthetic data, no hosted services)
+        run: node --test tests/hr-employees-domain.test.mjs
+      - name: TypeScript validation
+        run: npm run typecheck
