@@ -80,3 +80,8 @@ test('counted read fails closed for a missing, shifting, truncated or excessive 
  const empty=await collectBIRows(async()=>({rows:[],count:0}),A,{requireCount:true});
  assert.deepEqual(empty,[]);
 });
+
+test('counted and uncounted page modes cannot be mixed mid-read',async()=>{
+ const pages=async(offset)=>offset===0?{rows:[row(0)],count:2}:[row(1)];
+ await assert.rejects(()=>collectBIRows(pages,A,{pageSize:1}),/BI_COUNT_REQUIRED/);
+});
