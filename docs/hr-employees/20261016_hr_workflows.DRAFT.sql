@@ -126,6 +126,9 @@ begin
       when 'email' then
         v_new := lower(v_new);
         if v_new is distinct from v_row.email then
+          if v_row.invitation_status <> 'prepared' then
+            raise exception 'HR_IDENTITY_EMAIL_LOCKED';
+          end if;
           v_row.email := v_new; v_changed := array_append(v_changed,v_key);
         end if;
       when 'jobTitle' then
