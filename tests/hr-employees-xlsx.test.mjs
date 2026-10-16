@@ -174,3 +174,21 @@ test("XLSX rejects archive entries when ZIP local and directory names disagree",
   assert.throws(() => previewEmployeeXlsx(copy), error =>
     error instanceof HrError && error.code === "HR_XLSX_INVALID");
 });
+
+test("XLSX rejects mismatched ZIP general-purpose flags, including forged encryption markers", () => {
+  const original = zip(workbook([
+    header, ["E21","Ana","ana@example.com","Analista","Ops","Norte","2026-06-01"],
+  ]));
+  const corruptedLocal = Buffer.from(original);
+  // First local ZIP header is at offset zero; general purpose bit flags are +6.
+  corruptedLocal.writeUInt16LE(1, 6);
+  assert.throws(() => previewEmployeeXlsx(corruptedLocal), error =>
+    error instanceof HrError && error.code === "HR_XLSX_INVALID");
+
+  const corruptedCentral = Buffer.from(original);
+  const central = corruptedCentral.indexOf(Buffer.from([0x50,0x4b,0x01,0x02]));
+  assert.ok(central >= 0);
+  corruptedCentral.writeUInt16LE(1 << 11, central + 8);
+  assert.throws(() => previewEmployeeXlsx(corruptedCentral), error =>
+    error instanceof HrError && error.code === "HR_XLSX_INVALID");
+});
