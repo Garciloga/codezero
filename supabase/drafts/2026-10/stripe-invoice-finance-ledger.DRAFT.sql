@@ -37,7 +37,7 @@ BEGIN
  VALUES(p_invoice_id,p_customer_id,p_base_cents,p_tax_cents,p_total_cents,p_paid_cents,
  p_total_cents>0 AND p_tax_cents=0)
  ON CONFLICT(invoice_id) DO UPDATE
- SET paid_cents=pg_catalog.greatest(public.stripe_invoice_finance_snapshots.paid_cents,EXCLUDED.paid_cents),
+ SET paid_cents=GREATEST(public.stripe_invoice_finance_snapshots.paid_cents,EXCLUDED.paid_cents),
      updated_at=now()
  WHERE public.stripe_invoice_finance_snapshots.customer_id=EXCLUDED.customer_id AND
  public.stripe_invoice_finance_snapshots.base_cents=EXCLUDED.base_cents AND
