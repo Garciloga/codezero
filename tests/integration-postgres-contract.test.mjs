@@ -85,3 +85,22 @@ test("hydration retains subsecond timestamps and worker lease fencing",async()=>
  assert.ok(calls.some(c=>c.sql.includes("lease_until >")));
  assert.ok(calls.some(c=>c.sql.includes("FOR UPDATE SKIP LOCKED")));
 });
+
+test("dead-letter sweeper never scans or locks an unbounded tenant backlog",async()=>{
+  const statements=[];
+  const db={
+    async query(sql,args){statements.push({sql,args});return {rows:[]};},
+    async transaction(fn){return fn(this);},
+  };
+  const store=createPostgresIntegrationStore(db);
+  await store.claimDue("tenant-a",200000,5,30000);
+  const cleanup=statements.find(x=>x.sql.includes("WITH exhausted AS"));
+  const claim=statements.find(x=>x.sql.includes("WITH due AS"));
+  assert.ok(cleanup,"cleanup query missing");
+  assert.ok(claim,"claim query missing");
+  assert.ok(cleanup.sql.includes("FOR UPDATE SKIP LOCKED LIMIT 200"));
+  assert.ok(claim.sql.includes("FOR UPDATE SKIP LOCKED LIMIT $3"));
+  assert.ok(cleanup.sql.includes("tenant_id=$1"));
+  assert.deepEqual(cleanup.args,["tenant-a",200000,new Date(200000).toISOString()]);
+  assert.equal(statements.filter(x=>x.sql.includes("FOR UPDATE SKIP LOCKED")).length,2);
+});
