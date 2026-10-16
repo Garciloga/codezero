@@ -108,6 +108,37 @@ Use a trusted PostgreSQL driver capable of transaction-bound client checkout. Th
 For rollout: use a trusted PostgreSQL server client and the `createPostgresIntegrationRuntime` composition function. This environment currently has a schema but **no running worker, cron job, authenticated public endpoint or live connector**. Production remains unchanged.
 
 
+## Reliability hardening — queue contention cycle (2026-10-16)
+
+- In `postgres-store.mjs`, exhausted-lease dead-letter cleanup now uses
+  `FOR UPDATE SKIP LOCKED LIMIT 200` inside the transaction. This prevents
+  a tenant's cleanup operation from scanning/locking an unlimited backlog or
+  waiting for rows held by another active worker.
+- In `worker.mjs`, `runIntegrationWorkerTick` isolates failures per tenant,
+  returns sanitized `{tenantId,outcome:"failed",code}` results, and continues
+  servicing other authorized tenants without exposing connector messages.
+- `qa-contention.mjs` provides `verifyQaQueueLocking({pool,confirmQa})`.
+  The explicitly QA-gated function requires **two distinct PostgreSQL
+  connections** and deterministically verifies a single row cannot be claimed
+  while held by another transaction, then confirms it can be claimed after
+  rollback. Fixtures are scoped and cleaned in `finally`. It is NOT
+  scheduled, mounted, connected to a database pool, or executed against QA yet.
+- Contract testing: **5/5** PostgreSQL adapter tests, **6/6** worker
+  tests and **3/3** QA contention harness tests passed against retrieved
+  branch sources in isolated V8 test harnesses with mocked DB or timers.
+- Against the real PostgreSQL 17 QA database, `PREPARE`/`EXPLAIN`
+  succeeded for the adapter's row-claim, settlement, manual replay and
+  new bounded dead-letter SQL, without mutating user records.
+- Two different PostgreSQL QA sessions completed a transaction-level advisory
+  lock test; however, their observed timing did not prove overlap. A second
+  attempt to claim one fixture run via two connector calls yielded claims
+  **at separate times**. That is INCONCLUSIVE as a competing-worker test.
+  All fixtures were subsequently deleted; an audit found **0 remaining
+  `qa-front7-%` fixture rows** in the four private tables.
+- Still required: execute the deterministic harness with an approved
+  long-lived QA `pg.Pool` or equivalent that preserves simultaneous client
+  transactions. Do not count that E2E concurrency criterion as passed.
+
 ## Verification
 
 - Core: **9/9 tests** executed against current branch source in a separate V8 behavioral verification harness.
