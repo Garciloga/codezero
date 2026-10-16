@@ -6,6 +6,7 @@
 
 ## Implemented and versioned
 
+- `action-timeout.mjs`: bounded abortable action execution, sanitized timeout/cancellation codes and cooperative AbortSignal contract.
 - `core.mjs`: multi-tenant workflow registry; event contracts; safe trigger conditions; explicit handler allowlist; bounded JSON input; atomic in-memory event dedup; sliding-window tenant limits; leased execution; bounded exponential backoff; dead-letter state; manual replay; run and attempt history; sanitized error codes.
 - `catalog.mjs`: connector metadata and tenant-scoped installation model. States differentiate `simulated`, `unverified`, `verified`, `verification_failed`, and `disabled`.
 - `schema.sql`: isolated `garciloga_integrations` private PostgreSQL schema with four domain tables, unique event IDs, due-work indexes, private-access defaults and enabled RLS. Applied **only to Supabase `garciloga-qa`** on 2026-10-16; never to production.
@@ -211,9 +212,44 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   and DNS-pinning tests using controlled network fixtures; no external
   connector should be enabled solely from mock-based evidence.
 
+## Action execution deadlines — verified 2026-10-16
+
+- `action-timeout.mjs` enforces a **real wall-clock limit** for every connector
+  action. An `AbortSignal` is passed to handlers for cooperative cancellation.
+  Late promises are safely observed; timeout or cancellation produces sanitized
+  `ACTION_TIMEOUT` / `ACTION_CANCELLED` codes and retryable outcomes.
+- The engine defaults to `actionTimeoutMs = min(20000, floor(leaseMs * 0.75))`
+  and rejects action timeouts not shorter than the lease. The trusted
+  `runtime.mjs` allows explicitly configuring `actionTimeoutMs`.
+- `worker.mjs` now passes an absolute wall deadline and cancellation signal
+  into `processDue`. The engine reduces a running action's timeout to fit
+  that deadline and refuses to start a further action when the remaining budget
+  is too small. Any already-claimed but unstarted job is recovered after its
+  lease expires, not incorrectly settled.
+- **Important:** a timed-out handler may still execute code if it ignores its
+  `AbortSignal`. A live provider might therefore receive a late duplicate.
+  Stable idempotency keys and provider-side deduplication remain mandatory;
+  this is not a process kill and does not guarantee exactly-once side effects.
+  Database queries likewise require independent per-query timeouts.
+- The engine now reports `unsettled` if a worker's storage settlement fails
+  (for example after lease expiry), rather than reporting success. Workflow
+  condition validation is exhaustive even if an earlier condition mismatches.
+- **Native execution:** `node --test` with Node 22 passed **5/5** tests for
+  the exact `action-timeout.mjs` source. The local source Git blob SHA
+  `e0a75e5540ee9514daf8ad1677193ff463acee21` matched the GitHub blob.
+- **Behavioral checks:** **21/21** current engine and worker tests passed in
+  a V8 harness with real timers and an AbortController polyfill. The
+  runtime's PostgreSQL composition passed **4/4** further tests with a fake
+  transaction client. The complete private repository's native Node suite
+  is still NOT run.
+- **Real QA database:** `qa-action-timeout-smoke.sql` executed against
+  PostgreSQL on `garciloga-qa`: **PASS** for timeout going back to `queued`,
+  code `ACTION_TIMEOUT`, lease reset and rejection of stale settlement.
+  After `ROLLBACK`, an independent query confirmed **zero** fixture rows.
+
 ## Verification
 
-- Core: **9/9 tests** executed against current branch source in a separate V8 behavioral verification harness.
+- Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
 - Catalog: **4/4 tests** executed against the fetched branch source in a separate V8 verification harness.
 - Postgres adapter contract: **4/4 tests** executed against retrieved branch code in a V8 harness with a fake transaction client; SQL not executed.
 - New bounded-runtime/pool adapter contract tests: **7/7** executed in isolated V8 verification (mocked PostgreSQL connection).
@@ -221,7 +257,7 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Isolated SQL static policy checks: **5/5** passed, now including a lexical check that rejects unterminated strings, malformed parentheses and repeated RLS declarations. **Additionally, real PostgreSQL QA DDL and transactional smoke tests passed** (independent of the static suite).
 - Operator panel JSX/TypeScript and native Next.js build are **NOT verified**; the component is not mounted and must not be presented as live.
 - Real standalone PostgreSQL QA schema and `qa-smoke.sql`: **executed successfully** via the Supabase QA connection. The PGlite Node test suite in `tests/integration-postgres.test.mjs` is **still NOT executed** (private checkout and local PGlite installation unavailable).
-- Additional isolated V8 behavioral suites executed from GitHub source: worker **4/4**, admin **3/3**, versioned contracts **2/2**, webhooks **9/9** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
+- Additional isolated V8 behavioral suites executed from GitHub source: worker **6/6**, admin **3/3**, versioned contracts **2/2**, webhooks **9/9** (with mocked crypto, Buffer and URL; **not** a native cryptographic test). The verified behaviors must be rerun under Node before security approval.
 - Native Node suite **NOT executed** (private GitHub checkout unavailable in this local container; no CI runs on branch as last checked).
 - HTTP administration contract: **5/5 isolated V8 tests** passed (session, CSRF/origin verification, input limits, forgery rejection and sanitized responses). This is **not** an integration test against a mounted real HTTP endpoint.
 - Webhook native cryptography/network tests **written but NOT executed**; therefore no production security assertion.
