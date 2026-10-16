@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../lib/workspace-sandbox";
 import { crmHealthScore } from "../../lib/crm/health";
+import { crmForecast, crmFormatCents } from "../../lib/crm/forecast";
 import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES, crmCanWrite, crmCommercialSignals, crmAccountAlerts, crmOnboardingProgress } from "../../lib/crm/domain";
 
 type Account = { id:string; name:string; segment:string|null; lifecycle:string; renewal_on:string|null };
@@ -27,13 +28,12 @@ const LABELS: Record<string,string> = {
   new_business:"Nuevo negocio",renewal:"Renovación",expansion:"Expansión",
   planned:"Planificado",active:"En curso",paused:"Pausado",completed:"Completado",
   new:"Nuevo lead",qualified:"Calificado",disqualified:"Descartado",converted:"Convertido",
-  pending:"Pendiente",in_progress:"En proceso",done:"Completado",
+  pending:"Pendiente",in_progress:"En proceso",
   kickoff:"Reunión inicial",configuration:"Configuración",training:"Capacitación",go_live:"Puesta en marcha",
 };
 
 const money = (cents:number|string,currency:string) =>
-  new Intl.NumberFormat("es-MX",{style:"currency",currency:currency==="USD"?"USD":"MXN"})
-    .format(Number(cents)/100);
+  crmFormatCents(String(cents),currency==="USD"?"USD":"MXN");
 
 function HiddenOrg({id}:{id:string}) { return <input type="hidden" name="organization_id" value={id}/>; }
 function AccountSelect({accounts}:{accounts:Account[]}) {
@@ -102,6 +102,7 @@ export default async function CRMPage({
   const audit = (auditResult.data ?? []) as Audit[];
   const successPlans = (plansResult.data ?? []) as SuccessPlan[];
   const pipelineTotals = (totalsResult.data ?? []) as PipelineTotal[];
+  const forecast = crmForecast(pipelineTotals);
   const signals = (signalsResult.data ?? []) as Signal[];
   const evidence = (evidenceResult.data ?? []) as Evidence[];
   const onboardingSummary = (onboardingSummaryResult.data ?? []) as OnboardingSummary[];
@@ -131,6 +132,15 @@ export default async function CRMPage({
       <h2>Indicadores de la muestra</h2>
       <p>{accounts.length} cuentas · {leads.filter(l=>l.status!=="converted").length} leads sin convertir · {contacts.length} contactos · {opportunities.length} oportunidades · {tasks.filter(t=>t.state==="open").length} tareas abiertas · {tasks.filter(t=>t.state==="open"&&t.due_on&&t.due_on<today).length} vencidas</p>
       <p>Oportunidades ganadas en muestra: {opportunities.filter(o=>o.stage==="won").length}. Perdidas: {opportunities.filter(o=>o.stage==="lost").length}.</p>
+      <h3>Proyección ilustrativa por moneda</h3>
+      <p>Pesos aproximados por etapa: calificación 10%, descubrimiento 25%, propuesta 50%, negociación 75%. Los negocios cerrados se muestran aparte. No sustituye una previsión comercial validada.</p>
+      {forecast.length?<ul>{forecast.map(x=><li key={x.currency}>
+        <strong>{x.currency}</strong> · Abiertas: {crmFormatCents(x.openCents,x.currency)}
+        {" · "}Abiertas ponderadas: {crmFormatCents(x.weightedOpenCents,x.currency)}
+        {" · "}Ganadas: {crmFormatCents(x.wonCents,x.currency)}
+        {" · "}Perdidas: {crmFormatCents(x.lostCents,x.currency)}
+        {" · "}{x.openCount} abiertas
+      </li>)}</ul>:<p>Sin oportunidades para proyectar.</p>}
       <h3>Reporte agregado completo por etapa y moneda</h3>
       {pipelineTotals.length?<ul>{pipelineTotals.map(t=><li key={t.stage+"-"+t.currency+"-"+t.opportunity_type}>
         {LABELS[t.stage]??t.stage} · {LABELS[t.opportunity_type]??t.opportunity_type} · {t.opportunity_count} oportunidades · {money(t.amount_cents,t.currency)}
