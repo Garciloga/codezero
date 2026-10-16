@@ -231,7 +231,7 @@ test("changes in interactive views provide polite announcements without network 
 
 test("all scoped TypeScript files parse as TypeScript/TSX", async (t) => {
   let ts;
-  try { ts = await import("typescript"); }
+  try { const loaded = await import("typescript"); ts = loaded.default ?? loaded; }
   catch { t.skip("TypeScript is not installed in this checkout"); return; }
   const { readdirSync } = await import("node:fs");
   const { join: joinPath, relative } = await import("node:path");
@@ -278,4 +278,28 @@ test("all scoped relative imports resolve to files in the checkout", async () =>
     }
   }
   assert.deepEqual(unresolved, []);
+});
+
+
+test("all class names used by the public showcase have a corresponding local CSS selector", async () => {
+  const { readdirSync } = await import("node:fs");
+  const { join: joinPath } = await import("node:path");
+  const css = file(area + "showcase.module.css");
+  const pending = [joinPath(root, area)];
+  const missing = [];
+  while (pending.length) {
+    const dir = pending.pop();
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const absolute = joinPath(dir, entry.name);
+      if (entry.isDirectory()) { pending.push(absolute); continue; }
+      if (!entry.name.endsWith(".tsx")) continue;
+      const source = readFileSync(absolute, "utf8");
+      if (!source.includes("showcase.module.css")) continue;
+      for (const [, name] of source.matchAll(/\bstyles\.([A-Za-z]\w*)/g)) {
+        const regex = new RegExp("\\." + name + "(?=[\\s:{.#>+~,\\[])");
+        if (!regex.test(css)) missing.push(absolute + ": " + name);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });

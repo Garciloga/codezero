@@ -242,3 +242,6 @@
   .faqList details{padding:0 13px}
   .faqList summary{font-size:14px}
 }
+
+/* Keep grid content shrinkable without leaking styles into other workstreams. */
+.heroText{min-width:0}
