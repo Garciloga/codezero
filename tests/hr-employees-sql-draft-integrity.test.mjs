@@ -73,3 +73,17 @@ test("lifecycle signals use latest HR transitions, not unrelated employee edits"
   assert.match(route,/hr_latest_lifecycle_versions/);
   assert.match(route,/latestTransition/);
 });
+
+
+test("invitation intents, movement history and license events reject post-creation mutations", () => {
+  const sql=draft("20261016_hr_workflows.DRAFT.sql");
+  const fixture=fs.readFileSync(new URL("../scripts/hr-employees-db-check.mjs",import.meta.url),"utf8");
+  for(const table of ["hr_employee_events","hr_license_events","hr_invitation_intents"]){
+    const name=table==="hr_employee_events"?"hr_events_immutable":
+      table==="hr_license_events"?"hr_license_immutable":"hr_invitation_intents_immutable";
+    assert.ok(sql.includes("create trigger "+name+" before update or delete on public."+table),table);
+  }
+  assert.match(sql,/HR_HISTORY_IMMUTABLE/);
+  assert.match(fixture,/delete from public\.hr_invitation_intents/);
+  assert.match(fixture,/update public\.hr_invitation_intents/);
+});
