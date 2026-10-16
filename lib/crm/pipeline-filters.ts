@@ -38,7 +38,7 @@ export function crmPipelineHref(
   filters: ReturnType<typeof crmPipelineFilters>
 ): string {
   const org=crmUuid(organizationId,"organización",true)!;
-  const checked=crmPipelineFilters(filters);
+  const checked=crmPipelineFilters({...filters,page:String(filters.page)});
   const params=new URLSearchParams({organization_id:org,page:String(checked.page)});
   if(checked.stage!=="all")params.set("stage",checked.stage);
   if(checked.type!=="all")params.set("type",checked.type);
