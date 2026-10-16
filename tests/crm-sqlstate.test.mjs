@@ -41,7 +41,9 @@ test("malformed SQLSTATE expectations are rejected before the query executes",as
 test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   const source=readFileSync("scripts/crm-db-check.mjs","utf8");
   const matches=[...source.matchAll(/await deniedWithSqlState\("([^"]+)",[\s\S]*?,"([A-Z0-9]{5})"\);/g)];
-  assert.ok(matches.length>=20,"expected the full CRM negative/role-revocation cases");
+  assert.ok(matches.length>=22,"expected all 22 CRM negative/role-revocation and fixture cases");
+  assert.ok(matches.map(([,name])=>name).includes("workspace fixture rejects undeclared roles"));
+  assert.ok(matches.map(([,name])=>name).includes("workspace fixture requires membership display_name"));
   const names=matches.map(([,name])=>name);
   assert.ok(names.includes("CRM writers cannot update protected organization_id column"));
   assert.ok(names.includes("immutable tenant trigger blocks privileged organization_id change"));
