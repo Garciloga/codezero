@@ -69,18 +69,18 @@ export default async function CRMPage({
   const membership = allowed.find(x=>x.organization_id===org);
   const canWrite = crmCanWrite(membership?.role);
   const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult] = await Promise.all([
-    db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
-    db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
-    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
-    db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
-    db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
+    db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
+    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
+    db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
+    db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
     db.from("crm_audit").select("id,entity_type,event_type,occurred_at,changes").eq("organization_id",org).order("occurred_at",{ascending:false}).order("id",{ascending:false}).limit(20),
-    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
     db.from("crm_pipeline_summary").select("stage,currency,opportunity_type,opportunity_count,amount_cents").eq("organization_id",org).limit(100),
-    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
-    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
+    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+100),
   ]);
-  const ids=accountsResult.data?.map(a=>a.id)??[];
+  const ids=accountsResult.data?.slice(0,100).map(a=>a.id)??[];
   const [evidenceResult,onboardingSummaryResult]=ids.length
     ? await Promise.all([
       db.from("crm_account_evidence").select("account_id,adoption_percent,adoption_source,adoption_observed_on,nps_rating,feedback_source,feedback_observed_on")
@@ -91,26 +91,26 @@ export default async function CRMPage({
     : [{data:[] as Evidence[],error:null},{data:[] as OnboardingSummary[],error:null}];
   const signalsResult = accountsResult.data?.length
     ? await db.from("crm_account_signals").select("account_id,last_interaction_at,overdue_open_tasks,has_active_renewal_opportunity,renewal_on")
-        .eq("organization_id",org).in("account_id",accountsResult.data.map(a=>a.id)).limit(100)
+        .eq("organization_id",org).in("account_id",ids).limit(100)
     : { data: [] as Signal[], error: null };
   if ([accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult,signalsResult,evidenceResult,onboardingSummaryResult].some(r=>r.error)) {
     return <main className="wrap"><h1>CRM empresarial</h1><p role="alert">El CRM no está disponible en esta base de datos. Falta aplicar o validar la migración CRM aislada.</p><Link href="/dashboard">Volver</Link></main>;
   }
-  const accounts = (accountsResult.data ?? []) as Account[];
-  const contacts = (contactsResult.data ?? []) as Contact[];
-  const opportunities = (oppsResult.data ?? []) as Opportunity[];
-  const tasks = (tasksResult.data ?? []) as Task[];
-  const activities = (activitiesResult.data ?? []) as Activity[];
+  const accounts = (accountsResult.data ?? []).slice(0,100) as Account[];
+  const contacts = (contactsResult.data ?? []).slice(0,100) as Contact[];
+  const opportunities = (oppsResult.data ?? []).slice(0,100) as Opportunity[];
+  const tasks = (tasksResult.data ?? []).slice(0,100) as Task[];
+  const activities = (activitiesResult.data ?? []).slice(0,100) as Activity[];
   const audit = (auditResult.data ?? []) as Audit[];
-  const successPlans = (plansResult.data ?? []) as SuccessPlan[];
+  const successPlans = (plansResult.data ?? []).slice(0,100) as SuccessPlan[];
   const pipelineTotals = (totalsResult.data ?? []) as PipelineTotal[];
   const forecast = crmForecast(pipelineTotals);
   const signals = (signalsResult.data ?? []) as Signal[];
   const evidence = (evidenceResult.data ?? []) as Evidence[];
   const onboardingSummary = (onboardingSummaryResult.data ?? []) as OnboardingSummary[];
-  const leads = (leadsResult.data ?? []) as Lead[];
-  const milestones = (milestonesResult.data ?? []) as Milestone[];
-  const hasNextPage = page < 9999 && [accounts,contacts,opportunities,tasks,successPlans,leads,milestones,activities].some(records=>records.length===100);
+  const leads = (leadsResult.data ?? []).slice(0,100) as Lead[];
+  const milestones = (milestonesResult.data ?? []).slice(0,100) as Milestone[];
+  const hasNextPage = page < 9999 && [accountsResult,contactsResult,oppsResult,tasksResult,plansResult,leadsResult,milestonesResult,activitiesResult].some(result=>(result.data?.length??0)>100);
   const accountName = (id:string) => accounts.find(a=>a.id===id)?.name ?? "Cuenta fuera de la muestra";
   const stages = CRM_STAGES.map(stage=>({
     stage,
