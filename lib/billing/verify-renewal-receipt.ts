@@ -42,7 +42,9 @@ export function verifyStripeTestRenewalReceipt(intent:ScheduledReduction,invoice
     invoice.scheduleId!==intent.scheduleId)throw Error('RENEWAL_OWNER_MISMATCH');
  const due=instant(intent.effectiveAt),now=instant(invoice.verifiedAt);
  const start=instant(invoice.periodStart),end=instant(invoice.periodEnd);
- if(now<due||start<due||end<=start||now<start)throw Error('RENEWAL_PERIOD_NOT_DUE');
+ // A paid invoice from a later renewal or a historic cycle does not
+ // discharge THIS reduction. Stripe line service period must begin at due.
+ if(now<due||start!==due||end<=start||now<start||now>=end)throw Error('RENEWAL_PERIOD_NOT_DUE');
  if(invoice.status!=='paid'||invoice.paidOutOfBand)throw Error('UNVERIFIED_PAID_INVOICE');
  if(!['starter','pro'].includes(intent.plan)||!validSeatQuantity(intent.targetSeats))throw Error('INVALID_PAID_TEAM_PLAN');
  const expectedPrice=prices[intent.plan];
