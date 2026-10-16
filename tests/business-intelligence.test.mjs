@@ -235,3 +235,17 @@ test('unrepresentable percent change marks the summary without losing source val
  assert.equal(revenue.comparisonStatus,'unsafe_ratio');
  assert.equal(revenue.changePct,null);
 });
+
+test('quality distinguishes comparable changes from KPI values that are available',()=>{
+ const report=generateReport([
+  row('2026-10-02','active_employees',10),
+  row('2026-10-03','active_employees',11),
+  row('2026-10-03','revenue_cents',0),
+  row('2026-10-04','revenue_cents',6)
+ ],{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'});
+ assert.equal(report.quality.availableMeasures,2);
+ assert.equal(report.quality.comparableMeasures,0);
+ assert.ok(report.quality.notComparableMeasures.includes('active_employees'));
+ assert.ok(report.quality.notComparableMeasures.includes('revenue_cents'));
+ assert.equal(report.quality.notComparableMeasures.length,MEASURE_KEYS.length);
+});

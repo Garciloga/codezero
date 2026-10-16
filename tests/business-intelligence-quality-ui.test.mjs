@@ -30,3 +30,10 @@ test('the BI export route explicitly uses Node runtime for node:zlib',()=>{
  assert.match(route,/export const runtime='nodejs'/);
  assert.match(route,/handleBIExportRequest\(request,organizationId,loadBIReport,process\.env\)/);
 });
+
+test('BI dashboard presents comparable status independent from available KPI count',()=>{
+ assert.match(dashboard,/report\.quality\.comparableMeasures/);
+ assert.match(dashboard,/Variaciones comparables/);
+ assert.match(declarations,/comparableMeasures:number/);
+ assert.match(engine,/notComparableMeasures/);
+});

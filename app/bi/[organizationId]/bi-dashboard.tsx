@@ -62,7 +62,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    </nav>
    <section className={styles.panel} aria-labelledby="bi-quality">
     <h2 id="bi-quality">Calidad y cobertura de indicadores</h2>
-    <p role="status">Indicadores con valor disponible: <strong>{report.quality.availableMeasures} de {report.quality.totalMeasures}</strong>. Los valores disponibles pueden corresponder a fechas anteriores.</p>
+    <p role="status">Indicadores con valor disponible: <strong>{report.quality.availableMeasures} de {report.quality.totalMeasures}</strong>. Variaciones comparables: <strong>{report.quality.comparableMeasures} de {report.quality.totalMeasures}</strong>. Los valores disponibles pueden corresponder a fechas anteriores.</p>
     {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>measureLabel(key)).join(', ')}.</p>}
     {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>measureLabel(key)).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
     {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>measureLabel(key)).join(', ')}.</p>}

@@ -7,6 +7,7 @@ export type TrendPoint={day:string;values:Record<MeasureKey,number|null>;adoptio
 export type BIQuality={
  availableMeasures:number;totalMeasures:number;missingMeasures:MeasureKey[];
  incompleteFlows:MeasureKey[];staleSnapshots:MeasureKey[];
+ comparableMeasures:number;notComparableMeasures:MeasureKey[];
  adoptionAvailable:boolean;
 };
 export type BIReport={
