@@ -37,7 +37,8 @@ export async function GET() {
     const {data:references,error:referenceError} = await admin.from('support_tickets')
       .select('evidence_path').in('evidence_path',paths);
     if (referenceError) return new Response(null,{status:503,headers:privateHeaders});
-    referencedPaths = (references ?? []).map(row=>row.evidence_path).filter((p):p is string=>typeof p==='string');
+    referencedPaths = [...new Set((references ?? []).map(row=>row.evidence_path)
+      .filter((p):p is string=>typeof p==='string'))];
   }
   try {
     const {pathsForManualReview: _privatePaths,...summary} =
