@@ -37,6 +37,9 @@ test("all HR route entry points fail closed by sandbox, organization and members
   "app/api/hr-employees/[organizationId]/employees/route.ts",
   "app/api/hr-employees/[organizationId]/employees/[employeeId]/route.ts",
   "app/api/hr-employees/[organizationId]/invitations/route.ts",
+  "app/api/hr-employees/[organizationId]/reports/route.ts",
+  "app/api/hr-employees/[organizationId]/export/route.ts",
+  "app/api/hr-employees/[organizationId]/lifecycle/route.ts",
  ];
  for(const file of routes){
   const source=path(file);
