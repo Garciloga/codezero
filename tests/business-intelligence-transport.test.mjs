@@ -38,8 +38,8 @@ test('BI reader fails closed when a page overlaps or arrives out of order',async
  const one=row(1),two=row(2),three=row(3);
  const duplicate=async(offset)=>offset===0?[one,two]:[two,three];
  await assert.rejects(()=>collectBIRows(duplicate,A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
- await assert.rejects(()=>collectBIRows(async()=>[two,one],A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
- const reversed=async(offset)=>offset===0?[one,two]:[row(0)];
+ await assert.rejects(()=>collectBIRows(async()=>[{...two,day:'2026-10-02'},one],A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
+ const reversed=async(offset)=>offset===0?[one,two]:[{...row(0),day:'2026-09-30'}];
  await assert.rejects(()=>collectBIRows(reversed,A,{pageSize:2,maxRows:9}),/BI_PAGE_ORDER_VIOLATION/);
 });
 test('BI reader rejects malformed ordering keys without trusting the upstream view',async()=>{
@@ -52,4 +52,10 @@ test('BI reader rejects malformed ordering keys without trusting the upstream vi
  for(const r of invalid)await assert.rejects(
   ()=>collectBIRows(async()=>[r],A,{pageSize:2,maxRows:9}),/INVALID_BI_SORT_KEY/
  );
+});
+
+test('BI reader does not assume JS segment ordering matches PostgreSQL collation',async()=>{
+ const rows=[row(2),row(1),row(0)];
+ const result=await collectBIRows(async(offset,size)=>rows.slice(offset,offset+size),A,{pageSize:2,maxRows:5});
+ assert.deepEqual(result.map(r=>r.segment),['s2','s1','s0']);
 });
