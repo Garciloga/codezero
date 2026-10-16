@@ -28,16 +28,16 @@ export async function loadBIReport(organizationId:string,query:BIQuery):Promise<
    if(process.env.GARCILOGA_BI_APPROVED_VIEW!=='1')throw new BIRequestError('LIVE_SOURCE_NOT_APPROVED',503);
    try{
      rows=await collectBIRows(async(offset,size)=>{
-       const {data,error}=await context.supabase
+       const {data,error,count}=await context.supabase
          .from('organization_bi_daily_v1')
-         .select('organization_id,day,segment,metric,value')
+         .select('organization_id,day,segment,metric,value',{count:'exact'})
          .eq('organization_id',organizationId)
          .gte('day',bounds.previousFrom).lte('day',query.to)
          .order('day').order('segment').order('metric')
          .range(offset,offset+size-1);
        if(error)throw Error('BI_READ_FAILURE');
-       return data;
-     },organizationId);
+       return {rows:data,count};
+     },organizationId,{requireCount:true});
      // Defense in depth: a misconfigured public view must never expose cohorts.
      assertLiveReadModelV1(rows);
    }catch(error){

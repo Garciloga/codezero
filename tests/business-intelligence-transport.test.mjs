@@ -59,3 +59,24 @@ test('BI reader does not assume JS segment ordering matches PostgreSQL collation
  const result=await collectBIRows(async(offset,size)=>rows.slice(offset,offset+size),A,{pageSize:2,maxRows:5});
  assert.deepEqual(result.map(r=>r.segment),['s2','s1','s0']);
 });
+
+test('counted read continues after a short PostgREST page until exact authorized total',async()=>{
+ const data=Array.from({length:5},(_,i)=>row(i));
+ const reads=[];
+ const rows=await collectBIRows(async(offset,requested)=>{
+  reads.push([offset,requested]);
+  return {rows:data.slice(offset,offset+2),count:data.length};
+ },A,{maxRows:10,pageSize:4,requireCount:true});
+ assert.deepEqual(reads,[[0,4],[2,4],[4,4]]);
+ assert.deepEqual(rows.map(r=>r.segment),data.map(r=>r.segment));
+});
+test('counted read fails closed for a missing, shifting, truncated or excessive count',async()=>{
+ await assert.rejects(()=>collectBIRows(async()=>[row(0)],A,{requireCount:true}),/BI_COUNT_REQUIRED/);
+ await assert.rejects(()=>collectBIRows(async()=>({rows:[row(0)],count:null}),A,{requireCount:true}),/INVALID_BI_TOTAL/);
+ const data=[row(0),row(1),row(2)];
+ await assert.rejects(()=>collectBIRows(async(offset,size)=>({rows:data.slice(offset,offset+size),count:offset===0?3:4}),A,{pageSize:2,requireCount:true}),/BI_SOURCE_CHANGED/);
+ await assert.rejects(()=>collectBIRows(async(offset)=>({rows:offset===0?[row(0)]:[],count:3}),A,{pageSize:2,requireCount:true}),/BI_INCOMPLETE_PAGE/);
+ await assert.rejects(()=>collectBIRows(async()=>({rows:[row(0)],count:30001}),A,{requireCount:true}),/BI_ROW_LIMIT_EXCEEDED/);
+ const empty=await collectBIRows(async()=>({rows:[],count:0}),A,{requireCount:true});
+ assert.deepEqual(empty,[]);
+});
