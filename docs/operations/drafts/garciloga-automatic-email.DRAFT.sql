@@ -123,3 +123,53 @@ grant execute on function public.claim_notification_email_batch(integer),
  public.finish_notification_email_attempt(uuid,integer,text,text,text,timestamptz) to service_role;
 -- Retention pending privacy approval. Keep terminal rows for >=30d in local QA only.
 -- No network calls or external message delivery are performed by this DRAFT.
+
+-- Offline QA receipts: NOT a provider webhook handler. Only the local signed internal QA API may invoke.
+alter table public.notification_email_outbox drop constraint if exists notification_email_outbox_status_check;
+alter table public.notification_email_outbox add constraint notification_email_outbox_status_check
+ check(status in ('pending','sending','accepted','simulated','suppressed','dead','delivered','bounced','complained'));
+alter table public.notification_email_events drop constraint if exists notification_email_events_status_check;
+alter table public.notification_email_events add constraint notification_email_events_status_check
+ check(status in ('sending','pending','accepted','simulated','suppressed','dead','delivered','bounced','complained'));
+-- A provider message ID must resolve to at most one job, even under concurrent receipts.
+create unique index if not exists notification_email_outbox_provider_unique_idx
+ on public.notification_email_outbox(provider_id) where provider_id is not null;
+create table if not exists public.notification_email_receipts(
+ event_id text primary key check(event_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'),
+ job_id uuid not null references public.notification_email_outbox(id) on delete cascade,
+ status text not null check(status in ('delivered','bounced','complained')),
+ received_at timestamptz not null default now()
+);
+create index if not exists notification_email_receipts_job_idx on public.notification_email_receipts(job_id,received_at desc);
+alter table public.notification_email_receipts enable row level security;
+revoke all on public.notification_email_receipts from public,anon,authenticated;
+grant all on public.notification_email_receipts to service_role;
+
+create or replace function public.record_notification_email_receipt(
+ p_event_id text,p_provider_id text,p_status text
+) returns boolean language plpgsql security invoker set search_path='' as $fn$
+declare current_id uuid; current_status text; current_attempt integer; inserted_event text;
+begin
+ if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
+ if p_status not in ('delivered','bounced','complained')
+  or p_provider_id is null or p_provider_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'
+  or p_event_id is null or p_event_id !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'
+ then raise exception 'INVALID_RECEIPT';end if;
+ select id,status,attempts into current_id,current_status,current_attempt
+ from public.notification_email_outbox
+ where provider_id=p_provider_id and status in ('accepted','delivered','bounced','complained')
+ for update;
+ if current_id is null then return false;end if;
+ insert into public.notification_email_receipts(event_id,job_id,status)
+ values(p_event_id,current_id,p_status) on conflict(event_id) do nothing
+ returning event_id into inserted_event;
+ if inserted_event is null then return false;end if;
+ if (case current_status when 'accepted' then 0 when 'delivered' then 1 when 'bounced' then 2 else 3 end)
+    >= (case p_status when 'delivered' then 1 when 'bounced' then 2 else 3 end) then return false;end if;
+ update public.notification_email_outbox set status=p_status where id=current_id;
+ insert into public.notification_email_events(job_id,attempt_no,status)
+ values(current_id,current_attempt,p_status) on conflict do nothing;
+ return true;
+end $fn$;
+revoke all on function public.record_notification_email_receipt(text,text,text) from public,anon,authenticated;
+grant execute on function public.record_notification_email_receipt(text,text,text) to service_role;

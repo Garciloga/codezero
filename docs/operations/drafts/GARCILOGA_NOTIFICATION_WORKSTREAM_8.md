@@ -35,3 +35,12 @@
 **Configuración segura por defecto:** `CODEZERO_NOTIFICATION_EMAIL` ausente = sin envío; requiere `CODEZERO_ENVIRONMENT=sandbox` y URL Supabase `localhost`/loopback; `VERCEL_ENV=production` denegado. No habilitar flags, dominios de producción ni claves de proveedores en esta rama. `CODEZERO_NOTIFICATION_SEND_MODE` diferente de `resend` = simulación.
 
 **Resultado:** diseño y código guardados; no declarar `terminado` hasta certificar cada puerta de aceptación.
+
+### Checkpoint siguiente — acuses internos QA (16/oct/2026)
+- `lib/notification-receipt-policy.mjs`: política pura de normalización de identificadores opacos, tres estados `delivered`/`bounced`/`complained`, clasificación monotónica para eventos desordenados, verificación HMAC-SHA256 de **cuerpo exacto** más timestamp con tolerancia máxima 5 minutos. Firma en hexadecimal, secretos de 32 bytes o más.
+- Ruta `POST /api/internal/notification-email/receipt`: **sólo** sandbox local, JSON de máximo 4096 bytes, UTF-8 estricto, headers `x-garciloga-receipt-timestamp` y `x-garciloga-receipt-signature`; secreto exclusivo `CODEZERO_NOTIFICATION_RECEIPT_SECRET`. Sin endpoint GET, no se configura ningún secreto ni se hace conexión real.
+- SQL **borrador**: tabla `notification_email_receipts` protegida por RLS y sin acceso de `anon`/`authenticated`, `record_notification_email_receipt` invocable sólo por `service_role`, índice único de `provider_id`, deduplicación de `event_id`, fila bloqueada `FOR UPDATE`, transiciones monotónicas hacia entrega/rebote/queja, registro técnico del evento.
+- **No confundir** este contrato interno QA con la verificación de webhooks firmados de Resend o cualquier otro proveedor. El endpoint QA **nunca** debe estar disponible para proveedores ni utilizarse en producción. Falta la integración oficial del proveedor, firma/verificación específica, DNS y pruebas E2E.
+- Pruebas ejecutadas localmente con Node en archivos cuyos `git hash-object` corresponden a los blobs generados: `node --test tests/notification-delivery-policy.test.mjs tests/notification-receipt-policy.test.mjs`: **6/6 aprobadas**. Pruebas estáticas de fuente adicionales añadidas al repositorio; pendiente ejecución completa y compilación CI sobre la rama.
+
+Sigue sin autorización de despliegue y sin modificaciones a Supabase alojado; el SQL continúa fuera de `supabase/migrations/`.
