@@ -14,10 +14,14 @@ async function setup(){
   +'grant usage on schema public to service_role;'
   +'create schema auth;grant usage on schema auth to authenticated,service_role;create function auth.uid() returns uuid language sql as $$ select null::uuid $$;'
   +'create table public.profiles(id uuid primary key,status text);'
-  +'create table public.organizations(id uuid primary key,active boolean);');
+  +'create table public.organizations(id uuid primary key,active boolean);'
+  +'create table public.organization_memberships(organization_id uuid,user_id uuid,active boolean,role text);'
+  +'grant select,update on public.profiles,public.organizations,public.organization_memberships to service_role;');
  await db.query('insert into public.profiles(id,status) values($1,$2)',[user,'active']);
  await db.query('insert into public.organizations(id,active) values($1,true)',[org]);
  await db.exec(draft);
+ await db.query("insert into public.notification_email_preferences(user_id,opted_in,enabled_types) values($1,true,array['ticket']::text[])",[user]);
+ await db.query('insert into public.organization_memberships(organization_id,user_id,active,role) values($1,$2,true,$3)',[org,user,'learner']);
  return db;
 }
 test('SQL draft applies; per-user atomic reservations stop at 10',async()=>{
@@ -32,14 +36,14 @@ test('SQL draft applies; per-user atomic reservations stop at 10',async()=>{
    const {rows}=await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[id]);
    verdicts.push(rows[0].reserved);
   }
-  assert.equal(verdicts.filter(Boolean).length,10);
-  assert.deepEqual(verdicts.slice(10),[false,false]);
+  assert.equal(verdicts.filter(x=>x==='reserved').length,10);
+  assert.deepEqual(verdicts.slice(10),['quota_exhausted','quota_exhausted']);
   const replay=await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[ids[0]]);
-  assert.equal(replay.rows[0].reserved,true,'repeated reservation may not use more quota');
+  assert.equal(replay.rows[0].reserved,'reserved','repeated reservation may not use more quota');
   const tally=await db.query('select reserved_count from public.notification_email_daily_quota where user_id=$1',[user]);
   assert.equal(tally.rows[0].reserved_count,10);
   const stale=await db.query('select public.reserve_notification_email_quota($1::uuid,2) as reserved',[ids[0]]);
-  assert.equal(stale.rows[0].reserved,false);
+  assert.equal(stale.rows[0].reserved,'ineligible');
  }finally{await db.close();}
 });
 test('receipt dedupe, state precedence and bounce suppression',async()=>{
@@ -112,5 +116,37 @@ test('an expired fifth-attempt lease is marked dead rather than reclaimed',async
   assert.deepEqual(state.rows[0],{status:'dead',last_error_code:'LEASE_EXPIRED'});
   const events=await db.query('select status,error_code from public.notification_email_events where job_id=$1',[ids[0]]);
   assert.deepEqual(events.rows,[{status:'dead',error_code:'LEASE_EXPIRED'}]);
+ }finally{await db.close();}
+});
+
+test('atomic quota requires opt-in, organization membership and no suppression',async()=>{
+ const db=await setup();
+ try{
+  const job=ids[0];
+  await db.query("insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts) values($1,$2,$3,'eligibility:1','ticket','sending',1)",[job,user,org]);
+  await db.exec('set role service_role');
+  const reserve=async()=> (await db.query('select public.reserve_notification_email_quota($1::uuid,1) as ok',[job])).rows[0].ok;
+  await db.query('update public.notification_email_preferences set opted_in=false where user_id=$1',[user]);
+  assert.equal(await reserve(),'ineligible');
+  await db.query('update public.notification_email_preferences set opted_in=true where user_id=$1',[user]);
+  await db.query('update public.organization_memberships set active=false where organization_id=$1 and user_id=$2',[org,user]);
+  assert.equal(await reserve(),'ineligible');
+  await db.query('update public.organization_memberships set active=true where organization_id=$1 and user_id=$2',[org,user]);
+  await db.query("insert into public.notification_email_suppressions(user_id,reason) values($1,'bounced')",[user]);
+  assert.equal(await reserve(),'ineligible');
+  await db.query('delete from public.notification_email_suppressions where user_id=$1',[user]);
+  await db.query("update public.profiles set status='inactive' where id=$1",[user]);
+  assert.equal(await reserve(),'ineligible');
+  await db.query("update public.profiles set status='active' where id=$1",[user]);
+  await db.query('update public.organizations set active=false where id=$1',[org]);
+  assert.equal(await reserve(),'ineligible');
+  await db.query('update public.organizations set active=true where id=$1',[org]);
+  await db.query("update public.notification_email_preferences set enabled_types=array['review']::text[] where user_id=$1",[user]);
+  assert.equal(await reserve(),'ineligible');
+  await db.query("update public.notification_email_preferences set enabled_types=array['ticket']::text[] where user_id=$1",[user]);
+  assert.equal(await reserve(),'reserved');
+  assert.equal(await reserve(),'reserved');
+  const tally=await db.query('select reserved_count from public.notification_email_daily_quota where user_id=$1',[user]);
+  assert.equal(tally.rows[0].reserved_count,1);
  }finally{await db.close();}
 });

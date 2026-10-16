@@ -63,3 +63,10 @@ Sigue sin autorización de despliegue y sin modificaciones a Supabase alojado; e
 Se corrigió el fixture de PostgreSQL embebido para que la función de autenticación de prueba use delimitadores SQL correctos. La suite PGlite ahora contempla control de acceso de roles y vencimiento de arrendamientos de cola. Aún requiere ejecución real con dependencias instaladas.
 
 Se añadió un módulo puro para clasificar errores HTTP y decidir reintentos. Sus tres pruebas se ejecutaron con Node localmente y aprobaron; los hashes de los archivos locales coincidieron con los objetos preparados para GitHub. Además, las plantillas de correo ahora enlazan a la página dedicada de preferencias de notificaciones. Continúan pendientes typecheck, compilación, PostgreSQL QA e integración con proveedor. No se realizaron envíos ni cambios en producción.
+
+### Ciclo de endurecimiento: reserva con permiso vigente
+Se revisó que las verificaciones hechas por la aplicación podían quedar obsoletas durante un despacho concurrente. El SQL BORRADOR ahora valida dentro de reserve_notification_email_quota la preferencia opt-in, el tipo autorizado, la condición activa del perfil, la organización y su membresía, y la ausencia de supresión. La función devuelve tres resultados inequívocos: reserved, quota_exhausted, ineligible. El worker usa DAILY_LIMIT únicamente para cuota llena y ELIGIBILITY_CHANGED cuando la cuenta revocó el permiso o dejó de estar habilitada. Ninguna entrega real está habilitada.
+
+La suite PGlite amplía casos de rechazo por consentimiento retirado, cambios de categoría, perfil inactivo, organización suspendida, membresía inactiva y supresión tras rebote. Sigue pendiente la ejecución del SQL en un PostgreSQL desechable con dependencias instaladas; sus resultados no deben reportarse como aprobados.
+
+Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores de límites y reintentos. Cambios confinados al frente 8. Sin migraciones activas, despliegues ni mensajes externos.

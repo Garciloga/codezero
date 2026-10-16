@@ -64,7 +64,7 @@ test('worker requires consent again at dispatch and retries with a bounded limit
  assert.match(worker,/email_confirmed_at/);
  assert.match(worker,/approvedEmailRecipient\(recipient\)/);
  assert.match(worker,/sendNotificationEmail/);
- assert.match(worker,/attempts>=5/);
+ assert.match(worker,/notificationFailureDisposition/);
  assert.match(worker,/finish_notification_email_attempt/);
  assert.match(worker,/scheduledNotificationAt/);
  assert.match(worker,/canDeliverNotificationOrganization/);
@@ -101,14 +101,20 @@ test('quota reservations are atomic and scoped to a single claimed attempt',()=>
  const worker=read('lib/notification-email-server.ts');
  const draft=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
  assert.match(worker,/rpc\('reserve_notification_email_quota'/);
- assert.match(worker,/reserved!==true/);
+ assert.match(worker,/reserved!=='reserved'/);
+ assert.match(worker,/ELIGIBILITY_CHANGED/);
  assert.match(worker,/QUOTA_UNAVAILABLE/);
  assert.doesNotMatch(worker,/\.in\('status',\['accepted','simulated'\]\)/);
  assert.match(draft,/primary key\(job_id,attempt_no\)/);
  assert.match(draft,/reserved_count between 0 and 10/);
  assert.match(draft,/on conflict\(user_id,quota_day\) do update/);
  assert.match(draft,/reserved_count<10/);
- assert.match(draft,/where id=p_id and attempts=p_attempt and status='sending' for update/);
+ assert.match(draft,/q\.id=p_id and q\.attempts=p_attempt and q\.status='sending'/);
+ assert.match(draft,/pref\.opted_in/);
+ assert.match(draft,/q\.category=any\(pref\.enabled_types\)/);
+ assert.match(draft,/notification_email_suppressions blocked/);
+ assert.match(draft,/return 'quota_exhausted'/);
+ assert.match(draft,/return 'ineligible'/);
  assert.match(draft,/current_setting\('role',true\)<>'service_role'/);
 });
 test('bounce and complaint persistently suppress future messages even with prior consent',()=>{
@@ -136,9 +142,9 @@ test('only temporary provider errors retry; malformed requests go to dead letter
  const adapter=read('lib/notification-email-adapters.mjs');
  assert.match(worker,/PROVIDER_PERMANENT/);
  assert.match(worker,/PROVIDER_TEMPORARY/);
- assert.match(worker,/updateClaim\(admin,job,'dead',\{last_error_code:code\}\)/);
- assert.match(adapter,/response\.status===429\|\|response\.status>=500/);
- assert.match(adapter,/^[\s\S]*PROVIDER_PERMANENT/);
+ assert.match(worker,/notificationFailureDisposition\(code,job\.attempts\)/);
+ assert.match(adapter,/notificationHttpFailureCode\(response\.status\)/);
+ assert.match(worker,/markFailed\(admin,job,code\)/);
 });
 
 test('failure disposition is applied uniformly to permanent and retryable outcomes',()=>{

@@ -139,8 +139,11 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     p_id:job.id,p_attempt:job.attempts
    });
    if(quotaError)throw Error('QUOTA_UNAVAILABLE');
-   if(reserved!==true){
-    if(!await updateClaim(admin,job,'suppressed',{last_error_code:'DAILY_LIMIT'}))throw Error('UPDATE_FAILED');
+   if(!['reserved','quota_exhausted','ineligible'].includes(reserved))throw Error('QUOTA_UNAVAILABLE');
+   if(reserved!=='reserved'){
+    // A revoked membership or opt-out is not a quota exhaustion.
+    const reason=reserved==='ineligible'?'ELIGIBILITY_CHANGED':'DAILY_LIMIT';
+    if(!await updateClaim(admin,job,'suppressed',{last_error_code:reason}))throw Error('UPDATE_FAILED');
     result.suppressed++;continue;
    }
    const sent=await sendNotificationEmail({id:job.id,recipient:recipient!,subject:rendered.subject,text:rendered.text});

@@ -206,19 +206,37 @@ revoke all on public.notification_email_daily_quota,public.notification_email_qu
 grant all on public.notification_email_daily_quota,public.notification_email_quota_reservations to service_role;
 create or replace function public.reserve_notification_email_quota(
  p_id uuid,p_attempt integer
-) returns boolean language plpgsql security invoker set search_path='' as $fn$
+) returns text language plpgsql security invoker set search_path='' as $fn$
 declare actor_id uuid; utc_day date; tally integer;
 begin
  if current_setting('role',true)<>'service_role' then raise exception 'FORBIDDEN';end if;
  if p_id is null or p_attempt not between 1 and 5 then raise exception 'INVALID_QUOTA_REQUEST';end if;
  -- Protect against a stale/replayed reservation and serialize this specific claimed attempt.
- select user_id into actor_id from public.notification_email_outbox
-  where id=p_id and attempts=p_attempt and status='sending' for update;
- if actor_id is null then return false;end if;
+ -- Recheck consent, activity, tenant membership and suppression inside the quota
+ -- transaction, not only in application-level snapshots before rendering.
+ select q.user_id into actor_id
+ from public.notification_email_outbox q
+ join public.notification_email_preferences pref on pref.user_id=q.user_id
+ join public.profiles profile on profile.id=q.user_id
+ where q.id=p_id and q.attempts=p_attempt and q.status='sending'
+  and pref.opted_in and q.category=any(pref.enabled_types)
+  and profile.status='active'
+  and not exists (
+   select 1 from public.notification_email_suppressions blocked
+   where blocked.user_id=q.user_id
+  )
+  and (q.organization_id is null or exists (
+   select 1 from public.organization_memberships m
+   join public.organizations o on o.id=m.organization_id
+   where m.organization_id=q.organization_id and m.user_id=q.user_id
+    and m.active and o.active
+  ))
+ for update of q;
+ if actor_id is null then return 'ineligible';end if;
  if exists(
   select 1 from public.notification_email_quota_reservations
   where job_id=p_id and attempt_no=p_attempt
- ) then return true;end if;
+ ) then return 'reserved';end if;
  utc_day := (now() at time zone 'UTC')::date;
  -- ON CONFLICT's row lock guarantees atomicity across different jobs for one user.
  insert into public.notification_email_daily_quota(user_id,quota_day,reserved_count)
@@ -227,10 +245,10 @@ begin
  set reserved_count=public.notification_email_daily_quota.reserved_count+1
  where public.notification_email_daily_quota.reserved_count<10
  returning reserved_count into tally;
- if tally is null then return false;end if;
+ if tally is null then return 'quota_exhausted';end if;
  insert into public.notification_email_quota_reservations(job_id,attempt_no,user_id,quota_day)
  values(p_id,p_attempt,actor_id,utc_day);
- return true;
+ return 'reserved';
 end $fn$;
 revoke all on function public.reserve_notification_email_quota(uuid,integer) from public,anon,authenticated;
 grant execute on function public.reserve_notification_email_quota(uuid,integer) to service_role;
