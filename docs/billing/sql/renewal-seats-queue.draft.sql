@@ -199,20 +199,60 @@ end $$;
 revoke all on function public.billing_claim_seat_reduction(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.billing_claim_seat_reduction(uuid,uuid) to service_role;
 
--- The caller MUST verify a retrieved Stripe TEST schedule before signaling success.
--- Failures and unknown outcomes always enter manual reconciliation, never automatic retry.
+-- The caller MUST independently verify the Stripe TEST schedule before
+-- signaling success. Recheck organization capacity AFTER that external call:
+-- the first claim lock was released while Stripe was being contacted.
+-- If usage changed, preserve the confirmed schedule ID for manual rollback
+-- or reconciliation; never falsely mark this reduction safe or auto-retry.
 create function public.billing_finish_seat_reduction(
  p_id uuid,p_claim_token uuid,p_schedule_id text,p_confirmed boolean)
 returns boolean language plpgsql security invoker set search_path='' as $$
-declare v_id uuid;
+declare
+ v_id uuid;
+ v_org uuid;
+ v_intent public.billing_seat_reduction_intents;
+ v_reason text;
 begin
  if p_id is null or p_claim_token is null or p_confirmed is null then raise exception 'INVALID_FINISH'; end if;
  if p_confirmed and (p_schedule_id is null or p_schedule_id !~ '^sub_sched_[A-Za-z0-9_]+$')
  then raise exception 'INVALID_STRIPE_SCHEDULE'; end if;
+
+ select organization_id into v_org from public.billing_seat_reduction_intents
+  where id=p_id and status='processing' and claim_token=p_claim_token;
+ if v_org is null then return false; end if;
+
+ perform 1 from public.organizations where id=v_org for update;
+ if not found then return false; end if;
+ select * into v_intent from public.billing_seat_reduction_intents
+  where id=p_id for update;
+ if v_intent.id is null or v_intent.organization_id<>v_org or
+    v_intent.status<>'processing' or v_intent.claim_token<>p_claim_token
+ then return false; end if;
+
+ if p_confirmed then
+  if v_intent.effective_at<=now() then
+   v_reason='RENEWAL_DEADLINE_PASSED';
+  elsif public.company_seat_usage(v_org)>v_intent.target_seats then
+   v_reason='RESERVATIONS_CHANGED_AFTER_STRIPE';
+  elsif not exists(
+    select 1 from public.organization_contracts c
+    join public.company_seat_orders o on o.id=v_intent.seat_order_id
+    where c.organization_id=v_org and c.active and c.valid_until>now()
+      and c.reference=v_intent.stripe_subscription_id
+      and c.seat_limit=v_intent.current_seats and c.plan_name=v_intent.plan_name
+      and o.organization_id=v_org and o.requester_id=v_intent.requested_by
+      and o.status='active' and o.plan_name=v_intent.plan_name
+      and o.stripe_subscription_id=v_intent.stripe_subscription_id
+      and o.requested_seats=v_intent.current_seats
+  ) then
+   v_reason='CONTRACT_CHANGED_AFTER_STRIPE';
+  end if;
+ end if;
+
  update public.billing_seat_reduction_intents
-  set status=case when p_confirmed then 'scheduled' else 'needs_reconciliation' end,
+  set status=case when p_confirmed and v_reason is null then 'scheduled' else 'needs_reconciliation' end,
       schedule_id=case when p_confirmed then p_schedule_id else schedule_id end,
-      last_error_code=case when p_confirmed then null else 'STRIPE_OUTCOME_UNKNOWN' end,
+      last_error_code=case when p_confirmed then v_reason else 'STRIPE_OUTCOME_UNKNOWN' end,
       updated_at=now()
   where id=p_id and status='processing' and claim_token=p_claim_token
   returning id into v_id;
