@@ -50,7 +50,7 @@ test('templates never embed source content and support four languages',()=>{
 });
 test('database draft denies direct outbox access and deduplicates concurrent claims',()=>{
  const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
- assert.match(sql,/unique \(user_id,event_key\)/);
+ assert.match(sql,/unique\s*\(user_id,event_key\)/);
  assert.match(sql,/enable row level security/g);
  assert.match(sql,/for update skip locked/);
  assert.match(sql,/security invoker/);
@@ -65,7 +65,9 @@ test('worker requires consent again at dispatch and retries with a bounded limit
  assert.match(worker,/approvedEmailRecipient\(recipient\)/);
  assert.match(worker,/sendNotificationEmail/);
  assert.match(worker,/attempts>=5/);
- assert.match(worker,/status','sending'/);
+ assert.match(worker,/finish_notification_email_attempt/);
+ assert.match(worker,/scheduledNotificationAt/);
+ assert.match(worker,/canDeliverNotificationOrganization/);
 });
 test('only protected POST triggers sandbox worker, never an external client GET',()=>{
  const endpoint=read('app/api/internal/notification-email/route.ts');

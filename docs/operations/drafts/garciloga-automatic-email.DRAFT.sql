@@ -1,64 +1,125 @@
--- GARCILOGA NOTIFICATION EMAIL / SQL BORRADOR - NO APLICAR A PRODUCCION
--- Apply ONLY by a human/operator to a disposable local PostgreSQL + Supabase QA schema.
--- Deliberately NOT placed in supabase/migrations/ (migrations remain disabled).
+-- Frente 8 / Draft SQL for disposable local QA ONLY. NEVER apply directly to production.
+-- Supabase migrations are disabled in this repository; keep this out of migrations/.
 create table if not exists public.notification_email_preferences (
  user_id uuid primary key references public.profiles(id) on delete cascade,
  opted_in boolean not null default false,
  enabled_types text[] not null default '{}',
- locale text not null default 'es' check (locale in ('es','en','pt','fr')),
+ locale text not null default 'es' check(locale in ('es','en','pt','fr')),
  updated_at timestamptz not null default now(),
- constraint notification_email_preference_types check (
+ constraint notification_email_preference_types check(
   enabled_types <@ array['assignment','review','weekly','invitation','ticket','message','mentoring','news']::text[]
  )
 );
 create table if not exists public.notification_email_outbox (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references public.profiles(id) on delete cascade,
- event_key text not null check (length(event_key) between 1 and 160),
- category text not null check (category in ('assignment','review','weekly','invitation','ticket','message','mentoring','news')),
- status text not null default 'pending' check (status in ('pending','sending','accepted','simulated','suppressed','dead')),
- attempts integer not null default 0 check (attempts between 0 and 5),
+ organization_id uuid references public.organizations(id),
+ event_key text not null check(length(event_key) between 1 and 160),
+ category text not null check(category in ('assignment','review','weekly','invitation','ticket','message','mentoring','news')),
+ status text not null default 'pending' check(status in ('pending','sending','accepted','simulated','suppressed','dead')),
+ attempts integer not null default 0 check(attempts between 0 and 5),
+ scheduled_for timestamptz not null default now(),
  next_attempt_at timestamptz not null default now(),
  locked_at timestamptz,
- provider_id text,
- last_error_code text,
+ provider_id text check(provider_id is null or length(provider_id)<=200),
+ last_error_code text check(last_error_code is null or length(last_error_code)<=64),
  accepted_at timestamptz,
  created_at timestamptz not null default now(),
- unique (user_id,event_key)
+ unique(user_id,event_key)
 );
 create index if not exists notification_email_outbox_pending_idx
- on public.notification_email_outbox (status,next_attempt_at,created_at);
-create index if not exists notification_email_outbox_retention_idx
- on public.notification_email_outbox (created_at);
-
+ on public.notification_email_outbox(status,next_attempt_at,scheduled_for,created_at);
+create index if not exists notification_email_outbox_org_idx
+ on public.notification_email_outbox(organization_id,created_at desc);
+create index if not exists notification_email_outbox_retention_idx on public.notification_email_outbox(created_at);
+create table if not exists public.notification_email_templates (
+ organization_id uuid not null references public.organizations(id),
+ category text not null check(category in ('assignment','review','weekly','invitation','ticket','message','mentoring','news')),
+ locale text not null check(locale in ('es','en','pt','fr')),
+ subject text not null check(length(subject) between 4 and 120 and position('<' in subject)=0 and position('>' in subject)=0),
+ body text not null check(length(body) between 8 and 600 and position('<' in body)=0 and position('>' in body)=0),
+ updated_by uuid not null references public.profiles(id),
+ updated_at timestamptz not null default now(),
+ primary key(organization_id,category,locale)
+);
+create table if not exists public.notification_email_events (
+ id bigint generated always as identity primary key,
+ job_id uuid not null references public.notification_email_outbox(id) on delete cascade,
+ attempt_no integer not null check(attempt_no between 1 and 5),
+ status text not null check(status in ('sending','pending','accepted','simulated','suppressed','dead')),
+ error_code text check(error_code is null or length(error_code)<=64),
+ occurred_at timestamptz not null default now(),
+ unique(job_id,attempt_no,status)
+);
+create index if not exists notification_email_events_job_idx on public.notification_email_events(job_id,occurred_at desc);
 alter table public.notification_email_preferences enable row level security;
 alter table public.notification_email_outbox enable row level security;
-revoke all on public.notification_email_preferences, public.notification_email_outbox from public, anon, authenticated;
+alter table public.notification_email_templates enable row level security;
+alter table public.notification_email_events enable row level security;
+revoke all on public.notification_email_preferences,public.notification_email_outbox,public.notification_email_templates,public.notification_email_events from public,anon,authenticated;
 grant select on public.notification_email_preferences to authenticated;
-grant all on public.notification_email_preferences, public.notification_email_outbox to service_role;
+grant all on public.notification_email_preferences,public.notification_email_outbox,public.notification_email_templates,public.notification_email_events to service_role;
+grant usage,select on sequence public.notification_email_events_id_seq to service_role;
 drop policy if exists notification_email_preferences_own_read on public.notification_email_preferences;
-create policy notification_email_preferences_own_read
- on public.notification_email_preferences for select to authenticated
- using (user_id=(select auth.uid()));
--- No user-facing SELECT, INSERT, UPDATE, DELETE or policy for outbox. Backend only.
+create policy notification_email_preferences_own_read on public.notification_email_preferences
+ for select to authenticated using(user_id=(select auth.uid()));
+-- Outbox, event log and organization templates are backend-only. Admin authorization is checked server-side.
 create or replace function public.claim_notification_email_batch(p_limit integer default 10)
 returns setof public.notification_email_outbox
 language sql security invoker set search_path='' as $fn$
- with batch as (
+ with exhausted as (
+  update public.notification_email_outbox q
+   set status='dead',locked_at=null,last_error_code='LEASE_EXPIRED'
+  where q.status='sending' and q.attempts>=5 and q.locked_at<now()-interval '15 minutes'
+  returning q.id,q.attempts
+ ), exhaustion_events as (
+  insert into public.notification_email_events(job_id,attempt_no,status,error_code)
+  select id,attempts,'dead','LEASE_EXPIRED' from exhausted on conflict do nothing returning id
+ ), batch as (
   select id from public.notification_email_outbox
-  where attempts < 5 and next_attempt_at <= now() and
-   (status='pending' or (status='sending' and locked_at < now()-interval '15 minutes'))
-  order by created_at,id
+  where attempts<5 and scheduled_for<=now() and next_attempt_at<=now()
+   and (status='pending' or (status='sending' and locked_at<now()-interval '15 minutes'))
+  order by next_attempt_at,created_at,id
   limit least(greatest(coalesce(p_limit,0),0),20)
   for update skip locked
+ ), claimed as (
+  update public.notification_email_outbox q
+   set status='sending',attempts=attempts+1,locked_at=now(),last_error_code=null
+  from batch where q.id=batch.id returning q.*
+ ), claim_events as (
+  insert into public.notification_email_events(job_id,attempt_no,status)
+  select id,attempts,'sending' from claimed on conflict do nothing returning id
  )
- update public.notification_email_outbox q
- set status='sending', attempts=attempts+1, locked_at=now(), last_error_code=null
- from batch where q.id=batch.id returning q.*;
+ select * from claimed;
 $fn$;
-revoke all on function public.claim_notification_email_batch(integer) from public, anon, authenticated;
-grant execute on function public.claim_notification_email_batch(integer) to service_role;
--- Operator-only retention cleanup after verifying external compliance retention rules:
--- DELETE FROM public.notification_email_outbox
--- WHERE created_at < now()-interval '30 days'
--- AND status IN ('accepted','simulated','suppressed','dead');
+create or replace function public.finish_notification_email_attempt(
+ p_id uuid,p_attempt integer,p_status text,p_error_code text default null,
+ p_provider_id text default null,p_next_attempt_at timestamptz default null
+) returns boolean language plpgsql security invoker set search_path='' as $fn$
+declare updated_id uuid;
+begin
+ if p_status not in ('pending','accepted','simulated','suppressed','dead')
+  or p_attempt not between 1 and 5
+  or (p_error_code is not null and (length(p_error_code)>64 or p_error_code !~ '^[A-Z0-9_]+$'))
+  or (p_status='accepted' and (p_provider_id is null or length(p_provider_id) not between 1 and 200))
+  or (p_status='pending' and (p_next_attempt_at is null or p_next_attempt_at<=now() or p_next_attempt_at>now()+interval '7 hours'))
+ then raise exception 'INVALID_NOTIFICATION_TRANSITION';end if;
+ update public.notification_email_outbox q
+  set status=p_status,locked_at=null,last_error_code=p_error_code,
+   provider_id=case when p_status='accepted' then p_provider_id else q.provider_id end,
+   accepted_at=case when p_status='accepted' then now() else q.accepted_at end,
+   next_attempt_at=coalesce(p_next_attempt_at,q.next_attempt_at)
+ where q.id=p_id and q.status='sending' and q.attempts=p_attempt
+ returning q.id into updated_id;
+ if updated_id is null then return false;end if;
+ insert into public.notification_email_events(job_id,attempt_no,status,error_code)
+  values(updated_id,p_attempt,p_status,p_error_code);
+ return true;
+end $fn$;
+revoke all on function public.claim_notification_email_batch(integer),
+ public.finish_notification_email_attempt(uuid,integer,text,text,text,timestamptz)
+ from public,anon,authenticated;
+grant execute on function public.claim_notification_email_batch(integer),
+ public.finish_notification_email_attempt(uuid,integer,text,text,text,timestamptz) to service_role;
+-- Retention pending privacy approval. Keep terminal rows for >=30d in local QA only.
+-- No network calls or external message delivery are performed by this DRAFT.
