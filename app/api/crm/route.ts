@@ -181,6 +181,14 @@ export async function POST(req: Request) {
         }).eq("organization_id", org).eq("id", rowId()).select("id").maybeSingle();
         error = r.error; changed = Boolean(r.data); break;
       }
+      case "generate_playbook_tasks": {
+        const r = await db.rpc("crm_generate_playbook_tasks",{
+          p_org:org,p_account:accountId(),
+        });
+        error = r.error;
+        changed = r.error===null;
+        break;
+      }
       case "create_task": {
         ({ error } = await db.from("crm_tasks").insert({
           organization_id: org, account_id: accountId(),
