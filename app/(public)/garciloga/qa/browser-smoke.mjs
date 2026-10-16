@@ -17,6 +17,18 @@ let playwright;
 try { const loaded = await import("playwright"); playwright = loaded.default ?? loaded; }
 catch { throw new Error("Install Playwright temporarily in the independent worktree."); }
 
+// Optional accessibility audit; requires an explicitly installed tool in the QA checkout.
+const auditAccessibility = process.env.GARCILOGA_RUN_AXE === "1";
+let AxeBuilder;
+if (auditAccessibility) {
+  try {
+    const loaded = await import("@axe-core/playwright");
+    AxeBuilder = loaded.default ?? loaded;
+  } catch {
+    throw new Error("GARCILOGA_RUN_AXE=1 requires @axe-core/playwright in the QA worktree.");
+  }
+}
+
 const urls = ["/garciloga", "/garciloga/modulos",
   "/garciloga/modulos/personas", "/garciloga/modulos/relaciones",
   "/garciloga/modulos/formacion", "/garciloga/modulos/soporte",
@@ -27,10 +39,18 @@ const directory = await mkdtemp(join(tmpdir(), "garciloga-public-qa-"));
 const report = { origin: url.origin, visited: [], errors: [], screenshots: directory };
 
 for (const engine of ["chromium", "firefox", "webkit"]) {
-  const browser = await playwright[engine].launch({ headless: true });
+  let browser;
+  try { browser = await playwright[engine].launch({ headless: true }); }
+  catch (error) {
+    report.errors.push({ engine, phase: "launch", error: String(error) });
+    continue;
+  }
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 850 },
       reducedMotion: "reduce", locale: "es-MX" });
+    let currentPath = "";
+    const runtimeErrors = [];
+    page.on("pageerror", error => runtimeErrors.push({ path: currentPath, name: error.name }));
     // Block *every* HTTP mutation, even if a shared layout later adds analytics.
     // Intercept before the first navigation; never allow requests to update test data.
     await page.route("**/*", async route => {
@@ -45,6 +65,8 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.setViewportSize({ width, height: 850 });
       for (const path of urls) {
         try {
+          currentPath = path;
+          const errorsBefore = runtimeErrors.length;
           const response = await page.goto(url.origin + path, { waitUntil: "domcontentloaded" });
           assert.ok(response?.ok(), "HTTP not successful");
           await page.locator("main h1").first().waitFor();
@@ -57,17 +79,32 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
           const overflow = await page.evaluate(() =>
             document.documentElement.scrollWidth - document.documentElement.clientWidth);
           assert.ok(overflow <= 1, "Horizontal overflow: " + overflow + "px");
+          if (auditAccessibility && engine === "chromium" && width === 375) {
+            const audit = await new AxeBuilder({ page })
+              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+            for (const violation of audit.violations) {
+              if (["serious", "critical"].includes(violation.impact)) {
+                report.errors.push({ engine, width, path, phase: "accessibility",
+                  rule: violation.id, impact: violation.impact, affectedNodes: violation.nodes.length });
+              }
+            }
+            report.visited.push({ engine, width, path,
+              axeRules: audit.passes.length, axeViolations: audit.violations.length });
+          }
           if (width === 375 || width === 1440) {
             await page.screenshot({
               path: join(directory, engine + "-" + width + path.replaceAll("/", "_") + ".png"),
               animations: "disabled", fullPage: true
             });
           }
+          assert.equal(runtimeErrors.length, errorsBefore,
+            "Uncaught JavaScript error(s) during page load");
           report.visited.push({ engine, width, path });
         } catch (error) { report.errors.push({ engine, width, path, error: String(error) }); }
       }
     }
     try {
+      currentPath = "/garciloga/recorrido";
       await page.setViewportSize({ width: 375, height: 850 });
       await page.goto(url.origin + "/garciloga/recorrido");
       await page.getByRole("button", { name: "Siguiente etapa" }).click();
@@ -81,7 +118,6 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.getByRole("tab", { name: "Personas" }).focus();
       await page.keyboard.press("End");
       assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
-      assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");
       await page.getByRole("button", { name: "Completado" }).click();
       assert.ok(await page.getByText(/Mostrando 1 de 3 actividades ficticias/).isVisible());
       await page.goto(url.origin + "/garciloga/preguntas");
@@ -94,6 +130,9 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       const menuOpen = await page.locator("details").filter({ hasText: "Explorar secciones" }).evaluate(details => details.open);
       assert.equal(menuOpen, false, "Mobile menu did not close on Escape");
     } catch (error) { report.errors.push({ engine, interaction: true, error: String(error) }); }
+    if (runtimeErrors.length) {
+      report.errors.push(...runtimeErrors.map(error => ({ engine, phase: "javascript", ...error })));
+    }
     await page.close();
   } finally { await browser.close(); }
 }
