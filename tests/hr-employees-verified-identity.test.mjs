@@ -88,6 +88,10 @@ test("Identity-to-HR invitation provenance is durable, private and append-only",
   assert.match(handoff,/create table public\.hr_identity_invitation_links/);
   assert.match(handoff,/identity_invitation_id uuid not null unique references public\.organization_invitations\(id\)/);
   assert.match(handoff,/intent_id uuid primary key references public\.hr_invitation_intents\(id\)/);
+  const schema=readFileSync(new URL("../docs/hr-employees/20261016_hr_records.DRAFT.sql",import.meta.url),"utf8");
+  assert.match(schema,/unique\(organization_id,employee_id,id\)/);
+  assert.match(handoff,/foreign key \(organization_id,employee_id,intent_id\)[\s\S]*?references public\.hr_invitation_intents\(organization_id,employee_id,id\)/);
+  assert.match(fixture,/composite FK, not just the guarded RPC/);
   assert.match(handoff,/create trigger hr_identity_invitation_links_immutable/);
   assert.match(handoff,/alter table public\.hr_identity_invitation_links enable row level security/);
   assert.match(handoff,/revoke all on public\.hr_identity_invitation_links from public,anon,authenticated,service_role/);
