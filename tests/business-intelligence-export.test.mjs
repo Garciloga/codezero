@@ -66,3 +66,16 @@ test('executive export includes previous period and comparison, marked simulated
  assert.match(xml,/Resumen/);
  assert.throws(()=>xlsxReport(report,'unsafe'),/INVALID_EXPORT_SCOPE/);
 });
+
+test('unknown summary values are exported explicitly rather than fabricated zeros',()=>{
+ const empty=generateReport([],{organizationId:id,from:'2026-10-01',to:'2026-10-01'});
+ const {rows}=summaryTable(empty);
+ assert.equal(rows[0][5],'Sin datos');
+ assert.equal(rows[0][6],'Sin datos');
+ assert.equal(rows.at(-1)[12],null);
+ const text=csvExecutiveSummary(empty);
+ assert.match(text,/Sin datos/);
+ assert.doesNotMatch(text,/"0"/);
+ const workbook=xlsxReport(empty,'summary');
+ assert.ok(workbook.length>400);
+});

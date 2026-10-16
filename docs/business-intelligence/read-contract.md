@@ -90,3 +90,9 @@ El conjunto de pruebas puras está en `tests/business-intelligence.test.mjs` y `
 ## Exportaciones ejecutivas
 
 El parámetro `scope=summary` produce una fila por indicador y compara dos ventanas iguales, incluyendo unidad, fuente, días observados/esperados y fecha de última observación. `scope=detail` exporta exclusivamente observaciones autorizadas en la selección actual. Ambos modos soportan CSV y XLSX y están sujetos a los mismos permisos. Parámetros repetidos se rechazan, no se decide arbitrariamente cuál prevalece. Se rechazan conteos de usuarios activos mayores que los registrados si ambos están disponibles para un mismo día/segmento.
+
+## Validación de transporte e información ausente (16 octubre 2026)
+
+La lectura real utiliza un transportador de páginas con límite explícito. Un valor `NULL`, cadena vacía, flotante, negativo, notación exponencial o `bigint` superior a `Number.MAX_SAFE_INTEGER` provoca error, **nunca conversión implícita a cero**. Se aborta toda la lectura al detectar filas de otra organización, páginas malformadas, exceso de filas o fallo del origen. La exportación ejecutiva escribe `Sin datos` cuando una métrica o comparación no está disponible, en lugar de un cero engañoso.
+
+**Evidencia ejecutada localmente:** pruebas aisladas de lectura (5/5) mediante Node.js 22, confirmando SHA de los archivos del repositorio. XLSX generado por el exportador exacto del repositorio comprobado mediante `unzip -t`, hojas y valores de resumen/detalle. Estas validaciones **no sustituyen** las pruebas completas del proyecto, el build de Next.js ni RLS sobre Supabase QA.

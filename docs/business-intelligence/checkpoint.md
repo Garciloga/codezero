@@ -27,3 +27,13 @@
 5. Perfilado de SQL con EXPLAIN ANALYZE, política de retención y tratamiento de segmentos pequeños; confirmar calidad en cada fuente.
 
 El trabajo sigue en progreso exclusivamente en este frente. La documentación se actualiza sin atribuir información simulada a empresas reales.
+
+## Continuación del ciclo — comprobaciones nuevas
+
+- Adicionado `transport.mjs`, declaraciones TypeScript y pruebas específicas; lectura RLS sólo desde la sesión autorizada.
+- Corregida la conversión errónea `Number(null) → 0` y aceptados únicamente enteros decimales seguros no negativos.
+- El lector detecta exceso sobre 30,000 filas con una página centinela; no permite informes truncados sin advertencia.
+- **Pruebas reales con Node.js 22:** 5/5 casos de transporte superados; fuente y suite contrastadas contra SHA Git de los archivos remotos.
+- **Prueba real de XLSX con Node.js 22:** los formatos resumen y detalle pasaron generación y `unzip -t`, se comprobaron workbook, hoja y valor numérico. Archivo `export.mjs` contrastado bit a bit con blob GitHub.
+- Los campos ausentes de CSV/XLSX ejecutivos se marcan explícitamente `Sin datos`.
+- Todavía faltan el `npm test` total del repo, `typecheck`, build Next y verificaciones RLS/QA autenticadas; se conservan los bloqueos ya enumerados.
