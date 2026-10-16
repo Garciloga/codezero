@@ -431,9 +431,9 @@ begin
     v_intent.seat_order_id<>v_order_id or
     v_intent.stripe_subscription_id<>p_subscription or
     v_intent.schedule_id is distinct from p_schedule or
-    v_order.organization_id<>v_org or
-    v_order.stripe_subscription_id<>p_subscription or
-    v_order.stripe_customer_id<>p_customer or
+    v_order.organization_id is distinct from v_org or
+    v_order.stripe_subscription_id is distinct from p_subscription or
+    v_order.stripe_customer_id is distinct from p_customer or
     v_order.requester_id<>v_intent.requested_by or
     v_order.plan_name<>v_intent.plan_name
  then raise exception 'RECONCILIATION_OWNER_MISMATCH'; end if;
