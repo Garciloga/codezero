@@ -54,12 +54,13 @@ export function hrMovementsCsv(events: readonly HrExportMovement[]): string {
 export async function readHrExportRows<T>(
   read: (from: number, to: number) =>
     Promise<{ data: T[] | null; count: number | null; error: unknown }>,
-  pageSize = 500, limit = HR_EXPORT_LIMIT,
+  pageSize = 500, limit = HR_EXPORT_LIMIT, keySelector?: (item: T) => string,
 ): Promise<T[]> {
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 1000 ||
       !Number.isInteger(limit) || limit < 1 || limit > HR_EXPORT_LIMIT)
     throw Error("HR_EXPORT_CONFIG_INVALID");
   const rows: T[] = [];
+  const seen = new Set<string>();
   let expected: number | null = null;
   for (let start = 0; start < limit; start += pageSize) {
     const response = await read(start, Math.min(start + pageSize, limit) - 1);
@@ -76,6 +77,14 @@ export async function readHrExportRows<T>(
     if (batch.length > Math.min(pageSize, limit - start) ||
         batch.length === 0 && rows.length < expected)
       throw Error("HR_EXPORT_INCOMPLETE");
+    if (keySelector) {
+      for (const item of batch) {
+        const key = keySelector(item);
+        if (typeof key !== "string" || !key || seen.has(key))
+          throw Error("HR_EXPORT_CHANGED_DURING_READ");
+        seen.add(key);
+      }
+    }
     rows.push(...batch);
     if (rows.length > expected) throw Error("HR_EXPORT_INCOMPLETE");
     if (rows.length === expected) return rows;
