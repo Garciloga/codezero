@@ -96,7 +96,7 @@
 .primaryMetric>span,.secondaryMetric>span{color:#53705d;font-size:12px}
 .primaryMetric strong{font-size:clamp(2.8rem,5vw,4rem);letter-spacing:-.05em}
 .secondaryMetric strong{font-size:clamp(1.05rem,2vw,1.5rem);letter-spacing:-.02em}
-.secondaryMetric small{font-size:11px;color:#6b7b70}
+.secondaryMetric small{font-size:11px;color:#536b60}
 .recordHeading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:27px 0 15px}
 .recordHeading h4{margin:0;font-size:16px}
 .filterGroup{display:flex;gap:5px;flex-wrap:wrap}

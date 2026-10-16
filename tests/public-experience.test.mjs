@@ -392,3 +392,11 @@ test("demo module selection stays shareable without external requests", () => {
   assert.match(client, /PRODUCT_AREAS\.map/);
   assert.doesNotMatch(client, /fetch\(|localStorage|sessionStorage|supabase|stripe/i);
 });
+
+
+test("small dashboard metric caption uses AA-compliant contrast on its card background", () => {
+  const css = file(area + "showcase.module.css");
+  assert.match(css, /\.secondaryMetric small\{font-size:11px;color:#536b60\}/);
+  assert.match(css, /\.secondaryMetric\{[^}]*background:#f4f9f4/);
+  assert.ok(contrastRatio("#536b60", "#f4f9f4") >= 4.5);
+});
