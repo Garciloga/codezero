@@ -24,7 +24,7 @@ export function prepareSupportEvidenceJournal(
   ownerId: string, evidenceId: string, sha256: string
 ): Readonly<SupportEvidenceJournalEntry>;
 export function reviewSupportEvidenceJournal(
-  rows: SupportEvidenceJournalRow[],
-  referencedPaths: string[],
+  rows: readonly SupportEvidenceJournalRow[],
+  referencedPaths: readonly string[],
   asOf: string
 ): Readonly<SupportEvidenceReview>;
