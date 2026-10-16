@@ -52,6 +52,7 @@ test('exact or same-invoice replays precede paid coverage checks',()=>{
 test('new receipt is prohibited before due date and contract paid coverage',()=>{
  assert.match(receipt,/now\(\)<v_intent\.effective_at/);
  assert.match(receipt,/seat_limit=v_intent\.target_seats/);
+ assert.match(receipt,/plan_name=v_intent\.plan_name/);
  assert.match(receipt,/valid_until>now\(\) and valid_until>v_intent\.effective_at/);
 });
 test('disposable PostgreSQL suite explicitly exercises replay and deadlines',()=>{
