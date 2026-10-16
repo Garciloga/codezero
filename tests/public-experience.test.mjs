@@ -776,7 +776,7 @@ test("demo restores selected area and clears stale decisions on browser history 
   assert.match(client, /setFilter\("Todo"\)/);
   assert.match(client, /setAnswer\(null\)/);
   assert.match(client, /setRevealed\(false\)/);
-  assert.match(client, /window\.history\.pushState\(window\.history\.state/);
+  assert.match(client, /window\.history\.pushState\(null/);
   assert.match(qa, /page\.goBack\(\)/);
   assert.match(qa, /page\.goForward\(\)/);
 });
@@ -789,7 +789,7 @@ test("story restores its stage and resets perspective when browser Back or Forwa
   assert.match(story, /STORY_STEPS\.findIndex\(item => item\.id === requested\)/);
   assert.match(story, /setActive\(restored === -1 \? 0 : restored\)/);
   assert.match(story, /setMode\("observacion"\)/);
-  assert.match(story, /window\.history\.pushState\(window\.history\.state/);
+  assert.match(story, /window\.history\.pushState\(null/);
   assert.match(qa, /searchParams\.get\("etapa"\), "equipo"/);
 });
 
@@ -820,7 +820,7 @@ test("demo and story browser history transitions restore state without duplicate
     window.history = {
       state: { reservedNextState: true },
       pushState: (state, _title, href) => {
-        assert.equal(state, window.history.state, "Native Next history state must be retained");
+        assert.equal(state, null, "Next.js must receive null and copy its own router state");
         const query = href.slice(href.indexOf("?")).split("#")[0];
         entries.splice(cursor + 1);
         entries.push(query);
@@ -877,5 +877,16 @@ test("demo and story browser history transitions restore state without duplicate
     assert.equal(isDemo ? state.area : state.active, isDemo ? names[1] : 1);
     functions.select(isDemo ? names[1] : 1);
     assert.equal(entries.length, 2, "Selecting the same item must not add another entry");
+  }
+});
+
+
+test("native Next history navigation passes null to allow router search param synchronization", () => {
+  const demo = file(area + "demo/sandbox.tsx");
+  const story = file(area + "recorrido/story.tsx");
+  for (const source of [demo, story]) {
+    assert.match(source, /window\.history\.pushState\(null, ""/);
+    assert.doesNotMatch(source, /window\.history\.pushState\(window\.history\.state/);
+    assert.match(source, /window\.addEventListener\("popstate", restoreFromHistory\)/);
   }
 });

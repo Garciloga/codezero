@@ -32,7 +32,7 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
     const query = new URLSearchParams(window.location.search);
     query.set("etapa", STORY_STEPS[index].id);
     if (new URLSearchParams(window.location.search).get("etapa") !== STORY_STEPS[index].id) {
-      window.history.pushState(window.history.state, "", window.location.pathname + "?" + query.toString() + window.location.hash);
+      window.history.pushState(null, "", window.location.pathname + "?" + query.toString() + window.location.hash);
     }
     setActive(index);
     setMode("observacion");

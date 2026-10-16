@@ -40,7 +40,7 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
     const nextQuery = new URLSearchParams(window.location.search);
     nextQuery.set("area", next);
     if (new URLSearchParams(window.location.search).get("area") !== next) {
-      window.history.pushState(window.history.state, "", window.location.pathname + "?" + nextQuery.toString() + window.location.hash);
+      window.history.pushState(null, "", window.location.pathname + "?" + nextQuery.toString() + window.location.hash);
     }
     setArea(next);
     setStep(DEMO_STEPS.findIndex(item => item.area === next));

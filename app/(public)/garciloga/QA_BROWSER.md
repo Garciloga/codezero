@@ -88,3 +88,5 @@ En la demo y el recorrido aparece `Copiar enlace de esta vista`. El enlace se co
 ## Compatibilidad con el historial del navegador
 
 Cambiar el módulo de la demo o la etapa del recorrido añade un estado navegable a la URL local, sin solicitudes ni almacenamiento persistente. Los botones Atrás/Adelante restauran la vista ficticia elegida, restableciendo filtros, decisiones pendientes o perspectiva al estado inicial de esa vista. La herramienta Playwright verifica ambos sentidos de navegación para demo y recorrido, en una instancia QA real cuando esté disponible.
+
+**Compatibilidad con Next.js App Router:** utilizar `window.history.pushState(null, "", url)` para que el router de Next.js incorpore y conserve su propio estado de navegación. No pasar manualmente `window.history.state` completo, que puede contener indicadores internos y omitir su mecanismo de sincronización. Validar con Playwright que Atrás/Adelante actualice tanto los parámetros de URL como la vista.
