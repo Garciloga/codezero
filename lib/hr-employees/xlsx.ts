@@ -27,6 +27,9 @@ function archive(input: Uint8Array): Map<string, Buffer> {
     at += 46 + len + extra + comment;
     if (at > end || local + 30 > start || b.readUInt32LE(local) !== 0x04034b50 ||
         b.readUInt16LE(local + 8) !== method) BAD();
+    // ZIP local and central headers must describe the same entry, including
+    // encryption, data descriptors and UTF-8 metadata flags.
+    if (b.readUInt16LE(local + 6) !== flags) BAD();
     if (name.endsWith("/")) continue;
     const localNameSize = b.readUInt16LE(local + 26);
     const localExtraSize = b.readUInt16LE(local + 28);
