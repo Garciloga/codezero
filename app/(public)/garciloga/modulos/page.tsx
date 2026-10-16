@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function ModulesShowcase() {
   return <main className={styles.main}>
-    <section className={styles.pageIntro}><p className={styles.eyebrow}>El ecosistema</p><h1>Áreas que se conectan.<br/><em>Experiencias que se sienten simples.</em></h1><p>Esta presentación diferencia las funciones ya existentes de las visiones que siguen en desarrollo. Las pantallas de demo son ilustrativas.</p></section>
+    <section className={styles.pageIntro}><p className={styles.eyebrow}>El ecosistema</p><h1>Cuatro áreas para explorar.<br/><em>Una visión de trabajo compartido.</em></h1><p>Esta presentación diferencia las funciones ya existentes de las visiones que siguen en desarrollo. Las pantallas de demo son ilustrativas.</p></section>
     <div className={styles.featureStack}>
       {PRODUCT_AREAS.map((area, index) => <article key={area.id} className={styles.featureRow} id={area.id}>
         <div className={styles.featureLead}><span className={styles.cardNumber}>0{index + 1} / ÁREA</span><h2>{area.name}</h2><p>{area.description}</p><span className={styles.statusLine}>{area.state}</span></div>

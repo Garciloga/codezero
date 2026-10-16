@@ -613,3 +613,28 @@ test("browser QA covers both feedback branches and WCAG 2.2 AA tags", () => {
   assert.match(docs, /PowerShell/);
   assert.match(docs, /\$env:GARCILOGA_PREVIEW_BASE_URL/);
 });
+
+
+test("public demos share only allowlisted stage or area with accessible clipboard fallback", () => {
+  const component = file(area + "share-preview-link.tsx");
+  const demo = file(area + "demo/sandbox.tsx");
+  const story = file(area + "recorrido/story.tsx");
+  assert.match(component, /kind === "area" \? "\/garciloga\/demo" : "\/garciloga\/recorrido"/);
+  assert.match(component, /new URL\(pathname, window\.location\.origin\)/);
+  assert.match(component, /url\.searchParams\.set\(kind, value\)/);
+  assert.match(component, /navigator\.clipboard\?\.writeText/);
+  assert.match(component, /setCopyState\("manual"\)/);
+  assert.match(component, /role="status" aria-live="polite"/);
+  assert.match(component, /type="text" readOnly value=\{manualUrl\}/);
+  assert.match(component, /onFocus=\{event => event\.currentTarget\.select\(\)\}/);
+  assert.match(demo, /<SharePreviewLink kind="area" value=\{area\}/);
+  assert.match(story, /<SharePreviewLink kind="etapa" value=\{step\.id\}/);
+  assert.doesNotMatch(component, /localStorage|sessionStorage|fetch\(|supabase|stripe/i);
+});
+
+test("module overview does not advertise unverified live integrations", () => {
+  const source = file(area + "modulos/page.tsx");
+  assert.match(source, /Cuatro áreas para explorar/);
+  assert.match(source, /No implica que cada funcionalidad esté habilitada, integrada o lista/);
+  assert.doesNotMatch(source, /Áreas que se conectan/);
+});

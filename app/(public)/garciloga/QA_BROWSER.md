@@ -76,3 +76,7 @@ node 'app/(public)/garciloga/qa/browser-smoke.mjs'
 ```
 
 Instala `playwright` y `@axe-core/playwright` sólo en el worktree QA, según las instrucciones anteriores; estos comandos no ejecutan despliegues. La auditoría incluye también reglas identificadas con `wcag22aa` (WCAG 2.2 AA) cuando el paquete axe instalado las implemente. El guion comprueba tanto una respuesta incorrecta como la correcta, además del reinicio del mensaje al cambiar de respuesta. El comando `npm run build` puede necesitar variables de entorno de QA que correspondan a ese entorno, nunca credenciales de producción.
+
+## Comprobar compartir enlaces de demostración
+
+En la demo y el recorrido aparece `Copiar enlace de esta vista`. El enlace se construye únicamente con el origen actual, la ruta pública correspondiente y `area`/`etapa` conocidos; no arrastra otros parámetros de la URL. Validar manualmente que el portapapeles funciona cuando el navegador permite escritura y que, al denegarse el permiso, aparece el enlace seleccionable como alternativa. La funcionalidad no transmite ni almacena información personal.

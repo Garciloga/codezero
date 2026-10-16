@@ -270,3 +270,15 @@
 .skipLink{position:absolute;z-index:50;top:8px;left:12px;transform:translateY(-160%);background:#173b35;color:#fff!important;padding:12px 16px;border:3px solid #c6f7d3;border-radius:10px;font-size:14px;font-weight:800}
 .skipLink:focus-visible{transform:translateY(0);outline:3px solid #143e31;outline-offset:3px}
 @media(forced-colors:active){.skipLink{background:Canvas;color:CanvasText!important;border-color:Highlight}}
+
+
+/* Share controls are local-only; URL construction keeps query data on an allowlist. */
+.shareStrip{display:flex;justify-content:flex-end;align-items:center;padding:6px 0 16px}
+.shareControl{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0;max-width:100%}
+.shareControl button{min-height:44px;min-width:44px;border:1px solid #b4cbb9;background:#fff;color:#1c5338;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:750;cursor:pointer}
+.shareControl button:hover{background:#e9f4eb}
+.shareControl button:focus-visible{outline:3px solid #286b49;outline-offset:2px}
+.shareStatus{font-size:12px;line-height:1.5;color:#385d4b;margin:0;max-width:100%}
+.shareFallback{display:flex;flex-direction:column;gap:6px;width:min(100%,420px);font-size:12px;color:#385d4b}
+.shareFallback input{width:100%;max-width:100%;padding:10px;border:1px solid #799c86;border-radius:8px;color:#173b35;background:#fff;font-size:12px;min-height:44px}
+@media(forced-colors:active){.shareControl button:focus-visible{outline:3px solid Highlight}}

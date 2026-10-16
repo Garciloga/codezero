@@ -3,6 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { DECISION_CASES, DEMO_SCENARIOS, DEMO_STEPS, PRODUCT_AREAS } from "../content";
 import styles from "../showcase.module.css";
+import SharePreviewLink from "../share-preview-link";
 
 type Area = keyof typeof DEMO_SCENARIOS;
 type StatusFilter = "Todo" | "Pendiente" | "Completado";
@@ -45,6 +46,7 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
 
   return <section className={styles.sandbox} aria-label="Demostración interactiva de Garciloga">
     <div className={styles.sandboxNotice} role="note"><span className={styles.dot} /><strong>Modo demostración</strong><span>Datos 100% ficticios · Sin conexión a tus sistemas</span></div>
+    <div className={styles.shareStrip}><SharePreviewLink kind="area" value={area} /></div>
     <div className={styles.guide}>
       <div><p className={styles.eyebrow}>Recorrido guiado · {step + 1} de {DEMO_STEPS.length}</p><h2>{DEMO_STEPS[step].title}</h2><p>{DEMO_STEPS[step].description}</p></div>
       <div className={styles.guideControls}><button type="button" disabled={step===0} onClick={()=>goToStep(step-1)}>Anterior</button><button type="button" onClick={()=>goToStep((step+1)%DEMO_STEPS.length)}>{step===DEMO_STEPS.length-1?"Reiniciar":"Siguiente"} <span aria-hidden="true">→</span></button></div>
