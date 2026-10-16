@@ -51,6 +51,15 @@ test('executive export includes previous period and comparison, marked simulated
  assert.equal(table.headers.length,10);
  assert.equal(table.rows.length,report.measures.length+1);
  const workbook=xlsxReport(report,'summary');
- assert.match(workbook.toString('latin1'),/Resumen/);
+ let off=0,xml='';
+ while(off<workbook.length&&workbook.readUInt32LE(off)===0x04034b50){
+  const size=workbook.readUInt32LE(off+18);
+  const namelen=workbook.readUInt16LE(off+26),extra=workbook.readUInt16LE(off+28);
+  const name=workbook.subarray(off+30,off+30+namelen).toString('utf8');
+  const start=off+30+namelen+extra;
+  if(name==='xl/workbook.xml')xml=inflateRawSync(workbook.subarray(start,start+size)).toString('utf8');
+  off=start+size;
+ }
+ assert.match(xml,/Resumen/);
  assert.throws(()=>xlsxReport(report,'unsafe'),/INVALID_EXPORT_SCOPE/);
 });
