@@ -13,6 +13,8 @@ create trigger hr_events_immutable before update or delete on public.hr_employee
   for each row execute function public.hr_deny_historical_mutation();
 create trigger hr_license_immutable before update or delete on public.hr_license_events
   for each row execute function public.hr_deny_historical_mutation();
+create trigger hr_invitation_intents_immutable before update or delete on public.hr_invitation_intents
+  for each row execute function public.hr_deny_historical_mutation();
 
 -- Transactional bulk intake. Every row, duplicate, schema and permission check
 -- succeeds or the PostgreSQL statement rolls back *all* records and audit events.
