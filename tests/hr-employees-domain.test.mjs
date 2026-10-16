@@ -30,7 +30,7 @@ function verifiedAcceptance(l, row, actor = admin()) {
     organizationId: actor.organizationId,
     employeeId: row.id,
     identityUserId: uuid(66),
-    requestId: requested.id,
+    requestId: requested.data.requestId,
     expectedVersion: current.version,
     verifiedEmail: current.email,
     verifierToken: "test-identity-adapter",
@@ -130,6 +130,14 @@ test("batch invitation intents are all-or-nothing and never claim email delivery
   const requests = l.requestInvitations(admin(), orgA, [a.id, b.id]);
   assert.equal(requests.length, 2);
   assert.ok(requests.every(r => !!r.requestId));
+  for (const request of requests) {
+    const audit = l.audit(admin(), orgA, request.employeeId)
+      .find(event => event.action === "invitation_requested");
+    assert.ok(audit);
+    assert.equal(audit.data.requestId, request.requestId);
+    assert.notEqual(audit.id, request.requestId,
+      "SQL and in-memory adapters use invitation intent ID, not audit event ID");
+  }
   assert.equal(l.get(admin(), orgA, b.id).invitationStatus, "requested");
   errorCode(() => l.activate(admin(), orgA, a.id, 2), "HR_NOT_READY_FOR_ACTIVATION");
   errorCode(() => l.requestInvitations(admin(), orgA, [a.id]), "HR_INVITATION_STATE");
@@ -255,7 +263,7 @@ test("an audit ID failure rolls back a job-title movement and version increment"
 test("invitation batch is atomic even if the second audit ID allocation fails", () => {
   let n = 0;
   const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => {
-    if (++n === 6) throw Error("SECOND_INVITATION_ID_UNAVAILABLE");
+    if (++n === 8) throw Error("SECOND_INVITATION_ID_UNAVAILABLE");
     return uuid(3200+n);
   });
   const first = l.create(admin(), orgA, input("BT1"));
@@ -269,7 +277,7 @@ test("invitation batch is atomic even if the second audit ID allocation fails", 
 test("failed renewal-license event registration rolls back termination and audit together", () => {
   let n = 0;
   const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => {
-    if (++n === 7) throw Error("LICENSE_EVENT_UNAVAILABLE");
+    if (++n === 8) throw Error("LICENSE_EVENT_UNAVAILABLE");
     return uuid(3400+n);
   }, receipt => receipt.verifierToken === "test-identity-adapter");
   const e = l.create(admin(), orgA, input("LIC1"));
@@ -307,4 +315,26 @@ test("employee email is locked once Identity invitation is requested", () => {
   const accepted = verifiedAcceptance(l, e);
   errorCode(() => l.patch(admin(), orgA, e.id, accepted.version,
     { email: "fourth@example.com" }), "HR_IDENTITY_EMAIL_LOCKED");
+});
+
+test("invitation acknowledgment never accepts the audit event ID as the intention ID", () => {
+  const l = ledger();
+  const employee = l.create(admin(), orgA, input("ACK01"));
+  const request = l.requestInvitations(admin(), orgA, [employee.id])[0];
+  const event = l.audit(admin(), orgA, employee.id)
+    .find(item => item.action === "invitation_requested");
+  assert.ok(event);
+  assert.notEqual(request.requestId, event.id);
+  const current = l.get(admin(), orgA, employee.id);
+  const proof = {
+    organizationId: orgA, employeeId: employee.id, identityUserId: uuid(70),
+    requestId: event.id, verifiedEmail: employee.email,
+    expectedVersion: current.version, verifierToken: "test-identity-adapter",
+  };
+  errorCode(() => l.markInvitationAccepted(admin(), orgA, employee.id, proof),
+    "HR_IDENTITY_PROOF_REQUIRED");
+  const verified = l.markInvitationAccepted(admin(), orgA, employee.id, {
+    ...proof, requestId: request.requestId,
+  });
+  assert.equal(verified.invitationStatus, "accepted");
 });
