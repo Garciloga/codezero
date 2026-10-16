@@ -27,6 +27,21 @@ test("unauthorized or malformed batches do not call identity", async () => {
   await assert.rejects(() => queueHrInvitationRequests(actor, org, [row, row], gateway), HrError);
   await assert.rejects(() => queueHrInvitationRequests(actor, org, [], gateway), HrError);
   await assert.rejects(() => queueHrInvitationRequests(actor, org, [{ ...row, email: "bad" }], gateway), HrError);
+  await assert.rejects(() => queueHrInvitationRequests(actor, org, [
+    row, { ...row, requestId: "00000000-0000-4000-8000-000000000032" },
+  ], gateway), HrError);
+  await assert.rejects(() => queueHrInvitationRequests(actor, org, [
+    { ...row, employeeId: "not-a-uuid" },
+  ], gateway), HrError);
+  await assert.rejects(() => queueHrInvitationRequests(actor, org, [
+    { ...row, requestId: "not-a-uuid" },
+  ], gateway), HrError);
+  await assert.rejects(() => queueHrInvitationRequests(actor, org, [
+    { ...row, email: "ANA@example.com" },
+  ], gateway), HrError);
+  await assert.rejects(() => queueHrInvitationRequests(actor, org, [
+    { ...row, email: "a".repeat(250) + "@example.com" },
+  ], gateway), HrError);
   assert.equal(calls, 0);
 });
 test("unknown or duplicated identity receipts fail closed", async () => {
