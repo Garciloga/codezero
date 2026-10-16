@@ -64,13 +64,14 @@ export async function readHrExportRows<T>(
   let expected: number | null = null;
   for (let start = 0; start < limit; start += pageSize) {
     const response = await read(start, Math.min(start + pageSize, limit) - 1);
+    const count = response.count;
     if (response.error || !Array.isArray(response.data) ||
-        !Number.isSafeInteger(response.count) || (response.count ?? 0) < 0)
+        typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
       throw Error("HR_EXPORT_DATA_UNAVAILABLE");
     if (expected === null) {
-      expected = response.count;
+      expected = count;
       if (expected > limit) throw Error("HR_EXPORT_TOO_LARGE");
-    } else if (expected !== response.count) {
+    } else if (expected !== count) {
       throw Error("HR_EXPORT_CHANGED_DURING_READ");
     }
     const batch = response.data;
