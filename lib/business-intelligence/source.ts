@@ -2,6 +2,7 @@ import 'server-only';
 import {companyContext} from '../company-server';
 import {isUuid} from '../workspace-sandbox';
 import {generateReport,periodBounds,simulatedRows,type BIReport,type DailyMeasure} from './engine.mjs';
+import {collectBIRows} from './transport.mjs';
 
 export type BIMode='simulated'|'live';
 export type BIQuery={from:string;to:string;segment:string;mode:BIMode};
@@ -38,20 +39,21 @@ export async function loadBIReport(organizationId:string,query:BIQuery):Promise<
    // This toggle is only enabled AFTER approving the invoker-security read view
    // defined in docs/business-intelligence/read-contract.md, with RLS verified.
    if(process.env.GARCILOGA_BI_APPROVED_VIEW!=='1')throw new BIRequestError('LIVE_SOURCE_NOT_APPROVED',503);
-   rows=[];
-   for(let offset=0;offset<=30000;offset+=1000){
-     const {data,error}=await context.supabase
-       .from('organization_bi_daily_v1')
-       .select('organization_id,day,segment,metric,value')
-       .eq('organization_id',organizationId)
-       .gte('day',bounds.previousFrom).lte('day',query.to)
-       .order('day').order('segment').order('metric')
-       .range(offset,offset+999);
-     if(error)throw new BIRequestError('LIVE_SOURCE_UNAVAILABLE',503);
-     const batch=(data??[]).map(r=>({...r,value:Number(r.value)})) as DailyMeasure[];
-     rows.push(...batch);
-     if(rows.length>30000)throw new BIRequestError('DATASET_LIMIT',413);
-     if(batch.length<1000)break;
+   try{
+     rows=await collectBIRows(async(offset,size)=>{
+       const {data,error}=await context.supabase
+         .from('organization_bi_daily_v1')
+         .select('organization_id,day,segment,metric,value')
+         .eq('organization_id',organizationId)
+         .gte('day',bounds.previousFrom).lte('day',query.to)
+         .order('day').order('segment').order('metric')
+         .range(offset,offset+size-1);
+       if(error)throw Error('BI_READ_FAILURE');
+       return data;
+     },organizationId);
+   }catch(error){
+     if(error instanceof Error&&error.message==='BI_ROW_LIMIT_EXCEEDED')throw new BIRequestError('DATASET_LIMIT',413);
+     throw new BIRequestError('LIVE_SOURCE_UNAVAILABLE',503);
    }
  }
  let report:BIReport;
