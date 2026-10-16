@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import {randomUUID} from "node:crypto";
 import {stripeRuntimeMode} from "../../../../lib/stripe-payment-gates";
 import {stripePaidInvoiceBreakdown} from "../../../../lib/stripe-finance-invoice";
+import {captureStripeBalanceEvidence} from "../../../../lib/stripe-balance-capture";
 import {readBoundedStripeWebhookBody} from "../../../../lib/stripe-webhook-body";
 import {canBindPaidCheckout} from "../../../../lib/stripe-owner-binding";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
@@ -76,6 +77,20 @@ export async function POST(req: Request) {
   if(claim!=="claimed")return new Response("Invalid webhook claim",{status:503});
 
   try {
+    await captureStripeBalanceEvidence(event,
+      async transactionId=>{
+        const txn=await stripe.balanceTransactions.retrieve(transactionId);
+        return {id:txn.id,type:txn.type,currency:txn.currency,amount:txn.amount,
+          fee:txn.fee,net:txn.net,status:txn.status,
+          source:typeof txn.source==='string'?txn.source:txn.source?.id??null};
+      },
+      evidence=>admin.rpc('finance_record_stripe_balance',{
+        p_transaction_id:evidence.transactionId,p_source_id:evidence.sourceId,
+        p_kind:evidence.kind,p_amount_cents:evidence.amountCents,
+        p_fee_cents:evidence.feeCents,p_net_cents:evidence.netCents,
+        p_status:evidence.status
+      })
+    );
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as Stripe.Checkout.Session;
       const userId = session.metadata?.user_id;
