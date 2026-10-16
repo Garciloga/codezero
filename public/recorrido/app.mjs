@@ -1,0 +1,195 @@
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, REASONS, STAGES } from "./model.mjs";
+
+const $ = selector => document.querySelector(selector);
+const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
+const labels = { inicio: "Inicio", academia: "Academia", equipos: "Equipos y licencias", crm: "CRM", finanzas: "Finanzas", soporte: "Soporte" };
+export function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+let state = createScenario();
+let role = "Administrador";
+let unitPrice = 199;
+let route = Object.hasOwn(labels, location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
+
+const writeAllowed = () => role !== "Colaborador";
+const note = (message) => { $("#flash").textContent = message; };
+const heading = (title, description, label = "Datos ficticios") => `<div class="headline"><div><p class="kicker">Garciloga / ${escapeHTML(labels[route])}</p><h1>${title}</h1><p>${description}</p></div><span class="chip">${label}</span></div>`;
+const card = (label, value, detail) => `<article class="card"><p class="kicker">${label}</p><div class="metric">${value}</div><p>${detail}</p></article>`;
+const info = (title, detail, target) => `<article class="card"><h2>${title}</h2><p>${detail}</p><button class="button outline small" type="button" data-route="${target}">Explorar módulo →</button></article>`;
+
+function inicio() {
+  const active = activePeople(state);
+  const lessonsAssigned = state.people.reduce((n, p) => n + p.courses.length, 0);
+  const roleTitle = role === "Colaborador" ? "Tu aprendizaje, de principio a fin." : role === "Líder" ? "Tu equipo, en una sola vista." : "Tu organización está en movimiento.";
+  return `<section class="hero"><p class="kicker">Espacio de trabajo · ${escapeHTML(role)}</p><h1>${roleTitle}</h1><p>Recorre las funciones previstas para Garciloga. Prueba cada módulo con información inventada; las operaciones reales permanecen desactivadas.</p><button class="button" type="button" data-route="academia">Empezar recorrido →</button></section>
+  <div class="grid four">
+    ${card("Colaboradores activos", active.length, "Licencias ilustrativas en uso")}
+    ${card("Asignaciones", lessonsAssigned, "Cursos en el escenario")}
+    ${card("Oportunidades", state.deals.length, "Pipeline completamente simulado")}
+    ${card("Tickets", state.tickets.length, "Sin enviar solicitudes reales")}
+  </div>
+  <div class="section-heading"><h2>Tu recorrido por la plataforma</h2><span class="chip">6 módulos</span></div>
+  <div class="grid">${info("Academia por rol", "Catálogo y asignación de rutas sin guardar progreso real.", "academia")}
+  ${info("Equipos y licencias", "Administra altas, bajas y capacidad de la organización ficticia.", "equipos")}
+  ${info("CRM propio", "Mueve oportunidades entre etapas del pipeline.", "crm")}
+  ${info("Finanzas", "Calcula una estimación ficticia por licencia, base e IVA.", "finanzas")}
+  ${info("Soporte", "Registra tickets simulados que solo existen en esta sesión.", "soporte")}
+  ${info("Control del perfil", "Cambia entre administrador, líder y colaborador desde la cabecera.", "inicio")}</div>`;
+}
+
+function academia() {
+  const active = activePeople(state);
+  return heading("Aprender para desempeñarse mejor", "Asigna cursos a personas ficticias y comprueba cómo cambia el total de asignaciones.", "Academia · demo") +
+    `<div class="grid two"><article class="card"><h2>Asignar un curso</h2>
+    <label class="field" for="assign-to">Colaborador activo
+    <select id="assign-to">${active.map(p => `<option value="${p.id}">${escapeHTML(p.name)} · ${escapeHTML(p.role)}</option>`).join("")}</select></label>
+    <p>Las asignaciones solo afectan al escenario de este navegador.</p>
+    </article><article class="card"><h2>Mis rutas ilustrativas</h2><div class="metric">${state.people.reduce((sum, p) => sum + p.courses.length, 0)}</div><p>Asignaciones de prueba registradas en esta sesión.</p></article></div>
+    <div class="section-heading"><h2>Catálogo de formación</h2></div>
+    <div class="grid">${state.courses.map(c => `<article class="card"><p class="kicker">${escapeHTML(c.level)} · ${c.lessons} lecciones</p><h2>${escapeHTML(c.title)}</h2><p>Competencias y contenidos demostrativos.</p><div class="progress" aria-hidden="true"><span style="width:${Math.min(90,c.lessons * 7)}%"></span></div><div class="form-actions"><button type="button" class="button small" data-action="assign" data-id="${c.id}" ${writeAllowed() ? "" : "disabled"}>Asignar en demo</button></div></article>`).join("")}</div>
+    <div class="section-heading"><h2>Personas y rutas asignadas</h2></div>
+    <div class="card">${state.people.map(p => `<div class="row-item"><div class="row-main"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.role)} · ${p.active ? "Activo" : "Baja simulada"}</small></div><span class="tag">${p.courses.length} cursos</span></div>`).join("")}</div>`;
+}
+
+function equipos() {
+  const active = activePeople(state);
+  return heading("Organiza equipos con claridad", "Prueba el flujo de bajas y visualiza cómo se liberaría una licencia al renovar, sin escribir datos reales.", "Gestión · demo") +
+    `<div class="grid">${card("Activos", active.length, "Personas habilitadas en este ejemplo")}
+    ${card("Bajas simuladas", state.people.length - active.length, "Sin mensajes enviados")}
+    ${card("Licencias al renovar", active.length, "Capacidad de la siguiente renovación ficticia")}</div>
+    <div class="section-heading"><h2>Colaboradores de ejemplo</h2></div>
+    <div class="card"><div class="data-list">${state.people.map(p => `<div class="person">
+      <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.role)}</span></div>
+      <div><span>${escapeHTML(p.team)}</span></div>
+      <div><span class="tag ${p.active ? "" : "off"}">${p.active ? "Activo" : "Baja simulada"}</span></div>
+      <div class="actions">${p.active ? `<label class="field" for="reason-${p.id}"><span>Motivo</span><select id="reason-${p.id}" ${writeAllowed() ? "" : "disabled"}>${REASONS.map(x => `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("")}</select></label>
+      <button type="button" class="button danger small" data-action="offboard" data-id="${p.id}" ${writeAllowed() ? "" : "disabled"}>Simular baja</button>` : `<span class="muted">${escapeHTML(p.reason || "")}</span>`}</div>
+    </div>`).join("")}</div></div>
+    <p class="note" style="margin-top:16px">Política ilustrativa: una baja no implica cobrar automáticamente la licencia para siempre. El próximo periodo de ejemplo utiliza la cantidad de personas activas.</p>`;
+}
+
+function crm() {
+  const won = state.deals.filter(d => d.stage === "Ganado").length;
+  return heading("Un CRM conectado a tu operación", "Mueve oportunidades ficticias de una etapa a la siguiente y conoce la estructura del pipeline.", "CRM · demo") +
+    `<div class="grid">${card("Oportunidades", state.deals.length, "Cuentas inventadas")}
+    ${card("En propuesta", state.deals.filter(d => d.stage === "Propuesta").length, "En negociación simulada")}
+    ${card("Ganadas", won, "Ninguna transacción realizada")}</div>
+    <div class="section-heading"><h2>Pipeline de ejemplo</h2></div>
+    <div class="pipeline">${STAGES.map(stage => `<section class="pipeline-col"><h3>${stage} <span>${state.deals.filter(d => d.stage === stage).length}</span></h3>
+    ${state.deals.filter(d => d.stage === stage).map(d => `<article class="card"><strong>${escapeHTML(d.account)}</strong><p>${escapeHTML(d.title)}</p><strong>${currency.format(d.amount)}*</strong>
+    <div class="form-actions"><button type="button" class="button small wide" data-action="move" data-id="${d.id}" ${stage === "Ganado" || !writeAllowed() ? "disabled" : ""}>Avanzar etapa →</button></div></article>`).join("") || `<p class="muted">Sin oportunidades</p>`}</section>`).join("")}</div>
+    <p class="muted" style="margin-top:14px">* Montos ilustrativos. Avanzar a «Ganado» no crea un contrato ni un cobro.</p>`;
+}
+
+function finanzas() {
+  const preview = billingPreview(state, unitPrice);
+  return heading("Comprende las licencias y sus números", "Ejemplo de facturación con precio ficticio, IVA separado y variación al dar de baja a un empleado. No está vinculado a Stripe ni al SAT.", "Finanzas · demo") +
+    `<div class="grid two"><article class="card"><h2>Simulador de renovación</h2><label class="field" for="price">Precio hipotético por licencia (MXN, antes de IVA)
+    <input id="price" type="number" inputmode="numeric" min="0" max="100000" step="1" value="${unitPrice}" ${writeAllowed() ? "" : "disabled"}></label><div class="form-actions"><button type="button" class="button" data-action="price" ${writeAllowed() ? "" : "disabled"}>Actualizar simulación</button></div>
+    <p>No utiliza ni modifica los precios reales de Garciloga.</p></article>
+    <article class="card"><h2>Resumen ficticio</h2><div class="summary">
+    <div><span>Asientos activos</span><strong>${preview.seats}</strong></div>
+    <div><span>Precio ilustrativo</span><strong>${currency.format(preview.unitPrice)}</strong></div>
+    <div><span>Subtotal</span><strong>${currency.format(preview.base)}</strong></div>
+    <div><span>IVA ejemplo (16 %)</span><strong>${currency.format(preview.tax)}</strong></div>
+    <div class="total"><span>Total hipotético</span><strong>${currency.format(preview.total)}</strong></div></div></article></div>
+    <div class="section-heading"><h2>Una experiencia financiera clara</h2></div>
+    <div class="grid">${info("Licencias transparentes", "Ajuste de asientos al renovar, demostrado de forma local.", "equipos")}
+    <article class="card"><h2>Facturación CFDI</h2><span class="tag off">En desarrollo</span><p>No hay timbrado PAC, factura real ni registros fiscales en esta demostración.</p></article>
+    <article class="card"><h2>Conciliación Stripe</h2><span class="tag off">En QA independiente</span><p>No se conectan cuentas, se ejecutan pagos ni se descargan datos financieros.</p></article></div>`;
+}
+
+function soporte() {
+  return heading("Soporte al alcance de tu equipo", "Simula un reporte. La solicitud no sale del navegador y desaparece al recargar.", "Centro de ayuda · demo") +
+    `<div class="grid two"><article class="card"><h2>Nuevo ticket de ejemplo</h2>
+    <form id="ticket-form"><label class="field" for="ticket-title">Describe la solicitud ficticia
+    <input id="ticket-title" name="title" type="text" minlength="5" maxlength="100" required autocomplete="off" placeholder="Ej. Necesito revisar mi siguiente curso"></label>
+    <div class="form-actions"><button class="button" type="submit">Crear ticket simulado</button></div></form>
+    <p>Sin capturas, correos, archivos ni envío externo.</p></article>
+    <article class="card"><h2>Bandeja ilustrativa</h2><div class="metric">${state.tickets.length}</div><p>Tickets creados solo durante esta visita.</p></article></div>
+    <div class="section-heading"><h2>Solicitudes de prueba</h2></div><div class="card">
+    ${state.tickets.map(t => `<div class="row-item"><div class="row-main"><strong>${escapeHTML(t.title)}</strong><small>Referencia ficticia ${escapeHTML(t.id)}</small></div><span class="tag">${escapeHTML(t.status)}</span></div>`).join("")}</div>`;
+}
+
+const renderers = { inicio, academia, equipos, crm, finanzas, soporte };
+function render() {
+  $("#breadcrumb").textContent = labels[route] + " / Demostración";
+  $("#role-switch").value = role;
+  for (const button of document.querySelectorAll(".nav-item")) {
+    const selected = button.dataset.route === route;
+    button.classList.toggle("active", selected);
+    if (selected) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  $("#content").innerHTML = renderers[route]();
+}
+
+function navigate(destination) {
+  if (!Object.hasOwn(labels, destination)) return;
+  route = destination;
+  history.replaceState(null, "", "#" + destination);
+  note("");
+  render();
+}
+
+document.addEventListener("click", (event) => {
+  const el = event.target.closest("button");
+  if (!el) return;
+  if (el.dataset.route) return navigate(el.dataset.route);
+  if (el.id === "reset") {
+    state = createScenario();
+    unitPrice = 199;
+    render();
+    note("Escenario restablecido. No se guardó información.");
+    return;
+  }
+  const action = el.dataset.action;
+  if (!action) return;
+  try {
+    if (action !== "ticket" && !writeAllowed()) throw new RangeError("Esta vista es de solo lectura; cambia al perfil administrador o líder.");
+    const id = el.dataset.id;
+    if (action === "assign") {
+      const personId = $("#assign-to").value;
+      const previous = state;
+      state = assignCourse(state, personId, id);
+      note(previous === state ? "Este curso ya estaba asignado en la demo." : "Asignación simulada. No se enviaron invitaciones.");
+    } else if (action === "offboard") {
+      const reason = $("#reason-" + id).value;
+      state = deactivatePerson(state, id, reason);
+      note("Baja simulada. Se actualizó la cantidad de licencias para renovar.");
+    } else if (action === "move") {
+      state = moveOpportunity(state, id);
+      note("Oportunidad avanzada en la demostración.");
+    } else if (action === "price") {
+      const entered = Number($("#price").value);
+      if ($("#price").value.trim() === "") throw new RangeError("Indica un precio de ejemplo.");
+      billingPreview(state, entered);
+      unitPrice = entered;
+      note("Total hipotético recalculado.");
+    }
+    render();
+  } catch (error) { note(error.message || "No se pudo ejecutar esta simulación."); }
+});
+
+document.addEventListener("submit", (event) => {
+  if (event.target.id !== "ticket-form") return;
+  event.preventDefault();
+  try {
+    state = createTicket(state, $("#ticket-title").value);
+    render();
+    note("Ticket creado solo en la simulación. Ninguna notificación enviada.");
+  } catch (error) { note(error.message || "Entrada inválida."); }
+});
+
+$("#role-switch").addEventListener("change", (event) => {
+  role = event.target.value;
+  if (!["Administrador", "Líder", "Colaborador"].includes(role)) role = "Colaborador";
+  note("Vista de " + role + " — no representa autenticación ni permisos reales.");
+  render();
+});
+
+window.addEventListener("hashchange", () => {
+  const destination = location.hash.slice(1);
+  if (Object.hasOwn(labels, destination)) { route = destination; note(""); render(); }
+});
+render();

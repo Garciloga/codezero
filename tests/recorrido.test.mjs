@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
+import { createScenario, activePeople, deactivatePerson, assignCourse, moveOpportunity, createTicket, billingPreview, STAGES } from "../public/recorrido/model.mjs";
+
+const initial = createScenario();
+test("escenario de 7 empleados sin mutar el inicial", () => {
+  assert.equal(activePeople(initial).length, 7);
+  const next = deactivatePerson(initial, "p7", "Renuncia voluntaria");
+  assert.equal(activePeople(next).length, 6);
+  assert.equal(activePeople(initial).length, 7);
+  assert.equal(next.people.find(p => p.id === "p7").reason, "Renuncia voluntaria");
+  assert.strictEqual(deactivatePerson(next, "p7", "Despido"), next);
+  assert.throws(() => deactivatePerson(initial, "p7", "Otro"), RangeError);
+  assert.throws(() => deactivatePerson(initial, "unknown", "Despido"), RangeError);
+});
+test("curso asignable una sola vez y solo a persona activa", () => {
+  const a = assignCourse(initial, "p2", "c2");
+  assert.deepEqual(a.people.find(p => p.id === "p2").courses, ["c2"]);
+  assert.strictEqual(assignCourse(a, "p2", "c2"), a);
+  assert.throws(() => assignCourse(a, "p2", "missing"), RangeError);
+  assert.throws(() => assignCourse(deactivatePerson(a, "p2", "Despido"), "p2", "c1"), RangeError);
+});
+test("CRM mueve etapas una por una y se detiene en Ganado", () => {
+  let s = initial;
+  for (let i = 0; i < 3; i++) s = moveOpportunity(s, "d2");
+  assert.equal(s.deals.find(d => d.id === "d2").stage, STAGES.at(-1));
+  assert.strictEqual(moveOpportunity(s, "d2"), s);
+  assert.throws(() => moveOpportunity(s, "not-a-deal"), RangeError);
+});
+test("simulación financiera recalcula asientos + IVA sin red ni cargo", () => {
+  assert.deepEqual(billingPreview(initial, 100), { seats: 7, unitPrice: 100, base: 700, tax: 112, total: 812 });
+  assert.deepEqual(billingPreview(deactivatePerson(initial, "p1", "Fin de contrato"), 100), { seats: 6, unitPrice: 100, base: 600, tax: 96, total: 696 });
+  for (const value of [-1, 5.5, NaN, 9999999]) assert.throws(() => billingPreview(initial, value), RangeError);
+});
+test("ticket simulado normaliza texto y rechaza entradas inválidas", () => {
+  const next = createTicket(initial, "  Cómo   acceder a mi curso  ");
+  assert.equal(next.tickets.at(-1).title, "Cómo acceder a mi curso");
+  assert.equal(initial.tickets.length, 1);
+  assert.throws(() => createTicket(initial, "x"), RangeError);
+  assert.throws(() => createTicket(initial, "x".repeat(101)), RangeError);
+});
+test("recorrido solo cliente: módulos reales aislados por datos ficticios", () => {
+  const html = readFileSync(new URL("../public/recorrido/index.html", import.meta.url), "utf8");
+  const code = readFileSync(new URL("../public/recorrido/app.mjs", import.meta.url), "utf8");
+  const model = readFileSync(new URL("../public/recorrido/model.mjs", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../public/recorrido/styles.css", import.meta.url), "utf8");
+  assert.match(html, /name="robots" content="noindex,nofollow"/);
+  assert.match(html, /DEMO · Datos ficticios/);
+  assert.match(html, /name="viewport"/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /type="module" src="\.\/app\.mjs"/);
+  for (const route of ["inicio", "academia", "equipos", "crm", "finanzas", "soporte"]) assert.match(html, new RegExp('data-route="' + route + '"'));
+  for (const body of [html, code, model, css]) {
+    assert.doesNotMatch(body, /https?:\/\/|\bfetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(|\bWebSocket\b|localStorage|sessionStorage|document\.cookie|\bStripe\s*\(|createClient\s*\(/i);
+  }
+  assert.match(code, /textContent\s*=/);
+  assert.match(code, /escapeHTML/);
+  const ec = readFileSync(new URL("../public/experience-center/index.html", import.meta.url), "utf8");
+  assert.match(ec, /\/recorrido\/index\.html/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /max-width: 760px/);
+});
