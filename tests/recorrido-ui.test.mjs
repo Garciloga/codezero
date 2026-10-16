@@ -119,6 +119,8 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   assert.match(elements["#content"].innerHTML, /Tu equipo, en una sola vista/);
   assert.match(elements["#content"].innerHTML, /Customer Success/);
   navigate("equipos");
+  assert.doesNotMatch(elements["#content"].innerHTML, /Mar Vega|Sofía Ríos|Iván Ponce|Eva León|Luis Mora/);
+  assert.match(elements["#content"].innerHTML, /Ana Torres|Leo Cruz/);
   assert.match(elements["#content"].innerHTML, /data-action="offboard"[^>]+disabled/);
   assert.match(elements["#content"].innerHTML, /id="roster-file"[^>]+disabled/);
   action("offboard", "p1");
@@ -150,12 +152,21 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   action("assign", "c2");
   assert.match(elements["#flash"].textContent, /fuera de tu equipo/);
   assert.equal(runtime.state().people.find(p => p.id === "p3").courses.includes("c2"), false);
+  navigate("finanzas");
+  assert.match(elements["#content"].innerHTML, /solo para tu equipo de Customer Success/);
+  assert.match(elements["#content"].innerHTML, /Asientos activos/);
 
   elements["#role-switch"].value = "Colaborador";
   callbacks["#role-switch:change"]({ target: { value: "Colaborador" } });
   navigate("inicio");
   assert.match(elements["#content"].innerHTML, /Tu aprendizaje, de principio a fin/);
   assert.doesNotMatch(elements["#content"].innerHTML, /Pipeline completamente simulado/);
+  navigate("equipos");
+  assert.match(elements["#content"].innerHTML, /Ana Torres/);
+  assert.doesNotMatch(elements["#content"].innerHTML, /Leo Cruz|Mar Vega/);
+  navigate("finanzas");
+  assert.match(elements["#content"].innerHTML, /Vista no disponible para colaboradores/);
+  assert.doesNotMatch(elements["#content"].innerHTML, /Total hipotético/);
   navigate("academia");
   action("assign", "c3");
   assert.equal(runtime.state().people.find(p => p.id === "p2").courses.includes("c3"), false);

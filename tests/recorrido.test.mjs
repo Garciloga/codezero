@@ -62,6 +62,9 @@ test("recorrido solo cliente: módulos reales aislados por datos ficticios", () 
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width\s*:\s*760px/);
   assert.match(html, /id="content" tabindex="-1"/);
+  assert.match(html, /class="demo-back-mobile"/);
+  assert.match(css, /\.demo-back-mobile\{display:inline-flex/);
+  assert.match(code, /state\.people\.filter\(canViewPerson\)/);
   assert.match(code, /history\.pushState/);
   assert.match(code, /window\.addEventListener\("popstate"/);
   const home = readFileSync(new URL("../app/(public)/page.tsx", import.meta.url), "utf8");

@@ -88,12 +88,13 @@ function academia() {
 }
 
 function equipos() {
-  const active = activePeople(state);
+  const visible = state.people.filter(canViewPerson);
+  const active = visible.filter(person => person.active);
   return heading("Organiza equipos con claridad", "Prueba el flujo de bajas y visualiza cómo se liberaría una licencia al renovar, sin escribir datos reales.", "Gestión · demo") +
     `<div class="grid">${card("Activos", active.length, "Personas habilitadas en este ejemplo")}
-    ${card("Bajas simuladas", state.people.filter(p => !p.active && (p.status === "Baja simulada" || !p.status)).length, "Sin mensajes enviados")}
-    ${card("Invitaciones pendientes", state.people.filter(p => p.status === "Pendiente").length, "Sin correos reales")}
-    ${card("Invitadas en demo", state.people.filter(p => p.status === "Invitado (demo)").length, "Sin crear cuentas reales")}
+    ${card("Bajas simuladas", visible.filter(p => !p.active && (p.status === "Baja simulada" || !p.status)).length, "Sin mensajes enviados")}
+    ${card("Invitaciones pendientes", visible.filter(p => p.status === "Pendiente").length, "Sin correos reales")}
+    ${card("Invitadas en demo", visible.filter(p => p.status === "Invitado (demo)").length, "Sin crear cuentas reales")}
     ${card("Licencias al renovar", active.length, "Capacidad de la siguiente renovación ficticia")}</div>
     <div class="section-heading"><h2>Altas e invitaciones ficticias</h2></div>
     <article class="card"><form id="invite-form" class="fields">
@@ -109,7 +110,7 @@ function equipos() {
     <input type="file" id="roster-file" accept=".csv,text/csv" ${adminOnly() ? "" : "disabled"}></label>
     <p>Solo nombres inventados. Formato: <code>nombre,equipo</code>. Equipos válidos: Customer Success, Comercial u Operaciones. El archivo se procesa exclusivamente en tu navegador.</p></article>
     <div class="section-heading"><h2>Colaboradores de ejemplo</h2></div>
-    <div class="card"><div class="data-list">${state.people.map(p => `<div class="person">
+    <div class="card"><div class="data-list">${visible.map(p => `<div class="person">
       <div><strong>${escapeHTML(p.name)}</strong><span>${escapeHTML(p.role)}</span></div>
       <div><span>${escapeHTML(p.team)}</span></div>
       <div><span class="tag ${p.active ? "" : "off"}">${p.active ? "Activo" : (p.status || "Baja simulada")}</span></div>
@@ -134,8 +135,13 @@ function crm() {
 }
 
 function finanzas() {
-  const preview = billingPreview(state, unitPrice);
-  return heading("Comprende las licencias y sus números", "Ejemplo de facturación con precio ficticio, IVA separado y variación al dar de baja a un empleado. No está vinculado a Stripe ni al SAT.", "Finanzas · demo") +
+  if (role === "Colaborador") {
+    return heading("Finanzas de tu organización", "Esta vista ilustrativa está reservada a administración y líderes de equipo. No se muestran importes para el perfil colaborador.", "Acceso no disponible · demo") +
+      '<article class="card"><h2>Vista no disponible para colaboradores</h2><p>En la aplicación real este acceso dependerá de permisos verificados en el servidor. Aquí solo simulamos la experiencia.</p><button class="button outline" data-route="academia">Volver a Academia</button></article>';
+  }
+  const visibleState = adminOnly() ? state : { ...state, people: state.people.filter(canViewPerson) };
+  const preview = billingPreview(visibleState, unitPrice);
+  return heading("Comprende las licencias y sus números", adminOnly() ? "Ejemplo organizacional de facturación ficticia con IVA separado. No está vinculado a Stripe ni al SAT." : "Cálculo ilustrativo solo para tu equipo de Customer Success. No es un cobro ni refleja precios comerciales.", "Finanzas · demo") +
     `<div class="grid two"><article class="card"><h2>Simulador de renovación</h2><label class="field" for="price">Precio hipotético por licencia (MXN, antes de IVA)
     <input id="price" type="number" inputmode="numeric" min="0" max="100000" step="1" value="${unitPrice}" ${writeAllowed() ? "" : "disabled"}></label><div class="form-actions"><button type="button" class="button" data-action="price" ${writeAllowed() ? "" : "disabled"}>Actualizar simulación</button></div>
     <p>No utiliza ni modifica los precios reales de Garciloga.</p></article>
