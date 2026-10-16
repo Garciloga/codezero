@@ -82,6 +82,10 @@ try {
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
   [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
   "HR administrator cannot authorize Identity acceptance");
+ await denied(()=>db.query(
+  "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
+  [A,employee,prepared.rows[0].request_id,identityInvitation]),
+  "HR administrator cannot forge an Identity invitation handoff link");
  await db.exec("reset role");
  await db.exec("set role service_role");
  await denied(()=>db.query(
