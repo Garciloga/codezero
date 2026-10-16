@@ -55,10 +55,11 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
   }
   async function onCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setBusy(true); setNotice("");
     try {
-      await send("/employees", formBody(event.currentTarget));
-      event.currentTarget.reset();
+      await send("/employees", formBody(form));
+      form.reset();
       setNotice("Expediente creado. La invitación permanece pendiente.");
       setStatus("pending"); setPage(1); setRefresh(value => value + 1);
     } catch (error) { setNotice(String(error)); }
