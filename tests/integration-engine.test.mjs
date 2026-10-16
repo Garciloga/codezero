@@ -206,3 +206,43 @@ test("an expired fenced settlement is reported as unsettled, never succeeded",as
  assert.equal(result[0].status,"unsettled");
  assert.equal((await engine.listRuns("org-a",actor))[0].status,"running");
 });
+
+test("worker deadline shortens action timeout and prevents another handler from starting",async()=>{
+ let invoked=0;
+ const store=createMemoryIntegrationStore();
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{invoked++;return new Promise(()=>{})}},
+   clock:()=>100000,leaseMs:1000,actionTimeoutMs:700,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ const start=Date.now();
+ const first=await engine.processDue({tenantId:"org-a",actor,deadlineAtMs:start+100});
+ assert.equal(first[0].status,"queued");
+ assert.equal(invoked,1);
+ assert.ok(Date.now()-start<350);
+ const skipped=await engine.processDue({tenantId:"org-a",actor,deadlineAtMs:Date.now()+20});
+ assert.deepEqual(skipped,[]);
+ assert.equal(invoked,1);
+ await assert.rejects(engine.processDue({tenantId:"org-a",actor,deadlineAtMs:-3}),
+   {code:"INVALID_INPUT"});
+});
+
+test("deadline already passed returns without claiming due work",async()=>{
+ const store=createMemoryIntegrationStore();
+ let calls=0;
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{calls++}},
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ assert.deepEqual(await engine.processDue({
+   tenantId:"org-a",actor,deadlineAtMs:Date.now()-1,
+ }),[]);
+ assert.equal(calls,0);
+ assert.equal((await engine.listRuns("org-a",actor))[0].status,"queued");
+});
