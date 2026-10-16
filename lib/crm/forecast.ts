@@ -32,6 +32,10 @@ export type CrmCurrencyForecast = {
 };
 
 function amount(value: string | number): bigint {
+  // Numeric values beyond MAX_SAFE_INTEGER may already be rounded by JSON.
+  if (typeof value === "number" && !Number.isSafeInteger(value)) {
+    throw Error("CRM_FORECAST_AMOUNT_UNSAFE");
+  }
   if (!/^(0|[1-9]\d*)$/.test(String(value))) throw Error("CRM_FORECAST_AMOUNT_INVALID");
   return BigInt(value);
 }
