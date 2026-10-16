@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPublicPlans } from "../../../lib/public-plans-server";
-import { planLimit, planPrice } from "../../../lib/public-plans";
+import { getPublicPlans } from "../../../../lib/public-plans-server";
+import { planLimit, planPrice } from "../../../../lib/public-plans";
 import styles from "../showcase.module.css";
 
 export const metadata: Metadata = {

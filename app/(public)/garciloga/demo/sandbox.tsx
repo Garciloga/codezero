@@ -8,8 +8,8 @@ type Area = keyof typeof DEMO_SCENARIOS;
 type StatusFilter = "Todo" | "Pendiente" | "Completado";
 const areas = PRODUCT_AREAS.map(area => area.id) as Area[];
 
-export default function DemoSandbox() {
-  const [area, setArea] = useState<Area>("personas");
+export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
+  const [area, setArea] = useState<Area>(areas.find(candidate => candidate === initialArea) ?? "personas");
   const [filter, setFilter] = useState<StatusFilter>("Todo");
   const [step, setStep] = useState(0);
   const selected = DEMO_SCENARIOS[area];

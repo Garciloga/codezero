@@ -25,6 +25,8 @@ test("demo is explicitly fictional and never calls an API or writes user data", 
   assert.match(page, /datos inventados/);
   assert.match(client, /use client/);
   assert.match(client, /aria-selected/);
+  assert.match(page, /initialArea={query.area}/);
+  assert.match(client, /areas.find\(candidate => candidate === initialArea\)/);
   assert.match(client, /ArrowRight/);
   assert.match(client, /aria-pressed/);
   assert.doesNotMatch(client, /fetch\(|supabase|stripe|localStorage|sessionStorage/i);
@@ -33,6 +35,7 @@ test("demo is explicitly fictional and never calls an API or writes user data", 
 test("marketing plan details come from approved public plan data, never invented prices", () => {
   const plans = file(area + "planes/page.tsx");
   assert.match(plans, /getPublicPlans\(\)/);
+  assert.match(plans, /\.\.\/\.\.\/\.\.\/\.\.\/lib\/public-plans-server/);
   assert.match(plans, /planPrice\(/);
   assert.match(plans, /planes no están disponibles/);
   assert.doesNotMatch(plans, /\/checkout|priceId|stripe/i);
