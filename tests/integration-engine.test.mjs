@@ -132,3 +132,77 @@ test("lease expiry alone prevents stale settlement and exhausted attempt enters 
   assert.equal(dead.leaseUntil,null);
   assert.equal(dead.history.at(-1).type,"dead");
 });
+
+test("invalid later conditions cannot be masked by an early mismatch", async()=>{
+ const {engine}=make();
+ const actor=tenantActor("org-a");
+ await assert.rejects(engine.upsertWorkflow(workflow("org-a",{
+   conditions:[
+     {field:"payload.status",op:"eq",value:"active"},
+     {field:"payload.__proto__",op:"exists",value:true},
+   ],
+ }),actor),{code:"INVALID_INPUT"});
+ assert.throws(()=>matchesConditions([
+   {field:"payload.state",op:"eq",value:"expected"},
+   {field:"payload.anything",op:"unknown",value:123},
+ ],{state:"actual"}),{code:"INVALID_INPUT"});
+});
+
+test("bounded action timeout produces a safe retry while lease remains valid",async()=>{
+ let now=100000;
+ const store=createMemoryIntegrationStore();
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>new Promise(()=>{})},
+   clock:()=>now,leaseMs:1000,actionTimeoutMs:60,baseDelayMs:500,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ const result=await engine.processDue({tenantId:"org-a",actor});
+ assert.equal(result[0].settled,true);
+ assert.equal(result[0].status,"queued");
+ const [run]=await engine.listRuns("org-a",actor);
+ assert.equal(run.lastError,"ACTION_TIMEOUT");
+ assert.equal(run.status,"queued");
+});
+
+test("cancelled action receives abort signal and can be retried",async()=>{
+ const controller=new AbortController();
+ let started;
+ const startedPromise=new Promise(resolve=>{started=resolve});
+ let receivedSignal;
+ const store=createMemoryIntegrationStore();
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async({signal})=>{receivedSignal=signal;started();return new Promise(()=>{})}},
+   clock:()=>100000,leaseMs:1000,actionTimeoutMs:600,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ const active=engine.processDue({tenantId:"org-a",actor,signal:controller.signal});
+ await startedPromise;
+ controller.abort();
+ const result=await active;
+ assert.equal(result[0].status,"queued");
+ assert.equal(receivedSignal.aborted,true);
+ assert.equal((await engine.listRuns("org-a",actor))[0].lastError,"ACTION_CANCELLED");
+});
+
+test("an expired fenced settlement is reported as unsettled, never succeeded",async()=>{
+ const store=createMemoryIntegrationStore();
+ let current=100000;
+ const engine=createIntegrationEngine({
+   store,authorize:({actor,tenantId})=>actor.tenantId===tenantId,
+   handlers:{"mock.record":async()=>{current+=1001}},
+   clock:()=>current,leaseMs:1000,actionTimeoutMs:750,
+ });
+ const actor=tenantActor("org-a");
+ await engine.upsertWorkflow(workflow(),actor);
+ await engine.publish(event(),actor);
+ const result=await engine.processDue({tenantId:"org-a",actor});
+ assert.equal(result[0].settled,false);
+ assert.equal(result[0].status,"unsettled");
+ assert.equal((await engine.listRuns("org-a",actor))[0].status,"running");
+});
