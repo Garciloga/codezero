@@ -273,3 +273,13 @@ test('adoption accepts matching daily cohorts and rounds exact ratios',()=>{
  ],{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'});
  assert.equal(large.adoption.value,100);
 });
+
+test('aggregate adoption cannot conceal an impossible subcohort (>100% active)',()=>{
+ const rows=[
+  row('2026-10-01','daily_active_users',10,ORG,'north'),
+  row('2026-10-01','registered_users',5,ORG,'north'),
+  row('2026-10-01','daily_active_users',0,ORG,'south'),
+  row('2026-10-01','registered_users',95,ORG,'south')
+ ];
+ assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'}),/INCONSISTENT_ADOPTION_COUNTS/);
+});
