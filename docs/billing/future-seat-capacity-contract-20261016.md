@@ -57,3 +57,16 @@ Una vez aprobada la revisión, el borrador SQL define `public.billing_release_re
 **Límite crítico:** SQL **no puede comprobar por sí solo** el estado ni el pago en Stripe. Solo un adaptador backend confiable, todavía pendiente, puede combinar la validación del proveedor, la lectura actual de organización/cliente y la transición transaccional. No habilitar la liberación automática ni tratar este borrador como migración aplicada.
 
 **QA de este ciclo:** 14/14 tests Node locales del nuevo validador PASS y TypeScript PASS, blobs cotejados con GitHub; 19/19 invariantes estáticas de SQL, contratos y fixtures PASS. Los casos PostgreSQL sobre dos tenants, RLS, fecha de evidencia, idempotencia, ownership y capacidad futura **están escritos pero no ejecutados** por ausencia de PGlite/postgres.
+
+
+## Corrección según la semántica oficial de Stripe · 16/10/2026
+
+La API distingue operaciones con efectos distintos:
+- [Release a schedule](https://docs.stripe.com/api/subscription_schedules/release): **mantiene la suscripción vigente** y mueve el vínculo al campo `released_subscription` dejando `subscription=null`. Solo este estado `released`, con `released_subscription` coincidente con la suscripción original, puede considerarse para la revisión de liberación de cupos.
+- [Cancel a schedule](https://docs.stripe.com/api/subscription_schedules/cancel): **puede cancelar de inmediato la suscripción asociada**. Por ello un schedule `canceled` nunca autoriza directamente la liberación de los cupos en el flujo de reducción; requiere un procedimiento separado de recuperación del servicio/pagos.
+
+Se actualizó `verifyStripeTestScheduleCancellation` para **rechazar `status=canceled`**, exigir `status=released`, `subscriptionId=null` y `releasedSubscriptionId` original. Se añadió la verificación de factura vigente con una única línea de precio y cantidad aprobados, importe base de 249 o 699 MXN por licencia y total cobrado concordante. Las promociones/descuentos/facturas complejas no pasan automáticamente.
+
+El borrador SQL registra `SCHEDULE_VERIFIED_RELEASED` como motivo interno, dejando `status='cancelled'` para **la intención local de reducción**, no para la suscripción Stripe. No confundir ambos estados ni activar este RPC sin verificación Stripe Test real.
+
+**Ejecución local en el ciclo:** 21/21 pruebas Node del validador PASS y contrato TypeScript PASS; hashes de los dos archivos cotejados exactamente con los blobs de GitHub. PostgreSQL, RLS, E2E y llamadas Stripe Test reales siguen pendientes.
