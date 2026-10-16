@@ -295,7 +295,8 @@ export async function POST(req: Request) {
         const {data:recorded,error:financeError}=await admin.rpc("finance_record_stripe_invoice",{
           p_invoice_id:statement.invoiceId,p_customer_id:statement.customerId,
           p_total_cents:statement.totalCents,p_base_cents:statement.baseCents,
-          p_tax_cents:statement.taxCents,p_paid_cents:statement.paidCents
+          p_tax_cents:statement.taxCents,p_paid_cents:statement.paidCents,
+          p_payment_review:statement.needsPaymentReview
         });
         if(financeError||recorded!==true)throw Error("STRIPE_FINANCE_LEDGER_UNAVAILABLE");
       }
