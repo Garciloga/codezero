@@ -107,9 +107,14 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
       else if (!["n", "str"].includes(kind)) BAD();
       if (index === 6 && number > 1 && kind === "n" && /^\d+$/.test(value)) {
         const serial = Number(value);
-        if (serial < 1 || serial > 2958465) BAD();
-        value = new Date((use1904 ? Date.UTC(1904,0,1) : Date.UTC(1899,11,30)) + serial * 86400000)
-          .toISOString().slice(0, 10);
+        // The 1900 calendar contains Excel's fictitious 1900-02-29
+        // (serial 60). Dates before it require a different epoch offset.
+        // Excel's 1904 system starts with serial 0 = 1904-01-01.
+        if (!Number.isSafeInteger(serial) || serial > (use1904 ? 2957003 : 2958465) ||
+            (use1904 ? serial < 0 : serial < 1 || serial === 60)) BAD();
+        const epoch = use1904 ? Date.UTC(1904, 0, 1)
+          : Date.UTC(1899, 11, serial < 60 ? 31 : 30);
+        value = new Date(epoch + serial * 86400000).toISOString().slice(0, 10);
       }
       cells[index] = value;
     }
