@@ -197,6 +197,30 @@ try {
       "select * from public.crm_pipeline_summary where organization_id=$1",[orgA]
     ))).rows.length,0);
   });
+  await verified("pipeline filters isolate stage, business type and currency per tenant",async()=>{
+    await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_opportunities(organization_id,account_id,title,stage,opportunity_type,amount_cents,currency,created_by) values($1,$2,'Renovación ganada','won','renewal',12050,'MXN',$3)",
+      [orgA,account,uid(1)]
+    ));
+    const mxn=(await actingAs(uid(1),()=>db.query(
+      "select id,title,amount_cents::text as cents from public.crm_opportunities where organization_id=$1 and stage='won' and opportunity_type='renewal' and currency='MXN'",
+      [orgA]
+    ))).rows;
+    assert.equal(mxn.length,1);
+    assert.equal(mxn[0].cents,"12050");
+    assert.equal((await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as count from public.crm_opportunities where organization_id=$1 and stage='proposal' and opportunity_type='new_business' and currency='USD'",
+      [orgA]
+    ))).rows[0].count,1);
+    assert.equal((await actingAs(uid(4),()=>db.query(
+      "select id from public.crm_opportunities where organization_id=$1 and stage='won' and opportunity_type='renewal' and currency='MXN'",
+      [orgA]
+    ))).rows.length,0);
+  });
+  await denied("CRM opportunity currency constraints reject unsupported ISO codes",()=>actingAs(uid(1),()=>db.query(
+    "insert into public.crm_opportunities(organization_id,account_id,title,amount_cents,currency,created_by) values($1,$2,'Moneda inválida',1234,'EUR',$3)",
+    [orgA,account,uid(1)]
+  )));
   await denied("FK prevents cross-tenant contacts",()=>actingAs(uid(4),()=>db.query(
     "insert into public.crm_contacts(organization_id,account_id,full_name,created_by) values($1,$2,'Intruso',$3)",
     [orgB,account,uid(4)]
