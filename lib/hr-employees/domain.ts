@@ -171,8 +171,35 @@ export class HrEmployeeLedger {
     if (!row || row.organizationId !== organizationId) throw new HrError("HR_NOT_FOUND");
     return row;
   }
+  /**
+   * An in-memory test ledger still needs rollback guarantees. A failed audit
+   * insert or generated identifier must not commit employee state or a batch.
+   * Actual production writes use one PostgreSQL transaction per HR RPC.
+   */
+  private atomic<T>(work: () => T): T {
+    const snapshot = new Map([...this.records].map(([key, value]) =>
+      [key, structuredClone(value)] as const));
+    const auditLength = this.history.length;
+    const licenseLength = this.licenses.length;
+    try { return work(); }
+    catch (error) {
+      this.records.clear();
+      for (const [key, value] of snapshot) this.records.set(key, value);
+      this.history.length = auditLength;
+      this.licenses.length = licenseLength;
+      throw error;
+    }
+  }
+  private uniqueGeneratedId(): string {
+    const candidate = this.makeId();
+    if (!uuid.test(candidate) || this.records.has(candidate) ||
+        this.history.some(event => event.id === candidate) ||
+        this.licenses.some(event => event.id === candidate))
+      throw new HrError("HR_ID_COLLISION");
+    return candidate;
+  }
   private record(actor: HrActor, employee: Employee, action: HrEvent["action"], data: Record<string, unknown>): HrEvent {
-    const event: HrEvent = { id: this.makeId(), organizationId: employee.organizationId, employeeId: employee.id,
+    const event: HrEvent = { id: this.uniqueGeneratedId(), organizationId: employee.organizationId, employeeId: employee.id,
       actorId: actor.userId, action, occurredAt: this.now(), version: employee.version, data };
     this.history.push(event);
     return event;
@@ -196,17 +223,14 @@ export class HrEmployeeLedger {
     this.access(actor, organizationId, "hr:write");
     const input = validateEmployee(payload);
     this.ensureUnique(organizationId, input);
-    const stamp = this.now(), id = this.makeId();
-    if (!uuid.test(id) || this.records.has(id)) throw new HrError("HR_ID_COLLISION");
+    const stamp = this.now(), id = this.uniqueGeneratedId();
     const employee: Employee = { ...input, id, organizationId, status: "pending", invitationStatus: "prepared",
       version: 1, createdAt: stamp, updatedAt: stamp, terminationDate: null,
       terminationReason: null, licenseReleaseOnRenewal: false };
     // Build the audit entry BEFORE inserting the employee, avoiding partial
     // records if the ID generator fails while creating an audit identifier.
-    const eventId = this.makeId();
-    if (!uuid.test(eventId) || eventId === id ||
-        this.history.some(entry => entry.id === eventId))
-      throw new HrError("HR_ID_COLLISION");
+    const eventId = this.uniqueGeneratedId();
+    if (eventId === id) throw new HrError("HR_ID_COLLISION");
     const event: HrEvent = {
       id: eventId, organizationId, employeeId: id, actorId: actor.userId,
       action: "created", occurredAt: stamp, version: 1, data: { source: "individual" },
@@ -220,6 +244,7 @@ export class HrEmployeeLedger {
     this.access(actor, organizationId, "hr:write");
     const preview = previewEmployeeCsv(csv, this.list(actor, organizationId));
     if (preview.errors.length) throw new HrError("HR_IMPORT_REQUIRES_CORRECTION");
+    if (!preview.valid.length) throw new HrError("HR_IMPORT_EMPTY");
     // An injected ID failure or mid-batch collision must never commit half a batch.
     // The ledger is synchronous; roll back records and append-only test events together.
     const created: Employee[] = [];
@@ -244,18 +269,22 @@ export class HrEmployeeLedger {
     this.ensureUnique(organizationId, next, employeeId);
     const changed = allow.filter(key => row[key as keyof EmployeeInput] !== next[key as keyof EmployeeInput]);
     if (!changed.length) return structuredClone(row);
-    Object.assign(row, next, { version: row.version + 1, updatedAt: this.now() });
-    // Deliberately record changed field names, not sensitive old/new PII values.
-    this.record(actor, row, "updated", { fields: changed });
-    return structuredClone(row);
+    return this.atomic(() => {
+      Object.assign(row, next, { version: row.version + 1, updatedAt: this.now() });
+      // Deliberately record changed field names, not sensitive old/new PII values.
+      this.record(actor, row, "updated", { fields: changed });
+      return structuredClone(row);
+    });
   }
   activate(actor: HrActor, organizationId: string, employeeId: string, version: number): Employee {
     const row = this.owned(actor, organizationId, employeeId, "hr:write");
     if (row.version !== version) throw new HrError("HR_VERSION_CONFLICT");
     if (row.status !== "pending" || row.invitationStatus !== "accepted") throw new HrError("HR_NOT_READY_FOR_ACTIVATION");
-    row.status = "active"; row.version++; row.updatedAt = this.now();
-    this.record(actor, row, "activated", {});
-    return structuredClone(row);
+    return this.atomic(() => {
+      row.status = "active"; row.version++; row.updatedAt = this.now();
+      this.record(actor, row, "activated", {});
+      return structuredClone(row);
+    });
   }
   // Fail closed: only a trusted Identity adapter can validate its opaque proof.
   // Verifier must be bound server-side; defaults to rejecting every receipt.
@@ -277,9 +306,11 @@ export class HrEmployeeLedger {
         !receipt.verifierToken || !this.verifyIdentityAcceptance(receipt)) {
       throw new HrError("HR_IDENTITY_PROOF_REQUIRED");
     }
-    row.invitationStatus = "accepted"; row.version++; row.updatedAt = this.now();
-    this.record(actor, row, "updated", { fields: ["invitationStatus"] });
-    return structuredClone(row);
+    return this.atomic(() => {
+      row.invitationStatus = "accepted"; row.version++; row.updatedAt = this.now();
+      this.record(actor, row, "updated", { fields: ["invitationStatus"] });
+      return structuredClone(row);
+    });
   }
   requestInvitations(actor: HrActor, organizationId: string, ids: readonly string[]): { employeeId: string; email: string; requestId: string }[] {
     this.access(actor, organizationId, "hr:invite");
@@ -287,11 +318,11 @@ export class HrEmployeeLedger {
       throw new HrError("HR_INVITATION_BATCH_INVALID");
     const rows = ids.map(id => this.owned(actor, organizationId, id, "hr:invite"));
     if (rows.some(row => row.status !== "pending" || row.invitationStatus !== "prepared")) throw new HrError("HR_INVITATION_STATE");
-    return rows.map(row => {
+    return this.atomic(() => rows.map(row => {
       row.invitationStatus = "requested"; row.version++; row.updatedAt = this.now();
       const event = this.record(actor, row, "invitation_requested", {});
       return { employeeId: row.id, email: row.email, requestId: event.id };
-    });
+    }));
   }
   terminate(actor: HrActor, organizationId: string, employeeId: string,
             expectedVersion: number, reason: TerminationReason, effectiveDate: string): Employee {
@@ -300,23 +331,27 @@ export class HrEmployeeLedger {
     if (row.status !== "active" || !reasons.includes(reason)) throw new HrError("HR_TERMINATION_INVALID");
     const on = date(effectiveDate);
     if (on < row.startDate) throw new HrError("HR_TERMINATION_BEFORE_HIRE");
-    row.status = "inactive"; row.terminationDate = on; row.terminationReason = reason;
-    row.licenseReleaseOnRenewal = true; row.version++; row.updatedAt = this.now();
-    const event = this.record(actor, row, "terminated", { reason, effectiveDate: on, licensePolicy: "release_at_renewal" });
-    this.licenses.push({ id: this.makeId(), organizationId, employeeId, event: "release_at_renewal",
-      occurredAt: event.occurredAt, sourceEventId: event.id });
-    return structuredClone(row);
+    return this.atomic(() => {
+      row.status = "inactive"; row.terminationDate = on; row.terminationReason = reason;
+      row.licenseReleaseOnRenewal = true; row.version++; row.updatedAt = this.now();
+      const event = this.record(actor, row, "terminated", { reason, effectiveDate: on, licensePolicy: "release_at_renewal" });
+      this.licenses.push({ id: this.uniqueGeneratedId(), organizationId, employeeId, event: "release_at_renewal",
+        occurredAt: event.occurredAt, sourceEventId: event.id });
+      return structuredClone(row);
+    });
   }
   reactivate(actor: HrActor, organizationId: string, employeeId: string, expectedVersion: number): Employee {
     const row = this.owned(actor, organizationId, employeeId, "hr:write");
     if (row.version !== expectedVersion) throw new HrError("HR_VERSION_CONFLICT");
     if (row.status !== "inactive") throw new HrError("HR_REACTIVATION_INVALID");
-    row.status = "active"; row.terminationDate = null; row.terminationReason = null;
-    row.licenseReleaseOnRenewal = false; row.version++; row.updatedAt = this.now();
-    const event = this.record(actor, row, "reactivated", { licensePolicy: "cancel_release" });
-    this.licenses.push({ id: this.makeId(), organizationId, employeeId, event: "cancel_release",
-      occurredAt: event.occurredAt, sourceEventId: event.id });
-    return structuredClone(row);
+    return this.atomic(() => {
+      row.status = "active"; row.terminationDate = null; row.terminationReason = null;
+      row.licenseReleaseOnRenewal = false; row.version++; row.updatedAt = this.now();
+      const event = this.record(actor, row, "reactivated", { licensePolicy: "cancel_release" });
+      this.licenses.push({ id: this.uniqueGeneratedId(), organizationId, employeeId, event: "cancel_release",
+        occurredAt: event.occurredAt, sourceEventId: event.id });
+      return structuredClone(row);
+    });
   }
   audit(actor: HrActor, organizationId: string, employeeId?: string): HrEvent[] {
     this.access(actor, organizationId, "hr:read");
