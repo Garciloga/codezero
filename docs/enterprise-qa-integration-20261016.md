@@ -76,3 +76,14 @@ The current branch preview service-side `SUPABASE_SECRET_KEY` returns **HTTP 401
 - `scripts/enterprise-qa-browser-e2e.mjs`: opt-in real Chromium/Firefox/WebKit check, desktop/mobile, network restrictions, JavaScript error detection. **Created; not yet executed against the protected preview.**
 - `.github/workflows/enterprise-qa-e2e.yml`: manual-only CI. GitHub Actions hosted runners remain unavailable for the private repo. It does not auto-run or deploy.
 - Vercel SSO was preserved. A temporary share URL used for HTTP testing was revoked. No production aliases, data, Stripe Live configuration, or source branch outside the QA PR were changed.
+
+## Ciclo adicional E2E · 16 octubre 2026 · comprobado
+
+- **Supabase QA público, HTTP real:** `GET /auth/v1/health` → **200**; `GET /rest/v1/profiles` → **401** (`42501`); `POST /rest/v1/rpc/accept_company_invitation` sin sesión → **401** (`42501`); `GET /rest/v1/levels` sin sesión → **401** (`42501`, observación pendiente de contrastar con la política del catálogo). Estos resultados muestran controles de acceso anon, **no demuestran aislamiento entre dos sesiones autenticadas**.
+- **Fixture Auth protegido:** la herramienta denegó el intento de preparar credenciales/usuarios ficticios. No se ejecutó ni se eludió el bloqueo; consulta posterior confirmó **cero usuarios `qa-%@codezero.example.test`**.
+- **Nuevo código** en `scripts/enterprise-qa-auth-probes.mjs` y `tests/enterprise-qa-auth-probes.test.mjs` con guard del ref Supabase QA y tests negativos que detectan exposición de RPC o perfiles. `scripts/enterprise-qa-build.mjs` agrupa test gates, typecheck y Next.js build para respetar límite de 256 caracteres del buildCommand de Vercel.
+- **Preview verificada nueva:** deployment `dpl_EBz7h1hcQ98Dw7bieSFUjkJdWVqN`, SHA `7ac7c83d45a3ac0ae670d317831950215d2f9de5`, **READY**, 27 tests automáticos Node que se observaron como PASS y cero FAIL, compile y typecheck completados. Son pruebas automáticas deterministas/mock, no E2E de navegador autenticado.
+- **Health real tras nueva preview:** `GET /api/health` continúa en **503** (`database:false`); `GET /login` responde **200**. La credencial privilegiada QA sigue bloqueando operaciones server-side y necesita intervención segura fuera de Git/Notion (ver [issue #130](https://github.com/Garciloga/codezero/issues/130)).
+- **Matriz mínima explícita:** [35 escenarios E2E por 10 frentes + transversales](https://github.com/Garciloga/codezero/blob/qa/enterprise-integrated-20261016/docs/enterprise-e2e-coverage-20261016.md). Estado: **0/35 completos certificados**. Es la línea base de aceptación propuesta, no el universo total de regresión.
+- No se modificó producción, PR #76, Stripe Live, ni se ejecutaron altas de prueba persistentes. La rama de QA sigue sin autodespliegues y PR #129 permanece Draft.
+
