@@ -163,6 +163,25 @@ try {
     assert.equal(second,account);
     assert.equal((await actingAs(uid(1),()=>db.query("select id from public.crm_accounts"))).rows.length,1);
   });
+  await verified("disqualified lead cannot be converted or create customer records",async()=>{
+    const rejected=(await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Sin encaje','Persona Nuevo',$2) returning id",
+      [orgA,uid(1)]
+    ))).rows[0].id;
+    await actingAs(uid(1),()=>db.query(
+      "update public.crm_leads set status='disqualified' where organization_id=$1 and id=$2",[orgA,rejected]
+    ));
+    await denied("disqualified lead conversion is forbidden",()=>actingAs(uid(1),()=>db.query(
+      "select public.crm_convert_lead($1,$2)",[orgA,rejected]
+    )));
+    assert.equal((await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as amount from public.crm_accounts where organization_id=$1",[orgA]
+    ))).rows[0].amount,1);
+  });
+  await denied("converted lead cannot revert to an unconverted status",()=>actingAs(uid(1),()=>db.query(
+    "update public.crm_leads set status='qualified' where organization_id=$1 and id=$2",
+    [orgA,lead]
+  )));
   await verified("pipeline view preserves exact decimal types and tenant isolation",async()=>{
     await actingAs(uid(1),()=>db.query(
       "insert into public.crm_opportunities(organization_id,account_id,title,stage,amount_cents,currency,opportunity_type,created_by) values($1,$2,'New order','proposal',25000,'USD','new_business',$3)",
