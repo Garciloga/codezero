@@ -100,12 +100,12 @@
 .recordHeading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:27px 0 15px}
 .recordHeading h4{margin:0;font-size:16px}
 .filterGroup{display:flex;gap:5px;flex-wrap:wrap}
-.filterGroup button{cursor:pointer;border:1px solid #d4e2d9;background:white;border-radius:100px;min-height:38px;padding:8px 12px;color:#496557;font-size:12px}
+.filterGroup button{cursor:pointer;border:1px solid #d4e2d9;background:white;border-radius:100px;min-height:44px;padding:10px 12px;color:#496557;font-size:12px}
 .filterGroup button[aria-pressed=true]{background:#193f34;color:white}
 .recordList{list-style:none;padding:0;margin:0;border:1px solid var(--g-border);border-radius:13px;overflow:hidden}
 .recordList li{display:flex;align-items:center;gap:16px;padding:17px;border-bottom:1px solid #e3eae3;min-width:0}
 .recordList li:last-child{border-bottom:0}
-.recordGlyph{flex:none;width:33px;height:33px;border-radius:8px;display:grid;place-items:center;background:#e9f2e8;color:#44795b}
+.recordGlyph{flex:none;width:33px;height:33px;border-radius:8px;display:grid;place-items:center;background:#e9f2e8;color:#356b4c}
 .recordDetail{flex:1;display:grid;gap:5px;min-width:0}
 .recordDetail strong{font-size:13px;overflow-wrap:anywhere}
 .recordDetail small{font-size:11px;color:#67796e;overflow-wrap:anywhere}
@@ -132,7 +132,7 @@
 .contactCard p:not(.eyebrow){line-height:1.8;color:#597267}
 .contactLinks{display:grid;gap:14px}
 .contactLinks a{text-decoration:underline;color:#21573e}
-.legalStrip{padding:17px 25px;border-top:1px solid var(--g-border);text-align:center;font-size:11px;line-height:1.7;color:#687b70;background:#eaf0e6}
+.legalStrip{padding:17px 25px;border-top:1px solid var(--g-border);text-align:center;font-size:11px;line-height:1.7;color:#536b5e;background:#eaf0e6}
 .scope :is(a,button,[tabindex="0"]):focus-visible{outline:3px solid #247c52;outline-offset:3px}
 @media(max-width:1000px){.localNav{flex-direction:column;align-items:flex-start}.moduleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;min-height:0;padding-top:58px}.heroPanel{max-width:690px;transform:none}}
 @media(max-width:650px){.localNav,.main{padding-left:16px;padding-right:16px}.navItems{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:6px}.navItems a{white-space:nowrap}.hero{padding:50px 0 45px;gap:27px}.hero h1{font-size:clamp(2.8rem,11vw,4rem)}.previewBody{padding:15px}.moduleGrid,.featureRow,.plansGrid,.contactGrid,.metricGrid{grid-template-columns:1fr}.moduleCard{min-height:auto}.moduleCard h3{margin-top:20px}.ctaPanel{padding:30px;flex-direction:column;align-items:flex-start}.featureRow{padding:25px}.featureAside{border-left:0;border-top:1px solid var(--g-border);padding:25px 0 0}.guide{flex-direction:column;align-items:stretch;padding:20px}.guideControls{width:100%}.guideControls button{flex:1}.demoContent{padding:19px 14px}.demoTabs{padding:12px}.demoTabs button{flex:1 1 calc(50% - 8px)}.demoTopline{flex-wrap:wrap}.recordList li{flex-wrap:wrap}.recordDetail{flex-basis:calc(100% - 65px)}.pending,.completed{margin-left:48px}.contactCard{padding:26px}}

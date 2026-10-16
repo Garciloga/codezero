@@ -317,3 +317,30 @@ test("optional browser QA cannot target external hosts without explicit opt-in",
   assert.doesNotMatch(qa, /fetch\(|\/api\/stripe|\/api\/auth/);
   assert.match(doc, /NO ejecutada|NO ejecutadas|todavía NO ejecutada/i);
 });
+
+
+test("all explicit foreground/background pairs in the scoped stylesheet meet WCAG AA", () => {
+  const css = file(area + "showcase.module.css");
+  const failures = [];
+  for (const [,selector,body] of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+    const colors = [...body.matchAll(/(?:^|;)\s*color:\s*(#[0-9a-fA-F]{6})/g)];
+    const backgrounds = [...body.matchAll(/(?:^|;)\s*background(?:-color)?:\s*(#[0-9a-fA-F]{6})/g)];
+    if (!colors.length || !backgrounds.length) continue;
+    const foreground = colors.at(-1)[1];
+    const background = backgrounds.at(-1)[1];
+    if (contrastRatio(foreground, background) < 4.5) {
+      failures.push(selector.trim() + ": " + foreground + " on " + background);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test("browser QA blocks HTTP mutations before the first page load", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const routePosition = qa.indexOf('page.route("**/*"');
+  const navigatePosition = qa.indexOf('page.goto(');
+  assert.ok(routePosition >= 0 && navigatePosition > routePosition);
+  assert.match(qa, /"GET", "HEAD", "OPTIONS"/);
+  assert.match(qa, /route\.abort\("blockedbyclient"\)/);
+  assert.match(qa, /await route\.continue\(\)/);
+});

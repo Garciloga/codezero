@@ -28,6 +28,16 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 850 },
       reducedMotion: "reduce", locale: "es-MX" });
+    // Block *every* HTTP mutation, even if a shared layout later adds analytics.
+    // Intercept before the first navigation; never allow requests to update test data.
+    await page.route("**/*", async route => {
+      const method = route.request().method();
+      if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+        await route.abort("blockedbyclient");
+        return;
+      }
+      await route.continue();
+    });
     for (const width of widths) {
       await page.setViewportSize({ width, height: 850 });
       for (const path of urls) {
