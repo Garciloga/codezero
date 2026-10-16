@@ -111,6 +111,19 @@ try {
   [A,employee,prepared.rows[0].request_id,identityInvitation]);
  check(linkedAgain.rows[0].id===identityInvitation,
   "same Identity-to-HR invitation link is idempotent");
+ await db.exec("reset role");
+ await db.query(
+  "insert into public.organization_invitations(id,organization_id,email,accepted_user_id,accepted_at) values($1,$2,$3,$4,now())",
+  [uuid(952),A,"ana@example.com",verified]);
+ await db.exec("set role service_role");
+ await denied(()=>db.query(
+  "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
+  [A,employee,prepared.rows[0].request_id,uuid(952)]),
+  "linked Identity invitation cannot be silently replaced");
+ await denied(()=>db.exec("delete from public.hr_identity_invitation_links"),
+  "committed Identity-to-HR invitation provenance cannot be deleted");
+ await denied(()=>db.exec("update public.hr_identity_invitation_links set created_at=now()"),
+  "committed Identity-to-HR invitation provenance cannot be rewritten");
  await denied(()=>db.query(
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
   [A,employee,uuid(997),identityInvitation]),
