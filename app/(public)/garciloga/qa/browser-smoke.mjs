@@ -136,6 +136,13 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       currentPath = "/garciloga/recorrido?etapa=solucion";
       await page.goto(url.origin + currentPath);
       assert.ok(await page.getByRole("heading", { name: "Una incidencia requiere atención" }).isVisible());
+      const stageButtons = page.locator('ol[aria-label="Etapas del recorrido"] button');
+      await stageButtons.last().focus();
+      await page.keyboard.press("Home");
+      assert.equal(new URL(page.url()).searchParams.get("etapa"), "equipo");
+      assert.ok(await stageButtons.first().evaluate(el => el === document.activeElement));
+      await page.keyboard.press("ArrowLeft");
+      assert.equal(new URL(page.url()).searchParams.get("etapa"), "solucion");
       currentPath = "/garciloga/demo?area=soporte";
       await page.goto(url.origin + currentPath);
       assert.equal(await page.getByRole("tab", { name: "Soporte" }).getAttribute("aria-selected"), "true");

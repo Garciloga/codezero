@@ -580,3 +580,20 @@ test("axe results record every WCAG A and AA violation without inflating route v
   assert.match(docs, /Todas/);
   assert.match(docs, /minor, moderate, serious o critical/);
 });
+
+
+test("story stages support arrow, Home and End keyboard navigation with focus tracking", () => {
+  const story = file(area + "recorrido/story.tsx");
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(story, /function onStageKey\(event: KeyboardEvent<HTMLButtonElement>, index: number\)/);
+  assert.match(story, /"ArrowRight" \|\| event\.key === "ArrowDown"/);
+  assert.match(story, /"ArrowLeft" \|\| event\.key === "ArrowUp"/);
+  assert.match(story, /event\.key === "Home"/);
+  assert.match(story, /event\.key === "End"/);
+  assert.match(story, /event\.preventDefault\(\)/);
+  assert.match(story, /onKeyDown=\{event => onStageKey\(event, index\)\}/);
+  assert.match(story, /\.focus\(\)/);
+  assert.match(qa, /stageButtons\.last\(\)\.focus\(\)/);
+  assert.match(qa, /keyboard\.press\("Home"\)/);
+  assert.match(qa, /keyboard\.press\("ArrowLeft"\)/);
+});

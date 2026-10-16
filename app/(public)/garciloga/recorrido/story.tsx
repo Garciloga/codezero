@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { STORY_STEPS } from "./content";
 import styles from "../showcase.module.css";
@@ -23,6 +23,18 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
     setMode("observacion");
   }
 
+  function onStageKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next = index;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % STORY_STEPS.length;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + STORY_STEPS.length - 1) % STORY_STEPS.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = STORY_STEPS.length - 1;
+    else return;
+    event.preventDefault();
+    selectStep(next);
+    event.currentTarget.closest("ol")?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
+  }
+
   return <section aria-label="Recorrido ilustrativo de Garciloga" className={styles.journeyShell}>
     <div className={styles.journeyIntro}>
       <p><span className={styles.journeyBadge}>Sin datos reales</span> Este recorrido presenta cuatro pantallas independientes conectadas únicamente por una historia ficticia.</p>
@@ -33,7 +45,8 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
     <ol className={styles.journeySteps} aria-label="Etapas del recorrido">
       {STORY_STEPS.map((item, index) => (
         <li key={item.id}>
-          <button type="button" onClick={() => selectStep(index)} aria-current={index === active ? "step" : undefined}>
+          <button type="button" onClick={() => selectStep(index)} onKeyDown={event => onStageKey(event, index)}
+            aria-current={index === active ? "step" : undefined}>
             <span className={styles.journeyStepNumber}>ETAPA 0{index + 1}</span>
             <span className={styles.journeyStepName}>{item.module}</span>
           </button>
