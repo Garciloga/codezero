@@ -1,0 +1,43 @@
+# Billing · contrato de reducción diferida de licencias · 2026-10-16
+
+Estado: **BORRADOR, NO ACTIVADO**. Rama propia `workstream/billing-stripe`. Sin merge, despliegue, migración ni operaciones de cobro.
+
+## Decisión comercial vigente
+
+- Starter MXN 249 por usuario/mes, Pro MXN 699 por usuario/mes; mínimo **5** seats para equipos.
+- La baja de un empleado no reembolsa el periodo ya facturado. Una reducción **expresamente autorizada** de capacidad puede surtir efecto en la próxima renovación **elegible** sin prorrateo.
+- Si la factura siguiente ya está finalizada, la fecha efectiva debe ser la renovación posterior que el adaptador de Stripe compruebe sin inventar fechas.
+- Reducciones por debajo de cinco: **bloqueadas** hasta otra decisión comercial; no trasladar silenciosamente a un plan de tres.
+- Todos los importes se cotizan como base MXN. El impuesto aplicable es una decisión fiscal separada: si no está resuelto, no se debe fingir un total final.
+- MXN 5 por evaluación es **costo interno**, nunca cargo automático por evaluación.
+
+## Frontera entre Recursos Humanos / Identidad y Billing
+
+El productor de RH entrega un evento verificable (no instrucciones directas a Stripe) con `event_id`, `organization_id`, `employee_id`, `employment_status`, `effective_at`, `organization_revision` y `emitted_at`. El backend de Billing consulta la fuente de verdad y contabiliza la ocupación de seats **después de materializada** la baja. Identidad decide suspensión/revocación del acceso desde la fecha efectiva; Billing no administra credenciales.
+
+Requisito indispensable para el consumidor (a implementar): comprobar firma/autenticación del origen, rol organizacional autorizado para la solicitud de reducción, pertenencia de empresa a suscripción/customer Stripe, orden del evento por revisión, idempotencia persistente con `UNIQUE(organization_id,event_id)`, bloqueo/compare-and-swap de cantidad, y auditoría. No confiar en un `occupiedSeats` recibido de un cliente ni en un `employee_id` sin pertenencia verificada. Prohibido añadir campos de RH a Billing por modificación del módulo ajeno.
+
+## Implementación actual en esta rama
+
+- `lib/billing/renewal-seats.ts`: planificador puro para reducción diferida, cotización base, impuesto explícito y costo interno de evaluaciones. Exige mínimo de cinco, no menos de ocupados, no pago pendiente, no aumentar por flujo de bajas; jamás ejecuta Stripe.
+- `tests/billing-renewal-seats.test.mjs`: regresiones de 7→5 Starter/Pro, 5→3 rechazado, autorización pendiente, fechas de factura ya cerrada, pagos pendientes, tenant inválido, presupuestos, costos e idempotencia determinista.
+- Prueba local aislada Node v22.16.0 con `--experimental-strip-types` y **constantes de referencia que coinciden con el repositorio principal**: 10/10 PASS. Typecheck del módulo aislado con `tsc` PASS. **Esto NO certifica npm test sobre el checkout existente, base PostgreSQL, Stripe ni E2E.**
+
+## Stripe Test · inventario consultado en modo lectura
+
+- Contexto `acct_1UNXye2M1CexOW4y`, `livemode=false`.
+- Precios de prueba activos: Starter 24900 centavos MXN `price_1UR0uN2M1CexOW4ywCNnhKB2` y Pro 69900 `price_1UR0uX2M1CexOW4ys8HHMDD3`, ambos mensuales y licenciados.
+- Tres suscripciones de prueba registradas (dos activas y una `incomplete_expired`). Tres Checkout Sessions de prueba abiertas en el inventario, **no son pagos procesados por este frente**.
+- Webhook endpoints registrados en Stripe Test: **0**. Una sesión inspeccionada tiene `status=open`, `payment_status=unpaid`, un seat Pro; no evidencia pago.
+- **0** cobros, **0** cambios de precio, **0** suscripciones creadas por este frente, **0** webhooks firmados recibidos/comprobados.
+
+## Puertas pendientes para integrar el contrato
+
+1. Adaptador server-side exclusivo Billing que valide autorización e identidad organizacional; una petición de baja de RH **no** debe reducir cupos por sí sola.
+2. Persistir solicitud/fecha/estado en SQL propio de Billing con outbox, unicidad y concurrencia; probar en PostgreSQL desechable independiente, sin Supabase QA compartido.
+3. Reconciliar con el endpoint actual `/api/stripe/seats` (hoy rechaza reducción y usa prorrateo inmediato) y los borradores PR #59, #80, #82 **sin editar sus ramas ni tocar #76**.
+4. Implementar una mutación Stripe Test con `proration_behavior=none` efectivamente programada para el periodo elegible; comparar previews/invoices con el cálculo antes de autorizar.
+5. Ejecutar Checkout + webhook **firmado** en preview aislada con Stripe Test, retries, eventos atrasados, errores, pagos fallidos, renovaciones, dos tenants, y rollback.
+6. Resolver impuestos/CFDI y revisar visualmente el precio total previo a autorizar un cobro. No activar venta Live hasta QA integral y autorización explícita.
+
+**Checkpoint**: continuar exclusivamente en `workstream/billing-stripe`; ver el último commit de esa rama. No declarar 100 % de Billing con los tests de este paquete.
