@@ -21,7 +21,10 @@ create trigger hr_identity_invitation_links_immutable
   for each row execute function public.hr_deny_historical_mutation();
 
 alter table public.hr_identity_invitation_links enable row level security;
-revoke all on public.hr_identity_invitation_links from public,anon,authenticated;
+-- Supabase often grants service_role table privileges by default. Deny direct
+-- DML even to this integration role; its only permitted write path is the
+-- SECURITY DEFINER RPC with employee/intention/Identity validation.
+revoke all on public.hr_identity_invitation_links from public,anon,authenticated,service_role;
 -- No policies for authenticated users: there is no client-side read/write API.
 
 create function public.hr_link_identity_invitation(
