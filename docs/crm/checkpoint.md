@@ -131,3 +131,30 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 5. Considerar cola/programación propia solo cuando haya entorno CRM aislado, autorización de ejecución periódica y validaciones de reintentos; no configurar cron de otros frentes.
 6. Mantener este checkpoint en esta misma rama. La definición de 100% NO está cumplida.
 
+
+## Continuación CRM · ciclo de forecast y paginación (2026-10-16)
+
+### Estado real recuperado
+- Punto de partida verificado: `workstream/crm-enterprise@abd1ac991fffdf3c99d5670b5303e58fe9cbcc1a`, con 47 commits exclusivos frente a `main`.
+- Última SHA de código previa a este checkpoint: `d39cc3e2361e8a80e125afecf9c240523febd991`, **54 commits adelante, 0 atrás** y 19 archivos exclusivos CRM.
+- No se modificaron PR #76, `main`, otros frentes, Vercel, producción ni Supabase QA compartido.
+
+### Desarrollo guardado en este ciclo
+- `lib/crm/forecast.ts`: sumas exactas con `BigInt` en centavos, separación estricta MXN/USD, probabilidades ilustrativas explícitas por etapa, distinción abierta/ganada/perdida y rechazo de entradas monetarias o contadores no seguros.
+- `tests/crm-forecast.test.mjs`: validación de etapas, moneda, centavos exactos por encima de `Number.MAX_SAFE_INTEGER`, rechazo de números inseguros y de nombres de etapas/currencies no válidas.
+- `app/crm/page.tsx`: visualización del forecast ilustrativo, formato monetario exacto, corrección de etiqueta `done` duplicada, paginación acotada de 100 registros por sección con navegación.
+- La presentación explica que la ponderación por etapas **no es forecast comercial aprobado**, ni predicción estadística validada. Reporte de pipeline usa la vista global por etapa/moneda; las métricas de actividad siguen siendo de página.
+
+### Verificaciones realmente ejecutadas
+- Se recuperaron los cuerpos actuales de `lib/crm/forecast.ts` mediante el conector GitHub y se ejecutaron **10 aserciones V8**, retirando anotaciones de TypeScript *solo en memoria*: PASS 10/10. Verificadas: importe abierto/ponderado, ganadas/perdidas, separación de monedas, `BigInt`, formato y rechazo de entradas inseguras.
+- Esto **no** equivale a ejecutar las pruebas Node del repositorio, typecheck integral, build Next, PostgreSQL PGlite/RLS, UI/E2E ni comprobación de navegadores. Todos esos gates permanecen ABIERTOS.
+- Se verificó que solo existen proyectos Supabase de producción (`codezero`) y QA compartido (`garciloga-qa`), sin ramas de desarrollo existentes; **no existe una base CRM aislada autorizada para aplicar SQL**.
+- Se comprobó que el contenedor de trabajo no resuelve github.com para un clone autenticado; no se ha creado un worktree Git físico. El aislamiento es mediante rama remota exclusiva y comparación de cambios.
+
+### Pendientes prioritarios para próxima continuación
+1. Obtener ambiente local/container con checkout privado autenticado y dependencias del repositorio **sin afectar main**. Ejecutar `npm test` y `node scripts/crm-db-check.mjs` con PostgreSQL desechable, `npm run typecheck`, `npm run build`; corregir solo CRM.
+2. Ejecutar pruebas reales de RLS de las seis migraciones, conversión de leads, emisión de playbooks idempotentes, evidencia inmutable y aislamiento organización A/B. Hasta entonces **no aplicar a QA compartido**.
+3. Pruebas E2E web, accesibilidad, concurrencia, volumen y CSV; asegurar métricas correctas con paginación/monedas.
+4. Ampliar filtrado/búsqueda con límites y contratos de integración propios del CRM; no introducir implementaciones de BI, soporte, identidad o notificaciones.
+5. Registrar resultados por SHA en este checkpoint. **No declarar 100% ni responder `terminado`** hasta aprobar todos los flujos y gates.
+
