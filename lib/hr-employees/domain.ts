@@ -177,6 +177,7 @@ export class HrEmployeeLedger {
     const input = validateEmployee(payload);
     this.ensureUnique(organizationId, input);
     const stamp = this.now(), id = this.makeId();
+    if (!uuid.test(id) || this.records.has(id)) throw new HrError("HR_ID_COLLISION");
     const employee: Employee = { ...input, id, organizationId, status: "pending", invitationStatus: "prepared",
       version: 1, createdAt: stamp, updatedAt: stamp, terminationDate: null,
       terminationReason: null, licenseReleaseOnRenewal: false };
@@ -189,8 +190,17 @@ export class HrEmployeeLedger {
     this.access(actor, organizationId, "hr:write");
     const preview = previewEmployeeCsv(csv, this.list(actor, organizationId));
     if (preview.errors.length) throw new HrError("HR_IMPORT_REQUIRES_CORRECTION");
-    // Validate the entire import before any mutation (no partial commits).
-    const created = preview.valid.map(item => this.create(actor, organizationId, item));
+    // An injected ID failure or mid-batch collision must never commit half a batch.
+    // The ledger is synchronous; roll back records and append-only test events together.
+    const created: Employee[] = [];
+    const checkpoint = this.history.length;
+    try {
+      for (const item of preview.valid) created.push(this.create(actor, organizationId, item));
+    } catch (error) {
+      for (const row of created) this.records.delete(row.id);
+      this.history.length = checkpoint;
+      throw error;
+    }
     return { created, preview };
   }
   patch(actor: HrActor, organizationId: string, employeeId: string,
