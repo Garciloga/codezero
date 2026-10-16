@@ -120,3 +120,19 @@ La restricción de red a los hosts de la propia QA y Supabase QA, más el bloque
 **Límite reconocido:** el runner E2E consolidado `scripts/enterprise-qa-public-acceptance.mjs` se añadió y se separó en modalidades `metadata`, `demo`, `mobile`, pero su ejecución encadenada no fue estable en la VM efímera: Chromium se cerró inesperadamente después de varias navegaciones. Las comprobaciones **directas independientes** arriba sí quedaron verificadas. La nueva suite completa y su flujo GitHub Actions **no están aprobados por ejecución remota**; hay que estabilizar el runner. No se invocaron pagos ni Auth de cuentas reales.
 
 **Gate global todavía bloqueado:** `GET /api/health` sigue en HTTP **503**, `database:false`, por la credencial privilegiada Supabase QA que respondió 401 (Issue [#130](https://github.com/Garciloga/codezero/issues/130)). Así que el inventario permanece **0/35 E2E empresariales certificados**, aunque **PUB-01, PUB-02, PUB-03** tienen cobertura pública funcional real favorable. No modificar el criterio de aceptación para maquillar el porcentaje. Matriz: [docs/enterprise-e2e-coverage-20261016.md](https://github.com/Garciloga/codezero/blob/qa/enterprise-integrated-20261016/docs/enterprise-e2e-coverage-20261016.md).
+
+## Último diagnóstico de credencial y preflight seguro — 16 de octubre, tarde
+
+**Bloqueo P0 #130 acotado al gateway, no a SQL/RLS.** Se consultaron los `edge_logs` del proyecto Supabase QA para peticiones `/rest/v1/levels` con HTTP 401, recogiendo **solo** errores y sin imprimir cabeceras, hashes ni valores de credenciales. El gateway devuelve:
+- `response.headers.sb_error_code = UNAUTHORIZED_INVALID_API_KEY`.
+- `request.sb.apikey.apikey.error = bad_length`.
+- `request.sb.apikey.authorization.error = bad_length`.
+- Diagnóstico: “Double check your API key”.
+
+Consulta SQL sin efectos secundarios confirmó que `service_role` tiene SELECT en `public.levels`, USAGE en schema `public` y `rolbypassrls=true`, mientras `anon` no tiene permiso SELECT. Por tanto **no corregir** añadiendo grants ni apagando RLS: hay una variable de servidor cifrada **malformada o truncada** en el despliegue de la rama QA.
+
+Se creó `scripts/enterprise-qa-server-key-check.mjs` con prueba HEAD read-only a `https://lfbviwinvgcydgcpfezp.supabase.co/rest/v1/levels?select=id`, autorizada únicamente para el ref y las banderas QA, y devuelve categorías y códigos HTTP, **nunca** el valor de una clave, datos ni cabeceras. Prueba específica `tests/enterprise-qa-server-key-check.test.mjs` valida el rechazo de producción, claves ausentes, fallos de red y errores 401 de pasarela mediante mocks, sin tráfico fuera de QA. Los tests se añadieron al orquestador de compilación de preview. No se añadió una credencial real al repositorio o GitHub Actions.
+
+**Pendiente de intervención legítima y acotada:** el conector Supabase disponible puede listar publishable keys pero **no recuperar/provisionar server secret**. El titular debe utilizar **Supabase QA → Settings → API Keys** para obtener/crear una clave de servidor vigente e ingresarla en la variable cifrada **SUPABASE_SECRET_KEY** para la rama de Vercel **qa/enterprise-integrated-20261016** (solo Preview). Nunca pegarla en chat, Git o Notion. Una vez actualizada, desplegar manualmente y comprobar 200 en el preflight y `/api/health`; recién entonces reanudar autenticación empresarial E2E.
+
+**Criterio de aceptación sin cambio:** cero de 35 E2E integrales certificados. La cobertura funcional pública previa permanece válida en el SHA probado, pero no resuelve las dependencias del backend autenticado.
