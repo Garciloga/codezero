@@ -4,7 +4,7 @@ import { workspaceUser } from "../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../lib/workspace-sandbox";
 import { crmHealthScore } from "../../lib/crm/health";
 import { crmForecast, crmFormatCents } from "../../lib/crm/forecast";
-import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES, crmCanWrite, crmCommercialSignals, crmAccountAlerts, crmOnboardingProgress } from "../../lib/crm/domain";
+import { CRM_STAGES, CRM_LIFECYCLES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES, crmCanWrite, crmCommercialSignals, crmAccountAlerts } from "../../lib/crm/domain";
 
 type Account = { id:string; name:string; segment:string|null; lifecycle:string; renewal_on:string|null };
 type Lead = { id:string; company_name:string; contact_name:string; email:string|null; source:string|null; status:string; converted_account_id:string|null };
@@ -340,7 +340,11 @@ export default async function CRMPage({
       <h2>Onboarding · hitos por cliente</h2>
       {accounts.length?<ul>{accounts.map(a=>{
         const companyMilestones=milestones.filter(m=>m.account_id===a.id);
-        const progress=crmOnboardingProgress(companyMilestones.map(m=>m.status));
+        // Progress comes from all milestones in the tenant-scoped SQL view,
+        // not the 100-record subset currently visible on this page.
+        const totals=onboardingSummary.find(x=>x.account_id===a.id);
+        const progress=totals && totals.milestone_count>0
+          ? Math.round(100*totals.completed_count/totals.milestone_count) : null;
         return <li key={a.id}><strong>{a.name}</strong> · {progress===null?"Sin hitos":progress+"% completado"}
           {companyMilestones.length?<ul>{companyMilestones.map(m=><li key={m.id}>{LABELS[m.milestone_code]??m.milestone_code} · {LABELS[m.status]??m.status}
             {m.due_on&&<> · fecha objetivo {m.due_on}</>}
