@@ -88,3 +88,46 @@ Se recuperó el checkpoint en `ea825f250afa8ce1a6a2d046d869df4dadc6e911` y se co
 
 ### Límites permanentes
 Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `organization_memberships` y `profiles` son para autorización. Cualquier integración con identidad, HR, facturación y soporte se hará por adaptadores dentro de `lib/crm/`, sin modificar dichos dominios.
+
+## Continuación CRM · ciclo de evidencia, scoring y playbooks (2026-10-16)
+
+### Recuperación y alcance verificado
+- Punto de partida: `workstream/crm-enterprise@30aae5a0d287cb10bc113f09361dabc715a9f402`, 32 commits por delante de main.
+- Punto de control antes de redactar este bloque: `fc9f0cb74283a14b9c863935f2d08cba3c8ec2e4`, 46 commits por delante, 0 por detrás y 17 archivos CRM exclusivos.
+- No se cambió ninguna rama ajena ni `main`; no hay merges, despliegues, PR nuevos ni modificaciones de PR #76 o Supabase QA compartido.
+
+### Código implementado y conservado
+- Seguridad de conversión: los INSERT de leads no permiten columnas `status/converted_*` arbitrarias. La conversión privilegiada vive en `crm_private.crm_convert_lead_impl`, y la RPC pública `crm_convert_lead` es SECURITY INVOKER con control explícito de organización/usuario, evitando un SECURITY DEFINER expuesto.
+- `crm_adoption_observations` y `crm_customer_feedback`: evidencia manual inmutable con tenant, cuenta, fecha, procedencia, nota auditada, valores acotados y RLS. No equivale a telemetría instrumentada ni encuesta NPS agregada.
+- `crm_account_evidence`: última observación por cuenta y tipo; `crm_onboarding_summary`: conteos completos del onboarding fuera del límite de muestras frontend. Vistas SECURITY INVOKER.
+- `lib/crm/health.ts`: puntuación compuesta explicable, pesos comercial 35%, adopción 30%, onboarding 20%, satisfacción 15%; observaciones de máximo 90 días, cobertura mínima 50% y requisito de evidencia directa. Devuelve UNKNOWN ante cobertura insuficiente, no inventa adopción ni churn.
+- Interfaz `/crm` y API propia para observar adopción, registrar calificación y mostrar las cuatro dimensiones, procedencia/alcance explicitados.
+- `crm_private.generate_playbook_tasks_impl` + RPC pública SECURITY INVOKER `crm_generate_playbook_tasks`: generación a demanda de seguimientos para tareas vencidas, renovaciones en riesgo e inactividad, con clave única por cuenta/regla/período y bloqueo transaccional. No envía notificaciones ni crea jobs globales; la rama permanece sin cron ni despliegue.
+- La migración `20261016160000_crm_playbook_tasks.sql` restringe INSERT de columnas `automation_key` desde usuarios normales y usa índices únicos para evitar duplicaciones.
+
+### Artefactos nuevos o modificados
+- `supabase/migrations/20261016130000_crm_leads_onboarding.sql` (endurecimiento)
+- `supabase/migrations/20261016150000_crm_customer_evidence.sql`
+- `supabase/migrations/20261016160000_crm_playbook_tasks.sql`
+- `lib/crm/health.ts`
+- `lib/crm/domain.ts`
+- `app/api/crm/route.ts`
+- `app/crm/page.tsx`
+- `tests/crm-health.test.mjs`
+- `scripts/crm-db-check.mjs` (nuevos escenarios de conversiones forjadas, evidencia, RLS y playbooks idempotentes)
+
+### Evidencia realmente ejecutada
+- **14 comprobaciones focalizadas PASS**, invocadas en un aislado V8 sobre los cuerpos de funciones recuperados directamente desde GitHub, tras eliminar anotaciones TypeScript solo en memoria. Cubren límites de calificación, fechas, falta de evidencia, ponderaciones, frescura, CSV seguro y alertas.
+- Durante el primer intento se detectó y corrigió **un error del propio transformador de prueba**: quitaba la negación de `!==`, dando 0% de cobertura; no era un defecto del código CRM guardado. La ejecución corregida terminó 14/14 PASS.
+- No se ha ejecutado el runner Node con el checkout íntegro de la SHA final. No se ha ejecutado `scripts/crm-db-check.mjs` con PGlite, `tsc`, `next build`, navegación E2E ni validación de accesibilidad/volumen. No se debe declarar alguno como aprobado.
+- No hay un worktree Git físico autenticado disponible: el intento de acceso desde contenedor carece de red a GitHub. El aislamiento comprobado es **por rama remota**, no por checkout/worktree local.
+- No se aplicó SQL a base externa alguna, producción o QA compartida. Persistencia, firmas, RLS y secuencias del flujo entero necesitan prueba real.
+
+### Riesgos y siguientes pasos exclusivos del CRM
+1. Ejecutar migraciones consecutivas en PostgreSQL desechable; corregir PGlite/SQL, grants, políticas, conversiones concurrentes, vistas `security_invoker` y funciones privadas.
+2. Ejecutar pruebas Node exactas `crm-core`, `crm-reports` y `crm-health`, typecheck y build Next de la SHA final en checkout autenticado aislado; validar ruta y API en navegador.
+3. Ampliar métricas con conectores CRM internos de adopción real y evidencia con origen verificado, sin tocar módulos ajenos. El Health Score actual no es predictor validado de churn.
+4. Agregar paginación/búsqueda y filtros UI completos (la lista actual usa 100 elementos por bloque), forecast robusto, reportes grandes, pruebas de rendimiento y accesibilidad.
+5. Considerar cola/programación propia solo cuando haya entorno CRM aislado, autorización de ejecución periódica y validaciones de reintentos; no configurar cron de otros frentes.
+6. Mantener este checkpoint en esta misma rama. La definición de 100% NO está cumplida.
+
