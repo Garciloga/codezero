@@ -39,3 +39,12 @@ test("CSV export uses deterministic order, bounded pages, and cross-company guar
 test("audit entries are stabilized by an immutable primary key",()=>{
   assert.match(page,/db\.from\("crm_audit"\)[^\n]*\.order\("occurred_at",\{ascending:false\}\)\.order\("id",\{ascending:false\}\)/);
 });
+
+test("onboarding progress uses complete organization-scoped SQL counts, not page rows",()=>{
+  const migration=readFileSync("supabase/migrations/20261016150000_crm_customer_evidence.sql","utf8");
+  assert.match(migration,/create\s+view\s+public\.crm_onboarding_summary\s+with\s*\(security_invoker\s*=\s*true\)/i);
+  assert.match(migration,/count\(m\.id\)\s+filter\s*\(where\s+m\.status\s*=\s*'done'\)/i);
+  assert.match(page,/const totals=onboardingSummary\.find\(x=>x\.account_id===a\.id\)/);
+  assert.match(page,/Math\.round\(100\*totals\.completed_count\/totals\.milestone_count\)/);
+  assert.doesNotMatch(page,/crmOnboardingProgress\(companyMilestones/);
+});
