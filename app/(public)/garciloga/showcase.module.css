@@ -205,7 +205,7 @@
 .journeyControls button:last-child{background:#163b35;color:white;border-color:#163b35}
 .journeyControls button:disabled{opacity:.5;cursor:not-allowed}
 .journeyBadge{display:inline-flex;padding:7px 11px;background:#e3f2e5;color:#2b6644;font-size:12px;font-weight:800;border-radius:100px}
-.journeyDisclaimer{font-size:12px!important;color:#65786b!important;line-height:1.65!important}
+.journeyDisclaimer{font-size:12px!important;color:#526a5a!important;line-height:1.65!important}
 @media(max-width:850px){.journeySteps{grid-template-columns:repeat(2,minmax(0,1fr))}.journeyScene{grid-template-columns:1fr}.journeyMock{order:-1}}
 @media(max-width:520px){.journeySteps{grid-template-columns:1fr 1fr;gap:7px}.journeySteps button{min-height:118px;padding:12px}.journeyStepName{font-size:13px}.journeyNarrative,.journeyMock{padding:20px}.journeyControls button{flex:1}.journeyScene{border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.journeySteps button{transition:none}.journeySteps button:hover{transform:none}}

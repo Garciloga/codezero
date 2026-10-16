@@ -303,3 +303,16 @@ test("all class names used by the public showcase have a corresponding local CSS
   }
   assert.deepEqual(missing, []);
 });
+
+
+test("optional browser QA cannot target external hosts without explicit opt-in", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const doc = file(area + "QA_BROWSER.md");
+  assert.match(qa, /GARCILOGA_PREVIEW_BASE_URL/);
+  assert.match(qa, /GARCILOGA_ALLOW_EXTERNAL_QA/);
+  assert.match(qa, /explicitRemotePermission/);
+  assert.match(qa, /url\.protocol === "https:"/);
+  assert.match(qa, /mkdtemp/);
+  assert.doesNotMatch(qa, /fetch\(|\/api\/stripe|\/api\/auth/);
+  assert.match(doc, /NO ejecutada|NO ejecutadas|todavía NO ejecutada/i);
+});

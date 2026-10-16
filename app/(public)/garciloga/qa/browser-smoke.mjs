@@ -9,9 +9,9 @@ const raw = process.env.GARCILOGA_PREVIEW_BASE_URL;
 if (!raw) throw new Error("Set GARCILOGA_PREVIEW_BASE_URL to a local or authorized preview.");
 const url = new URL(raw);
 const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-const vercelPreview = url.protocol === "https:" && url.hostname.endsWith(".vercel.app");
-if (!local && !vercelPreview && process.env.GARCILOGA_ALLOW_EXTERNAL_QA !== "1")
-  throw new Error("This host is not allowed for preview QA without explicit opt-in.");
+const explicitRemotePermission = process.env.GARCILOGA_ALLOW_EXTERNAL_QA === "1";
+if (!local && !(explicitRemotePermission && url.protocol === "https:"))
+  throw new Error("Remote previews require HTTPS and GARCILOGA_ALLOW_EXTERNAL_QA=1.");
 
 let playwright;
 try { const loaded = await import("playwright"); playwright = loaded.default ?? loaded; }
