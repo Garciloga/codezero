@@ -18,7 +18,7 @@ BEGIN
  team:=public.configure_company_team(org,boss,null,'Support QA',null,false,false,false);
  invitation:=public.create_company_invitation(org,boss,'qa-'||learner||'@codezero.example.test',
    'learner',boss,team);
- joined:=public.accept_workspace_invitation(invitation,learner,'qa-'||learner||'@codezero.example.test','QA learner');
+ joined:=public.accept_company_invitation(invitation,learner,'qa-'||learner||'@codezero.example.test','QA learner');
  IF joined<>org THEN RAISE EXCEPTION 'INVITATION_ACCEPT_RETURN_BAD';END IF;
  IF NOT EXISTS(SELECT 1 FROM public.organization_memberships
    WHERE organization_id=org AND user_id=learner AND active)
