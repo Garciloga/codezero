@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { crmText, crmUuid, crmEnum, crmAmountCents, crmDate, crmEmail, crmCommercialSignals, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmPercent, crmCanRead, crmCanWrite } from "../lib/crm/domain.ts";
+import { crmText, crmUuid, crmEnum, crmAmountCents, crmDate, crmEmail, crmCommercialSignals, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmPercent, crmCanRead, crmCanWrite, crmAccountAlerts, crmOnboardingProgress, CRM_LEAD_STATES, CRM_MILESTONE_CODES, CRM_MILESTONE_STATES } from "../lib/crm/domain.ts";
 
 const orgA = "11111111-1111-4111-8111-111111111111";
 
@@ -62,4 +62,25 @@ test("CRM role separation never gives supervisors write access", () => {
   assert.equal(crmCanWrite("learner"), false);
   assert.equal(crmCanWrite(null), false);
   assert.throws(()=>crmText("X",160,"cuenta"));
+});
+
+test("Lead state cannot be forged as converted through a normal edit", () => {
+  assert.equal(crmEnum("qualified",CRM_LEAD_STATES,"lead"),"qualified");
+  assert.throws(()=>crmEnum("converted",CRM_LEAD_STATES,"lead"));
+  assert.equal(crmEnum("go_live",CRM_MILESTONE_CODES,"hito"),"go_live");
+  assert.equal(crmEnum("in_progress",CRM_MILESTONE_STATES,"estado"),"in_progress");
+  assert.throws(()=>crmEnum("deleted",CRM_MILESTONE_STATES,"estado"));
+});
+test("Onboarding progress comes from completed real milestones", () => {
+  assert.equal(crmOnboardingProgress([]),null);
+  assert.equal(crmOnboardingProgress(["pending","in_progress"]),0);
+  assert.equal(crmOnboardingProgress(["done","done","pending","pending"]),50);
+  assert.equal(crmOnboardingProgress(["done","done","done"]),100);
+});
+test("Alerts are date-bounded and never create fictitious tasks", () => {
+  const today="2026-10-16";
+  assert.deepEqual(crmAccountAlerts({hasActiveRenewalOpportunity:false,overdueOpenTasks:0},today),[]);
+  assert.deepEqual(crmAccountAlerts({hasActiveRenewalOpportunity:false,overdueOpenTasks:2,renewalOn:"2026-11-01",lastInteractionAt:"2026-08-01T00:00:00Z"},today),["tasks_overdue","renewal_attention","stale_relationship"]);
+  assert.deepEqual(crmAccountAlerts({hasActiveRenewalOpportunity:true,overdueOpenTasks:0,renewalOn:"2026-11-01",lastInteractionAt:"2026-10-15T12:00:00Z"},today),[]);
+  assert.deepEqual(crmAccountAlerts({hasActiveRenewalOpportunity:false,overdueOpenTasks:0,renewalOn:"2027-01-01"},today),[]);
 });
