@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { previewEmployeeXlsx } from "../lib/hr-employees/xlsx.ts";
+import { HrError } from "../lib/hr-employees/domain.ts";
+
+function zip(entries) {
+  const locals = [], centrals = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(entries)) {
+    const file = Buffer.from(name, "utf8"), data = Buffer.from(text, "utf8");
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(file.length, 26);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    locals.push(local, file, data);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(file.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(central, file);
+    offset += 30 + file.length + data.length;
+  }
+  const directory = Buffer.concat(centrals), body = Buffer.concat(locals);
+  const footer = Buffer.alloc(22);
+  footer.writeUInt32LE(0x06054b50, 0);
+  footer.writeUInt16LE(Object.keys(entries).length, 8);
+  footer.writeUInt16LE(Object.keys(entries).length, 10);
+  footer.writeUInt32LE(directory.length, 12);
+  footer.writeUInt32LE(body.length, 16);
+  return Buffer.concat([body, directory, footer]);
+}
+function workbook(rows) {
+  const sheet = '<worksheet><sheetData>' +
+    rows.map((values, i) => '<row r="' + (i + 1) + '">' +
+      values.map((v, col) =>
+        '<c r="' + String.fromCharCode(65 + col) + (i + 1) + '" t="inlineStr"><is><t>' + v + '</t></is></c>'
+      ).join("") + '</row>').join("") + '</sheetData></worksheet>';
+  return {
+    "[Content_Types].xml": '<Types/>',
+    "xl/workbook.xml": '<workbook><sheets><sheet name="Employees" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    "xl/_rels/workbook.xml.rels": '<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+    "xl/worksheets/sheet1.xml": sheet,
+  };
+}
+const header = ["code", "full_name", "email", "job_title", "department", "team", "start_date"];
+test("XLSX employee sheet produces normalized preview without contacting external services", () => {
+  const bytes = zip(workbook([
+    header,
+    ["E01", "Ana", "ANA@example.com", "Analista", "Ops", "Norte", "2026-01-02"],
+    ["E02", "Pedro", "pedro@example.com", "Gerente", "Ventas", "Sur", "2026-02-03"],
+  ]));
+  const result = previewEmployeeXlsx(bytes);
+  assert.equal(result.valid.length, 2);
+  assert.equal(result.errors.length, 0);
+  assert.equal(result.valid[0].email, "ana@example.com");
+  assert.equal(result.valid[1].team, "Sur");
+});
+test("XLSX reports duplicate employee identifiers already owned by organization", () => {
+  const file = zip(workbook([header, ["E01", "Ana", "ana@example.com", "Analista", "Ops", "Norte", "2026-01-02"]]));
+  const existing = [{ code: "e01", email: "someone@example.com", status: "inactive" }];
+  const result = previewEmployeeXlsx(file, existing);
+  assert.equal(result.errors.length, 1);
+  assert.equal(result.errors[0].code, "HR_DUPLICATE_EMPLOYEE");
+});
+test("XLSX rejects formulas, malformed ZIPs and oversized files", () => {
+  const parts = workbook([header]);
+  parts["xl/worksheets/sheet1.xml"] = parts["xl/worksheets/sheet1.xml"].replace("</sheetData>", '<row r="2"><c r="A2"><f>1+1</f><v>2</v></c></row></sheetData>');
+  assert.throws(() => previewEmployeeXlsx(zip(parts)), e => e instanceof HrError && e.code === "HR_XLSX_INVALID");
+  assert.throws(() => previewEmployeeXlsx(Buffer.from("not a zip")), HrError);
+  assert.throws(() => previewEmployeeXlsx(Buffer.alloc(9_000_000)), HrError);
+});
