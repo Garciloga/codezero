@@ -15,6 +15,10 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
 
   function selectStep(index: number) {
     if (index < 0 || index >= STORY_STEPS.length) return;
+    // Only allow the known storyline stage IDs in the shareable deep link.
+    const query = new URLSearchParams(window.location.search);
+    query.set("etapa", STORY_STEPS[index].id);
+    window.history.replaceState(null, "", window.location.pathname + "?" + query.toString() + window.location.hash);
     setActive(index);
     setMode("observacion");
   }

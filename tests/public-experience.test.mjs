@@ -524,3 +524,15 @@ test("lab layout shift probe uses session-window CLS and never reports synthetic
   assert.equal(state.supported.eventTiming, true);
   assert.ok(!Object.hasOwn(state, "inp"));
 });
+
+
+test("public story stage selection updates a validated shareable deep link", () => {
+  const story = file(area + "recorrido/story.tsx");
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(story, /new URLSearchParams\(window\.location\.search\)/);
+  assert.match(story, /query\.set\("etapa", STORY_STEPS\[index\]\.id\)/);
+  assert.match(story, /window\.history\.replaceState/);
+  assert.match(story, /if \(index < 0 \|\| index >= STORY_STEPS\.length\) return/);
+  assert.match(qa, /searchParams\.get\("etapa"\), "cliente"/);
+  assert.doesNotMatch(story, /fetch\(|supabase|stripe|localStorage|sessionStorage/i);
+});

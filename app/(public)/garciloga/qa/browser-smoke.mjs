@@ -123,6 +123,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.goto(url.origin + "/garciloga/recorrido");
       await page.getByRole("button", { name: "Siguiente etapa" }).click();
       assert.ok(await page.getByRole("heading", { name: "Una cuenta abre una nueva oportunidad" }).isVisible());
+      assert.equal(new URL(page.url()).searchParams.get("etapa"), "cliente");
       await page.getByRole("button", { name: "Próximo paso" }).click();
       assert.equal(await page.getByRole("button", { name: "Próximo paso" }).getAttribute("aria-pressed"), "true");
       await page.goto(url.origin + "/garciloga/recorrido?etapa=solucion");
