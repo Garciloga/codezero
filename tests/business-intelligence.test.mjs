@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateReport,simulatedRows,periodBounds,validateRows} from '../lib/business-intelligence/engine.mjs';
+import {generateReport,simulatedRows,periodBounds,validateRows,MEASURE_KEYS} from '../lib/business-intelligence/engine.mjs';
 const ORG='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const row=(day,metric,value,organization_id=ORG,segment='north')=>({day,metric,value,organization_id,segment});
@@ -93,4 +93,19 @@ test('missing one segment makes global period flow unknown, not scoped segment',
  const north=generateReport(rows,{organizationId:ORG,from:'2026-10-03',to:'2026-10-04',segment:'north'});
  assert.equal(all.measures.find(x=>x.key==='tickets_created').value,null);
  assert.equal(north.measures.find(x=>x.key==='tickets_created').value,7);
+});
+
+test('full 29,160-row fixture yields indexed 180-day KPIs without dropping organization boundaries',()=>{
+ const days=Array.from({length:360},(_,i)=>new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10));
+ const facts=[];
+ for(const day of days)for(let segment=0;segment<9;segment++)for(const metric of MEASURE_KEYS){
+  facts.push(row(day,metric,1,ORG,'segment_'+segment));
+ }
+ assert.equal(facts.length,29160);
+ const r=generateReport(facts,{organizationId:ORG,from:days[180],to:days[359]});
+ assert.equal(r.measures.find(m=>m.key==='activity_events').value,1620);
+ assert.equal(r.measures.find(m=>m.key==='active_employees').value,9);
+ assert.equal(r.measures.find(m=>m.key==='activity_events').coveredDays,180);
+ assert.equal(r.breakdown.length,9);
+ assert.equal(r.observations.length,14580);
 });
