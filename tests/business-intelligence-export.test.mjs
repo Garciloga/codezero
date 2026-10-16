@@ -165,3 +165,13 @@ test('unrepresentable percentage is not exported as a fabricated numeric value',
  assert.ok(!csv.includes('Infinity'));
  assert.ok(!csv.includes('NaN'));
 });
+
+test('CSV and XLSX cells fail closed for nonfinite and unsafe numeric values',()=>{
+ for(const invalid of [Number.NaN,Infinity,-Infinity,Number.MAX_SAFE_INTEGER+1,-(Number.MAX_SAFE_INTEGER+1)]){
+  assert.throws(()=>csvValue(invalid),/INVALID_EXPORT_VALUE/);
+  assert.throws(()=>xlsxCell(invalid,'C2'),/INVALID_EXPORT_VALUE/);
+ }
+ assert.equal(xlsxCell(-12.5,'D2'),'<c r="D2"><v>-12.5</v></c>');
+ assert.equal(csvValue(-12.5),'"-12.5"');
+ assert.equal(xlsxCell(Number.MAX_SAFE_INTEGER,'D2'),'<c r="D2" t="inlineStr"><is><t>9007199254740991</t></is></c>');
+});
