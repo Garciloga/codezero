@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import Link from 'next/link';
 import {supportModuleLabel} from '../../../../lib/support-modules.mjs';
 import {notFound,redirect} from 'next/navigation';
@@ -98,7 +99,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
           </div>)}
       </div>
       {!['closed','resolved'].includes(ticket.status)&&<form action={action} method="post" style={{display:'grid',gap:10,marginTop:20}}>
-        {hidden()}<input type="hidden" name="action" value="reply"/>
+        {hidden()}<input type="hidden" name="request_id" value={randomUUID()}/><input type="hidden" name="action" value="reply"/>
         <h3>{t.reply}</h3><label htmlFor="support-reply">{t.body}</label>
         <textarea id="support-reply" name="body" required rows={5} maxLength={8000} style={fieldStyle}/>
         <label>{t.status}<select name="status" defaultValue="waiting_user" style={fieldStyle}>
@@ -115,7 +116,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
           <small>{stamp(n.created_at)} · <span translate="no">{staffName(n.author_id)}</span></small>
         </div>)}
       <form action={action} method="post" style={{display:'grid',gap:10,marginTop:12}}>
-        {hidden()}<input type="hidden" name="action" value="note"/>
+        {hidden()}<input type="hidden" name="request_id" value={randomUUID()}/><input type="hidden" name="action" value="note"/>
         <label htmlFor="support-note">{t.note}</label>
         <textarea id="support-note" name="body" rows={3} maxLength={8000} required style={fieldStyle}/>
         <button className="btn secondary" type="submit">{t.save}</button>
