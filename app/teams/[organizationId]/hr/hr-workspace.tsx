@@ -16,6 +16,11 @@ type HrSummary = {
   departments: Record<string, number>;
 };
 type HistoryEvent = { id: string; action: string; occurred_at: string; version: number; data: Record<string, unknown> };
+type LifecycleSignal = {
+  signalId: string; employeeId: string; sourceEventId: string;
+  occurredAt: string; status: "current" | "stale";
+  identityIntent: string | null; licenseSignal: string | null;
+};
 type ApiResult = Record<string, unknown>;
 function message(result: ApiResult) {
   return typeof result.error === "string" ? result.error : "Operación completada";
@@ -39,6 +44,10 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
   const [historyPage, setHistoryPage] = useState(1);
   const [history, setHistory] = useState<HistoryEvent[]>([]);
   const [nextHistoryPage, setNextHistoryPage] = useState<number | null>(null);
+  const [lifecyclePage, setLifecyclePage] = useState(1);
+  const [lifecycleTotal, setLifecycleTotal] = useState(0);
+  const [lifecycleLoaded, setLifecycleLoaded] = useState(false);
+  const [lifecycleSignals, setLifecycleSignals] = useState<LifecycleSignal[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -130,6 +139,21 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
     } catch (error) { setNotice(String(error)); }
     finally { setBusy(false); }
   }
+  async function loadLifecycle(pageNumber: number) {
+    setBusy(true); setNotice("");
+    try {
+      const response = await fetch(root + "/lifecycle?page=" + pageNumber, {
+        credentials: "same-origin", cache: "no-store",
+      });
+      const result = await response.json() as ApiResult;
+      if (!response.ok) throw Error(message(result));
+      setLifecyclePage(pageNumber);
+      setLifecycleTotal(Number(result.total ?? 0));
+      setLifecycleSignals((result.signals ?? []) as LifecycleSignal[]);
+      setLifecycleLoaded(true);
+    } catch (error) { setNotice(String(error)); }
+    finally { setBusy(false); }
+  }
   async function requestInvitations() {
     if (!selected.length) return;
     setBusy(true); setNotice("");
@@ -156,6 +180,22 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
         {Object.entries(summary.movements).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
         <h3>Departamentos</h3>
         {Object.entries(summary.departments).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
+      </div>}
+    </section>
+    <section className="card">
+      <h2>Eventos de bajas y licencias</h2>
+      <p>Registro de solicitudes y señales, no confirmaciones. Las bajas no revocan automáticamente acceso y los importes no se calculan aquí.</p>
+      <button className="btn secondary" disabled={busy}
+        onClick={() => void loadLifecycle(1)}>Consultar eventos laborales</button>
+      {lifecycleLoaded && <div aria-live="polite">
+        <p>{lifecycleTotal} eventos · Página {lifecyclePage}</p>
+        {lifecycleSignals.map(item => <p key={item.signalId}>
+          {item.occurredAt} · Empleado {item.employeeId} · {item.status === "stale" ? "Evento superado, sin acción" : (item.identityIntent ?? "Sin identidad vinculada") + " / " + (item.licenseSignal ?? "Sin señal")}
+        </p>)}
+        <button className="btn secondary" disabled={busy || lifecyclePage <= 1}
+          onClick={() => void loadLifecycle(lifecyclePage - 1)}>Anterior</button>
+        <button className="btn secondary" disabled={busy || lifecyclePage * 50 >= lifecycleTotal}
+          onClick={() => void loadLifecycle(lifecyclePage + 1)}>Siguiente</button>
       </div>}
     </section>
     <section className="card">
