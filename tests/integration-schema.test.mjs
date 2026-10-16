@@ -41,7 +41,7 @@ function checkSqlStructure(source) {
   for(let index=0;index<source.length;index++) {
     const ch=source[index], next=source[index+1];
     if(inComment) {
-      if(ch==="\\n") inComment=false;
+      if(ch==="\n") inComment=false;
       continue;
     }
     if(!inString && ch==="-" && next==="-") {inComment=true;index++;continue;}
