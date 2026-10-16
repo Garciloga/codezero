@@ -57,3 +57,26 @@ test("search page checks identity and membership before querying both CRM tables
   assert.match(page,/const PAGE_SIZE = 50/);
   assert.doesNotMatch(page,/service_role|SUPABASE_SECRET_KEY/);
 });
+
+test("account detail requires the selected organization and the same authorized account",()=>{
+  const detail=readFileSync("app/crm/account/[accountId]/page.tsx","utf8");
+  const search=readFileSync("app/crm/search/page.tsx","utf8");
+  assert.match(detail,/if\(!isUuid\(route\.accountId\)\|\|!isUuid\(query\.organization_id\)\) notFound\(\)/);
+  assert.match(detail,/crmCanRead\(member\.data\.role\)/);
+  assert.match(detail,/\.eq\("user_id",session\.user\.id\)\.eq\("active",true\)/);
+  assert.match(detail,/\.eq\("organization_id",org\)\.eq\("id",accountId\)\.maybeSingle\(\)/);
+  assert.match(detail,/if\(!account\) notFound\(\)/);
+  assert.ok(search.includes('"/crm/account/"+encodeURIComponent(a.id)+"?organization_id="+encodeURIComponent(org)'));
+  for(const table of [
+    "crm_contacts","crm_opportunities","crm_tasks","crm_success_plans",
+    "crm_activities","crm_onboarding_milestones","crm_account_signals",
+    "crm_account_evidence","crm_onboarding_summary"
+  ]) {
+    const source=detail.split('db.from("'+table+'")')[1];
+    assert.ok(source,"Missing scoped CRM child "+table);
+    const query=source.slice(0,320);
+    assert.ok(query.includes('.eq("organization_id",org).eq("account_id",accountId)'),"Missing account/tenant filter: "+table);
+  }
+  assert.doesNotMatch(detail,/\.insert\(|\.update\(|\.delete\(|<form\b/);
+  assert.match(detail,/const LIMIT = 50/);
+});
