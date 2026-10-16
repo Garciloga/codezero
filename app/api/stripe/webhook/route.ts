@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import {randomUUID} from "node:crypto";
 import {stripeRuntimeMode} from "../../../../lib/stripe-payment-gates";
 import {stripePaidInvoiceBreakdown} from "../../../../lib/stripe-finance-invoice";
+import {readBoundedStripeWebhookBody} from "../../../../lib/stripe-webhook-body";
 import {canBindPaidCheckout} from "../../../../lib/stripe-owner-binding";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
@@ -41,10 +42,12 @@ export async function POST(req: Request) {
   }
 
   const stripe = new Stripe(stripeSecretKey);
-  const body = await req.text();
   const signature = (await headers()).get("stripe-signature");
+  if(!signature||signature.length>4096)return new Response("Invalid signature",{status:400});
+  const body=await readBoundedStripeWebhookBody(req);
+  if(body===null)return new Response("Invalid webhook payload",{status:413});
 
-  if (!signature) return new Response("Missing signature", { status: 400 });
+
 
   let event: Stripe.Event;
 
