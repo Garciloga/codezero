@@ -46,6 +46,8 @@ test("disposable DB fixture checks client denial, trusted activation, replay and
    "verified callback retry is idempotent",
    "unaccepted Identity invitation cannot activate HR employee",
    "Identity invitation ID cannot be forged",
+   "revoked Identity invitation cannot activate an employee",
+   "Identity acceptance predating HR intention is not valid proof",
    "Identity email must actually be confirmed in Auth",
    "unrecognized invitation intent cannot be accepted",
    "cross-tenant Identity acknowledgment is rejected",
