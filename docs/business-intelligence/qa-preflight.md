@@ -39,3 +39,7 @@ Referencias: Supabase Row Level Security (`https://supabase.com/docs/guides/data
 ## Hallazgo de seguridad — acceso directo por Data API
 
 Las rutas de la aplicación no son el único punto de entrada: una persona autenticada con permisos de lectura sobre una tabla pública de PostgREST podría consultar un segmento pequeño directamente aunque el frontend lo oculte. Por ello se ha corregido el candidato SQL v1 para **aceptar solamente `segment='overall'`**, tanto en la tabla como en la vista pública. Los detalles de cohortes no deben colocarse en este modelo hasta diseñar permisos de base de datos más granulares y probar el acceso directo. El bloqueo de detalle en la app añade defensa en profundidad, **no reemplaza** esta restricción SQL. La variante detallada sigue pendiente y no se declara al 100%.
+
+## Comprobación adicional de disponibilidad (16 octubre 2026)
+
+Consulta read-only en QA: `to_regclass('public.bi_daily_metrics_v1')` y `to_regclass('public.organization_bi_daily_v1')` devolvieron ambos `null`, con PostgreSQL 17.11. La vista y el modelo de lectura aún no existen; por tanto no hay validación RLS de BI real ni habilitación del modo live. No se alteró ninguna estructura ni dato. Se mantiene la propuesta SQL bajo revisión.

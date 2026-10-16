@@ -145,3 +145,17 @@ Un checkout completo para el `tsc` del proyecto y build Next.js; RLS verificada 
 - El resumen ejecutivo pasa de 13 a **17 columnas** con las cuatro columnas anteriores; se ampliaron anchos Excel y filtros para cubrir `A:Q`.
 - **Pruebas aisladas ejecutadas:** 23/23 pruebas del motor desde el código del commit que implementó el cambio, más 8/8 verificaciones independientes de estructura del resumen, centavos y estados. Revisión del contrato de exportación pendiente de la siguiente ejecución Node de XLSX; no declarar `npm test`, `npm run typecheck` ni `npm run build` como aprobados.
 - Los cambios están limitados a BI y no activan la vista SQL real. Sin merge ni despliegue.
+
+## Comparaciones interperíodo y preflight QA — 16 octubre 2026
+
+**Nuevo código en este checkpoint**
+- Las variaciones `snapshot` requieren que la observación del corte actual esté fechada exactamente en el cierre actual, y la observación anterior en el cierre previo. Si alguna no coincide, `changePct=null`, con estado explicativo. Se preservan los conteos observados; no se inventa una actualización.
+- Las medidas devuelven `previousCoveredDays`, `previousExpectedDays`, `previousAsOfDay` y `comparisonStatus`. Estados: `valid`, `missing_current`, `missing_previous`, `stale_current`, `stale_previous`, `zero_baseline`.
+- La exportación de resumen amplía su esquema de 13 a **17 columnas** y el filtro Excel ahora llega a la columna Q. Se conserva `MXN_cents` en archivos y pesos MXN solo en el tablero.
+- Se añadieron pruebas especializadas de motor, exportación y contrato de UI.
+
+**Pruebas comprobadas:** 23/23 casos del motor ejecutados en entorno JavaScript aislado, 8/8 comprobaciones de resumen/comparabilidad, y 3/3 comprobaciones estáticas de UI/exportación. No equivalen a Node completo, build Next.js, TypeScript ni E2E con sesión. La suite integral sigue pendiente de infraestructura de ejecución.
+
+**Preflight read-only Supabase QA:** PostgreSQL **17.11**; `public.bi_daily_metrics_v1` y `public.organization_bi_daily_v1` **siguen ausentes** en `garciloga-qa` al consultar `to_regclass`. No se ejecutó DDL. El modo real **no** está listo ni habilitado; no puede probarse RLS de esos objetos hasta que exista la vista aprobada y datos de test.
+
+Sin modificaciones a otros dominios, merges, activación de producción ni cambios de base de datos.
