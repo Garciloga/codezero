@@ -30,13 +30,17 @@ export async function POST(req:Request){
   }});
   const form=await boundedForm(req,FORM_LIMIT_BYTES).catch(()=>null);
   if(!form) return Response.json({error:'INVALID_FORM'},{status:413,headers});
+  const textField=(name:string)=>{
+    const value=form.get(name);
+    return typeof value==='string' ? value : '';
+  };
   let action:ReturnType<typeof prepareSupportReviewAction>;
   try{
     action=prepareSupportReviewAction({
-      scanId:form.get('scan_id'),
-      requestId:form.get('request_id'),
-      observation:form.get('observation'),
-      note:form.get('note') ?? ''
+      scanId:textField('scan_id'),
+      requestId:textField('request_id'),
+      observation:textField('observation'),
+      note:textField('note')
     });
   }catch{return Response.json({error:'INVALID_REVIEW_ACTION'},{status:400,headers});}
   let result;
