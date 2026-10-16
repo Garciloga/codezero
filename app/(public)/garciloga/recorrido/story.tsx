@@ -73,7 +73,7 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
           </>}
         </div>
         <p className={styles.journeyDisclaimer}>{step.note}</p>
-        <SharePreviewLink kind="etapa" value={step.id} />
+        <SharePreviewLink key={step.id} kind="etapa" value={step.id} />
         <nav aria-label="Profundizar en esta etapa" className={styles.journeyLinks}>
           <Link href={"/garciloga/modulos/" + step.area}>Conocer el área <span aria-hidden="true">↗</span></Link>
           <Link href={"/garciloga/demo?area=" + step.area}>Ver su tablero ficticio <span aria-hidden="true">→</span></Link>

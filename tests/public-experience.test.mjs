@@ -627,8 +627,8 @@ test("public demos share only allowlisted stage or area with accessible clipboar
   assert.match(component, /role="status" aria-live="polite"/);
   assert.match(component, /type="text" readOnly value=\{manualUrl\}/);
   assert.match(component, /onFocus=\{event => event\.currentTarget\.select\(\)\}/);
-  assert.match(demo, /<SharePreviewLink kind="area" value=\{area\}/);
-  assert.match(story, /<SharePreviewLink kind="etapa" value=\{step\.id\}/);
+  assert.match(demo, /<SharePreviewLink key=\{area\} kind="area" value=\{area\}/);
+  assert.match(story, /<SharePreviewLink key=\{step\.id\} kind="etapa" value=\{step\.id\}/);
   assert.doesNotMatch(component, /localStorage|sessionStorage|fetch\(|supabase|stripe/i);
 });
 
@@ -637,4 +637,12 @@ test("module overview does not advertise unverified live integrations", () => {
   assert.match(source, /Cuatro áreas para explorar/);
   assert.match(source, /No implica que cada funcionalidad esté habilitada, integrada o lista/);
   assert.doesNotMatch(source, /Áreas que se conectan/);
+});
+
+
+test("share control resets stale clipboard feedback when the selected example changes", () => {
+  const demo = file(area + "demo/sandbox.tsx");
+  const story = file(area + "recorrido/story.tsx");
+  assert.match(demo, /<SharePreviewLink key=\{area\} kind="area" value=\{area\}/);
+  assert.match(story, /<SharePreviewLink key=\{step\.id\} kind="etapa" value=\{step\.id\}/);
 });
