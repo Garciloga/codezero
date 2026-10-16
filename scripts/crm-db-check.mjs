@@ -78,6 +78,7 @@ try {
     "20261016110000_crm_enterprise_core.sql",
     "20261016120000_crm_success_renewals_reports.sql",
     "20261016130000_crm_leads_onboarding.sql",
+    "20261016140000_crm_audit_transitions.sql",
   ]) {
     await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
   }
@@ -164,6 +165,14 @@ try {
     const b=(await actingAs(uid(4),()=>db.query("select id from public.crm_audit"))).rows;
     assert.ok(a.length>=6);
     assert.equal(b.length,0);
+  });
+  await verified("audit captures state change, not private notes or emails",async()=>{
+    const change=(await actingAs(uid(1),()=>db.query(
+      "select changes from public.crm_audit where entity_type='crm_onboarding_milestones' and changes ? 'status' order by id desc limit 1"
+    ))).rows[0].changes;
+    assert.equal(change.status.before,"done");
+    assert.equal(change.status.after,"pending");
+    assert.equal(JSON.stringify(change).includes("ana@example.test"),false);
   });
   await denied("direct audit log writes are never authorized",()=>actingAs(uid(1),()=>db.query(
     "insert into public.crm_audit(organization_id,entity_type,entity_id,event_type) values($1,'fake',$2,'INSERT')",[orgA,lead]
