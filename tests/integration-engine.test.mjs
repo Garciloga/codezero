@@ -108,3 +108,14 @@ test("execution history records attempts and redacts unsafe handler messages", a
   assert.deepEqual(run.history.map(entry => entry.type), ["enqueued", "started", "queued", "started", "dead"]);
   assert.equal(JSON.stringify(run).includes("must-not-appear"), false);
 });
+
+test("workflows reject raw credential fields while allowing references", async () => {
+  const { engine }=make();
+  const actor=tenantActor("org-a");
+  await assert.rejects(engine.upsertWorkflow(workflow("org-a",{
+    action:{handler:"mock.record",configuration:{nested:{access_token:"never-store-me"}}}
+  }),actor),{code:"SECRET_IN_WORKFLOW"});
+  await engine.upsertWorkflow(workflow("org-a",{
+    action:{handler:"mock.record",configuration:{secretRef:"vault-ref-1"}}
+  }),actor);
+});
