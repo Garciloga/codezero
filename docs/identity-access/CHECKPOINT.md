@@ -1,24 +1,26 @@
 # Frente 1 — Identidad y acceso — checkpoint 2026-10-16
 
-**Rama aislada:** `workstream/identity-access`. Base verificada: `main` a `c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`. No se modifica producción, Supabase QA, configuraciones globales, PR #76 ni la Zona de abordaje.
+**Rama:** `workstream/identity-access`. Base inicial `main` (`c3c1f8fb7f55daf794e589efd75ec00feeb9ae98`). Sin cambios a producción, Supabase QA, migraciones, archivos compartidos, otros PR ni Zona de abordaje.
 
-## Alcance implementado en este checkpoint
+## Implementado y conservado
 
-- `GET /api/identity-access/permissions?organization_id=UUID`: resuelve las capacidades **propias** del usuario autenticado con perfil activo, membresía activa y organización activa; consulta únicamente al usuario y empresa verificados mediante cliente Supabase con RLS, sin `service_role`. Las capacidades son información de interfaz/contrato; **nunca** sustituyen la autorización final por fila en RPC/RLS.
-- `GET /api/identity-access/sessions`: informa únicamente si la sesión actual se verifica correctamente, sin entregar tokens.
-- `POST /api/identity-access/sessions`: petición del mismo origen, sesión verificada y `signOut({scope:'global'})`; invalida las sesiones de refresh. Los access tokens existentes pueden seguir vigentes hasta expirar.
-- `tests/identity-access.test.mjs`: seguridad multiempresa, roles, delegaciones, expiración por suspensión, fallos de consulta, guardias de origen, sesión verificada.
+1. Contrato de permisos autenticados por empresa en `GET /api/identity-access/permissions?organization_id=UUID` (usuario, membresía y organización activos, grants de team limitados, fallo cerrado, consulta con RLS y sin service_role). El contrato **no sustituye** permisos por fila ni RLS del resto de Garciloga.
+2. Estado de sesión en `GET /api/identity-access/sessions` y revocación global de refresh sessions en `POST /api/identity-access/sessions`, restringido a mismo origen y usuario verificado. Los access tokens existentes pueden seguir vigentes hasta su vencimiento.
+3. Recuperados **por SHA exacto** los archivos ya desarrollados en `gpt-work/fast-track-auth-integration-20261015`: registro con `emailRedirectTo`, callback de confirmación PKCE, solicitud neutra de recuperación, enlace saneado y cambio de contraseña con captura de sesión. También se recuperaron los tests de ese dominio. No se arrastraron cambios de entrenamiento, `proxy.ts`, `vercel.json` ni scripts globales.
 
-## Pruebas y límites de evidencia
+## Evidencia
 
-Ejecución **local de funciones aisladas**: `node --test tests/identity-access.test.mjs` — 7/7 casos PASS el 2026-10-16 con Node 22. Las pruebas usan dobles Supabase: **no** comprueban conexión real, compilación del proyecto, builds de Next.js, RLS PostgreSQL ni recuperación de correo. Verificar CI del commit remoto antes de cambiar el estado.
+- Checkpoint inicial `0786b4c6c5341adfd5624a86286098ffac29573a`: **7/7** pruebas locales aisladas PASS (`node --test tests/identity-access.test.mjs`, Node 22). Los Git blob SHA en GitHub coincidieron exactamente con los archivos ejecutados.
+- Archivos de recuperación: su código fue recuperado de la rama fuente sin rehacer implementaciones; sus tests **aún no se han ejecutado en esta rama integrada**.
+- No hay certificación de CI para el nuevo HEAD y no se ha ejecutado Auth SMTP, navegador E2E ni RLS PostgreSQL real.
 
-## Dependencias pendientes dentro del frente
+## Pendiente antes del 100%
 
-1. Reunir sin duplicar las implementaciones de recuperación, confirmación de email y cookies SSR presentes en `gpt-work/fast-track-auth-integration-20261015` y `gpt-work/auth-recovery-session-20261015`; revisar conflictos antes de integrar.
-2. Hacer pasar registro/confirmación/recuperación/cierre de sesión mediante usuarios y buzones sintéticos; probar sesión vencida y tokens inválidos, sin tocar servicios productivos.
-3. Validar con PostgreSQL de pruebas **aislado** el borrador `supabase/drafts/2026-10/tenant_workspace_access_remediation.DRAFT.sql` de la rama `draft/garciloga-tenant-authorization-20261013`; no ejecutarlo en QA compartido.
-4. Reforzar operaciones reales de altas/bajas/cambio de rol para que los permisos puedan revocarse con auditoría y protecciones de último owner; la autorización final debe estar en RPC y RLS.
-5. Ejecutar typecheck, build, pruebas E2E Auth/RLS y revisión de seguridad de los endpoints añadidos antes de afirmar integración al 100%.
+1. Ejecutar `npm test`, `npm run typecheck`, `npm run build` y revisar CI contra el HEAD exacto.
+2. Validar email real en sandbox (duplicados, vencidos, reintentos, fallos SMTP, cuotas), login, cierre de sesión y cambio de contraseña real de punta a punta.
+3. Revisar compatibilidad del flujo PKCE con proxies/cookies/redirects sin modificar configuraciones globales unilateralmente; preparar contrato de integración.
+4. Validar autorización por fila con dos empresas, cinco roles y grants en Postgres local aislado; recuperar y revisar el borrador `draft/garciloga-tenant-authorization-20261013`, **sin aplicar** migración al QA compartido.
+5. Completar y verificar administración de organizaciones, invitaciones, roles, revocación y último owner sin escalar privilegios, más auditoría.
+6. Validar rutas protegidas, sesión caducada y E2E de seguridad antes de despliegues autorizados.
 
-**Estatus: trabajo parcial. No finalizado.**
+**Estado: parcial. No finalizado.**

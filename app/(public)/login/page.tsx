@@ -49,6 +49,7 @@ function LoginForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setMsg("");
     const nextErrors: Partial<Record<Field, string>> = {};
     if (!email || !(event.currentTarget.elements.namedItem("email") as HTMLInputElement).validity.valid) nextErrors.email = "Escribe un correo válido, como nombre@ejemplo.com.";
@@ -73,7 +74,7 @@ function LoginForm() {
       }
       const result = await supabase.auth.signUp({
         email, password,
-        options: { data: {
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback`, data: {
           ...registrationDetails(fullName, age),
           locale,
           learning_position_key: position,
@@ -94,22 +95,13 @@ function LoginForm() {
     } finally { setBusy(false); }
   }
 
-  async function resetPassword() {
-    if (!email) { setErrors({ email: "Escribe primero tu correo para enviar el enlace." }); document.getElementById("email")?.focus(); return; }
-    setBusy(true); setMsg("");
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-      setMsg(error ? "No pudimos enviar el correo de recuperación." : "Te enviamos un enlace para restablecer tu contraseña.");
-    } catch { setMsg("No pudimos conectar. Intenta de nuevo en unos momentos."); }
-    finally { setBusy(false); }
-  }
 
   return <LocalizedContent><main className="wrap">
     <div className="card public-login">
       <p className="document-brand"><BrandLogo /></p>
       {confirmationEmail ? <section aria-labelledby="confirmation-title">
         <h1 id="confirmation-title">Revisa tu correo</h1>
-        <p role="status">Revisa <b>{confirmationEmail}</b> y sigue las instrucciones de confirmación para continuar.</p>
+        <p role="status">Si corresponde, recibirás instrucciones en <b>{confirmationEmail}</b> para continuar. Por seguridad, este mensaje no confirma si la dirección ya estaba registrada.</p>
         <p className="muted">Si no ves el mensaje, revisa la carpeta de spam. Después vuelve para iniciar sesión.</p>
         <button className="btn" type="button" onClick={() => changeMode("login")}>Volver a Entrar</button>
       </section> : <>
@@ -129,7 +121,7 @@ function LoginForm() {
           <h1>{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h1>
           <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje." : "Empieza gratis con el Nivel 1. Puedes cambiar de plan después."}</p>
 
-          <form onSubmit={submit} className="grid" noValidate aria-busy={busy}>
+          <form method="post" action="/login" onSubmit={submit} className="grid" noValidate aria-busy={busy}>
             {mode === "signup" && <>
               <div><label htmlFor="full_name"><b>Nombre</b></label>
                 <input id="full_name" name="full_name" autoComplete="name" value={fullName} onChange={e => { setFullName(e.target.value); clearError("full_name"); }} required minLength={2} maxLength={100} disabled={busy} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? "full_name-error" : undefined} />
@@ -165,7 +157,7 @@ function LoginForm() {
             <button className="btn" type="submit" disabled={busy}>{busy ? "Procesando..." : mode === "login" ? "Entrar" : "Crear cuenta"}</button>
           </form>
           {msg && <p className="public-form-message" role="status" aria-live="polite">{msg}</p>}
-          {mode === "login" && <button className="btn secondary public-forgot" type="button" disabled={busy} onClick={resetPassword}>Olvidé mi contraseña</button>}
+          {mode === "login" && <Link className="btn secondary public-forgot" href="/recover-access">Olvidé mi contraseña</Link>}
           <p className="public-field-help">Al crear una cuenta aceptas los <Link prefetch={false} href="/terms">Términos</Link> y el <Link prefetch={false} href="/privacy">Aviso de privacidad</Link>.</p>
         </div>
       </>}
