@@ -257,7 +257,11 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
           <label>Código<input name="code" defaultValue={row.employee_code} maxLength={40} required/></label>
           <label>Fecha de ingreso<input name="startDate" type="date" defaultValue={row.start_date} required/></label>
           <label>Nombre<input name="fullName" defaultValue={row.full_name} maxLength={160} required/></label>
-          <label>Correo<input name="email" defaultValue={row.email} type="email" maxLength={254} required/></label>
+          <label>Correo<input name="email" defaultValue={row.email} type="email" maxLength={254}
+            required disabled={row.invitation_status !== "prepared"}/></label>
+          {row.invitation_status !== "prepared" && <p>
+            El correo está vinculado a una solicitud de Identidad. No puede modificarse aquí sin coordinar una nueva verificación.
+          </p>}
           <label>Puesto<input name="jobTitle" defaultValue={row.job_title} maxLength={120} required/></label>
           <label>Departamento<input name="department" defaultValue={row.department ?? ""} maxLength={120}/></label>
           <label>Equipo<input name="team" defaultValue={row.team ?? ""} maxLength={120}/></label>
