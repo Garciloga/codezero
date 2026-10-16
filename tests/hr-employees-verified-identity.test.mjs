@@ -90,11 +90,14 @@ test("Identity-to-HR invitation provenance is durable, private and append-only",
   assert.match(handoff,/intent_id uuid primary key references public\.hr_invitation_intents\(id\)/);
   assert.match(handoff,/create trigger hr_identity_invitation_links_immutable/);
   assert.match(handoff,/alter table public\.hr_identity_invitation_links enable row level security/);
-  assert.match(handoff,/revoke all on public\.hr_identity_invitation_links from public,anon,authenticated/);
+  assert.match(handoff,/revoke all on public\.hr_identity_invitation_links from public,anon,authenticated,service_role/);
   assert.match(handoff,/revoke all on function public\.hr_link_identity_invitation\(uuid,uuid,uuid,uuid\)[\s\S]*?from public,anon,authenticated/);
   assert.match(handoff,/grant execute on function public\.hr_link_identity_invitation\(uuid,uuid,uuid,uuid\)[\s\S]*?to service_role/);
   assert.match(handoff,/if v_existing=p_identity_invitation then return p_identity_invitation/);
   assert.match(handoff,/raise exception 'HR_IDENTITY_LINK_CONFLICT'/);
+  assert.match(fixture,/service_role cannot bypass the Identity-link RPC via direct inserts/);
+  assert.match(fixture,/service_role cannot read private HR Identity link records directly/);
+  assert.match(fixture,/HR_HISTORY_IMMUTABLE/);
   assert.match(handoff,/invitation\.accepted_at is null and invitation\.expires_at>now\(\)/);
   assert.match(handoff,/invitation\.accepted_at>=v_intent\.created_at/);
   assert.match(handoff,/invitation\.accepted_at<invitation\.expires_at/);
