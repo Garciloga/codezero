@@ -126,7 +126,7 @@ export async function runPublicAcceptance(env=process.env) {
     console.log('ENTERPRISE_PUBLIC_E2E_RESULT '+JSON.stringify(report));
     await context.close();return report;
   }catch(error){
-    const safeError=String(error?.message||error).replace(/_vercel_share=[^&\\s]+/g,'_vercel_share=[redacted]');
+    const safeError=String(error?.message||error).replace(/_vercel_share=[^&\s]+/g,'_vercel_share=[redacted]');
     console.error('ENTERPRISE_PUBLIC_E2E_INTERRUPTED '+JSON.stringify({
       suite,passed:cases.filter(x=>x.pass).length,
       failed:cases.filter(x=>!x.pass).length,lastCase:cases.at(-1)?.name,
@@ -137,5 +137,5 @@ export async function runPublicAcceptance(env=process.env) {
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{const report=await runPublicAcceptance();if(report.failed||!report.globalReadiness.pass)process.exitCode=1;}
-  catch(e){console.error('ENTERPRISE_PUBLIC_E2E_BLOCKED '+String(e.message||e));process.exitCode=1;}
+  catch(e){console.error('ENTERPRISE_PUBLIC_E2E_BLOCKED '+String(e.message||e).replace(/_vercel_share=[^&\s]+/g,'_vercel_share=[redacted]'));process.exitCode=1;}
 }
