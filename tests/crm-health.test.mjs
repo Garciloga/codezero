@@ -17,7 +17,7 @@ test("customer evidence enforces rating and recorded-date constraints",()=>{
 });
 test("health is unknown without direct current evidence, not fabricated 100",()=>{
   const h=crmHealthScore({...base,renewalOn:"2026-12-01",completedMilestones:4,totalMilestones:4},today);
-  assert.equal(h.coveragePercent,55);
+  assert.equal(h.coveragePercent,20);
   assert.equal(h.score,null);
   assert.equal(h.risk,"unknown");
 });
@@ -44,7 +44,7 @@ test("expired/future observations do not inflate the score",()=>{
     feedbackRating:10,feedbackObservedOn:"2026-01-01",
   },today);
   assert.equal(h.score,null);
-  assert.equal(h.coveragePercent,35);
+  assert.equal(h.coveragePercent,0);
 });
 test("two observed components can pass minimum coverage only with direct evidence",()=>{
   const h=crmHealthScore({
@@ -68,4 +68,24 @@ test("health scoring never treats invalid commercial activity as full coverage",
   const future=crmHealthScore({...bad,lastInteractionAt:"2027-01-01T00:00:00Z"},today);
   assert.equal(future.score,null);
   assert.equal(future.coveragePercent,30);
+});
+
+test("distant renewal alone cannot boost composite-health coverage to 35 percent",()=>{
+  const h=crmHealthScore({
+    ...base,renewalOn:"2027-01-15",adoptionPercent:85,
+    adoptionObservedOn:today
+  },today);
+  assert.equal(h.components[0].score,null);
+  assert.equal(h.coveragePercent,30);
+  assert.equal(h.score,null);
+  assert.equal(h.risk,"unknown");
+});
+test("invalid renewal input remains unknown when no direct commercial signals exist",()=>{
+  const h=crmHealthScore({
+    ...base,renewalOn:"2030-13-66",feedbackRating:9,
+    feedbackObservedOn:today
+  },today);
+  assert.equal(h.components[0].score,null);
+  assert.equal(h.coveragePercent,15);
+  assert.equal(h.score,null);
 });
