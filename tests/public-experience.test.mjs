@@ -371,3 +371,24 @@ test("browser QA covers every module detail and preview indexing safeguards", ()
   assert.match(qa, /keyboard\.press\("End"\)/);
   assert.match(qa, /keyboard\.press\("Escape"\)/);
 });
+
+
+test("approved plan limits use meaningful unlimited wording", () => {
+  const plans = file(area + "planes/page.tsx");
+  assert.match(plans, /function monthlyLimitLabel/);
+  assert.match(plans, /limit === -1/);
+  assert.match(plans, /Sin límite mensual de /);
+  for (const noun of ["ejercicios", "exámenes", "entregas"]) {
+    assert.match(plans, new RegExp('monthlyLimitLabel\\(plan\\.[a-z_]+, "' + noun + '"\\)'));
+  }
+  assert.doesNotMatch(plans, /planLimit\(plan\.exercise_limit\)\} ejercicios \/ mes/);
+});
+
+test("demo module selection stays shareable without external requests", () => {
+  const client = file(area + "demo/sandbox.tsx");
+  assert.match(client, /URLSearchParams\(window\.location\.search\)/);
+  assert.match(client, /nextQuery\.set\("area", next\)/);
+  assert.match(client, /window\.history\.replaceState/);
+  assert.match(client, /PRODUCT_AREAS\.map/);
+  assert.doesNotMatch(client, /fetch\(|localStorage|sessionStorage|supabase|stripe/i);
+});

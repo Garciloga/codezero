@@ -18,6 +18,11 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
   const decision = DECISION_CASES[area];
   const rows = selected.rows.filter(row => filter === "Todo" || row.status === filter);
   function choose(next: Area) {
+    // Keep a shareable deep link in sync without navigating or refetching data.
+    // Only known keys from PRODUCT_AREAS can reach this code path.
+    const nextQuery = new URLSearchParams(window.location.search);
+    nextQuery.set("area", next);
+    window.history.replaceState(null, "", window.location.pathname + "?" + nextQuery.toString() + window.location.hash);
     setArea(next);
     setStep(DEMO_STEPS.findIndex(item => item.area === next));
     setFilter("Todo");
