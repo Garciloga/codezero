@@ -149,3 +149,15 @@ Siguientes tareas: validar el SQL realmente con Postgres efímero, ejecutar la s
 - No se tocaron otros frentes, migraciones activas, Stripe, Auth, entorno QA compartido ni producción.
 
 Prioridad siguiente: disponer de runner o entorno PostgreSQL aislado para ejecutar realmente PGlite, la suite Node y typecheck global; corregir errores reales, realizar E2E de creación/invitación/importación/baja/reportes y verificar aislamiento multiempresa. No declarar terminado hasta evidencia completa.
+
+## Continuación 16/oct/2026 — corrección verificable de fechas Excel e integridad ZIP
+
+- Partiendo de la rama HR en `0a4376de528b50112d5dc47a952bfd74153cff6a`, sin merges ni operaciones sobre producción.
+- `lib/hr-employees/xlsx.ts`: reparada fecha serial Excel 1900 antes de marzo (desfase previo de un día), rechazado serial 60 por representar el inexistente 1900-02-29 y habilitado serial cero en el sistema de fechas 1904. Ambos sistemas tienen límites superiores correctos para 9999-12-31.
+- `tests/hr-employees-xlsx.test.mjs`: nuevas regresiones para fechas 1/59/60/61, máximo 1900, cero/uno/máximo 1904 y fuera de rango. Son pruebas almacenadas, ejecución Node completa pendiente.
+- Comprobación aislada DIRECTA del bloque productivo de conversión de fecha obtenido de GitHub, ejecutado con Function y valores de frontera: **9/9 PASS**. No equivale a ejecutar archivo XLSX completo, suite Node ni TypeScript.
+- `lib/hr-employees/xlsx.ts`: endurecida comprobación de coherencia del nombre de fichero entre encabezado local ZIP y directorio central para impedir sustitución silenciosa de una parte. Nuevo caso adversarial en `tests/hr-employees-xlsx.test.mjs`. Suite Node pendiente.
+- Se consultaron ejecuciones GitHub Actions: job marcado fallido, runner vacío, cero pasos ejecutados. El endpoint de logs del trabajo devolvió BlobNotFound; no existen resultados de tests/PGlite/TypeScript en esos trabajos.
+- Sin escrituras en Supabase QA compartido, sin despliegues Vercel, sin cambios de otros frentes ni merges. Los 3 SQL siguen siendo únicamente borradores.
+
+SIGUIENTE: correr tests Node de archivos XLSX reales (comprimidos y con fechas), validar SQL mediante PGlite/Postgres desechable con RLS; corregir incidencias reales, ejecutar E2E multiempresa/móvil y contrastar contrato del módulo Identidad.
