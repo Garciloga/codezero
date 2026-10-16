@@ -44,3 +44,5 @@
 - Pruebas ejecutadas localmente con Node en archivos cuyos `git hash-object` corresponden a los blobs generados: `node --test tests/notification-delivery-policy.test.mjs tests/notification-receipt-policy.test.mjs`: **6/6 aprobadas**. Pruebas estáticas de fuente adicionales añadidas al repositorio; pendiente ejecución completa y compilación CI sobre la rama.
 
 Sigue sin autorización de despliegue y sin modificaciones a Supabase alojado; el SQL continúa fuera de `supabase/migrations/`.
+
+- Corrección del validador UTC: se rechazan fechas inexistentes o normalizadas automáticamente (por ejemplo, 31 de febrero y hora 24:00). Regresión con milisegundos válidos; seis pruebas puras ejecutadas y aprobadas con Node sobre blobs cotejados por SHA.

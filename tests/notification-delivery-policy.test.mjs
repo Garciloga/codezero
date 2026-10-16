@@ -9,6 +9,9 @@ test('schedule only accepts bounded timezone-explicit dates',()=>{
  assert.throws(()=>scheduledNotificationAt('2026-10-17T16:00:00',now),/INVALID_SCHEDULE/);
  assert.throws(()=>scheduledNotificationAt('2026-10-01T16:00:00Z',now),/INVALID_SCHEDULE/);
  assert.throws(()=>scheduledNotificationAt('2027-12-01T16:00:00Z',now),/INVALID_SCHEDULE/);
+ assert.throws(()=>scheduledNotificationAt('2026-02-31T16:00:00Z',Date.parse('2026-02-01T16:00:00Z')),/INVALID_SCHEDULE/);
+ assert.throws(()=>scheduledNotificationAt('2026-10-17T24:00:00Z',now),/INVALID_SCHEDULE/);
+ assert.equal(scheduledNotificationAt('2026-10-17T16:00:00.120Z',now),'2026-10-17T16:00:00.120Z');
 });
 test('tenant and category boundaries',()=>{
  assert.equal(validNotificationOrganization(org),true);
