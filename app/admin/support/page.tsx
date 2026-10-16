@@ -32,7 +32,7 @@ export default async function OperatorTickets({searchParams}:Props){
   return <main className="wrap">
     <div className="nav"><div><span className="pill">SANDBOX · GARCILOGA SUPPORT</span>
       <h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div>
-      <Link className="btn secondary" href="/admin">{t.back}</Link></div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="btn secondary" href="/admin/support/reports">Indicadores de SLA</Link><Link className="btn secondary" href="/admin">{t.back}</Link></div></div>
     <p className="muted">{t.sandbox}</p>
     <section className="card" style={{marginTop:18}}>
       <h2>{t.tickets} · {count??0}</h2>
