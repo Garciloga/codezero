@@ -166,3 +166,29 @@ Fecha: 2026-10-16. HEAD recuperado antes de guardar: `93e2e08a302db2d797f223dfe3
 Conservar commits y evitar repetir auditorías. Priorizar conseguir un checkout/worktree QA independiente para ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright, axe y vistas móviles con zoom. Coordinar la clasificación pública de `/garciloga/**` con propietario de VivoShell mediante `INTEGRATION_HANDOFF.md`; no modificar el shell desde este frente. No desplegar ni fusionar sin autorización explícita.
 
 **Estado: implementación ampliada y comprobaciones estructurales favorables; QA integral pendiente. No terminado.**
+
+## Adenda — lista permitida para compartir y orden móvil accesible
+
+Fecha: 2026-10-16. Rama `workstream/public-experience`. HEAD de código previo al checkpoint: `08d444119917ade47de3f853a8fc0879969f69a9`.
+
+### Cambios de código conservados en el ciclo
+
+- `77456314f157eb76664eb01ad9c2c12a5be0b03a`: `share-preview-link.tsx` ahora valida el identificador contra las listas de 4 módulos (`PRODUCT_AREAS`) y 4 etapas (`STORY_STEPS`) antes de construir cualquier URL o tocar el portapapeles. Si llega un valor desconocido, muestra un mensaje accesible y no genera enlace. En la disposición de móvil se eliminó el `order:-1` de la ficha ficticia, para mantener un orden visual igual al orden semántico/lector de pantalla.
+- `08d444119917ade47de3f853a8fc0879969f69a9`: foco visible explícito en los `<summary>` nativos del menú móvil y FAQ, también bajo `forced-colors: active`. Revisión de QA documentada sin tocar estilos globales ni otros frentes.
+- Tres nuevos tests estructurales en `tests/public-experience.test.mjs`: IDs permitidos y guardia antes de copiar; igualdad entre orden visual y semántico; indicador de foco en controles de divulgación.
+
+### Evidencia y limitaciones
+
+- **47 tests declarados**: **42 aserciones estructurales síncronas verificadas, sin errores**, mediante dos grupos de ejecución de un harness JS en memoria sobre el código exacto recuperado de GitHub; **5 tests asíncronos no ejecutados** por requerir checkout y dependencias. Esto **no equivale** a ejecutar `node --test` ni demuestra que Next.js compile.
+- No se ejecutaron navegador Chromium/Firefox/WebKit, axe, Lighthouse, compilación, CI, TypeScript, ni pruebas end-to-end.
+- El runtime local disponible tiene Node y TypeScript global, pero no puede resolver DNS de GitHub para clonar el repositorio privado y no contiene las dependencias ni el árbol completo de este proyecto. Ejecutar desde un worktree verificado en QA sigue siendo obligatorio.
+- No se hizo merge ni despliegue; no modificar `app/components/vivo-shell.tsx` ni ningún archivo fuera de `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`.
+
+### Próximo bloqueo crítico
+
+1. Checkout independiente con dependencias QA: `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`. Corregir fallos reales, no limitarse a regex.
+2. Preview autorizado de la rama exacta o localhost QA para Playwright (11 rutas × 5 viewports × 3 motores), axe, contraste, navegación con teclado y capturas; medir rendimiento sin confundir laboratorio con métricas de usuarios.
+3. Integrar tratamiento público de `/garciloga/**` en el shell bajo responsabilidad del frente propietario, según `INTEGRATION_HANDOFF.md`.
+4. Validar disponibilidad comercial y copy contra el estado real de módulos; mantener `noindex` hasta liberación expresa.
+
+**Estado: código validado estructuralmente; compilación y QA real todavía pendientes. No terminado.**
