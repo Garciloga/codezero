@@ -1,31 +1,51 @@
-# Frente 2 — Recursos Humanos — checkpoint 2026-10-16
+# GARCILOGA · Frente 2 · Checkpoint actualizado 2026-10-16
 
-Branch única: workstream/hr-employees.
-Base inicial: commit 378612cc76ad6ca82f89439678fc6d44ae19d401 de la rama HR relacionada con PR #74 (no partir nuevamente de main).
-No se hicieron merges, despliegues, cambios de producción, de Supabase QA compartido, de Stripe ni de sistemas de identidad.
+## Rama y fronteras
 
-## Código preservado, exclusivo de RR. HH.
+- Rama única: workstream/hr-employees.
+- Base comprobada: 378612cc76ad6ca82f89439678fc6d44ae19d401 (implementación previa PR #74 con directorio y CSV de exportación).
+- Comparación de GitHub contra esa base: 20 rutas modificadas, **todas** propiedad de HR. Cero archivos compartidos/ajenos editados.
+- Sin merges, despliegues, modificaciones de main, Supabase QA compartido/producción, Stripe, SMTP o implementación de Auth.
 
-1. lib/hr-employees/domain.ts — modelo de expediente y validaciones; alta individual, movimientos de departamento/equipo/puesto, aislamiento por empresa y permisos, estados pendientes/activos/inactivos, bajas con motivos enumerados, reactivación, historial sin PII en auditoría, reportes, prevalidación e importación CSV atómica **en memoria**, solicitudes de invitación y eventos liberar al renovar/cancelar liberación.
-2. lib/hr-employees/xlsx.ts — XLSX ZIP acotado, conversión de la primera hoja a vista previa, detección de duplicados, validación de fechas, bloqueo de fórmulas.
-3. lib/hr-employees/invitations.ts — interfaz hacia Identidad con requestId idempotente y recibos queued/rejected, sin envío de correos.
-4. app/api/hr-employees/[organizationId]/preview/route.ts — preview tenant-scoped CSV/XLSX con Origin, sesión y rol owner/admin, protección contra paginación incompleta y fail-closed si no hay BD. Solo sandbox con GARCILOGA_HR_EMPLOYEES=1 y sandbox seguro.
-5. docs/hr-employees/20261016_hr_records.DRAFT.sql — esquema PostgreSQL HR, RLS, historial, eventos de licencias, solicitudes pendientes y RPC de alta/baja/reactivación. No está aplicado.
-6. tests/hr-employees-domain.test.mjs, tests/hr-employees-xlsx.test.mjs, tests/hr-employees-invitations.test.mjs — pruebas de datos inválidos, duplicados, cross-tenant, permisos, historial, bajas y contrato simulado de Identidad.
-7. .github/workflows/hr-employees-isolated-qa.yml — QA solo sobre la rama HR, sin servicios ni despliegues.
+## Funcionalidad en código (aún no certificada end-to-end)
 
-## Validación honesta
+- lib/hr-employees/domain.ts: expediente, creación individual, movimientos versionados, estados, baja/reactivación, auditoría, CSV de importación con límite corregido a 2,000, solicitudes de invitación y eventos de liberación de licencia al renovar.
+- lib/hr-employees/xlsx.ts: validación y previsualización de primera hoja XLSX, topes contra ZIP bomb y rechazo de fórmulas.
+- lib/hr-employees/invitations.ts: contrato de Identidad con recibos de solicitudes idempotentes y dobles de prueba; no transporta correos.
+- app/api/hr-employees/[organizationId]/preview: previsualización protegida de CSV/XLSX.
+- app/api/hr-employees/[organizationId]/import: confirmación de lote completo vía RPC transaccional, validación renovada y rechazo de duplicados.
+- app/api/hr-employees/[organizationId]/employees: listado paginado y alta individual.
+- app/api/hr-employees/[organizationId]/employees/[employeeId]: detalle, historial paginado, edición, baja y reactivación mediante RPC.
+- app/api/hr-employees/[organizationId]/invitations: intenciones individuales o masivas, **no** envío real.
+- app/api/hr-employees/[organizationId]/reports: agregados de plantilla, departamentos, movimientos y liberaciones previstas, sin cálculo económico.
+- app/teams/[organizationId]/hr: página y componente de gestión con formularios, previsualización, importación, edición, bajas, intenciones, reportes e historial.
 
-GitHub confirmó commits en la rama; el workflow de QA https://github.com/Garciloga/codezero/actions/runs/38929446482 terminó FAILED con cero pasos y sin runner asignado. No se puede afirmar que las pruebas o TypeScript pasaron. No se ejecutó SQL, ni QA con dos empresas, ni pruebas de navegación.
-La clase de dominio actual usa un repositorio en memoria; todavía no es persistencia multiempresa real.
+## Persistencia diseñada, NO aplicada
 
-## Pendientes críticos del mismo frente
+- docs/hr-employees/20261016_hr_records.DRAFT.sql: tablas HR, aislamiento RLS, historial, eventos de licencias y primeras RPCs.
+- docs/hr-employees/20261016_hr_workflows.DRAFT.sql: importación atómica, edición optimista, invocación de intenciones, protección de historial y reportes.
+- **Los archivos DRAFT no están en supabase/migrations y no han sido ejecutados en ningún proyecto**. Las rutas dependen de esas RPCs y actualmente no están habilitadas en entornos reales.
+- Exigen revisión técnica de SQL por 2 empresas, concurrencia, RLS, permisos y estados antes de considerar el uso de datos reales. Los estados HR y la baja NO revocan membresías de Identidad hasta integración posterior aprobada. Las licencias NO se descuentan ni facturan desde HR.
 
-- Reejecutar y corregir pruebas y TypeScript sobre la SHA exacta cuando haya capacidad de runner/entorno local.
-- Validar el borrador SQL en PostgreSQL aislado, incluidos RLS, rollback, concurrencia, aislamiento y triggers de auditoría.
-- Completar persistencia transaccional de importaciones CSV/XLSX y edición laboral en PostgreSQL; conectar API a RPCs y mostrar errores sin filtrar PII.
-- Añadir interfaz de carga masiva con confirmación e invitaciones preparadas, expediente editable, bajas y reportes.
-- Integrar vía contratos con Identidad para invitar/verificar y Facturación para eventos de renovación, sin implementar esos módulos.
-- Completar pruebas E2E reales en sandbox, roles insuficientes, duplicados, reactivaciones, historial y Android.
+## Pruebas creadas y estado de ejecución
 
-Regla: ante «Continúa», leer el HEAD de workstream/hr-employees y este checkpoint; no reimplementar funcionalidades existentes en PR #74 ni tocar otro frente. No escribir «terminado» hasta que todas las pruebas e integraciones estén verificadas al 100%.
+- tests/hr-employees-domain.test.mjs: perfiles, concurrencia optimista, aislamiento, duplicados, bajas, reactivación, historial y eventos.
+- tests/hr-employees-xlsx.test.mjs: archivos Excel sintéticos, duplicados, fórmulas y ZIP inválido.
+- tests/hr-employees-invitations.test.mjs: intercambio falso con Identidad, contratos y denegaciones.
+- tests/hr-employees-acceptance.test.mjs: 2,000 filas exactas vs 2,001, guards de rutas y separación de SQL.
+- scripts/hr-employees-db-check.mjs: PostgreSQL desechable PGlite con fixtures de dos organizaciones, RLS, importación transaccional y eventos.
+- .github/workflows/hr-employees-isolated-qa.yml: Node tests, PGlite y typecheck solo en rama HR.
+- Verificación de repositorio mediante GitHub API: TODOS los 20 archivos modificados desde la base pertenecen a rutas exclusivas de HR.
+- GitHub Actions más reciente revisado: https://github.com/Garciloga/codezero/actions/runs/38932228775 falló **antes de asignar runner; cero pasos ejecutados**. No se puede afirmar test PASS, PGlite PASS ni TypeScript PASS. Reexaminar la corrida sobre HEAD posterior.
+- No hay validación de SQL contra un PostgreSQL real ni QA E2E/Android. **Frente incompleto**.
+
+## Siguiente ciclo (sin repetir entregables)
+
+1. Resolver disponibilidad del runner o usar test local aislado; ejecutar pruebas exactas de Node, PGlite y TypeScript, corregir errores reales y anotar SHA.
+2. Corregir SQL sobre la evidencia de ejecución: rollback atómico, permisos cross-tenant, indexación y concurrencia.
+3. Probar previsualización/importación y todas las rutas de empleado con sesiones reales sintéticas en sandbox aislado (no Supabase QA compartido sin coordinación).
+4. Validar flujos de UI/a11y y archivos XLSX reales sin exponer datos personales.
+5. Formalizar y probar contratos de aceptación/activación con Identidad y señales de renovación con Facturación; no desarrollar código de esos frentes.
+6. Auditar los recorridos completos, incluidos lectura de historial tras baja, duplicados, roles sin permiso y reintentos.
+
+**Regla permanente:** ante «Continúa», leer este checkpoint y HEAD real de workstream/hr-employees, continuar únicamente HR. No escribir exactamente «terminado» hasta certificar 100% con pruebas funcionales e integraciones reales o simuladas según el contrato acordado.
