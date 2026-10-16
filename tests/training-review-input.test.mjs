@@ -35,6 +35,7 @@ test('staged review requires an explicit canonical stage and decision',()=>{
 test('cannot overwrite a signed decision with duplicated or file-based controls',()=>{
  for(const key of ['submission_id','feedback','assistance','expected','stage','decision']){
    const fields=key==='stage'||key==='decision'?{stage:'0',decision:'request_changes'}:{};
+   if(key==='expected')fields.expected='00000000-0000-4000-8000-000000000002';
    const f=form(fields,[[key, key==='stage'?'1':'approve']]);
    assert.equal(readTrainingReviewControls(f),null,key);
  }
