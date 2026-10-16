@@ -3,12 +3,13 @@ import {trainingSavedResponse,sendTrainingForm} from '../lib/training-form.ts';
 import {boundedForm} from '../lib/bounded-form.ts';
 import {trustedWorkspaceMutation,isUuid} from '../lib/workspace-sandbox.ts';
 import {readTrainingScores} from '../lib/training-score-input.ts';
+import {readTrainingDecisions} from '../lib/training-decision-input.ts';
 const actor='00000000-0000-4000-8000-000000000001',org='00000000-0000-4000-8000-000000000002';
 const activity={key:'cs-pilot-task',route:'customer_success',kind:'deliverable',competencies:['communication'],decisions:[]};
 function load(path,mocks){const out={exports:{}};const js=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;new Function('require','module','exports',js)(key=>{if(!(key in mocks))throw Error('Missing '+key);return mocks[key]},out,out.exports);return out.exports;}
 function client(tables,rpcError=null){return{rpc:async()=>({error:rpcError}),from(table){const row=tables[table];const q={select:()=>q,eq:()=>q,single:async()=>({data:row,error:null}),maybeSingle:async()=>({data:row,error:null})};return q;}};}
 const request=(url,fields,json=true)=>{const f=new FormData();for(const[k,v]of Object.entries(fields))f.set(k,v);return new Request('https://fixture.test'+url,{method:'POST',headers:{origin:'https://fixture.test',...(json?{accept:'application/json'}:{})},body:f});};
-function learner(error=null){const db=client({learning_activity_catalog:{id:71}},error);return load('app/api/role-training/route.ts',{'../../../lib/training-score-input':{readTrainingScores},'../../../lib/training-form':{trainingSavedResponse},'../../../lib/bounded-form':{boundedForm},'../../../lib/role-training-server':{roleTrainingEnabled:()=>true,roleTrainingSession:async()=>({user:{id:actor},profile:{},supabase:db})},'../../../lib/workspace-sandbox':{trustedWorkspaceMutation,isUuid},'../../../lib/admin':{createAdminSupabase:()=>db},'../../../lib/customer-success-course':{hasCustomerSuccessCourse:()=>true},'../../../lib/role-training-content':{findTrainingActivity:key=>key===activity.key?activity:null,gradeTrainingDecisions:()=>{}},'../../../lib/competency-matrix':{COMPETENCIES:{communication:'Comunicación'},validScores:()=>true},'../../../lib/professional-route-content':{PROFESSIONAL_ROUTES:[{key:'account_manager'}]},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});}
+function learner(error=null){const db=client({learning_activity_catalog:{id:71}},error);return load('app/api/role-training/route.ts',{'../../../lib/training-score-input':{readTrainingScores},'../../../lib/training-decision-input':{readTrainingDecisions},'../../../lib/training-form':{trainingSavedResponse},'../../../lib/bounded-form':{boundedForm},'../../../lib/role-training-server':{roleTrainingEnabled:()=>true,roleTrainingSession:async()=>({user:{id:actor},profile:{},supabase:db})},'../../../lib/workspace-sandbox':{trustedWorkspaceMutation,isUuid},'../../../lib/admin':{createAdminSupabase:()=>db},'../../../lib/customer-success-course':{hasCustomerSuccessCourse:()=>true},'../../../lib/role-training-content':{findTrainingActivity:key=>key===activity.key?activity:null,gradeTrainingDecisions:()=>{}},'../../../lib/competency-matrix':{COMPETENCIES:{communication:'Comunicación'},validScores:()=>true},'../../../lib/professional-route-content':{PROFESSIONAL_ROUTES:[{key:'account_manager'}]},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});}
 const submission={action:'submit',activity:activity.key,organization_id:org,route:'account_manager',request_id:actor,draft:'Respuesta que permanece en el formulario.',assistance:'guided',score_communication:'3'};
 test('real learner handler returns current activity/team/route to JSON and native callers',async()=>{
  for(const json of [true,false]){const r=await learner().POST(request('/api/role-training',submission,json));const location=json?(await r.json()).redirectTo:r.headers.get('location');const url=new URL(location,'https://fixture.test');assert.equal(url.searchParams.get('activity'),activity.key);assert.equal(url.searchParams.get('organization_id'),org);assert.equal(url.searchParams.get('route'),'account_manager');assert.equal(url.searchParams.get('result'),'submitted');assert.equal(url.hash,'#'+activity.key);assert.equal(r.status,json?200:303);}
@@ -47,4 +48,26 @@ test('duplicate rubric fields are rejected by both real handlers',async()=>{
   const response=await route.POST(new Request('https://fixture.test'+url,{method:'POST',headers:{origin:'https://fixture.test',accept:'application/json'},body:form}));
   assert.equal(response.status,400);
  }
+});
+
+test('real learner handler rejects duplicated and out-of-range decisions, but accepts unique canonical choices',async()=>{
+  const saved=activity.decisions;
+  activity.decisions=[{options:['first','second'],correct:1}];
+  try{
+    for(const value of ['', '00', '2', '-1', '+1', '1.0']){
+      const response=await learner().POST(request('/api/role-training',{...submission,decision_0:value}));
+      assert.equal(response.status,400,'choice '+JSON.stringify(value));
+    }
+    const missing=await learner().POST(request('/api/role-training',submission));
+    assert.equal(missing.status,400,'missing answer');
+    const body=new FormData();
+    for(const [key,value] of Object.entries({...submission,decision_0:'1'}))body.set(key,value);
+    body.append('decision_0','0');
+    const duplicated=await learner().POST(new Request('https://fixture.test/api/role-training',{
+      method:'POST',headers:{origin:'https://fixture.test',accept:'application/json'},body,
+    }));
+    assert.equal(duplicated.status,400,'duplicate answer');
+    const valid=await learner().POST(request('/api/role-training',{...submission,decision_0:'1'}));
+    assert.equal(valid.status,200,'canonical answer');
+  }finally{activity.decisions=saved;}
 });
