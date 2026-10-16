@@ -157,3 +157,29 @@ test('historical demo data before 1970 is valid, deterministic, and nonnegative'
  const comparison=simulatedRows(ORG,'1960-01-03','1960-01-07');
  assert.deepEqual(rows.filter(r=>r.day==='1960-01-05'),comparison.filter(r=>r.day==='1960-01-05'));
 });
+
+test('quality diagnosis distinguishes missing measures, incomplete flows and stale snapshots',()=>{
+ const rows=[
+  row('2026-10-01','tickets_created',2),
+  row('2026-10-02','active_employees',12),
+  row('2026-10-01','active_employees',10),
+  row('2026-10-01','registered_users',30),
+  row('2026-10-01','daily_active_users',5)
+ ];
+ const report=generateReport(rows,{organizationId:ORG,from:'2026-10-02',to:'2026-10-03'});
+ assert.equal(report.quality.totalMeasures,MEASURE_KEYS.length);
+ assert.ok(report.quality.missingMeasures.includes('tickets_created'));
+ assert.ok(report.quality.incompleteFlows.includes('tickets_created'));
+ assert.ok(report.quality.staleSnapshots.includes('active_employees'));
+ assert.equal(report.quality.adoptionAvailable,false);
+ assert.equal(report.quality.availableMeasures,1);
+});
+test('fully simulated periods have no missing measures and adoption exists',()=>{
+ const data=simulatedRows(ORG,'2026-10-01','2026-10-03');
+ const report=generateReport(data,{organizationId:ORG,from:'2026-10-01',to:'2026-10-03'});
+ assert.equal(report.quality.availableMeasures,MEASURE_KEYS.length);
+ assert.deepEqual(report.quality.missingMeasures,[]);
+ assert.deepEqual(report.quality.incompleteFlows,[]);
+ assert.deepEqual(report.quality.staleSnapshots,[]);
+ assert.equal(report.quality.adoptionAvailable,true);
+});

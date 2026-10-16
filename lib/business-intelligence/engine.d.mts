@@ -4,11 +4,17 @@ export type MeasureKey =
 export type DailyMeasure={organization_id:string;day:string;segment:string;metric:MeasureKey;value:number};
 export type MeasureSummary={key:MeasureKey;label:string;unit:string;domain:string;kind:'flow'|'snapshot';value:number|null;previous:number|null;changePct:number|null;coveredDays:number;expectedDays:number;asOfDay:string|null};
 export type TrendPoint={day:string;values:Record<MeasureKey,number|null>;adoptionRatePct:number|null};
+export type BIQuality={
+ availableMeasures:number;totalMeasures:number;missingMeasures:MeasureKey[];
+ incompleteFlows:MeasureKey[];staleSnapshots:MeasureKey[];
+ adoptionAvailable:boolean;
+};
 export type BIReport={
  organizationId:string;source:'simulated'|'live';
  bounds:{from:string;to:string;days:number;previousFrom:string;previousTo:string};
  selectedSegment:string;segments:string[];measures:MeasureSummary[];
  adoption:{value:number|null;previous:number|null;changePp:number|null};
+ quality:BIQuality;
  trend:TrendPoint[];breakdown:{segment:string;values:Record<MeasureKey,number|null>}[];
  observations:DailyMeasure[];generatedAt:string;
 };
@@ -19,3 +25,5 @@ export function periodBounds(from:string,to:string):BIReport['bounds'];
 export function validateRows(rows:unknown,organizationId:string):DailyMeasure[];
 export function simulatedRows(organizationId:string,from:string,to:string):DailyMeasure[];
 export function generateReport(rows:unknown,options:{organizationId:string;from:string;to:string;segment?:string;source?:'simulated'|'live'}):BIReport;
+
+export function assessBIQuality(measures:MeasureSummary[],adoption:BIReport['adoption'],asOfDay:string):BIQuality;

@@ -53,6 +53,16 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
       <a className={styles.action} href={exportUrl+'&format=xlsx&scope=detail'}>Detalle Excel</a>
     </>}
    </nav>
+   <section className={styles.panel} aria-labelledby="bi-quality">
+    <h2 id="bi-quality">Calidad y cobertura de indicadores</h2>
+    <p role="status">Indicadores con valor disponible: <strong>{report.quality.availableMeasures} de {report.quality.totalMeasures}</strong>. Los valores disponibles pueden corresponder a fechas anteriores.</p>
+    {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>report.measures.find(m=>m.key===key)?.label??key).join(', ')}.</p>}
+    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>report.measures.find(m=>m.key===key)?.label??key).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
+    {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>report.measures.find(m=>m.key===key)?.label??key).join(', ')}.</p>}
+    {!report.quality.adoptionAvailable&&<p>La adopción del último día no puede calcularse con los datos disponibles.</p>}
+    {!report.quality.missingMeasures.length&&!report.quality.incompleteFlows.length&&!report.quality.staleSnapshots.length&&report.quality.adoptionAvailable&&<p>Hay valores disponibles al cierre para los indicadores previstos. Esto no certifica exactitud ni conciliación con las fuentes de origen.</p>}
+    <p><small>El diagnóstico usa solo los agregados autorizados para el período seleccionado; no accede a expedientes ni datos personales.</small></p>
+   </section>
    <section aria-labelledby="bi-adoption"><h2 id="bi-adoption">Adopción diaria</h2>
     <div className={styles.tiles}><article className={styles.tile}>
       <p>Usuarios activos / registrados, último día</p>
