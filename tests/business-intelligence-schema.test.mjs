@@ -28,3 +28,9 @@ test('BI integers cannot exceed safe precision for JS consumers',()=>{
  assert.match(source,/CHECK\(value >= 0 AND value <= 9007199254740991\)/);
  assert.match(source,/PRIMARY KEY\(organization_id,day,segment,metric\)/);
 });
+
+test('SQL v1 enforces organization totals, not granular cohorts through PostgREST',()=>{
+ assert.match(source,/segment\s*=\s*'overall'/);
+ assert.doesNotMatch(source,/segment\s*<>\s*'all'/);
+ assert.match(source,/security_invoker\s*=\s*true/);
+});

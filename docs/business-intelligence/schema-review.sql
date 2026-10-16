@@ -1,6 +1,7 @@
 -- GARCILOGA / BUSINESS INTELLIGENCE — QA REVIEW CANDIDATE ONLY.
 -- DO NOT EXECUTE ON PRODUCTION. DO NOT RUN WITHOUT DBA / security approval.
 -- This creates BI-owned read-model objects, NEVER edits source-domain tables.
+-- IMPORTANT: Public PostgREST must NEVER expose granular cohorts via this view.
 -- PostgreSQL >= 15 required for security_invoker. Executing this file is a
 -- separate authorized database task, NOT performed by this workstream.
 BEGIN;
@@ -12,8 +13,11 @@ CREATE TABLE public.bi_daily_metrics_v1 (
   metric text NOT NULL,
   value bigint NOT NULL,
   PRIMARY KEY(organization_id,day,segment,metric),
-  CONSTRAINT bi_segment_check CHECK(
-    segment ~ '^[a-z0-9_-]{1,32}$' AND segment <> 'all'
+  CONSTRAINT bi_segment_check CHECK (
+    -- V1 publicly readable table contains only organization-level facts.
+    -- Exposing individual cohorts here would bypass the application's
+    -- segmentation privacy gate via direct PostgREST queries.
+    segment = 'overall'
   ),
   CONSTRAINT bi_metric_check CHECK(metric IN (
     'daily_active_users','registered_users','activity_events',
@@ -58,7 +62,7 @@ REVOKE ALL ON public.organization_bi_daily_v1 FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.organization_bi_daily_v1 TO authenticated;
 
 COMMENT ON TABLE public.bi_daily_metrics_v1 IS
-  'BI-only read model; no upstream source-domain writes or recalculation.';
+  'BI-only org-total read model, one overall row per metric/day, no segment details.';
 COMMENT ON VIEW public.organization_bi_daily_v1 IS
   'Tenant-isolated invoker-security BI contract v1; source refresh external.';
 

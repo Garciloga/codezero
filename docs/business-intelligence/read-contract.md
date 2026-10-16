@@ -13,7 +13,9 @@
 
 ## Contrato v1 (sólo lectura)
 
-Cada fila debe contener `organization_id UUID`, `day DATE` (UTC, ISO), `segment TEXT` (minúsculas alfanuméricas, guiones, guión bajo, hasta 32 caracteres), `metric TEXT` del catálogo, `value BIGINT` entero >= 0. PK lógica: (organization_id,day,segment,metric). Los segmentos deben ser **mutuamente excluyentes** por indicador y día; de lo contrario una suma transversal contaría dos veces. No incluir fila cuando la fuente no dispone de un dato: no inventar ceros.
+**Separación de datos reales y simulación:** el contrato de lectura SQL público v1 contiene exclusivamente un segmento técnico `overall` por (organización, día, medida). Esta restricción se aplica mediante CHECK en la tabla, por lo que una llamada PostgREST directa no puede recuperar cohortes pequeñas que el frontend oculte. La interfaz simulada puede mostrar `segment_a`/`segment_b`; los segmentos reales requieren una futura fuente y política BI distinta, aprobada y probada contra bypass por Data API.
+
+Cada fila debe contener `organization_id UUID`, `day DATE` (UTC, ISO), `segment TEXT` (minúsculas alfanuméricas, guiones, guión bajo, hasta 32 caracteres), `metric TEXT` del catálogo, `value BIGINT` entero >= 0. PK lógica: (organization_id,day,segment,metric). En SQL público v1 `segment='overall'` siempre; el productor debe reportar un único valor total certificado por indicador y día. Para futuras fuentes segmentadas, los segmentos deberán ser **mutuamente excluyentes** por indicador y día; de lo contrario habría doble conteo. No incluir fila cuando la fuente no dispone de un dato: no inventar ceros.
 
 | Medida | Semántica | Agregación en período |
 |---|---|---|
@@ -26,7 +28,7 @@ Cada fila debe contener `organization_id UUID`, `day DATE` (UTC, ISO), `segment 
 | revenue_cents | Ingresos confirmados por Billing, en centavos MXN, no proyecciones | Suma |
 | paid_subscriptions | Suscripciones de pago activas | Último día observado |
 
-Las métricas de flujo sólo producen un total si existe cobertura explícita **para cada día y para todos los segmentos observados de ese indicador**; lo ausente no significa cero. Las métricas de corte usan el día más reciente cuya cobertura por segmento sea completa. La interfaz y los reportes ejecutivos incluyen días de cobertura y fecha de observación. Los segmentos esperados que nunca aparecen en el dataset no son inferibles: su completitud debe certificarla el productor.
+Las métricas de flujo sólo producen un total si existe cobertura explícita **para cada día y para todos los segmentos observados de ese indicador**; lo ausente no significa cero. Las métricas de corte usan el día más reciente cuya cobertura por segmento sea completa. La interfaz y los reportes ejecutivos incluyen días de cobertura y fecha de observación. Los segmentos esperados que nunca aparecen en el dataset no son inferibles: su completitud debe certificarla el productor. `overall` no es una sumatoria inventada en BI: debe proceder de un dato previamente validado por el módulo propietario.
 
 La adopción diaria se calcula como `daily_active_users / registered_users * 100` únicamente si ambos valores existen en el **mismo día**, con denominador positivo. No es una medición de usuarios únicos en el período. Los valores monetarios vienen preparados por Billing: BI no calcula impuestos, pagos ni prorrateos. Las comparaciones usan ventanas de igual duración, con días UTC inclusivos y sin rellenar huecos.
 

@@ -35,3 +35,7 @@ Las pruebas deben ejecutarse con tokens reales autorizados, no con un usuario \`
 - El endpoint debe permanecer en modo \`simulated\` hasta que el contrato esté probado, se aprueben las vistas y se autorice la función de habilitación. No habilitar \`GARCILOGA_BI_APPROVED_VIEW\` mientras falte cualquier control.
 
 Referencias: Supabase Row Level Security (\`https://supabase.com/docs/guides/database/postgres/row-level-security\`), Views (\`https://supabase.com/docs/guides/database/views\`).
+
+## Hallazgo de seguridad — acceso directo por Data API
+
+Las rutas de la aplicación no son el único punto de entrada: una persona autenticada con permisos de lectura sobre una tabla pública de PostgREST podría consultar un segmento pequeño directamente aunque el frontend lo oculte. Por ello se ha corregido el candidato SQL v1 para **aceptar solamente `segment='overall'`**, tanto en la tabla como en la vista pública. Los detalles de cohortes no deben colocarse en este modelo hasta diseñar permisos de base de datos más granulares y probar el acceso directo. El bloqueo de detalle en la app añade defensa en profundidad, **no reemplaza** esta restricción SQL. La variante detallada sigue pendiente y no se declara al 100%.
