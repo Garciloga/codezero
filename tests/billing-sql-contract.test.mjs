@@ -208,9 +208,9 @@ test('manual release RPC cannot unlock reserved seats without a fresh, tenant-bo
  assert.match(r,/v_intent\.effective_at<=now\(\)/);
  assert.match(r,/c\.seat_limit=v_intent\.current_seats/);
  assert.match(r,/v_order\.requested_seats<>v_intent\.current_seats/);
- assert.match(r,/SCHEDULE_VERIFIED_CANCELLED/);
+ assert.match(r,/SCHEDULE_VERIFIED_RELEASED/);
  assert.match(sql,/revoke all on function public\.billing_release_reconciled_seat_reduction\(uuid,text,text,text,timestamptz\)\s+from public,anon,authenticated/);
  assert.match(sql,/grant execute on function public\.billing_release_reconciled_seat_reduction\(uuid,text,text,text,timestamptz\)\s+to service_role/);
- for(const needle of ['RECONCILIATION_EVIDENCE_STALE','RECONCILIATION_OWNER_MISMATCH','billing_release_reconciled_seat_reduction','SCHEDULE_VERIFIED_CANCELLED'])
+ for(const needle of ['RECONCILIATION_EVIDENCE_STALE','RECONCILIATION_OWNER_MISMATCH','billing_release_reconciled_seat_reduction','SCHEDULE_VERIFIED_RELEASED'])
   assert.ok(dbTests.includes(needle),needle);
 });
