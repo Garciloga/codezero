@@ -1,0 +1,102 @@
+'use client';
+import {useState} from 'react';
+import Link from 'next/link';
+import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
+import styles from './bi-dashboard.module.css';
+
+function display(value:number|null,key:string){
+ if(value===null)return 'Sin datos';
+ return key==='revenue_cents'
+  ?new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value/100)
+  :new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(value);
+}
+export default function BIDashboard({report,organizationName}:{report:BIReport;organizationName:string}){
+ const [metric,setMetric]=useState<MeasureKey>('activity_events');
+ const [index,setIndex]=useState(Math.max(0,report.trend.length-1));
+ const series=report.trend.map(p=>p.values[metric]);
+ const actual=series.filter((n):n is number=>n!==null);
+ const max=Math.max(1,...actual);
+ const coords=series.map((n,i)=>n===null?null:{
+  x:32+(report.trend.length===1?0:696*i/(report.trend.length-1)),
+  y:202-170*n/max
+ });
+ let path='';
+ coords.forEach((p,i)=>{if(p)path+=(i>0&&coords[i-1]?' L ':' M ')+p.x.toFixed(1)+' '+p.y.toFixed(1);});
+ const point=report.trend[Math.min(index,report.trend.length-1)];
+ const simulated=report.source==='simulated';
+ const params=new URLSearchParams({from:report.bounds.from,to:report.bounds.to,segment:report.selectedSegment,mode:report.source});
+ const exportUrl='/api/bi/'+encodeURIComponent(report.organizationId)+'/export?'+params.toString();
+ const domains=[['usage','Uso y adopción'],['customers','Clientes'],['workforce','Plantilla'],['support','Soporte'],['billing','Monetización']];
+ return <main className={'wrap '+styles.root}>
+   <header className={styles.top}>
+    <div><span className={styles.eyebrow}>Garciloga · Business Intelligence</span><h1>Tablero ejecutivo</h1>
+     <p>{organizationName} · Indicadores consolidados de la organización</p></div>
+    <Link className={styles.action} href="/dashboard">Volver al inicio</Link>
+   </header>
+   <aside role="status" className={styles.warning}>
+    <strong>{simulated?'DEMOSTRACIÓN — TODOS LOS VALORES SON SIMULADOS':'FUENTE REAL AUTORIZADA'}</strong>
+    <p>{simulated?'Estas cifras son ficticias y no representan clientes, empleados, pagos ni actividad real.':
+       'Cada métrica procede del contrato de lectura autorizado. Las ausencias de datos no se sustituyen por ceros.'}</p>
+   </aside>
+   <form method="get" className={styles.filters}>
+    <label>Desde (UTC)<input type="date" name="from" defaultValue={report.bounds.from} required/></label>
+    <label>Hasta (UTC)<input type="date" name="to" defaultValue={report.bounds.to} required/></label>
+    <label>Segmento<select name="segment" defaultValue={report.selectedSegment}>
+      <option value="all">Todos</option>{report.segments.map(s=><option key={s} value={s}>{s}</option>)}
+    </select></label>
+    <label>Origen<select name="mode" defaultValue={report.source}>
+      <option value="simulated">Demostración simulada</option><option value="live">Datos reales autorizados</option>
+    </select></label>
+    <button type="submit" className={styles.action}>Aplicar filtros</button>
+   </form>
+   <p>Período: {report.bounds.from} a {report.bounds.to}; comparación: {report.bounds.previousFrom} a {report.bounds.previousTo} (UTC). Ambos de {report.bounds.days} días.</p>
+   <nav aria-label="Descargar reportes" className={styles.actions}>
+    <a className={styles.action} href={exportUrl+'&format=csv'}>Exportar CSV</a>
+    <a className={styles.action} href={exportUrl+'&format=xlsx'}>Exportar Excel (.xlsx)</a>
+   </nav>
+   <section aria-labelledby="bi-adoption"><h2 id="bi-adoption">Adopción diaria</h2>
+    <div className={styles.tiles}><article className={styles.tile}>
+      <p>Usuarios activos / registrados, último día</p>
+      <strong className={styles.value}>{report.adoption.value===null?'Sin datos':report.adoption.value+'%'}</strong>
+      <p>Cambio frente al último día previo: {report.adoption.changePp===null?'No calculable':report.adoption.changePp+' puntos porcentuales'}</p>
+      {simulated&&<small className={styles.source}>SIMULADO</small>}
+    </article></div>
+    <p>Se calcula únicamente cuando existen ambos conteos del mismo día. No representa usuarios únicos del período.</p>
+   </section>
+   {domains.map(([domain,title])=><section key={domain} aria-label={title}>
+     <h2>{title}</h2><div className={styles.tiles}>
+      {report.measures.filter(m=>m.domain===domain).map(m=><article className={styles.tile} key={m.key}>
+       <div>{m.label}</div>
+       <strong className={styles.value}>{display(m.value,m.key)}</strong>
+       <p>Anterior: {display(m.previous,m.key)} · Variación: {m.changePct===null?'No calculable':m.changePct+'%'}</p>
+       <small className={styles.source}>{simulated?'SIMULADO':'REAL'} · {m.kind==='flow'?'Total del período':'Último valor'}</small>
+      </article>)}
+     </div>
+    </section>)}
+   <section className={styles.panel} aria-labelledby="bi-trends">
+    <h2 id="bi-trends">Tendencia interactiva</h2>
+    <label>Indicador<select value={metric} onChange={e=>{setMetric(e.target.value as MeasureKey);setIndex(report.trend.length-1);}}>
+     {report.measures.map(m=><option key={m.key} value={m.key}>{m.label}</option>)}
+    </select></label>
+    <svg role="img" aria-label={'Serie temporal de '+report.measures.find(m=>m.key===metric)?.label} className={styles.chart} viewBox="0 0 760 240">
+      <path d="M32 30 V202 H728" fill="none" stroke="currentColor" strokeOpacity=".6"/>
+      <path d="M32 116 H728" stroke="currentColor" strokeOpacity=".2" strokeDasharray="4 4"/>
+      {path&&<path d={path} stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
+      {coords.map((p,i)=>p?<circle key={i} cx={p.x} cy={p.y} r={i===index?5:2.5} fill="currentColor"/>:null)}
+      <text x="34" y="23" fontSize="12" fill="currentColor">{display(max,metric)}</text>
+      <text x="32" y="225" fontSize="12" fill="currentColor">{report.bounds.from}</text>
+      <text x="728" y="225" textAnchor="end" fontSize="12" fill="currentColor">{report.bounds.to}</text>
+    </svg>
+    <label>Explorar día <input type="range" min="0" max={report.trend.length-1} value={index} onChange={e=>setIndex(Number(e.target.value))} aria-label="Seleccionar día de la tendencia"/></label>
+    <p aria-live="polite"><strong>{point?.day}:</strong> {display(point?.values[metric]??null,metric)} {simulated?'(simulado)':''}</p>
+    {!actual.length&&<p>No existen observaciones para este indicador.</p>}
+   </section>
+   <details className={styles.panel}><summary>Comparación por segmento</summary><div className={styles.scroller}>
+    <table><thead><tr><th>Segmento</th>{report.measures.map(m=><th key={m.key}>{m.label}</th>)}</tr></thead>
+      <tbody>{report.breakdown.map(s=><tr key={s.segment}><th>{s.segment}</th>
+       {report.measures.map(m=><td key={m.key}>{display(s.values[m.key],m.key)}</td>)}</tr>)}</tbody>
+    </table>
+   </div></details>
+   <p><small>«Sin datos» nunca significa cero. Ingresos expresados en MXN a partir de centavos confirmados por la fuente. El cálculo del cobro pertenece a Billing. Generado: {report.generatedAt}.</small></p>
+ </main>;
+}
