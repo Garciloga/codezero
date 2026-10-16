@@ -42,3 +42,20 @@ test("HR workflow draft is a single transaction with strictly bounded import dat
   assert.doesNotMatch(sql,/(\^.{0,120})(or v_code !~)/);
   assert.doesNotMatch(sql,/stripe\.|checkout\.sessions|auth\.admin/i);
 });
+
+
+test("HR SQL uses only namespaced advisory locks, not locks on shared organizations rows", () => {
+  const sql = draft("20261016_hr_workflows.DRAFT.sql");
+  assert.equal(unique(sql, "pg_catalog.pg_advisory_xact_lock("), 2);
+  assert.equal(unique(sql, "garciloga:hr:"), 2);
+  assert.doesNotMatch(sql, /from public\.organizations[^;]*for update/i);
+  assert.equal(unique(sql, "HR_ORGANIZATION_UNAVAILABLE"), 2);
+});
+test("both HR domain and SQL block email changes after an invitation request", () => {
+  const sql = draft("20261016_hr_workflows.DRAFT.sql");
+  const source = fs.readFileSync(new URL("../lib/hr-employees/domain.ts", import.meta.url), "utf8");
+  assert.match(sql, /v_row\.invitation_status <> 'prepared'/);
+  assert.match(sql, /HR_IDENTITY_EMAIL_LOCKED/);
+  assert.match(source, /row\.invitationStatus !== "prepared"/);
+  assert.match(source, /HR_IDENTITY_EMAIL_LOCKED/);
+});
