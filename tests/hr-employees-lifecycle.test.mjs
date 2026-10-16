@@ -97,3 +97,39 @@ test("same source event yields stable keys for idempotent consumer retries", () 
     change("terminated",7),signal("release_at_renewal"),identityUserId);
   assert.deepEqual(get(),get());
 });
+
+test("a normal job-title edit after reactivation must NOT suppress pending license cancellation", () => {
+  const result = planHrLifecycleChange(
+    employee("active", 9, false),
+    change("reactivated", 8),
+    signal("cancel_release"),
+    identityUserId,
+    8,
+  );
+  assert.equal(result.status, "current");
+  assert.equal(result.license?.action, "cancel_release");
+  assert.equal(result.identity?.action, "request_access_review");
+});
+test("a subsequent new termination makes an earlier reactivation obsolete", () => {
+  const result = planHrLifecycleChange(
+    employee("inactive", 12, true),
+    change("reactivated", 8),
+    signal("cancel_release"),
+    identityUserId,
+    12,
+  );
+  assert.deepEqual(result, {status:"stale",identity:null,license:null});
+});
+test("missing transition evidence fails closed instead of guessing when the record changed", () => {
+  const result = planHrLifecycleChange(
+    employee("active", 9, false),
+    change("reactivated", 8),
+    signal("cancel_release"),
+    identityUserId,
+  );
+  assert.equal(result.status, "stale");
+  assert.throws(() => planHrLifecycleChange(
+    employee("active",9,false),change("reactivated",8),
+    signal("cancel_release"),identityUserId,10,
+  ), /HR_LIFECYCLE_INVALID_SCOPE/);
+});
