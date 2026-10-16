@@ -13,6 +13,15 @@ export async function loadCompleteFinanceRows<Row>(fetchPage:(from:number,to:num
  }
  throw new Error('FINANCE_REPORT_LIMIT_EXCEEDED');
 }
+/** One server-only RPC response represents exactly one database statement snapshot. */
+export async function loadFinanceSnapshot<Row>(
+ fetchSnapshot:()=>PromiseLike<{data:unknown;error:unknown}>):Promise<Row[]> {
+ const {data,error}=await fetchSnapshot();
+ if(error||!Array.isArray(data)||data.some(row=>!row||typeof row!=='object'||Array.isArray(row)))
+  throw new Error('FINANCE_SNAPSHOT_UNAVAILABLE');
+ if(data.length>MAX_ROWS)throw new Error('FINANCE_REPORT_LIMIT_EXCEEDED');
+ return data as Row[];
+}
 /** Use the operator's Mexican business date, not UTC, around evening and month-end. */
 export function mexicoCityDate(now:Date=new Date()):string {
  if(!Number.isFinite(now.getTime()))throw new Error('FINANCE_INVALID_DATE');
