@@ -5,6 +5,9 @@ export const dynamic='force-dynamic';
 export async function GET(request:Request,{params}:{params:Promise<{organizationId:string}>}){
  const {organizationId}=await params;
  const url=new URL(request.url);
+ // Reject parameter pollution rather than silently taking the last conflicting filter.
+ if(['from','to','mode','segment','scope','format'].some(key=>url.searchParams.getAll(key).length>1))
+  return Response.json({error:'AMBIGUOUS_QUERY'},{status:400,headers:{'Cache-Control':'no-store'}});
  const format=url.searchParams.get('format');
  const scope=url.searchParams.get('scope')??'summary';
  if(scope!=='summary'&&scope!=='detail')return Response.json({error:'INVALID_SCOPE'},{status:400,headers:{'Cache-Control':'no-store'}});

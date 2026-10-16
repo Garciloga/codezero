@@ -48,8 +48,11 @@ test('executive export includes previous period and comparison, marked simulated
  assert.match(summary,/simulated/);
  assert.ok(!summary.includes(id));
  const table=summaryTable(report);
- assert.equal(table.headers.length,10);
+ assert.equal(table.headers.length,13);
  assert.equal(table.rows.length,report.measures.length+1);
+ assert.ok(table.rows[0].length===13);
+ assert.equal(table.rows[0][10],1);
+ assert.equal(table.rows[0][11],1);
  const workbook=xlsxReport(report,'summary');
  let off=0,xml='';
  while(off<workbook.length&&workbook.readUInt32LE(off)===0x04034b50){
