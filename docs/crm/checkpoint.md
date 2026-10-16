@@ -297,3 +297,30 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Completar búsqueda por contacto, filtros de pipeline/cartera y navegación para leads fuera de la muestra si se confirma necesidad; mantener aislamiento entre empresas y límites de rendimiento.
 4. No declarar `terminado` ni 100% antes de los gates integrales de seguridad, DB, build y navegador.
 
+
+## Continuación CRM · ficha de lead, filtros y previsión numéricamente segura (2026-10-16)
+
+### Recuperación y aislamiento
+- HEAD inicial recuperado: `d80fe15005dfc27ece2221d9507483c40c24ebc1`, 95 commits por delante de `main`.
+- HEAD de implementación anterior a este checkpoint: `94a9674f900382188ee497051fdfe26d535fbabc`, **107 commits delante, 0 detrás, 29 archivos modificados exclusivamente CRM**.
+- No se modificaron `main`, producción, QA compartida, otros módulos, PR #76 ni configuraciones globales. Sin despliegues ni migraciones ejecutadas.
+
+### Funcionalidad implementada y preservada
+1. **Ficha individual de leads**: nueva `app/crm/lead/[leadId]/page.tsx` con verificación de sesión, correo, UUID, organización activa, membresía activa y rol. Recupera el lead por `organization_id` + `id`, sin devolver datos de una organización diferente. Permite a owner/admin/manager modificar el estado vía la API CRM ya existente y convertir solo leads `new` y `qualified`. Supervisores son de solo lectura; leads `converted` y `disqualified` no pueden iniciar una conversión. Los convertidos enlazan a su cuenta en la misma empresa.
+2. **Navegación**: `app/crm/search/page.tsx` y `app/crm/page.tsx` enlazan cada lead a su ficha individual, incluidos los que no aparecen en los 100 registros recientes.
+3. **Segmentación de búsqueda**: `lib/crm/search.ts` ahora admite estados allowlisted de cuentas (`all` o los valores de `CRM_LIFECYCLES`) y leads (`all/new/qualified/disqualified/converted`). La página aplica únicamente `.eq()` con valores validados; preserva ambos filtros, texto, página y organización mediante `URLSearchParams`. Se rechazan valores inesperados, páginas negativas y mayores a 9999.
+4. **Integridad de pipeline**: `lib/crm/forecast.ts` ahora usa `safeCountAdd` para rechazar desbordamientos acumulados de `openCount`, `wonCount` y `lostCount`. Mantiene monedas separadas y sumas monetarias exactas con BigInt.
+
+### Pruebas y verificación, con limitaciones
+- Nuevo `tests/crm-lead-details.test.mjs` (5 casos): autorización, límites de mutación por rol y estado, navegación al lead y cobertura de conversión. Incorporado a `scripts/crm-test.mjs` sin cambios globales. **5/5 PASS** al ejecutar callbacks de prueba obtenidos de GitHub contra los archivos actuales de GitHub dentro de V8.
+- `tests/crm-search.test.mjs` ampliado con tres escenarios de filtros, navegación y rechazo de entradas no válidas; **9/9 PASS** sobre código de GitHub adaptado en memoria para V8, con URL shims. Esta validación no es Node/Next real.
+- `tests/crm-forecast.test.mjs` ampliado con desbordamiento de conteos, conservando MXN/USD independientes; **5/5 PASS** sobre implementación GitHub adaptada temporalmente en memoria V8.
+- `scripts/crm-db-check.mjs` ahora incluye pruebas **redactadas pero no ejecutadas** de rechazo de conversión de lead descartado y bloqueo de regresión de estado tras conversión.
+- **Sigue bloqueado**: checkout privado autenticado con dependencias para `node scripts/crm-test.mjs --database`, ejecución PostgreSQL/PGlite real, `npm run typecheck`, `npm run build` y E2E en navegador. Ni el estado ni las pruebas focalizadas justifican declarar 100% o `terminado`.
+
+### Siguiente ciclo CRM
+1. Priorizar ejecución integral Node/PostgreSQL en entorno efímero sin tocar ninguna base compartida; verificar que `crm_private.crm_access`, funciones de conversión y RLS efectivamente resisten roles, tenants y concurrencia.
+2. Completar filtros/segmentación de cartera y reportes faltantes con datos reales, pruebas de paginación y cargas reproducibles; mantener exclusivamente el dominio CRM.
+3. Validar navegación, accesibilidad, renderizado, permisos de supervisión y recuperación de errores de las nuevas fichas de cliente y lead.
+4. Mantener `workstream/crm-enterprise` aislada, sin deploy/merge hasta cumplir criterios.
+
