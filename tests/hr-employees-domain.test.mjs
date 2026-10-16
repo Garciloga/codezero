@@ -29,7 +29,7 @@ function verifiedAcceptance(l, row, actor = admin()) {
   return l.markInvitationAccepted(actor, actor.organizationId, row.id, {
     organizationId: actor.organizationId,
     employeeId: row.id,
-    identityUserId: uuid(66),
+    identityUserId: uuid(66), identityInvitationId: uuid(901),
     requestId: requested.data.requestId,
     expectedVersion: current.version,
     verifiedEmail: current.email,
@@ -220,7 +220,7 @@ test("HR cannot fabricate acceptance without verified Identity receipt", () => {
   errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id), "HR_IDENTITY_PROOF_REQUIRED");
   const current = l.get(admin(), orgA, row.id);
   const receipt = {
-    organizationId: orgA, employeeId: row.id, identityUserId: uuid(66),
+    organizationId: orgA, employeeId: row.id, identityUserId: uuid(66), identityInvitationId: uuid(901),
     requestId: requests[0].requestId, expectedVersion: current.version,
     verifiedEmail: current.email, verifierToken: "test-identity-adapter",
   };
@@ -230,6 +230,7 @@ test("HR cannot fabricate acceptance without verified Identity receipt", () => {
     { ...receipt, verifiedEmail: "other@example.com" },
     { ...receipt, expectedVersion: current.version - 1 },
     { ...receipt, identityUserId: "invalid-id" },
+    { ...receipt, identityInvitationId: "invalid-id" },
     { ...receipt, verifierToken: "forged" },
   ]) errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id, invalid), "HR_IDENTITY_PROOF_REQUIRED");
   const accepted = l.markInvitationAccepted(admin(), orgA, row.id, receipt);
@@ -241,7 +242,7 @@ test("identity acceptance verifier defaults to deny without a configured trusted
   const l = new HrEmployeeLedger(() => "2026-10-16T16:00:00Z", () => uuid(++n));
   const row = l.create(admin(), orgA, input("ID2"));
   const request = l.requestInvitations(admin(), orgA, [row.id])[0];
-  const proof = { organizationId: orgA, employeeId: row.id, identityUserId: uuid(70),
+  const proof = { organizationId: orgA, employeeId: row.id, identityUserId: uuid(70), identityInvitationId: uuid(901),
     requestId: request.requestId, expectedVersion: 2, verifiedEmail: row.email,
     verifierToken: "any-untrusted-string" };
   errorCode(() => l.markInvitationAccepted(admin(), orgA, row.id, proof), "HR_IDENTITY_PROOF_REQUIRED");
@@ -327,7 +328,7 @@ test("invitation acknowledgment never accepts the audit event ID as the intentio
   assert.notEqual(request.requestId, event.id);
   const current = l.get(admin(), orgA, employee.id);
   const proof = {
-    organizationId: orgA, employeeId: employee.id, identityUserId: uuid(70),
+    organizationId: orgA, employeeId: employee.id, identityUserId: uuid(70), identityInvitationId: uuid(901),
     requestId: event.id, verifiedEmail: employee.email,
     expectedVersion: current.version, verifierToken: "test-identity-adapter",
   };
