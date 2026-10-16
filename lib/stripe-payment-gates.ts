@@ -13,7 +13,7 @@ export function stripeTaxReady(env:StripeGateEnv):boolean {
 }
 export type CheckoutPriceLike={
  id:string;livemode:boolean;active:boolean;currency:string;
- type:string;tax_behavior:string;unit_amount:number|null;
+ type:string;tax_behavior:string|null;unit_amount:number|null;
  recurring:{interval:string}|null;
 };
 export function verifiedCheckoutPrice(price:CheckoutPriceLike,expectedId:string,interval:'month'|'year',mode:'test'|'live'):boolean{
