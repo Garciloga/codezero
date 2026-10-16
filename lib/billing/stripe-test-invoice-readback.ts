@@ -38,6 +38,8 @@ export type Readback={
    currency:string;amount_received:number};
 };
 const ref=(value:Ref):string|null=>typeof value==='string'?value:value?.id??null;
+const providerId=(value:string|null,prefix:string)=>
+ typeof value==='string'&&new RegExp('^'+prefix+'[A-Za-z0-9_]{5,}$').test(value);
 const goodAmount=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const unix=(n:number)=>Number.isSafeInteger(n)&&n>0&&n<=253402300799;
 const utc=(n:number)=>new Date(n*1000).toISOString();
@@ -49,8 +51,10 @@ export function readbackStripeTestPaidRenewal(input:Readback):VerifiedRenewalInv
  if(i?.object!=='invoice'||s?.object!=='subscription'||h?.object!=='subscription_schedule'||
     pi?.object!=='payment_intent'||[i.livemode,s.livemode,h.livemode,pi.livemode].some(x=>x!==false))
    throw Error('STRIPE_TEST_READBACK_ONLY');
- if(i.id!==signed.invoiceId||!/^evt_[A-Za-z0-9_]{5,}$/.test(signed.eventId)||
-    !/^in_[A-Za-z0-9_]{5,}$/.test(i.id)||i.parent?.type!=='subscription_details'||
+ if(i.id!==signed.invoiceId||!providerId(signed.eventId,'evt_')||
+    !providerId(i.id,'in_')||!providerId(s.id,'sub_')||
+    !providerId(ref(s.customer),'cus_')||!providerId(h.id,'sub_sched_')||
+    !providerId(pi.id,'pi_')||i.parent?.type!=='subscription_details'||
     ref(i.parent.subscription_details?.subscription??null)!==s.id||
     ref(i.customer)!==ref(s.customer)||ref(s.latest_invoice)!==i.id||
     h.subscription===null||ref(h.subscription)!==s.id||ref(h.customer)!==ref(s.customer)||
@@ -81,6 +85,7 @@ export function readbackStripeTestPaidRenewal(input:Readback):VerifiedRenewalInv
     s.items.data[0].current_period_start!==line.period.start||
     s.items.data[0].current_period_end!==line.period.end||
     s.items.data[0].price.id!==ref(line.pricing.price_details?.price??null)||
+    !providerId(ref(line.pricing.price_details?.price??null),'price_')||
     line.subtotal!==i.subtotal)
    throw Error('STRIPE_RENEWAL_LINE_INVALID');
  const tax=i.total_taxes.reduce((sum,x)=>sum+x.amount,0);
