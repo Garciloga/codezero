@@ -13,7 +13,7 @@
 | 3 CRM | CRM-01 lead→oportunidad→pipeline; CRM-02 actividad→tarea→seguimiento; CRM-03 cuenta→Customer Health→renovación | Pendientes |
 | 4 Facturación | BILL-01 Checkout **Stripe Test**→suscripción; BILL-02 webhook firmado→idempotencia→conciliación; BILL-03 upgrade/cancelación→licencias→renovación | Pendientes |
 | 5 Soporte | SUP-01 ticket→clasificación→respuesta; SUP-02 prioridad/SLA→agente→cierre; SUP-03 adjunto privado→auditoría→aislamiento cliente | Pendientes |
-| 6 Portal público | PUB-01 landing→páginas públicas→metadatos; PUB-02 demo guiada→navegación; PUB-03 móvil 390px→accesibilidad→sin errores JS | Pendientes (HTTP parcial) |
+| 6 Portal público | PUB-01 landing→páginas públicas→metadatos; PUB-02 demo guiada→navegación; PUB-03 móvil 390px→accesibilidad→sin errores JS | Los tres cuentan con cobertura funcional real favorable, **pero ninguno certificado** porque /api/health=503 y el runner agrupado aún es inestable |
 | 7 Integraciones | INT-01 webhook entrante→firma→evento; INT-02 workflow→reintento→idempotencia; INT-03 credencial rota→diagnóstico→recuperación | Pendientes |
 | 8 Notificaciones | NOT-01 evento→bandeja→leído; NOT-02 correo de prueba→plantilla→estado; NOT-03 preferencias→deduplicación→reintento | Pendientes |
 | 9 BI | BI-01 consolidado→dashboard; BI-02 período/segmento→filtros aislados; BI-03 métricas→CSV/XLSX→validación de cifras | Pendientes |
@@ -41,3 +41,17 @@ Pruebas HTTP reales del 16/10/2026 con publishable key QA:
 **Artefacto reproducible:** `scripts/enterprise-qa-auth-probes.mjs`; pruebas de contrato simuladas de su intérprete en `tests/enterprise-qa-auth-probes.test.mjs`. No afirmarlas como navegador.
 
 Referencias: [PR #129](https://github.com/Garciloga/codezero/pull/129) · [Issue #130](https://github.com/Garciloga/codezero/issues/130) · [Informe QA](docs/enterprise-qa-integration-20261016.md)
+
+## Corte adicional de QA pública — navegador real, 16 de octubre de 2026
+
+**La certificación integral sigue en 0/35**, porque continúa fallando el gate obligatorio `/api/health` → HTTP 503 (Issue #130), y aún faltan recorridos de Auth empresarial. No computar como completado ninguno de los 35 escenarios por separado hasta resolver los gates.
+
+**PUB-01 · Cobertura funcional real favorable:** Chrome/Chromium 151 con Playwright 1.62.1 visitó 8 páginas (`/`, `/login`, `/pricing`, `/terms`, `/privacy`, `/companies`, `/programas`, `/contact`). **8/8 HTTP 200** y 8/8 con título, descripción, URL canónica por ruta, OpenGraph y Twitter card correctos. Se usó la preview SSO protegida de Vercel y se verificó el hostname de QA.
+
+**PUB-02 · Cobertura funcional real favorable:** en `/companies`, los botones **Competencias**, **Organigrama**, **Antes y después** alternan correctamente su `aria-pressed` e información de ejemplo. Los tres botones recibieron foco y respondieron a la tecla Enter en viewport de **390px**. El formulario empresarial con datos enteramente ficticios redirigió por método GET a `/contact` con los parámetros previstos; **no se enviaron correos, no hubo cobros ni persistencia de datos empresariales**.
+
+**PUB-03 · Cobertura automatizada real favorable (parcial):** en los anchos **320, 360, 390 y 412px**, las cuatro páginas `/`, `/login`, `/pricing` y `/companies` pasaron **16/16** inspecciones sin desbordamiento horizontal y con HTTP 200. axe-core 4.11.1 detectó **cero violaciones automáticas** de etiquetas WCAG 2.0/2.1 A/AA en las cuatro páginas a 390px y en la demo de empresas de escritorio. Un recorrido previo registró **cero excepciones JavaScript no controladas**. No se han cubierto todavía pruebas manuales exhaustivas de lectores de pantalla y navegación asistiva.
+
+**Robustez del runner:** el script nuevo `scripts/enterprise-qa-public-acceptance.mjs` incorpora estas comprobaciones, modo segmentado `QA_PUBLIC_SUITE=metadata|demo|mobile`, validación estricta del host QA, registros diferenciados y **gate global de base de datos**. Las ejecuciones directas de navegación, demo, teclado, responsividad y axe fueron satisfactorias, pero el intento de ejecutarlas conjuntamente provocó cierres inesperados de Chromium durante la sesión temporal. **La suite consolidada NO está aprobada.** No atribuir ese problema automáticamente a la aplicación: el entorno efímero quedó detenido y todavía falta reproducirlo en un runner estable. El workflow manual `.github/workflows/enterprise-qa-e2e.yml` ya permite disparar cada grupo separadamente, condicionado a secretos de acceso autorizados y capacidad GitHub Actions.
+
+**Aislamiento:** nunca apuntar este runner a producción; SSO continúa activo. Se revocó el enlace compartido temporal y no se instaló ninguna clave privilegiada nueva. Se trabajó solo en la rama QA y no se desplegó la nueva suite sobre la aplicación, porque el sitio ya tenía un deployment READY para las comprobaciones reales del ciclo.
