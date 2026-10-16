@@ -140,10 +140,27 @@ try {
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
   [A,employee,prepared.rows[0].request_id,uuid(952)]),
   "linked Identity invitation cannot be silently replaced");
+ // service_role can call the guarded RPC but cannot bypass it with direct DML.
+ await denied(()=>db.exec("select * from public.hr_identity_invitation_links"),
+  "service_role cannot read private HR Identity link records directly");
+ await denied(()=>db.query(
+  "insert into public.hr_identity_invitation_links(intent_id,organization_id,employee_id,identity_invitation_id) values($1,$2,$3,$4)",
+  [uuid(987),A,employee,uuid(952)]),
+  "service_role cannot bypass the Identity-link RPC via direct inserts");
  await denied(()=>db.exec("delete from public.hr_identity_invitation_links"),
-  "committed Identity-to-HR invitation provenance cannot be deleted");
+  "service_role cannot delete private HR Identity links");
  await denied(()=>db.exec("update public.hr_identity_invitation_links set created_at=now()"),
-  "committed Identity-to-HR invitation provenance cannot be rewritten");
+  "service_role cannot directly rewrite private HR Identity links");
+ // Use table-owner privileges to ensure these are rejected by the *trigger*,
+ // not accidentally by table ACLs.
+ await db.exec("reset role");
+ await assert.rejects(()=>db.exec("delete from public.hr_identity_invitation_links"),
+  /HR_HISTORY_IMMUTABLE/);
+ checks++;
+ await assert.rejects(()=>db.exec("update public.hr_identity_invitation_links set created_at=now()"),
+  /HR_HISTORY_IMMUTABLE/);
+ checks++;
+ await db.exec("set role service_role");
  await denied(()=>db.query(
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
   [A,employee,uuid(997),identityInvitation]),
