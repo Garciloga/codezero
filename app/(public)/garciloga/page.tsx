@@ -23,6 +23,7 @@ export default function GarcilogaShowcase() {
           <div className={styles.actions}>
             <Link href="/garciloga/demo" className={styles.primaryAction}>Explorar demo <span aria-hidden="true">↗</span></Link>
             <Link href="/garciloga/modulos" className={styles.secondaryAction}>Conocer los módulos <span aria-hidden="true">→</span></Link>
+            <Link href="/garciloga/recorrido" className={styles.secondaryAction}>Recorrer una historia <span aria-hidden="true">→</span></Link>
           </div>
           <p className={styles.finePrint}>Vista conceptual de producto en evolución. Sin registros, cobros ni datos reales.</p>
         </div>
@@ -53,6 +54,7 @@ export default function GarcilogaShowcase() {
               <h3>{area.name}</h3>
               <p>{area.description}</p>
               <span className={styles.statusLine}>{area.state}</span>
+              <Link className={styles.moduleLink} href={"/garciloga/modulos/"+area.id}>Conocer esta área <span aria-hidden="true">→</span></Link>
             </article>
           ))}
         </div>

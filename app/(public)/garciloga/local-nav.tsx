@@ -8,6 +8,7 @@ const navigation = [
   { href: "/garciloga", label: "Visión general" },
   { href: "/garciloga/modulos", label: "Módulos" },
   { href: "/garciloga/demo", label: "Demo interactiva" },
+  { href: "/garciloga/recorrido", label: "Recorrido" },
   { href: "/garciloga/planes", label: "Planes" },
   { href: "/garciloga/contacto", label: "Contacto" }
 ];

@@ -57,7 +57,8 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
         </div>
         <div className={styles.recordHeading}><h4>Actividad de muestra</h4><div role="group" aria-label="Filtrar actividades" className={styles.filterGroup}>{(["Todo","Pendiente","Completado"] as const).map(item=><button type="button" key={item} aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item}</button>)}</div></div>
         <ul className={styles.recordList} aria-live="polite">{rows.map(row=><li key={row.title}><span className={styles.recordGlyph} aria-hidden="true">↗</span><span className={styles.recordDetail}><strong>{row.title}</strong><small>{row.detail}</small></span><span className={row.status==="Pendiente"?styles.pending:styles.completed}>{row.status}</span></li>)}</ul>
-        {rows.length===0&&<p role="status" className={styles.emptyState}>No hay actividades para este filtro en la muestra.</p>}
+        <p className={styles.filterSummary} role="status" aria-live="polite">Mostrando {rows.length} de {selected.rows.length} actividades ficticias · Filtro: {filter}</p>
+        {rows.length===0&&<p className={styles.emptyState}>No hay actividades para este filtro en la muestra.</p>}
         <form className={styles.decisionLab} onSubmit={event => { event.preventDefault(); if (answer !== null) setRevealed(true); }}>
           <p className={styles.eyebrow}>Practica una decisión · Ejemplo ficticio</p>
           <fieldset>
