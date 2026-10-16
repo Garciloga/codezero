@@ -65,29 +65,21 @@ CREATE TABLE IF NOT EXISTS garciloga_integrations.connector_installations (
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (tenant_id, connector_id),
   CONSTRAINT gi_connector_secret_ref_format CHECK (
-    secret_ref IS NULL OR
-    (length(secret_ref) BETWEEN 1 AND 128 AND secret_ref ~ '^[a-zA-Z0-9_.-]+
+    secret_ref IS NULL OR (
+      length(secret_ref) BETWEEN 1 AND 128
+      AND secret_ref !~ '[^A-Za-z0-9_.-]'
+    )
+  )
+);
+CREATE INDEX IF NOT EXISTS gi_connector_installations_status
+  ON garciloga_integrations.connector_installations (tenant_id, enabled, status);
+
+-- Deny tenant API access by default, including inherited PUBLIC privileges.
 ALTER TABLE garciloga_integrations.workflows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE garciloga_integrations.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE garciloga_integrations.runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE garciloga_integrations.connector_installations ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON ALL TABLES IN SCHEMA garciloga_integrations FROM PUBLIC;
 
--- Privileged server connection ONLY: provision grant/role outside this domain,
--- after security review. Never expose the schema in Supabase Data API.
--- Any tenant authorization MUST be verified in backend prior to DB calls.
-)
-  )
-);
-CREATE INDEX IF NOT EXISTS gi_connector_installations_status
-  ON garciloga_integrations.connector_installations(tenant_id,enabled,status);
-
--- Defense-in-depth: deny all unprivileged API clients; no public policies exist.
-ALTER TABLE garciloga_integrations.workflows ENABLE ROW LEVEL SECURITY;
-ALTER TABLE garciloga_integrations.events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE garciloga_integrations.runs ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON ALL TABLES IN SCHEMA garciloga_integrations FROM PUBLIC;
-
--- Privileged server connection ONLY: provision grant/role outside this domain,
--- after security review. Never expose the schema in Supabase Data API.
--- Any tenant authorization MUST be verified in backend prior to DB calls.
+-- QA only. This private schema must remain absent from exposed Data API schemas.
+-- Runtime authorization remains mandatory for any privileged PostgreSQL client.
