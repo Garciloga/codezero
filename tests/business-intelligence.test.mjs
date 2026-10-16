@@ -138,3 +138,12 @@ test('read contract fails closed for dates outside the requested comparison wind
  const report=generateReport([prior,row('2026-10-03','activity_events',2)],{organizationId:ORG,from:'2026-10-03',to:'2026-10-03'});
  assert.equal(report.measures.find(x=>x.key==='activity_events').previous,1);
 });
+
+test('rejects year zero and periods with a comparison window before year 1',()=>{
+ assert.throws(()=>periodBounds('0000-01-01','0000-01-02'),/INVALID_DAY/);
+ assert.throws(()=>periodBounds('0001-01-01','0001-01-01'),/INVALID_PERIOD/);
+ assert.throws(()=>periodBounds('0001-01-02','0001-01-03'),/INVALID_PERIOD/);
+ assert.deepEqual(periodBounds('0001-01-02','0001-01-02'),{
+  from:'0001-01-02',to:'0001-01-02',days:1,previousFrom:'0001-01-01',previousTo:'0001-01-01'
+ });
+});
