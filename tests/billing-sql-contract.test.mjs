@@ -200,7 +200,9 @@ test('manual release RPC cannot unlock reserved seats without a fresh, tenant-bo
  const update=r.indexOf("set status='cancelled'");
  assert.ok(order>0&&org>order&&intent>org&&update>intent);
  assert.match(r,/abs\(extract\(epoch from \(now\(\)-p_verified_at\)\)\)>120/);
- assert.match(r,/v_order\.stripe_customer_id<>p_customer/);
+ assert.match(r,/v_order\.stripe_customer_id is distinct from p_customer/);
+ assert.match(r,/v_order\.organization_id is distinct from v_org/);
+ assert.match(r,/v_order\.stripe_subscription_id is distinct from p_subscription/);
  assert.match(r,/v_intent\.schedule_id is distinct from p_schedule/);
  assert.match(r,/v_intent\.status not in \('scheduled','needs_reconciliation'\)/);
  assert.match(r,/v_intent\.effective_at<=now\(\)/);
