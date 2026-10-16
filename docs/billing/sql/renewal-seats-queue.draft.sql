@@ -220,7 +220,10 @@ declare
  v_reason text;
 begin
  if p_id is null or p_claim_token is null or p_confirmed is null then raise exception 'INVALID_FINISH'; end if;
- if p_confirmed and (p_schedule_id is null or p_schedule_id !~ '^sub_sched_[A-Za-z0-9_]+$')
+ -- Preserve a known provider schedule even when readback is inconclusive.
+ -- Never call an unknown result "scheduled"; reconciliation is mandatory.
+ if (p_schedule_id is not null and p_schedule_id !~ '^sub_sched_[A-Za-z0-9_]+$') or
+    (p_confirmed and p_schedule_id is null)
  then raise exception 'INVALID_STRIPE_SCHEDULE'; end if;
 
  select organization_id,seat_order_id into v_org,v_order_id
@@ -268,7 +271,7 @@ begin
 
  update public.billing_seat_reduction_intents
   set status=case when p_confirmed and v_reason is null then 'scheduled' else 'needs_reconciliation' end,
-      schedule_id=case when p_confirmed then p_schedule_id else schedule_id end,
+      schedule_id=coalesce(p_schedule_id,schedule_id),
       last_error_code=case when p_confirmed then v_reason else 'STRIPE_OUTCOME_UNKNOWN' end,
       updated_at=now()
   where id=p_id and status='processing' and claim_token=p_claim_token
