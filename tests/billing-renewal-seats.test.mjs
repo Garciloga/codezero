@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {quoteTeamSeats,estimateInternalEvaluationCost,planSeatReductionAtRenewal} from '../lib/billing/renewal-seats.ts';
 
-const base={organizationId:'f9320ea2-b35c-42fa-89de-e133ebba6ed6',subscriptionId:'sub_testOnly001',requestId:'121a7f62-b35c-42fa-89de-e133ebba6ed6',plan:'starter',contractedSeats:7,occupiedSeats:5,requestedSeats:5,currentRenewalAt:'2026-11-16T00:00:00Z',upcomingInvoiceFinalized:false};
+const base={organizationId:'f9320ea2-b35c-42fa-89de-e133ebba6ed6',subscriptionId:'sub_testOnly001',requestId:'121a7f62-b35c-42fa-89de-e133ebba6ed6',plan:'starter',contractedSeats:7,occupiedSeats:5,requestedSeats:5,currentRenewalAt:'2026-11-16T00:00:00Z',snapshotVerifiedAt:'2026-10-16T00:00:00Z',upcomingInvoiceFinalized:false};
 function plan(overrides={},tax={}){return planSeatReductionAtRenewal({...base,...overrides},tax);}
 function rejects(overrides,code){assert.throws(()=>plan(overrides),{message:code});}
 test('Starter 7→5 preserves current cycle, defers to renewal and quotes approved base prices',()=>{
@@ -42,4 +42,10 @@ test('evaluation costs stay internal, are not an additional customer charge',()=
 });
 test('same request yields same pending intent for deduplication in transactional store',()=>{
  const a=plan(),b=plan();assert.deepEqual(a,b);assert.equal(a.requiresPersistedIdempotency,true);assert.equal(a.requiresServerAuthorization,true);
+});
+
+test('rejects expired renewal deadlines and normalized impossible dates',()=>{
+ rejects({snapshotVerifiedAt:'2026-12-01T00:00:00Z'},'RENEWAL_NOT_FUTURE');
+ rejects({currentRenewalAt:'2026-11-31T00:00:00Z'},'INVALID_RENEWAL_DATE');
+ rejects({snapshotVerifiedAt:'2026-02-30T00:00:00Z'},'INVALID_RENEWAL_DATE');
 });
