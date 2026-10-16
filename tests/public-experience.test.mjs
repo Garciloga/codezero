@@ -679,3 +679,15 @@ test("mobile journey keeps the visual reading order equal to the semantic DOM or
   assert.ok(story.indexOf('className={styles.journeyNarrative}') <
     story.indexOf('className={styles.journeyMock}'));
 });
+
+
+test("native mobile and FAQ disclosures show focus in standard and forced-color themes", () => {
+  const css = file(area + "showcase.module.css");
+  assert.match(css, /\.scope \.mobileMenu summary:focus-visible/);
+  assert.match(css, /\.scope \.faqList summary:focus-visible/);
+  assert.match(css, /outline:3px solid #216c47/);
+  assert.match(css, /outline:3px solid Highlight/);
+  const faq = file(area + "preguntas/page.tsx");
+  assert.match(faq, /<details key=\{question\}>/);
+  assert.match(faq, /<summary>\{question\}<\/summary>/);
+});

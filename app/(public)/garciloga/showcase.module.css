@@ -282,3 +282,20 @@
 .shareFallback{display:flex;flex-direction:column;gap:6px;width:min(100%,420px);font-size:12px;color:#385d4b}
 .shareFallback input{width:100%;max-width:100%;padding:10px;border:1px solid #799c86;border-radius:8px;color:#173b35;background:#fff;font-size:12px;min-height:44px}
 @media(forced-colors:active){.shareControl button:focus-visible{outline:3px solid Highlight}}
+
+
+/* Make native disclosure controls visibly keyboard-focusable, not only links/buttons. */
+.scope .mobileMenu summary:focus-visible,
+.scope .faqList summary:focus-visible {
+  outline:3px solid #216c47;
+  outline-offset:3px;
+  background:#e9f4e9;
+}
+@media (forced-colors: active) {
+  .scope .mobileMenu summary:focus-visible,
+  .scope .faqList summary:focus-visible {
+    outline:3px solid Highlight;
+    background:Canvas;
+    color:CanvasText;
+  }
+}
