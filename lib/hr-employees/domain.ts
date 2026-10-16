@@ -27,7 +27,8 @@ export type LicenseEvent = {
   occurredAt: string; sourceEventId: string;
 };
 export class HrError extends Error {
-  constructor(public readonly code: string) { super(code); }
+  readonly code: string;
+  constructor(code: string) { super(code); this.code = code; }
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
@@ -135,8 +136,11 @@ export class HrEmployeeLedger {
   private readonly records = new Map<string, Employee>();
   private readonly history: HrEvent[] = [];
   private readonly licenses: LicenseEvent[] = [];
-  constructor(private readonly now: () => string = () => new Date().toISOString(),
-              private readonly makeId: () => string = randomUUID) {}
+  private readonly now: () => string;
+  private readonly makeId: () => string;
+  constructor(now: () => string = () => new Date().toISOString(), makeId: () => string = randomUUID) {
+    this.now = now; this.makeId = makeId;
+  }
   private access(actor: HrActor, organizationId: string, permission: HrPermission): void {
     requireHrAccess(actor, organizationId, permission);
   }
