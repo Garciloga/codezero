@@ -45,6 +45,16 @@ begin
       and p.status='active' and o.active
   ) then raise exception 'HR_IDENTITY_MEMBERSHIP_REQUIRED'; end if;
 
+  -- A verified membership or a matching email cannot establish provenance.
+  -- Identity must explicitly bind this precise HR intent to its invitation
+  -- with the server-only hr_link_identity_invitation RPC first.
+  if not exists (
+    select 1 from public.hr_identity_invitation_links link
+    where link.intent_id=p_intent and link.organization_id=p_org
+      and link.employee_id=p_employee
+      and link.identity_invitation_id=p_identity_invitation
+  ) then raise exception 'HR_IDENTITY_LINK_REQUIRED'; end if;
+
   -- A membership alone is not proof that this HR request was accepted.
   -- The trusted Identity adapter must supply its exact accepted invitation ID.
   -- It is only read here: HR never creates or changes Identity invitations.
