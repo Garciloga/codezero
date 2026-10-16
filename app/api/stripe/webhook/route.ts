@@ -101,7 +101,7 @@ export async function POST(req: Request) {
           if (month1 && month3) {
             const schedule = await stripe.subscriptionSchedules.create({
               from_subscription: subscriptionId,
-            });
+            },{idempotencyKey:`cz-ai-schedule-${event.id}`});
 
             if (schedule.current_phase) {
               const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
@@ -118,7 +118,7 @@ export async function POST(req: Request) {
                     metadata: { user_id: userId, addon_key: "ai_tutor", phase: "2+" },
                   },
                 ],
-              });
+              },{idempotencyKey:`cz-ai-schedule-update-${event.id}`});
               scheduleId = updatedSchedule.id;
             }
           }

@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { randomInt } from "node:crypto";
+
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedFinanceBrowserRequest } from "../../../../lib/security";
@@ -104,8 +104,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: portal.url, existingSubscription: true });
   }
 
+  // One user/plan/interval per five-minute checkout window; request bodies must
+  // remain identical on retries, including the authorization timestamp.
+  const checkoutBucket=Math.floor(Date.now()/300000);
+  const authorizationTime=new Date(checkoutBucket*300000).toISOString();
   const session = await stripe.checkout.sessions.create({
-    integration_identifier: "codezero-base-" + Array.from({length:8},()=>String.fromCharCode(97+randomInt(26))).join(""),
+    integration_identifier: "codezero-base",
     mode: "subscription",
     automatic_tax: {enabled:true},
     billing_address_collection: "required",
@@ -121,7 +125,7 @@ export async function POST(req: Request) {
       billing_interval: interval,
       terms_version: "2026-10-06",
       payment_authorization_confirmed: "true",
-      payment_authorization_confirmed_at: new Date().toISOString(),
+      payment_authorization_confirmed_at: authorizationTime,
     },
     subscription_data: {
       metadata: {
@@ -134,7 +138,7 @@ export async function POST(req: Request) {
     },
     success_url: `${appUrl}/dashboard?checkout=success`,
     cancel_url: `${appUrl}/pricing?checkout=cancelled`,
-  });
+  },{idempotencyKey:`cz-base-${user.id}-${plan}-${interval}-${checkoutBucket}`});
 
   return NextResponse.json({ url: session.url });
 }
