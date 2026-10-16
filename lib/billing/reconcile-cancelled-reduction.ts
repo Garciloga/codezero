@@ -16,7 +16,7 @@ export type ReductionToReconcile={
 export type RetrievedStripeTestRelease={
   livemode:boolean;scheduleRetrieved:boolean;subscriptionRetrieved:boolean;
   latestInvoiceRetrieved:boolean;invoicePaymentVerified:boolean;
-  schedule:{id:string;status:string;subscriptionId:string|null;customerId:string};
+  schedule:{id:string;status:string;subscriptionId:string|null;releasedSubscriptionId:string|null;customerId:string};
   subscription:{id:string;customerId:string;status:string;cancelAtPeriodEnd:boolean;
     pendingUpdate:boolean;periodEnd:string;items:readonly {priceId:string;quantity:number}[]};
   latestInvoice:{
@@ -54,12 +54,16 @@ export function verifyStripeTestScheduleCancellation(intent:ReductionToReconcile
   const due=time(intent.effectiveAt),now=time(evidence.verifiedAt);
   if(now>=due)throw Error('RENEWAL_ALREADY_REACHED');
   const {schedule,subscription,latestInvoice}=evidence;
-  if(schedule.id!==intent.scheduleId||schedule.subscriptionId!==intent.subscriptionId||
-    schedule.customerId!==intent.customerId||subscription.id!==intent.subscriptionId||
+  // Stripe's /release clears schedule.subscription and moves the link into
+  // released_subscription. /cancel terminates the subscription as well.
+  if(schedule.id!==intent.scheduleId||schedule.customerId!==intent.customerId||
+    subscription.id!==intent.subscriptionId||
     subscription.customerId!==intent.customerId||latestInvoice.subscriptionId!==intent.subscriptionId||
     latestInvoice.customerId!==intent.customerId)
     throw Error('RECONCILIATION_OWNER_MISMATCH');
-  if(!['canceled','released'].includes(schedule.status))throw Error('SCHEDULE_STILL_ACTIVE');
+  if(schedule.status!=='released')throw Error('SCHEDULE_NOT_RELEASED');
+  if(schedule.subscriptionId!==null||schedule.releasedSubscriptionId!==intent.subscriptionId)
+    throw Error('RELEASED_SUBSCRIPTION_MISMATCH');
   if(subscription.status!=='active'||subscription.cancelAtPeriodEnd||subscription.pendingUpdate||
      time(subscription.periodEnd)!==due)throw Error('SUBSCRIPTION_UNSTABLE');
   if(subscription.items.length!==1||subscription.items[0].priceId!==intent.approvedPriceId||
