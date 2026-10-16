@@ -9,6 +9,13 @@ type EmployeeRow = {
   license_release_on_renewal: boolean;
 };
 type ImportPreview = { total: number; valid: EmployeeRow[]; errors: { row: number; code: string }[]; canImport: boolean };
+type HrSummary = {
+  people: { total: number; pending: number; active: number; inactive: number;
+    invitationRequests: number; licenseReleaseAtRenewal: number };
+  movements: Record<string, number>;
+  departments: Record<string, number>;
+};
+type HistoryEvent = { id: string; action: string; occurred_at: string; version: number; data: Record<string, unknown> };
 type ApiResult = Record<string, unknown>;
 function message(result: ApiResult) {
   return typeof result.error === "string" ? result.error : "Operación completada";
@@ -27,6 +34,11 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+  const [summary, setSummary] = useState<HrSummary | null>(null);
+  const [historyEmployee, setHistoryEmployee] = useState<string | null>(null);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [history, setHistory] = useState<HistoryEvent[]>([]);
+  const [nextHistoryPage, setNextHistoryPage] = useState<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -94,6 +106,30 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
     } catch (error) { setNotice(String(error)); }
     finally { setBusy(false); }
   }
+  async function onSummary() {
+    setBusy(true); setNotice("");
+    try {
+      const response = await fetch(root + "/reports", { cache: "no-store", credentials: "same-origin" });
+      const result = await response.json() as ApiResult;
+      if (!response.ok) throw Error(message(result));
+      setSummary(result.summary as HrSummary);
+    } catch (error) { setNotice(String(error)); }
+    finally { setBusy(false); }
+  }
+  async function onHistory(employeeId: string, number: number) {
+    setBusy(true); setNotice("");
+    try {
+      const response = await fetch(root + "/employees/" + employeeId + "?eventPage=" + number,
+        { cache: "no-store", credentials: "same-origin" });
+      const result = await response.json() as ApiResult;
+      if (!response.ok) throw Error(message(result));
+      setHistoryEmployee(employeeId);
+      setHistory((result.history ?? []) as HistoryEvent[]);
+      setHistoryPage(number);
+      setNextHistoryPage(result.nextEventPage === null ? null : Number(result.nextEventPage));
+    } catch (error) { setNotice(String(error)); }
+    finally { setBusy(false); }
+  }
   async function requestInvitations() {
     if (!selected.length) return;
     setBusy(true); setNotice("");
@@ -108,6 +144,18 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
   }
 
   return <div>
+    <section className="card">
+      <h2>Resumen de plantilla</h2>
+      <button className="btn secondary" disabled={busy} onClick={() => void onSummary()}>Consultar reporte actualizado</button>
+      {summary && <div aria-live="polite">
+        <p>Total: {summary.people.total} · Pendientes: {summary.people.pending} · Activos: {summary.people.active} · Inactivos: {summary.people.inactive}</p>
+        <p>Invitaciones solicitadas: {summary.people.invitationRequests} · Liberaciones previstas al renovar: {summary.people.licenseReleaseAtRenewal}</p>
+        <h3>Movimientos</h3>
+        {Object.entries(summary.movements).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
+        <h3>Departamentos</h3>
+        {Object.entries(summary.departments).map(([key, value]) => <p key={key}>{key}: {value}</p>)}
+      </div>}
+    </section>
     <section className="card">
       <h2>Alta individual</h2>
       <form onSubmit={onCreate}>
@@ -194,7 +242,16 @@ export default function HrWorkspace({ organizationId }: { organizationId: string
           <input type="hidden" name="version" value={row.version}/>
           <button className="btn secondary" disabled={busy}>Reactivar expediente</button>
         </form>}
-        <a href={root + "/employees/" + row.id}>Consultar historial (JSON protegido)</a>
+        <button className="btn secondary" disabled={busy}
+          onClick={() => void onHistory(row.id, 1)}>Consultar historial</button>
+        {historyEmployee === row.id && <section aria-label="Historial de movimientos">
+          <h4>Historial — página {historyPage}</h4>
+          {history.map(item => <p key={item.id}>{new Date(item.occurred_at).toLocaleString("es-MX")} · {item.action} · Versión {item.version}</p>)}
+          <button className="btn secondary" disabled={busy || historyPage <= 1}
+            onClick={() => void onHistory(row.id, historyPage - 1)}>Anterior</button>
+          <button className="btn secondary" disabled={busy || nextHistoryPage === null}
+            onClick={() => { if (nextHistoryPage !== null) void onHistory(row.id, nextHistoryPage); }}>Siguiente</button>
+        </section>}
       </div>)}
       <div>
         <button className="btn secondary" disabled={busy || page <= 1} onClick={() => setPage(p => p - 1)}>Anterior</button>
