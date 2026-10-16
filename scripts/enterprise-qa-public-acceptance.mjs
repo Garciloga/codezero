@@ -91,7 +91,7 @@ export async function runPublicAcceptance(env=process.env) {
       const dim=await page.evaluate(()=>({w:innerWidth,doc:document.documentElement.scrollWidth}));
       assert.ok(dim.doc<=dim.w+2,JSON.stringify(dim));
     });
-    await page.setViewportSize({width:390,height:844});
+    if(suite==='all'||suite==='mobile')await page.setViewportSize({width:390,height:844});
     if(suite==='all'||suite==='mobile')for(const path of MOBILE)await run('PUB-03 axe WCAG 2.1 AA '+path,async()=>{
       await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:23000});
       await page.addScriptTag({content:axeSource});
