@@ -147,3 +147,13 @@ test('rejects year zero and periods with a comparison window before year 1',()=>
   from:'0001-01-02',to:'0001-01-02',days:1,previousFrom:'0001-01-01',previousTo:'0001-01-01'
  });
 });
+
+test('historical demo data before 1970 is valid, deterministic, and nonnegative',()=>{
+ const rows=simulatedRows(ORG,'1960-01-01','1960-01-07');
+ assert.ok(rows.length>0);
+ assert.ok(rows.every(r=>r.value>=0&&Number.isSafeInteger(r.value)));
+ const report=generateReport(rows,{organizationId:ORG,from:'1960-01-01',to:'1960-01-07'});
+ assert.equal(report.trend.length,7);
+ const comparison=simulatedRows(ORG,'1960-01-03','1960-01-07');
+ assert.deepEqual(rows.filter(r=>r.day==='1960-01-05'),comparison.filter(r=>r.day==='1960-01-05'));
+});
