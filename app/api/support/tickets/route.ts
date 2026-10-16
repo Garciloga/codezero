@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID, createHash } from "node:crypto";
 import { isSupportModule } from "../../../../lib/support-modules.mjs";
 import { normalizeSupportEvidence, MAX_SUPPORT_EVIDENCE_BYTES, SUPPORT_EVIDENCE_BUCKET } from "../../../../lib/support-evidence";
+import { prepareSupportEvidenceJournal } from "../../../../lib/support-evidence-journal.mjs";
 export const runtime = "nodejs";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { createAdminSupabase } from "../../../../lib/admin";
@@ -64,6 +65,22 @@ export async function POST(req: Request) {
     imageHash = createHash("sha256").update(image).digest("hex");
     evidenceId = randomUUID();
     evidencePath = `${user.id}/${evidenceId}.webp`;
+    // An opt-in, support-only durable journal is registered BEFORE Storage upload.
+    // This makes crashes discoverable; journal failures must never trigger uploads.
+    if (process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+        process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL === "1") {
+      try {
+        const staged = prepareSupportEvidenceJournal(user.id, evidenceId, imageHash);
+        const {data:registered, error:journalError} = await admin.rpc("register_support_evidence_upload",{
+          p_actor:staged.ownerId,p_evidence_id:staged.evidenceId,p_sha256:staged.sha256
+        });
+        if (journalError || registered !== staged.storagePath || registered !== evidencePath) {
+          return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
+        }
+      } catch {
+        return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
+      }
+    }
     const {error: uploadError} = await admin.storage.from(SUPPORT_EVIDENCE_BUCKET).upload(evidencePath,image,{
       contentType:"image/webp",cacheControl:"0",upsert:false
     });
