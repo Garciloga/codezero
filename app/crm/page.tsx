@@ -69,16 +69,16 @@ export default async function CRMPage({
   const membership = allowed.find(x=>x.organization_id===org);
   const canWrite = crmCanWrite(membership?.role);
   const [accountsResult,contactsResult,oppsResult,tasksResult,activitiesResult,auditResult,plansResult,totalsResult,leadsResult,milestonesResult] = await Promise.all([
-    db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
-    db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
-    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
-    db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
-    db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).range(offset,offset+99),
-    db.from("crm_audit").select("id,entity_type,event_type,occurred_at,changes").eq("organization_id",org).order("occurred_at",{ascending:false}).limit(20),
-    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_accounts").select("id,name,segment,lifecycle,renewal_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_contacts").select("id,account_id,full_name,email,job_title").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_opportunities").select("id,account_id,title,stage,amount_cents,currency,opportunity_type,close_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_tasks").select("id,account_id,title,state,due_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_activities").select("id,account_id,kind,summary,occurred_at").eq("organization_id",org).order("occurred_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_audit").select("id,entity_type,event_type,occurred_at,changes").eq("organization_id",org).order("occurred_at",{ascending:false}).order("id",{ascending:false}).limit(20),
+    db.from("crm_success_plans").select("id,account_id,title,objective,status,progress_percent,target_on").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
     db.from("crm_pipeline_summary").select("stage,currency,opportunity_type,opportunity_count,amount_cents").eq("organization_id",org).limit(100),
-    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
-    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).range(offset,offset+99),
+    db.from("crm_leads").select("id,company_name,contact_name,email,source,status,converted_account_id").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
+    db.from("crm_onboarding_milestones").select("id,account_id,milestone_code,status,due_on,completed_at").eq("organization_id",org).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99),
   ]);
   const ids=accountsResult.data?.map(a=>a.id)??[];
   const [evidenceResult,onboardingSummaryResult]=ids.length
