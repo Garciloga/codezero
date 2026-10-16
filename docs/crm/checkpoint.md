@@ -376,3 +376,26 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 1. Checkout autenticado aislado con dependencias del proyecto. Ejecutar `node scripts/crm-test.mjs --database` y exigir éxito de todos los casos SQLSTATE, investigar cualquier discrepancia con la base real.
 2. Ejecutar typecheck, build y E2E de búsqueda, pipeline, ficha de leads/cuentas con organizaciones y roles A/B.
 3. Mantener los datos comerciales separados de identidad, RH, soporte, monetización y los otros frentes. Sin despliegue ni merge antes de QA integral.
+
+## Continuación CRM · corrección de falsas expectativas RLS en pruebas SQL (2026-10-16)
+
+### Estado y aislamiento
+- Punto de partida recuperado: `c94d96e7181c294c8f2a0a7b4762edbe0c756bf8` (127 commits por delante de `main`).
+- HEAD técnico anterior a este checkpoint: `9d18382bc90b8643b231c3a5058ad403e3b5194f`, 129 commits por delante de `main`, 0 detrás, 34 archivos modificados exclusivamente en el CRM.
+- Sin merges, despliegues ni conexiones a bases productivas o QA compartidas; no se editó PR #76 ni módulos ajenos.
+
+### Dos defectos del comprobador de integración corregidos
+1. **RLS silenciosa al actualizar:** PostgreSQL, cuando una política `UPDATE USING` no permite la fila, puede ejecutar correctamente el SQL con `UPDATE 0`. Antes se exigía indebidamente SQLSTATE `42501` para el supervisor. Ahora `scripts/crm-db-check.mjs` comprueba que el `UPDATE ... RETURNING` del supervisor devuelve **cero filas** y que, leído por un propietario, el campo `lifecycle` permanece `customer`.
+2. **Restricción doble sobre `organization_id`:** para el rol autenticado, un intento de editar una columna no concedida se bloquea por permisos de columna (SQLSTATE `42501`), antes de llegar al trigger. Ahora esa denegación se prueba separadamente del intento con privilegios de mantenimiento, que debe activar el trigger `crm_private.stamp_mutation` y fallar con SQLSTATE `P0001`.
+3. **Integridad multiempresa:** caso negativo adicional: un propietario de B no puede insertar una cuenta CRM asociada a la organización A (esperado `42501`). En total el comprobador registra **20 casos de rechazo con SQLSTATE explícito**. El `UPDATE 0` del supervisor se comprueba por separado.
+
+### Verificación efectivamente ejecutada
+- **5/5 pruebas Node 22 PASS** de `tests/crm-sqlstate.test.mjs` que no necesitan PGlite: rechazo con código correcto, código diferente, errores SQL/JS inesperados, consulta que debería fallar pero tuvo éxito y expectativa mal formada. Copias locales contrastadas byte por byte con GitHub mediante `git hash-object`: `scripts/crm-sqlstate.mjs` SHA `b0207f916e287127c17ba3af5f86ea79c89f54c2` y `tests/crm-sqlstate.test.mjs` SHA `d77fe83b1a45ec1d7baf51239feeabfd5e8fae98`.
+- **7/7 contratos PASS en V8** sobre código obtenido directamente de GitHub: tres contratos de SQLSTATE (número/nombres de casos, UPDATE 0 y doble protección de `organization_id`) y cuatro contratos de esquema compartido/fixture. Son verificaciones de texto/contrato, no PostgreSQL ni Next.js.
+- Documentación de PostgreSQL/Supabase contrastada: restricciones por `USING` excluyen filas de `UPDATE` en lugar de producir necesariamente un error; se prueban con resultado `RETURNING` vacío y comprobación posterior de no modificación.
+- **Pendientes reales**: ejecutar `node scripts/crm-test.mjs --database` dentro de checkout aislado con `@electric-sql/pglite`; ejecutar `npm run typecheck`, `npm run build` y E2E de rutas CRM en navegador. El contenedor actual no tiene PGlite ni checkout privado completo; no se han ejecutado las 20 negativas sobre PostgreSQL.
+
+### Siguiente ciclo
+1. Probar las seis migraciones en PostgreSQL local desechable, corregir cualquier SQLSTATE real distinto y validar RLS A/B, roles, revocación y atomicidad de conversión.
+2. Resolver bloqueos de typecheck/build y E2E en un worktree o preview autorizados, sin alterar otros frentes.
+3. No declarar el CRM `terminado` o al 100% sin evidencias integrales.
