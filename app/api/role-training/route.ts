@@ -8,6 +8,7 @@ import {findTrainingActivity,gradeTrainingDecisions} from '../../../lib/role-tra
 import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
 import {readTrainingScores} from '../../../lib/training-score-input';
 import {readTrainingDecisions} from '../../../lib/training-decision-input';
+import {isValidTrainingDueDate} from '../../../lib/training-due-date';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
 
@@ -48,12 +49,12 @@ export async function POST(req:Request){
   ({error}=await admin.rpc('set_training_position',{p_actor:session.user.id,p_user:target,p_org:org,p_position:String(f.get('position'))}));
  }else if(action==='weekly_assign'){
   const target=String(f.get('user_id')??''),date=String(f.get('due_at')??''),activity=findTrainingActivity(String(f.get('activity')??''));
-  if(!org||!isUuid(target)||!activity?.key.startsWith('weekly-faro-')||!/^\d{4}-\d{2}-\d{2}$/.test(date))return new Response(null,{status:400});
+  if(!org||!isUuid(target)||!activity?.key.startsWith('weekly-faro-')||!isValidTrainingDueDate(date))return new Response(null,{status:400});
   const {data:catalog}=await session.supabase.from('learning_activity_catalog').select('id').eq('content_key',activity.key).eq('active',true).single();if(!catalog)return new Response(null,{status:409});
   ({error}=await admin.rpc('assign_weekly_case',{p_actor:session.user.id,p_org:org,p_user:target,p_activity:catalog.id,p_due:date+'T23:59:59-06:00'}));
  }else if(action==='reinforce'){
   const target=String(f.get('user_id')??''),date=String(f.get('due_at')??''),keys=f.getAll('units').map(String);
-  if(!org||!isUuid(target)||keys.length<1||keys.length>3||new Set(keys).size!==keys.length||!/^\d{4}-\d{2}-\d{2}$/.test(date))return new Response(null,{status:400});
+  if(!org||!isUuid(target)||keys.length<1||keys.length>3||new Set(keys).size!==keys.length||!isValidTrainingDueDate(date))return new Response(null,{status:400});
   const p=await trainingPerson(target,org);if(!p)return new Response(null,{status:403});
   const {data:catalog,error:catalogError}=await session.supabase.from('learning_activity_catalog').select('id,content_key').in('content_key',keys).eq('active',true);
   if(catalogError||catalog?.length!==keys.length)return new Response(null,{status:400});
