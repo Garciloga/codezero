@@ -48,9 +48,12 @@ try {
     create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
     create function auth.uid() returns uuid language sql stable
       as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    -- Mirror relevant columns and actual status enum from 001_initial.sql.
+    create type public.account_status as enum ('active','suspended','cancelled');
     create table public.profiles(
       id uuid primary key references auth.users(id),
-      status text not null
+      email text not null,
+      status public.account_status not null default 'active'
     );
     create table public.organizations(
       id uuid primary key,
@@ -66,7 +69,7 @@ try {
   `);
   for (const n of [1,2,3,4,5]) {
     await db.query("insert into auth.users(id,email_confirmed_at) values($1,now())",[uid(n)]);
-    await db.query("insert into public.profiles(id,status) values($1,'active')",[uid(n)]);
+    await db.query("insert into public.profiles(id,email,status) values($1,$2,'active')",[uid(n),"crm-test-"+n+"@example.test"]);
   }
   await db.query("insert into public.organizations(id,name) values($1,'Compañía A'),($2,'Compañía B')",[orgA,orgB]);
   for (const [org,user,role] of [
@@ -120,7 +123,7 @@ try {
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
   });
   await verified("disabled profile loses access even with an active membership",async()=>{
-    await db.query("update public.profiles set status='disabled' where id=$1",[uid(5)]);
+    await db.query("update public.profiles set status='suspended' where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,0);
     await db.query("update public.profiles set status='active' where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
