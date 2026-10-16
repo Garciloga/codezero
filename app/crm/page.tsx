@@ -203,6 +203,11 @@ export default async function CRMPage({
         const alertNames: Record<string,string> = {tasks_overdue:"Tareas vencidas",renewal_attention:"Revisar renovación",stale_relationship:"Sin contacto reciente"};
         return <li key={a.id}><strong>{a.name}</strong> · {health?.score===null||!health?"Sin datos":health.score+"/100"}{alerts.length?<> · Alertas: {alerts.map(x=>alertNames[x]??x).join(", ")}</>:null}
           {health?.reasons.length?<> · {health.reasons.join("; ")}</>:null}
+          {canWrite&&alerts.length>0&&<form action="/api/crm" method="post">
+            <HiddenOrg id={org}/><input type="hidden" name="action" value="generate_playbook_tasks"/>
+            <input type="hidden" name="account_id" value={a.id}/>
+            <button type="submit">Generar seguimientos CRM</button>
+          </form>}
         </li>;
       })}</ul>:<p>Registra cuentas para ver sus señales.</p>}
     </section>
