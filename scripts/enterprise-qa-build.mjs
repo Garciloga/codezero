@@ -5,6 +5,7 @@ const suites = [
   'tests/enterprise-qa-http-e2e.test.mjs',
   'tests/enterprise-qa-auth-probes.test.mjs',
   'tests/enterprise-qa-server-key-check.test.mjs',
+  'tests/enterprise-qa-public-indexing.test.mjs',
   'tests/enterprise-qa-browser-access.test.mjs',
   'tests/company-invitation-acceptance.test.mjs',
   'tests/stripe-test-readiness.test.mjs',
