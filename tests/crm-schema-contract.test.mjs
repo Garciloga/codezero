@@ -38,3 +38,16 @@ test("CRM never tries to modify the identity/workspace tables",()=>{
   }
   assert.match(core,/create\s+schema\s+if\s+not\s+exists\s+crm_private/i);
 });
+
+test("disposable CRM integration fixture mirrors real profile statuses and mandatory email",()=>{
+  const gate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  const enumSql=profiles.match(/create type public\.account_status as enum \([^)]*\)/i)?.[0];
+  assert.ok(enumSql,"Missing canonical account_status enum");
+  assert.ok(gate.includes(enumSql),"Disposable fixture must preserve the exact production enum labels");
+  assert.match(gate,/email text not null/);
+  assert.match(gate,/status public\.account_status not null default 'active'/);
+  assert.match(gate,/update public\.profiles set status='suspended'/);
+  assert.doesNotMatch(gate,/update public\.profiles set status='disabled'/);
+  assert.match(gate,/manager writes are allowed and created_by cannot be forged/);
+  assert.match(gate,/downgrading manager membership immediately revokes CRM mutation/);
+});
