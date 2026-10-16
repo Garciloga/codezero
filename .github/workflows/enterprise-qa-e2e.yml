@@ -35,7 +35,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: QA deterministic regression suite (no remote auth)
-        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
+        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/enterprise-qa-auth-probes.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
       - name: TypeScript validation
         run: npm run typecheck
       - name: Protected QA alias HTTP checks (optional)
