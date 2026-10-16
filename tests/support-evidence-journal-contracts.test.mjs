@@ -41,7 +41,8 @@ test('review endpoint demands both sandbox feature flags and active staff',()=>{
 });
 test('diagnostic hides personal identifiers and never touches Storage',()=>{
  const route=read('app/api/admin/support/evidence-review/route.ts');
- assert.match(route,/pathsForManualReview: _privatePaths/);
+ assert.match(route,/Response\.json\(\{scanned:review\.scanned,linked:review\.linked/);
+ assert.doesNotMatch(route,/pathsForManualReview/);
  assert.match(route,/deletionEnabled:false/);
  assert.match(route,/'Cache-Control':'private, no-store'/);
  for(const forbidden of ['.storage.','.remove(','.delete(','.insert(','.update(']) assert.ok(!route.includes(forbidden),forbidden);
