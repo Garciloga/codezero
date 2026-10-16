@@ -82,9 +82,27 @@ var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 var notify=function(s){var t=$("toast");t.textContent=s;t.classList.remove("hide");clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(function(){t.classList.add("hide");},3400);};
 var active="360";var role="admin";
-function openTab(id){active=id;document.querySelectorAll(".panel").forEach(function(el){el.classList.toggle("active",el.id==="exp-"+id);});document.querySelectorAll("[data-tab]").forEach(function(el){var selected=el.getAttribute("data-tab")===id;el.setAttribute("aria-selected",selected?"true":"false");});}
-document.querySelectorAll("[data-tab]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-tab"));});});
-document.querySelectorAll("[data-go]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-go"));document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});});});
+var tabIds=["360","sim","control","commercial"];
+function openTab(id,updateUrl){
+if(tabIds.indexOf(id)<0)return;
+active=id;
+document.querySelectorAll(".panel").forEach(function(el){el.classList.toggle("active",el.id==="exp-"+id);});
+document.querySelectorAll("[data-tab]").forEach(function(el){var selected=el.getAttribute("data-tab")===id;el.setAttribute("aria-selected",selected?"true":"false");el.setAttribute("tabindex",selected?"0":"-1");});
+if(updateUrl&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+}
+var tabs=Array.from(document.querySelectorAll("[data-tab]"));
+tabs.forEach(function(el){
+el.addEventListener("click",function(){openTab(el.getAttribute("data-tab"),true);});
+el.addEventListener("keydown",function(e){
+var index=tabs.indexOf(el),direction=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;
+if(e.key==="Home"||e.key==="End"){var edge=tabs[e.key==="Home"?0:tabs.length-1];openTab(edge.getAttribute("data-tab"),true);edge.focus();e.preventDefault();return;}
+if(!direction)return;
+var next=tabs[(index+direction+tabs.length)%tabs.length];
+openTab(next.getAttribute("data-tab"),true);next.focus();e.preventDefault();
+});
+});
+window.addEventListener("hashchange",function(){if(tabIds.indexOf(location.hash.slice(1))>=0)openTab(location.hash.slice(1),false);});
+document.querySelectorAll("[data-go]").forEach(function(el){el.addEventListener("click",function(){openTab(el.getAttribute("data-go"),true);document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"});});});
 function copyText(s){if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(s).then(function(){notify("Copiado al portapapeles.");},function(){notify("Copia el enlace desde la barra de direcciones.");});}notify("Puedes copiar el enlace desde la barra de direcciones.");return Promise.resolve();}
 $("share").addEventListener("click",function(){if(navigator.share&&/^https?:/.test(location.protocol)){navigator.share({title:"Garciloga Experience Center",url:location.href,text:"Explora una demostración interactiva de Garciloga con datos ficticios."}).catch(function(){});}else{copyText(location.href);}});
 var employees=["María Torres","Daniel Ruiz","Lucía Hernández","Sofía Castillo","Andrés Mora","Valeria León","Pablo Reyes"].map(function(name,i){return {id:i+1,name:name,state:"Activo",reason:""};});
@@ -122,7 +140,7 @@ function renderSegment(){var s=segments[segment];$("segment-headline").textConte
 document.querySelectorAll("[data-segment]").forEach(function(el){el.addEventListener("click",function(){segment=el.dataset.segment;document.querySelectorAll("[data-segment]").forEach(function(x){x.classList.toggle("active",x===el);});renderSegment();});});
 $("copy-summary").addEventListener("click",function(){var s=segments[segment];copyText("Garciloga · Demostración conceptual\n"+s[0]+"\n"+s[1]+"\n• "+s[2].join("\n• ")+"\nNota: funcionalidad y disponibilidad sujetas a validación. Más información: "+location.href);});
 renderPeople();simulate();renderSegment();
-if(location.hash&&["#360","#sim","#control","#commercial"].indexOf(location.hash)>=0){openTab(location.hash.slice(1));}
+openTab(tabIds.indexOf(location.hash.slice(1))>=0?location.hash.slice(1):"360",false);
 })();
 </script>
 </body>

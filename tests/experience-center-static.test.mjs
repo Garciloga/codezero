@@ -29,3 +29,14 @@ test("controles básicos y acceso móvil", () => {
   assert.match(html, /id="price"/);
   assert.match(html, /id="csv-upload"/);
 });
+
+test("pestañas accesibles y enlace compartible por fragmento", () => {
+  const code = html.match(/<script>([\s\S]+?)<\/script>/)?.[1] || "";
+  assert.match(code, /tabindex/);
+  assert.match(code, /ArrowRight/);
+  assert.match(code, /ArrowLeft/);
+  assert.match(code, /history\.replaceState/);
+  assert.match(code, /hashchange/);
+  assert.match(code, /e\.preventDefault\(\)/);
+  assert.match(code, /tabIds\.indexOf\(id\)<0/);
+});
