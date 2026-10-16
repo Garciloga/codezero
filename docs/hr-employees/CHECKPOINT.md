@@ -187,3 +187,17 @@ SIGUIENTE: verificar tests estructurales actualizados, preparar paquete de hando
 - GitHub Actions continúa sin runner asignado (0 pasos). No usar ese resultado como prueba de fallos funcionales. No merges, deployments, cambios en Stripe, Identidad, Supabase QA compartido ni producción.
 
 **Pendientes invariables:** ejecutar en PostgreSQL desechable los tres borradores y las pruebas adversariales, ejecutar node --test y TypeScript global, integración real con el dueño del frente 1 y E2E móvil/multiempresa. No declarar "terminado" sin esas evidencias.
+
+## Continuación 16/oct/2026 — vínculo inmutable RR. HH. ↔ Identidad
+
+- HEAD de partida: 96dc7c85174ef610214580558cec2fcddc200122. Cambios limitados al Frente 2; no se tocaron migraciones activas, producción ni Supabase QA compartido.
+- Brecha cerrada en borrador: la invitación aceptada de Identidad por correo, empresa y usuario no estaba necesariamente vinculada a la intención HR. La sola coincidencia de atributos no demostraba procedencia.
+- Nuevo cuarto borrador: docs/hr-employees/20261016_hr_identity_links.DRAFT.sql. Tabla append-only hr_identity_invitation_links con correspondencia exclusiva uno a uno entre intención HR, organización, empleado e invitación Identity. RLS activado, sin políticas de acceso de clientes; RPC hr_link_identity_invitation únicamente service_role, con comprobación de tenant, correo, intención y estado, enlaces idempotentes y rechazo de remapeos.
+- Se rechaza vincular antes de activación una invitación pendiente ya expirada o aceptada antes de la intención; aceptación debe ocurrir antes de expires_at. Identidad debe validar de forma independiente la procedencia al invocar la RPC con credenciales de servidor.
+- docs/hr-employees/20261016_hr_verified_identity.DRAFT.sql ahora exige vínculo exacto en hr_identity_invitation_links ANTES de activar empleado, además de comprobaciones anteriores de Auth, membresía, expiración y revocación.
+- lib/hr-employees/domain.ts exige UUID identityInvitationId dentro del comprobante y el callback externo continúa siendo fail-closed. Tests de dominio y alineación actualizados.
+- scripts/hr-employees-db-check.mjs prepara ejecución de cuatro borradores, con denegación a administradores, rechazo a invitaciones expiradas o previas a intención, detección de enlaces falsificados o reemplazados y rechazo de edición/borrado de enlaces. NO ejecutado contra PGlite/PostgreSQL.
+- Verificación puntual: seis cuerpos de test estructural de verified-identity evaluados mediante arnés JS aislado contra los blobs GH reales, 6/6 PASS; seis cruces adicionales de código/fixture/documento, 6/6 PASS. No equivalen a suite Node, prueba SQL real, RLS ni E2E.
+- docs/hr-employees/IDENTITY_HANDOFF.md describe llamada al enlace antes de la aceptación. SQL son borradores SIN APLICAR y requieren integración real del dueño del Frente 1.
+
+SIGUIENTE: ejecutar los cuatro borradores contra PostgreSQL efímero, pruebas Node y TypeScript, E2E de aislamiento multiempresa, y coordinación con el servicio confiable de Identidad. No marcar terminado mientras permanezcan los bloqueos de runner y pruebas reales.
