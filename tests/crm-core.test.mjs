@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { crmText, crmUuid, crmEnum, crmAmountCents, crmDate, crmEmail, crmCommercialSignals, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmPercent } from "../lib/crm/domain.ts";
+import { crmText, crmUuid, crmEnum, crmAmountCents, crmDate, crmEmail, crmCommercialSignals, CRM_STAGES, CRM_OPPORTUNITY_TYPES, CRM_PLAN_STATES, crmPercent, crmCanRead, crmCanWrite } from "../lib/crm/domain.ts";
 
 const orgA = "11111111-1111-4111-8111-111111111111";
 
@@ -49,4 +49,17 @@ test("Success plan completion and renewal classifications have bounded inputs", 
   assert.equal(crmEnum("renewal",CRM_OPPORTUNITY_TYPES,"tipo"),"renewal");
   assert.equal(crmEnum("completed",CRM_PLAN_STATES,"estado"),"completed");
   assert.throws(()=>crmEnum("cancelled",CRM_PLAN_STATES,"estado"));
+});
+
+test("CRM role separation never gives supervisors write access", () => {
+  for (const role of ["owner","admin","manager"]) {
+    assert.equal(crmCanRead(role), true);
+    assert.equal(crmCanWrite(role), true);
+  }
+  assert.equal(crmCanRead("supervisor"), true);
+  assert.equal(crmCanWrite("supervisor"), false);
+  assert.equal(crmCanRead("learner"), false);
+  assert.equal(crmCanWrite("learner"), false);
+  assert.equal(crmCanWrite(null), false);
+  assert.throws(()=>crmText("X",160,"cuenta"));
 });
