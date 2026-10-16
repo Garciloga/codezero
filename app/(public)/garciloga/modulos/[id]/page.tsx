@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PRODUCT_AREAS } from "../../content";
+import styles from "../../showcase.module.css";
+
+type PageProps = { params: Promise<{ id: string }> };
+
+export function generateStaticParams() {
+  return PRODUCT_AREAS.map(area => ({ id: area.id }));
+}
+
+function getArea(id: string) {
+  return PRODUCT_AREAS.find(area => area.id === id);
+}
+
+export async function generateMetadata({params}: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const area = getArea(id);
+  if (!area) return { title: "Módulo no encontrado | Garciloga", robots: { index: false, follow: false } };
+  return {
+    title: area.name + " | Garciloga",
+    description: area.description,
+    alternates: { canonical: "/garciloga/modulos/" + id },
+    openGraph: { title: area.name + " · Garciloga", description: area.description, url: "/garciloga/modulos/" + id, type: "website" }
+  };
+}
+
+export default async function ModuleDetailPage({params}: PageProps) {
+  const { id } = await params;
+  const area = getArea(id);
+  if (!area) notFound();
+  return <main className={styles.main}>
+    <section className={styles.detailHero}>
+      <p className={styles.eyebrow}>Módulo {area.symbol} · {area.eyebrow}</p>
+      <h1>{area.name}</h1>
+      <p>{area.description}</p>
+      <span className={styles.statusLine}>{area.state}</span>
+    </section>
+    <div className={styles.detailGrid}>
+      <article className={styles.detailCard}>
+        <h2>Qué encontrarás en esta visión</h2>
+        <ul>{area.examples.map(example=><li key={example}>{example}</li>)}</ul>
+      </article>
+      <article className={styles.detailCard}>
+        <h2>Explora un escenario</h2>
+        <p>Conoce una vista ficticia del módulo y practica una decisión laboral. No se accede a expedientes, clientes ni tickets reales.</p>
+        <Link className={styles.primaryAction} href={"/garciloga/demo?area="+area.id}>Abrir demo <span aria-hidden="true">↗</span></Link>
+      </article>
+    </div>
+    <div className={styles.notePanel}>
+      <strong>Estado de disponibilidad</strong>
+      <p>{area.state === "Experiencia existente" ? "Garciloga ya cuenta con experiencias de aprendizaje; esta ficha pública no garantiza un conjunto específico de permisos o funcionalidades." : "Este módulo se presenta como concepto en desarrollo. La vista de demostración no garantiza disponibilidad comercial."}</p>
+      <Link href="/garciloga/modulos" className={styles.textLink}>← Volver a todos los módulos</Link>
+    </div>
+  </main>;
+}

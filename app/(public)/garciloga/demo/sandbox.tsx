@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import { DEMO_SCENARIOS, DEMO_STEPS, PRODUCT_AREAS } from "../content";
+import { DECISION_CASES, DEMO_SCENARIOS, DEMO_STEPS, PRODUCT_AREAS } from "../content";
 import styles from "../showcase.module.css";
 
 type Area = keyof typeof DEMO_SCENARIOS;
@@ -11,14 +11,20 @@ const areas = PRODUCT_AREAS.map(area => area.id) as Area[];
 export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
   const [area, setArea] = useState<Area>(areas.find(candidate => candidate === initialArea) ?? "personas");
   const [filter, setFilter] = useState<StatusFilter>("Todo");
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() => Math.max(0, DEMO_STEPS.findIndex(item => item.area === initialArea)));
+  const [answer, setAnswer] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const selected = DEMO_SCENARIOS[area];
+  const decision = DECISION_CASES[area];
   const rows = selected.rows.filter(row => filter === "Todo" || row.status === filter);
-  function choose(next: Area) { setArea(next); setFilter("Todo"); }
-  function goToStep(next: number) {
-    setStep(next);
-    choose(DEMO_STEPS[next].area);
+  function choose(next: Area) {
+    setArea(next);
+    setStep(DEMO_STEPS.findIndex(item => item.area === next));
+    setFilter("Todo");
+    setAnswer(null);
+    setRevealed(false);
   }
+  function goToStep(next: number) { choose(DEMO_STEPS[next].area); }
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next = index;
     if (event.key === "ArrowRight") next = (index + 1) % areas.length;
@@ -52,6 +58,25 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
         <div className={styles.recordHeading}><h4>Actividad de muestra</h4><div role="group" aria-label="Filtrar actividades" className={styles.filterGroup}>{(["Todo","Pendiente","Completado"] as const).map(item=><button type="button" key={item} aria-pressed={filter===item} onClick={()=>setFilter(item)}>{item}</button>)}</div></div>
         <ul className={styles.recordList} aria-live="polite">{rows.map(row=><li key={row.title}><span className={styles.recordGlyph} aria-hidden="true">↗</span><span className={styles.recordDetail}><strong>{row.title}</strong><small>{row.detail}</small></span><span className={row.status==="Pendiente"?styles.pending:styles.completed}>{row.status}</span></li>)}</ul>
         {rows.length===0&&<p role="status" className={styles.emptyState}>No hay actividades para este filtro en la muestra.</p>}
+        <form className={styles.decisionLab} onSubmit={event => { event.preventDefault(); if (answer !== null) setRevealed(true); }}>
+          <p className={styles.eyebrow}>Practica una decisión · Ejemplo ficticio</p>
+          <fieldset>
+            <legend>{decision.question}</legend>
+            <div className={styles.decisionOptions}>
+              {decision.choices.map((choice, index) => (
+                <label key={choice} className={styles.decisionOption}>
+                  <input type="radio" name={"garciloga-choice-"+area} value={index} checked={answer===index} onChange={()=>{setAnswer(index);setRevealed(false);}} />
+                  <span>{choice}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button type="submit" className={styles.decisionButton} disabled={answer===null}>Revisar decisión</button>
+          {revealed && answer !== null && <p role="status" aria-live="polite" className={styles.decisionFeedback}>
+            <strong>{answer === decision.correct ? "Buena decisión." : "Hay una opción más adecuada."}</strong> {decision.explanation}
+          </p>}
+          <p className={styles.finePrint}>Ejercicio ilustrativo sin calificación ni almacenamiento de respuestas.</p>
+        </form>
       </div>
     </div>
   </section>;

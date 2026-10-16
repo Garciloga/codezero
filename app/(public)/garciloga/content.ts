@@ -74,3 +74,50 @@ export const DEMO_SCENARIOS = {
     ]
   }
 } as const;
+
+/**
+ * Fictitious educational choices for the public tour.
+ * These examples do not represent operational workflows or user assessment.
+ */
+export const DECISION_CASES = {
+  personas: {
+    question: "Un cambio de puesto aparece sin fecha de vigencia. ¿Qué revisarías primero?",
+    choices: [
+      "Aplicar el cambio inmediatamente sin documentarlo.",
+      "Validar la fecha efectiva y la autorización antes de confirmar el movimiento.",
+      "Eliminar el movimiento para ocultar la inconsistencia."
+    ],
+    correct: 1,
+    explanation: "Confirmar fecha, alcance y autorización ayuda a conservar la trazabilidad de los movimientos laborales."
+  },
+  relaciones: {
+    question: "Una cuenta tiene una renovación próxima y baja adopción. ¿Cuál es el siguiente paso?",
+    choices: [
+      "Preparar un plan de seguimiento con señales de adopción y objetivos verificables.",
+      "Dar por cerrada la renovación sin consultar a la cuenta.",
+      "Omitir el riesgo hasta el día de vencimiento."
+    ],
+    correct: 0,
+    explanation: "Un seguimiento contextualizado permite entender el riesgo sin asumir que la renovación está perdida."
+  },
+  formacion: {
+    question: "El equipo responde bien los cuestionarios, pero falla en una práctica. ¿Qué harías?",
+    choices: [
+      "Ignorar la evidencia de práctica.",
+      "Declarar que todas las competencias están dominadas.",
+      "Reforzar la habilidad con un caso aplicado y revisar la evidencia."
+    ],
+    correct: 2,
+    explanation: "La formación por puesto debe relacionar el conocimiento con decisiones y evidencias del trabajo."
+  },
+  soporte: {
+    question: "Llegan dos tickets y uno afecta el acceso de varias personas. ¿Cómo comenzarías?",
+    choices: [
+      "Cerrar ambos tickets sin verificar el impacto.",
+      "Priorizar por impacto y urgencia y confirmar el alcance del incidente.",
+      "Resolver primero el ticket más reciente sin investigar."
+    ],
+    correct: 1,
+    explanation: "Priorizar según impacto y urgencia permite ordenar la atención sin inventar causas o soluciones."
+  }
+} as const;
