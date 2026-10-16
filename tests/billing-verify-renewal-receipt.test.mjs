@@ -68,3 +68,24 @@ test('unsupported reduced seat total and invalid plan fail closed',()=>{
  blocked({plan:'enterprise'},{},'INVALID_PAID_TEAM_PLAN');
 });
 test('invalid normalized date cannot pass just because Date.parse corrected it',()=>blocked({effectiveAt:'2026-02-30T00:00:00Z'},{},'INVALID_RENEWAL_TIMESTAMP'));
+
+
+test('invoice from second or third renewal cannot apply the first reduction',()=>{
+ blocked({},{
+  periodStart:'2026-11-15T00:00:00Z',
+  periodEnd:'2026-12-15T00:00:00Z',
+  verifiedAt:'2026-11-16T00:00:00Z'
+ },'RENEWAL_PERIOD_NOT_DUE');
+});
+test('invoice whose service period already ended cannot activate expired evidence',()=>{
+ blocked({},{verifiedAt:'2026-11-15T00:00:00Z'},'RENEWAL_PERIOD_NOT_DUE');
+ blocked({},{verifiedAt:'2027-01-01T00:00:00Z'},'RENEWAL_PERIOD_NOT_DUE');
+});
+test('later start within the same period is not a substitute for the exact renewal boundary',()=>{
+ blocked({},{periodStart:'2026-10-16T00:00:00Z'},'RENEWAL_PERIOD_NOT_DUE');
+});
+test('exact paid service period including instant before its end still qualifies',()=>{
+ const r=verify({}, {verifiedAt:'2026-11-14T23:59:59Z'});
+ assert.equal(r.periodStart,'2026-10-15T00:00:00Z');
+ assert.equal(r.requiresContractSync,true);
+});
