@@ -104,3 +104,10 @@ Se actualizaron pruebas estáticas que aún buscaban implementaciones anteriores
 - La suite PostgreSQL borrador incorpora un caso de expiración y renovación de lease; se actualizaron las fixtures existentes para rellenar `locked_at` en intentos `sending`. **Todavía no se ejecutó PGlite ni SQL contra PostgreSQL**, y no se acredita concurrencia multitrabajador.
 - Pruebas realmente ejecutadas: `node --test tests/notification-email-quota-policy.test.mjs` → **4/4 aprobadas** con Node v22.16.0. La política y la suite produjeron respectivamente los hashes git `16323338cad022414d66d46f8f480758daa600dc` y `884e9013670a5166ebc31db224db66d5f89cb482`, iguales a los blobs preparados para GitHub.
 - Mantener cerrado el envío externo hasta validar PostgreSQL, TypeScript, CI, tests E2E y proveedores. Sin migraciones ni producción modificadas.
+
+### Ciclo — integridad de finalización tras vencimiento de reserva
+- Detectado en revisión de la rama: la RPC `finish_notification_email_attempt` verificaba estado e intento, pero no la antigüedad de `locked_at`; un trabajador ya caducado podría finalizar antes de que otro reclamase el trabajo, o competir con esa recuperación.
+- El SQL borrador ahora exige `q.locked_at > now() - interval '15 minutes'` también al finalizar. Una reclamación caducada no puede cerrar un correo como enviado, suprimido, pendiente o fallido. La comparación del contador `attempts=p_attempt` sigue impidiendo que el intento anterior modifique uno recién reclamado.
+- Se añadió prueba PostgreSQL de vencimiento, recuperación al intento número 2, imposibilidad de finalizar desde intento número 1 y única finalización exitosa del nuevo intento, incluyendo verificación del historial.
+- La verificación local del módulo puro de decisiones de cuota volvió a dar **4/4 PASS**. Las pruebas SQL completas y de carrera multiconexión no se ejecutaron: PGlite/PostgreSQL y el checkout íntegro no están disponibles en este entorno.
+- Sin cambios de esquema activo, envíos externos, producción ni otros frentes. Este cambio sigue siendo exclusivamente DRAFT hasta QA.

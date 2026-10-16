@@ -221,3 +221,31 @@ test('lease expiration prevents quota reservation and cannot be used to send',as
   assert.equal(counts.rows[0].reserved_count,1);
  }finally{await db.close();}
 });
+
+test('expired or reclaimed worker can never finalize or overwrite the next attempt',async()=>{
+ const db=await setup();
+ try{
+  const id=ids[0];
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'finalize:expired','ticket','sending',1,now()-interval '16 minutes')",
+   [id,user]);
+  await db.exec('set role service_role');
+  const finish=async(attempt,status='simulated')=>(await db.query(
+   "select public.finish_notification_email_attempt($1::uuid,$2::integer,$3::text,null,null,null) as ok",
+   [id,attempt,status])).rows[0].ok;
+  assert.equal(await finish(1),false,'expired worker must not finalize');
+  const unchanged=await db.query('select status,attempts from public.notification_email_outbox where id=$1',[id]);
+  assert.deepEqual(unchanged.rows[0],{status:'sending',attempts:1});
+  const claimed=await db.query('select id,attempts from public.claim_notification_email_batch(1)');
+  assert.equal(claimed.rows.length,1,'recovery claims the expired job');
+  assert.equal(claimed.rows[0].id,id);
+  assert.equal(claimed.rows[0].attempts,2);
+  assert.equal(await finish(1),false,'old worker cannot overwrite a reclaimed job');
+  assert.equal(await finish(2),true,'current worker finishes its valid lease');
+  assert.equal(await finish(2),false,'duplicate finish cannot change terminal state');
+  const status=await db.query('select status,attempts from public.notification_email_outbox where id=$1',[id]);
+  assert.deepEqual(status.rows[0],{status:'simulated',attempts:2});
+  const events=await db.query('select attempt_no,status from public.notification_email_events where job_id=$1 order by id',[id]);
+  assert.deepEqual(events.rows,[{attempt_no:2,status:'sending'},{attempt_no:2,status:'simulated'}]);
+ }finally{await db.close();}
+});

@@ -110,6 +110,7 @@ begin
    accepted_at=case when p_status='accepted' then now() else q.accepted_at end,
    next_attempt_at=coalesce(p_next_attempt_at,q.next_attempt_at)
  where q.id=p_id and q.status='sending' and q.attempts=p_attempt
+  and q.locked_at>now()-interval '15 minutes'
  returning q.id into updated_id;
  if updated_id is null then return false;end if;
  insert into public.notification_email_events(job_id,attempt_no,status,error_code)

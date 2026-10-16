@@ -164,3 +164,12 @@ test('expired claims never contact provider and remain untouched for the worker 
  assert.match(worker,/result\.stale\+\+;continue/);
  assert.ok(worker.indexOf("if(quota.action==='skip')")<worker.indexOf('const sent=await sendNotificationEmail'));
 });
+
+test('finalization rejects expired worker leases just as quota reservation does',()=>{
+ const draft=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ const finish=draft.split('create or replace function public.finish_notification_email_attempt')[1]
+  .split('revoke all on function public.claim_notification_email_batch')[0];
+ assert.match(finish,/q\.locked_at>now\(\)-interval '15 minutes'/);
+ assert.match(finish,/q\.status='sending' and q\.attempts=p_attempt/);
+ assert.match(draft,/lease_started<=now\(\)-interval '15 minutes'/);
+});
