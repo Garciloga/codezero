@@ -212,3 +212,30 @@ Este workstream solo escribe archivos CRM. Las lecturas de `organizations`, `org
 3. Validar rutas y UX en navegador con datos de prueba CRM, paginación, accesibilidad y casos concurrentes.
 4. Continuar cierre de funciones CRM aún parciales; no declarar `terminado` ni 100% sin QA integral.
 
+
+## Continuación CRM · paginación determinista y confirmación de correo (2026-10-16)
+
+### Punto de partida
+- Rama exclusiva recuperada de `807082a9b102204b0698e435250ae2783bd4ff10`, 70 commits por delante de `main`.
+- Verificación anterior a esta documentación: **79 commits delante, 0 detrás, 23 archivos exclusivos CRM**.
+- No se utilizó ni modificó ningún proyecto Supabase, incluidos producción y QA compartida. Sin despliegues, merges ni cambios en otros frentes o PR #76.
+
+### Problemas detectados y resueltos
+1. **Paginación no determinista:** los ocho listados principales y la exportación CSV ordenaban solo por fecha de creación/actividad. Registros con timestamps iguales podían saltarse o repetirse. Ahora cada consulta está ordenada secundariamente por `id DESC`, y el historial de auditoría también.
+2. **Última página engañosa:** se infería `hasNextPage` cuando el número de registros mostrados era exactamente 100, incluso si no había una página posterior. Las ocho consultas ahora traen un máximo de 101 filas, presentan solo las primeras 100 y activan la navegación siguiente únicamente cuando la fila de comprobación existe.
+3. **Confirmación de identidad vía REST:** la API CRM requería `email_confirmed_at`, pero la función de RLS `crm_private.crm_access` solo verificaba perfil/organización/membresía activos. Se agregó una condición de **solo lectura** sobre `auth.users.email_confirmed_at IS NOT NULL` dentro del helper privado, para que las llamadas directas al Data API no eludan ese requisito.
+4. **Comprobación de revocación:** `scripts/crm-db-check.mjs` ahora prueba revocación inmediata por membresía desactivada, perfil inactivo y correo no confirmado. El esquema ficticio de `auth.users` y sus datos de prueba se ajustaron para incluir `email_confirmed_at`; no modifica el esquema real de identidad.
+
+### Nuevos contratos y evidencia
+- `tests/crm-pagination-contract.test.mjs` añade cuatro verificaciones de clasificación de ocho consultas por tenant, orden total estable, lookahead de 101, filas visibles de 100, límites y permisos de exportación.
+- `tests/crm-migrations-contract.test.mjs` añade prueba estática que obliga a comprobar el correo confirmado en el helper RLS.
+- `scripts/crm-test.mjs` incluye el nuevo contrato, sin modificar comandos globales.
+- **13/13 contratos PASS**: 9 pruebas estáticas de migraciones y 4 de paginación, ejecutadas en V8 sobre callbacks del archivo de tests y contenido de los archivos exactos recuperados de GitHub. **No son** `node --test`, TypeScript, PostgreSQL o E2E.
+- Sin el checkout privado autenticado ni las dependencias `@electric-sql/pglite`, siguen **sin ejecutarse** los casos nuevos y anteriores del comprobador de RLS. No se declara aprobación de PostgreSQL.
+
+### Trabajo pendiente de este frente
+1. Ejecutar en worktree autenticado aislado `node scripts/crm-test.mjs --database`, `npm run typecheck`, `npm run build`; corregir defectos reales de las migraciones SQL, políticas, grants y APIs.
+2. Probar concurrentemente conversiones y playbooks, expiración de derechos, integridad transaccional, exportaciones, navegación, accesibilidad y carga.
+3. Completar búsqueda y filtros avanzados, adopción verificable e integraciones solo CRM conforme a sus contratos y sin interferir con módulos de identidad, RH, billing o soporte.
+4. No desplegar o afirmar `terminado`/100% sin evidencias integrales.
+
