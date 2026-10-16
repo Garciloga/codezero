@@ -247,6 +247,38 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   code `ACTION_TIMEOUT`, lease reset and rejection of stale settlement.
   After `ROLLBACK`, an independent query confirmed **zero** fixture rows.
 
+## Just-in-time PostgreSQL leasing — verified 2026-10-16
+
+- Fixed a correctness defect: `processDue` previously claimed a whole
+  `batchSize` of runs and then invoked handlers **sequentially**. A slow
+  first handler could expire leases on unstarted later jobs, allowing duplicate
+  execution by other workers. It now claims **one run immediately before
+  each action**, up to the same configured batch size.
+- To prevent a second defect, the engine sends `excludeRunIds` containing
+  earlier attempts in the current batch. Both memory and PostgreSQL stores
+  exclude these IDs from new claims. PostgreSQL applies a bounded,
+  parameterized `AND NOT (id = ANY($6::text[]))` filter **before** acquiring
+  `FOR UPDATE SKIP LOCKED` leases, with a maximum of 50 excluded IDs.
+  This avoids retrying one newly expired job multiple times within a single
+  batch and prematurely exhausting its attempt budget.
+- The engine now subtracts actual **DB claim round-trip time** from its
+  action/lease budget and declines to launch a handler if fewer than 50 ms
+  safely remain. A claimed but unstarted job remains recoverable after the
+  lease expires; it is never marked successful without executing.
+- **32/32** refreshed isolated V8 behavioral/contract tests passed against
+  the current fetched GitHub branch sources: **26** core/worker and **6**
+  PostgreSQL adapter tests. The checks used fake database clients and
+  polyfilled cancellation where necessary; not the complete native Node suite.
+- **Real PostgreSQL QA:** the reversible `qa-jit-claim-smoke.sql` executed
+  against `garciloga-qa` and returned **PASS**. With two queued jobs and an
+  expired first lease, the bound exclusion prevented re-claiming the first
+  job; the second was claimed instead, and each job had exactly one attempt.
+  The script ends in `ROLLBACK`; it does not modify production.
+- Remaining requirement: execute the native Node/PGlite suite and run
+  `qa-contention.mjs` on **two simultaneously held PostgreSQL sessions**.
+  This QA query-level check does not by itself prove two-worker contention,
+  remote-provider idempotency, or exactly-once delivery.
+
 ## Verification
 
 - Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
