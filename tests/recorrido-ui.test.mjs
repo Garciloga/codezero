@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
+
+test("recorrido visual: seis módulos funcionales sin backend", () => {
+  const model = readFileSync(new URL("../public/recorrido/model.mjs", import.meta.url), "utf8").replace(/^export /gm, "");
+  const app = readFileSync(new URL("../public/recorrido/app.mjs", import.meta.url), "utf8")
+    .replace(/^import[^\n]+\n/, "").replace(/^export /gm, "");
+  const callbacks = {};
+  const elements = {};
+  for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title"]) {
+    elements[key] = { innerHTML: "", textContent: "", value: "", addEventListener(type, callback) { callbacks[key + ":" + type] = callback; } };
+  }
+  elements["#role-switch"].value = "Administrador";
+  elements["#assign-to"].value = "p2";
+  elements["#reason-p7"].value = "Renuncia voluntaria";
+  elements["#price"].value = "100";
+  elements["#ticket-title"].value = "Necesito ayuda con el curso";
+
+  const nav = ["inicio", "academia", "equipos", "crm", "finanzas", "soporte"].map(route => ({
+    dataset: { route }, classList: { toggle() {} }, setAttribute() {}, removeAttribute() {},
+  }));
+  const location = { hash: "" };
+  const history = { replaceState(_state, _title, hash) { location.hash = hash; } };
+  const document = {
+    querySelector(selector) {
+      assert.ok(elements[selector], "selector simulado existe: " + selector);
+      return elements[selector];
+    },
+    querySelectorAll(selector) { return selector === ".nav-item" ? nav : []; },
+    addEventListener(type, callback) { callbacks[type] = callback; },
+  };
+  const window = { addEventListener(type, callback) { callbacks["window:" + type] = callback; } };
+  const context = createContext({ document, window, location, history, Intl });
+  runInContext(model + "\n" + app + "\n" + "globalThis.__demo = { state: () => state, route: () => route, role: () => role, price: () => unitPrice };", context);
+  const runtime = context.__demo;
+
+  const click = button => callbacks.click({ target: { closest() { return button; } } });
+  const navigate = route => click({ dataset: { route } });
+  const action = (type, id) => click({ dataset: { action: type, id } });
+
+  assert.match(elements["#content"].innerHTML, /Tu organización está en movimiento/);
+  navigate("academia");
+  assert.equal(runtime.route(), "academia");
+  assert.equal(location.hash, "#academia");
+  action("assign", "c2");
+  assert.ok(runtime.state().people.find(p => p.id === "p2").courses.includes("c2"));
+
+  navigate("equipos");
+  action("offboard", "p7");
+  assert.equal(runtime.state().people.find(p => p.id === "p7").active, false);
+
+  navigate("crm");
+  action("move", "d1");
+  assert.equal(runtime.state().deals.find(p => p.id === "d1").stage, "Propuesta");
+
+  navigate("finanzas");
+  action("price");
+  assert.equal(runtime.price(), 100);
+  assert.match(elements["#content"].innerHTML, /696/);
+
+  navigate("soporte");
+  let prevented = false;
+  callbacks.submit({ target: { id: "ticket-form" }, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(runtime.state().tickets.length, 2);
+
+  elements["#role-switch"].value = "Colaborador";
+  callbacks["#role-switch:change"]({ target: { value: "Colaborador" } });
+  navigate("academia");
+  action("assign", "c3");
+  assert.equal(runtime.state().people.find(p => p.id === "p2").courses.includes("c3"), false);
+  assert.match(elements["#flash"].textContent, /solo lectura/);
+
+  click({ id: "reset", dataset: {} });
+  assert.ok(runtime.state().people.every(person => person.active));
+  assert.equal(runtime.state().tickets.length, 1);
+});
