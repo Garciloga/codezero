@@ -426,3 +426,27 @@ El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**;
 1. En checkout autorizado y aislado, `npm ci` seguido de `node scripts/crm-test.mjs --database` para detectar fallos reales de migraciones, seguridad de acceso, convertibilidad de leads, role revocation, PostgreSQL SQLSTATE y vistas con `security_invoker`.
 2. Validar contra la semántica PostgreSQL de `UPDATE 0` cuando `USING` excluye filas, y el error `42501` cuando se intenta modificar una columna sin permiso.
 3. Completar typecheck, build y E2E en entorno propio de preview antes de permitir integración. Mantener la separación entre CRM y los demás frentes.
+
+## Continuación CRM · calidad de datos en salud y alertas comerciales (2026-10-16)
+
+### Estado recuperado y aislamiento
+- HEAD original `b0f460487a1118bdb443adb83f6edad79f3162ae` (134 commits delante de `main`, cero detrás).
+- HEAD de implementación anterior a este checkpoint: `e73c083cd1963483941a8bbd9d8a3bc8fc5dbf95`, 139 commits delante de `main`, 0 detrás, 34 rutas modificadas exclusivamente CRM.
+- No se modificaron `main`, otros frentes, PR #76, producción ni Supabase QA compartida. Sin despliegues ni merges.
+
+### Defectos funcionales corregidos
+1. **Falso 100/100 por una renovación futura**: `lib/crm/domain.ts` ya no computa la simple existencia de `renewalOn` lejano (>45 días) como prueba de relación comercial saludable cuando no hay interacciones registradas ni tareas vencidas. `crmCommercialSignals` devuelve `score:null`, `risk:"unknown"` y motivo explícito sin señales suficientes. Mantiene el tratamiento de renovaciones próximas o vencidas como evidencia accionable y respeta la oportunidad de renovación activa.
+2. **Fecha inválida en señales comerciales**: la fecha `renewalOn` se valida sin permitir que un valor inválido haga fallar la renderización del CRM; se ignora esa señal, conservando interacciones y tareas verificables.
+3. **Alertas robustas**: `crmAccountAlerts` omite fechas de renovación inválidas pero mantiene alertas independientes válidas. Solo considera conteos de tareas vencidas que sean enteros seguros positivos, sin aceptar valores negativos, fraccionarios, `NaN` o infinitos.
+
+### Pruebas y resultados
+- `tests/crm-core.test.mjs`: dos pruebas adicionales para la renovación distante/incorrecta sin calificación artificialmente perfecta y la conservación de una puntuación basada en tareas/interacciones cuando la fecha es defectuosa; dos pruebas extra de alertas ante renovaciones inválidas y conteos no confiables.
+- `tests/crm-health.test.mjs`: se corrigieron expectativas de cobertura al no considerar una fecha lejana como evidencia de actividad; dos pruebas adicionales de ausencia de aumento de cobertura y fecha inválida.
+- **23/23 casos focalizados PASS**: 15 de `crm-core` y 8 de `crm-health`. Se ejecutaron cuerpos originales de prueba y código fuente extraídos de la rama mediante evaluación V8, eliminando sintaxis de tipos únicamente en memoria, sin alterar los archivos comprometidos.
+- **Limitación explícita:** no equivalen a la ejecución nativa `node --test`, PostgreSQL/PGlite, `npm run typecheck`, `npm run build`, ni E2E en navegador. Estas puertas aún no están aprobadas.
+- Revisadas las prácticas recomendadas de Supabase para RLS, funciones privilegiadas y `search_path`; no se cambió SQL en este ciclo.
+
+### Próxima puerta de integración
+1. Ejecutar `node scripts/crm-test.mjs --database` contra instancia PostgreSQL desechable en checkout privado autorizado.
+2. Validar typecheck y build de Next.js con dependencias y abrir las pantallas de cuentas, leads, pipeline y reportes con roles y empresas A/B.
+3. No declarar `terminado` ni porcentaje 100% sin evidencias de estas verificaciones integrales.
