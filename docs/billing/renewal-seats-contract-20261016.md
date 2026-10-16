@@ -143,3 +143,19 @@ Requisito indispensable para el consumidor (a implementar): comprobar firma/aute
 8. **0 escrituras** a Stripe Test/Live, Supabase QA compartido, producción, otras ramas o PR #76. Únicamente código y documentación Billing en su rama.
 
 **Próxima acción P0**: conseguir un PostgreSQL desechable en el ámbito aislado (sin crear proyectos de pago), ejecutar `tests/billing-renewal-queue-db.test.mjs` y corregir cualquier fallo; concretar integración con el propietario de Identidad/RRHH bajo transacción para reservar capacidad futura; luego Stripe Test firmado, schedule readback, conciliación, IVA/CFDI y QA E2E. No declarar `terminado`.
+
+
+## Noveno ciclo Billing · 2026-10-16 · cancelación verificada y recuperación de cupos
+
+**Trabajo nuevo completado en rama propia:**
+- Se corrigió un error comprobable en el fixture pendiente de PostgreSQL: `billing_future_seat_capacity` devuelve **NULL** cuando el contrato está inactivo, pero la prueba esperaba `undefined`. Se corrigió la expectativa, **sin afirmar que PGlite haya corrido**.
+- Nuevo validador puro `lib/billing/reconcile-cancelled-reduction.ts`: exige evidencia independiente de Stripe Test de schedule `canceled/released`, customer/subscription y factura correspondientes, pago validado, cantidad inicial y Price ID sin cambio, ausencia de `pending_update`, y que aún no se alcance renovación. Devuelve únicamente la instrucción para **revisión manual**, sin mutar sistemas. Incluye tests `tests/billing-reconcile-cancelled-reduction.test.mjs`.
+- **14/14 pruebas Node ejecutadas localmente PASS, 0 fallas**, TypeScript de módulo nuevo PASS. Se comprobó identidad entre los dos archivos probados localmente y sus blobs exactos remotos en GitHub (`b8754b82e3b30187ad95597157bbf0354fa27334` y `a9969ef0258f5fb07c07b1e7d0d47210851dccf9`). Estas son 14 pruebas NUEVAS, no una reejecución certificada de las 60 históricas.
+- Se añadió solo al SQL borrador `billing_release_reconciled_seat_reduction`, accesible exclusivamente para `service_role`, para pasar una reducción a `cancelled` tras revisión externa verificable. Rechaza evidencia de más de dos minutos, vincula ID de intención, schedule, suscripción, cliente, pedido y tenant; exige cantidad y contrato pagados originales y fecha anterior a renovación, bloqueo ORDER→ORG→INTENT, y no emite cobros ni manipula Stripe. Frente a clientes Stripe NULL utiliza `IS DISTINCT FROM` para que la comprobación falle cerrada.
+- Fixtures PostgreSQL **escritos, no ejecutados**: rechazos de schedule o customer equivocados, factura/schedule ambiguo, cliente nulo, sello de tiempo vencido, idempotencia, y liberación del límite de 5 a 7 solo al cancelarse una reducción con el contrato original vigente.
+- Contratos de lectura de capacidad futura y recuperación manual documentados en [docs/billing/future-seat-capacity-contract-20261016.md](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/docs/billing/future-seat-capacity-contract-20261016.md).
+- **19/19 controles estáticos PASS** sobre seis funciones SQL, permisos de RLS/roles, lógica de prueba y contrato en los archivos de GitHub. Son controles estáticos, **NO equivalen a correr PostgreSQL o comprobar Stripe firmado**.
+- **Dependencia pendiente:** no hay servidor PostgreSQL, PGlite, psql ni conectividad DNS al registro npm desde el entorno; el último intento de `npm view @electric-sql/pglite` devolvió `EAI_AGAIN`. Sin CI, build integral, E2E firmado Stripe Test, integración Identidad ni aplicación SQL.
+- **No hubo** escrituras Stripe Test/Live, Supabase QA, deploy, merge, ni modificación de otros frentes o PR #76. SQL sigue siendo DRAFT NO APLICADO.
+
+**Próxima prioridad:** instalar PGlite en QA desechable y ejecutar todas las transacciones/roles, adaptar backend Stripe Test con firma real y re-fetch, reconciliar promociones/tax/CFDI; exigir que Identidad consuma capacidad futura antes de habilitar bajas automáticas. No declarar `terminado`.
