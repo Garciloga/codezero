@@ -11,6 +11,7 @@
     "smoke": "node scripts/smoke.mjs",
     "audit:curriculum": "node scripts/audit-published-positions.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:visual": "node --test tests/experience-center-static.test.mjs tests/recorrido.test.mjs tests/recorrido-ui.test.mjs",
     "test:database": "node scripts/workspace-db-check.mjs && node scripts/practice-progress-db-check.mjs",
     "prebuild": "node scripts/localization-sections.mjs"
   },
