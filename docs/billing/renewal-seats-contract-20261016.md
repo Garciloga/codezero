@@ -27,9 +27,9 @@ Requisito indispensable para el consumidor (a implementar): comprobar firma/aute
 
 - Contexto `acct_1UNXye2M1CexOW4y`, `livemode=false`.
 - Precios de prueba activos: Starter 24900 centavos MXN `price_1UR0uN2M1CexOW4ywCNnhKB2` y Pro 69900 `price_1UR0uX2M1CexOW4ys8HHMDD3`, ambos mensuales y licenciados.
-- Tres suscripciones de prueba registradas (dos activas y una `incomplete_expired`). Tres Checkout Sessions de prueba abiertas en el inventario, **no son pagos procesados por este frente**.
+- Tres suscripciones de prueba registradas antes de esta prueba (dos activas y una `incomplete_expired`). Había tres Checkout Sessions de prueba abiertas; este frente creó **una cuarta sesión de prueba**, sin cliente ni pago.
 - Webhook endpoints registrados en Stripe Test: **0**. Una sesión inspeccionada tiene `status=open`, `payment_status=unpaid`, un seat Pro; no evidencia pago.
-- **0** cobros, **0** cambios de precio, **0** suscripciones creadas por este frente, **0** webhooks firmados recibidos/comprobados.
+- **Una sesión Checkout Test creada y verificada**: `cs_test_a1TJrDRDy56jh0kSMk7CVIsMr0K3cNo64J1GCBV1aI8dEXw8kfo3HJ80oq`; precio `price_1UR0uN2M1CexOW4ywCNnhKB2`, cantidad 5, subtotal y total `124500` centavos (MXN 1,245), `status=open`, `payment_status=unpaid`, `subscription=null`, `automatic_tax.enabled=false`. URLs de retorno locales, sin acceso a producción. **0** pagos procesados, **0** cargos, **0** cambios de precio, **0** suscripciones creadas por este frente y **0** webhooks firmados recibidos/comprobados. El total mostrado todavía no prueba el desglose fiscal aprobado.
 
 ## Puertas pendientes para integrar el contrato
 
