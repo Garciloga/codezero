@@ -41,9 +41,10 @@ export async function GET() {
       .filter((p):p is string=>typeof p==='string'))];
   }
   try {
-    const {pathsForManualReview: _privatePaths,...summary} =
-      reviewSupportEvidenceJournal(rows ?? [],referencedPaths,new Date().toISOString());
-    return Response.json({...summary,
+    const review = reviewSupportEvidenceJournal(rows ?? [],referencedPaths,new Date().toISOString());
+    // Explicit allowlist: never serialize owner IDs, file paths or hashes.
+    return Response.json({scanned:review.scanned,linked:review.linked,
+      gracePeriod:review.gracePeriod,reviewUnlinked:review.reviewUnlinked,
       partial:(count ?? 0)>SUPPORT_EVIDENCE_REVIEW_LIMIT,
       scope:'registered_support_uploads_only',
       note:'Registros sin vinculo requieren revision manual; no se comprueba Storage ni se autoriza eliminar archivos.',
