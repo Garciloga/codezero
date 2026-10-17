@@ -265,3 +265,26 @@ test("XLSX rejects unexpected markup instead of silently discarding rows or cell
       "unexpected cell markup: " + inserted);
   }
 });
+
+test("XLSX rejects malformed entities but accepts escaped ampersands in names", () => {
+  for (const invalidName of [
+    "Ana &ghost; López",
+    "Ana & López",
+    "Ana &amp López",
+    "Ana &#0; López",
+    "Ana &#x110000; López",
+  ]) {
+    const bytes = zip(workbook([
+      header, ["E41", invalidName, "ana@example.com", "Analista", "Ops", "Norte", "2026-02-05"],
+    ]));
+    assert.throws(() => previewEmployeeXlsx(bytes), error =>
+      error instanceof HrError && error.code === "HR_XLSX_INVALID",
+      "invalid XML entity: " + invalidName);
+  }
+  const valid = zip(workbook([
+    header, ["E42", "Ana &amp; Sol", "ana@example.com", "Analista", "Ops", "Norte", "2026-02-05"],
+  ]));
+  const preview = previewEmployeeXlsx(valid);
+  assert.equal(preview.errors.length, 0);
+  assert.equal(preview.valid[0].fullName, "Ana & Sol");
+});
