@@ -30,6 +30,8 @@ export async function runPublicAcceptance(env=process.env) {
     const context=await browser.newContext({viewport:{width:1280,height:800},
       ...(bypass?{extraHTTPHeaders:{'x-vercel-protection-bypass':bypass}}:{})});
     const page=await context.newPage();
+    // Install audit instrumentation before navigation to avoid races with injected preview toolbar scripts.
+    await context.addInitScript({content:axeSource});
     page.on('pageerror',e=>jsErrors.push(e.message.slice(0,200)));
     await page.route('**/*',async route=>{
       const url=route.request().url();
@@ -103,7 +105,8 @@ export async function runPublicAcceptance(env=process.env) {
     if(suite==='all'||suite==='mobile')await page.setViewportSize({width:390,height:844});
     if(suite==='all'||suite==='mobile')for(const path of MOBILE)await run('PUB-03 axe WCAG 2.1 AA '+path,async()=>{
       await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:23000});
-      await page.addScriptTag({content:axeSource});
+      const loaded=await page.evaluate(()=>typeof window.axe?.run==='function');
+      assert.ok(loaded,'axe-core instrumentation was not initialized');
       const failures=await page.evaluate(async()=>{
         const result=await window.axe.run(document,{
           runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
