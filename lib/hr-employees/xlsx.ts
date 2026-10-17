@@ -126,13 +126,27 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
       if (index < 0 || index > 6 || columns.has(index)) BAD();
       columns.add(index);
       const kind = attr(cell[1], "t") || "n";
-      const raw = (cell[2] || "").match(/<v>([\s\S]*?)<\/v>/);
+      const payload = (cell[2] || "").trim();
+      // Never read the first of several conflicting cell payloads while
+      // silently ignoring subsequent values or non-cell metadata.
+      if (kind === "inlineStr") {
+        if (payload) {
+          const inline = /^<is\b[^>]*>([\s\S]*?)<\/is>$/.exec(payload);
+          if (!inline) BAD();
+          const residue = inline[1]
+            .replace(/<r\b[^>]*>[\s\S]*?<\/r>/g, "")
+            .replace(/<t\b[^>]*>[\s\S]*?<\/t>/g, "").trim();
+          if (residue) BAD();
+        }
+      } else if (payload && !/^<v>[^<]*<\/v>$/.test(payload)) BAD();
+      const raw = payload.match(/^<v>([\s\S]*?)<\/v>$/);
       let value = raw ? unescapeXml(raw[1]) : "";
       if (kind === "s") {
+        if (!raw || !/^\d+$/.test(value)) BAD();
         const n = Number(value);
-        if (!Number.isInteger(n) || shared[n] === undefined) BAD();
+        if (!Number.isSafeInteger(n) || shared[n] === undefined) BAD();
         value = shared[n];
-      } else if (kind === "inlineStr") value = richText(cell[2] || "");
+      } else if (kind === "inlineStr") value = richText(payload);
       else if (!["n", "str"].includes(kind)) BAD();
       if (index === 6 && number > 1 && kind === "n" && /^\d+$/.test(value)) {
         const serial = Number(value);
