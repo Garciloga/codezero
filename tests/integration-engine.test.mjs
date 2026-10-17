@@ -356,3 +356,41 @@ test("a lease that expires during execution is not reclaimed twice in one batch"
  assert.equal(run.attempts,1);
  assert.equal(run.status,"running");
 });
+
+test("workflow filters reject large and nested values before database writes",async()=>{
+ const {engine}=make();
+ const actor=tenantActor("org-a");
+ const unsafe=[
+   [{field:"payload.state",op:"in",value:[{nested:"not-a-scalar"}]}],
+   [{field:"payload.state",op:"in",value:[Array(100).fill("x")]}],
+   [{field:"payload.state",op:"in",value:["x".repeat(513)]}],
+   [{field:"payload.state",op:"eq",value:"x".repeat(513)}],
+   [{field:"payload.state",op:"eq",value:Number.POSITIVE_INFINITY}],
+   [{field:"payload.state",op:"in",value:[Number.NaN]}],
+   [{field:"payload.state",op:"eq",value:"x".repeat(8100)}],
+ ];
+ for(const conditions of unsafe){
+   await assert.rejects(engine.upsertWorkflow(workflow("org-a",{conditions}),actor),
+     {code:"INVALID_INPUT"});
+ }
+ // Bounds are inclusive; legitimate scalar comparisons must keep working.
+ await engine.upsertWorkflow(workflow("org-a",{conditions:[
+   {field:"payload.status",op:"in",value:["active","inactive",null,7,true]},
+   {field:"payload.status",op:"neq",value:"retired"},
+ ]}),actor);
+ assert.deepEqual((await engine.publish(event("org-a","bounded1"),actor)).runIds,
+   ["flow-1:bounded1"]);
+});
+
+test("filter configuration forbids dangerous object keys and excessive JSON size",async()=>{
+ const {engine}=make();
+ const actor=tenantActor("org-a");
+ const object=JSON.parse('{"field":"payload.status","op":"in","value":["active"],"__proto__":{"polluted":true}}');
+ await assert.rejects(engine.upsertWorkflow(workflow("org-a",{conditions:[object]}),actor),
+   {code:"INVALID_INPUT"});
+ const many=Array.from({length:16},(_,i)=>({
+   field:"payload.status",op:"eq",value:"v".repeat(510),
+ }));
+ await assert.rejects(engine.upsertWorkflow(workflow("org-a",{conditions:many}),actor),
+   {code:"INVALID_INPUT"});
+});
