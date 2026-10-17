@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { workspaceUser } from "../../../lib/workspace-server";
 import { isUuid, workspaceEnabled } from "../../../lib/workspace-sandbox";
 import { crmCanRead, CrmValidationError } from "../../../lib/crm/domain";
-import { crmAuditFilters, crmAuditHref, CRM_AUDIT_ENTITIES, CRM_AUDIT_EVENTS } from "../../../lib/crm/audit-filters";
+import { crmAuditFilters, crmAuditHref, crmAuditExportHref, CRM_AUDIT_ENTITIES, CRM_AUDIT_EVENTS } from "../../../lib/crm/audit-filters";
 
 export const dynamic="force-dynamic";
 const PAGE_SIZE=50;
@@ -76,6 +76,8 @@ export default async function CRMAuditPage({
         </select></label>{" "}
         <button type="submit">Aplicar filtros</button>
       </form>
+      <p><Link href={crmAuditExportHref(org,filters)}>Descargar CSV: primeros 500 eventos con estos filtros</Link></p>
+      <p><small>La pantalla muestra 50 eventos por página; cada archivo CSV contiene hasta 500 eventos. La descarga inicia en la primera página CSV y no incluye identidades de actores ni cambios detallados.</small></p>
     </section>
     <section className="card">
       <h2>Movimientos ({events.length} en esta página)</h2>
