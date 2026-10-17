@@ -73,3 +73,17 @@ Este documento es un dictamen de pruebas basado en evidencia técnica, no una au
 6. No se ejecutó ninguna migración ni procedimiento de cobro, no se crearon nuevas facturas/schedules, no se escribió sobre Supabase QA o codezero, Stripe Live/Test, `main` ni otros frentes. La rama de Billing se conserva aislada.
 
 **Siguiente requisito estricto de certificación:** habilitar un motor PostgreSQL **desechable** que pueda reproducir el esquema principal; ejecutar realmente `tests/billing-renewal-queue-db.test.mjs` con PGlite, roles y concurrencia; cerrar paridad de QA y prueba end-to-end autorizada de schedule 7→5 en Stripe Test. Hasta entonces **NO-GO**.
+
+
+## Ciclo posterior · 16 octubre 2026 · doble asignación de factura y ocupación al renovar
+
+**Dictamen permanece NO-GO.** Después del checkpoint `4f37e0fc662313a4a4d93ad2f5f252ddf881a6be`, se corrigieron riesgos reales en el **borrador SQL no aplicado**:
+
+- **P0 capacidad en último momento:** `billing_record_seat_renewal` validaba contrato pagado por cinco asientos, pero no volvía a consultar miembros e invitaciones reservadas antes de bajar el pedido de siete a cinco. Tras bloquear `ORDER → ORGANIZACIÓN → INTENCIÓN`, ahora rechaza un recibo nuevo con `RENEWAL_CAPACITY_EXCEEDED` si `public.company_seat_usage(v_org)>target_seats`. Sin esta defensa, una invitación aceptada entre sincronización de contrato y registro de recibo podía provocar un downgrade por debajo de los lugares comprometidos.
+- **Organización inactiva:** la función rechaza un recibo **nuevo** si la organización está desactivada (`RENEWAL_ORGANIZATION_INACTIVE`). La comprobación ocurre **después** de detectar reenvíos exactos, para no perder idempotencia cuando una empresa se desactiva tras pagar.
+- **P0 doble asignación de factura:** el ledger `billing_seat_reduction_receipts` tiene ahora `invoice_id text not null unique` a nivel global, además de PK por `stripe_event_id`. De esta forma una misma factura `in_*` no puede liquidar dos intenciones de organizaciones diferentes aunque los eventos `evt_*` sean distintos; el error de unicidad revierte la transacción.
+- **Pruebas PGlite añadidas, no ejecutadas:** rechazo por reserva de un sexto lugar y conservación del pedido original; organización desactivada; replay idempotente tras desactivación; factura duplicada con segundo tenant y evento diferente. Estos escenarios dependen de `tests/billing-renewal-queue-db.test.mjs` sobre motor real y **no están certificados** por fuente estática.
+- **Comprobación de fuente realmente ejecutada:** `tests/billing-sql-contract.test.mjs` evaluado sobre cuatro blobs GitHub en motor JS con las aserciones equivalentes: **23/23 PASS**. Se comprobó el orden de locks, replays, rechazo de capacidad, verificación de organización activa, restricciones de factura única y escenarios PGlite presentes. Esta prueba **no compila ni ejecuta PostgreSQL**.
+- **Estado de entorno comprobado:** no hay `psql`, `postgres`, artefacto PGlite ni paquete PGlite cacheado en contenedor. Ambos proyectos Supabase permanecen compartidos y no se utilizarán como entorno desechable. No se aplicaron migraciones, transacciones mutantes, Stripe Test/Live, despliegues, cambios en `main` ni PR #76.
+
+**Criterio P0 pendiente:** ejecutar la suite PGlite/Postgres sin modificar QA y observar errores/rollback reales bajo roles distintos y concurrencia; después probar Stripe Test firmado con schedule y factura de renovación 7→5 y validar IVA/CFDI. **NO-GO sigue vigente.**
