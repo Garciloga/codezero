@@ -318,6 +318,35 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   does **not** declare `pg` as a dependency; an approved driver integration
   is still outstanding. No global dependency files were changed.
 
+## Input validation and pool checkout hardening — 2026-10-16
+
+- Workflow filter JSON is now bounded to **8 KiB total**, not just the
+  existing maximum of **16 clauses / 25 list values**. Comparison values
+  are limited to null, boolean, finite number or a string up to 512 UTF-16
+  code units. Arrays for `in` contain only those scalar types; nested
+  objects and oversized values are rejected before saving the workflow.
+- Crucially, filter values are validated **before** JSON serialization:
+  `NaN` or `Infinity` no longer silently convert to `null`. The general
+  event/configuration JSON validator likewise rejects non-finite numbers,
+  unsupported object types (Date, Map, typed arrays), undefined/function/
+  symbol values, and cyclic data before serializing. API JSON-compatible
+  payloads continue working.
+- `pg-pool-client.mjs` adds an explicit **5s default connection acquisition
+  deadline**, configurable as `acquireTimeoutMs` (50–30000 ms). When a pool
+  checkout resolves after this deadline, the late client is released with
+  `release(true)` without executing any SQL. The check complements — but
+  does **not** replace — the transaction-local statement/lock timeouts or
+  the underlying PostgreSQL driver's transport timeouts.
+- **Verification:** 29/29 isolated engine+worker behavior checks,
+  10/10 isolated PostgreSQL pool adapter checks, and 5/5 isolated runtime
+  composition checks passed against the exact GitHub branch sources with
+  mocked DB clients. The tests exercise real timer behavior where supported.
+  These are **not** a native execution of the complete repository suite,
+  nor evidence of independent live PostgreSQL worker connections.
+- No production or QA schema migrations were introduced in this cycle.
+  Native CI remains unavailable on this branch; retain the two-session QA
+  contention and authenticated server/vault integration gates as pending.
+
 ## Verification
 
 - Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
