@@ -502,3 +502,26 @@ El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**;
 - Ejecutar `node scripts/crm-test.mjs --database` en checkout aislado con dependencias y PGlite para validar las seis migraciones CRM y las 26 negaciones SQLSTATE.
 - Ejecutar `npm run typecheck`, `npm run build` y E2E de lectura, búsqueda, conversión, auditoría y exportación en entorno propio.
 - Prohibido certificar 100 % / `terminado` hasta superar puertas reales. Mantener secretos y datos personales fuera de reportes y del checkpoint.
+
+## Continuación CRM · auditoría empresarial indexada y comprobación de catálogos (2026-10-16)
+
+### Estado recuperado y aislamiento
+- HEAD inicial: `fd43543b5f3a36b87ace2cf0072762f7d5bc3756` (154 commits delante de `main`, ninguno detrás).
+- HEAD antes del checkpoint: `8a2b83c613a94fd92b8b500d38a45b431976c200` (158 por delante, ninguno por detrás, 37 archivos exclusivos CRM).
+- No se modificaron otros frentes, `main`, PR #76 ni entornos de producción o Supabase QA compartida; no hubo merges ni despliegues.
+
+### Ajustes de integridad y rendimiento
+1. `supabase/migrations/20261016110000_crm_enterprise_core.sql` (migración **todavía no desplegada**) actualiza el índice de auditoría por organización a `(organization_id,occurred_at DESC,id DESC)`, acorde con el orden determinista que exige la página `/crm/audit` (50 registros + lookahead).
+2. Índice compuesto opcional para filtros exactos y navegación `crm_audit_entity_event_idx(organization_id,entity_type,event_type,occurred_at DESC,id DESC)`; ambos índices comienzan por organización, sin alterar el aislamiento RLS.
+3. `tests/crm-audit.test.mjs` ahora comprueba las dos estructuras SQL, el orden por los mismos campos y que `crm_audit` tenga `ROW LEVEL SECURITY` y política de lectura con `crm_private.crm_access`.
+4. `scripts/crm-db-check.mjs` añade un caso de ejecución PostgreSQL **pendiente** que, después de cargar migraciones, consulta `pg_indexes` y `pg_class` para verificar los dos índices presentes y `relrowsecurity=true`. Otra prueba de contrato exige esa comprobación de catálogo.
+
+### Verificación
+- **9/9 pruebas focalizadas de auditoría PASS** utilizando código auténtico recuperado de GitHub, ejecutado en V8 con eliminación de tipos y simuladores de URL únicamente en memoria. Incluye las siete comprobaciones anteriores más dos pruebas de índices y catálogo.
+- **NO se ha comprobado que PostgreSQL use los índices** (el plan real depende del volumen/distribución de datos), ni se han aplicado las seis migraciones del CRM en una base efímera. PGlite `@electric-sql/pglite` no está instalado en el contenedor disponible; un intento de conexión al registro npm falló por DNS. No afirmar aprobación del gate SQL.
+- Continúan pendientes la ejecución nativa `node scripts/crm-test.mjs --database`, `npm run typecheck`, `npm run build` y E2E en navegador.
+
+### Siguiente ciclo sin duplicar trabajo
+1. Ejecutar las seis migraciones en PostgreSQL/PGlite **desechable y autorizado**; confirmar integridad, RLS, conversiones, 26 rechazos SQLSTATE y consulta de catálogos. Corregir solo errores reales.
+2. Medir `EXPLAIN (ANALYZE, BUFFERS)` del histórico en datos representativos para decidir si los índices nuevos aportan ventaja; sin suponer que siempre serán seleccionados.
+3. Completar typecheck/build/E2E de autenticación, aislamiento multiempresa, cuentas, pipeline, auditoría y exportaciones antes de integrar en la Zona de abordaje autorizada.
