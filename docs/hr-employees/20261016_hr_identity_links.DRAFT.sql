@@ -64,6 +64,9 @@ create trigger hr_identity_invitation_links_validate
 create trigger hr_identity_invitation_links_immutable
   before update or delete on public.hr_identity_invitation_links
   for each row execute function public.hr_deny_historical_mutation();
+create trigger hr_identity_invitation_links_no_truncate
+  before truncate on public.hr_identity_invitation_links
+  for each statement execute function public.hr_deny_historical_mutation();
 
 alter table public.hr_identity_invitation_links enable row level security;
 -- Supabase often grants service_role table privileges by default. Deny direct
