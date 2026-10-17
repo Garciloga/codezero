@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 const db = new PGlite();
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const A = id(100), B = id(101), ownerA = id(1), ownerB = id(2), learnerA = id(3), delegateA = id(4);
-const invite = { one: id(201), other: id(202), accepted: id(203), revoked: id(204), expired: id(205), rollback: id(206), delegated: id(207) };
+const invite = { one: id(201), other: id(202), accepted: id(203), revoked: id(204), expired: id(205), rollback: id(206), delegated: id(207), partialUser: id(208), partialTime: id(209), disabledActor: id(210), withdrawnGrant: id(211), inactiveOrg: id(212) };
 let count = 0;
 const check = async (name, fn) => {
   await fn();
@@ -88,6 +88,10 @@ try {
     ['revoked',A,ownerA,{revoked_at:'2026-10-15T00:00:00Z',revoked_by:ownerA}],
     ['expired',A,ownerA,{expires_at:'2020-01-01T00:00:00Z'}],
     ['rollback',A,ownerA,{}],['delegated',A,delegateA,{team_id:id(301)}],
+    ['partialUser',A,ownerA,{accepted_user_id:learnerA}],
+    ['partialTime',A,ownerA,{accepted_at:'2026-10-15T00:00:00Z'}],
+    ['disabledActor',A,ownerA,{}],['withdrawnGrant',A,delegateA,{team_id:id(301)}],
+    ['inactiveOrg',A,ownerA,{}],
   ]) {
     await db.query(`insert into public.organization_invitations
       (id,organization_id,created_by,accepted_at,accepted_user_id,revoked_at,revoked_by,expires_at,team_id)
@@ -127,9 +131,45 @@ try {
     for (const key of ['accepted','expired','revoked']) await denied(()=>revoke(A,ownerA,invite[key]));
     for (const key of ['accepted','expired','revoked']) assert.equal(await auditCount(invite[key]),0);
   });
+  await check('partial acceptance states are both protected by the SQL under row lock',async()=>{
+    for(const key of ['partialUser','partialTime']){
+      await denied(()=>revoke(A,ownerA,invite[key]));
+      const state=await revokedState(invite[key]);
+      assert.equal(state.revoked_at,null);
+      assert.equal(await auditCount(invite[key]),0);
+    }
+  });
   await check('delegated team invitation honors company_can_invite and ownership',async()=>{
     await revoke(A,delegateA,invite.delegated);
     assert.equal(await auditCount(invite.delegated),1);
+  });
+  await check('withdrawn delegated grant cannot revoke an existing team invite',async()=>{
+    await db.query('delete from public.organization_team_grants where organization_id=$1 and team_id=$2 and user_id=$3',[A,id(301),delegateA]);
+    await denied(()=>revoke(A,delegateA,invite.withdrawnGrant));
+    assert.equal((await revokedState(invite.withdrawnGrant)).revoked_at,null);
+    assert.equal(await auditCount(invite.withdrawnGrant),0);
+  });
+  await check('suspending actor profile revokes their ability to revoke invitation',async()=>{
+    await db.query("update public.profiles set status='suspended' where id=$1",[ownerA]);
+    try {
+      await denied(()=>revoke(A,ownerA,invite.disabledActor));
+      assert.equal((await revokedState(invite.disabledActor)).revoked_at,null);
+      assert.equal(await auditCount(invite.disabledActor),0);
+    } finally {
+      await db.query("update public.profiles set status='active' where id=$1",[ownerA]);
+    }
+    await revoke(A,ownerA,invite.disabledActor);
+    assert.equal(await auditCount(invite.disabledActor),1);
+  });
+  await check('inactive organization cannot revoke invitations',async()=>{
+    await db.query('update public.organizations set active=false where id=$1',[A]);
+    try {
+      await denied(()=>revoke(A,ownerA,invite.inactiveOrg));
+      assert.equal((await revokedState(invite.inactiveOrg)).revoked_at,null);
+      assert.equal(await auditCount(invite.inactiveOrg),0);
+    } finally {
+      await db.query('update public.organizations set active=true where id=$1',[A]);
+    }
   });
   await check('audit failure rolls back the invitation state in the same transaction',async()=>{
     await db.exec(`
@@ -150,7 +190,7 @@ try {
     await revoke(B,ownerB,invite.other);
     assert.equal(await auditCount(invite.other),1);
   });
-  console.log(`Identity invitation isolated database checks: ${count}/8 passed`);
+  console.log(`Identity invitation isolated database checks: ${count}/12 passed`);
 } finally {
   await db.close();
 }

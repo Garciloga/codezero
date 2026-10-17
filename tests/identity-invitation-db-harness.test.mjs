@@ -38,3 +38,27 @@ test('DB harness explicitly limits concurrent proof to external multi-session Po
   assert.match(src,/concurrent-client ordering still requires a real two-session PostgreSQL test/);
   assert.doesNotMatch(src,/Promise\.all\(/);
 });
+
+test('DB harness rejects both partially accepted states with no audit',()=>{
+  assert.match(src,/\['partialUser',A,ownerA,\{accepted_user_id:learnerA\}\]/);
+  assert.match(src,/\['partialTime',A,ownerA,\{accepted_at:'2026-10-15T00:00:00Z'\}\]/);
+  assert.match(src,/for\(const key of \['partialUser','partialTime'\]\)/);
+  assert.match(src,/assert\.equal\(await auditCount\(invite\[key\]\),0\)/);
+});
+test('DB harness checks revoked delegated permissions with no mutation or audit',()=>{
+  assert.match(src,/delete from public\.organization_team_grants/);
+  assert.match(src,/denied\(\(\)=>revoke\(A,delegateA,invite\.withdrawnGrant\)\)/);
+  assert.match(src,/assert\.equal\(await auditCount\(invite\.withdrawnGrant\),0\)/);
+});
+test('DB harness checks profile suspension and permission recovery',()=>{
+  assert.match(src,/update public\.profiles set status='suspended'/);
+  assert.match(src,/denied\(\(\)=>revoke\(A,ownerA,invite\.disabledActor\)\)/);
+  assert.match(src,/update public\.profiles set status='active'/);
+  assert.match(src,/revoke\(A,ownerA,invite\.disabledActor\)/);
+});
+test('DB harness rejects inactive organizations and restores fixture state',()=>{
+  assert.match(src,/update public\.organizations set active=false/);
+  assert.match(src,/denied\(\(\)=>revoke\(A,ownerA,invite\.inactiveOrg\)\)/);
+  assert.match(src,/update public\.organizations set active=true/);
+  assert.match(src,/Identity invitation isolated database checks: \$\{count\}\/12 passed/);
+});
