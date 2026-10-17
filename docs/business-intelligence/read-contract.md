@@ -124,3 +124,11 @@ El endpoint autorizado `/api/bi/{organizationId}/export` admite ahora `scope=tre
 La exportación detallada usa un catálogo de unidades validado por indicador. Las cifras `revenue_cents` salen con unidad `MXN_cents`, sin convertirse a pesos implícitamente. CSV y XLSX detallados utilizan exactamente **seis** columnas: fecha UTC, indicador, segmento, valor, unidad y fuente. Una clave de indicador desconocida no se exporta.
 
 Incluso si una implementación futura del cargador devuelve un reporte aparentemente correcto, el endpoint de descarga **no** lo serializa si el ID de tenant, modo real/simulado, fechas del período o segmento seleccionado difieren de la petición autenticada. El resultado es 503 con mensaje genérico, sin detalles de otras organizaciones.
+
+## Cobertura de flujos por período (17 octubre 2026)
+
+Los KPI de *flow* (`activity_events`, `tickets_created`, `tickets_resolved`, `revenue_cents`) sólo admiten total del período cuando existe una fila para **cada día UTC** y cohorte necesaria. `quality.totalFlows` cuenta estos cuatro indicadores; `completeCurrentFlows` y `completePreviousFlows` distinguen la cobertura completa de cada ventana. `incompleteFlows` e `incompletePreviousFlows` explican cuáles presentan huecos.
+
+Los KPI de *snapshot* (`daily_active_users`, `registered_users`, `active_customers`, `active_employees`, `paid_subscriptions`) mantienen semántica de último valor observado, cuyo día efectivo se expone por separado, sin inferir cero en fechas ausentes. La comparabilidad histórica sigue requiriendo snapshots alineados con el cierre de cada ventana.
+
+Estas nuevas cuentas miden **cobertura** del modelo leído, no precisión, conciliación ni porcentaje general de avance del desarrollo.

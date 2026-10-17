@@ -227,3 +227,13 @@ Para el modo real `source.ts` pide `count:'exact'` en **cada página** de la vis
 - **Verificación ejecutada en esta conversación:** 5/5 comprobaciones funcionales aisladas de metadatos de exportación; 6/6 comprobaciones de contrato HTTP; **9/9 escenarios de petición-respuesta** ejecutados con el código fuente del adaptador y del motor en un runtime JS aislado con reemplazos mínimos de objetos web (no `node --test` real). No sumar estos subconjuntos como sustituto de suite end-to-end.
 - Intento de obtener checkout por `git ls-remote` bloqueado por DNS privado del entorno; hay Node 22 local, pero no están materializados todos los archivos y dependencias del repositorio. No declarar `npm test`, `npm run typecheck`, `next build` ni E2E como ejecutados. El checkout/CI sigue pendiente de acceso y de cuota.
 - Mantener la vista BI real inhabilitada hasta aprobación y verificación RLS de QA. Sin merges ni despliegues.
+
+## Ciclo de cobertura de flujos actual/anterior — 17 octubre 2026
+
+**Hecho:** `assessBIQuality` diferencia los cuatro indicadores diarios de tipo *flow* de los cinco *snapshots*. Los datos de flujo exigen cobertura completa de cada día UTC. La calidad calcula `totalFlows`, `completeCurrentFlows`, `completePreviousFlows` e `incompletePreviousFlows`, conservando el campo existente `incompleteFlows` para el período actual.
+
+**Visualización:** el panel muestra cobertura de ambos períodos de forma separada, nombra los indicadores de flujo con días faltantes y explica que incluso la cobertura completa no equivale a exactitud certificada de origen. Las métricas *snapshot* no se cuentan como si necesitaran todos los días del período para proporcionar su último valor válido.
+
+**Verificación:** 36/36 pruebas aisladas del motor y 5/5 controles estáticos de calidad de la interfaz. Se incorporaron pruebas que distinguen cobertura parcial en el período actual y completo en el anterior, además de datos simulados totalmente cubiertos. No se ha ejecutado `node --test`, `tsc`, `next build` ni E2E autenticado desde un checkout real, por ausencia del checkout completo; no atribuir esas certificaciones al ciclo.
+
+**Aislamiento:** sin DDL en Supabase QA, sin acceso Stripe Live, sin merge ni despliegue. Sigue pendiente la vista BI v1 bajo RLS comprobado y su productor con fuentes certificadas.
