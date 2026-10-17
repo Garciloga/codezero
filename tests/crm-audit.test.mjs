@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  CRM_AUDIT_ENTITIES,CRM_AUDIT_EVENTS,crmAuditFilters,crmAuditHref,
+  CRM_AUDIT_ENTITIES,CRM_AUDIT_EVENTS,crmAuditFilters,crmAuditHref,crmAuditExportHref,
 } from "../lib/crm/audit-filters.ts";
 
 const org="11111111-1111-4111-8111-111111111111";
@@ -111,4 +111,39 @@ test("CRM disposable database gate checks audit index metadata and RLS at runtim
   assert.match(gate,/crm_audit_entity_event_idx/);
   assert.match(gate,/from pg_class where oid='public\.crm_audit'::regclass/);
   assert.match(gate,/assert\.equal\(rls\.relrowsecurity,true\)/);
+});
+
+test("filtered audit CSV links keep tenant and filters but use independent 500-row pages",()=>{
+  const filters=crmAuditFilters({entity:"crm_leads",event:"UPDATE",page:"17"});
+  const url=new URL(crmAuditExportHref(org,filters),"https://crm.example.test");
+  assert.equal(url.pathname,"/api/crm/report");
+  assert.equal(url.searchParams.get("organization_id"),org);
+  assert.equal(url.searchParams.get("report"),"audit");
+  assert.equal(url.searchParams.get("entity"),"crm_leads");
+  assert.equal(url.searchParams.get("event"),"UPDATE");
+  // UI page 17 is 50-row pagination; CSV starts at page 0 (500 rows).
+  assert.equal(url.searchParams.get("page"),"0");
+  const second=new URL(crmAuditExportHref(org,filters,2),"https://crm.example.test");
+  assert.equal(second.searchParams.get("page"),"2");
+  assert.doesNotMatch(crmAuditExportHref(org,crmAuditFilters({})),/entity=|event=/);
+  assert.throws(()=>crmAuditExportHref("bad-org",filters));
+  assert.throws(()=>crmAuditExportHref(org,filters,-1));
+  assert.throws(()=>crmAuditExportHref(org,{...filters,event:"anything"}));
+});
+
+test("audit CSV API validates exact filters without exporting cross-tenant records",()=>{
+  const report=readFileSync("app/api/crm/report/route.ts","utf8");
+  const page=readFileSync("app/crm/audit/page.tsx","utf8");
+  assert.match(report,/import \{ crmAuditFilters \} from ".{0,100}crm\/audit-filters"/);
+  assert.match(report,/if\(report==="audit"\) \{/);
+  assert.match(report,/const filters=crmAuditFilters\(\{/);
+  assert.match(report,/if\(filters\.entity!=="all"\)query=query\.eq\("entity_type",filters\.entity\)/);
+  assert.match(report,/if\(filters\.event!=="all"\)query=query\.eq\("event_type",filters\.event\)/);
+  assert.match(report,/\.eq\("organization_id",org\)/);
+  assert.match(report,/if \(!crmCanRead\(member\.data\.role\)\)/);
+  assert.match(report,/if \(error instanceof CrmValidationError\) return new Response\(error\.message,\{status:422\}\)/);
+  assert.match(page,/crmAuditExportHref\(org,filters\)/);
+  assert.match(page,/primeros 500 eventos con estos filtros/);
+  const cols=report.match(/audit:\s*\[([^\]]+)\]/)?.[1]??"";
+  assert.doesNotMatch(cols,/actor_id|changes|created_by|email|notes/);
 });
