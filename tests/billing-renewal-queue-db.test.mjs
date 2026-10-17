@@ -153,6 +153,13 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_other111','sub_aaa111','sub_sched_abc','in_aaa111']),false);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[...r.slice(0,4),'in_wrong']),'RECEIPT_REPLAY_MISMATCH');
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',[x.request1,'evt_new111','sub_aaa111','sub_sched_abc','in_new111']),'RENEWAL_ALREADY_APPLIED');
+   // A different tenant or later event cannot reuse the same paid invoice,
+   // even if the event ID is different; the DB unique constraint rolls back.
+   await mustReject(()=>rpc('insert into public.billing_seat_reduction_receipts(stripe_event_id,intent_id,stripe_subscription_id,invoice_id) values ($1,$2,$3,$4)',[
+    'evt_cross_tenant111',x.request2,'sub_bbb222','in_aaa111'
+   ]),'billing_seat_reduction_receipts_invoice_id_key');
+   assert.equal((await db.query('select count(*)::integer n from public.billing_seat_reduction_receipts')).rows[0].n,1);
+
    // Replays stay safe after an organization's paid coverage expires.
    await db.query("update public.organization_contracts set active=false,valid_until=now()-interval '1 minute' where organization_id=$1",[x.org1]);
    assert.equal(await rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),false);
