@@ -190,6 +190,15 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.getByRole("button", { name: "Revisar decisión" }).click();
       assert.ok(await page.getByText("Buena decisión.", { exact: false }).isVisible());
 
+      // Untrusted search params and hash fragments cannot travel into a new view.
+      currentPath = "/garciloga/demo?area=soporte&external=example#old-fragment";
+      await page.goto(url.origin + currentPath);
+      await page.getByRole("tab", { name: "Personas" }).click();
+      const cleaned = new URL(page.url());
+      assert.equal(cleaned.search, "?area=personas");
+      assert.equal(cleaned.hash, "");
+      await page.getByRole("tab", { name: "Soporte" }).click();
+
       // Verify the share link contains only the selected fictitious module.
       await page.evaluate(() => {
         Object.defineProperty(navigator, "clipboard", { configurable: true,

@@ -916,3 +916,72 @@ test("switching fictional examples strips foreign query parameters and fragments
     assert.doesNotMatch(source, /new URLSearchParams\(window\.location\.search\);\s*(?:nextQuery|query)\.set/);
   }
 });
+
+
+test("navigation handlers strip unrelated parameters and fragments on valid selection", async () => {
+  const { runInNewContext } = await import("node:vm");
+  function section(source, first, last) {
+    const start = source.indexOf(first);
+    const finish = source.indexOf(last, start + first.length);
+    assert.ok(start >= 0 && finish > start, first);
+    return source.slice(start + first.length, finish);
+  }
+  for (const demo of [true, false]) {
+    const source = file(area + (demo ? "demo/sandbox.tsx" : "recorrido/story.tsx"));
+    const choices = demo ? ["personas", "relaciones", "formacion", "soporte"]
+      : ["equipo", "cliente", "habilidades", "solucion"];
+    const key = demo ? "area" : "etapa";
+    const entries = ["?" + key + "=" + choices[0] + "&external=private"];
+    let position = 0;
+    const window = {
+      location: { pathname: "/garciloga/" + (demo ? "demo" : "recorrido"),
+        search: entries[0], hash: "#legacy-secret" }
+    };
+    window.history = {
+      pushState: (state, _title, href) => {
+        assert.equal(state, null);
+        assert.doesNotMatch(href, /external|private|legacy-secret/i);
+        entries.splice(position + 1);
+        entries.push(href.slice(href.indexOf("?")));
+        position++;
+        window.location.search = entries[position];
+        window.location.hash = "";
+      }
+    };
+    const context = {
+      window, URLSearchParams,
+      DEMO_STEPS: choices.map(area => ({ area })),
+      STORY_STEPS: choices.map(id => ({ id })),
+      setArea: () => {}, setStep: () => {}, setFilter: () => {},
+      setAnswer: () => {}, setRevealed: () => {},
+      setActive: () => {}, setMode: () => {}
+    };
+    const fnBody = demo
+      ? section(source, "  function choose(next: Area) {", "\n  }\n  function goToStep")
+      : section(source, "  function selectStep(index: number) {", "\n  }\n\n  function onStageKey");
+    const command = "function select(" + (demo ? "next" : "index") + "){" + fnBody + "}; select";
+    const select = runInNewContext(command, context, { timeout: 500 });
+    select(demo ? choices[1] : 1);
+    assert.equal(window.location.search, "?" + key + "=" + choices[1]);
+    assert.equal(window.location.hash, "");
+    select(demo ? choices[1] : 1);
+    assert.equal(entries.length, 2, "Canonical selection must not duplicate history");
+  }
+});
+
+test("server demo deep-link normalization rejects unknown and repeated area values", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = file(area + "demo/page.tsx");
+  const start = source.indexOf("  const initialArea = ");
+  const end = source.indexOf("\n  return <main", start);
+  assert.ok(start >= 0 && end > start);
+  const code = source.slice(start, end) + "\ninitialArea";
+  const PRODUCT_AREAS = ["personas", "relaciones", "formacion", "soporte"].map(id => ({ id }));
+  for (const [input, expected] of [
+    ["soporte", "soporte"], ["extra", "personas"],
+    [["personas", "soporte"], "personas"], [undefined, "personas"]
+  ]) {
+    assert.equal(runInNewContext(code, { query: { area: input }, PRODUCT_AREAS }, { timeout: 500 }),
+      expected);
+  }
+});
