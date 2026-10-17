@@ -79,3 +79,16 @@ El orquestador toma el raw body de Stripe, llama a `inspectSignedStripeTestInvoi
 Los **153/153 checks** documentados anteriormente fueron ejecutados en un ciclo previo sobre otros módulos; **no se volvieron a correr todos hoy**. Este ciclo aporta 16 casos nuevos adicionales, no sustituye ni incrementa la certificación PostgreSQL.
 
 **Bloqueos invariantes:** Supabase Database Branching requiere plan Pro (no autorizado), npm/apt sin conectividad DNS, PGlite no instalado, faltan migraciones de reducción e integración de capacidad futura con Identidad; no hay renovación real de Stripe TEST para 7→5. **NO-GO**. Sin cambios a producción, Stripe LIVE, Supabase QA/main, PR #76 o webhook compartido.
+
+
+## Continuación 17/10/2026 · IVA estándar revisado y pruebas reales Node
+
+**NUEVO PROGRESO CERTIFICABLE DE MÓDULOS (NO DE E2E):**
+
+1. Se cerró una brecha de IVA: la verificación anterior permitía un importe fiscal aritméticamente coherente, pero no lo comparaba con la **tasa fiscal aprobada**. El nuevo guard `lib/billing/stripe-test-renewal-tax.ts` exige política del backend `mx_standard_iva_16` asociada a organización, suscripción y periodo; IVA exacto `Math.round(subtotal * 1600 / 10000)`. Si falta la política, hay mismatch o se usa un régimen distinto, **bloquea** la prevalidación y requiere revisión específica. No determinar el régimen fiscal desde el frontend.
+2. El pipeline `stripe-test-renewal-pipeline.ts` requiere `lookup.findApprovedStandardMxRenewalTax` **después** de verificar Stripe TEST y la intención pendiente. Los resultados siguen teniendo `mayWriteDatabase:false` y `mayMutateStripe:false`, ahora junto a `mayIssueCfdi:false` y `requiresCfdiVerification:true`.
+3. **Pruebas ejecutadas:** pipeline completo simulado **21/21 PASS** contra módulos exactos de GitHub en motor JS V8; además **9/9 PASS en Node v22 `node --experimental-strip-types --test`** contra el módulo fiscal TS exacto y test original de GitHub (hashes `198227f054d2cbb6b0f94cbf2b76d19dbb41cf9f` y `37bb60d2a69473474b1468e706df71387b57d753`). `tsc --strict --noEmit` **PASS** en módulo fiscal y pipeline de versión exacta `a0b0d4255175c76fbebdb7cfb5ee8d2651fad966` con stubs de importaciones; **no es typecheck full repo**. Las 21+9 pruebas se refieren al estado nuevo, no a una repetición de las 153 del ciclo anterior.
+4. **Contrato actualizado:** [Stripe Test renewal pipeline](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/docs/billing/stripe-test-renewal-pipeline-contract-20261016.md), con referencia a la Ley del IVA, artículo 1 del SAT. El módulo solo acepta el escenario *expresamente aprobado* de tasa estándar 16%; exenciones/tasa 0/retenciones deben revisarse en otro flujo, sin presunción universal.
+5. **Bloqueos NO-GO:** firma SDK real no probada, no existe factura de renovación 7→5 y schedule TEST, faltan backend persistido para política fiscal y CFDI, RLS/locks/transacciones PostgreSQL reales, CI sin resultados. Supabase Branching requiere Pro, no autorizado; no se aplicó SQL ni se cambió la cuenta.
+
+**Integridad operativa:** cambios limitados a archivos Billing y documentación; no hay Stripe TEST/LIVE write, SQL en las dos bases compartidas, despliegue ni PR #76. Continúa **NO-GO**.
