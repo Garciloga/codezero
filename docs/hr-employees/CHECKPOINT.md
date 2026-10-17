@@ -232,3 +232,15 @@ Próximo hito necesario: ejecutar en PostgreSQL desechable los cuatro SQL y las 
 - Esto evita resultados falsamente positivos si una función no existe, falla un esquema o se rompe un argumento. Los errores esperados por triggers/FK continúan verificándose por separado.
 - El contenido más reciente del script pasó un análisis de sintaxis JavaScript sin ejecutar el script, y los catorce callbacks estructurales SQL/Identidad volvieron a pasar sobre blobs GitHub: 14/14. No equivale a la ejecución PostgreSQL ni a la suite Node.
 - Esta mejora solo afecta pruebas del Frente 2; no se aplicaron migraciones ni se tocó el sistema de Identidad o Supabase compartido.
+
+## Continuación — sintaxis PL/pgSQL y protección contra TRUNCATE
+
+- HEAD de partida: 9d17b8073f00ef6bd8dde0b8efdcab07c5092392. Todos los cambios permanecen en `workstream/hr-employees`, sin aplicación de SQL sobre QA ni producción.
+- Se detectó una falla SQL impeditiva: `hr_validate_identity_invitation_link()` en `20261016_hr_identity_links.DRAFT.sql` tenía cuerpo delimitado por `as $`/`end $;`, en lugar de `as $$`/`end $$;`. Se corrigió y verificó el blob de GitHub resultante (`8298ed6758ba4647d386dcd85d0ff514bf3f2824`).
+- Precaución importante sobre la verificación de cambios: una sustitución textual inicial interpretó `$$` como expansión del token de reemplazo y produjo commits SIN cambios reales de archivo. Se repitió usando reemplazo mediante función y se compararon los SHA de blobs antes/después. No contar commits vacíos como desarrollo.
+- Nuevo test en `tests/hr-employees-sql-draft-integrity.test.mjs`: verifica que la cantidad de funciones y parejas de delimitadores `$$` coincidan en los CUATRO borradores, y rechaza aperturas/cierres simples `$`. Esto es una barrera estructural, no un parser ni ejecución de SQL PostgreSQL.
+- Defensa append-only adicional: `TRUNCATE` no dispara triggers por fila de DELETE. El borrador `20261016_hr_workflows.DRAFT.sql` ahora añade triggers BEFORE TRUNCATE por sentencia a las tablas `hr_employee_events`, `hr_license_events` y `hr_invitation_intents`; el borrador `20261016_hr_identity_links.DRAFT.sql` hace lo mismo para los enlaces privados. Reutilizan la función que lanza `HR_HISTORY_IMMUTABLE`.
+- Fixture PostgreSQL desechable `scripts/hr-employees-db-check.mjs` ampliado para exigir que el propietario tampoco pueda truncar la tabla privada de enlaces. Sigue sin ejecutarse contra Postgres/PGlite; no hubo escrituras en Supabase compartido.
+- Se ejecutaron en un arnés JS aislado los 16 callbacks de pruebas estructurales de SQL/Identidad sobre contenido exacto de GitHub de este ciclo: 16/16 PASS. No es la suite Node ni verifica runtime SQL, RLS, acciones del trigger o E2E.
+
+Siguiente bloqueo real: GitHub Actions sigue sin runner. Cuando haya entorno PostgreSQL efímero y runner disponible, ejecutar de verdad los cuatro SQL, el fixture PGlite, las suites de dominio, typecheck y E2E. Mantener SQL como DRAFT hasta certificación.
