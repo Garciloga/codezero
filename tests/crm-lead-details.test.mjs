@@ -53,3 +53,21 @@ test("disposable database gate protects lead conversion against disqualification
   assert.match(databaseGate,/converted lead cannot revert to an unconverted status/);
   assert.match(databaseGate,/select public\.crm_convert_lead\(\$1,\$2\)/);
 });
+
+test("failed contact insertion after account creation must roll back the whole lead conversion",()=>{
+  const gate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  const leadSql=readFileSync("supabase/migrations/20261016130000_crm_leads_onboarding.sql","utf8");
+  assert.match(leadSql,/insert into public\.crm_accounts[\s\S]*?insert into public\.crm_contacts[\s\S]*?update public\.crm_leads/);
+  assert.match(leadSql,/select \* into v_lead from public\.crm_leads[\s\S]*?for update/);
+  assert.match(gate,/contact insertion failure rolls back the entire lead conversion/);
+  assert.match(gate,/create trigger crm_test_reject_contact before insert on public\.crm_contacts/);
+  assert.match(gate,/raise exception 'CRM_TEST_CONTACT_WRITE_BLOCKED' using errcode='P0001'/);
+  assert.match(gate,/failed contact creation cancels the lead conversion/);
+  assert.match(gate,/drop trigger crm_test_reject_contact on public\.crm_contacts/);
+  assert.match(gate,/drop function crm_private\.crm_test_reject_contact/);
+  assert.match(gate,/assert\.equal\(afterLead\.status,"new"\)/);
+  assert.match(gate,/assert\.equal\(afterLead\.converted_account_id,null\)/);
+  assert.match(gate,/assert\.equal\(afterLead\.converted_at,null\)/);
+  assert.match(gate,/beforeAccounts\)/);
+  assert.match(gate,/beforeContacts\)/);
+});
