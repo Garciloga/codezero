@@ -897,7 +897,7 @@ test("demo and storyboard query parameters are validated before React keys are c
   const story = file(area + "recorrido/page.tsx");
   assert.match(demo, /typeof query\.area === "string"/);
   assert.match(demo, /PRODUCT_AREAS\.some\(item => item\.id === query\.area\)/);
-  assert.match(demo, /initialArea : "personas"/);
+  assert.match(demo, /\? query\.area : "personas"/);
   assert.match(demo, /<DemoSandbox key=\{initialArea\} initialArea=\{initialArea\}/);
   assert.match(story, /typeof query\.etapa === "string"/);
   assert.match(story, /initialStoryIndex\(etapa\)/);
