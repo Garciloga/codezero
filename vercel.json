@@ -16,8 +16,9 @@
       "gpt-work/launch-cycles-6-10-training-security-20261015": false,
       "gpt-work/launch-cycles-11-15-org-admin-20261015": false,
       "gpt-work/launch-cycles-16-20-company-foundation-20261015": false,
-      "gpt-work/launch-cycles-21-25-invite-accept-20261015": false
+      "gpt-work/launch-cycles-21-25-invite-accept-20261015": false,
+      "qa/enterprise-integrated-20261016": false
     }
   },
-  "buildCommand": "node scripts/mvp0-qa-guard.mjs && npm test && npm run build"
+  "buildCommand": "node scripts/enterprise-qa-build.mjs"
 }

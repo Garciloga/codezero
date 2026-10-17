@@ -27,7 +27,7 @@ test('HTTP route authenticates and throttles before calling the privileged RPC',
   assert.ok(source.includes(token),token);
  }
  assert.ok(source.indexOf('readCompanyInvitationAcceptance(form)')<source.indexOf('createAdminSupabase().rpc('));
- assert.match(source,/status:429/);assert.match(source,/status:413/);
+ assert.match(source,/status:429/);assert.match(source,/FORM_TOO_LARGE.*\?413:400|status:413/);
  assert.doesNotMatch(source,/\.rpc\("accept_workspace_invitation"/);
 });
 test('QA-only company acceptance enforces verified email, seat ownership, team and atomic audit',()=>{
