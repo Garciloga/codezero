@@ -8,6 +8,10 @@ const db=new PGlite();
 let checks=0;
 const check=(ok,why)=>{assert.ok(ok,why);checks++};
 const denied=async(op,why)=>{await assert.rejects(op,undefined,why);checks++};
+const deniedPermission=async(op,why)=>{
+ await assert.rejects(op,error=>error?.code==="42501",why);
+ checks++;
+};
 const act=async(id)=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
 try {
  await db.exec(
@@ -78,11 +82,11 @@ try {
   "durable invitation intentions cannot be updated even to the same state");
  // Identity-owned callback must only be invoked by a trusted server role.
  await db.exec("set role authenticated");
- await denied(()=>db.query(
+ await deniedPermission(()=>db.query(
   "select public.hr_acknowledge_verified_identity($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6)",
   [A,employee,prepared.rows[0].request_id,identityInvitation,verified,"ana@example.com"]),
   "HR administrator cannot authorize Identity acceptance");
- await denied(()=>db.query(
+ await deniedPermission(()=>db.query(
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
   [A,employee,prepared.rows[0].request_id,identityInvitation]),
   "HR administrator cannot forge an Identity invitation handoff link");
@@ -166,15 +170,15 @@ try {
   [A,employee,prepared.rows[0].request_id,uuid(952)]),
   "linked Identity invitation cannot be silently replaced");
  // service_role can call the guarded RPC but cannot bypass it with direct DML.
- await denied(()=>db.exec("select * from public.hr_identity_invitation_links"),
+ await deniedPermission(()=>db.exec("select * from public.hr_identity_invitation_links"),
   "service_role cannot read private HR Identity link records directly");
- await denied(()=>db.query(
+ await deniedPermission(()=>db.query(
   "insert into public.hr_identity_invitation_links(intent_id,organization_id,employee_id,identity_invitation_id) values($1,$2,$3,$4)",
   [uuid(987),A,employee,uuid(952)]),
   "service_role cannot bypass the Identity-link RPC via direct inserts");
- await denied(()=>db.exec("delete from public.hr_identity_invitation_links"),
+ await deniedPermission(()=>db.exec("delete from public.hr_identity_invitation_links"),
   "service_role cannot delete private HR Identity links");
- await denied(()=>db.exec("update public.hr_identity_invitation_links set created_at=now()"),
+ await deniedPermission(()=>db.exec("update public.hr_identity_invitation_links set created_at=now()"),
   "service_role cannot directly rewrite private HR Identity links");
  // Use table-owner privileges to ensure these are rejected by the *trigger*,
  // not accidentally by table ACLs.
