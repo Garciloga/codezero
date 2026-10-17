@@ -224,6 +224,54 @@ try {
     assert.equal(second,account);
     assert.equal((await actingAs(uid(1),()=>db.query("select id from public.crm_accounts"))).rows.length,1);
   });
+  await verified("contact insertion failure rolls back the entire lead conversion",async()=>{
+    const failedLead=(await actingAs(uid(1),()=>db.query(
+      "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Rollback Labs','Forzar reversión',$2) returning id",
+      [orgA,uid(1)]
+    ))).rows[0].id;
+    const beforeAccounts=(await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as total from public.crm_accounts where organization_id=$1",[orgA]
+    ))).rows[0].total;
+    const beforeContacts=(await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as total from public.crm_contacts where organization_id=$1",[orgA]
+    ))).rows[0].total;
+
+    // Injection is restricted to this ephemeral test database. It fires after
+    // the account INSERT but before the lead conversion UPDATE.
+    await db.exec(`
+      create function crm_private.crm_test_reject_contact()
+      returns trigger language plpgsql security invoker set search_path = '' as $test$
+      begin
+        raise exception 'CRM_TEST_CONTACT_WRITE_BLOCKED' using errcode='P0001';
+      end $test$;
+      create trigger crm_test_reject_contact before insert on public.crm_contacts
+      for each row when (NEW.full_name = 'Forzar reversión')
+      execute function crm_private.crm_test_reject_contact();
+    `);
+    try {
+      await deniedWithSqlState("failed contact creation cancels the lead conversion",()=>actingAs(uid(1),()=>db.query(
+        "select public.crm_convert_lead($1,$2)",[orgA,failedLead]
+      )),"P0001");
+    } finally {
+      await db.exec(`
+        drop trigger crm_test_reject_contact on public.crm_contacts;
+        drop function crm_private.crm_test_reject_contact();
+      `);
+    }
+    const afterLead=(await actingAs(uid(1),()=>db.query(
+      "select status,converted_account_id,converted_at from public.crm_leads where organization_id=$1 and id=$2",
+      [orgA,failedLead]
+    ))).rows[0];
+    assert.equal(afterLead.status,"new");
+    assert.equal(afterLead.converted_account_id,null);
+    assert.equal(afterLead.converted_at,null);
+    assert.equal((await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as total from public.crm_accounts where organization_id=$1",[orgA]
+    ))).rows[0].total,beforeAccounts);
+    assert.equal((await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as total from public.crm_contacts where organization_id=$1",[orgA]
+    ))).rows[0].total,beforeContacts);
+  });
   await verified("disqualified lead cannot be converted or create customer records",async()=>{
     const rejected=(await actingAs(uid(1),()=>db.query(
       "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Sin encaje','Persona Nuevo',$2) returning id",
