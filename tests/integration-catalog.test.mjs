@@ -39,3 +39,44 @@ test("tenant isolation, permission and secrets fail closed", async () => {
   await assert.rejects(manager.catalog("org-a", actor("org-a", [])), { code: "FORBIDDEN" });
   await assert.rejects(manager.configure({ tenantId: "org-a", connectorId: "external-demo", secretRef: "raw secret 123" }, actor("org-a")), { code: "INVALID_CREDENTIAL_REF" });
 });
+
+test("concurrent connector disable fences external verification even if it completes later",async()=>{
+ const registry=createConnectorRegistry(records),store=createMemoryTenantConnectorStore();
+ let started,complete;
+ const startedPromise=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{complete=resolve});
+ const manager=createConnectorManager({registry,store,
+   authorize:async()=>true,
+   verifyExternal:async()=>{started();await gate;return {verified:true}},
+ });
+ const a=actor("org-a");
+ await manager.configure({tenantId:"org-a",connectorId:"external-demo",secretRef:"vault-ref-1"},a);
+ const verification=manager.verify("org-a","external-demo",a);
+ await startedPromise;
+ assert.equal(await manager.disable("org-a","external-demo",a),true);
+ complete();
+ await assert.rejects(verification,{code:"VERIFICATION_STALE"});
+ const [installation]=await manager.listInstallations("org-a",a);
+ assert.equal(installation.status,"disabled");
+ assert.equal(installation.enabled,false);
+ assert.equal(installation.secretRef,"(managed reference)");
+});
+
+test("reconfiguration with the same vault reference fences a stale verification",async()=>{
+ const store=createMemoryTenantConnectorStore();
+ let started,complete;
+ const startedPromise=new Promise(resolve=>{started=resolve});
+ const gate=new Promise(resolve=>{complete=resolve});
+ const manager=createConnectorManager({registry:createConnectorRegistry(records),store,
+   authorize:async()=>true,
+   verifyExternal:async()=>{started();await gate;return {verified:true}},
+ });
+ const a=actor("org-a");
+ await manager.configure({tenantId:"org-a",connectorId:"external-demo",secretRef:"vault-ref-1"},a);
+ const pending=manager.verify("org-a","external-demo",a);
+ await startedPromise;
+ await manager.configure({tenantId:"org-a",connectorId:"external-demo",secretRef:"vault-ref-1"},a);
+ complete();
+ await assert.rejects(pending,{code:"VERIFICATION_STALE"});
+ assert.equal((await store.get("org-a","external-demo")).status,"unverified");
+});
