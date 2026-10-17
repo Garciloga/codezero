@@ -126,7 +126,12 @@ export async function runPublicAcceptance(env=process.env) {
       globalReadiness:{http:dbStatus,pass:dbStatus===200},
       certification:dbStatus===200&&pub01&&pub02&&pub03?'eligible_for_review':'blocked_on_QA_database_readiness',
       passed:cases.filter(x=>x.pass).length,failed:cases.filter(x=>!x.pass).length,cases};
-    console.log('ENTERPRISE_PUBLIC_E2E_RESULT '+JSON.stringify(report));
+    console.log('ENTERPRISE_PUBLIC_E2E_RESULT '+JSON.stringify({
+      engine,suite,passed:report.passed,failed:report.failed,
+      globalReadiness:report.globalReadiness,
+      publicFunctional:report.publicFunctional,
+      failures:report.cases.filter(c=>!c.pass),
+    }));
     await context.close();return report;
   }catch(error){
     const safeError=String(error?.message||error).replace(/_vercel_share=[^&\s]+/g,'_vercel_share=[redacted]');
