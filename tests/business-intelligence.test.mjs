@@ -304,3 +304,33 @@ test('zero registration in one cohort with active users cannot be hidden by anot
  ];
  assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-01',to:'2026-10-01'}),/INCONSISTENT_ADOPTION_COUNTS/);
 });
+
+
+test('historical populations fail closed even when outside visible trend and prior comparison day',()=>{
+ const rows=[
+  row('2026-09-29','daily_active_users',9,ORG,'north'),
+  row('2026-09-29','registered_users',2,ORG,'north'),
+  row('2026-10-02','daily_active_users',1,ORG,'north'),
+  row('2026-10-02','registered_users',5,ORG,'north')
+ ];
+ assert.throws(()=>generateReport(rows,{organizationId:ORG,from:'2026-10-02',to:'2026-10-03'}),/INCONSISTENT_ADOPTION_COUNTS/);
+});
+test('invalid same-day population in a nonselected segment still rejects the dataset',()=>{
+ const data=[
+  row('2026-10-02','registered_users',100,ORG,'north'),
+  row('2026-10-02','daily_active_users',10,ORG,'north'),
+  row('2026-10-02','registered_users',1,ORG,'south'),
+  row('2026-10-02','daily_active_users',2,ORG,'south')
+ ];
+ assert.throws(()=>generateReport(data,{organizationId:ORG,from:'2026-10-02',to:'2026-10-02',segment:'north'}),/INCONSISTENT_ADOPTION_COUNTS/);
+});
+test('historical partial observations stay unknown instead of inventing missing zeroes',()=>{
+ const rows=[
+  row('2026-10-01','daily_active_users',5,ORG,'north'),
+  row('2026-10-02','daily_active_users',1,ORG,'north'),
+  row('2026-10-02','registered_users',10,ORG,'north')
+ ];
+ const result=generateReport(rows,{organizationId:ORG,from:'2026-10-02',to:'2026-10-02'});
+ assert.equal(result.adoption.value,10);
+ assert.equal(result.adoption.previous,null);
+});
