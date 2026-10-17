@@ -1,0 +1,31 @@
+# Garciloga · Billing F4 · cadena de verificación de renovación Stripe TEST
+
+**Estado:** código de prevalidación de **solo lectura** y pruebas locales, todavía **NO-GO** para producción o modificación de asientos.  
+**Rama:** `workstream/billing-stripe`. **No** editar `main`, webhook compartido, Stripe Live, Supabase QA/producción ni PR #76.
+
+## Implementación
+
+- [stripe-test-renewal-pipeline.ts](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/lib/billing/stripe-test-renewal-pipeline.ts) compone las puertas existentes **sin copiarlas ni modificarlas**: `inspectSignedStripeTestInvoiceEvent` → `fetchStripeTestPaidRenewal` → carga de intención **desde base confiable** → `verifyStripeTestRenewalReceipt`.
+- **Paso 1:** el backend pasa el cuerpo raw y el SDK oficial `stripe.webhooks.constructEvent`. Una firma inválida impide consultas Stripe y DB. La interfaz `StripeWebhookVerifier` permite mocks en tests; **estos mocks no demuestran HMAC real**. La implementación de producción debe inyectar el SDK real.
+- **Paso 2:** se vuelve a consultar únicamente Stripe TEST: invoice, subscription, schedule, invoice_payment y payment_intent. Se verifica que coincidan sus identificadores, cliente, estado pagado, precio, importe, impuestos, servicio mensual, cantidad y fecha efectiva. Los eventos `invoice.paid` de otras suscripciones no autorizan una reducción.
+- **Paso 3:** la interfaz `PaidRenewalLookup.findScheduledForPaidStripeRenewal` usa como llave de búsqueda la terna **subscriptionId/customerId/scheduleId** obtenida de los objetos verificados, nunca de parámetros del navegador. Se exige `intent.id` y `organizationId` UUID válidos. El cargador es solo lectura y se conecta más adelante al adaptador DB autorizado, sin bloquear la base durante llamadas a Stripe.
+- **Paso 4:** se ejecuta el validador de la intención local con estado `scheduled`, plan, price ID, cantidad exacta, subtotal MXN y factura perteneciente al periodo debido. La salida se congela superficialmente y expone indicadores explícitos: `mayWriteDatabase=false`, `mayMutateStripe=false`, `requiresLockedOrderOrgIntentRevalidation=true`, `requiresCurrentSeatAndReservationCheck=true`, `requiresGlobalInvoiceAndEventDeduplication=true`.
+- **Garantía negativa crucial:** la salida **no es un permiso de escritura**, recibo persistido, autorización criptográfica ni derecho de acceso de un usuario. El consumidor backend debe tomar locks ORDER→ORGANIZACIÓN→INTENCIÓN y volver a verificar tenant, plan, contrato pagado, ocupación+reservas, evento/factura globalmente únicos e idempotencia **dentro de una transacción**. No enviar el objeto al cliente.
+- **No se cambió** el handler compartido `app/api/stripe/webhook/route.ts`; la conexión final requiere coordinación con el propietario de Identidad/Webhooks.
+
+## Evidencia ejecutada
+
+- [16 pruebas nuevas](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/tests/billing-stripe-test-renewal-pipeline.test.mjs): **16/16 PASS** ejecutadas sobre el **contenido exacto** de cinco módulos de GitHub mediante motor JavaScript, quitando solo anotaciones TypeScript e imports y usando las mismas aserciones de test, y con Stripe/DB *mocks*.
+- Código nuevo idéntico byte por byte al blob publicado `95e81eb7cf04a2ab06e828ce98fd5fdec6633238`; test blob `cc0357a050828c4c991f3a19dc3dc94999206df5`.
+- `tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions`: **PASS** en copia aislada del módulo exacto, con **declaraciones stub** para imports dependientes. Es una comprobación de sintaxis y tipado aislado, **no** un typecheck del repositorio completo.
+- Cubiertos: firma rechazada sin llamadas posteriores, live vs Test, ID de invoice distinto, factura no pagada, cliente cruzado, intención inexistente o sin UUID, status `processing`, price distinto, renovación futura, reloj previo al periodo pagado, fallo de DB, dependencias ausentes y gateway Live. La prueba positiva devuelve **solo evidencia sin permiso de escritura**.
+- **NO ejecutados:** SDK Stripe criptográfico real, factura de renovación TEST real, PostgreSQL con locks/RLS/concurrencia, migración, suite CI, CFDI.
+
+## Bloqueos de certificación vigentes
+
+1. Supabase Database Branching rechazó la rama aislada porque requiere plan Pro o superior, pese a que estaba autorizado el costo por hora de la rama. No se autorizó ni realizó cambio de plan.
+2. npm y repositorios apt siguen con resolución DNS fallida para instalar PGlite/PostgreSQL, que tampoco están ya instalados.
+3. `billing_future_seat_capacity` y el borrador SQL no están aplicados; los flujos de invitación de Identidad aún no respetan capacidad futura.
+4. Stripe Test no tiene schedule ni factura `subscription_cycle` de reducción 7→5 que permitan ejecutar E2E firmado.
+
+**Veredicto:** avance de desarrollo verificable, **NO CERTIFICADO / NO-GO** para producción.
