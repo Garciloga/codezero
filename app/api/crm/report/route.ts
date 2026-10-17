@@ -16,6 +16,8 @@ const REPORTS = {
   success_plans: ["id","account_id","title","objective","status","progress_percent","target_on","created_at"],
   milestones: ["id","account_id","milestone_code","status","due_on","completed_at","created_at"],
   activities: ["id","account_id","kind","summary","occurred_at","created_at"],
+  // Audit exports contain no actor identity, raw change payloads, email or notes.
+  audit: ["id","entity_id","entity_type","event_type","occurred_at"],
 } as const;
 
 type ReportName = keyof typeof REPORTS;
@@ -28,6 +30,7 @@ const TABLES: Record<ReportName,string> = {
   success_plans:"crm_success_plans",
   milestones:"crm_onboarding_milestones",
   activities:"crm_activities",
+  audit:"crm_audit",
 };
 const PAGE_SIZE = 500;
 
@@ -63,10 +66,12 @@ export async function GET(req: Request) {
     if (!rate.allowed) return new Response("Demasiadas exportaciones",{status:429});
     const columns: readonly string[] = REPORTS[report];
     const from = page * PAGE_SIZE;
+    // crm_audit uses occurred_at rather than created_at.
+    const dateColumn = report==="audit" ? "occurred_at" : "created_at";
     const {data,error} = await session.supabase.from(TABLES[report])
       .select(columns.join(","))
       .eq("organization_id",org)
-      .order("created_at",{ascending:false}).order("id",{ascending:false})
+      .order(dateColumn,{ascending:false}).order("id",{ascending:false})
       .range(from,from+PAGE_SIZE-1);
     if (error || !data) return new Response("No se pudo generar el reporte",{status:503});
 
