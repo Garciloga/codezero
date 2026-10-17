@@ -42,3 +42,15 @@ export function crmAuditHref(org: string, filters: CrmAuditFilters): string {
   if (validated.event!=="all") params.set("event",validated.event);
   return "/crm/audit?"+params.toString();
 }
+
+/** CSV pages contain 500 rows, independent of the 50-row audit UI pages. */
+export function crmAuditExportHref(
+  org:string,filters:CrmAuditFilters,exportPage=0
+):string {
+  const id=crmUuid(org,"organización")!;
+  const valid=crmAuditFilters({...filters,page:String(exportPage)});
+  const params=new URLSearchParams({organization_id:id,report:"audit",page:String(valid.page)});
+  if(valid.entity!=="all")params.set("entity",valid.entity);
+  if(valid.event!=="all")params.set("event",valid.event);
+  return "/api/crm/report?"+params.toString();
+}
