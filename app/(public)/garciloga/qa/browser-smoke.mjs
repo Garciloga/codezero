@@ -46,11 +46,21 @@ const widths = [320, 360, 375, 390, 412, 768, 1024, 1440];
 const directory = await mkdtemp(join(tmpdir(), "garciloga-public-qa-"));
 const report = { origin: url.origin, visited: [], errors: [], audits: [], screenshots: directory, vitals: [] };
 
+// Error messages from a browser or application may contain credentials or URLs.
+// Never persist the raw message, stack, URL query or user-defined error name.
+function safeFailureCategory(error) {
+  const name = error && typeof error === "object" ? error.name : undefined;
+  if (name === "AssertionError") return "assertion";
+  if (name === "TimeoutError") return "timeout";
+  if (name === "TargetClosedError") return "browser-closed";
+  return "unexpected";
+}
+
 for (const engine of ["chromium", "firefox", "webkit"]) {
   let browser;
   try { browser = await playwright[engine].launch({ headless: true }); }
   catch (error) {
-    report.errors.push({ engine, phase: "launch", error: String(error) });
+    report.errors.push({ engine, phase: "launch", category: safeFailureCategory(error) });
     continue;
   }
   try {
@@ -59,7 +69,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
     if (captureVitals) await page.addInitScript(installLabVitalsObserver);
     let currentPath = "";
     const runtimeErrors = [];
-    page.on("pageerror", error => runtimeErrors.push({ path: currentPath, name: error.name }));
+    page.on("pageerror", error => runtimeErrors.push({ path: currentPath, category: safeFailureCategory(error) }));
     // React hydration warnings often appear only as console errors, not pageerror.
     // Store categories, not full messages, URLs, request bodies or user data.
     page.on("console", message => {
@@ -92,9 +102,8 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       if (destination.origin === url.origin &&
           (destination.pathname === "/api" || destination.pathname.startsWith("/api/"))) {
         // Do not allow potentially side-effecting application API GETs to run.
-        // Record only the endpoint path, never the query, headers or body.
-        report.errors.push({ engine, path: currentPath, phase: "blocked-api-read",
-          endpoint: destination.pathname });
+        // Do not persist the URL path; dynamic API paths can contain secrets.
+        report.errors.push({ engine, path: currentPath, phase: "blocked-api-read" });
         await route.abort("blockedbyclient");
         return;
       }
@@ -152,7 +161,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
             });
           }
           report.visited.push({ engine, width, path });
-        } catch (error) { report.errors.push({ engine, width, path, error: String(error) }); }
+        } catch (error) { report.errors.push({ engine, width, path, phase: "route-check", category: safeFailureCategory(error) }); }
       }
     }
     try {
@@ -248,7 +257,7 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       await page.keyboard.press("Escape");
       const menuOpen = await page.locator("details").filter({ hasText: "Explorar secciones" }).evaluate(details => details.open);
       assert.equal(menuOpen, false, "Mobile menu did not close on Escape");
-    } catch (error) { report.errors.push({ engine, interaction: true, error: String(error) }); }
+    } catch (error) { report.errors.push({ engine, interaction: true, phase: "interaction-check", category: safeFailureCategory(error) }); }
     // Report every uncaught exception exactly once, including the
     // interaction phase; never duplicate it as a route-level failure.
     if (runtimeErrors.length) {
@@ -258,11 +267,11 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
   } catch (error) {
     // Context creation, init-script, routing or teardown errors must not
     // prevent results.json from being written for the remaining browsers.
-    report.errors.push({ engine, phase: "browser-context", error: String(error) });
+    report.errors.push({ engine, phase: "browser-context", category: safeFailureCategory(error) });
   } finally {
     try { await browser.close(); }
     catch (error) {
-      report.errors.push({ engine, phase: "browser-close", error: String(error) });
+      report.errors.push({ engine, phase: "browser-close", category: safeFailureCategory(error) });
     }
   }
 }

@@ -104,3 +104,7 @@ El QA distingue excepciones de JavaScript (`pageerror`), errores de consola —i
 ## Continuidad del informe ante fallas de navegador
 
 Si falla la creación del contexto o la configuración de un navegador, el error se añade al reporte con fase `browser-context` y el resto de motores todavía puede evaluarse. Un fallo durante el cierre se marca `browser-close`. Siempre se intenta escribir `results.json` al concluir el ciclo; estos errores no cuentan como aprobados. No se afirma que esta recuperación se haya probado contra un navegador real todavía.
+
+## Redacción de errores en resultados de QA
+
+Los errores de inicio de navegador, contexto, cierre, comprobaciones de ruta e interacciones se clasifican únicamente como `assertion`, `timeout`, `browser-closed` o `unexpected`. No se guardan mensajes, trazas, nombres arbitrarios de errores, cuerpos de respuesta ni credenciales. Los errores JS de `pageerror` también se categorizan, y los GET bloqueados a `/api/**` no registran la ruta específica (puede contener identificadores privados). El reporte sigue indicando fase, navegador, ancho y ruta **pública de prueba**. No tratar estas comprobaciones como pruebas reales ejecutadas hasta correr el script con el sitio QA.

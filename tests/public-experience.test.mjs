@@ -1058,3 +1058,40 @@ test("browser QA always records per-engine setup and teardown failures before wr
   assert.match(qa, /await writeFile\(join\(directory, "results\.json"\)/);
   assert.match(doc, /browser-context/);
 });
+
+
+test("browser QA sanitizes all error messages, stacks, and dynamic API paths", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /function safeFailureCategory\(error\)/);
+  assert.match(qa, /if \(name === "AssertionError"\)/);
+  assert.match(qa, /if \(name === "TimeoutError"\)/);
+  assert.match(qa, /if \(name === "TargetClosedError"\)/);
+  assert.match(qa, /phase: "route-check", category: safeFailureCategory\(error\)/);
+  assert.match(qa, /phase: "interaction-check", category: safeFailureCategory\(error\)/);
+  assert.match(qa, /phase: "browser-context", category: safeFailureCategory\(error\)/);
+  assert.match(qa, /phase: "browser-close", category: safeFailureCategory\(error\)/);
+  assert.match(qa, /phase: "launch", category: safeFailureCategory\(error\)/);
+  assert.match(qa, /page\.on\("pageerror", error => runtimeErrors\.push\(\{ path: currentPath, category: safeFailureCategory\(error\)/);
+  assert.doesNotMatch(qa, /error:\s*String\(error\)/);
+  assert.doesNotMatch(qa, /endpoint:\s*destination\.pathname/);
+  assert.match(docs, /puede contener identificadores privados/);
+});
+
+test("browser QA failure classification never returns a user-defined error name", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const start = qa.indexOf("function safeFailureCategory(error) {");
+  const end = qa.indexOf("\n}\n", start);
+  assert.ok(start >= 0 && end > start);
+  const fn = runInNewContext("(" + qa.slice(start, end + 2) + ")", {}, { timeout: 500 });
+  for (const [name, expected] of [
+    ["AssertionError", "assertion"], ["TimeoutError", "timeout"],
+    ["TargetClosedError", "browser-closed"], ["PRIVATE_TOKEN_123", "unexpected"],
+    [undefined, "unexpected"]
+  ]) {
+    assert.equal(fn({ name }), expected);
+  }
+  assert.equal(fn("PRIVATE_TOKEN_123"), "unexpected");
+  assert.equal(fn(null), "unexpected");
+});
