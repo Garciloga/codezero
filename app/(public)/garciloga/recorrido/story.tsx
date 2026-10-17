@@ -29,10 +29,12 @@ export default function Storyboard({ initialIndex = 0 }: { initialIndex?: number
   function selectStep(index: number) {
     if (index < 0 || index >= STORY_STEPS.length) return;
     // Only allow the known storyline stage IDs in the shareable deep link.
-    const query = new URLSearchParams(window.location.search);
+    // Keep only this fictitious stage; never propagate unrelated query data.
+    const query = new URLSearchParams();
     query.set("etapa", STORY_STEPS[index].id);
-    if (new URLSearchParams(window.location.search).get("etapa") !== STORY_STEPS[index].id) {
-      window.history.pushState(null, "", window.location.pathname + "?" + query.toString() + window.location.hash);
+    const canonicalSearch = "?" + query.toString();
+    if (window.location.search !== canonicalSearch || window.location.hash) {
+      window.history.pushState(null, "", window.location.pathname + canonicalSearch);
     }
     setActive(index);
     setMode("observacion");

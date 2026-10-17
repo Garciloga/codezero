@@ -28,8 +28,8 @@ test("demo is explicitly fictional and never calls an API or writes user data", 
   assert.match(page, /datos inventados/);
   assert.match(client, /use client/);
   assert.match(client, /aria-selected/);
-  assert.match(page, /initialArea={query.area}/);
-  assert.match(page, /key={query.area/);
+  assert.match(page, /initialArea={initialArea}/);
+  assert.match(page, /key={initialArea}/);
   assert.match(client, /areas.find\(candidate => candidate === initialArea\)/);
   assert.match(client, /ArrowRight/);
   assert.match(client, /aria-pressed/);
@@ -888,5 +888,31 @@ test("native Next history navigation passes null to allow router search param sy
     assert.match(source, /window\.history\.pushState\(null, ""/);
     assert.doesNotMatch(source, /window\.history\.pushState\(window\.history\.state/);
     assert.match(source, /window\.addEventListener\("popstate", restoreFromHistory\)/);
+  }
+});
+
+
+test("demo and storyboard query parameters are validated before React keys are computed", () => {
+  const demo = file(area + "demo/page.tsx");
+  const story = file(area + "recorrido/page.tsx");
+  assert.match(demo, /typeof query\.area === "string"/);
+  assert.match(demo, /PRODUCT_AREAS\.some\(item => item\.id === query\.area\)/);
+  assert.match(demo, /initialArea : "personas"/);
+  assert.match(demo, /<DemoSandbox key=\{initialArea\} initialArea=\{initialArea\}/);
+  assert.match(story, /typeof query\.etapa === "string"/);
+  assert.match(story, /initialStoryIndex\(etapa\)/);
+  assert.match(story, /STORY_STEPS\[initialIndex\]\.id/);
+  assert.match(story, /<Storyboard key=\{initialStepId\} initialIndex=\{initialIndex\}/);
+});
+
+test("switching fictional examples strips foreign query parameters and fragments", () => {
+  const demo = file(area + "demo/sandbox.tsx");
+  const story = file(area + "recorrido/story.tsx");
+  for (const source of [demo, story]) {
+    assert.match(source, /new URLSearchParams\(\)/);
+    assert.match(source, /const canonicalSearch = "\?" \+ /);
+    assert.match(source, /window\.location\.search !== canonicalSearch \|\| window\.location\.hash/);
+    assert.match(source, /window\.history\.pushState\(null, "", window\.location\.pathname \+ canonicalSearch\)/);
+    assert.doesNotMatch(source, /new URLSearchParams\(window\.location\.search\);\s*(?:nextQuery|query)\.set/);
   }
 });

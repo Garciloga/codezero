@@ -90,3 +90,7 @@ En la demo y el recorrido aparece `Copiar enlace de esta vista`. El enlace se co
 Cambiar el módulo de la demo o la etapa del recorrido añade un estado navegable a la URL local, sin solicitudes ni almacenamiento persistente. Los botones Atrás/Adelante restauran la vista ficticia elegida, restableciendo filtros, decisiones pendientes o perspectiva al estado inicial de esa vista. La herramienta Playwright verifica ambos sentidos de navegación para demo y recorrido, en una instancia QA real cuando esté disponible.
 
 **Compatibilidad con Next.js App Router:** utilizar `window.history.pushState(null, "", url)` para que el router de Next.js incorpore y conserve su propio estado de navegación. No pasar manualmente `window.history.state` completo, que puede contener indicadores internos y omitir su mecanismo de sincronización. Validar con Playwright que Atrás/Adelante actualice tanto los parámetros de URL como la vista.
+
+## Normalización de parámetros de enlaces profundos
+
+Los parámetros `area` y `etapa` se validan contra los IDs ficticios previstos antes de asignarse a la clave de React. Los enlaces repetidos, desconocidos o malformados usan la primera vista ilustrativa; no dan acceso a recursos. Al cambiar de módulo/etapa, la URL se reconstruye sólo con el parámetro permitido y se descartan otros parámetros y fragmentos para impedir su propagación accidental en el historial. No se ejecutan solicitudes ni guardados por esta acción.

@@ -37,10 +37,12 @@ export default function DemoSandbox({ initialArea }: { initialArea?: string }) {
   function choose(next: Area) {
     // Keep a shareable deep link in sync without navigating or refetching data.
     // Only known keys from PRODUCT_AREAS can reach this code path.
-    const nextQuery = new URLSearchParams(window.location.search);
+    // Rebuild from an allowlist: do not retain unrelated or sensitive URL params.
+    const nextQuery = new URLSearchParams();
     nextQuery.set("area", next);
-    if (new URLSearchParams(window.location.search).get("area") !== next) {
-      window.history.pushState(null, "", window.location.pathname + "?" + nextQuery.toString() + window.location.hash);
+    const canonicalSearch = "?" + nextQuery.toString();
+    if (window.location.search !== canonicalSearch || window.location.hash) {
+      window.history.pushState(null, "", window.location.pathname + canonicalSearch);
     }
     setArea(next);
     setStep(DEMO_STEPS.findIndex(item => item.area === next));
