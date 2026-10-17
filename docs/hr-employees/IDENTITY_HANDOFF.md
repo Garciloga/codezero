@@ -25,6 +25,7 @@
 
 - Aunque `service_role` pueda ejecutar `hr_link_identity_invitation`, tiene revocados los permisos de acceso directo a la tabla `hr_identity_invitation_links`. El procedimiento privilegiado, y no un INSERT manual, debe verificar la correspondencia antes de almacenar el vínculo.
 - La base debe exigir mediante clave foránea compuesta que `(organization_id, employee_id, intent_id)` pertenezcan a la misma intención HR. No basta con que cada identificador exista por separado.
+- Un trigger de inserción en la tabla privada comprueba también que `identity_invitation_id` pertenezca a la misma empresa y correo. La FK contra el ID de una invitación de Identidad por sí sola no impide enlazar un registro de otra empresa. Esta defensa adicional no modifica el esquema de Identidad.
 - Los enlaces son append-only. Para corregir una invitación vencida, revocada o incorrecta hace falta un flujo explícito y coordinado de nueva intención; no se debe reasignar silenciosamente el identificador de una intención previa.
 - Las pruebas aisladas de PostgreSQL deben demostrar **por separado** la denegación de acceso directo para `service_role` y la activación de triggers inmutables cuando un propietario de tabla intenta alterar registros históricos.
 ## Contrato mínimo de pruebas E2E pendientes
