@@ -41,7 +41,7 @@ test("malformed SQLSTATE expectations are rejected before the query executes",as
 test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   const source=readFileSync("scripts/crm-db-check.mjs","utf8");
   const matches=[...source.matchAll(/await deniedWithSqlState\("([^"]+)",[\s\S]*?,"([A-Z0-9]{5})"\);/g)];
-  assert.ok(matches.length>=29,"expected all 29 CRM permission, membership, integrity and atomic-rollback denials");
+  assert.ok(matches.length>=31,"expected all 31 CRM permission, tenant isolation, integrity and atomic-rollback denials");
   assert.ok(matches.map(([,name])=>name).includes("workspace fixture rejects undeclared roles"));
   assert.ok(matches.map(([,name])=>name).includes("workspace fixture requires membership display_name"));
   const names=matches.map(([,name])=>name);
@@ -52,6 +52,8 @@ test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   assert.ok(names.includes("failed contact creation cancels the lead conversion"));
   assert.ok(names.includes("deactivated member cannot invoke privileged CRM conversion"));
   assert.ok(names.includes("unconfirmed member cannot invoke privileged CRM conversion"));
+  assert.ok(names.includes("foreign tenant cannot pass owner organization to lead conversion"));
+  assert.ok(names.includes("second playbook task failure rolls back first generated task"));
   for(const [,name,state] of matches) {
     assert.ok(name.length>8);
     assert.match(state,/^[A-Z0-9]{5}$/);
