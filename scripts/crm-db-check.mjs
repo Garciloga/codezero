@@ -211,6 +211,9 @@ try {
   await deniedWithSqlState("tenant B cannot convert tenant A lead",()=>actingAs(uid(4),()=>db.query(
     "select public.crm_convert_lead($1,$2)",[orgB,lead]
   )),"P0002");
+  await deniedWithSqlState("foreign tenant cannot pass owner organization to lead conversion",()=>actingAs(uid(4),()=>db.query(
+    "select public.crm_convert_lead($1,$2)",[orgA,lead]
+  )),"42501");
 
   let account;
   await verified("conversion inserts one account and one contact atomically",async()=>{
@@ -382,6 +385,32 @@ try {
       "insert into public.crm_tasks(organization_id,account_id,title,due_on,created_by) values($1,$2,'Pendiente vencida',current_date-1,$3)",
       [orgA,account,uid(1)]
     ));
+    // The overdue task is inserted first and the renewal task second.
+    // A simulated failure on the second INSERT must roll back both tasks.
+    await db.exec(`
+      create function crm_private.crm_test_reject_renewal_task()
+      returns trigger language plpgsql security invoker set search_path = '' as $test$
+      begin
+        raise exception 'CRM_TEST_SECOND_PLAYBOOK_TASK_FAILED' using errcode='P0001';
+      end $test$;
+      create trigger crm_test_reject_renewal_task before insert on public.crm_tasks
+      for each row when (NEW.title = 'Preparar seguimiento de renovación')
+      execute function crm_private.crm_test_reject_renewal_task();
+    `);
+    try {
+      await deniedWithSqlState("second playbook task failure rolls back first generated task",()=>actingAs(uid(1),()=>db.query(
+        "select public.crm_generate_playbook_tasks($1,$2)",[orgA,account]
+      )),"P0001");
+    } finally {
+      await db.exec(`
+        drop trigger crm_test_reject_renewal_task on public.crm_tasks;
+        drop function crm_private.crm_test_reject_renewal_task();
+      `);
+    }
+    assert.equal((await actingAs(uid(1),()=>db.query(
+      "select count(*)::integer as total from public.crm_tasks where organization_id=$1 and account_id=$2 and automation_key is not null",
+      [orgA,account]
+    ))).rows[0].total,0);
     const first=(await actingAs(uid(1),()=>db.query(
       "select public.crm_generate_playbook_tasks($1,$2) as created",[orgA,account]
     ))).rows[0].created;
