@@ -63,14 +63,14 @@ test("two-session probe cannot drift from production Postgres row-claim SQL",()=
     new URL("../lib/integration-engine/postgres-store.mjs",import.meta.url),"utf8");
   const probe=readFileSync(
     new URL("../lib/integration-engine/qa-contention.mjs",import.meta.url),"utf8");
-  const productionSql=production.match(/`WITH due AS \\(([\\s\\S]*?)`/);
-  const probeSql=probe.match(/const claimSql=`(WITH due AS \\([\\s\\S]*?)`;/);
+  const productionSql=production.match(/`WITH due AS \(([\s\S]*?)`/);
+  const probeSql=probe.match(/const claimSql=`(WITH due AS \([\s\S]*?)`;/);
   assert.ok(productionSql,"production claim statement missing");
   assert.ok(probeSql,"probe claim statement missing");
   const normalize=(source)=>source
     .replaceAll("${SCHEMA}","garciloga_integrations")
-    .replace(/RETURNING r\\.\\*/g,"RETURNING r.id")
-    .replace(/\\s+/g," ").trim();
+    .replace(/RETURNING r\.\*/g,"RETURNING r.id")
+    .replace(/\s+/g," ").trim();
   assert.equal(normalize("WITH due AS ("+productionSql[1]),
     normalize(probeSql[1]));
 });
