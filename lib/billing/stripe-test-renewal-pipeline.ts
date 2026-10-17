@@ -72,7 +72,8 @@ export async function prepareStripeTestRenewalReceipt(input:StripeTestRenewalPip
  const tax=verifyStandardMxRenewalTax(taxPolicy,{
   organizationId:intent.organizationId,subscriptionId:intent.subscriptionId,
   periodStart:verified.periodStart,
-  paidBaseCents:verified.paidBaseCents,paidTaxCents:verified.paidTaxCents
+  paidBaseCents:verified.paidBaseCents,paidTaxCents:verified.paidTaxCents,
+  verifiedAt:paid.verifiedAt
  });
  // 6. Evidence for the LATER authorized, atomic SQL revalidation only.
  return Object.freeze({
