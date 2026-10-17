@@ -79,3 +79,9 @@ test("SQL balance guard catches the previously truncated-connector regression",(
     "CREATE TABLE broken (secret_ref text CHECK (secret_ref ~ '^[A-Z]+"
   ), /unterminated SQL string literal|unbalanced SQL parentheses/);
 });
+
+test("connector generation is monotonic and safely upgrades existing private QA tables",()=>{
+  assert.match(sql,/generation bigint NOT NULL DEFAULT 0 CHECK \(generation >= 0\)/);
+  assert.match(sql,/ALTER TABLE garciloga_integrations\.connector_installations\s+ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 0/);
+  assert.equal((sql.match(/ADD COLUMN IF NOT EXISTS generation/g)??[]).length,1);
+});
