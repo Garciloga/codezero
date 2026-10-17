@@ -126,6 +126,19 @@ test('Billing renewal queue: isolated PostgreSQL roles, claims, seat reservation
    await db.query("update public.organization_contracts set plan_name='pro' where organization_id=$1",[x.org1]);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'CONTRACT_NOT_SYNCED');
    await db.query("update public.organization_contracts set plan_name='starter' where organization_id=$1",[x.org1]);
+   // Payment may have completed while a sixth invitation was reserved.
+   // The receipt RPC must fail closed under its organization lock,
+   // without downgrading occupied/committed seats or adding a receipt.
+   await db.query('insert into public.billing_test_reservations values ($1,1)',[x.org1]);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'RENEWAL_CAPACITY_EXCEEDED');
+   assert.equal((await db.query('select count(*)::integer n from public.billing_seat_reduction_receipts')).rows[0].n,0);
+   assert.equal((await db.query('select requested_seats from public.company_seat_orders where id=$1',[x.order1])).rows[0].requested_seats,7);
+   await db.query('delete from public.billing_test_reservations where organization_id=$1',[x.org1]);
+   // A disabled organization may replay a known receipt later, but cannot
+   // register a NEW receipt while disabled.
+   await db.query('update public.organizations set active=false where id=$1',[x.org1]);
+   await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'RENEWAL_ORGANIZATION_INACTIVE');
+   await db.query('update public.organizations set active=true where id=$1',[x.org1]);
    // A conflicting simultaneous seat-order edit cannot be silently overwritten.
    await db.query('update public.company_seat_orders set requested_seats=6 where id=$1',[x.order1]);
    await mustReject(()=>rpc('select public.billing_record_seat_renewal($1,$2,$3,$4,$5) result',r),'SEAT_ORDER_CHANGED');
