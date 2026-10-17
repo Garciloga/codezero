@@ -220,3 +220,25 @@ test('trend XLSX retains filters, source label, headers and date count',()=>{
  assert.match(xml,/Adopcion diaria/);
  assert.doesNotMatch(xml,/aaaaaaaa-aaaa-4aaa/);
 });
+
+test('trend exports cannot serialize raw segment observations or tenant identifiers',()=>{
+ const r=generateReport([
+  {organization_id:id,day:'2026-10-01',segment:'overall',metric:'revenue_cents',value:Number.MAX_SAFE_INTEGER}
+ ],{organizationId:id,from:'2026-10-01',to:'2026-10-01',source:'live'});
+ const seeded={...r,observations:[{day:'2026-10-01',metric:'private_email',segment:'never_disclose',value:999,organization_id:id}]};
+ const csv=csvTrendReport(seeded);
+ assert.ok(!csv.includes('never_disclose'));
+ assert.ok(!csv.includes('private_email'));
+ assert.ok(!csv.includes(id));
+ assert.ok(csv.includes("'9007199254740991"));
+ let xml='',pos=0;const zip=xlsxReport(seeded,'trend');
+ while(pos<zip.length&&zip.readUInt32LE(pos)===0x04034b50){
+  const len=zip.readUInt32LE(pos+18),nl=zip.readUInt16LE(pos+26),extra=zip.readUInt16LE(pos+28);
+  const name=zip.subarray(pos+30,pos+30+nl).toString('utf8');
+  const start=pos+30+nl+extra;
+  if(name==='xl/worksheets/sheet1.xml')xml=inflateRawSync(zip.subarray(start,start+len)).toString('utf8');
+  pos=start+len;
+ }
+ assert.doesNotMatch(xml,/never_disclose|private_email|aaaaaaaa-aaaa/);
+ assert.match(xml,/t="inlineStr"><is><t>9007199254740991<\/t>/);
+});

@@ -209,3 +209,11 @@ Para el modo real `source.ts` pide `count:'exact'` en **cada página** de la vis
 **Verificación real de alcance de esta conversación:** motor, transporte, parser de filtros, privacidad y formato: **60/60** pruebas de fuente ejecutadas con un evaluador JavaScript aislado sobre blobs GitHub vigentes. Las funciones CSV/XLSX de celda recibieron **12/12** comprobaciones aisladas para numéricos inválidos y exactitud; XML 1.0 se comprobó para controles, carácter aislado, emoji y escapes. Estos números pertenecen a subconjuntos distintos y **no equivalen** a una suite `node --test` completa, una compilación de TypeScript, build Next.js ni E2E.
 
 **Sin autorización de despliegue ni modificaciones de QA/prod:** no se habilita `GARCILOGA_BI_APPROVED_VIEW`. Continúan pendientes el checkout ejecutable completo, test end-to-end autenticado, vista BI v1 revisada/aprobada con RLS A/B, productores de datos y pruebas de concurrencia/snapshot.
+
+## Ciclo de tendencias agregadas exportables — 16 octubre 2026
+
+- Se añadió **`scope=trend`** a exportaciones CSV y Excel y dos enlaces en el tablero. El nuevo archivo contiene un registro por fecha UTC con nueve KPI, unidad de cada uno, adopción diaria, fuente explícita y huecos marcados `Sin datos`.
+- La implementación depende exclusivamente de `report.trend`, sin leer `report.observations`, nombres de cohortes o IDs de organización. Continúa la autenticación y control del tenant en `loadBIReport` antes del transporte HTTP; las restricciones SQL v1 `overall` y la puerta de habilitación de datos reales se conservan.
+- Se conservaron los scopes `summary` (17 columnas) y `detail` (restringido para live). Excel ofrece hoja `Tendencia`, encabezado congelado, anchos de columna y filtro dinámico.
+- **Verificación aislada:** 35/35 pruebas del motor antes del cambio de exportación y 12/12 comprobaciones de contrato/CSV de tendencias después del cambio; 12/12 comprobaciones estructurales de vínculos, endpoint y libro. Se añadieron suites Node para XLSX, permisos, ausencia de filas detalladas y límites de precisión; **no** se ha ejecutado aún `node --test` de esas suites nuevas ni un `next build`, por falta de checkout completo accesible en este entorno.
+- No se tocó QA ni producción; queda pendiente la revisión real de RLS, calidad de productores y E2E de navegador.
