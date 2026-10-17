@@ -62,3 +62,20 @@ Se agregó y **ejecutó** [future-seat-admission-readiness.readonly.sql](https:/
 Se mantienen **153/153 pruebas locales de lógica/estructura del checkpoint anterior**, no se han vuelto a contar como una ejecución de la suite PGlite. **Certificación SQL real permanece BLOQUEADA y NO-GO**. Alternativas requieren un PostgreSQL desechable propio/externo ya accesible o habilitar legalmente un plan Supabase con branching (costo y alcance diferentes, sujetos a aprobación separada). No convertir QA/producción compartida en entorno desechable.
 
 **Ningún cargo de rama, ninguna operación Stripe y ninguna migración en bases compartidas se originó de este intento.**
+
+
+## Nuevo ciclo de implementación · 16/10/2026 · cadena de evidencia Stripe TEST, sin escritura
+
+**Implementado y guardado solo en la rama Billing:** `lib/billing/stripe-test-renewal-pipeline.ts` y `tests/billing-stripe-test-renewal-pipeline.test.mjs`.
+
+El orquestador toma el raw body de Stripe, llama a `inspectSignedStripeTestInvoiceEvent` con un verificador SDK **inyectado** (el runtime final debe ser el SDK oficial), hace relectura independiente de Stripe TEST mediante `fetchStripeTestPaidRenewal`, busca la intención pendiente con `subscriptionId/customerId/scheduleId` de Stripe verificados y compara plan, precio, impuestos, cantidad, periodo y estado mediante `verifyStripeTestRenewalReceipt`. El resultado es **solo evidencia de preparación**, `mayWriteDatabase:false`, `mayMutateStripe:false`; no se integra a los handlers del resto de frentes ni emite concesión de asientos.
+
+**Pruebas NUEVAS ejecutadas:** 16 casos del archivo GitHub, pasados sobre código real transformado únicamente para quitar anotaciones TypeScript y imports, con un motor JS V8, Stripe y DB simulados: **16/16 PASS**. Se probaron firma rechazada sin consultar proveedores, live rechazado, titularidad cruzada, factura incompleta, intención inexistente, UUID erróneo, plan/precio incompatible, ciclo posterior, reloj anterior al periodo y errores de DB. Es una ejecución local de lógica, **NO** valida criptográficamente el SDK Stripe real, SQL ni webhook HTTP.
+
+**Compilación aislada:** el módulo TS se copió localmente y `git hash-object` coincidió exactamente con GitHub: `95e81eb7cf04a2ab06e828ce98fd5fdec6633238`. `tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions` **PASS**, usando declaraciones TypeScript **stub** de sus importaciones en el entorno aislado (no suite de tipo repo completo). Test blob GitHub `cc0357a050828c4c991f3a19dc3dc94999206df5`.
+
+**Contrato completo:** [Stripe TEST renewal pipeline](https://github.com/Garciloga/codezero/blob/workstream/billing-stripe/docs/billing/stripe-test-renewal-pipeline-contract-20261016.md).
+
+Los **153/153 checks** documentados anteriormente fueron ejecutados en un ciclo previo sobre otros módulos; **no se volvieron a correr todos hoy**. Este ciclo aporta 16 casos nuevos adicionales, no sustituye ni incrementa la certificación PostgreSQL.
+
+**Bloqueos invariantes:** Supabase Database Branching requiere plan Pro (no autorizado), npm/apt sin conectividad DNS, PGlite no instalado, faltan migraciones de reducción e integración de capacidad futura con Identidad; no hay renovación real de Stripe TEST para 7→5. **NO-GO**. Sin cambios a producción, Stripe LIVE, Supabase QA/main, PR #76 o webhook compartido.
