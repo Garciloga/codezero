@@ -119,3 +119,21 @@ test("all HR draft function bodies use complete PL/pgSQL dollar quoting",()=>{
     assert.doesNotMatch(sql,/\bend \$(?!\$)/,file+" malformed closing delimiter");
   }
 });
+
+test("immutable HR audit, license, invitation and Identity link tables deny TRUNCATE",()=>{
+  const workflows=draft("20261016_hr_workflows.DRAFT.sql");
+  const links=draft("20261016_hr_identity_links.DRAFT.sql");
+  for(const [table,trigger] of [
+    ["hr_employee_events","hr_events_no_truncate"],
+    ["hr_license_events","hr_license_no_truncate"],
+    ["hr_invitation_intents","hr_invitation_intents_no_truncate"],
+  ]){
+    assert.ok(workflows.includes(
+      "create trigger "+trigger+" before truncate on public."+table),
+      table+" must reject TRUNCATE");
+  }
+  assert.match(links,/create trigger hr_identity_invitation_links_no_truncate\s+before truncate on public\.hr_identity_invitation_links/);
+  const fixture=fs.readFileSync(new URL("../scripts/hr-employees-db-check.mjs",import.meta.url),"utf8");
+  assert.match(fixture,/truncate table public\.hr_identity_invitation_links/);
+  assert.match(fixture,/HR_HISTORY_IMMUTABLE/);
+});
