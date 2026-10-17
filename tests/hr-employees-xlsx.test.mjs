@@ -233,3 +233,35 @@ test("XLSX rejects rows outside sheetData and multiple sheetData sections", () =
   assert.throws(() => previewEmployeeXlsx(zip(empty)), e =>
     e instanceof HrError && e.code === "HR_XLSX_INVALID");
 });
+
+test("XLSX rejects unexpected markup instead of silently discarding rows or cells", () => {
+  const base = workbook([
+    header, ["E40","Estela","estela@example.com","Analista","Ops","Centro","2026-02-05"],
+  ]);
+  const sheetPath = "xl/worksheets/sheet1.xml";
+  for (const inserted of [
+    '<row r="3"/>',
+    '</row>',
+    '<unknown/>',
+    '<row r="3"><row r="4"></row></row>',
+  ]) {
+    const modified = {...base};
+    modified[sheetPath] = modified[sheetPath].replace(
+      "</sheetData>", inserted + "</sheetData>");
+    assert.throws(() => previewEmployeeXlsx(zip(modified)), error =>
+      error instanceof HrError && error.code === "HR_XLSX_INVALID",
+      "unexpected markup: " + inserted);
+  }
+  for (const inserted of [
+    '<unexpected/>',
+    '<c r="B2" t="inlineStr"><is><t>hidden</t></is>',
+    '</c>',
+  ]) {
+    const modified = {...base};
+    modified[sheetPath] = modified[sheetPath].replace(
+      "</row></sheetData>", inserted + "</row></sheetData>");
+    assert.throws(() => previewEmployeeXlsx(zip(modified)), error =>
+      error instanceof HrError && error.code === "HR_XLSX_INVALID",
+      "unexpected cell markup: " + inserted);
+  }
+});
