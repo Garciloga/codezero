@@ -26,6 +26,19 @@ async function actingAs(user,fn) {
     throw error;
   }
 }
+async function actingAsAnonymous(fn) {
+  // No JWT user claim is set: verify the anon database role, not a
+  // forged authenticated principal or an already active tenant.
+  await db.exec("begin; set local role anon;");
+  try {
+    const result=await fn();
+    await db.exec("commit");
+    return result;
+  } catch(error) {
+    await db.exec("rollback");
+    throw error;
+  }
+}
 async function verified(label,operation) {
   await operation();
   passed++;
@@ -104,6 +117,20 @@ try {
   ]) {
     await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
   }
+
+  await deniedWithSqlState("anonymous cannot read CRM leads",()=>actingAsAnonymous(()=>db.query(
+    "select id from public.crm_leads"
+  )),"42501");
+  await deniedWithSqlState("anonymous cannot create CRM accounts",()=>actingAsAnonymous(()=>db.query(
+    "insert into public.crm_accounts(organization_id,name,created_by) values($1,'Anónimo',$2)",
+    [orgA,uid(1)]
+  )),"42501");
+  await deniedWithSqlState("anonymous cannot read CRM audit",()=>actingAsAnonymous(()=>db.query(
+    "select id from public.crm_audit"
+  )),"42501");
+  await deniedWithSqlState("anonymous cannot call lead conversion RPC",()=>actingAsAnonymous(()=>db.query(
+    "select public.crm_convert_lead($1,$2)",[orgA,uid(777)]
+  )),"42501");
 
   const lead = (await actingAs(uid(1),()=>db.query(
     "insert into public.crm_leads(organization_id,company_name,contact_name,email,created_by) values($1,'Faro Labs','Ana Vega','ana@example.test',$2) returning id",
