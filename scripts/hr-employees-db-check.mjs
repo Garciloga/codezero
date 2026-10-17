@@ -189,6 +189,9 @@ try {
  await assert.rejects(()=>db.exec("update public.hr_identity_invitation_links set created_at=now()"),
   /HR_HISTORY_IMMUTABLE/);
  checks++;
+ await assert.rejects(()=>db.exec("truncate table public.hr_identity_invitation_links"),
+  /HR_HISTORY_IMMUTABLE/);
+ checks++;
  await db.exec("set role service_role");
  await denied(()=>db.query(
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid)",
