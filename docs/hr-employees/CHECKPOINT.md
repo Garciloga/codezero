@@ -225,3 +225,10 @@ Pendientes: runner funcional / PostgreSQL efímero para ejecutar las cuatro capa
 - `docs/hr-employees/IDENTITY_HANDOFF.md` actualizado para documentar por qué existe la segunda barrera, sin cambios en repositorios/archivos compartidos ni en Supabase QA/producción.
 
 Próximo hito necesario: ejecutar en PostgreSQL desechable los cuatro SQL y las pruebas de roles/trigger/FK; después correr Node/TypeScript/E2E e integrar un adaptador real de Identidad. Si GitHub Actions continúa sin runner, no declarar terminado.
+
+## Continuación — verificación estricta de errores de autorización
+
+- Se reforzó scripts/hr-employees-db-check.mjs para distinguir denegaciones SQLSTATE 42501 de errores arbitrarios. Seis escenarios con rol authenticated/service_role usan ahora deniedPermission: denegación de EXECUTE a HR administrador y denegación directa SELECT/INSERT/UPDATE/DELETE sobre la tabla privada de vínculos de Identidad.
+- Esto evita resultados falsamente positivos si una función no existe, falla un esquema o se rompe un argumento. Los errores esperados por triggers/FK continúan verificándose por separado.
+- El contenido más reciente del script pasó un análisis de sintaxis JavaScript sin ejecutar el script, y los catorce callbacks estructurales SQL/Identidad volvieron a pasar sobre blobs GitHub: 14/14. No equivale a la ejecución PostgreSQL ni a la suite Node.
+- Esta mejora solo afecta pruebas del Frente 2; no se aplicaron migraciones ni se tocó el sistema de Identidad o Supabase compartido.
