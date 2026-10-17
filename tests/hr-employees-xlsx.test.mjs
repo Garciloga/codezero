@@ -209,3 +209,27 @@ test("XLSX rejects XML comments and CDATA that could be misread as employee rows
       error instanceof HrError && error.code === "HR_XLSX_INVALID");
   }
 });
+
+test("XLSX rejects rows outside sheetData and multiple sheetData sections", () => {
+  const basic = workbook([
+    header, ["E30","Mara","mara@example.com","Analista","Ops","Norte","2026-01-03"],
+  ]);
+  const ghost = '<row r="3"><c r="A3" t="inlineStr"><is><t>GHOST</t></is></c></row>';
+  const outside = {...basic};
+  outside["xl/worksheets/sheet1.xml"] =
+    outside["xl/worksheets/sheet1.xml"].replace("</worksheet>", ghost + "</worksheet>");
+  assert.throws(() => previewEmployeeXlsx(zip(outside)), e =>
+    e instanceof HrError && e.code === "HR_XLSX_INVALID");
+
+  const repeated = {...basic};
+  repeated["xl/worksheets/sheet1.xml"] =
+    repeated["xl/worksheets/sheet1.xml"].replace(
+      "</worksheet>", "<sheetData>" + ghost + "</sheetData></worksheet>");
+  assert.throws(() => previewEmployeeXlsx(zip(repeated)), e =>
+    e instanceof HrError && e.code === "HR_XLSX_INVALID");
+
+  const empty = {...basic};
+  empty["xl/worksheets/sheet1.xml"] = "<worksheet><sheetData/></worksheet>";
+  assert.throws(() => previewEmployeeXlsx(zip(empty)), e =>
+    e instanceof HrError && e.code === "HR_XLSX_INVALID");
+});
