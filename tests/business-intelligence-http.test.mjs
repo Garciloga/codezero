@@ -94,3 +94,23 @@ test('trend export is authorized organization-level output, not detailed observa
  const unauthorized=await call(url,async()=>{throw Object.assign(Error('secret'),{status:404})});
  assert.equal(unauthorized.status,404);
 });
+
+test('export refuses mismatched tenant, time window, segment or source before serialization',async()=>{
+ const fixture=generateReport([row()],{organizationId:org,from:'2026-10-01',to:'2026-10-01',source:'simulated'});
+ const badReports=[
+  {...fixture,organizationId:other},
+  {...fixture,source:'live'},
+  {...fixture,bounds:{...fixture.bounds,from:'2026-09-30'}},
+  {...fixture,bounds:{...fixture.bounds,to:'2026-10-02'}},
+  {...fixture,selectedSegment:'other_team'}
+ ];
+ for(const bad of badReports){
+  const response=await call(base+'&mode=simulated&format=csv&scope=detail',async()=>({report:bad}));
+  assert.equal(response.status,503);
+  assert.deepEqual(await response.json(),{error:'REPORT_UNAVAILABLE'});
+  assert.match(response.headers.get('cache-control'),/no-store/);
+ }
+ const matching=await call(base+'&mode=simulated&format=csv&scope=detail');
+ assert.equal(matching.status,200);
+ assert.match(await matching.text(),/MXN_cents/);
+});
