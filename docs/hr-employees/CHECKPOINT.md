@@ -255,3 +255,14 @@ Siguiente bloqueo real: GitHub Actions sigue sin runner. Cuando haya entorno Pos
 - Los cuatro archivos HR SQL permanecen borradores. No se han aplicado a Supabase QA/producción ni hubo merge/deploy.
 
 SIGUIENTE: ejecutar `node --test tests/hr-employees-*.test.mjs` y `node scripts/hr-employees-db-check.mjs` en un runner disponible o sandbox con PGlite, luego typecheck y E2E/Identidad. No certificar terminado sin pruebas reales.
+
+## Continuación 17/oct/2026 — XLSX fail-closed con filas/celdas completas y XML válido
+
+- Se partió del commit verificado `0f80bee64fd45eff88bf3256ec626fa3d02215e4` exclusivamente en `workstream/hr-employees`.
+- Hallazgo reproducible: aun con `sheetData` delimitado, el parser aceptaba `<row r="2"/>`, `</row>` sobrantes y elementos desconocidos; saltaba fragmentos sin avisar. Se verificó el fallo antes de editar. Ahora exige que todo el contenido de `sheetData` sea una sucesión completa de filas XML y que cada fila contenga exclusivamente celdas completas o espacios. Las filas anidadas, cierres adicionales, fragmentos ignorados y celdas truncadas generan `HR_XLSX_INVALID`.
+- `tests/hr-employees-xlsx.test.mjs` incorpora nuevas pruebas para filas autocerradas/anidadas, fragmentos desconocidos y celdas malformadas. Se ejecutó el cuerpo `parseSheet` real extraído de GitHub, con anotaciones TypeScript retiradas y lectura XML simulada: 11/11 escenarios dirigidos PASS. NO es ejecución de `node --test` ni validación de un ZIP real.
+- El decodificador `unescapeXml` ahora rechaza caracteres `&` sin escapar, entidades XML desconocidas, entidades incompletas y `<` literal dentro de valores; mantiene entidades escapadas válidas. Se verificaron 9/9 casos sobre el cuerpo exacto de `unescapeXml` obtenido de GitHub. La sintaxis del archivo de pruebas XLSX se compiló en JS aislado sin ejecutar las pruebas.
+- `readXml` ahora usa `TextDecoder('utf-8',{fatal:true})`: bytes malformados se rechazan y no se convierten silenciosamente en caracteres de sustitución. El fixture `zip` de pruebas acepta ahora buffers de bytes e incluye una prueba con un archivo ZIP de CRC correcto que contiene UTF-8 inválido. Se ejecutaron 5/5 verificaciones locales Node del decodificador y expresión de entidades. No se ha ejecutado la prueba ZIP completa.
+- Los cuatro SQL se mantienen como borradores sin aplicar; no hubo despliegues, merges, cambios en otros frentes ni escrituras de Supabase.
+
+Próximos requisitos de certificación: runner GitHub operativo, `node --test`, PGlite de los cuatro SQL, TypeScript y E2E multiempresa/Identidad. No marcar el Frente 2 como terminado hasta verificar esas pruebas.
