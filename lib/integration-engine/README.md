@@ -407,6 +407,41 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Full native Node / real two-session PostgreSQL concurrency / authenticated
   route and vault E2E gates remain open.
 
+## Webhook cancellation and strict outbound request boundary — 2026-10-17
+
+- `makeOutboundWebhookHandler` now accepts the `AbortSignal` supplied
+  by the integration engine and combines it with a bounded per-request
+  timeout using Node 22 `AbortSignal.any`. Before any policy, vault or
+  network interaction, already-cancelled work is rejected. Cancellation
+  arriving while authorization/secret resolution is pending is checked
+  again before the next privileged operation.
+- For an in-flight request the combined signal is passed to the HTTPS
+  transport. Cancellation is reported as sanitized `ACTION_CANCELLED`
+  with `retryable:true`; late successful responses do **not** turn
+  cancelled work into a successful settlement. This is cooperative
+  cancellation, not a guarantee that a remote provider did not already
+  process the request; downstream idempotency remains mandatory.
+- `makeIncomingWebhookConsumer` now rejects malformed tenant IDs or an
+  actor/tenant mismatch **before** loading tenant signing keys from the
+  resolver. The trusted host must still supply and authenticate the actor.
+- The Node-only pinned HTTPS transport allows exactly the application
+  JSON content type, a valid Garciloga signature header, idempotency key,
+  and optional bounded event ID. It refuses unknown headers including
+  Authorization, Cookie, Proxy-Authorization and X-Forwarded-For, as well
+  as duplicate names, CRLF/control bytes and malformed signature
+  values. The connection and DNS safeguards remain in place.
+- An isolated header-validation regression initially failed because of
+  over-escaped regular expressions; the code was corrected and the
+  **entire affected behavioral harnesses re-ran PASS: 14/14 webhook and
+  9/9 HTTPS tests** against the latest GitHub sources. HMAC, URL, TLS and
+  HTTP transport were simulated in those harnesses; **not a native full
+  Node or live TLS integration certification**.
+- A separate **native Node 22 API check passed** confirming that
+  `AbortSignal.any` propagates an aborted worker signal. It did not
+  execute the private repository's entire test suite.
+- No production/live credential access, connector deployment, other
+  workstream edits, or QA schema mutation occurred in this cycle.
+
 ## Verification
 
 - Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
