@@ -97,3 +97,34 @@ test("handler constructor requires independent authentication and mutation prote
     admin:stub,resolveContext:async()=>({}),
   }),{code:"INVALID_CONFIG"});
 });
+
+test("HTTP facade hides unknown upstream error codes and maps safe connector conflicts",async()=>{
+ const stub={
+   overview:async()=>{throw Object.assign(new Error("vault refused"),{
+     code:"VAULT_SECRET_ACCESS_TOKEN_123456",
+   })},
+   installations:async()=>[],retryRun:async()=>{},
+   upsertWorkflow:async()=>{},configureConnector:async()=>{},
+   disableConnector:async()=>{},
+ };
+ const adapter=createIntegrationAdminHttpHandler({
+   admin:stub,resolveContext:async()=>({tenantId:"qa-org-a"}),
+   verifyMutationRequest:async()=>true,
+ });
+ const rejected=await adapter({method:"GET",operation:"overview"});
+ assert.equal(rejected.status,500);
+ assert.deepEqual(JSON.parse(rejected.body),{error:"INTERNAL_ERROR"});
+ assert.equal(rejected.body.includes("VAULT_SECRET"),false);
+ stub.overview=async()=>{throw Object.assign(new Error("stale"),{
+   code:"VERIFICATION_STALE",
+ })};
+ const stale=await adapter({method:"GET",operation:"overview"});
+ assert.equal(stale.status,409);
+ assert.deepEqual(JSON.parse(stale.body),{error:"VERIFICATION_STALE"});
+ stub.overview=async()=>{throw Object.assign(new Error("not configured"),{
+   code:"INVALID_CONFIG",
+ })};
+ const config=await adapter({method:"GET",operation:"overview"});
+ assert.equal(config.status,500);
+ assert.deepEqual(JSON.parse(config.body),{error:"INTERNAL_ERROR"});
+});
