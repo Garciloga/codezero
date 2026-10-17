@@ -87,6 +87,8 @@ test("invalid timeout policy fails closed before checking out connection",async(
   {statementTimeoutMs:3000,lockTimeoutMs:5000},
   {statementTimeoutMs:1000000,lockTimeoutMs:1},
   {statementTimeoutMs:3000,lockTimeoutMs:1.1},
+  {statementTimeoutMs:3000,lockTimeoutMs:30,acquireTimeoutMs:0},
+  {statementTimeoutMs:3000,lockTimeoutMs:30,acquireTimeoutMs:30001},
  ]) {
   assert.throws(()=>createPostgresPoolClient(pool,config),{code:"INVALID_CONFIG"});
  }
@@ -111,4 +113,31 @@ test("standalone SQL failures also receive timeout policy, rollback and release"
   const policy=calls.find(c=>c.sql?.startsWith("SELECT set_config("));
   assert.deepEqual(policy.args,["1500ms","300ms"]);
   assert.equal(calls.filter(c=>c.where==="pool").length,0);
+});
+
+test("pool checkout times out and releases a late-arriving client as broken",async()=>{
+ let complete;
+ const released=[];
+ const pool={
+  async query(){throw Error("pool.query must not be used")},
+  connect(){return new Promise(resolve=>{complete=resolve})},
+ };
+ const adapter=createPostgresPoolClient(pool,{acquireTimeoutMs:50});
+ await assert.rejects(adapter.query("SELECT 1"),{code:"DB_ACQUIRE_TIMEOUT"});
+ const client={
+  query:async()=>{throw Error("late connection must not execute SQL")},
+  release(broken){released.push(broken)},
+ };
+ complete(client);
+ // Flush the late checkout continuation without sleeping.
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ assert.deepEqual(released,[true]);
+});
+
+test("pool checkout rejects invalid client without leaking a checked-out connection",async()=>{
+ const released=[];
+ const pool={query:async()=>({rows:[]}),
+  connect:async()=>({release(broken){released.push(broken)}})};
+ await assert.rejects(createPostgresPoolClient(pool).query("SELECT 1"),{code:"INVALID_DB"});
+ assert.deepEqual(released,[true]);
 });
