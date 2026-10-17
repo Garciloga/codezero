@@ -25,13 +25,13 @@ test('runner loads the exact un-applied migration rather than rewriting its func
 });
 test('runner uses two independent psql processes to race duplicate revocations',()=>{
   assert.match(src,/execFile\('psql'/);
-  assert.match(src,/Promise\.allSettled\(\[promiseA,promiseB\]\)/);
-  assert.match(src,/exactlyOne\('simultaneous revocations',\(\)=>revoke\(FIRST\),\(\)=>revoke\(FIRST\)\)/);
+  assert.match(src,/const pair=await Promise\.all\(\[promiseA,promiseB\]\)/);
+  assert.match(src,/exactlyOne\('simultaneous revocations',\(\)=>revoke\(FIRST\),\(\)=>revoke\(FIRST\),\['INVITATION_UNAVAILABLE'\]\)/);
   assert.match(src,/assert\.equal\(await audit\(FIRST\),1\)/);
 });
 test('runner races a synthetic accept against revoke without confusing it for real provider E2E',()=>{
   assert.match(src,/identity_ci_accept/);
-  assert.match(src,/exactlyOne\('accept competing with revoke',\(\)=>accept\(SECOND\),\(\)=>revoke\(SECOND\)\)/);
+  assert.match(src,/exactlyOne\('accept competing with revoke',\(\)=>accept\(SECOND\),\(\)=>revoke\(SECOND\),\['INVITATION_UNAVAILABLE','NO_LONGER_PENDING'\]\)/);
   assert.match(src,/assert\.equal\(await audit\(SECOND\),1\)/);
   assert.match(src,/synthetic lock-order equivalent/);
 });
@@ -42,7 +42,7 @@ test('runner crosses expiration boundary while revocation waits for a database l
   assert.match(src,/pg_stat_activity where datname='identity_access_ci'/);
   assert.match(src,/assert\.equal\(holding,true/);
   assert.match(src,/expires_at > clock_timestamp\(\)/);
-  assert.match(src,/assert\.equal\(expiryOutcome\.ok,false/);
+  assert.match(src,/assertExpectedPgConflict\(expiryOutcome,\['INVITATION_UNAVAILABLE'\]\)/);
   assert.match(src,/assert\.equal\(await audit\(EXPIRING\),0\)/);
 });
 
@@ -57,10 +57,25 @@ test('race RPCs run under invoker service_role permissions, never fixture superu
 });
 test('a lock holder must be observed before clients are started, and both wait in pg_stat_activity',()=>{
   const first=src.indexOf('const blocker=await beginOrganizationBlock();');
-  const second=src.indexOf('const promiseA=startA(),promiseB=startB();');
+  const second=src.indexOf('const promiseA=capture(startA),promiseB=capture(startB);');
   const third=src.indexOf('await lockedSessions(2,label);');
   assert.ok(first>0 && second>first && third>second);
   assert.match(src,/wait_event='PgSleep'/);
   assert.match(src,/wait_event_type='Lock'/);
   assert.match(src,/const release=await blocker/);
+});
+
+test('runner classifies specific invitation conflicts and does not count arbitrary PostgreSQL failures',()=>{
+  assert.match(src,/assertPgRaceResult\(pair,expectedConflicts\)/);
+  assert.match(src,/assertExpectedPgConflict\(expiryOutcome,\['INVITATION_UNAVAILABLE'\]\)/);
+  assert.doesNotMatch(src,/pair\.filter\(x=>x\.status==='rejected'\)\.length/);
+  assert.doesNotMatch(src,/expiryOutcome\.ok,false/);
+});
+test('both contenders are captured immediately and drained when the lock observation fails',()=>{
+  assert.match(src,/const capture=start=>Promise\.resolve\(\)\.then\(start\)\.then\(/);
+  assert.match(src,/reason=>\(\{status:'rejected',reason\}\)/);
+  assert.match(src,/try \{ await lockedSessions\(2,label\); \} catch\(error\) \{ observationError=error; \}/);
+  assert.match(src,/const release=await blocker;/);
+  assert.match(src,/const pair=await Promise\.all\(\[promiseA,promiseB\]\)/);
+  assert.match(src,/if \(observationError\) throw observationError/);
 });

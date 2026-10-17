@@ -9,7 +9,7 @@ import {promisify} from 'node:util';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {isolatedPgEnvironment, awaitPgObservation} from '../lib/identity-access/isolated-postgres-runner.mjs';
+import {isolatedPgEnvironment, awaitPgObservation, assertPgRaceResult, assertExpectedPgConflict} from '../lib/identity-access/isolated-postgres-runner.mjs';
 const execFile=promisify(execFileCallback);
 // Fail before any database process is started; sanitize all inherited libpq settings.
 const env=isolatedPgEnvironment();
@@ -42,16 +42,22 @@ async function beginOrganizationBlock(seconds=6) {
   assert.equal(holding,true,'blocking transaction must hold the organization row lock');
   return blocker;
 }
-async function exactlyOne(label,startA,startB) {
+async function exactlyOne(label,startA,startB,expectedConflicts) {
   const blocker=await beginOrganizationBlock();
-  // Both independent processes must visibly wait on the row lock before release.
-  const promiseA=startA(),promiseB=startB();
-  await lockedSessions(2,label);
+  // Capture errors immediately, avoiding unhandled rejections during the lock poll.
+  const capture=start=>Promise.resolve().then(start).then(
+    value=>({status:'fulfilled',value}),
+    reason=>({status:'rejected',reason})
+  );
+  const promiseA=capture(startA),promiseB=capture(startB);
+  let observationError=null;
+  try { await lockedSessions(2,label); } catch(error) { observationError=error; }
+  // Always drain both attempts and the blocker, even if the observation failed.
   const release=await blocker;
-  if(!release.ok)throw release.error;
-  const pair=await Promise.allSettled([promiseA,promiseB]);
-  assert.equal(pair.filter(x=>x.status==='fulfilled').length,1,label+': exactly one wins');
-  assert.equal(pair.filter(x=>x.status==='rejected').length,1,label+': exactly one conflicts');
+  const pair=await Promise.all([promiseA,promiseB]);
+  if (observationError) throw observationError;
+  if (!release.ok) throw release.error;
+  assertPgRaceResult(pair,expectedConflicts);
   console.log('PASS',label);
 }
 async function audit(invitation) {
@@ -104,24 +110,26 @@ await sql(`create function public.identity_ci_accept(p_invite uuid,p_actor uuid)
    update public.organization_invitations set accepted_user_id=p_actor,accepted_at=clock_timestamp() where id=p_invite;
    insert into public.organization_audit_log(organization_id,actor_id,action,metadata) values(invited.organization_id,p_actor,'invitation_accepted',jsonb_build_object('invitation',p_invite));
  end $f$;`);
-await exactlyOne('simultaneous revocations',()=>revoke(FIRST),()=>revoke(FIRST));
+await exactlyOne('simultaneous revocations',()=>revoke(FIRST),()=>revoke(FIRST),['INVITATION_UNAVAILABLE']);
 assert.equal(await audit(FIRST),1);
 assert.equal(await sql(`select count(*) from public.organization_invitations where id='${FIRST}' and revoked_at is not null and accepted_at is null`),'1');
-await exactlyOne('accept competing with revoke',()=>accept(SECOND),()=>revoke(SECOND));
+await exactlyOne('accept competing with revoke',()=>accept(SECOND),()=>revoke(SECOND),['INVITATION_UNAVAILABLE','NO_LONGER_PENDING']);
 assert.equal(await audit(SECOND),1);
 assert.equal(await sql(`select count(*) from public.organization_invitations where id='${SECOND}' and (accepted_at is not null) <> (revoked_at is not null)`),'1');
 // Hold the org row across the expiration boundary in a DIFFERENT session.
 // A revocation using now() would incorrectly accept the transaction-start time.
 await sql(`update public.organization_invitations set expires_at=clock_timestamp()+interval '4 seconds' where id='${EXPIRING}'`);
 const blocker=await beginOrganizationBlock();
-const attempt=revoke(EXPIRING).then(()=>({ok:true}),()=>({ok:false}));
+const attempt=revoke(EXPIRING).then(
+  value=>({status:'fulfilled',value}),reason=>({status:'rejected',reason})
+);
 await lockedSessions(1,'expiration race');
 assert.equal(await sql(`select expires_at > clock_timestamp() from public.organization_invitations where id='${EXPIRING}'`),'t',
   'the revocation must be waiting BEFORE invitation expiry');
 const release=await blocker;
 if(!release.ok)throw release.error;
 const expiryOutcome=await attempt;
-assert.equal(expiryOutcome.ok,false,'expired invitation must fail even if transaction started before expiration');
+assertExpectedPgConflict(expiryOutcome,['INVITATION_UNAVAILABLE']);
 assert.equal(await audit(EXPIRING),0);
 assert.equal(await sql(`select count(*) from public.organization_invitations where id='${EXPIRING}' and revoked_at is null`),'1');
 console.log('PASS expired while waiting for organization lock');
