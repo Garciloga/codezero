@@ -36,6 +36,9 @@ const event={id:ids.event,type:'invoice.paid',livemode:false,
  data:{object:{object:'invoice',id:ids.invoice,livemode:false}}};
 const rawBody=JSON.stringify(event),signature='t=1234567890,v1=mock-signed',webhookSecret='whsec_mock_only';
 const prices={starter:ids.price,pro:'price_pro_pipeline123'};
+const taxPolicy={kind:'mx_standard_iva_16',organizationId:intent.organizationId,
+ subscriptionId:ids.subscription,periodStart:intent.effectiveAt,
+ currency:'mxn',rateBasisPoints:1600,approvedByBackend:true};
 function harness(overrides={}){
  const calls=[];
  const invoiceValue=overrides.invoice??paidInvoice;
@@ -58,6 +61,11 @@ function harness(overrides={}){
   assert.deepEqual(key,{subscriptionId:ids.subscription,customerId:ids.customer,scheduleId:ids.schedule});
   if(overrides.lookupError)throw Error('intent-db-unavailable');
   return Object.hasOwn(overrides,'intent')?overrides.intent:intent;
+ },findApprovedStandardMxRenewalTax:async key=>{
+  calls.push('tax');
+  assert.deepEqual(key,{organizationId:intent.organizationId,subscriptionId:ids.subscription,periodStart:intent.effectiveAt});
+  if(overrides.taxLookupError)throw Error('tax-db-unavailable');
+  return Object.hasOwn(overrides,'taxPolicy')?overrides.taxPolicy:taxPolicy;
  }};
  const input={verifier,stripe,lookup,rawBody,stripeSignature:signature,stripeWebhookSecret:webhookSecret,
   approvedPriceIds:overrides.prices??prices,verifiedClock:overrides.clock??(()=>'2026-10-16T12:00:00.000Z')};
@@ -66,11 +74,14 @@ function harness(overrides={}){
 test('valid signed Test renewal yields locked DB revalidation evidence, never write permission',async()=>{
  const {input,calls}=harness();
  const result=await prepareStripeTestRenewalReceipt(input);
- assert.deepEqual(calls,['verify','invoice','subscription','schedule','payment','intent']);
+ assert.deepEqual(calls,['verify','invoice','subscription','schedule','payment','intent','tax']);
  assert.equal(result.kind,'stripe_test_paid_renewal_ready_for_locked_revalidation');
  assert.equal(result.targetSeats,5);assert.equal(result.organizationId,intent.organizationId);
  assert.equal(result.invoiceId,ids.invoice);assert.equal(result.paidBaseCents,124500);
  assert.equal(result.paidTaxCents,19920);assert.equal(result.applyStripe,false);
+ assert.equal(result.taxKind,'mx_standard_iva_16');assert.equal(result.taxRateBasisPoints,1600);
+ assert.equal(result.expectedIvaCents,19920);assert.equal(result.requiresCfdiVerification,true);
+ assert.equal(result.mayIssueCfdi,false);
  assert.equal(result.mayWriteDatabase,false);assert.equal(result.mayMutateStripe,false);
  assert.equal(result.requiresLockedOrderOrgIntentRevalidation,true);
  assert.equal(result.requiresCurrentSeatAndReservationCheck,true);
@@ -135,7 +146,7 @@ test('DB lookup failure propagates instead of ACK or default authorization',asyn
  await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'intent-db-unavailable'});
 });
 test('missing trusted backend lookup and approved prices block even signature check',async()=>{
- for(const edit of [{lookup:null},{approvedPriceIds:null}]){
+ for(const edit of [{lookup:null},{approvedPriceIds:null},{lookup:{findScheduledForPaidStripeRenewal:input=>intent}}]){
   const {input,calls}=harness();
   await assert.rejects(prepareStripeTestRenewalReceipt({...input,...edit}),{message:'BILLING_TRUSTED_DEPENDENCIES_REQUIRED'});
   assert.equal(calls.length,0);
@@ -145,4 +156,37 @@ test('test marker is necessary, never allow a live gateway',async()=>{
  const {input,calls}=harness({mode:'live'});
  await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'SIGNED_TEST_RENEWAL_REQUIRED'});
  assert.deepEqual(calls,['verify']);
+});
+
+
+test('zero tax invoice with the correct paid total is rejected under approved 16% policy',async()=>{
+ const zero={...paidInvoice,total:124500,amount_paid:124500,total_taxes:[],
+  payments:{...paidInvoice.payments,data:[{...paidInvoice.payments.data[0],amount_paid:124500}]}};
+ const {input}=harness({invoice:zero,paymentIntent:{...paymentIntent,amount_received:124500}});
+ await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'BILLING_PAID_IVA_MISMATCH'});
+});
+test('wrong tax percent, missing approval or missing policy never validates receipt',async()=>{
+ for(const invalid of [null,{...taxPolicy,rateBasisPoints:0},
+  {...taxPolicy,approvedByBackend:false},{...taxPolicy,kind:'mx_exempt'}]){
+  const {input}=harness({taxPolicy:invalid});
+  await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'BILLING_TAX_POLICY_REVIEW_REQUIRED'});
+ }
+});
+test('tax policy from another organization, subscription or cycle fails closed',async()=>{
+ for(const mismatch of [{organizationId:'a9320ea2-b35c-42fa-89de-e133ebba6ed7'},
+  {subscriptionId:'sub_wrong12345'},
+  {periodStart:'2026-11-15T00:00:00.000Z'}]){
+  const {input}=harness({taxPolicy:{...taxPolicy,...mismatch}});
+  await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'BILLING_TAX_POLICY_OWNER_MISMATCH'});
+ }
+});
+test('tax resolver errors propagate without releasing entitlements',async()=>{
+ const {input,calls}=harness({taxLookupError:true});
+ await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'tax-db-unavailable'});
+ assert.equal(calls.at(-1),'tax');
+});
+test('a wrong Stripe price is rejected before fetching fiscal approval',async()=>{
+ const {input,calls}=harness({prices:{starter:'price_wrong12345',pro:prices.pro}});
+ await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'RENEWAL_LINE_MISMATCH'});
+ assert.equal(calls.includes('tax'),false);
 });
