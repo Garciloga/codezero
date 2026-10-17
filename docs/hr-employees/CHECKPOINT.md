@@ -266,3 +266,15 @@ SIGUIENTE: ejecutar `node --test tests/hr-employees-*.test.mjs` y `node scripts/
 - Los cuatro SQL se mantienen como borradores sin aplicar; no hubo despliegues, merges, cambios en otros frentes ni escrituras de Supabase.
 
 Próximos requisitos de certificación: runner GitHub operativo, `node --test`, PGlite de los cuatro SQL, TypeScript y E2E multiempresa/Identidad. No marcar el Frente 2 como terminado hasta verificar esas pruebas.
+
+## Continuación 17/oct/2026 — una sola interpretación por celda XLSX
+
+- HEAD inicial verificado: `e4e3c6554a4c181b02e571bfc571befe29def036`. Trabajo aislado exclusivamente en `workstream/hr-employees`.
+- Vulnerabilidad reproducida antes de aplicar el arreglo: `parseSheet` aceptaba una celda inlineStr con `<extra>HIDDEN</extra>` después de `<is>`, y aceptaba una celda de cadenas compartidas con dos etiquetas `<v>`, eligiendo silenciosamente el primer valor. También `Number('')===0` permitía mapear una referencia compartida vacía al índice cero.
+- `lib/hr-employees/xlsx.ts`: la carga de celda solo puede ser una estructura `<is>...</is>` en `inlineStr` o un único `<v>...</v>` para los demás tipos. En inlineStr solo se admiten nodos de texto `<t>` y runs `<r>`; los fragmentos residuales se rechazan. Los índices de cadenas compartidas deben existir, contener solamente dígitos y representar enteros seguros. No se ignoran payloads contradictorios.
+- `tests/hr-employees-xlsx.test.mjs`: nuevos adversarios de `<v>` repetido, índice compartido ausente o vacío, contenido desconocido dentro/fuera de `<is>` y resultado positivo de texto enriquecido válido con varios `<r>`.
+- Se ejecutó el cuerpo real `parseSheet` de GitHub con anotaciones de tipos TS retiradas y dependencias XML simuladas: 10/10 comprobaciones positivas/negativas PASS. Son pruebas dirigidas sin ZIP real, no equivalen a `node --test`, typecheck ni E2E.
+- Verificación transversal de permisos, solo lectura: `lib/company-server.ts` establece `session.manager` cuando el rol es `owner` o `admin`, lo que coincide con `public.hr_can_administer` en `20261016_hr_records.DRAFT.sql`. No se cambió este dominio compartido.
+- Supabase QA, producción, Stripe, Identidad y otros nueve frentes siguen intactos. Los cuatro SQL de RR. HH. permanecen DRAFT, sin ejecutar ni desplegar.
+
+PENDIENTE: GitHub runner funcional o Postgres/Node aislados para pruebas PGlite, suites HR completas, TypeScript y E2E con adaptador Identity confiable. No certificar Frente 2 hasta entonces.
