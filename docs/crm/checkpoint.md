@@ -525,3 +525,26 @@ El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**;
 1. Ejecutar las seis migraciones en PostgreSQL/PGlite **desechable y autorizado**; confirmar integridad, RLS, conversiones, 26 rechazos SQLSTATE y consulta de catálogos. Corregir solo errores reales.
 2. Medir `EXPLAIN (ANALYZE, BUFFERS)` del histórico en datos representativos para decidir si los índices nuevos aportan ventaja; sin suponer que siempre serán seleccionados.
 3. Completar typecheck/build/E2E de autenticación, aislamiento multiempresa, cuentas, pipeline, auditoría y exportaciones antes de integrar en la Zona de abordaje autorizada.
+
+## Continuación CRM · rollback transaccional y autorización RPC revocada (2026-10-17)
+
+### Recuperación verificable y aislamiento
+- Punto de partida: `6c7a34d0257a7ae4dd8e12756820d44561add613`, 159 commits ahead de `main`, 0 behind, 37 rutas CRM.
+- Se trabaja solo en `workstream/crm-enterprise`, sin cambios en `main`, PR #76, producción, QA compartida, Stripe Live ni otros frentes.
+- No se desplegó ni se aplicaron migraciones a entornos remotos.
+
+### Pruebas nuevas de integridad y seguridad
+1. **Rollback real de conversión fallida (caso preparado, pendiente PostgreSQL):** `scripts/crm-db-check.mjs` inserta un lead de prueba en la organización A, registra el número inicial de cuentas/contactos, instala temporalmente en la base desechable un trigger de prueba que lanza `P0001` exclusivamente al crear el contacto con un nombre distintivo, invoca `crm_convert_lead` y exige rollback completo. Después elimina el trigger/función temporal y comprueba que el lead continúe `new`, sin `converted_account_id` ni `converted_at`, y que no aparezcan cuentas o contactos nuevos. **Importante:** la falla ocurre en la segunda inserción, cuando la cuenta ya se había insertado dentro de la misma transacción; comprueba ausencia de datos parciales al fallar.
+2. **RPC protegido frente a revocación:** se añadieron negaciones `42501` de `public.crm_convert_lead` para un usuario con membresía desactivada y otro con correo sin confirmar, probando el chequeo de `crm_private.crm_access` antes de realizar escrituras. Complementa las pruebas existentes de consulta/inserción y roles.
+3. `tests/crm-lead-details.test.mjs` incorpora un contrato de la inyección controlada y verificaciones de rollback para estado del lead y conteos de registros.
+4. `tests/crm-sqlstate.test.mjs` exige ahora un mínimo de **29 casos de rechazo con SQLSTATE explícito**, incluido `P0001` de la falla inyectada y `42501` de los dos RPC revocados.
+
+### Resultados reproducibles de este ciclo
+- **10/10 comprobaciones focalizadas PASS** en V8 sobre los archivos actuales de GitHub: 6 contratos del flujo de lead y 4 de SQLSTATE/permisos.
+- El cuerpo de `scripts/crm-db-check.mjs` pasó análisis de sintaxis JavaScript con envoltura async tras retirar imports exclusivamente en memoria. No demuestra semántica PostgreSQL.
+- El contenedor actual tiene Node 22, pero no tiene `@electric-sql/pglite`, binarios de PostgreSQL ni paquete precargado o caché npm pertinente; la red del contenedor no permite instalarlo.
+- **No se ejecutaron todavía las 29 denegaciones ni el rollback inyectado en PostgreSQL**. No se ejecutaron `npm run typecheck`, `npm run build` ni E2E. No certificar integración o 100%.
+
+### Siguiente puerta P0
+- En checkout aislado con dependencias: ejecutar `node scripts/crm-test.mjs --database` para validar de verdad SQLSTATE, atomicidad, vistas security_invoker, RLS tenant A/B, invalidación de rol y confidencialidad.
+- A continuación `npm run typecheck`, `npm run build`, E2E de CRM; solo entonces entregar a la Zona de abordaje bajo autorización.
