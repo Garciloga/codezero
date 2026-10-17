@@ -75,3 +75,19 @@ test("CRM audit page avoids actor identities and audit SQL only persists allowli
   assert.match(sql,/where old_values->field_name is distinct from new_values->field_name/);
   assert.doesNotMatch(sql,/array\[[^\]]*'email'|'notes'/);
 });
+
+test("audit CSV export is tenant-scoped and excludes identities and raw change payloads",()=>{
+  const api=readFileSync("app/api/crm/report/route.ts","utf8");
+  const dashboard=readFileSync("app/crm/page.tsx","utf8");
+  assert.match(api,/audit:\s*\["id","entity_id","entity_type","event_type","occurred_at"\]/);
+  assert.match(api,/audit:"crm_audit"/);
+  assert.match(api,/report==="audit" \? "occurred_at" : "created_at"/);
+  assert.match(api,/crmCanRead\(member\.data\.role\)/);
+  assert.match(api,/\.eq\("organization_id",org\)/);
+  assert.match(api,/\.range\(from,from\+PAGE_SIZE-1\)/);
+  assert.match(api,/PAGE_SIZE = 500/);
+  assert.match(api,/"Cache-Control":"private, no-store, max-age=0"/);
+  assert.match(dashboard,/<option value="audit">Auditoría \(sin actores ni detalles de cambios\)<\/option>/);
+  const columns=api.match(/audit:\s*\[([^\]]+)\]/)?.[1]??"";
+  assert.doesNotMatch(columns,/actor_id|changes|email|notes|created_by|summary/);
+});
