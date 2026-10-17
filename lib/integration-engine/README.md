@@ -279,6 +279,45 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   This QA query-level check does not by itself prove two-worker contention,
   remote-provider idempotency, or exactly-once delivery.
 
+## PostgreSQL transaction limits and true-contention preparation — 2026-10-16
+
+- `pg-pool-client.mjs` applies transaction-local PostgreSQL
+  `statement_timeout` (default **15s**) and `lock_timeout` (default
+  **3s**) using parameterized `set_config(...,true)` on the checked-out
+  connection. Settings do not escape a committed/rolled-back transaction or
+  alter the global database, role or another tenant's session.
+- The adapter now routes **standalone queries through a bounded transaction**,
+  not bare `pool.query()`. This covers settlement, reads and updates as well
+  as atomic ingest and queue operations. `runtime.mjs` exposes the
+  `postgresTimeouts` option to trusted callers and rejects attempts to
+  apply that option to an unrelated injected DB adapter.
+- **8/8** adapter tests and **5/5** runtime tests passed in an isolated V8
+  verification harness using the exact fetched branch code and mocked
+  connection clients. Real PostgreSQL QA independently confirmed that
+  `set_config('statement_timeout','15000ms',true)` and
+  `set_config('lock_timeout','3000ms',true)` yielded **15s / 3s** within a
+  reversible transaction. These are not native Node end-to-end tests.
+- `qa-contention.mjs` now tests the **actual production atomic
+  `WITH due ... UPDATE ... FOR UPDATE SKIP LOCKED ... RETURNING` claim**
+  rather than a simplified SELECT. It opens two distinct PostgreSQL
+  sessions, binds tenant IDs, uses transaction-local 6s/2s safeguards and
+  rolls back/deletes QA fixtures. `tests/integration-qa-contention.test.mjs`
+  passed **4/4** isolated tests, including a strict source-level assertion
+  preventing divergence from `postgres-store.mjs`. PostgreSQL QA accepted
+  and planned the exact six-parameter claim query with `PREPARE/EXPLAIN`.
+- **Still not proven:** two truly simultaneous external PostgreSQL
+  connections and the full native `node --test` suite. The connected SQL
+  interface does not retain independent session transactions across calls;
+  no unrestricted production credentials or hosted QA connection string
+  were accessed. Do not enable live connectors or certify the module until
+  the authenticated QA runtime supplies an approved pool of at least two
+  connections and executes the concurrency probe.
+- Connection acquisition timeout and `pg.Pool` configuration are owned by
+  the infrastructure workstream; statement timeouts begin only after a
+  checked-out client runs the bounded SQL. The current repository package
+  does **not** declare `pg` as a dependency; an approved driver integration
+  is still outstanding. No global dependency files were changed.
+
 ## Verification
 
 - Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
