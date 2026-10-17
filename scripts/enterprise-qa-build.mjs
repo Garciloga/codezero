@@ -8,6 +8,7 @@ const suites = [
   'tests/enterprise-qa-public-indexing.test.mjs',
   'tests/enterprise-qa-browser-access.test.mjs',
   'tests/enterprise-qa-cross-browser.test.mjs',
+  'tests/enterprise-qa-visitor-security.test.mjs',
   'tests/company-invitation-acceptance.test.mjs',
   'tests/stripe-test-readiness.test.mjs',
 ];
