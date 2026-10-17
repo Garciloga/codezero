@@ -29,7 +29,13 @@ test("transactions use one checked-out client and commit before release", async 
   assert.deepEqual(calls[3].args,["tenant-a"]);
   assert.equal(calls[5].broken,false);
   await db.query("SELECT 1");
-  assert.equal(calls.at(-1).where,"pool");
+  assert.deepEqual(calls.slice(-6).map(c=>c.sql ?? c.where),[
+    "connect","BEGIN",
+    "SELECT set_config('statement_timeout', $1::text, true), set_config('lock_timeout', $2::text, true)",
+    "SELECT 1","COMMIT","release",
+  ]);
+  assert.equal(calls.at(-1).where,"release");
+  assert.equal(calls.filter(c=>c.where==="pool").length,0);
 });
 
 test("callback errors roll back and never commit", async () => {
@@ -93,4 +99,16 @@ test("configuration query failure rolls back before releasing connection",async(
  await assert.rejects(createPostgresPoolClient(pool).transaction(async()=>{}),/simulated SQL error/);
  assert.deepEqual(calls.map(c=>c.sql??c.where),["connect","BEGIN",sql,"ROLLBACK","release"]);
  assert.equal(calls.at(-1).broken,false);
+});
+
+test("standalone SQL failures also receive timeout policy, rollback and release",async()=>{
+  const {pool,calls}=setup({failAt:"SELECT broken"});
+  const db=createPostgresPoolClient(pool,{statementTimeoutMs:1500,lockTimeoutMs:300});
+  await assert.rejects(db.query("SELECT broken"),/simulated SQL error/);
+  assert.equal(calls.some(c=>c.sql==="ROLLBACK"),true);
+  assert.equal(calls.at(-1).where,"release");
+  assert.equal(calls.at(-1).broken,false);
+  const policy=calls.find(c=>c.sql?.startsWith("SELECT set_config("));
+  assert.deepEqual(policy.args,["1500ms","300ms"]);
+  assert.equal(calls.filter(c=>c.where==="pool").length,0);
 });
