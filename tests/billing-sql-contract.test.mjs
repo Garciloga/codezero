@@ -215,3 +215,18 @@ test('manual release RPC cannot unlock reserved seats without a fresh, tenant-bo
  for(const needle of ['RECONCILIATION_EVIDENCE_STALE','RECONCILIATION_OWNER_MISMATCH','billing_release_reconciled_seat_reduction','SCHEDULE_VERIFIED_RELEASED'])
   assert.ok(dbTests.includes(needle),needle);
 });
+
+
+test('renewal receipt revalidates occupancy under organization lock before downgrading order',()=>{
+ const orgLock=receipt.indexOf('where id=v_org for update');
+ const replay=receipt.indexOf("if v_receipt.stripe_event_id is not null then");
+ const inactive=receipt.indexOf("then raise exception 'RENEWAL_ORGANIZATION_INACTIVE'");
+ const capacity=receipt.indexOf('if public.company_seat_usage(v_org)>v_intent.target_seats');
+ const reject=receipt.indexOf("then raise exception 'RENEWAL_CAPACITY_EXCEEDED'");
+ const orderUpdate=receipt.indexOf('update public.company_seat_orders');
+ assert.ok(orgLock>=0&&replay>orgLock&&inactive>replay&&capacity>inactive&&
+           reject>capacity&&orderUpdate>reject);
+ assert.ok(dbTests.includes("insert into public.billing_test_reservations values ($1,1)"));
+ assert.ok(dbTests.includes("'RENEWAL_CAPACITY_EXCEEDED'"));
+ assert.ok(dbTests.includes("'RENEWAL_ORGANIZATION_INACTIVE'"));
+});
