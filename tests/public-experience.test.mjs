@@ -1006,3 +1006,44 @@ test("browser QA treats broken same-origin scripts, styles and fonts as failures
   assert.match(qa, /phase: "asset-http"/);
   assert.match(docs, /asset-http/);
 });
+
+
+test("QA browser event handlers classify console and broken first-party assets without leaking messages", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const script = file(area + "qa/browser-smoke.mjs");
+  function handler(event) {
+    const expression = new RegExp('page\\.on\\("' + event + '", (\\w+) => \\{([\\s\\S]*?)\\n    \\}\\);');
+    const match = script.match(expression);
+    assert.ok(match, "Expected " + event + " listener");
+    return "(" + match[1] + " => {" + match[2] + "})";
+  }
+  const report = { errors: [] };
+  const context = {
+    engine: "chromium", currentPath: "/garciloga/demo",
+    report, url: new URL("http://localhost:3000"), URL
+  };
+  const log = runInNewContext(handler("console"), context, { timeout: 500 });
+  const response = runInNewContext(handler("response"), context, { timeout: 500 });
+  log({ type: () => "error", text: () => "Hydration failed because of secret ABC123" });
+  log({ type: () => "warning", text: () => "Another hydration message" });
+  log({ type: () => "error", text: () => "Hidden token ABC123" });
+  assert.equal(report.errors.length, 2);
+  assert.equal(report.errors[0].category, "hydration");
+  assert.equal(report.errors[1].category, "other");
+  function asset(type, status, origin = "http://localhost:3000") {
+    return {
+      request: () => ({ resourceType: () => type }), status: () => status,
+      url: () => origin + "/asset?credential=ABC123"
+    };
+  }
+  response(asset("script", 404));
+  response(asset("stylesheet", 500));
+  response(asset("font", 403));
+  response(asset("script", 404, "https://cdn.example"));
+  response(asset("document", 404));
+  response(asset("script", 200));
+  assert.equal(report.errors.length, 5);
+  assert.deepEqual(report.errors.slice(2).map(x => x.resourceType), ["script", "stylesheet", "font"]);
+  assert.ok(report.errors.slice(2).every(x => x.phase === "asset-http"));
+  assert.doesNotMatch(JSON.stringify(report), /ABC123|credential=/);
+});
