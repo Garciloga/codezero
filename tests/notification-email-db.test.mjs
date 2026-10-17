@@ -104,11 +104,12 @@ test('authenticated role has no access to backend delivery tables or RPCs',async
     has_table_privilege('authenticated','public.notification_email_receipts','SELECT') as receipt_read,
     has_function_privilege('authenticated','public.reserve_notification_email_quota(uuid,integer)','EXECUTE') as quota_execute,
     has_function_privilege('authenticated','public.cancel_notification_email_job(uuid,uuid)','EXECUTE') as cancel_execute,
+    has_function_privilege('authenticated','public.begin_notification_email_provider_call(uuid,integer)','EXECUTE') as begin_execute,
     has_function_privilege('anon','public.claim_notification_email_batch(integer)','EXECUTE') as anon_claim
   `);
   assert.deepEqual(privileges.rows[0],{
    schema_access:true,own_pref_read:true,outbox_read:false,receipt_read:false,
-   quota_execute:false,cancel_execute:false,anon_claim:false
+   quota_execute:false,cancel_execute:false,begin_execute:false,anon_claim:false
   });
   await db.exec('set role authenticated');
   await assert.rejects(db.query('select id from public.notification_email_outbox'),/permission denied/i);
@@ -297,12 +298,13 @@ test('service role alone can execute private delivery operations and see the aud
    select
     has_function_privilege('service_role','public.reserve_notification_email_quota(uuid,integer)','EXECUTE') as quota,
     has_function_privilege('service_role','public.cancel_notification_email_job(uuid,uuid)','EXECUTE') as cancel,
+    has_function_privilege('service_role','public.begin_notification_email_provider_call(uuid,integer)','EXECUTE') as begin_send,
     has_function_privilege('service_role','public.record_notification_email_receipt(text,text,text)','EXECUTE') as receipts,
     has_function_privilege('service_role','public.finish_notification_email_attempt(uuid,integer,text,text,text,timestamptz)','EXECUTE') as finish,
     has_table_privilege('service_role','public.notification_email_outbox','SELECT') as outbox,
     has_table_privilege('service_role','public.notification_email_events','SELECT') as events
   `);
-  assert.deepEqual(rows[0],{quota:true,cancel:true,receipts:true,finish:true,outbox:true,events:true});
+  assert.deepEqual(rows[0],{quota:true,cancel:true,begin_send:true,receipts:true,finish:true,outbox:true,events:true});
  }finally{await db.close();}
 });
 
@@ -343,5 +345,61 @@ test('anonymous role cannot read private mail preferences even with public schem
   await assert.rejects(db.query('select user_id from public.notification_email_preferences'),/permission denied/i);
   await assert.rejects(db.query('select id from public.notification_email_outbox'),/permission denied/i);
   await assert.rejects(db.query('select public.cancel_notification_email_job($1::uuid,$2::uuid)',[user,ids[0]]),/permission denied/i);
+ }finally{await db.close();}
+});
+
+test('external provider attempt is fenced once and expired uncertain send is never replayed',async()=>{
+ const db=await setup();
+ try{
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'provider-crash:1','ticket','sending',1,now())",
+   [ids[0],user]);
+  await db.exec('set role service_role');
+  assert.equal((await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[ids[0]])).rows[0].reserved,'reserved');
+  const begin=async(id=ids[0],attempt=1)=>(await db.query(
+   'select public.begin_notification_email_provider_call($1::uuid,$2::integer) as started',[id,attempt]
+  )).rows[0].started;
+  assert.equal(await begin(),true,'one provider call may start');
+  assert.equal(await begin(),false,'repeated begin cannot make a second call');
+  assert.equal(await begin(ids[0],2),false,'stale attempt cannot start');
+  await db.query("update public.notification_email_outbox set locked_at=now()-interval '16 minutes' where id=$1",[ids[0]]);
+  assert.equal(await begin(),false,'expired sender cannot restart');
+  const claimed=await db.query('select id from public.claim_notification_email_batch(10)');
+  assert.equal(claimed.rows.length,0,'unknown external outcome must not be reclaimed');
+  const row=await db.query('select status,attempts,last_error_code from public.notification_email_outbox where id=$1',[ids[0]]);
+  assert.deepEqual(row.rows[0],{status:'dead',attempts:1,last_error_code:'SEND_OUTCOME_UNKNOWN'});
+  const events=await db.query('select status,error_code from public.notification_email_events where job_id=$1',[ids[0]]);
+  assert.deepEqual(events.rows,[{status:'dead',error_code:'SEND_OUTCOME_UNKNOWN'}]);
+ }finally{await db.close();}
+});
+test('known provider rejection allows a scheduled retry without retaining the call fence',async()=>{
+ const db=await setup();
+ try{
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'provider-retry:1','ticket','sending',1,now())",
+   [ids[0],user]);
+  await db.exec('set role service_role');
+  assert.equal((await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[ids[0]])).rows[0].reserved,'reserved');
+  assert.equal((await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as ok',[ids[0]])).rows[0].ok,true);
+  assert.equal((await db.query(
+   "select public.finish_notification_email_attempt($1::uuid,1,'pending','PROVIDER_TEMPORARY',null,now()+interval '2 minutes') as ok",
+   [ids[0]])).rows[0].ok,true);
+  const row=await db.query('select status,provider_call_started_at from public.notification_email_outbox where id=$1',[ids[0]]);
+  assert.equal(row.rows[0].status,'pending');
+  assert.equal(row.rows[0].provider_call_started_at,null);
+  assert.equal((await db.query('select id from public.claim_notification_email_batch(10)')).rows.length,0,'backoff remains intact');
+ }finally{await db.close();}
+});
+
+test('external dispatch cannot begin before daily quota reservation',async()=>{
+ const db=await setup();
+ try{
+  const id=ids[0];
+  await db.query("insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'no-quota:1','ticket','sending',1,now())",[id,user]);
+  await db.exec('set role service_role');
+  const attempt=async()=>(await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as ok',[id])).rows[0].ok;
+  assert.equal(await attempt(),false);
+  assert.equal((await db.query('select public.reserve_notification_email_quota($1::uuid,1) as verdict',[id])).rows[0].verdict,'reserved');
+  assert.equal(await attempt(),true);
  }finally{await db.close();}
 });

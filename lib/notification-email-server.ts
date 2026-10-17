@@ -81,7 +81,7 @@ async function markFailed(admin:ReturnType<typeof createAdminSupabase>,job:Claim
   last_error_code:code
  });
 }
-export type EmailDispatchSummary={claimed:number;accepted:number;simulated:number;suppressed:number;retried:number;stale:number;failed:number};
+export type EmailDispatchSummary={claimed:number;accepted:number;simulated:number;suppressed:number;retried:number;stale:number;uncertain:number;failed:number};
 /** Authenticated backend batch. 2xx from provider means *accepted*, not delivered.
  * The code deliberately defaults to dry_run; provider use requires explicit later activation.
  */
@@ -90,9 +90,11 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
  const admin=createAdminSupabase();
  const {data:batch,error}=await admin.rpc('claim_notification_email_batch',{p_limit:10});
  if(error||!Array.isArray(batch))throw Error('EMAIL_QUEUE_UNAVAILABLE');
- const result:EmailDispatchSummary={claimed:batch.length,accepted:0,simulated:0,suppressed:0,retried:0,stale:0,failed:0};
+ const result:EmailDispatchSummary={claimed:batch.length,accepted:0,simulated:0,suppressed:0,retried:0,stale:0,uncertain:0,failed:0};
  const origin=safeOrigin(process.env.NEXT_PUBLIC_APP_URL);
  for(const job of batch as ClaimedEmail[]){
+  let providerCallStarted=false;
+  let providerAccepted=false;
   try{
    const [pref,profile,userResult,blocked]=await Promise.all([
     admin.from('notification_email_preferences').select('opted_in,enabled_types,locale').eq('user_id',job.user_id).maybeSingle(),
@@ -150,15 +152,32 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     if(!await updateClaim(admin,job,'suppressed',{last_error_code:quota.errorCode}))throw Error('UPDATE_FAILED');
     result.suppressed++;continue;
    }
+   if(process.env.CODEZERO_NOTIFICATION_SEND_MODE==='resend'){
+    // Record the irreversible external side effect BEFORE calling the provider.
+    // An ambiguous RPC result must never authorize the HTTP request.
+    const {data:begun,error:beginError}=await admin.rpc('begin_notification_email_provider_call',{
+     p_id:job.id,p_attempt:job.attempts
+    });
+    if(beginError||begun!==true){result.uncertain++;continue;}
+    providerCallStarted=true;
+   }
    const sent=await sendNotificationEmail({id:job.id,recipient:recipient!,subject:rendered.subject,text:rendered.text});
    if(sent.status==='simulated'){
     if(!await updateClaim(admin,job,'simulated',{last_error_code:null}))throw Error('UPDATE_FAILED');
     result.simulated++;continue;
    }
+   providerAccepted=true;
    if(!await updateClaim(admin,job,'accepted',{provider_id:sent.providerId,accepted_at:new Date().toISOString(),last_error_code:null}))throw Error('UPDATE_FAILED');
    result.accepted++;
   }catch(err){
-   const code=err instanceof Error&&['LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_TEMPORARY','PROVIDER_PERMANENT','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
+   if(providerAccepted){
+    // The provider accepted the message. If local persistence failed, never
+    // turn that acknowledgement into a queued retry. Lease expiry quarantines it.
+    result.uncertain++;continue;
+   }
+   const code=providerCallStarted&&!(err instanceof Error&&['PROVIDER_DISABLED','PROVIDER_PERMANENT','PROVIDER_TEMPORARY','RECIPIENT_DENIED','INVALID_JOB','INVALID_TEMPLATE','EMAIL_DISABLED'].includes(err.message))
+    ?'PROVIDER_UNCERTAIN'
+    :err instanceof Error&&['LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_DISABLED','PROVIDER_TEMPORARY','PROVIDER_PERMANENT','PROVIDER_UNCERTAIN','UPDATE_FAILED','RECIPIENT_DENIED','EMAIL_DISABLED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'].includes(err.message)?err.message:'PROCESSING_ERROR';
    try{
     const status=notificationFailureDisposition(code,job.attempts);
     if(await markFailed(admin,job,code)){

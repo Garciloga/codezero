@@ -182,3 +182,33 @@ test('provider ID syntax is enforced in the SQL outbox and attempt transition, n
  assert.ok(sql.includes("p_provider_id !~ '"+rule+"'"));
  assert.ok(adapter.includes(rule));
 });
+
+test('confirmed provider acceptance never enters automatic retry when persistence fails',()=>{
+ const src=read('lib/notification-email-server.ts');
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ const failures=read('lib/notification-email-failures.mjs');
+ assert.match(src,/begin_notification_email_provider_call/);
+ assert.match(src,/providerAccepted=true/);
+ assert.match(src,/if\(providerAccepted\)\{/);
+ assert.match(src,/result\.uncertain\+\+;continue/);
+ assert.ok(src.indexOf("begin_notification_email_provider_call")<src.indexOf('const sent=await sendNotificationEmail'));
+ assert.match(sql,/provider_call_started_at is not null/);
+ assert.match(sql,/SEND_OUTCOME_UNKNOWN/);
+ assert.match(sql,/provider_call_started_at is null/);
+ assert.match(failures,/PROVIDER_UNCERTAIN/);
+});
+
+test('provider send must be durably fenced after quota reservation and before HTTP dispatch',()=>{
+ const worker=read('lib/notification-email-server.ts');
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ assert.match(worker,/begin_notification_email_provider_call/);
+ assert.match(worker,/if\(beginError\|\|begun!==true\)\{result\.uncertain\+\+;continue;\}/);
+ assert.ok(worker.indexOf("reserve_notification_email_quota")<worker.indexOf("begin_notification_email_provider_call"));
+ assert.ok(worker.indexOf("begin_notification_email_provider_call")<worker.indexOf("const sent=await sendNotificationEmail"));
+ assert.match(sql,/provider_call_started_at is not null/);
+ assert.match(sql,/SEND_OUTCOME_UNKNOWN/);
+ assert.match(sql,/provider_call_started_at=case when p_status='pending' then null/);
+ assert.match(sql,/from public\.notification_email_quota_reservations r/);
+ assert.match(sql,/r\.job_id=q\.id and r\.attempt_no=p_attempt and r\.user_id=q\.user_id/);
+ assert.match(sql,/grant execute on function public\.begin_notification_email_provider_call\(uuid,integer\) to service_role/);
+});

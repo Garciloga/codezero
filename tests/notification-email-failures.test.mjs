@@ -8,11 +8,11 @@ test('temporary network responses and permanent HTTP failures have distinct clas
  assert.equal(notificationHttpFailureCode(999),'PROVIDER_UNCERTAIN');
 });
 test('invalid payloads and permanent failures never retry',()=>{
- for(const code of ['PROVIDER_PERMANENT','RECIPIENT_DENIED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'])
+ for(const code of ['PROVIDER_PERMANENT','PROVIDER_UNCERTAIN','RECIPIENT_DENIED','INVALID_JOB','INVALID_TEMPLATE','INVALID_ORIGIN'])
   assert.equal(notificationFailureDisposition(code,1),'dead');
 });
 test('temporary failures respect bounded retry attempts',()=>{
- for(const code of ['PROVIDER_TEMPORARY','LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE','PROVIDER_UNCERTAIN']){
+ for(const code of ['PROVIDER_TEMPORARY','LOOKUP_UNAVAILABLE','QUOTA_UNAVAILABLE']){
   assert.equal(notificationFailureDisposition(code,1),'pending');
   assert.equal(notificationFailureDisposition(code,4),'pending');
   assert.equal(notificationFailureDisposition(code,5),'dead');

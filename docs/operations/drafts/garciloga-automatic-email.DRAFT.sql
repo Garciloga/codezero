@@ -21,6 +21,7 @@ create table if not exists public.notification_email_outbox (
  scheduled_for timestamptz not null default now(),
  next_attempt_at timestamptz not null default now(),
  locked_at timestamptz,
+ provider_call_started_at timestamptz,
  provider_id text check(provider_id is null or provider_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{7,179}$'),
  last_error_code text check(last_error_code is null or length(last_error_code)<=64),
  accepted_at timestamptz,
@@ -69,16 +70,21 @@ returns setof public.notification_email_outbox
 language sql security invoker set search_path='' as $fn$
  with exhausted as (
   update public.notification_email_outbox q
-   set status='dead',locked_at=null,last_error_code='LEASE_EXPIRED'
-  where q.status='sending' and q.attempts>=5 and q.locked_at<now()-interval '15 minutes'
-  returning q.id,q.attempts
+   set status='dead',locked_at=null,
+    last_error_code=case when q.provider_call_started_at is not null
+     then 'SEND_OUTCOME_UNKNOWN' else 'LEASE_EXPIRED' end
+  where q.status='sending'
+   and (q.attempts>=5 or q.provider_call_started_at is not null)
+   and q.locked_at<now()-interval '15 minutes'
+  returning q.id,q.attempts,q.last_error_code
  ), exhaustion_events as (
   insert into public.notification_email_events(job_id,attempt_no,status,error_code)
-  select id,attempts,'dead','LEASE_EXPIRED' from exhausted on conflict do nothing returning id
+  select id,attempts,'dead',last_error_code from exhausted on conflict do nothing returning id
  ), batch as (
   select id from public.notification_email_outbox
   where attempts<5 and scheduled_for<=now() and next_attempt_at<=now()
-   and (status='pending' or (status='sending' and locked_at<now()-interval '15 minutes'))
+   and (status='pending' or (status='sending' and provider_call_started_at is null
+    and locked_at<now()-interval '15 minutes'))
   order by next_attempt_at,created_at,id
   limit least(greatest(coalesce(p_limit,0),0),20)
   for update skip locked
@@ -106,6 +112,7 @@ begin
  then raise exception 'INVALID_NOTIFICATION_TRANSITION';end if;
  update public.notification_email_outbox q
   set status=p_status,locked_at=null,last_error_code=p_error_code,
+   provider_call_started_at=case when p_status='pending' then null else q.provider_call_started_at end,
    provider_id=case when p_status='accepted' then p_provider_id else q.provider_id end,
    accepted_at=case when p_status='accepted' then now() else q.accepted_at end,
    next_attempt_at=coalesce(p_next_attempt_at,q.next_attempt_at)
@@ -303,3 +310,31 @@ end $fn$;
 revoke all on function public.cancel_notification_email_job(uuid,uuid)
  from public,anon,authenticated;
 grant execute on function public.cancel_notification_email_job(uuid,uuid) to service_role;
+
+-- A sent-but-unacknowledged provider call is NOT automatically eligible for replay.
+-- The first worker marks the attempt immediately before touching external mail.
+-- After a crashed/expired worker, claim_notification_email_batch sends that work to
+-- dead-letter with SEND_OUTCOME_UNKNOWN for manual reconciliation, not a second email.
+create or replace function public.begin_notification_email_provider_call(
+ p_id uuid,p_attempt integer
+) returns boolean language plpgsql security invoker set search_path='' as $fn$
+declare updated_id uuid;
+begin
+ if current_setting('role',true) is distinct from 'service_role' then
+  raise exception 'FORBIDDEN';end if;
+ if p_id is null or p_attempt not between 1 and 5 then return false;end if;
+ update public.notification_email_outbox q
+ set provider_call_started_at=now()
+ where q.id=p_id and q.attempts=p_attempt and q.status='sending'
+  and q.provider_call_started_at is null
+  and q.locked_at>now()-interval '15 minutes'
+  and exists(
+   select 1 from public.notification_email_quota_reservations r
+   where r.job_id=q.id and r.attempt_no=p_attempt and r.user_id=q.user_id
+  )
+ returning q.id into updated_id;
+ return updated_id is not null;
+end $fn$;
+revoke all on function public.begin_notification_email_provider_call(uuid,integer)
+ from public,anon,authenticated;
+grant execute on function public.begin_notification_email_provider_call(uuid,integer) to service_role;
