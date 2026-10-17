@@ -233,3 +233,13 @@ test('late provider start handles revoked consent and stale leases without conta
  assert.match(server,/if\(action!=='send'\)/);
  assert.match(server,/ELIGIBILITY_CHANGED/);
 });
+
+test('SQL cannot invent provider acceptance or simulate a real provider attempt',()=>{
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ const finish=sql.split('create or replace function public.finish_notification_email_attempt')[1]
+  .split('revoke all on function public.claim_notification_email_batch')[0];
+ assert.match(finish,/p_status<>'accepted' or q\.provider_call_started_at is not null/);
+ assert.match(finish,/p_status<>'simulated' or q\.provider_call_started_at is null/);
+ assert.match(finish,/q\.attempts=p_attempt/);
+ assert.match(finish,/q\.locked_at>now\(\)-interval '15 minutes'/);
+});

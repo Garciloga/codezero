@@ -118,6 +118,10 @@ begin
    next_attempt_at=coalesce(p_next_attempt_at,q.next_attempt_at)
  where q.id=p_id and q.status='sending' and q.attempts=p_attempt
   and q.locked_at>now()-interval '15 minutes'
+  -- Real provider acceptance requires the durable pre-send marker and quota.
+  -- Dry-run completion must never be used to disguise an external call.
+  and (p_status<>'accepted' or q.provider_call_started_at is not null)
+  and (p_status<>'simulated' or q.provider_call_started_at is null)
  returning q.id into updated_id;
  if updated_id is null then return false;end if;
  insert into public.notification_email_events(job_id,attempt_no,status,error_code)

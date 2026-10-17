@@ -285,6 +285,11 @@ test('provider receipt IDs must match adapter contract at both table and finaliz
   )).rows[0].ok;
   await assert.rejects(finish('bad'),/INVALID_NOTIFICATION_TRANSITION/);
   await assert.rejects(finish('wrong id with spaces'),/INVALID_NOTIFICATION_TRANSITION/);
+  assert.equal(await finish('provider-valid-123'),false,'acceptance without a provider-call marker is forbidden');
+  const quota=await db.query('select public.reserve_notification_email_quota($1::uuid,1) as verdict',[id]);
+  assert.equal(quota.rows[0].verdict,'reserved');
+  const begun=await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as verdict',[id]);
+  assert.equal(begun.rows[0].verdict,'started');
   assert.equal(await finish('provider-valid-123'),true);
   const stored=await db.query('select status,provider_id from public.notification_email_outbox where id=$1',[id]);
   assert.deepEqual(stored.rows[0],{status:'accepted',provider_id:'provider-valid-123'});
@@ -439,5 +444,34 @@ test('late provider begin rechecks consent, suppression, profile and tenant afte
   await db.query('delete from public.notification_email_suppressions where user_id=$1',[user]);
   assert.equal(await begin(),'started','restored eligibility permits exactly one call');
   assert.equal(await begin(),'stale_claim','second begin is fenced out');
+ }finally{await db.close();}
+});
+
+test('simulated completion is rejected after beginning an external provider call',async()=>{
+ const db=await setup();
+ try{
+  const id=ids[0];
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'simulated-fence:1','ticket','sending',1,now())",
+   [id,user]
+  );
+  await db.exec('set role service_role');
+  const quota=await db.query('select public.reserve_notification_email_quota($1::uuid,1) as verdict',[id]);
+  assert.equal(quota.rows[0].verdict,'reserved');
+  const begin=await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as verdict',[id]);
+  assert.equal(begin.rows[0].verdict,'started');
+  const attempt=await db.query(
+   "select public.finish_notification_email_attempt($1::uuid,1,'simulated',null,null,null) as ok",
+   [id]
+  );
+  assert.equal(attempt.rows[0].ok,false,'a real provider attempt may not be recorded as a simulation');
+  const record=await db.query('select status,provider_call_started_at from public.notification_email_outbox where id=$1',[id]);
+  assert.equal(record.rows[0].status,'sending');
+  assert.ok(record.rows[0].provider_call_started_at);
+  const accepted=await db.query(
+   "select public.finish_notification_email_attempt($1::uuid,1,'accepted',null,'provider-fence-123',null) as ok",
+   [id]
+  );
+  assert.equal(accepted.rows[0].ok,true,'a marked external attempt can be accepted');
  }finally{await db.close();}
 });
