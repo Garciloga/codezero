@@ -176,6 +176,9 @@ try {
       "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Otro cliente','Persona Nuevo',$2)",
       [orgA,uid(5)]
     )),"42501");
+    await deniedWithSqlState("deactivated member cannot invoke privileged CRM conversion",()=>actingAs(uid(5),()=>db.query(
+      "select public.crm_convert_lead($1,$2)",[orgA,lead]
+    )),"42501");
     await db.query("update public.organization_memberships set active=true where organization_id=$1 and user_id=$2",[orgA,uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
   });
@@ -191,6 +194,9 @@ try {
     await deniedWithSqlState("unconfirmed manager cannot insert CRM lead",()=>actingAs(uid(5),()=>db.query(
       "insert into public.crm_leads(organization_id,company_name,contact_name,created_by) values($1,'Empresa no verificada','Contacto',$2)",
       [orgA,uid(5)]
+    )),"42501");
+    await deniedWithSqlState("unconfirmed member cannot invoke privileged CRM conversion",()=>actingAs(uid(5),()=>db.query(
+      "select public.crm_convert_lead($1,$2)",[orgA,lead]
     )),"42501");
     await db.query("update auth.users set email_confirmed_at=now() where id=$1",[uid(5)]);
     assert.equal((await actingAs(uid(5),()=>db.query("select id from public.crm_leads"))).rows.length,1);
