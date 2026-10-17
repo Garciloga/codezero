@@ -118,3 +118,9 @@ Las UUID de tenant mantienen comparación canónica insensible a mayúsculas ent
 El endpoint autorizado `/api/bi/{organizationId}/export` admite ahora `scope=trend` en CSV y XLSX además de `summary` y `detail`. El archivo de tendencia contiene una fila por fecha UTC del período seleccionado y columnas para las **nueve métricas agregadas**, su unidad original y la adopción diaria. Se incluye la fuente `simulated` o `live`; un dato ausente es `Sin datos`, no cero. La moneda en bruto sigue expresada en `MXN_cents` para evitar redondeos.
 
 `trend` usa `report.trend` (agregados ya seleccionados y autorizados), **nunca `report.observations` ni identificadores individuales**. El servidor sigue autenticando a la organización antes de construir el archivo; en v1, los datos reales proceden exclusivamente del segmento técnico `overall` con control de rol owner/admin y RLS. El permiso extraordinario de descarga de observaciones sólo aplica a `scope=detail`. Las tendencias agregadas ya se presentaban en el tablero; esta función únicamente permite descargar esa misma serie. La fuente real sigue deshabilitada hasta aprobación del modelo QA.
+
+## Unidades explícitas y congruencia del reporte HTTP
+
+La exportación detallada usa un catálogo de unidades validado por indicador. Las cifras `revenue_cents` salen con unidad `MXN_cents`, sin convertirse a pesos implícitamente. CSV y XLSX detallados utilizan exactamente **seis** columnas: fecha UTC, indicador, segmento, valor, unidad y fuente. Una clave de indicador desconocida no se exporta.
+
+Incluso si una implementación futura del cargador devuelve un reporte aparentemente correcto, el endpoint de descarga **no** lo serializa si el ID de tenant, modo real/simulado, fechas del período o segmento seleccionado difieren de la petición autenticada. El resultado es 503 con mensaje genérico, sin detalles de otras organizaciones.

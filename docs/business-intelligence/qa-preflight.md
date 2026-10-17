@@ -43,3 +43,7 @@ Las rutas de la aplicación no son el único punto de entrada: una persona auten
 ## Comprobación adicional de disponibilidad (16 octubre 2026)
 
 Consulta read-only en QA: `to_regclass('public.bi_daily_metrics_v1')` y `to_regclass('public.organization_bi_daily_v1')` devolvieron ambos `null`, con PostgreSQL 17.11. La vista y el modelo de lectura aún no existen; por tanto no hay validación RLS de BI real ni habilitación del modo live. No se alteró ninguna estructura ni dato. Se mantiene la propuesta SQL bajo revisión.
+
+## Regresión de exportación por contrato (16 octubre 2026)
+
+Antes de certificar el endpoint en QA, verificar que el detalle CSV/XLSX incluya `Unidad` y `MXN_cents`, que todos los formatos rechacen contextos cruzados de tenant, fuente, fechas y segmento, y que ninguna respuesta `503` devuelva parte del archivo. Los tests de Node añadidos a la rama aún deben ejecutarse en checkout completo. Los escenarios aislados de HTTP con sustitutos de las APIs web aprobaron 9/9, pero no son pruebas de red ni de la aplicación Next.
