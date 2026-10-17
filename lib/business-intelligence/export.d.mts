@@ -1,5 +1,6 @@
 import type {BIReport} from './engine.mjs';
 export function csvValue(input:unknown):string;
+export function detailTable(report:BIReport):{headers:string[];rows:(string|number)[][]};
 export function csvReport(report:BIReport):string;
 export function summaryTable(report:BIReport):{headers:string[];rows:(string|number|null)[][]};
 export function csvExecutiveSummary(report:BIReport):string;

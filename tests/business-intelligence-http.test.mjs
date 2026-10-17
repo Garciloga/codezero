@@ -46,7 +46,7 @@ test('live detail stays forbidden without both organization-specific gates',asyn
  assert.equal(anotherOrg.status,403);
  const allowed=await call(url,loader,{GARCILOGA_BI_SEGMENTS_APPROVED:'1',GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST:org});
  assert.equal(allowed.status,200);
- assert.match(await allowed.text(),/"2026-10-01","revenue_cents","overall","777","live"/);
+ assert.match(await allowed.text(),/"2026-10-01","revenue_cents","overall","777","MXN_cents","live"/);
 });
 test('duplicate and invalid parameters reject without calling loader',async()=>{
  let calls=0;const notCalled=async()=>{calls++;throw Error('LOADER_CALLED')};

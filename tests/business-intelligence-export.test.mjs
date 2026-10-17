@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inflateRawSync} from 'node:zlib';
 import {generateReport} from '../lib/business-intelligence/engine.mjs';
-import {csvValue,csvReport,csvExecutiveSummary,xlsxReport,summaryTable,trendTable,csvTrendReport,xlsxCell} from '../lib/business-intelligence/export.mjs';
+import {csvValue,detailTable,csvReport,csvExecutiveSummary,xlsxReport,summaryTable,trendTable,csvTrendReport,xlsxCell} from '../lib/business-intelligence/export.mjs';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const report=generateReport([{organization_id:id,day:'2026-10-01',segment:'north',metric:'revenue_cents',value:777}],{
  organizationId:id,from:'2026-10-01',to:'2026-10-01',source:'simulated'
@@ -11,7 +11,7 @@ test('CSV is UTF-8 BOM, escaped, with deterministic business columns',()=>{
  const csv=csvReport(report);
  assert.ok(csv.startsWith('\uFEFF'));
  assert.match(csv,/Dia UTC,?"/);
- assert.match(csv,/"2026-10-01","revenue_cents","north","777","simulated"/);
+ assert.match(csv,/"2026-10-01","revenue_cents","north","777","MXN_cents","simulated"/);
  assert.equal(csvValue('=SUM(A1:A2)'),"\"'=SUM(A1:A2)\"");
  assert.equal(csvValue('\t+1'),"\"'\t+1\"");
  assert.equal(csvValue('a"b'),'"a""b"');
@@ -130,7 +130,7 @@ test('XLSX worksheets freeze header row and enable filters for both scopes',()=>
   }
   assert.match(xml,/<pane ySplit="1" topLeftCell="A2"/);
   assert.match(xml,/<cols><col min="1"/);
-  assert.match(xml,scope==='summary'?/<autoFilter ref="A1:Q11"\/>/:/<autoFilter ref="A1:E2"\/>/);
+  assert.match(xml,scope==='summary'?/<autoFilter ref="A1:Q11"\/>/:/<autoFilter ref="A1:F2"\/>/);
  }
 });
 
@@ -241,4 +241,25 @@ test('trend exports cannot serialize raw segment observations or tenant identifi
  }
  assert.doesNotMatch(xml,/never_disclose|private_email|aaaaaaaa-aaaa/);
  assert.match(xml,/t="inlineStr"><is><t>9007199254740991<\/t>/);
+});
+
+test('detailed files identify the unit for every metric, including MXN cents',()=>{
+ const table=detailTable(report);
+ assert.deepEqual(table.headers,['Dia UTC','Indicador','Segmento','Valor','Unidad','Fuente']);
+ assert.deepEqual(table.rows[0],['2026-10-01','revenue_cents','north',777,'MXN_cents','simulated']);
+ assert.match(csvReport(report),/"777","MXN_cents","simulated"/);
+ const invalid={...report,observations:[{...report.observations[0],metric:'unknown_metric'}]};
+ assert.throws(()=>detailTable(invalid),/INVALID_EXPORT_METRIC/);
+ assert.throws(()=>csvReport(invalid),/INVALID_EXPORT_METRIC/);
+ assert.throws(()=>xlsxReport(invalid,'detail'),/INVALID_EXPORT_METRIC/);
+ const sheets=xlsxReport(report,'detail');
+ let xml='',off=0;
+ while(off<sheets.length&&sheets.readUInt32LE(off)===0x04034b50){
+  const size=sheets.readUInt32LE(off+18),nl=sheets.readUInt16LE(off+26),ex=sheets.readUInt16LE(off+28);
+  const name=sheets.subarray(off+30,off+30+nl).toString('utf8'),next=off+30+nl+ex;
+  if(name==='xl/worksheets/sheet1.xml')xml=inflateRawSync(sheets.subarray(next,next+size)).toString('utf8');
+  off=next+size;
+ }
+ assert.match(xml,/<autoFilter ref="A1:F2"\/>/);
+ assert.match(xml,/MXN_cents/);
 });
