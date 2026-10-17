@@ -1,6 +1,7 @@
 import {inspectSignedStripeTestInvoiceEvent,type StripeWebhookVerifier} from './stripe-test-signed-event.ts';
 import {fetchStripeTestPaidRenewal,type StripeTestReadOnlyGateway} from './stripe-test-renewal-fetch.ts';
 import {verifyStripeTestRenewalReceipt,type ScheduledReduction,type RenewalPriceIds} from './verify-renewal-receipt.ts';
+import {verifyStandardMxRenewalTax,type StandardMxRenewalTaxPolicy} from './stripe-test-renewal-tax.ts';
 
 /**
  * Billing-owned, server-only, TEST-mode renewal evidence pipeline.
@@ -19,6 +20,9 @@ export type PaidRenewalLookup={
  findScheduledForPaidStripeRenewal:(
   key:{subscriptionId:string;customerId:string;scheduleId:string}
  )=>Promise<ScheduledReduction|null>;
+ findApprovedStandardMxRenewalTax:(
+  key:{organizationId:string;subscriptionId:string;periodStart:string}
+ )=>Promise<StandardMxRenewalTaxPolicy|null>;
 };
 export type StripeTestRenewalPipelineInput={
  verifier:StripeWebhookVerifier;
@@ -33,6 +37,7 @@ export type StripeTestRenewalPipelineInput={
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export async function prepareStripeTestRenewalReceipt(input:StripeTestRenewalPipelineInput){
  if(!input||typeof input.lookup?.findScheduledForPaidStripeRenewal!=='function'||
+    typeof input.lookup?.findApprovedStandardMxRenewalTax!=='function'||
     !input.approvedPriceIds||typeof input.approvedPriceIds.starter!=='string'||
     typeof input.approvedPriceIds.pro!=='string')
   throw Error('BILLING_TRUSTED_DEPENDENCIES_REQUIRED');
@@ -57,10 +62,23 @@ export async function prepareStripeTestRenewalReceipt(input:StripeTestRenewalPip
  // 4. Exact approved plan/price, paid amount, one subscription line, invoice
  //    period == effectiveAt and still within paid period.
  const verified=verifyStripeTestRenewalReceipt(intent,paid,input.approvedPriceIds);
- // 5. Evidence for the LATER authorized, atomic SQL revalidation only.
+ // 5. Require a separately approved, server-fetched ordinary MX IVA policy.
+ //    Exemptions and other fiscal regimes need reviewed handling, not a
+ //    client-selected zero rate or a guessed Stripe tax percentage.
+ const taxPolicy=await input.lookup.findApprovedStandardMxRenewalTax({
+  organizationId:intent.organizationId,subscriptionId:intent.subscriptionId,
+  periodStart:verified.periodStart
+ });
+ const tax=verifyStandardMxRenewalTax(taxPolicy,{
+  organizationId:intent.organizationId,subscriptionId:intent.subscriptionId,
+  periodStart:verified.periodStart,
+  paidBaseCents:verified.paidBaseCents,paidTaxCents:verified.paidTaxCents
+ });
+ // 6. Evidence for the LATER authorized, atomic SQL revalidation only.
  return Object.freeze({
   kind:'stripe_test_paid_renewal_ready_for_locked_revalidation' as const,
   ...verified,
+  ...tax,
   organizationId:intent.organizationId,
   customerId:intent.customerId,
   targetSeats:intent.targetSeats,
