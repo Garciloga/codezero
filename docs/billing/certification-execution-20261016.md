@@ -92,3 +92,18 @@ Los **153/153 checks** documentados anteriormente fueron ejecutados en un ciclo 
 5. **Bloqueos NO-GO:** firma SDK real no probada, no existe factura de renovación 7→5 y schedule TEST, faltan backend persistido para política fiscal y CFDI, RLS/locks/transacciones PostgreSQL reales, CI sin resultados. Supabase Branching requiere Pro, no autorizado; no se aplicó SQL ni se cambió la cuenta.
 
 **Integridad operativa:** cambios limitados a archivos Billing y documentación; no hay Stripe TEST/LIVE write, SQL en las dos bases compartidas, despliegue ni PR #76. Continúa **NO-GO**.
+
+
+## Nuevo ciclo 17 octubre 2026 · expiración de aprobación fiscal
+
+**Brecha cerrada en código aislado:** una política fiscal estándar de IVA 16% marcada `approvedByBackend=true` podía reutilizarse indefinidamente dentro del mismo periodo de facturación, aun cuando hubiera vencido. No existe aún un cargador fiscal persistido, por lo que se reforzó el contrato antes de integrarlo.
+
+- `lib/billing/stripe-test-renewal-tax.ts`: exige `validFrom` y `validUntil` UTC canónicos con intervalo **[validFrom, validUntil)**, así como `verifiedAt`. El inicio del periodo facturado y el instante de verificación deben quedar dentro de la vigencia aprobada. La expiración exacta y fechas malformadas fallan con `BILLING_TAX_POLICY_EXPIRED_OR_NOT_EFFECTIVE`. Se conserva el cotejo de organización, suscripción, periodo, precio e IVA.
+- `lib/billing/stripe-test-renewal-pipeline.ts`: pasa `paid.verifiedAt` desde la lectura Stripe TEST al verificador fiscal, sin confiar en un reloj proporcionado por el cliente.
+- `tests/billing-stripe-test-renewal-tax.test.mjs`: **13/13 PASS** ejecutados en Node.js 22 nativo con type stripping, hashes exactos contra blobs GitHub `f114359f5ff2e308d83b578cb17fe82f6e8c4e57` y `404d30d9053cca379454a135c177a8e835309683`.
+- `tests/billing-stripe-test-renewal-pipeline.test.mjs`: **24/24 PASS** en ejecución JS V8 del código real de GitHub con Stripe/DB simulados. Pipeline `2892de9b556c711f3a4a31c6bcc9cab325a0e107` y test `ca594b823f052ecd7071bf61b72d984735d9dd5e`.
+- `tsc --noEmit --strict`: **PASS** para pipeline y módulo fiscal idénticos a GitHub con *stubs de imports* en entorno local, no typecheck del repositorio completo. Primer chequeo detectó una definición auxiliar sin `verifiedAt`; se corrigió **únicamente el stub**, porque el tipo real del código sí contiene ese campo.
+
+**Requisito de seguridad para GO:** el futuro escritor de base de datos NO debe confiar en este objeto como token de autorización; debe reconsultar la aprobación fiscal y vigencia, los derechos del cliente y asientos disponibles bajo los locks de la transacción. Persistencia de política, CFDI, HMAC real de Stripe SDK, renovaciones TEST 7→5 y suite PostgreSQL real siguen pendientes; **NO-GO**.
+
+Los nuevos casos del ciclo son **4 tests fiscales y 3 casos de integración** sobre las suites anteriores. No sumar dos veces las pruebas repetidas. Cero escrituras en Stripe, Supabase compartido, producción o main; sin despliegue.
