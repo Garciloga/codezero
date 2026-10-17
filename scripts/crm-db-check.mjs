@@ -118,6 +118,20 @@ try {
     await db.exec(readFileSync("supabase/migrations/"+file,"utf8"));
   }
 
+  await verified("audit indexes and RLS exist in the disposable PostgreSQL catalog",async()=>{
+    const indexes=(await db.query(
+      "select indexname,indexdef from pg_indexes where schemaname='public' and tablename='crm_audit' and indexname in ('crm_audit_org_idx','crm_audit_entity_event_idx') order by indexname"
+    )).rows;
+    assert.equal(indexes.length,2);
+    const definitions=new Map(indexes.map(row=>[row.indexname,row.indexdef]));
+    assert.match(definitions.get("crm_audit_org_idx"),/\(organization_id, occurred_at DESC, id DESC\)/i);
+    assert.match(definitions.get("crm_audit_entity_event_idx"),/\(organization_id, entity_type, event_type, occurred_at DESC, id DESC\)/i);
+    const rls=(await db.query(
+      "select relrowsecurity from pg_class where oid='public.crm_audit'::regclass"
+    )).rows[0];
+    assert.equal(rls.relrowsecurity,true);
+  });
+
   await deniedWithSqlState("anonymous cannot read CRM leads",()=>actingAsAnonymous(()=>db.query(
     "select id from public.crm_leads"
   )),"42501");
