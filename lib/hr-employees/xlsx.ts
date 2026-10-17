@@ -50,7 +50,10 @@ function archive(input: Uint8Array): Map<string, Buffer> {
 function readXml(files: Map<string, Buffer>, path: string, optional = false): string {
   const data = files.get(path);
   if (!data) { if (optional) return ""; BAD(); }
-  const xml = data.toString("utf8");
+  let xml: string;
+  try {
+    xml = new TextDecoder("utf-8", { fatal: true }).decode(data);
+  } catch { BAD(); }
   // Regex-based reader must reject XML constructs that can hide fake rows
   // or alternate cell content; it is intentionally stricter than generic XML.
   if (/<!DOCTYPE|<!ENTITY|<!--|<!\[CDATA\[/i.test(xml)) BAD();
