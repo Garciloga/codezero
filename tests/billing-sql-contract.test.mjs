@@ -230,3 +230,10 @@ test('renewal receipt revalidates occupancy under organization lock before downg
  assert.ok(dbTests.includes("'RENEWAL_CAPACITY_EXCEEDED'"));
  assert.ok(dbTests.includes("'RENEWAL_ORGANIZATION_INACTIVE'"));
 });
+
+
+test('one invoice can be allocated to at most one reduction globally',()=>{
+ assert.match(sql,/invoice_id text not null unique check\(invoice_id ~ '\^in_/);
+ assert.ok(dbTests.includes('evt_cross_tenant111'));
+ assert.ok(dbTests.includes('billing_seat_reduction_receipts_invoice_id_key'));
+});
