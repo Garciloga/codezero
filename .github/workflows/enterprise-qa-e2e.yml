@@ -20,6 +20,10 @@ on:
         description: "Run real QA visitors in Chromium, Firefox and WebKit (requires authorized access)"
         type: boolean
         default: false
+      run_visitor_security:
+        description: "Run QA visitor denial-only HTTP tests (no authorized writes)"
+        type: boolean
+        default: false
       public_suite:
         description: "Run short public QA suite separately for reliability"
         type: choice
@@ -52,7 +56,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: QA deterministic regression suite (no remote auth)
-        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/enterprise-qa-auth-probes.test.mjs tests/enterprise-qa-server-key-check.test.mjs tests/enterprise-qa-public-indexing.test.mjs tests/enterprise-qa-browser-access.test.mjs tests/enterprise-qa-cross-browser.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
+        run: node --test tests/enterprise-qa-guard.test.mjs tests/enterprise-qa-http-e2e.test.mjs tests/enterprise-qa-auth-probes.test.mjs tests/enterprise-qa-server-key-check.test.mjs tests/enterprise-qa-public-indexing.test.mjs tests/enterprise-qa-browser-access.test.mjs tests/enterprise-qa-cross-browser.test.mjs tests/enterprise-qa-visitor-security.test.mjs tests/company-invitation-acceptance.test.mjs tests/stripe-test-readiness.test.mjs
       - name: TypeScript validation
         run: npm run typecheck
       - name: Protected QA alias HTTP checks (optional)
@@ -62,7 +66,7 @@ jobs:
         if: ${{ inputs.run_remote_http }}
         run: node scripts/enterprise-qa-public-indexing-e2e.mjs
       - name: Prepare browser (optional)
-        if: ${{ inputs.run_browser || inputs.run_public_acceptance || inputs.run_cross_browser }}
+        if: ${{ inputs.run_browser || inputs.run_public_acceptance || inputs.run_cross_browser || inputs.run_visitor_security }}
         run: |
           npm ci --prefix sandbox-runtime
           if [ "${{ inputs.run_cross_browser }}" = "true" ]; then
@@ -89,3 +93,7 @@ jobs:
           for browser_engine in chromium firefox webkit; do
             CODEZERO_BROWSER_ENGINE="$browser_engine" node scripts/enterprise-qa-cross-browser-e2e.mjs
           done
+
+      - name: Unauthorized visitor endpoints · QA only (optional)
+        if: ${{ inputs.run_visitor_security }}
+        run: node scripts/enterprise-qa-visitor-security-e2e.mjs
