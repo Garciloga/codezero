@@ -49,19 +49,20 @@ BEGIN
     RAISE EXCEPTION 'FORBIDDEN';
   END IF;
 
-  -- State must be checked under the row lock, not in the HTTP handler.
+  -- State and expiration must be checked under the row lock, not in the HTTP handler.
+  -- clock_timestamp() avoids a stale transaction-start time after waiting for a lock.
   IF invitation.accepted_at IS NOT NULL
      OR invitation.accepted_user_id IS NOT NULL
      OR invitation.revoked_at IS NOT NULL
-     OR invitation.expires_at <= now() THEN
+     OR invitation.expires_at <= clock_timestamp() THEN
     RAISE EXCEPTION 'INVITATION_UNAVAILABLE';
   END IF;
 
   UPDATE public.organization_invitations
-    SET revoked_at = now(), revoked_by = p_actor
+    SET revoked_at = clock_timestamp(), revoked_by = p_actor
     WHERE id = p_invite AND organization_id = p_org
       AND accepted_at IS NULL AND accepted_user_id IS NULL
-      AND revoked_at IS NULL AND expires_at > now()
+      AND revoked_at IS NULL AND expires_at > clock_timestamp()
     RETURNING id INTO affected;
 
   IF affected IS NULL THEN

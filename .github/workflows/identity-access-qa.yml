@@ -47,3 +47,44 @@ jobs:
           SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
           NEXT_PUBLIC_APP_URL: http://localhost:3000
         run: npm run build
+
+  identity-postgres-concurrency:
+    if: github.ref == 'refs/heads/workstream/identity-access'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: identity_access_ci
+          POSTGRES_PASSWORD: identity_ci_only
+          POSTGRES_DB: identity_access_ci
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U identity_access_ci -d identity_access_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      IDENTITY_LOCAL_POSTGRES: '1'
+      PGHOST: 127.0.0.1
+      PGPORT: '55432'
+      PGDATABASE: identity_access_ci
+      PGUSER: identity_access_ci
+      PGPASSWORD: identity_ci_only
+    steps:
+      - name: Checkout isolated identity branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Ensure PostgreSQL CLI is available
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Test real local PostgreSQL invitation races
+        run: node scripts/identity-invitation-concurrency-check.mjs

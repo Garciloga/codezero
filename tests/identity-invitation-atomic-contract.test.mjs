@@ -27,11 +27,11 @@ test('checks accepted, revoked and expired invitation under lock',()=>{
   const state = sql.indexOf('IF invitation.accepted_at IS NOT NULL');
   const mutation = sql.indexOf('UPDATE public.organization_invitations');
   assert.ok(lock>0 && state>lock && mutation>state);
-  for (const token of ['invitation.accepted_at IS NOT NULL','invitation.accepted_user_id IS NOT NULL','invitation.revoked_at IS NOT NULL','invitation.expires_at <= now()']) assert.ok(sql.includes(token));
+  for (const token of ['invitation.accepted_at IS NOT NULL','invitation.accepted_user_id IS NOT NULL','invitation.revoked_at IS NOT NULL','invitation.expires_at <= clock_timestamp()']) assert.ok(sql.includes(token));
 });
 test('update checks state again and sets audit actor',()=>{
-  assert.match(sql,/UPDATE public\.organization_invitations\s+SET revoked_at = now\(\), revoked_by = p_actor/i);
-  assert.match(sql,/AND accepted_at IS NULL AND accepted_user_id IS NULL\s+AND revoked_at IS NULL AND expires_at > now\(\)/i);
+  assert.match(sql,/UPDATE public\.organization_invitations\s+SET revoked_at = clock_timestamp\(\), revoked_by = p_actor/i);
+  assert.match(sql,/AND accepted_at IS NULL AND accepted_user_id IS NULL\s+AND revoked_at IS NULL AND expires_at > clock_timestamp\(\)/i);
   assert.match(sql,/RETURNING id INTO affected/);
   assert.match(sql,/IF affected IS NULL THEN\s+RAISE EXCEPTION/i);
 });
@@ -46,4 +46,14 @@ test('no direct manipulation of other domains or schema in draft',()=>{
     if(token==='service_role')continue;
     assert.doesNotMatch(sql.slice(0,sql.indexOf('-- Rollout requirements:')),new RegExp('\\b'+token+'\\b','i'));
   }
+});
+
+test('expires under row lock using wall-clock time rather than transaction start',()=>{
+  const fromLock=sql.indexOf('SELECT * INTO invitation');
+  const afterLock=sql.slice(fromLock,sql.indexOf('INSERT INTO public.organization_audit_log'));
+  assert.ok(fromLock>0);
+  assert.match(afterLock,/invitation\.expires_at\s*<=\s*clock_timestamp\(\)/);
+  assert.match(afterLock,/expires_at\s*>\s*clock_timestamp\(\)/);
+  assert.match(afterLock,/SET revoked_at = clock_timestamp\(\)/);
+  assert.doesNotMatch(afterLock,/expires_at\s*(?:<=|>)\s*now\(\)/);
 });
