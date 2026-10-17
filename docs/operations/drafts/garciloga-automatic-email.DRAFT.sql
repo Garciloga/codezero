@@ -317,12 +317,15 @@ grant execute on function public.cancel_notification_email_job(uuid,uuid) to ser
 -- dead-letter with SEND_OUTCOME_UNKNOWN for manual reconciliation, not a second email.
 create or replace function public.begin_notification_email_provider_call(
  p_id uuid,p_attempt integer
-) returns boolean language plpgsql security invoker set search_path='' as $fn$
+) returns text language plpgsql security invoker set search_path='' as $fn$
 declare updated_id uuid;
 begin
  if current_setting('role',true) is distinct from 'service_role' then
   raise exception 'FORBIDDEN';end if;
- if p_id is null or p_attempt not between 1 and 5 then return false;end if;
+ if p_id is null or p_attempt not between 1 and 5 then return 'stale_claim';end if;
+ -- Recheck revocation AFTER the daily quota reservation, immediately before
+ -- allowing the irreversible provider call. This does not guarantee that a
+ -- concurrent opt-out cannot occur after this transaction commits.
  update public.notification_email_outbox q
  set provider_call_started_at=now()
  where q.id=p_id and q.attempts=p_attempt and q.status='sending'
@@ -332,8 +335,37 @@ begin
    select 1 from public.notification_email_quota_reservations r
    where r.job_id=q.id and r.attempt_no=p_attempt and r.user_id=q.user_id
   )
+  and exists(
+   select 1 from public.notification_email_preferences pref
+   join public.profiles p on p.id=pref.user_id
+   where pref.user_id=q.user_id and pref.opted_in
+    and q.category=any(pref.enabled_types) and p.status='active'
+  )
+  and not exists(
+   select 1 from public.notification_email_suppressions blocked
+   where blocked.user_id=q.user_id
+  )
+  and (q.organization_id is null or exists(
+   select 1 from public.organization_memberships m
+   join public.organizations o on o.id=m.organization_id
+   where m.organization_id=q.organization_id and m.user_id=q.user_id
+    and m.active and o.active
+  ))
  returning q.id into updated_id;
- return updated_id is not null;
+ if updated_id is not null then return 'started';end if;
+ -- If this is still the same valid, unstarted claim, consent or membership
+ -- must have changed after quota reservation. Do not call the provider.
+ if exists(
+  select 1 from public.notification_email_outbox q
+  where q.id=p_id and q.attempts=p_attempt and q.status='sending'
+   and q.provider_call_started_at is null
+   and q.locked_at>now()-interval '15 minutes'
+   and exists(
+    select 1 from public.notification_email_quota_reservations r
+    where r.job_id=q.id and r.attempt_no=p_attempt and r.user_id=q.user_id
+   )
+ ) then return 'ineligible';end if;
+ return 'stale_claim';
 end $fn$;
 revoke all on function public.begin_notification_email_provider_call(uuid,integer)
  from public,anon,authenticated;

@@ -359,11 +359,11 @@ test('external provider attempt is fenced once and expired uncertain send is nev
   const begin=async(id=ids[0],attempt=1)=>(await db.query(
    'select public.begin_notification_email_provider_call($1::uuid,$2::integer) as started',[id,attempt]
   )).rows[0].started;
-  assert.equal(await begin(),true,'one provider call may start');
-  assert.equal(await begin(),false,'repeated begin cannot make a second call');
-  assert.equal(await begin(ids[0],2),false,'stale attempt cannot start');
+  assert.equal(await begin(),'started','one provider call may start');
+  assert.equal(await begin(),'stale_claim','repeated begin cannot make a second call');
+  assert.equal(await begin(ids[0],2),'stale_claim','stale attempt cannot start');
   await db.query("update public.notification_email_outbox set locked_at=now()-interval '16 minutes' where id=$1",[ids[0]]);
-  assert.equal(await begin(),false,'expired sender cannot restart');
+  assert.equal(await begin(),'stale_claim','expired sender cannot restart');
   const claimed=await db.query('select id from public.claim_notification_email_batch(10)');
   assert.equal(claimed.rows.length,0,'unknown external outcome must not be reclaimed');
   const row=await db.query('select status,attempts,last_error_code from public.notification_email_outbox where id=$1',[ids[0]]);
@@ -380,7 +380,7 @@ test('known provider rejection allows a scheduled retry without retaining the ca
    [ids[0],user]);
   await db.exec('set role service_role');
   assert.equal((await db.query('select public.reserve_notification_email_quota($1::uuid,1) as reserved',[ids[0]])).rows[0].reserved,'reserved');
-  assert.equal((await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as ok',[ids[0]])).rows[0].ok,true);
+  assert.equal((await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as ok',[ids[0]])).rows[0].ok,'started');
   assert.equal((await db.query(
    "select public.finish_notification_email_attempt($1::uuid,1,'pending','PROVIDER_TEMPORARY',null,now()+interval '2 minutes') as ok",
    [ids[0]])).rows[0].ok,true);
@@ -398,8 +398,46 @@ test('external dispatch cannot begin before daily quota reservation',async()=>{
   await db.query("insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'no-quota:1','ticket','sending',1,now())",[id,user]);
   await db.exec('set role service_role');
   const attempt=async()=>(await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as ok',[id])).rows[0].ok;
-  assert.equal(await attempt(),false);
+  assert.equal(await attempt(),'stale_claim');
   assert.equal((await db.query('select public.reserve_notification_email_quota($1::uuid,1) as verdict',[id])).rows[0].verdict,'reserved');
-  assert.equal(await attempt(),true);
+  assert.equal(await attempt(),'started');
+ }finally{await db.close();}
+});
+
+test('late provider begin rechecks consent, suppression, profile and tenant after quota',async()=>{
+ const db=await setup();
+ try{
+  const id=ids[0];
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,organization_id,event_key,category,status,attempts,locked_at) values($1,$2,$3,'late-opt-out:1','ticket','sending',1,now())",
+   [id,user,org]);
+  await db.exec('set role service_role');
+  const reserve=(await db.query('select public.reserve_notification_email_quota($1::uuid,1) as result',[id])).rows[0].result;
+  assert.equal(reserve,'reserved');
+  const begin=async()=>(await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as result',[id])).rows[0].result;
+  const assertNotStarted=async(label)=>{
+   assert.equal(await begin(),'ineligible',label);
+   const q=await db.query('select provider_call_started_at from public.notification_email_outbox where id=$1',[id]);
+   assert.equal(q.rows[0].provider_call_started_at,null,label+' cannot mark the provider called');
+  };
+  await db.query('update public.notification_email_preferences set opted_in=false where user_id=$1',[user]);
+  await assertNotStarted('opted out');
+  await db.query("update public.notification_email_preferences set opted_in=true,enabled_types=array['review']::text[] where user_id=$1",[user]);
+  await assertNotStarted('category disabled');
+  await db.query("update public.notification_email_preferences set enabled_types=array['ticket']::text[] where user_id=$1",[user]);
+  await db.query('update public.organization_memberships set active=false where user_id=$1',[user]);
+  await assertNotStarted('membership revoked');
+  await db.query('update public.organization_memberships set active=true where user_id=$1',[user]);
+  await db.query('update public.organizations set active=false where id=$1',[org]);
+  await assertNotStarted('organization deactivated');
+  await db.query('update public.organizations set active=true where id=$1',[org]);
+  await db.query("update public.profiles set status='inactive' where id=$1",[user]);
+  await assertNotStarted('profile inactive');
+  await db.query("update public.profiles set status='active' where id=$1",[user]);
+  await db.query("insert into public.notification_email_suppressions(user_id,reason) values($1,'bounced')",[user]);
+  await assertNotStarted('suppression active');
+  await db.query('delete from public.notification_email_suppressions where user_id=$1',[user]);
+  assert.equal(await begin(),'started','restored eligibility permits exactly one call');
+  assert.equal(await begin(),'stale_claim','second begin is fenced out');
  }finally{await db.close();}
 });

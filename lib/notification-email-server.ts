@@ -3,6 +3,7 @@ import {createAdminSupabase} from './admin';
 import {sendNotificationEmail} from './notification-email-adapters.mjs';
 import {notificationFailureDisposition} from './notification-email-failures.mjs';
 import {notificationQuotaDisposition} from './notification-email-quota-policy.mjs';
+import {notificationProviderBeginDisposition} from './notification-email-call-policy.mjs';
 import {
  validNotificationOrganization,scheduledNotificationAt,canDeliverNotificationOrganization,
  validNotificationLocale,renderNotificationOverride
@@ -158,7 +159,14 @@ export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSumm
     const {data:begun,error:beginError}=await admin.rpc('begin_notification_email_provider_call',{
      p_id:job.id,p_attempt:job.attempts
     });
-    if(beginError||begun!==true){result.uncertain++;continue;}
+    if(beginError){result.uncertain++;continue;}
+    const action=notificationProviderBeginDisposition(begun);
+    if(action==='skip'){result.stale++;continue;}
+    if(action==='suppress'){
+     if(!await updateClaim(admin,job,'suppressed',{last_error_code:'ELIGIBILITY_CHANGED'}))throw Error('UPDATE_FAILED');
+     result.suppressed++;continue;
+    }
+    if(action!=='send'){result.uncertain++;continue;}
     providerCallStarted=true;
    }
    const sent=await sendNotificationEmail({id:job.id,recipient:recipient!,subject:rendered.subject,text:rendered.text});

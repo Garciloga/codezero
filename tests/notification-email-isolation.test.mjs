@@ -202,7 +202,8 @@ test('provider send must be durably fenced after quota reservation and before HT
  const worker=read('lib/notification-email-server.ts');
  const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
  assert.match(worker,/begin_notification_email_provider_call/);
- assert.match(worker,/if\(beginError\|\|begun!==true\)\{result\.uncertain\+\+;continue;\}/);
+ assert.match(worker,/notificationProviderBeginDisposition\(begun\)/);
+ assert.match(worker,/if\(beginError\)\{result\.uncertain\+\+;continue;\}/);
  assert.ok(worker.indexOf("reserve_notification_email_quota")<worker.indexOf("begin_notification_email_provider_call"));
  assert.ok(worker.indexOf("begin_notification_email_provider_call")<worker.indexOf("const sent=await sendNotificationEmail"));
  assert.match(sql,/provider_call_started_at is not null/);
@@ -211,4 +212,24 @@ test('provider send must be durably fenced after quota reservation and before HT
  assert.match(sql,/from public\.notification_email_quota_reservations r/);
  assert.match(sql,/r\.job_id=q\.id and r\.attempt_no=p_attempt and r\.user_id=q\.user_id/);
  assert.match(sql,/grant execute on function public\.begin_notification_email_provider_call\(uuid,integer\) to service_role/);
+});
+
+test('late provider start handles revoked consent and stale leases without contacting provider',()=>{
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ const server=read('lib/notification-email-server.ts');
+ const begin=sql.split('create or replace function public.begin_notification_email_provider_call')[1]
+  .split('revoke all on function public.begin_notification_email_provider_call')[0];
+ assert.match(begin,/returns text language plpgsql/);
+ assert.match(begin,/pref\.opted_in/);
+ assert.match(begin,/q\.category=any\(pref\.enabled_types\)/);
+ assert.match(begin,/p\.status='active'/);
+ assert.match(begin,/notification_email_suppressions blocked/);
+ assert.match(begin,/m\.active and o\.active/);
+ assert.match(begin,/return 'ineligible'/);
+ assert.match(begin,/return 'stale_claim'/);
+ assert.match(begin,/return 'started'/);
+ assert.match(server,/if\(action==='suppress'\)/);
+ assert.match(server,/if\(action==='skip'\)/);
+ assert.match(server,/if\(action!=='send'\)/);
+ assert.match(server,/ELIGIBILITY_CHANGED/);
 });
