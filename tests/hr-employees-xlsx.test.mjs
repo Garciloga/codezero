@@ -309,3 +309,32 @@ test("XLSX rejects invalid UTF-8 bytes instead of replacing employee name charac
   assert.throws(() => previewEmployeeXlsx(archive), error =>
     error instanceof HrError && error.code === "HR_XLSX_INVALID");
 });
+
+test("XLSX rejects ambiguous or hidden cell payloads and blank shared-string references", () => {
+  const original = workbook([
+    header, ["E51","Aurora","aurora@example.com","Analista","Ops","Centro","2026-07-01"],
+  ]);
+  const sheetPath = "xl/worksheets/sheet1.xml";
+  const originalCell = '<c r="A2" t="inlineStr"><is><t>E51</t></is></c>';
+  assert.ok(original[sheetPath].includes(originalCell));
+  for (const malformed of [
+    '<c r="A2" t="inlineStr"><is><t>E51</t></is><extra>HIDDEN</extra></c>',
+    '<c r="A2" t="inlineStr"><is><t>E51</t><extra>HIDDEN</extra></is></c>',
+    '<c r="A2" t="s"><v>0</v><v>1</v></c>',
+    '<c r="A2" t="s"/>',
+    '<c r="A2" t="s"><v></v></c>',
+    '<c r="A2" t="n"><v>51</v><v>52</v></c>',
+  ]) {
+    const modified = {...original};
+    modified[sheetPath] = modified[sheetPath].replace(originalCell, malformed);
+    assert.throws(() => previewEmployeeXlsx(zip(modified)), error =>
+      error instanceof HrError && error.code === "HR_XLSX_INVALID",
+      "conflicting cell payload: " + malformed);
+  }
+  const rich = {...original};
+  rich[sheetPath] = rich[sheetPath].replace(originalCell,
+    '<c r="A2" t="inlineStr"><is><r><t>E</t></r><r><t>51</t></r></is></c>');
+  const result = previewEmployeeXlsx(zip(rich));
+  assert.equal(result.errors.length, 0);
+  assert.equal(result.valid[0].code, "E51");
+});
