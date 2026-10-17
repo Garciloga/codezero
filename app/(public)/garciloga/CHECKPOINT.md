@@ -6,16 +6,16 @@ Rama exclusiva: `workstream/public-experience`
 
 ## Estado vigente (resumen ejecutivo)
 
-Fecha de revisión: 2026-10-16. Rama: `workstream/public-experience`.
-Último HEAD de código verificado antes de esta documentación: `bf4c8820fcb5f715da9c261d6e5109429cec8b71`.
-Comparación con `main`: 70 commits adelante, 0 atrás, 26 archivos cambiados, ninguno ajeno al Frente 6.
+**Fecha:** 2026-10-17. **Rama:** `workstream/public-experience`. **HEAD de código revisado:** `4a9f00901856344686220a9d5bc0d59b8bdc9897`.
+**Diferencia con main:** 73 commits adelante, 0 atrás; 26 archivos modificados, todos de propiedad del Frente 6.
 
-- Portal público ilustrativo: 11 rutas, 4 fichas de módulos, demo y recorrido con datos ficticios y enlaces profundos controlados.
-- QA opcional de solo lectura: 11 rutas × 8 tamaños × 3 navegadores; bloquea HTTP de escritura y GET a API, detecta JavaScript no capturado, errores de consola/hidratación y recursos esenciales propios HTTP 4xx/5xx; axe y LCP/CLS opcionales. **No ejecutado aún en navegadores reales.**
-- Tests propios: **64 definidos (54 síncronos estructurales y 10 asíncronos)**. Los 54 estructurales fueron evaluados en dos grupos de fuentes exactas de GitHub sin fallos; **las 10 pruebas asíncronas están pendientes del checkout**. Además, 10 simulaciones de eventos de consola/recursos se ejecutaron sin fallos. Ninguna simulación sustituye Next build, Playwright o accesibilidad real.
-- Última ampliación: si falla inicialización/cierre de un navegador durante QA, se registra el incidente, continúa con el resto de motores y se intenta escribir el reporte JSON.
-- Pendientes críticos: `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright, axe, contrastes, zoom 200/400 %, QA autenticada y coordinación de shell global según `INTEGRATION_HANDOFF.md`.
-- No hacer merge, despliegue ni tocar `VivoShell` u otros frentes sin autorización.
+- Portal de 11 rutas para explorar 4 módulos conceptuales, demo ficticia, recorrido y planes de aprendizaje publicados; sin operaciones reales de datos ni cobros en estos componentes.
+- QA de sólo lectura opcional: matriz 11 rutas × 8 tamaños × 3 motores, controles de accesibilidad, recursos, navegación, seguridad y errores. **No se ha ejecutado en navegadores reales.**
+- **67 casos definidos** en `tests/public-experience.test.mjs`: 56 estructurales síncronos evaluados sin fallos en dos lotes de JS aislado con fuentes de GitHub y 11 asíncronos pendientes de ejecución en checkout.
+- Simulación aislada del nuevo clasificador de errores: 6/6 casos correctos; no es una prueba E2E.
+- **P0 pendiente:** obtener checkout/worktree QA con dependencias instaladas y ejecutar `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright/axe y pruebas visuales/lector de pantalla.
+- **Integración externa pendiente:** propietario de `VivoShell` debe reconocer `/garciloga/**` como público según `INTEGRATION_HANDOFF.md`; este frente no debe modificar shell ni archivos de otros frentes.
+- Sin merge ni despliegue; producción intacta. No está terminado.
 
 ## Estado de partida y cambios concurrentes
 
@@ -248,3 +248,12 @@ Fecha: 2026-10-16. Rama `workstream/public-experience`. HEAD de código previo a
 - Trabajo limitado a `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. No se tocó producción, no hubo merge ni despliegue.
 
 **Estado: sigue en desarrollo. No terminado.**
+
+## Adenda — Redacción de errores QA y corrección de CTA (2026-10-17)
+
+- `a11c340f01c63aadbe182c01a85fe12cd2bc83f6`: el reporte JSON de QA registra **categorías seguras** para errores de lanzamiento, ruta, interacción, contexto, cierre y `pageerror`; suprime textos de excepción, stacks, nombres arbitrarios y rutas dinámicas de API que pudieran contener secretos. La prueba asíncrona nueva queda definida pero no ejecutada; se verificaron 6 escenarios equivalentes en un JS aislado.
+- `4a9f00901856344686220a9d5bc0d59b8bdc9897`: el CTA «Iniciar recorrido» del landing ahora dirige a `/garciloga/recorrido` y se añade comprobación estructural que separa «Explorar demo» del recorrido narrativo.
+- **Evidencia:** 56/56 comprobaciones estructurales evaluadas sobre archivos recuperados de GitHub en dos lotes complementarios sin fallos; 11 pruebas asíncronas sin ejecutar; 6/6 casos de clasificación segura en un simulador JS. No se ha ejecutado `node --test` en checkout, compilación Next.js ni Playwright.
+- **Alcance:** únicamente `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. Sin cambios en módulos compartidos, producción ni despliegues.
+
+**Estado: en desarrollo; no certificado al 100 %.**
