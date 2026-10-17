@@ -95,6 +95,12 @@ test("Identity-to-HR invitation provenance is durable, private and append-only",
   assert.match(handoff,/foreign key \(organization_id,employee_id,intent_id\)[\s\S]*?references public\.hr_invitation_intents\(organization_id,employee_id,id\)/);
   assert.match(fixture,/composite FK, not just the guarded RPC/);
   assert.match(handoff,/create trigger hr_identity_invitation_links_immutable/);
+  assert.match(handoff,/create trigger hr_identity_invitation_links_validate/);
+  assert.match(handoff,/create function public\.hr_validate_identity_invitation_link\(\) returns trigger/);
+  assert.match(handoff,/invitation\.organization_id=new\.organization_id/);
+  assert.match(handoff,/invitation\.email=v_email/);
+  assert.match(handoff,/if not found then return new; end if;/);
+  assert.match(fixture,/HR_IDENTITY_INVITATION_MISMATCH/);
   assert.match(handoff,/alter table public\.hr_identity_invitation_links enable row level security/);
   assert.match(handoff,/revoke all on public\.hr_identity_invitation_links from public,anon,authenticated,service_role/);
   assert.match(handoff,/revoke all on function public\.hr_link_identity_invitation\(uuid,uuid,uuid,uuid\)[\s\S]*?from public,anon,authenticated/);
