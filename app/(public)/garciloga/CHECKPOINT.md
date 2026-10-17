@@ -6,16 +6,14 @@ Rama exclusiva: `workstream/public-experience`
 
 ## Estado vigente (resumen ejecutivo)
 
-Última revisión: 2026-10-16. Rama: `workstream/public-experience`.
-HEAD de código antes de actualizar este checkpoint: `1b77ef452a338b6d8b4e2a1628fcaff1b9f5d80a`.
-Diferencia con `main`: 62 commits adelantados, 0 atrasados; 26 archivos, **ninguno ajeno al Frente 6**.
+Última comprobación: 2026-10-16; HEAD de código: `e288e8ad162feb51f2570d33063e9c71b1db603a`; rama `workstream/public-experience`.
+Diferencia con `main`: 66 por delante, 0 por detrás; 26 archivos en diff, **ninguno de otro frente**.
 
-- Portal conceptual: landing, catálogo + 4 fichas, demo, recorrido, preguntas, planes y contacto. Las escenas son ficticias, sin escrituras empresariales ni pagos.
-- La demo y el recorrido ahora utilizan entradas de historial con `history.pushState(null, "", ...)` y listeners de `popstate`, restauran el módulo/etapa con Atrás/Adelante, reinician estado temporal y evitan entradas duplicadas.
-- Tests propios: **56 declarados; 49 estructurales síncronos comprobados sobre las fuentes de GitHub sin fallo en dos grupos, 7 asíncronos pendientes** de checkout; verificación aislada adicional **10/10 transiciones de historial** sobre los manejadores reales con navegador simulado. No equivale a un Next build o a una ejecución de navegador real.
-- Script QA opcional: 11 rutas × 8 anchos × 3 navegadores con opción de axe y muestras de laboratorio LCP/CLS. **No ejecutado contra una instancia web**.
-- Pendiente crucial: checkout/worktree independiente con `npm ci`, `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright + axe, accesibilidad manual y métricas. Se requiere coordinación de `VivoShell` con propietario de otro frente.
-- Sin merges ni despliegues comerciales; no tocar archivos fuera del dominio exclusivo.
+- 11 rutas públicas, 4 módulos conceptuales y 4 etapas ficticias, sin operaciones empresariales ni cobros.
+- Parámetros `area` y `etapa` validados antes de usarse como claves React; las selecciones construyen URL con un único parámetro permitido, descartando fragmentos y parámetros ajenos. Atrás/Adelante conserva el historial y restaura vistas.
+- **60 pruebas definidas: 51 síncronas estructurales y 9 asíncronas.** Se evaluaron dos lotes estructurales parciales (30 y 10 casos superados, con posible solapamiento), sin fallos, más **10/10 simulaciones de comportamiento de la navegación y normalización de URL**. No se ha ejecutado la suite completa ni compilado Next.js.
+- QA Playwright/axe/LCP/CLS preparado, **sin ejecutar**; se requiere worktree aislado y localhost QA o un preview autorizado para comprobar la app completa.
+- No se ha modificado `VivoShell`; su integración es responsabilidad de su frente. Sin merge ni despliegue.
 
 ## Estado de partida y cambios concurrentes
 
@@ -226,3 +224,14 @@ Fecha: 2026-10-16. Rama `workstream/public-experience`. HEAD de código previo a
 - Revisar navegación de teclado y conservación de foco durante una sesión de Playwright con Next 16 antes de confirmar preparación para publicar.
 
 **Sigue en desarrollo. No terminado.**
+
+## Adenda — saneamiento de enlaces profundos (2026-10-16)
+
+- `c59ca5bef59b85f611f77c6e9ce6185c2f0136df`: se validan `area` y `etapa` contra los IDs del catálogo antes de usarlos como claves React, con valor inicial seguro ante parámetros repetidos, desconocidos o ausentes. En la selección, `history.pushState(null,` ya no propaga parámetros ajenos ni fragmentos; mantiene el historial legítimo.
+- `b6d8ec3e58b9d7a3ec4bb914aa883255c12041a5`: se corrige una expresión de la prueba estructural para que coincida con el fallback implementado.
+- `e288e8ad162feb51f2570d33063e9c71b1db603a`: pruebas de regresión ejecutables con Node VM para URL saneada y claves seguras, además de comprobación Playwright de eliminación de parámetros ajenos. Estas pruebas **están escritas, pero aún no ejecutadas con Node/Playwright en un checkout completo**.
+- Verificación realmente realizada: 10/10 escenarios ejecutados en un harness JS aislado sobre los manejadores reales (seis de navegación/limpieza y cuatro de fallback de parámetro de demo). Evaluaciones de aserciones estructurales en dos subconjuntos de 30 y 10 aprobadas sin fallos; no contarlas como 40 tests independientes, pues pueden solaparse.
+- Bloqueos reales: pruebas completas `node --test`, TypeScript `npm run typecheck`, Next build, pruebas en Chromium/Firefox/WebKit, accesibilidad manual y revisión de rutas públicas en sesión autenticada.
+- Respeta `app/(public)/garciloga/**` y `tests/public-experience.test.mjs` únicamente. Sin intervención en datos reales, ni producción, ni otras ramas.
+
+**No terminado.**
