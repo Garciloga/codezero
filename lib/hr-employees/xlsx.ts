@@ -89,11 +89,19 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
   if (!/^xl\/worksheets\/[\w.-]+\.xml$/.test(path)) BAD();
   const xml = readXml(files, path);
   if (/<(?:[A-Za-z_][\w.-]*:)?f(?:\s|\/>|>)/i.test(xml)) BAD(); // Reject formulas, including namespace-prefixed and self-closing cells.
+  // Do not treat <row> tags elsewhere in the worksheet as employee data.
+  // This strict reader supports exactly one normal sheetData container.
+  const sheetData = [...xml.matchAll(/<sheetData\b[^>]*>([\s\S]*?)<\/sheetData>/g)];
+  if (sheetData.length !== 1) BAD();
+  const sheetRows = sheetData[0][1];
+  const allRows = [...xml.matchAll(/<row\b/g)].length;
+  const scopedRows = [...sheetRows.matchAll(/<row\b/g)].length;
+  if (allRows !== scopedRows) BAD();
   const shared = [...readXml(files, "xl/sharedStrings.xml", true).matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)]
     .map(m => richText(m[1]));
   const use1904 = /<workbookPr\b[^>]*date1904="(?:true|1)"/.test(workbook);
   const rows = new Map<number, string[]>();
-  for (const row of xml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+  for (const row of sheetRows.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
     const number = Number(attr(row[1], "r"));
     if (!Number.isInteger(number) || number < 1 || number > HR_MAX_IMPORT_ROWS + 1 || rows.has(number)) BAD();
     const cells = Array(7).fill("") as string[];
