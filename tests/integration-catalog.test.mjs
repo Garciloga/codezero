@@ -107,3 +107,17 @@ test("admin catalog projection never leaks newly added vault/provider fields",as
  assert.equal(JSON.stringify(output).includes("internalUrl"),false);
  assert.equal(JSON.stringify(output).includes("vault-ref-1"),false);
 });
+
+test("connector manager rejects truthy permission objects instead of treating them as grants",async()=>{
+ const manager=createConnectorManager({
+   registry:createConnectorRegistry(records),
+   store:createMemoryTenantConnectorStore(),
+   authorize:async()=>({allow:false}),
+ });
+ const a=actor("org-a");
+ await assert.rejects(manager.catalog("org-a",a),{code:"FORBIDDEN"});
+ await assert.rejects(manager.configure({tenantId:"org-a",connectorId:"mock"},a),
+   {code:"FORBIDDEN"});
+ await assert.rejects(manager.listInstallations("org-a",a),{code:"FORBIDDEN"});
+ await assert.rejects(manager.disable("org-a","mock",a),{code:"FORBIDDEN"});
+});
