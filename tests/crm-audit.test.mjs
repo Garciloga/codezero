@@ -91,3 +91,14 @@ test("audit CSV export is tenant-scoped and excludes identities and raw change p
   const columns=api.match(/audit:\s*\[([^\]]+)\]/)?.[1]??"";
   assert.doesNotMatch(columns,/actor_id|changes|email|notes|created_by|summary/);
 });
+
+test("CRM audit index layout matches tenant-scoped stable pagination and filters",()=>{
+  const sql=readFileSync("supabase/migrations/20261016110000_crm_enterprise_core.sql","utf8");
+  const page=readFileSync("app/crm/audit/page.tsx","utf8");
+  assert.match(sql,/create index crm_audit_org_idx on public\.crm_audit\(organization_id,occurred_at desc,id desc\)/i);
+  assert.match(sql,/create index crm_audit_entity_event_idx\s+on public\.crm_audit\(organization_id,entity_type,event_type,occurred_at desc,id desc\)/i);
+  assert.match(sql,/alter table public\.crm_audit enable row level security/i);
+  assert.match(sql,/create policy crm_audit_read on public\.crm_audit for select to authenticated\s+using\(crm_private\.crm_access\(organization_id,false\)\)/i);
+  assert.match(page,/\.eq\("organization_id",org\)/);
+  assert.match(page,/\.order\("occurred_at",\{ascending:false\}\)\.order\("id",\{ascending:false\}\)/);
+});
