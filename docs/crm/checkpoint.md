@@ -548,3 +548,27 @@ El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**;
 ### Siguiente puerta P0
 - En checkout aislado con dependencias: ejecutar `node scripts/crm-test.mjs --database` para validar de verdad SQLSTATE, atomicidad, vistas security_invoker, RLS tenant A/B, invalidación de rol y confidencialidad.
 - A continuación `npm run typecheck`, `npm run build`, E2E de CRM; solo entonces entregar a la Zona de abordaje bajo autorización.
+
+## Continuación CRM · atomicidad de playbooks y exportación auditada con filtros (2026-10-17)
+
+### Recuperación y límites
+- HEAD de arranque verificado: `6e1465986ecb24f0b2212cb01523c5a647f99d96` (**165 commits delante** de `main`, 0 detrás; 37 rutas CRM).
+- Cambios exclusivamente en `workstream/crm-enterprise`. Sin merges ni despliegues, sin modificar producción, Supabase QA compartida ni otros frentes.
+
+### Pruebas de integridad incorporadas
+1. En `scripts/crm-db-check.mjs`, test de **rollback íntegro de un playbook** que requiere al menos dos tareas: insertar señal de tarea vencida y renovación cercana, provocar error SQLSTATE `P0001` mediante trigger efímero al insertar la segunda tarea y exigir que la primera tarea también haya revertido. En `finally`, se desmontan trigger y función. Comprobar cero tareas con `automation_key`, luego invocar normalmente y exigir 2 tareas creadas y 0 en el reintento idempotente.
+2. Denegación `42501` adicional: un propietario de la organización B no puede suministrar el identificador válido de la organización A para convertir un lead de A mediante `crm_convert_lead`.
+3. `tests/crm-sqlstate.test.mjs` exige **31 denegaciones SQLSTATE** preparadas; `tests/crm-migrations-contract.test.mjs` incorpora contratos de atomicidad de playbook y autorización cruzada.
+4. **15/15 comprobaciones focalizadas PASS** de contratos de migraciones y reglas SQLSTATE en V8 sobre archivos exactos GitHub. El cuerpo JS del gate SQL también pasa análisis de sintaxis. Estas comprobaciones NO ejecutan sentencias SQL en PostgreSQL.
+
+### Funcionalidad de exportación auditada
+1. Corregido el desfase entre los filtros de `/crm/audit` y la descarga CSV: `app/api/crm/report/route.ts` valida `entity/event` con `crmAuditFilters` (listas cerradas) exclusivamente para `report=audit`, filtra por `organization_id` en todos los casos y aplica `entity_type` y `event_type` exactamente si se proporcionan. Los demás reportes no cambian.
+2. `lib/crm/audit-filters.ts` define `crmAuditExportHref` que conserva empresa, entidad y evento, pero utiliza **página CSV independiente**; por defecto comienza en la página 0 de 500 registros, no traslada incorrectamente el número de página de 50 eventos de la interfaz.
+3. `app/crm/audit/page.tsx` ofrece enlace contextual «Descargar CSV: primeros 500 eventos con estos filtros», y aclara diferencia de paginación y exclusión de datos sensibles.
+4. `tests/crm-audit.test.mjs` añade casos de filtros y links seguros; **11/11 contratos focalizados PASS** en V8 sobre los archivos reales de GitHub con TypeScript eliminado solo en memoria y simuladores locales de URL. No es un test E2E de descarga real.
+
+### Puertas pendientes
+- **31 rechazos SQLSTATE preparados, no ejecutados**. Sin PostgreSQL ni PGlite local instalado; no se conectó a QA compartida ni producción. Las pruebas de rollback de contactos y playbooks son aún afirmaciones por comprobar mediante motor SQL.
+- Ejecutar `node scripts/crm-test.mjs --database` en checkout privado autorizado con `@electric-sql/pglite`. Verificar SQL migrations, RLS, privilegios, resultados de rollback.
+- Completar `npm run typecheck`, `npm run build` y E2E de exportación filtrada (incluyendo roles owner/supervisor, pertenencia A/B y paginación 50/500).
+- No certificar avance 100% ni afirmar estabilidad empresarial sin dichas puertas.
