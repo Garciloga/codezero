@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS garciloga_integrations.connector_installations (
     CHECK (status IN ('simulated','unverified','verified','verification_failed','disabled')),
   last_checked_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT now(),
+  generation bigint NOT NULL DEFAULT 0 CHECK (generation >= 0),
   PRIMARY KEY (tenant_id, connector_id),
   CONSTRAINT gi_connector_secret_ref_format CHECK (
     secret_ref IS NULL OR (
@@ -71,6 +72,10 @@ CREATE TABLE IF NOT EXISTS garciloga_integrations.connector_installations (
     )
   )
 );
+-- Safe additive upgrade when the private QA schema was created previously.
+ALTER TABLE garciloga_integrations.connector_installations
+  ADD COLUMN IF NOT EXISTS generation bigint NOT NULL DEFAULT 0;
+
 CREATE INDEX IF NOT EXISTS gi_connector_installations_status
   ON garciloga_integrations.connector_installations (tenant_id, enabled, status);
 
