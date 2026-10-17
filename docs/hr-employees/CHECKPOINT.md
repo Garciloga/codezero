@@ -244,3 +244,14 @@ Próximo hito necesario: ejecutar en PostgreSQL desechable los cuatro SQL y las 
 - Se ejecutaron en un arnés JS aislado los 16 callbacks de pruebas estructurales de SQL/Identidad sobre contenido exacto de GitHub de este ciclo: 16/16 PASS. No es la suite Node ni verifica runtime SQL, RLS, acciones del trigger o E2E.
 
 Siguiente bloqueo real: GitHub Actions sigue sin runner. Cuando haya entorno PostgreSQL efímero y runner disponible, ejecutar de verdad los cuatro SQL, el fixture PGlite, las suites de dominio, typecheck y E2E. Mantener SQL como DRAFT hasta certificación.
+
+## Continuación — XLSX restringido al contenido oficial de sheetData
+
+- Inicio verificado: HEAD `088e9eb993d0cfbbca813e5d694793400e1d1725`, sin cambios a los otros nueve frentes y sin despliegues.
+- Hallazgo real: `parseSheet` recorría todos los `<row>` del XML de la hoja, incluso fuera del elemento `<sheetData>`. Un archivo malformado podía agregar filas fantasma en elementos no destinados a datos.
+- Corregido `lib/hr-employees/xlsx.ts`: exige exactamente un contenedor `<sheetData>...</sheetData>`, rechaza filas fuera de él y recorre únicamente su contenido para crear la vista previa. Rechaza los casos duplicado, faltante o autocerrado. No amplía soporte a XML arbitrario; es un lector estricto.
+- `tests/hr-employees-xlsx.test.mjs`: nuevos casos adversariales para fila ajena al contenedor, segundo `<sheetData>` y sección autocerrada. No son pruebas Node ejecutadas.
+- Se ejecutó el bloque real de validación de sheetData obtenido del commit GitHub actual en JS aislado: 6/6 casos PASS (normal, externa, duplicada, autocerrada, faltante, contenedor vacío). Además se ejecutó el cuerpo completo de `parseSheet` con solamente anotaciones de TypeScript retiradas y un lector falso de partes XML, 5/5 PASS; cubrió importación normal, fila externa, contenedor repetido, autocerrado y cabecera sola. No equivale a lectura ZIP completa, `node --test`, TypeScript, Postgres ni E2E.
+- Los cuatro archivos HR SQL permanecen borradores. No se han aplicado a Supabase QA/producción ni hubo merge/deploy.
+
+SIGUIENTE: ejecutar `node --test tests/hr-employees-*.test.mjs` y `node scripts/hr-employees-db-check.mjs` en un runner disponible o sandbox con PGlite, luego typecheck y E2E/Identidad. No certificar terminado sin pruebas reales.
