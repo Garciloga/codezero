@@ -15,6 +15,13 @@ create trigger hr_license_immutable before update or delete on public.hr_license
   for each row execute function public.hr_deny_historical_mutation();
 create trigger hr_invitation_intents_immutable before update or delete on public.hr_invitation_intents
   for each row execute function public.hr_deny_historical_mutation();
+-- TRUNCATE bypasses row-level DELETE triggers; block it independently.
+create trigger hr_events_no_truncate before truncate on public.hr_employee_events
+  for each statement execute function public.hr_deny_historical_mutation();
+create trigger hr_license_no_truncate before truncate on public.hr_license_events
+  for each statement execute function public.hr_deny_historical_mutation();
+create trigger hr_invitation_intents_no_truncate before truncate on public.hr_invitation_intents
+  for each statement execute function public.hr_deny_historical_mutation();
 
 -- Transactional bulk intake. Every row, duplicate, schema and permission check
 -- succeeds or the PostgreSQL statement rolls back *all* records and audit events.
