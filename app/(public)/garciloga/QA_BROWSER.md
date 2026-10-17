@@ -100,3 +100,7 @@ Los parámetros `area` y `etapa` se validan contra los IDs ficticios previstos a
 ## Errores de recursos y de hidratación
 
 El QA distingue excepciones de JavaScript (`pageerror`), errores de consola —incluida hidratación React/Next— y respuestas HTTP 4xx/5xx de recursos esenciales del mismo origen (scripts, hojas de estilo y fuentes). Los errores de consola se guardan como categorías `hydration` u `other`; **no** se archivan sus mensajes, URL completas, cuerpos de peticiones, credenciales ni datos personales. Los problemas de recursos se registran con `asset-http`, tipo y código de estado, sin URL. Estas señales sólo se corroborarán ejecutando realmente la prueba en QA.
+
+## Continuidad del informe ante fallas de navegador
+
+Si falla la creación del contexto o la configuración de un navegador, el error se añade al reporte con fase `browser-context` y el resto de motores todavía puede evaluarse. Un fallo durante el cierre se marca `browser-close`. Siempre se intenta escribir `results.json` al concluir el ciclo; estos errores no cuentan como aprobados. No se afirma que esta recuperación se haya probado contra un navegador real todavía.

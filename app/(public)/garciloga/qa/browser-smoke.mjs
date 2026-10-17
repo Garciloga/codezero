@@ -255,7 +255,16 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
       report.errors.push(...runtimeErrors.map(error => ({ engine, phase: "javascript", ...error })));
     }
     await page.close();
-  } finally { await browser.close(); }
+  } catch (error) {
+    // Context creation, init-script, routing or teardown errors must not
+    // prevent results.json from being written for the remaining browsers.
+    report.errors.push({ engine, phase: "browser-context", error: String(error) });
+  } finally {
+    try { await browser.close(); }
+    catch (error) {
+      report.errors.push({ engine, phase: "browser-close", error: String(error) });
+    }
+  }
 }
 
 await writeFile(join(directory, "results.json"), JSON.stringify(report, null, 2));

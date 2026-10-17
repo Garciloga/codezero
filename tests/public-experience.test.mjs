@@ -1047,3 +1047,14 @@ test("QA browser event handlers classify console and broken first-party assets w
   assert.ok(report.errors.slice(2).every(x => x.phase === "asset-http"));
   assert.doesNotMatch(JSON.stringify(report), /ABC123|credential=/);
 });
+
+
+test("browser QA always records per-engine setup and teardown failures before writing report", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const doc = file(area + "QA_BROWSER.md");
+  assert.match(qa, /phase: "browser-context"/);
+  assert.match(qa, /phase: "browser-close"/);
+  assert.match(qa, /try \{ await browser\.close\(\); \}/);
+  assert.match(qa, /await writeFile\(join\(directory, "results\.json"\)/);
+  assert.match(doc, /browser-context/);
+});
