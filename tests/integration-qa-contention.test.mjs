@@ -9,7 +9,7 @@ function fakePool({sameBackend=false,failSecondClaim=false}={}) {
     async query(sql,args=[]){
       trace.push({which,sql,args});
       if(sql.includes("pg_backend_pid"))return {rows:[{pid}]};
-      if(sql.startsWith("SELECT id FROM garciloga_integrations.runs")){
+      if(sql.startsWith("WITH due AS")){
         if(failSecondClaim && which==="b")return {rows:[{id:"flow:event"}]};
         if(holder!==null && holder!==which)return {rows:[]};
         holder=which;
@@ -32,8 +32,16 @@ test("two live sessions prevent concurrent claim and release lock before retry",
   assert.equal(result.afterReleaseCount,1);
   assert.equal(trace.filter(x=>x.sql==="RELEASE").length,2);
   assert.equal(trace.filter(x=>x.sql.includes("DELETE FROM")).length,3);
-  assert.ok(trace.filter(x=>x.sql.startsWith("SELECT id FROM")).length===3);
-  assert.ok(trace.filter(x=>x.args?.length).every(x=>x.args[0].startsWith("qa-front7-lock-")));
+  assert.ok(trace.filter(x=>x.sql.startsWith("WITH due AS")).length===3);
+  assert.ok(trace.filter(x=>x.args?.length && x.sql.includes("garciloga_integrations"))
+    .every(x=>x.args[0].startsWith("qa-front7-lock-")));
+  const claims=trace.filter(x=>x.sql.startsWith("WITH due AS"));
+  assert.equal(claims.length,3);
+  assert.ok(claims.every(x=>x.args.length===6));
+  assert.ok(claims.every(x=>Array.isArray(x.args[5])&&x.args[5].length===0));
+  assert.ok(claims.every(x=>x.sql.includes("FOR UPDATE SKIP LOCKED")));
+  assert.ok(claims.every(x=>x.sql.includes("UPDATE garciloga_integrations.runs AS r")));
+  assert.equal(trace.filter(x=>x.sql.startsWith("SELECT set_config(")).length,2);
 });
 test("QA probe refuses to run on unapproved or shared connection",async()=>{
   const {pool,trace}=fakePool();
