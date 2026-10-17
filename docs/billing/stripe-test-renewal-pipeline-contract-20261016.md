@@ -43,3 +43,30 @@
 - **Fuentes legales de referencia:** [SAT, Ley de IVA, artículo 1](https://wwwmat.sat.gob.mx/articulo/19848/articulo-1) (tasa general 16%, impuesto trasladado expresamente y por separado). La determinación fiscal efectiva corresponde al módulo fiscal/comercial aprobado; este guard cubre **únicamente** el escenario estándar explícitamente autorizado.
 
 **Estado:** código y pruebas agregados en `workstream/billing-stripe`. **NO-GO** para producción: pendiente PostgreSQL transaccional y E2E Stripe Test con calendario y webhook real, política fiscal persistida y CFDI.
+
+
+## Actualización de seguridad · 17 octubre 2026 · vigencia de aprobación fiscal
+
+La marca `approvedByBackend=true` **no basta** por sí sola para validar una renovación. Aun siendo un registro de origen confiable, puede encontrarse caducado o tener vigencia futura.
+
+**Contrato actualizado:** `StandardMxRenewalTaxPolicy` agrega `validFrom` y `validUntil` como timestamps UTC canónicos de milisegundos, cuyo intervalo válido es **[validFrom, validUntil)**; `VerifiedPaidRenewalTax` añade `verifiedAt`, que proviene del timestamp del `fetchStripeTestPaidRenewal` usando reloj de backend. `verifyStandardMxRenewalTax` exige:
+
+1. Inicio y fin de política válidos, con `validFrom < validUntil`.
+2. Fecha de inicio de servicio facturado contenida en el intervalo de vigencia de la aprobación.
+3. Fecha de verificación Stripe contenida en el mismo intervalo, con rechazo **en el instante exacto del vencimiento**.
+4. Identidad idéntica (organización, suscripción y periodo) y el IVA exacto del caso estándar MX 16% ya aprobado.
+5. Cualquier falta, vigencia invertida, periodo no canónico, aprobación futura o caducada produce `BILLING_TAX_POLICY_EXPIRED_OR_NOT_EFFECTIVE` (fail-closed); no crea un recibo ni hace cambios de Stripe.
+
+El resultado incorpora `taxPolicyValidUntil` **solo como información de evidencia**. **No autoriza** operaciones después del vencimiento: un futuro consumidor de base de datos debe reconsultar la aprobación fiscal vigente bajo su propio contrato de autorización y transacción. La ausencia de esa integración sigue bloqueando producción.
+
+### Ejecución y verificación
+
+- **13/13** pruebas del módulo fiscal en Node.js v22 `node --experimental-strip-types --test` (**incluye cuatro nuevos casos de límites, vigencia futura y caducidad**). Código y tests locales tienen hashes Git idénticos a los remotos:
+  - `lib/billing/stripe-test-renewal-tax.ts`: `f114359f5ff2e308d83b578cb17fe82f6e8c4e57`.
+  - `tests/billing-stripe-test-renewal-tax.test.mjs`: `404d30d9053cca379454a135c177a8e835309683`.
+- **24/24** tests de `tests/billing-stripe-test-renewal-pipeline.test.mjs` ejecutados sobre las funciones fuente TypeScript sin anotaciones mediante motor JS V8, con gateway Stripe y DB simulados. **Tres nuevos casos** comprueban aprobación vencida, aprobación posterior al periodo y vencimiento exacto. No corresponde a `node --test` del repositorio ni a HMAC con SDK.
+  - Pipeline `2892de9b556c711f3a4a31c6bcc9cab325a0e107`.
+  - Suite de integración simulada `ca594b823f052ecd7071bf61b72d984735d9dd5e`.
+- **TypeScript strict PASS** para los dos módulos modificados en copia aislada con declaraciones stub de dependencias; el primer typecheck detectó un stub local sin campo `verifiedAt`, corregido **solo en el entorno de pruebas**, sin cambios al tipo real del repositorio.
+
+**Fuera de alcance:** policy backend persistida y revisada, revocación de aprobaciones en transacción, CFDI, Stripe Test firmado real y base PostgreSQL aislada con locks/RLS. **NO-GO continúa.**
