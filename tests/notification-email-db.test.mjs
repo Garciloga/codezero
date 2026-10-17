@@ -475,3 +475,24 @@ test('simulated completion is rejected after beginning an external provider call
   assert.equal(accepted.rows[0].ok,true,'a marked external attempt can be accepted');
  }finally{await db.close();}
 });
+
+test('audit attempt zero belongs exclusively to cancellation, not a delivery',async()=>{
+ const db=await setup();
+ try{
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts) values($1,$2,'audit-zero:1','ticket','pending',0)",
+   [ids[0],user]
+  );
+  const insert=async(attempt,status)=>db.query(
+   'insert into public.notification_email_events(job_id,attempt_no,status) values($1,$2,$3)',
+   [ids[0],attempt,status]
+  );
+  await assert.rejects(insert(0,'sending'),/check constraint|violates check/i);
+  await assert.rejects(insert(0,'accepted'),/check constraint|violates check/i);
+  await assert.rejects(insert(1,'cancelled'),/check constraint|violates check/i);
+  await assert.rejects(insert(6,'sending'),/check constraint|violates check/i);
+  await insert(1,'sending');
+  const rows=await db.query('select attempt_no,status from public.notification_email_events where job_id=$1',[ids[0]]);
+  assert.deepEqual(rows.rows,[{attempt_no:1,status:'sending'}]);
+ }finally{await db.close();}
+});

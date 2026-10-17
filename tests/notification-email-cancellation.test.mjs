@@ -22,7 +22,8 @@ test('cancelled jobs are atomic and recorded without an email, requiring future 
  assert.match(sql,/where id=p_job and user_id=p_user and status='pending' and attempts=0/);
  assert.match(sql,/scheduled_for>now\(\)/);
  assert.match(sql,/values\(cancelled_id,0,'cancelled'\)/);
- assert.match(sql,/check\(attempt_no between 0 and 5\)/);
+ assert.match(sql,/check\(\(attempt_no=0 and status='cancelled'\)/);
+ assert.match(sql,/attempt_no between 1 and 5 and status<>'cancelled'/);
  assert.match(sql,/revoke all on function public\.cancel_notification_email_job/);
  assert.match(sql,/grant execute on function public\.cancel_notification_email_job\(uuid,uuid\) to service_role/);
 });

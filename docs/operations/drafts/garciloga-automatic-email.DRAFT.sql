@@ -294,7 +294,8 @@ alter table public.notification_email_events add constraint notification_email_e
  check(status in ('sending','pending','accepted','simulated','suppressed','dead','delivered','bounced','complained','cancelled'));
 alter table public.notification_email_events drop constraint if exists notification_email_events_attempt_no_check;
 alter table public.notification_email_events add constraint notification_email_events_attempt_no_check
- check(attempt_no between 0 and 5);
+ check((attempt_no=0 and status='cancelled')
+   or (attempt_no between 1 and 5 and status<>'cancelled'));
 create or replace function public.cancel_notification_email_job(p_user uuid,p_job uuid)
 returns boolean language plpgsql security invoker set search_path='' as $fn$
 declare cancelled_id uuid;
