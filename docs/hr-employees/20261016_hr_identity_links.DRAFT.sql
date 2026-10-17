@@ -22,7 +22,7 @@ create index hr_identity_invitation_links_by_org on public.hr_identity_invitatio
 -- the FK on invitation ID alone cannot prove ownership by organization.
 -- This trigger adds defense in depth without altering Identity's table.
 create function public.hr_validate_identity_invitation_link() returns trigger
-language plpgsql set search_path='' as $
+language plpgsql set search_path='' as $$
 declare
   v_email text;
   v_intent_created timestamptz;
@@ -50,7 +50,7 @@ begin
       )
   ) then raise exception 'HR_IDENTITY_INVITATION_MISMATCH'; end if;
   return new;
-end $;
+end $$;
 revoke all on function public.hr_validate_identity_invitation_link()
   from public,anon,authenticated,service_role;
 create trigger hr_identity_invitation_links_validate
