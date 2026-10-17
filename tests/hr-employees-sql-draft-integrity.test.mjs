@@ -101,3 +101,21 @@ test("invitation handoff requestId is identical across immutable audit, intent t
   assert.match(fixture,/e\.data->>'requestId' as audit_request_id/);
   assert.match(fixture,/auditRequest\.rows\[0\]\.intent_id===prepared\.rows\[0\]\.request_id/);
 });
+
+test("all HR draft function bodies use complete PL/pgSQL dollar quoting",()=>{
+  for(const file of [
+    "20261016_hr_records.DRAFT.sql",
+    "20261016_hr_workflows.DRAFT.sql",
+    "20261016_hr_identity_links.DRAFT.sql",
+    "20261016_hr_verified_identity.DRAFT.sql",
+  ]){
+    const sql=draft(file);
+    const functions=(sql.match(/\bcreate function public\./g)??[]).length;
+    const open=(sql.match(/\bas \$\$/g)??[]).length;
+    const close=(sql.match(/\$\$;/g)??[]).length;
+    assert.equal(open,functions,file+" opening dollar delimiter count");
+    assert.equal(close,functions,file+" closing dollar delimiter count");
+    assert.doesNotMatch(sql,/\bas \$(?!\$)/,file+" malformed opening delimiter");
+    assert.doesNotMatch(sql,/\bend \$(?!\$)/,file+" malformed closing delimiter");
+  }
+});
