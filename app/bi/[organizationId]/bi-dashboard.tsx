@@ -55,6 +55,8 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    <nav aria-label="Descargar reportes" className={styles.actions}>
     <a className={styles.action} href={exportUrl+'&format=csv&scope=summary'}>Resumen CSV</a>
     <a className={styles.action} href={exportUrl+'&format=xlsx&scope=summary'}>Resumen Excel</a>
+    <a className={styles.action} href={exportUrl+'&format=csv&scope=trend'}>Tendencia CSV</a>
+    <a className={styles.action} href={exportUrl+'&format=xlsx&scope=trend'}>Tendencia Excel</a>
     {(simulated||report.segments.length>0)&&<>
       <a className={styles.action} href={exportUrl+'&format=csv&scope=detail'}>Detalle CSV</a>
       <a className={styles.action} href={exportUrl+'&format=xlsx&scope=detail'}>Detalle Excel</a>

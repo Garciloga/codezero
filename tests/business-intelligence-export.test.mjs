@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inflateRawSync} from 'node:zlib';
 import {generateReport} from '../lib/business-intelligence/engine.mjs';
-import {csvValue,csvReport,csvExecutiveSummary,xlsxReport,summaryTable,xlsxCell} from '../lib/business-intelligence/export.mjs';
+import {csvValue,csvReport,csvExecutiveSummary,xlsxReport,summaryTable,trendTable,csvTrendReport,xlsxCell} from '../lib/business-intelligence/export.mjs';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const report=generateReport([{organization_id:id,day:'2026-10-01',segment:'north',metric:'revenue_cents',value:777}],{
  organizationId:id,from:'2026-10-01',to:'2026-10-01',source:'simulated'
@@ -181,4 +181,42 @@ test('XLSX output sanitizes XML 1.0 control codes and unpaired surrogates, prese
  assert.ok(cell.includes('A\uFFFDB\uFFFD\u{1F680}&lt;b&gt;&amp;'));
  assert.ok(!cell.includes('\u0001'));
  assert.ok(!cell.includes('\uD800'));
+});
+
+test('trend CSV uses authorized daily aggregates and keeps unknowns distinct from zero',()=>{
+ const r=generateReport([
+  {organization_id:id,day:'2026-10-01',segment:'overall',metric:'revenue_cents',value:0},
+  {organization_id:id,day:'2026-10-02',segment:'overall',metric:'revenue_cents',value:150}
+ ],{organizationId:id,from:'2026-10-01',to:'2026-10-02',source:'live'});
+ const {headers,rows}=trendTable(r);
+ assert.equal(headers.length,12);
+ assert.equal(rows.length,2);
+ assert.equal(rows[0][0],'2026-10-01');
+ assert.equal(rows[0][9],0);
+ assert.equal(rows[1][9],150);
+ assert.equal(rows[0][2],'Sin datos');
+ assert.equal(rows[0][11],'Sin datos');
+ const csv=csvTrendReport(r);
+ assert.ok(csv.startsWith('\uFEFF'));
+ assert.match(csv,/MXN_cents/);
+ assert.match(csv,/"live"/);
+ assert.ok(!csv.includes(id));
+ assert.ok(!csv.includes('overall'));
+});
+test('trend XLSX retains filters, source label, headers and date count',()=>{
+ const zip=xlsxReport(report,'trend');
+ let xml='',workbook='',pos=0;
+ while(pos<zip.length&&zip.readUInt32LE(pos)===0x04034b50){
+  const len=zip.readUInt32LE(pos+18),nl=zip.readUInt16LE(pos+26),extra=zip.readUInt16LE(pos+28);
+  const name=zip.subarray(pos+30,pos+30+nl).toString('utf8');
+  const start=pos+30+nl+extra,content=inflateRawSync(zip.subarray(start,start+len)).toString('utf8');
+  if(name==='xl/worksheets/sheet1.xml')xml=content;
+  if(name==='xl/workbook.xml')workbook=content;
+  pos=start+len;
+ }
+ assert.match(workbook,/Tendencia/);
+ assert.match(xml,/<autoFilter ref="A1:L2"\/>/);
+ assert.match(xml,/simulated/);
+ assert.match(xml,/Adopcion diaria/);
+ assert.doesNotMatch(xml,/aaaaaaaa-aaaa-4aaa/);
 });

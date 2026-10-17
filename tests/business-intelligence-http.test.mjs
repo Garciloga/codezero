@@ -77,3 +77,20 @@ test('unauthorized and failing source do not leak details',async()=>{
   assert.match(response.headers.get('cache-control'),/no-store/);
  }
 });
+
+test('trend export is authorized organization-level output, not detailed observations',async()=>{
+ const url=base+'&mode=live&scope=trend&format=csv';
+ const response=await call(url);
+ assert.equal(response.status,200);
+ assert.match(response.headers.get('content-disposition'),/live-trend/);
+ const body=await response.text();
+ assert.match(body,/Adopcion diaria/);
+ assert.match(body,/MXN_cents/);
+ assert.doesNotMatch(body,/overall/);
+ assert.doesNotMatch(body,/aaaaaaaa-aaaa/);
+ const excel=await call(base+'&mode=live&scope=trend&format=xlsx');
+ assert.equal(excel.status,200);
+ assert.match(excel.headers.get('content-type'),/spreadsheetml/);
+ const unauthorized=await call(url,async()=>{throw Object.assign(Error('secret'),{status:404})});
+ assert.equal(unauthorized.status,404);
+});
