@@ -41,7 +41,7 @@ test("malformed SQLSTATE expectations are rejected before the query executes",as
 test("all CRM integration denial cases declare an expected SQLSTATE",()=>{
   const source=readFileSync("scripts/crm-db-check.mjs","utf8");
   const matches=[...source.matchAll(/await deniedWithSqlState\("([^"]+)",[\s\S]*?,"([A-Z0-9]{5})"\);/g)];
-  assert.ok(matches.length>=22,"expected all 22 CRM negative/role-revocation and fixture cases");
+  assert.ok(matches.length>=26,"expected all 26 CRM permission, anonymous and integrity denials");
   assert.ok(matches.map(([,name])=>name).includes("workspace fixture rejects undeclared roles"));
   assert.ok(matches.map(([,name])=>name).includes("workspace fixture requires membership display_name"));
   const names=matches.map(([,name])=>name);
@@ -70,4 +70,21 @@ test("protected organization column and privileged tenant-identity trigger are i
   assert.match(source,/deniedWithSqlState\("CRM writers cannot update protected organization_id column"/);
   assert.match(source,/deniedWithSqlState\("immutable tenant trigger blocks privileged organization_id change"/);
   assert.match(source,/"42501"\);[\s\S]*?"P0001"\);/);
+});
+
+test("anonymous SQL gate rejects reads, writes, audit and conversion RPC",()=>{
+  const source=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(source,/async function actingAsAnonymous\(fn\)/);
+  assert.match(source,/begin; set local role anon;/);
+  for(const label of [
+    "anonymous cannot read CRM leads",
+    "anonymous cannot create CRM accounts",
+    "anonymous cannot read CRM audit",
+    "anonymous cannot call lead conversion RPC",
+  ]) {
+    assert.ok(source.includes('await deniedWithSqlState("'+label+'"'),label);
+  }
+  const calls=[...source.matchAll(/await deniedWithSqlState\("anonymous [^"]+",[\s\S]*?,"([A-Z0-9]{5})"\);/g)];
+  assert.equal(calls.length,4);
+  assert.ok(calls.every(([,sqlState])=>sqlState==="42501"));
 });
