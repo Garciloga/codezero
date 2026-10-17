@@ -394,3 +394,22 @@ test("filter configuration forbids dangerous object keys and excessive JSON size
  await assert.rejects(engine.upsertWorkflow(workflow("org-a",{conditions:many}),actor),
    {code:"INVALID_INPUT"});
 });
+
+test("workflow and event JSON reject lossy serialization and exotic objects",async()=>{
+ const {engine}=make();
+ const actor=tenantActor("org-a");
+ for(const value of [NaN,Infinity,-Infinity,undefined,()=>0,Symbol("x"),
+   new Date("2026-10-16T00:00:00Z"),new Map([["a",1]]),new Uint8Array([1])]){
+   await assert.rejects(engine.upsertWorkflow(workflow("org-a",{
+     action:{handler:"mock.record",configuration:{unsafe:value}},
+   }),actor),{code:"INVALID_INPUT"});
+   await assert.rejects(engine.publish({...event("org-a","invalid-type"),payload:{unsafe:value}},
+     actor),{code:"INVALID_INPUT"});
+ }
+ const cyclic={};cyclic.self=cyclic;
+ await assert.rejects(engine.publish({...event("org-a","cycle"),payload:cyclic},actor),
+   {code:"INVALID_INPUT"});
+ await engine.upsertWorkflow(workflow(),actor);
+ assert.equal((await engine.publish({...event("org-a","valid-json"),
+   payload:{status:"active",nested:[1,true,null,{ok:"yes"}]}},actor)).accepted,true);
+});
