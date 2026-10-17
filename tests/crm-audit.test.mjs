@@ -102,3 +102,13 @@ test("CRM audit index layout matches tenant-scoped stable pagination and filters
   assert.match(page,/\.eq\("organization_id",org\)/);
   assert.match(page,/\.order\("occurred_at",\{ascending:false\}\)\.order\("id",\{ascending:false\}\)/);
 });
+
+test("CRM disposable database gate checks audit index metadata and RLS at runtime",()=>{
+  const gate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(gate,/audit indexes and RLS exist in the disposable PostgreSQL catalog/);
+  assert.match(gate,/from pg_indexes where schemaname='public' and tablename='crm_audit'/);
+  assert.match(gate,/crm_audit_org_idx/);
+  assert.match(gate,/crm_audit_entity_event_idx/);
+  assert.match(gate,/from pg_class where oid='public\.crm_audit'::regclass/);
+  assert.match(gate,/assert\.equal\(rls\.relrowsecurity,true\)/);
+});
