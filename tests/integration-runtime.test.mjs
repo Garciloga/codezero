@@ -110,3 +110,34 @@ test("runtime exposes separately authorized retention, never automatic housekeep
  assert.ok(calls.some(x=>x.sql.includes("DELETE FROM garciloga_integrations.runs")));
  assert.ok(calls.some(x=>x.sql.includes("DELETE FROM garciloga_integrations.events")));
 });
+
+test("runtime pool mode enforces configured transaction-local DB timeouts",async()=>{
+ const calls=[];
+ const client={
+   async query(sql,args){calls.push({sql,args});return {rows:[]}},
+   release(broken){calls.push({sql:"RELEASE",broken})},
+ };
+ const pool={
+   async query(){throw Error("unbounded pool.query must never be used")},
+   async connect(){calls.push({sql:"CONNECT"});return client;},
+ };
+ const options={
+   pool,postgresTimeouts:{statementTimeoutMs:6500,lockTimeoutMs:450},
+   handlers:{"mock.record":async()=>{}},
+   authorize:async({actor,tenantId,permission})=>
+     actor.tenantId===tenantId&&actor.permissions.includes(permission),
+   resolveWorkerActor:async tenantId=>actor(tenantId),
+   isTenantAllowed:async tenantId=>tenantId==="tenant-a",
+ };
+ const runtime=createPostgresIntegrationRuntime(options);
+ assert.equal((await runtime.runTick(["tenant-a"]))[0].processed,0);
+ const local=calls.filter(x=>x.sql.startsWith("SELECT set_config("));
+ assert.ok(local.length>=1);
+ assert.ok(local.every(x=>JSON.stringify(x.args)===JSON.stringify(["6500ms","450ms"])));
+ assert.ok(calls.some(x=>x.sql==="COMMIT"));
+ assert.equal(calls.at(-1).broken,false);
+ assert.throws(()=>createPostgresIntegrationRuntime({...options,
+   db:noopDb(),pool:null}),{code:"INVALID_CONFIG"});
+ assert.throws(()=>createPostgresIntegrationRuntime({...options,
+   postgresTimeouts:{statementTimeoutMs:1000,lockTimeoutMs:1000}}),{code:"INVALID_CONFIG"});
+});
