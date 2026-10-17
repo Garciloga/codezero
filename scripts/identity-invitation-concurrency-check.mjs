@@ -9,13 +9,11 @@ import {promisify} from 'node:util';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {isolatedPgEnvironment, awaitPgObservation} from '../lib/identity-access/isolated-postgres-runner.mjs';
 const execFile=promisify(execFileCallback);
-const expected={IDENTITY_LOCAL_POSTGRES:'1',PGHOST:'127.0.0.1',PGPORT:'55432',PGDATABASE:'identity_access_ci',PGUSER:'identity_access_ci'};
-for(const [key,value] of Object.entries(expected)) {
-  if(process.env[key]!==value)throw Error('ISOLATED_POSTGRES_REQUIRED: '+key);
-}
+// Fail before any database process is started; sanitize all inherited libpq settings.
+const env=isolatedPgEnvironment();
 const args=['-X','-w','-A','-t','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','55432','-U','identity_access_ci','-d','identity_access_ci'];
-const env={...process.env,PGCONNECT_TIMEOUT:'3'};
 async function sql(query,timeout=20000) {
   const {stdout}=await execFile('psql',[...args,'-c',query],{env,timeout,maxBuffer:1000000});
   return stdout.trim();
@@ -23,9 +21,34 @@ async function sql(query,timeout=20000) {
 async function file(path){await execFile('psql',[...args,'-f',path],{env,timeout:20000});}
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const ORG=id(1),OWNER=id(2),ACCEPTOR=id(3),FIRST=id(4),SECOND=id(5),EXPIRING=id(6);
-const revoke=x=>sql(`select public.revoke_company_invitation('${ORG}','${OWNER}','${x}')`);
+// Execute with invoker privileges, rather than silently testing as the PostgreSQL superuser.
+const revoke=x=>sql(`set role service_role;select public.revoke_company_invitation('${ORG}','${OWNER}','${x}')`);
 const accept=x=>sql(`select public.identity_ci_accept('${x}','${ACCEPTOR}')`);
-async function exactlyOne(label,promiseA,promiseB) {
+async function lockedSessions(minCount, name) {
+  const observed=await awaitPgObservation(async()=>{
+    const count=Number(await sql("select count(*) from pg_stat_activity where datname='identity_access_ci' and wait_event_type='Lock' and (query like '%revoke_company_invitation(%' or query like '%identity_ci_accept(%')"));
+    return count>=minCount;
+  },{attempts:30,delayMs:100,sleep});
+  assert.equal(observed,true,name+': database must show real blocked sessions');
+}
+async function beginOrganizationBlock(seconds=6) {
+  // Resolve to a result object immediately to avoid unhandled promise rejections while polling.
+  const blocker=sql(`begin;select 1 from public.organizations where id='${ORG}' for update;select pg_sleep(${seconds});commit;`,15000)
+    .then(()=>({ok:true}),error=>({ok:false,error}));
+  const holding=await awaitPgObservation(async()=>{
+    const count=Number(await sql(`select count(*) from pg_stat_activity where datname='identity_access_ci' and wait_event='PgSleep' and query like '%pg_sleep(${seconds})%'`));
+    return count>=1;
+  },{attempts:30,delayMs:100,sleep});
+  assert.equal(holding,true,'blocking transaction must hold the organization row lock');
+  return blocker;
+}
+async function exactlyOne(label,startA,startB) {
+  const blocker=await beginOrganizationBlock();
+  // Both independent processes must visibly wait on the row lock before release.
+  const promiseA=startA(),promiseB=startB();
+  await lockedSessions(2,label);
+  const release=await blocker;
+  if(!release.ok)throw release.error;
   const pair=await Promise.allSettled([promiseA,promiseB]);
   assert.equal(pair.filter(x=>x.status==='fulfilled').length,1,label+': exactly one wins');
   assert.equal(pair.filter(x=>x.status==='rejected').length,1,label+': exactly one conflicts');
@@ -51,6 +74,10 @@ await sql(`
  create function public.revoke_company_invitation(p_org uuid,p_actor uuid,p_invite uuid) returns void language plpgsql as $f$ begin null; end $f$;
  revoke all on function public.revoke_company_invitation(uuid,uuid,uuid) from public;
  grant execute on function public.revoke_company_invitation(uuid,uuid,uuid) to service_role;
+ grant select on public.organizations,public.profiles,public.organization_memberships,public.organization_team_grants,public.organization_invitations to service_role;
+ grant update on public.organization_invitations to service_role;
+ grant insert on public.organization_audit_log to service_role;
+ grant usage on sequence public.organization_audit_log_id_seq to service_role;
  insert into public.organizations values('${ORG}',true);
  insert into public.profiles values('${OWNER}','active','learner'),('${ACCEPTOR}','active','learner');
  insert into public.organization_memberships values('${ORG}','${OWNER}',true,'owner');
@@ -62,6 +89,10 @@ await sql(`
 const draft=new URL('../docs/identity-access/sql/20261016_revoke_company_invitation_atomic.DRAFT.sql',import.meta.url);
 assert.match(readFileSync(draft,'utf8'),/clock_timestamp\(\)/);
 await file(draft.pathname);
+assert.equal(await sql("select has_function_privilege('authenticated','public.revoke_company_invitation(uuid,uuid,uuid)','EXECUTE')"),'f');
+assert.equal(await sql("select has_function_privilege('service_role','public.revoke_company_invitation(uuid,uuid,uuid)','EXECUTE')"),'t');
+assert.equal(await sql("select prosecdef from pg_proc where oid='public.revoke_company_invitation(uuid,uuid,uuid)'::regprocedure"),'f');
+await assert.rejects(sql(`set role authenticated;select public.revoke_company_invitation('${ORG}','${OWNER}','${FIRST}')`));
 // Minimal synthetic accept operation with the SAME organization -> invitation lock order.
 await sql(`create function public.identity_ci_accept(p_invite uuid,p_actor uuid) returns void language plpgsql set search_path to '' as $f$
  declare invited public.organization_invitations;
@@ -73,26 +104,22 @@ await sql(`create function public.identity_ci_accept(p_invite uuid,p_actor uuid)
    update public.organization_invitations set accepted_user_id=p_actor,accepted_at=clock_timestamp() where id=p_invite;
    insert into public.organization_audit_log(organization_id,actor_id,action,metadata) values(invited.organization_id,p_actor,'invitation_accepted',jsonb_build_object('invitation',p_invite));
  end $f$;`);
-await exactlyOne('simultaneous revocations',revoke(FIRST),revoke(FIRST));
+await exactlyOne('simultaneous revocations',()=>revoke(FIRST),()=>revoke(FIRST));
 assert.equal(await audit(FIRST),1);
 assert.equal(await sql(`select count(*) from public.organization_invitations where id='${FIRST}' and revoked_at is not null and accepted_at is null`),'1');
-await exactlyOne('accept competing with revoke',accept(SECOND),revoke(SECOND));
+await exactlyOne('accept competing with revoke',()=>accept(SECOND),()=>revoke(SECOND));
 assert.equal(await audit(SECOND),1);
 assert.equal(await sql(`select count(*) from public.organization_invitations where id='${SECOND}' and (accepted_at is not null) <> (revoked_at is not null)`),'1');
 // Hold the org row across the expiration boundary in a DIFFERENT session.
 // A revocation using now() would incorrectly accept the transaction-start time.
 await sql(`update public.organization_invitations set expires_at=clock_timestamp()+interval '4 seconds' where id='${EXPIRING}'`);
-const blocker=sql(`begin;select 1 from public.organizations where id='${ORG}' for update;select pg_sleep(6);commit;`,12000);
-await sleep(250);
+const blocker=await beginOrganizationBlock();
 const attempt=revoke(EXPIRING).then(()=>({ok:true}),()=>({ok:false}));
-let blocked=false;
-for(let n=0;n<20;n++){
-  const count=Number(await sql("select count(*) from pg_stat_activity where wait_event_type='Lock' and query like '%revoke_company_invitation%'"));
-  if(count>0){blocked=true;break;}
-  await sleep(100);
-}
-assert.ok(blocked,'revocation must be observed waiting on the organization lock');
-await blocker;
+await lockedSessions(1,'expiration race');
+assert.equal(await sql(`select expires_at > clock_timestamp() from public.organization_invitations where id='${EXPIRING}'`),'t',
+  'the revocation must be waiting BEFORE invitation expiry');
+const release=await blocker;
+if(!release.ok)throw release.error;
 const expiryOutcome=await attempt;
 assert.equal(expiryOutcome.ok,false,'expired invitation must fail even if transaction started before expiration');
 assert.equal(await audit(EXPIRING),0);
