@@ -217,3 +217,23 @@ test("late successful HTTPS response cannot turn cancelled work into a success",
   finish({ok:true,status:200});
   await assert.rejects(pending,{code:"ACTION_CANCELLED",retryable:true});
 });
+
+test("incoming webhook blocks tenant spoofing before vault lookup and event publication",async()=>{
+ let secrets=0,published=0;
+ const handler=makeIncomingWebhookConsumer({
+   engine:{publish:async()=>{published++;return {accepted:true}}},
+   providerId:"partner",resolveSecret:async()=>{secrets++;return secret},
+ });
+ const sig=signWebhook({secret,body,timestamp:1000});
+ for(const sample of [
+   {tenantId:"org-b",actor:{tenantId:"org-a"}},
+   {tenantId:"../org-a",actor:{tenantId:"../org-a"}},
+   {tenantId:"org-a",actor:null},
+   {tenantId:"org-a",actor:{tenantId:"org-b"}},
+ ]){
+   await assert.rejects(handler({...sample,rawBody:body,signature:sig,
+     nowSeconds:1000}),{code:"FORBIDDEN",retryable:false});
+ }
+ assert.equal(secrets,0);
+ assert.equal(published,0);
+});
