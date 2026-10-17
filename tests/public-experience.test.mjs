@@ -1095,3 +1095,11 @@ test("browser QA failure classification never returns a user-defined error name"
   assert.equal(fn("PRIVATE_TOKEN_123"), "unexpected");
   assert.equal(fn(null), "unexpected");
 });
+
+
+test("landing primary demo and narrative journey CTAs route to their advertised experiences", () => {
+  const page = file(area + "page.tsx");
+  assert.match(page, /href="\/garciloga\/demo" className=\{styles\.primaryAction\}>Explorar demo/);
+  assert.match(page, /className=\{styles\.lightAction\} href="\/garciloga\/recorrido">Iniciar recorrido/);
+  assert.doesNotMatch(page, /className=\{styles\.lightAction\} href="\/garciloga\/demo">Iniciar recorrido/);
+});
