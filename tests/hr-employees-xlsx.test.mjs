@@ -8,7 +8,7 @@ function zip(entries) {
   const locals = [], centrals = [];
   let offset = 0;
   for (const [name, text] of Object.entries(entries)) {
-    const file = Buffer.from(name, "utf8"), data = Buffer.from(text, "utf8");
+    const file = Buffer.from(name, "utf8"), data = Buffer.isBuffer(text) ? text : Buffer.from(text, "utf8");
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
@@ -287,4 +287,24 @@ test("XLSX rejects malformed entities but accepts escaped ampersands in names", 
   const preview = previewEmployeeXlsx(valid);
   assert.equal(preview.errors.length, 0);
   assert.equal(preview.valid[0].fullName, "Ana & Sol");
+});
+
+test("XLSX rejects invalid UTF-8 bytes instead of replacing employee name characters", () => {
+  const parts = workbook([
+    header, ["E43","María","maria@example.com","Analista","Ops","Norte","2026-02-05"],
+  ]);
+  // Use raw invalid UTF-8 bytes and a correctly checksummed ZIP fixture:
+  // corrupting a zipped entry without updating its CRC tests only the ZIP layer.
+  const original = Buffer.from(parts["xl/worksheets/sheet1.xml"], "utf8");
+  const name = Buffer.from("María", "utf8");
+  const index = original.indexOf(name);
+  assert.ok(index >= 0);
+  const malformed = Buffer.concat([
+    original.subarray(0, index),
+    Buffer.from([0x4d, 0x61, 0xc3, 0x28, 0x61]),
+    original.subarray(index + name.length),
+  ]);
+  const archive = zip({...parts, ["xl/worksheets/sheet1.xml"]: malformed});
+  assert.throws(() => previewEmployeeXlsx(archive), error =>
+    error instanceof HrError && error.code === "HR_XLSX_INVALID");
 });
