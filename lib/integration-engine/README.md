@@ -347,6 +347,35 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
   Native CI remains unavailable on this branch; retain the two-session QA
   contention and authenticated server/vault integration gates as pending.
 
+## Fenced external connector verification — executed 2026-10-16
+
+- A real race existed: `createConnectorManager.verify` took a snapshot,
+  awaited a remote check, then used unconditional `store.put`. A delayed
+  result could resurrect a connector that an administrator disabled or
+  reconfigured while the network request was in flight.
+- Both stores now maintain a monotonic per-installation `generation`.
+  `configure` advances it, `disable` is a single atomic state update, and
+  `finishVerification` is **compare-and-swap** against the observed
+  generation and `enabled=true`. Stale results fail with
+  `VERIFICATION_STALE`, including when the new installation uses the same
+  opaque vault reference.
+- `schema.sql` includes `generation bigint NOT NULL DEFAULT 0` plus an
+  idempotent `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` for existing QA
+  installations. Applied the **single additive column change in Supabase
+  `garciloga-qa` only**, not production. The private schema and RLS
+  protections remain unchanged.
+- `qa-connector-fencing-smoke.sql` was executed on real PostgreSQL QA
+  and returned **PASS**. It checked stale verification after disabling,
+  reconfiguration with an identical credential reference, successful
+  current-generation verification and tenant isolation. It ended with
+  `ROLLBACK`; a separate audit confirmed **0 fixture rows**.
+- **10/10** isolated catalog and PostgreSQL connector contract tests passed.
+  **6/6** static schema tests passed. New native PGlite regression tests in
+  `tests/integration-connector-fencing-postgres.test.mjs` are committed but
+  **have not been executed** in the full repository Node environment.
+- This hardens connector-state management; it is **not** completion of the
+  external vault resolver, authenticated UI, or live provider verification.
+
 ## Verification
 
 - Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
