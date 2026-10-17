@@ -96,3 +96,7 @@ Cambiar el módulo de la demo o la etapa del recorrido añade un estado navegabl
 Los parámetros `area` y `etapa` se validan contra los IDs ficticios previstos antes de asignarse a la clave de React. Los enlaces repetidos, desconocidos o malformados usan la primera vista ilustrativa; no dan acceso a recursos. Al cambiar de módulo/etapa, la URL se reconstruye sólo con el parámetro permitido y se descartan otros parámetros y fragmentos para impedir su propagación accidental en el historial. No se ejecutan solicitudes ni guardados por esta acción.
 
 - El QA comprueba también que cambiar de módulo desde una URL con parámetros desconocidos y fragmentos extraños produzca una dirección canónica sin esos datos. Esta verificación evita conservar accidentalmente información ajena en enlaces profundos.
+
+## Errores de recursos y de hidratación
+
+El QA distingue excepciones de JavaScript (`pageerror`), errores de consola —incluida hidratación React/Next— y respuestas HTTP 4xx/5xx de recursos esenciales del mismo origen (scripts, hojas de estilo y fuentes). Los errores de consola se guardan como categorías `hydration` u `other`; **no** se archivan sus mensajes, URL completas, cuerpos de peticiones, credenciales ni datos personales. Los problemas de recursos se registran con `asset-http`, tipo y código de estado, sin URL. Estas señales sólo se corroborarán ejecutando realmente la prueba en QA.

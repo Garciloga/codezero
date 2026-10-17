@@ -985,3 +985,24 @@ test("server demo deep-link normalization rejects unknown and repeated area valu
       expected);
   }
 });
+
+
+test("browser QA fails on React console hydration problems without storing messages", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  assert.match(qa, /page\.on\("console", message =>/);
+  assert.match(qa, /if \(message\.type\(\) !== "error"\) return/);
+  assert.match(qa, /phase: "console-error"/);
+  assert.match(qa, /"hydration" : "other"/);
+  assert.doesNotMatch(qa, /report\.errors\.push\(\{[^}]*message\.text\(\)/);
+});
+
+test("browser QA treats broken same-origin scripts, styles and fonts as failures", () => {
+  const qa = file(area + "qa/browser-smoke.mjs");
+  const docs = file(area + "QA_BROWSER.md");
+  assert.match(qa, /page\.on\("response", response =>/);
+  assert.match(qa, /\["script", "stylesheet", "font"\]\.includes\(type\)/);
+  assert.match(qa, /response\.status\(\) < 400/);
+  assert.match(qa, /new URL\(response\.url\(\)\)\.origin !== url\.origin/);
+  assert.match(qa, /phase: "asset-http"/);
+  assert.match(docs, /asset-http/);
+});

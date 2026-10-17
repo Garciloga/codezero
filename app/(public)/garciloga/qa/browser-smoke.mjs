@@ -60,6 +60,22 @@ for (const engine of ["chromium", "firefox", "webkit"]) {
     let currentPath = "";
     const runtimeErrors = [];
     page.on("pageerror", error => runtimeErrors.push({ path: currentPath, name: error.name }));
+    // React hydration warnings often appear only as console errors, not pageerror.
+    // Store categories, not full messages, URLs, request bodies or user data.
+    page.on("console", message => {
+      if (message.type() !== "error") return;
+      const description = message.text();
+      report.errors.push({ engine, path: currentPath, phase: "console-error",
+        category: /hydration|hydrat|did not match|server rendered html/i.test(description)
+          ? "hydration" : "other" });
+    });
+    page.on("response", response => {
+      const type = response.request().resourceType();
+      if (!["script", "stylesheet", "font"].includes(type) || response.status() < 400) return;
+      if (new URL(response.url()).origin !== url.origin) return;
+      report.errors.push({ engine, path: currentPath, phase: "asset-http",
+        resourceType: type, status: response.status() });
+    });
     // Block *every* HTTP mutation, even if a shared layout later adds analytics.
     // Intercept before the first navigation; never allow requests to update test data.
     await page.route("**/*", async route => {
