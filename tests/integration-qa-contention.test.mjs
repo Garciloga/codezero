@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { verifyQaQueueLocking } from "../lib/integration-engine/qa-contention.mjs";
 
 function fakePool({sameBackend=false,failSecondClaim=false}={}) {
@@ -55,4 +56,21 @@ test("probe rolls back and deletes fixtures even when second worker double-claim
   await assert.rejects(verifyQaQueueLocking({pool,confirmQa:async()=>true}),{code:"QA_ASSERTION_FAILED"});
   assert.equal(trace.filter(x=>x.sql.includes("DELETE FROM")).length,3);
   assert.equal(trace.filter(x=>x.sql==="RELEASE").length,2);
+});
+
+test("two-session probe cannot drift from production Postgres row-claim SQL",()=>{
+  const production=readFileSync(
+    new URL("../lib/integration-engine/postgres-store.mjs",import.meta.url),"utf8");
+  const probe=readFileSync(
+    new URL("../lib/integration-engine/qa-contention.mjs",import.meta.url),"utf8");
+  const productionSql=production.match(/`WITH due AS \\(([\\s\\S]*?)`/);
+  const probeSql=probe.match(/const claimSql=`(WITH due AS \\([\\s\\S]*?)`;/);
+  assert.ok(productionSql,"production claim statement missing");
+  assert.ok(probeSql,"probe claim statement missing");
+  const normalize=(source)=>source
+    .replaceAll("${SCHEMA}","garciloga_integrations")
+    .replace(/RETURNING r\\.\\*/g,"RETURNING r.id")
+    .replace(/\\s+/g," ").trim();
+  assert.equal(normalize("WITH due AS ("+productionSql[1]),
+    normalize(probeSql[1]));
 });
