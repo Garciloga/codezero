@@ -478,3 +478,27 @@ El gate CRM ahora define **22 comprobaciones de rechazo con SQLSTATE esperado**;
 1. Ejecutar todas las pruebas CRM sobre checkout con PGlite/PostgreSQL local efímero, incluyendo SQLSTATE, roles, `SECURITY INVOKER`, FK y conversiones idempotentes.
 2. Verificar typecheck y build Next y recorridos de auditoría, leads, cuentas, pipeline y exportación con roles y dos organizaciones de pruebas.
 3. Medir rendimiento del historial profundo y buscar posible paginación por cursor en conjuntos grandes antes del lanzamiento empresarial. Conservar rama aislada y Zona de abordaje intacta.
+
+## Continuación CRM · acceso anónimo y exportación mínima de auditoría (2026-10-16)
+
+### Recuperación y aislamiento
+- HEAD inicial recuperado: `9c053df70b03e579e72b25f772343fa9627ae798` (148 commits por delante de `main`, 0 detrás).
+- HEAD de funcionalidad y pruebas previo al checkpoint: `512fa076411bde18dcb225ee5abb887af0d6808b` (153 delante, 0 detrás, 37 rutas modificadas solo en CRM).
+- Sin cambios en `main`, PR #76, despliegues, Stripe, identidad, RR. HH., otros frentes, Supabase QA compartida ni producción.
+
+### Cobertura de seguridad SQL agregada
+1. `scripts/crm-db-check.mjs`: helper aislado `actingAsAnonymous` abre transacción con `SET LOCAL ROLE anon` y limpia transacción con commit o rollback sin JWT de usuario.
+2. Cuatro casos PostgreSQL nuevos con SQLSTATE esperado `42501`: impedir consulta anónima de leads; inserción de cuentas CRM; lectura anónima de auditoría; invocación anónima de `public.crm_convert_lead`. **Total preparado: 26 rechazos con SQLSTATE**.
+3. `tests/crm-sqlstate.test.mjs`: mínimo 26 casos, asserts explícitos para los 4 casos anónimos. **4/4 comprobaciones focalizadas de contrato PASS** obtenidas sobre los archivos reales de la rama.
+4. Los cuatro casos SQL negativos son **pruebas preparadas, no ejecutadas**; falta instalación de `@electric-sql/pglite` en checkout privado para una certificación de RLS.
+
+### Exportación empresarial de auditoría
+1. `app/api/crm/report/route.ts`: añade el reporte `audit` exclusivamente con columnas `id,entity_id,entity_type,event_type,occurred_at`. **Excluye** actor_id, cambios JSON, email, notas, datos personales y datos privados. Reutiliza auth de sesión, correo confirmado, pertenencia a tenant activo, permisos CRM y límite de 500 filas por archivo.
+2. Orden especial para `crm_audit` por `occurred_at DESC,id DESC`, necesario porque la tabla carece de `created_at` (los demás reportes mantienen su orden original).
+3. `app/crm/page.tsx`: opción “Auditoría (sin actores ni detalles de cambios)” en el menú de exportaciones. La página de auditoría conserva exploración de campos permitidos; el archivo descarga solo datos mínimos.
+4. `tests/crm-audit.test.mjs`: contrato explícito de columnas, protección del tenant, límite, cache `no-store` y opción de exportación. **7/7 tests focalizados PASS** en V8 sobre fuentes exactas GitHub, con transformación de tipos en memoria y shims URL. No sustituye Node nativo, Next build o E2E.
+
+### Puertas abiertas
+- Ejecutar `node scripts/crm-test.mjs --database` en checkout aislado con dependencias y PGlite para validar las seis migraciones CRM y las 26 negaciones SQLSTATE.
+- Ejecutar `npm run typecheck`, `npm run build` y E2E de lectura, búsqueda, conversión, auditoría y exportación en entorno propio.
+- Prohibido certificar 100 % / `terminado` hasta superar puertas reales. Mantener secretos y datos personales fuera de reportes y del checkpoint.
