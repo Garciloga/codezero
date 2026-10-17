@@ -376,6 +376,37 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - This hardens connector-state management; it is **not** completion of the
   external vault resolver, authenticated UI, or live provider verification.
 
+## Fail-closed authorization and admin response hardening — 2026-10-17
+
+- Two separate authorizers (`createIntegrationEngine` and
+  `createConnectorManager`) previously accepted any truthy result.
+  The permission boundary now requires the callback to return **exactly
+  the boolean `true`**, matching the worker, egress and retention
+  contracts. Results such as `{allow:false}`, strings or other objects
+  are rejected as `FORBIDDEN`.
+- `createConnectorManager.listInstallations` previously spread arbitrary
+  DB/vault records into the administrative response. It now uses a strict
+  allowlist: `connectorId`, `enabled`, `status`, `lastCheckedAt`, and
+  a masked `secretRef`. Unexpected future columns such as token, key,
+  credential or internal metadata **cannot** appear in the response.
+- The framework-neutral `admin-http.mjs` now maps **only explicitly
+  declared public error codes**. Unknown upstream error codes, including
+  connector/vault internal identifiers, become `INTERNAL_ERROR` (500).
+  `VERIFICATION_STALE` is an expected non-secret conflict (409); known
+  invalid input errors map to 400.
+- Against current GitHub branch source, **44/44** V8 behavioral tests for
+  core, workers, catalog and admin HTTP passed with injected fake
+  dependencies. Regression cases exercise a truthy object authorizer,
+  additional secret-like fields injected into an installation, and
+  arbitrary upstream error codes.
+- Read-only QA verification confirmed four private integration tables
+  with RLS on all four, no schema USAGE for `anon` or `authenticated`,
+  and no leftover `qa-f7-%` or `qa-front7-%` run/connector fixtures.
+  No database migration, production deployment, merge, or live
+  credential access occurred in this cycle.
+- Full native Node / real two-session PostgreSQL concurrency / authenticated
+  route and vault E2E gates remain open.
+
 ## Verification
 
 - Core: **15/15 tests** currently verified in the V8 behavioral harness (historical suite plus newly added deadlines, cancellation and condition validation).
