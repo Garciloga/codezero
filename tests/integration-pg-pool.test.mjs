@@ -24,9 +24,10 @@ test("transactions use one checked-out client and commit before release", async 
   const db = createPostgresPoolClient(pool);
   assert.equal((await db.transaction(tx => tx.query("SELECT $1::text AS value",["tenant-a"]))).rows[0].value,"ok");
   assert.deepEqual(calls.map(c=>c.sql ?? c.where),
-    ["connect","BEGIN","SELECT $1::text AS value","COMMIT","release"]);
-  assert.deepEqual(calls[2].args,["tenant-a"]);
-  assert.equal(calls[4].broken,false);
+    ["connect","BEGIN","SELECT set_config('statement_timeout', $1::text, true), set_config('lock_timeout', $2::text, true)","SELECT $1::text AS value","COMMIT","release"]);
+  assert.deepEqual(calls[2].args,["15000ms","3000ms"]);
+  assert.deepEqual(calls[3].args,["tenant-a"]);
+  assert.equal(calls[5].broken,false);
   await db.query("SELECT 1");
   assert.equal(calls.at(-1).where,"pool");
 });
@@ -38,7 +39,7 @@ test("callback errors roll back and never commit", async () => {
     await tx.query("SELECT 1");
     throw Error("fail");
   }), /fail/);
-  assert.deepEqual(calls.map(c=>c.sql??c.where),["connect","BEGIN","SELECT 1","ROLLBACK","release"]);
+  assert.deepEqual(calls.map(c=>c.sql??c.where),["connect","BEGIN","SELECT set_config('statement_timeout', $1::text, true), set_config('lock_timeout', $2::text, true)","SELECT 1","ROLLBACK","release"]);
   assert.equal(calls.at(-1).broken,false);
 });
 
@@ -56,4 +57,40 @@ test("invalid pool and transaction invocation fail closed", async () => {
   assert.throws(()=>createPostgresPoolClient({query:async()=>{}}),{code:"INVALID_DB"});
   const {pool} = setup();
   await assert.rejects(createPostgresPoolClient(pool).transaction(null),{code:"INVALID_INPUT"});
+});
+
+test("bounded, parameterized transaction-local timeouts cannot leak to other tenants",async()=>{
+  const {pool,calls}=setup();
+  const adapter=createPostgresPoolClient(pool,{statementTimeoutMs:6000,lockTimeoutMs:500});
+  await adapter.transaction(tx=>tx.query("SELECT 1"));
+  const local=calls.find(c=>c.sql?.startsWith("SELECT set_config("));
+  assert.ok(local);
+  assert.deepEqual(local.args,["6000ms","500ms"]);
+  assert.ok(local.sql.includes("$1::text"));
+  assert.ok(local.sql.includes("$2::text"));
+  assert.equal(calls.at(-1).broken,false);
+  await adapter.transaction(tx=>tx.query("SELECT 2"));
+  assert.equal(calls.filter(c=>c.sql?.startsWith("SELECT set_config(")).length,2);
+});
+
+test("invalid timeout policy fails closed before checking out connection",async()=>{
+ const {pool,calls}=setup();
+ for(const config of [
+  {statementTimeoutMs:0,lockTimeoutMs:1},
+  {statementTimeoutMs:3000,lockTimeoutMs:3000},
+  {statementTimeoutMs:3000,lockTimeoutMs:5000},
+  {statementTimeoutMs:1000000,lockTimeoutMs:1},
+  {statementTimeoutMs:3000,lockTimeoutMs:1.1},
+ ]) {
+  assert.throws(()=>createPostgresPoolClient(pool,config),{code:"INVALID_CONFIG"});
+ }
+ assert.equal(calls.length,0);
+});
+
+test("configuration query failure rolls back before releasing connection",async()=>{
+ const sql="SELECT set_config('statement_timeout', $1::text, true), set_config('lock_timeout', $2::text, true)";
+ const {pool,calls}=setup({failAt:sql});
+ await assert.rejects(createPostgresPoolClient(pool).transaction(async()=>{}),/simulated SQL error/);
+ assert.deepEqual(calls.map(c=>c.sql??c.where),["connect","BEGIN",sql,"ROLLBACK","release"]);
+ assert.equal(calls.at(-1).broken,false);
 });
