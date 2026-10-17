@@ -214,3 +214,14 @@ SIGUIENTE: ejecutar los cuatro borradores contra PostgreSQL efímero, pruebas No
 - Restricciones: los cuatro archivos SQL siguen DRAFT sin aplicar; producción, QA compartido, otros frentes, merges y despliegues no tocados.
 
 Pendientes: runner funcional / PostgreSQL efímero para ejecutar las cuatro capas de esquema, permisos reales, RLS, triggers, suite Node, TypeScript y E2E; integración confiable del Frente 1 que verifique el origen del enlace. No certificar como terminado.
+
+## Continuación 16/oct/2026 — frontera de integridad contra invitaciones Identity de otra empresa
+
+- HEAD de inicio: `069af3f6e48cfdf7f7aa38fb0cc6debb64d13464`, rama `workstream/hr-employees`; cuatro SQL continúan como borradores no aplicados.
+- Hallazgo: el vínculo privado `hr_identity_invitation_links` tenía FK compuesta para que HR intent y empleado fueran del mismo tenant, pero la FK simple `identity_invitation_id` no impedía insertar manualmente una invitación de Identidad de otra organización o con correo ajeno, si se operara como propietario del esquema. La RPC autorizada ya comprobaba empresa/correo, pero faltaba defensa en la tabla misma.
+- Nuevo trigger de INSERT `hr_identity_invitation_links_validate` ejecuta función `hr_validate_identity_invitation_link` (sin privilegios de ejecución pública), coteja empresa, correo, estado de revocación y ventanas de fecha de la invitación Identity con el tenant/empleado/intención. Cuando el triple de intención no existe, deja a la FK compuesta efectuar el rechazo y conservar su señal específica. No se modificaron tablas ni funciones del Frente 1.
+- `scripts/hr-employees-db-check.mjs`: se prepararon intentos de inserción elevada con invitación existente en otro tenant y con correo equivocado dentro del tenant. Ambos esperan HR_IDENTITY_INVITATION_MISMATCH. Continúa la prueba de FK compuesta para empleado incorrecto. Son escenarios no ejecutados contra PostgreSQL real.
+- `tests/hr-employees-verified-identity.test.mjs`: comprobaciones de contrato contra nuevo trigger y fixture. 14/14 callbacks de verificación estructural de SQL/Identidad ejecutados sobre blobs actuales de GitHub en arnés JS aislado, todos PASS. No equivalen a pruebas PostgreSQL/PGlite, suite Node o E2E.
+- `docs/hr-employees/IDENTITY_HANDOFF.md` actualizado para documentar por qué existe la segunda barrera, sin cambios en repositorios/archivos compartidos ni en Supabase QA/producción.
+
+Próximo hito necesario: ejecutar en PostgreSQL desechable los cuatro SQL y las pruebas de roles/trigger/FK; después correr Node/TypeScript/E2E e integrar un adaptador real de Identidad. Si GitHub Actions continúa sin runner, no declarar terminado.
