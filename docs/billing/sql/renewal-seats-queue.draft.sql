@@ -338,6 +338,12 @@ begin
  -- The validated Stripe invoice period is checked separately by Billing.
  if now()<v_intent.effective_at then raise exception 'RENEWAL_NOT_DUE'; end if;
 
+ -- Idempotent replays above remain safe even after organization deactivation.
+ -- New receipts must not change Billing orders for a disabled company.
+ -- The organization row remains locked (ORDER -> ORG -> INTENT).
+ if not exists(select 1 from public.organizations where id=v_org and active)
+ then raise exception 'RENEWAL_ORGANIZATION_INACTIVE'; end if;
+
  -- No new applied receipt before the company contract reflects verified
  -- paid renewal capacity and the paid coverage extends beyond this moment.
  if not exists(select 1 from public.organization_contracts
@@ -346,6 +352,14 @@ begin
     and plan_name=v_intent.plan_name
     and valid_until>now() and valid_until>v_intent.effective_at)
  then raise exception 'CONTRACT_NOT_SYNCED'; end if;
+
+ -- Serialize with invitations/memberships via the organization row lock
+ -- already taken above. A sixth accepted OR reserved seat after Stripe
+ -- payment must fail closed instead of silently applying a five-seat receipt.
+ -- The caller must reconcile provider-paid capacity before any entitlement
+ -- or seat-order change; do not overwrite legitimate occupied seats.
+ if public.company_seat_usage(v_org)>v_intent.target_seats
+ then raise exception 'RENEWAL_CAPACITY_EXCEEDED'; end if;
 
  -- The existing seat order is owned by Billing. Align it with the paid
  -- contract IN THE SAME TRANSACTION as the first verified receipt.
