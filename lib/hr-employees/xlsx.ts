@@ -57,6 +57,9 @@ function readXml(files: Map<string, Buffer>, path: string, optional = false): st
   return xml;
 }
 function unescapeXml(value: string): string {
+  // XML never permits bare ampersands or undefined entities. Keeping one
+  // unexpanded can silently alter names, emails and employee identifiers.
+  if (/&(?!(?:#x[0-9a-f]+|#[0-9]+|amp|quot|apos|gt|lt);)/i.test(value)) BAD();
   return value.replace(/&(#x[0-9a-f]+|#[0-9]+|amp|quot|apos|gt|lt);/gi, (_, code: string) => {
     const named: Record<string, string> = { amp: "&", quot: '"', apos: "'", gt: ">", lt: "<" };
     if (named[code]) return named[code];
