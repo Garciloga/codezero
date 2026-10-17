@@ -94,18 +94,24 @@ function parseSheet(files: Map<string, Buffer>): string[][] {
   const sheetData = [...xml.matchAll(/<sheetData\b[^>]*>([\s\S]*?)<\/sheetData>/g)];
   if (sheetData.length !== 1) BAD();
   const sheetRows = sheetData[0][1];
-  const allRows = [...xml.matchAll(/<row\b/g)].length;
-  const scopedRows = [...sheetRows.matchAll(/<row\b/g)].length;
-  if (allRows !== scopedRows) BAD();
+  const parsedRows = [...sheetRows.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)];
+  // Every byte inside sheetData must be part of a real row or whitespace.
+  // Do not silently skip self-closing, nested or malformed row elements.
+  if (parsedRows.length > HR_MAX_IMPORT_ROWS + 1 ||
+      sheetRows.replace(/<row\b[^>]*>[\s\S]*?<\/row>/g, "").trim()) BAD();
+  if ([...xml.matchAll(/<row\b/g)].length !== parsedRows.length) BAD();
   const shared = [...readXml(files, "xl/sharedStrings.xml", true).matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)]
     .map(m => richText(m[1]));
   const use1904 = /<workbookPr\b[^>]*date1904="(?:true|1)"/.test(workbook);
   const rows = new Map<number, string[]>();
-  for (const row of sheetRows.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+  for (const row of parsedRows) {
     const number = Number(attr(row[1], "r"));
     if (!Number.isInteger(number) || number < 1 || number > HR_MAX_IMPORT_ROWS + 1 || rows.has(number)) BAD();
     const cells = Array(7).fill("") as string[];
     const columns = new Set<number>();
+    // Skip nothing inside a row: otherwise a malformed cell can be dropped
+    // without the import preview reporting its presence.
+    if (row[2].replace(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g, "").trim()) BAD();
     for (const cell of row[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const location = /^([A-Z]+)(\d+)$/.exec(attr(cell[1], "r"));
       if (!location || Number(location[2]) !== number) BAD();
