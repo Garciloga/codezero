@@ -413,3 +413,16 @@ test("workflow and event JSON reject lossy serialization and exotic objects",asy
  assert.equal((await engine.publish({...event("org-a","valid-json"),
    payload:{status:"active",nested:[1,true,null,{ok:"yes"}]}},actor)).accepted,true);
 });
+
+test("engine rejects nonboolean authorization results for tenant operations",async()=>{
+ const store=createMemoryIntegrationStore();
+ const engine=createIntegrationEngine({
+   store,handlers:{"mock.record":async()=>{}},
+   authorize:async()=>({allowed:false,reason:"not authorized"}),
+ });
+ const actor=tenantActor("org-a");
+ await assert.rejects(engine.upsertWorkflow(workflow(),actor),{code:"FORBIDDEN"});
+ await assert.rejects(engine.publish(event(),actor),{code:"FORBIDDEN"});
+ await assert.rejects(engine.listRuns("org-a",actor),{code:"FORBIDDEN"});
+ await assert.rejects(engine.retryDead("org-a","flow-1:evt-1",actor),{code:"FORBIDDEN"});
+});
