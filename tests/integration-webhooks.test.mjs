@@ -139,3 +139,81 @@ test("incoming consumer rejects stale, future and missing occurrence timestamps"
     engine,providerId:"partner",resolveSecret:async()=>secret,maxEventAgeSeconds:9999999,
   }),{code:"CONFIG_ERROR"});
 });
+
+test("pre-cancelled webhook work never accesses policy, vault or outbound network",async()=>{
+  const controller=new AbortController();
+  controller.abort();
+  let checked=0,secrets=0,requests=0;
+  const fn=makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],
+    authorizeEgress:async()=>{checked++;return true},
+    resolveSecret:async()=>{secrets++;return secret},
+    fetchImpl:async()=>{requests++;return {ok:true,status:200}},
+  });
+  await assert.rejects(fn({tenantId:"org-a",event:{id:"e"},
+    idempotencyKey:"org-a:flow:e",signal:controller.signal,
+    configuration:{endpoint:"https://partner.example",secretRef:"vault-1"},
+  }),{code:"ACTION_CANCELLED",retryable:true});
+  assert.deepEqual([checked,secrets,requests],[0,0,0]);
+});
+
+test("cancellation while resolving a vault reference prevents outgoing delivery",async()=>{
+  const controller=new AbortController();
+  let start,finish;const entered=new Promise(resolve=>start=resolve);
+  const vault=new Promise(resolve=>finish=resolve);
+  let network=0;
+  const fn=makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],authorizeEgress:async()=>true,
+    resolveSecret:async()=>{start();return vault},
+    fetchImpl:async()=>{network++;return {ok:true,status:200}},
+  });
+  const pending=fn({tenantId:"org-a",event:{id:"e"},idempotencyKey:"org-a:flow:e",
+    signal:controller.signal,
+    configuration:{endpoint:"https://partner.example",secretRef:"vault-1"}});
+  await entered;
+  controller.abort();
+  finish(secret);
+  await assert.rejects(pending,{code:"ACTION_CANCELLED",retryable:true});
+  assert.equal(network,0);
+});
+
+test("worker cancellation reaches active HTTPS request as a combined AbortSignal",async()=>{
+  const controller=new AbortController();
+  let active,requestSignal;
+  const entered=new Promise(resolve=>active=resolve);
+  const fn=makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],authorizeEgress:async()=>true,
+    resolveSecret:async()=>secret,
+    fetchImpl:async(_url,options)=>{
+      requestSignal=options.signal;active();
+      return new Promise((_,reject)=>{
+        options.signal.addEventListener("abort",()=>reject(Error("cancelled")),{once:true});
+      });
+    },
+  });
+  const pending=fn({tenantId:"org-a",event:{id:"e"},idempotencyKey:"org-a:flow:e",
+    signal:controller.signal,
+    configuration:{endpoint:"https://partner.example",secretRef:"vault-1"}});
+  await entered;
+  assert.equal(requestSignal.aborted,false);
+  controller.abort();
+  await assert.rejects(pending,{code:"ACTION_CANCELLED",retryable:true});
+  assert.equal(requestSignal.aborted,true);
+});
+
+test("late successful HTTPS response cannot turn cancelled work into a success",async()=>{
+  const controller=new AbortController();
+  let started,finish;const entered=new Promise(resolve=>started=resolve);
+  const fetchResult=new Promise(resolve=>finish=resolve);
+  const fn=makeOutboundWebhookHandler({
+    allowHosts:["partner.example"],authorizeEgress:async()=>true,
+    resolveSecret:async()=>secret,fetchImpl:async()=>{started();return fetchResult},
+  });
+  const pending=fn({tenantId:"org-a",event:{id:"e"},idempotencyKey:"org-a:flow:e",
+    signal:controller.signal,
+    configuration:{endpoint:"https://partner.example",secretRef:"vault-1"}});
+  await entered;
+  controller.abort();
+  finish({ok:true,status:200});
+  await assert.rejects(pending,{code:"ACTION_CANCELLED",retryable:true});
+});
