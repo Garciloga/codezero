@@ -80,3 +80,30 @@ test("reconfiguration with the same vault reference fences a stale verification"
  await assert.rejects(pending,{code:"VERIFICATION_STALE"});
  assert.equal((await store.get("org-a","external-demo")).status,"unverified");
 });
+
+test("admin catalog projection never leaks newly added vault/provider fields",async()=>{
+ const store=createMemoryTenantConnectorStore();
+ const manager=createConnectorManager({
+   registry:createConnectorRegistry(records),store,authorize:async()=>true,
+ });
+ const a=actor("org-a");
+ await manager.configure({tenantId:"org-a",connectorId:"external-demo",
+   secretRef:"vault-ref-1"},a);
+ const record=await store.get("org-a","external-demo");
+ // Simulates columns added later by a credential vault or provider adapter.
+ await store.put({...record,
+   accessToken:"sensitive-provider-token",
+   refreshToken:"sensitive-refresh-token",
+   privateKey:"sensitive-key",
+   credentials:{clientSecret:"sensitive-client-secret"},
+   metadata:{internalUrl:"http://metadata"},
+ });
+ const output=await manager.listInstallations("org-a",a);
+ assert.deepEqual(Object.keys(output[0]).sort(),[
+   "connectorId","enabled","lastCheckedAt","secretRef","status",
+ ].sort());
+ assert.equal(output[0].secretRef,"(managed reference)");
+ assert.equal(JSON.stringify(output).includes("sensitive"),false);
+ assert.equal(JSON.stringify(output).includes("internalUrl"),false);
+ assert.equal(JSON.stringify(output).includes("vault-ref-1"),false);
+});
