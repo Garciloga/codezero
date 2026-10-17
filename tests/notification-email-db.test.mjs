@@ -496,3 +496,31 @@ test('audit attempt zero belongs exclusively to cancellation, not a delivery',as
   assert.deepEqual(rows.rows,[{attempt_no:1,status:'sending'}]);
  }finally{await db.close();}
 });
+
+test('uncertain provider response cannot be requeued after external call began',async()=>{
+ const db=await setup();
+ try{
+  const job=ids[0];
+  await db.query(
+   "insert into public.notification_email_outbox(id,user_id,event_key,category,status,attempts,locked_at) values($1,$2,'ambiguous-response:1','ticket','sending',1,now())",
+   [job,user]
+  );
+  await db.exec('set role service_role');
+  assert.equal((await db.query('select public.reserve_notification_email_quota($1::uuid,1) as verdict',[job])).rows[0].verdict,'reserved');
+  assert.equal((await db.query('select public.begin_notification_email_provider_call($1::uuid,1) as verdict',[job])).rows[0].verdict,'started');
+  const retry=async(code)=>(await db.query(
+   "select public.finish_notification_email_attempt($1::uuid,1,'pending',$2,null,now()+interval '2 minutes') as ok",
+   [job,code]
+  )).rows[0].ok;
+  for(const code of ['PROVIDER_UNCERTAIN','UPDATE_FAILED','PROCESSING_ERROR']){
+   assert.equal(await retry(code),false,'ambiguous external result must not schedule another email');
+  }
+  const state=await db.query('select status,provider_call_started_at from public.notification_email_outbox where id=$1',[job]);
+  assert.equal(state.rows[0].status,'sending');
+  assert.ok(state.rows[0].provider_call_started_at);
+  assert.equal(await retry('PROVIDER_TEMPORARY'),true,'only explicit retryable HTTP rejection can requeue');
+  const allowed=await db.query('select status,provider_call_started_at from public.notification_email_outbox where id=$1',[job]);
+  assert.equal(allowed.rows[0].status,'pending');
+  assert.equal(allowed.rows[0].provider_call_started_at,null);
+ }finally{await db.close();}
+});

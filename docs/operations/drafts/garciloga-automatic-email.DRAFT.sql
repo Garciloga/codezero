@@ -122,6 +122,10 @@ begin
   -- Dry-run completion must never be used to disguise an external call.
   and (p_status<>'accepted' or q.provider_call_started_at is not null)
   and (p_status<>'simulated' or q.provider_call_started_at is null)
+  -- A started provider request may be requeued only after an explicit,
+  -- retryable 429 response, never when its acceptance is uncertain.
+  and (p_status<>'pending' or q.provider_call_started_at is null
+   or p_error_code='PROVIDER_TEMPORARY')
  returning q.id into updated_id;
  if updated_id is null then return false;end if;
  insert into public.notification_email_events(job_id,attempt_no,status,error_code)

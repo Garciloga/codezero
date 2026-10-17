@@ -243,3 +243,14 @@ test('SQL cannot invent provider acceptance or simulate a real provider attempt'
  assert.match(finish,/q\.attempts=p_attempt/);
  assert.match(finish,/q\.locked_at>now\(\)-interval '15 minutes'/);
 });
+
+test('uncertain provider response cannot become pending after a provider call',()=>{
+ const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+ const finish=sql.split('create or replace function public.finish_notification_email_attempt')[1]
+  .split('revoke all on function public.claim_notification_email_batch')[0];
+ assert.match(finish,/p_status<>'pending' or q\.provider_call_started_at is null/);
+ assert.match(finish,/or p_error_code='PROVIDER_TEMPORARY'/);
+ const failures=read('lib/notification-email-failures.mjs');
+ assert.match(failures,/status===408\|\|status===425\|\|status>=500/);
+ assert.match(failures,/return 'PROVIDER_UNCERTAIN'/);
+});

@@ -28,12 +28,13 @@ test('Resend adapter supports injected mock and stable deduplication header',asy
  await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:true,json:async()=>({id:'../unsafe/payload'})})}),/PROVIDER_UNCERTAIN/);
 });
 
-test('provider distinguishes permanent 4xx from retryable 429/5xx without sending live mail',async()=>{
+test('provider quarantines ambiguous 5xx and retries only explicit 429 rate limits',async()=>{
  const safe={...env,CODEZERO_NOTIFICATION_SEND_MODE:'resend',CODEZERO_NOTIFICATION_SENDING_APPROVED:'1',RESEND_API_KEY:'mock',CODEZERO_NOTIFICATION_FROM:'qa@example.test'};
  for(const code of [400,401,403,422]){
   await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_PERMANENT/);
  }
- for(const code of [408,425,429,500,502,503]){
-  await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_TEMPORARY/);
+ await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:429})}),/PROVIDER_TEMPORARY/);
+ for(const code of [408,425,500,502,503]){
+  await assert.rejects(()=>sendNotificationEmail(job,{env:safe,fetchImpl:async()=>({ok:false,status:code})}),/PROVIDER_UNCERTAIN/);
  }
 });
