@@ -130,6 +130,21 @@ try {
   [prepared.rows[0].request_id,A,imported.rows[0].ids[0],identityInvitation]),
   /foreign key constraint/);
  checks++;
+ // The Identity ID foreign key alone cannot prove the invitation belongs to
+ // this HR tenant or has the same email. Exercise the INSERT trigger as owner.
+ await db.query(
+  "insert into public.organization_invitations(id,organization_id,email,accepted_user_id,accepted_at) values($1,$2,$3,$4,now())",
+  [uuid(955),B,"ana@example.com",verified]);
+ await db.query(
+  "insert into public.organization_invitations(id,organization_id,email,accepted_user_id,accepted_at) values($1,$2,$3,$4,now())",
+  [uuid(956),A,"different@example.com",verified]);
+ for (const invitationId of [uuid(955),uuid(956)]) {
+  await assert.rejects(()=>db.query(
+   "insert into public.hr_identity_invitation_links(intent_id,organization_id,employee_id,identity_invitation_id) values($1,$2,$3,$4)",
+   [prepared.rows[0].request_id,A,employee,invitationId]),
+   /HR_IDENTITY_INVITATION_MISMATCH/);
+  checks++;
+ }
  await db.exec("set role service_role");
  const linked=await db.query(
   "select public.hr_link_identity_invitation($1::uuid,$2::uuid,$3::uuid,$4::uuid) as id",
