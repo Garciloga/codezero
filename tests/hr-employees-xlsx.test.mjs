@@ -269,6 +269,7 @@ test("XLSX rejects unexpected markup instead of silently discarding rows or cell
 test("XLSX rejects malformed entities but accepts escaped ampersands in names", () => {
   for (const invalidName of [
     "Ana &ghost; López",
+    "Ana <invalid> López",
     "Ana & López",
     "Ana &amp López",
     "Ana &#0; López",
