@@ -35,7 +35,9 @@ begin
   where employee.organization_id=new.organization_id
     and employee.id=new.employee_id and intent.id=new.intent_id;
 
-  if not found or not exists (
+  -- Let the composite FK reject absent/mismatched intent ownership.
+  if not found then return new; end if;
+  if not exists (
     select 1 from public.organization_invitations invitation
     where invitation.id=new.identity_invitation_id
       and invitation.organization_id=new.organization_id
