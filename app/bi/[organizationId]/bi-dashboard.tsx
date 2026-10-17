@@ -65,8 +65,10 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    <section className={styles.panel} aria-labelledby="bi-quality">
     <h2 id="bi-quality">Calidad y cobertura de indicadores</h2>
     <p role="status">Indicadores con valor disponible: <strong>{report.quality.availableMeasures} de {report.quality.totalMeasures}</strong>. Variaciones comparables: <strong>{report.quality.comparableMeasures} de {report.quality.totalMeasures}</strong>. Los valores disponibles pueden corresponder a fechas anteriores.</p>
+    <p>Flujos con cobertura completa: <strong>{report.quality.completeCurrentFlows} de {report.quality.totalFlows}</strong> en el período actual y <strong>{report.quality.completePreviousFlows} de {report.quality.totalFlows}</strong> en el período anterior. Esta cobertura no sustituye la conciliación contra las fuentes.</p>
     {report.quality.missingMeasures.length>0&&<p><strong>Sin valor suficiente:</strong> {report.quality.missingMeasures.map(key=>measureLabel(key)).join(', ')}.</p>}
-    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes:</strong> {report.quality.incompleteFlows.map(key=>measureLabel(key)).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
+    {report.quality.incompleteFlows.length>0&&<p><strong>Flujos con días faltantes (actual):</strong> {report.quality.incompleteFlows.map(key=>measureLabel(key)).join(', ')}. Sus totales no se calculan con cobertura parcial.</p>}
+    {report.quality.incompletePreviousFlows.length>0&&<p><strong>Flujos con días faltantes (anterior):</strong> {report.quality.incompletePreviousFlows.map(key=>measureLabel(key)).join(', ')}. Las comparaciones históricas requieren la ventana completa.</p>}
     {report.quality.staleSnapshots.length>0&&<p><strong>Último registro anterior al cierre:</strong> {report.quality.staleSnapshots.map(key=>measureLabel(key)).join(', ')}.</p>}
     {!report.quality.adoptionAvailable&&<p>La adopción del último día no puede calcularse con los datos disponibles.</p>}
     {!report.quality.missingMeasures.length&&!report.quality.incompleteFlows.length&&!report.quality.staleSnapshots.length&&report.quality.adoptionAvailable&&<p>Hay valores disponibles al cierre para los indicadores previstos. Esto no certifica exactitud ni conciliación con las fuentes de origen.</p>}

@@ -6,7 +6,8 @@ export type MeasureSummary={key:MeasureKey;label:string;unit:string;domain:strin
 export type TrendPoint={day:string;values:Record<MeasureKey,number|null>;adoptionRatePct:number|null};
 export type BIQuality={
  availableMeasures:number;totalMeasures:number;missingMeasures:MeasureKey[];
- incompleteFlows:MeasureKey[];staleSnapshots:MeasureKey[];
+ incompleteFlows:MeasureKey[];incompletePreviousFlows:MeasureKey[];staleSnapshots:MeasureKey[];
+ totalFlows:number;completeCurrentFlows:number;completePreviousFlows:number;
  comparableMeasures:number;notComparableMeasures:MeasureKey[];
  adoptionAvailable:boolean;
 };

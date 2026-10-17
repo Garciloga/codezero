@@ -37,3 +37,12 @@ test('BI dashboard presents comparable status independent from available KPI cou
  assert.match(declarations,/comparableMeasures:number/);
  assert.match(engine,/notComparableMeasures/);
 });
+
+test('quality UI distinguishes complete current and previous flow coverage',()=>{
+ assert.match(dashboard,/completeCurrentFlows/);
+ assert.match(dashboard,/completePreviousFlows/);
+ assert.match(dashboard,/incompletePreviousFlows/);
+ assert.match(declarations,/completeCurrentFlows:number/);
+ assert.match(declarations,/completePreviousFlows:number/);
+ assert.match(engine,/previousCoveredDays<m.previousExpectedDays/);
+});

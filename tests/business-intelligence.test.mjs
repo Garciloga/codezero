@@ -334,3 +334,26 @@ test('historical partial observations stay unknown instead of inventing missing 
  assert.equal(result.adoption.value,10);
  assert.equal(result.adoption.previous,null);
 });
+
+test('quality explicitly counts complete flows in both reporting windows',()=>{
+ const report=generateReport([
+  row('2026-10-01','activity_events',5),
+  row('2026-10-02','activity_events',7),
+  row('2026-10-03','activity_events',8),
+  row('2026-10-04','activity_events',9),
+  row('2026-10-01','tickets_created',1),
+  row('2026-10-02','tickets_created',0),
+  row('2026-10-03','tickets_created',2)
+ ],{organizationId:ORG,from:'2026-10-03',to:'2026-10-04'});
+ assert.equal(report.quality.totalFlows,4);
+ assert.equal(report.quality.completeCurrentFlows,1);
+ assert.equal(report.quality.completePreviousFlows,2);
+ assert.ok(report.quality.incompleteFlows.includes('tickets_created'));
+ assert.ok(!report.quality.incompletePreviousFlows.includes('tickets_created'));
+ assert.ok(report.quality.incompletePreviousFlows.includes('revenue_cents'));
+ const complete=generateReport(simulatedRows(ORG,'2026-10-03','2026-10-04'),
+  {organizationId:ORG,from:'2026-10-03',to:'2026-10-04'});
+ assert.equal(complete.quality.completeCurrentFlows,4);
+ assert.equal(complete.quality.completePreviousFlows,4);
+ assert.deepEqual(complete.quality.incompletePreviousFlows,[]);
+});
