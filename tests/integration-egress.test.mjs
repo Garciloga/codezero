@@ -160,3 +160,26 @@ test("permanent DNS and response-size denials survive the full webhook handler",
     }),{code:scenario.expected,retryable:false},scenario.name);
   }
 });
+
+test("pinned HTTPS transport refuses credential, proxy and injected headers",async()=>{
+  const h=makeRequestHarness();
+  const transport=createPinnedHttpsFetch({allowHosts:["partner.example"],
+    resolveHost:resolver,requestImpl:h.requestImpl});
+  const bad=[
+    {...headers,authorization:"Bearer secret"},
+    {...headers,cookie:"session=secret"},
+    {...headers,"x-forwarded-for":"127.0.0.1"},
+    {...headers,"proxy-authorization":"Basic secret"},
+    {...headers,"x-garciloga-event-id":"e\r\nAuthorization: secret"},
+    {...headers,"idempotency-key":"e\nsecret"},
+    {...headers,"content-type":"text/plain"},
+    {...headers,"Content-Type":"application/json"},
+    {...headers,"x-garciloga-signature":"t=1000,v1=malformed"},
+    {...headers,"x-garciloga-event-id":"x".repeat(257)},
+  ];
+  for(const hdrs of bad){
+    await assert.rejects(transport("https://partner.example/hooks",
+      {...options,headers:hdrs}),{code:"EGRESS_DENIED",retryable:false});
+  }
+  assert.equal(h.calls.length,0);
+});
