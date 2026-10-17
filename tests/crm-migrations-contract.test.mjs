@@ -124,3 +124,30 @@ test("direct CRM RLS authorization enforces current email confirmation",()=>{
   assert.match(sql,/crm_private\.crm_access\(organization_id,false\)/i);
   assert.match(sql,/crm_private\.crm_access\(organization_id,true\)/i);
 });
+
+test("playbook is transactional and verifies rollback when its second task fails",()=>{
+  const sql=load(migrations[5]);
+  const gate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(sql,/create function crm_private\.generate_playbook_tasks_impl\([\s\S]*?returns integer language plpgsql security definer/);
+  assert.match(sql,/if v_signal\.overdue_open_tasks > 0 then[\s\S]*?if v_signal\.renewal_on is not null/);
+  assert.match(sql,/on conflict \(organization_id,automation_key\) do nothing/);
+  assert.match(gate,/create trigger crm_test_reject_renewal_task before insert on public\.crm_tasks/);
+  assert.match(gate,/for each row when \(NEW\.title = 'Preparar seguimiento de renovación'\)/);
+  assert.match(gate,/raise exception 'CRM_TEST_SECOND_PLAYBOOK_TASK_FAILED' using errcode='P0001'/);
+  assert.match(gate,/second playbook task failure rolls back first generated task/);
+  assert.match(gate,/drop trigger crm_test_reject_renewal_task on public\.crm_tasks/);
+  assert.match(gate,/drop function crm_private\.crm_test_reject_renewal_task/);
+  assert.match(gate,/and automation_key is not null/);
+  assert.match(gate,/\.rows\[0\]\.total,0\)/);
+  assert.match(gate,/assert\.equal\(first,2\)/);
+  assert.match(gate,/assert\.equal\(again,0\)/);
+});
+
+test("lead conversion rejects a foreign owner passing another tenant's valid ID",()=>{
+  const sql=load(migrations[2]);
+  const gate=readFileSync("scripts/crm-db-check.mjs","utf8");
+  assert.match(sql,/if v_actor is null or not crm_private\.crm_access\(p_org,true\) then/);
+  assert.match(sql,/CRM_FORBIDDEN' using errcode = '42501'/);
+  assert.match(gate,/foreign tenant cannot pass owner organization to lead conversion/);
+  assert.match(gate,/select public\.crm_convert_lead\(\$1,\$2\)",\[orgA,lead\]/);
+});
