@@ -38,7 +38,8 @@ const rawBody=JSON.stringify(event),signature='t=1234567890,v1=mock-signed',webh
 const prices={starter:ids.price,pro:'price_pro_pipeline123'};
 const taxPolicy={kind:'mx_standard_iva_16',organizationId:intent.organizationId,
  subscriptionId:ids.subscription,periodStart:intent.effectiveAt,
- currency:'mxn',rateBasisPoints:1600,approvedByBackend:true};
+ currency:'mxn',rateBasisPoints:1600,approvedByBackend:true,
+ validFrom:'2026-10-01T00:00:00.000Z',validUntil:'2026-11-01T00:00:00.000Z'};
 function harness(overrides={}){
  const calls=[];
  const invoiceValue=overrides.invoice??paidInvoice;
@@ -189,4 +190,19 @@ test('a wrong Stripe price is rejected before fetching fiscal approval',async()=
  const {input,calls}=harness({prices:{starter:'price_wrong12345',pro:prices.pro}});
  await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'RENEWAL_LINE_MISMATCH'});
  assert.equal(calls.includes('tax'),false);
+});
+
+
+test('expired tax approval blocks provider-paid receipt even with correct IVA',async()=>{
+ const {input,calls}=harness({taxPolicy:{...taxPolicy,validUntil:'2026-10-16T11:59:59.000Z'}});
+ await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'BILLING_TAX_POLICY_EXPIRED_OR_NOT_EFFECTIVE'});
+ assert.equal(calls.at(-1),'tax');
+});
+test('approval not effective at invoiced service start cannot be used',async()=>{
+ const {input}=harness({taxPolicy:{...taxPolicy,validFrom:'2026-10-15T00:00:00.001Z'}});
+ await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'BILLING_TAX_POLICY_EXPIRED_OR_NOT_EFFECTIVE'});
+});
+test('exact expiration boundary fails closed, still no DB-write permission',async()=>{
+ const {input}=harness({taxPolicy:{...taxPolicy,validUntil:'2026-10-16T12:00:00.000Z'}});
+ await assert.rejects(prepareStripeTestRenewalReceipt(input),{message:'BILLING_TAX_POLICY_EXPIRED_OR_NOT_EFFECTIVE'});
 });
