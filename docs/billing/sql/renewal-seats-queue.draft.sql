@@ -46,7 +46,9 @@ create table public.billing_seat_reduction_receipts (
  stripe_event_id text primary key check(length(stripe_event_id) between 8 and 200),
  intent_id uuid not null references public.billing_seat_reduction_intents(id),
  stripe_subscription_id text not null,
- invoice_id text not null check(invoice_id ~ '^in_[A-Za-z0-9_]+$'),
+ -- An invoice may settle at most one reduction across ALL organizations.
+ -- Event IDs alone are insufficient: Stripe may re-send with a different event ID.
+ invoice_id text not null unique check(invoice_id ~ '^in_[A-Za-z0-9_]+$'),
  recorded_at timestamptz not null default now()
 );
 alter table public.billing_seat_reduction_receipts enable row level security;
