@@ -412,6 +412,7 @@ export default async function CRMPage({
           <option value="contacts">Contactos</option><option value="opportunities">Oportunidades</option>
           <option value="tasks">Tareas</option><option value="success_plans">Planes de éxito</option>
           <option value="milestones">Onboarding</option><option value="activities">Interacciones</option>
+          <option value="audit">Auditoría (sin actores ni detalles de cambios)</option>
         </select></label>{" "}
         <label>Página <input type="number" name="page" min={0} max={9999} step={1} defaultValue={0} required/></label>{" "}
         <button type="submit">Descargar CSV</button>
