@@ -6,14 +6,16 @@ Rama exclusiva: `workstream/public-experience`
 
 ## Estado vigente (resumen ejecutivo)
 
-Última comprobación: 2026-10-16; HEAD de código: `e288e8ad162feb51f2570d33063e9c71b1db603a`; rama `workstream/public-experience`.
-Diferencia con `main`: 66 por delante, 0 por detrás; 26 archivos en diff, **ninguno de otro frente**.
+Fecha de revisión: 2026-10-16. Rama: `workstream/public-experience`.
+Último HEAD de código verificado antes de esta documentación: `bf4c8820fcb5f715da9c261d6e5109429cec8b71`.
+Comparación con `main`: 70 commits adelante, 0 atrás, 26 archivos cambiados, ninguno ajeno al Frente 6.
 
-- 11 rutas públicas, 4 módulos conceptuales y 4 etapas ficticias, sin operaciones empresariales ni cobros.
-- Parámetros `area` y `etapa` validados antes de usarse como claves React; las selecciones construyen URL con un único parámetro permitido, descartando fragmentos y parámetros ajenos. Atrás/Adelante conserva el historial y restaura vistas.
-- **60 pruebas definidas: 51 síncronas estructurales y 9 asíncronas.** Se evaluaron dos lotes estructurales parciales (30 y 10 casos superados, con posible solapamiento), sin fallos, más **10/10 simulaciones de comportamiento de la navegación y normalización de URL**. No se ha ejecutado la suite completa ni compilado Next.js.
-- QA Playwright/axe/LCP/CLS preparado, **sin ejecutar**; se requiere worktree aislado y localhost QA o un preview autorizado para comprobar la app completa.
-- No se ha modificado `VivoShell`; su integración es responsabilidad de su frente. Sin merge ni despliegue.
+- Portal público ilustrativo: 11 rutas, 4 fichas de módulos, demo y recorrido con datos ficticios y enlaces profundos controlados.
+- QA opcional de solo lectura: 11 rutas × 8 tamaños × 3 navegadores; bloquea HTTP de escritura y GET a API, detecta JavaScript no capturado, errores de consola/hidratación y recursos esenciales propios HTTP 4xx/5xx; axe y LCP/CLS opcionales. **No ejecutado aún en navegadores reales.**
+- Tests propios: **64 definidos (54 síncronos estructurales y 10 asíncronos)**. Los 54 estructurales fueron evaluados en dos grupos de fuentes exactas de GitHub sin fallos; **las 10 pruebas asíncronas están pendientes del checkout**. Además, 10 simulaciones de eventos de consola/recursos se ejecutaron sin fallos. Ninguna simulación sustituye Next build, Playwright o accesibilidad real.
+- Última ampliación: si falla inicialización/cierre de un navegador durante QA, se registra el incidente, continúa con el resto de motores y se intenta escribir el reporte JSON.
+- Pendientes críticos: `node --test tests/public-experience.test.mjs`, `npm run typecheck`, `npm run build`, Playwright, axe, contrastes, zoom 200/400 %, QA autenticada y coordinación de shell global según `INTEGRATION_HANDOFF.md`.
+- No hacer merge, despliegue ni tocar `VivoShell` u otros frentes sin autorización.
 
 ## Estado de partida y cambios concurrentes
 
@@ -235,3 +237,14 @@ Fecha: 2026-10-16. Rama `workstream/public-experience`. HEAD de código previo a
 - Respeta `app/(public)/garciloga/**` y `tests/public-experience.test.mjs` únicamente. Sin intervención en datos reales, ni producción, ni otras ramas.
 
 **No terminado.**
+
+## Adenda — Errores de hidratación y continuidad del QA (2026-10-16)
+
+- `699e52d21870fcc3649ee695fc5aa02e9c5d28d0`: nuevo registro categorizado de `console.error` (hidratación/otros), respuestas 4xx/5xx de scripts, CSS o fuentes propios. No se guardan textos de errores, rutas de recursos ni parámetros de URL.
+- `b6e79071196e57518d33c738ac3c5fde271fe6d8`: se añade prueba asíncrona con VM de Node que ejecuta los dos manejadores sobre consola/respuestas simuladas y comprueba clasificación y privacidad.
+- `bf4c8820fcb5f715da9c261d6e5109429cec8b71`: el navegador de QA registra fallos de contexto (`browser-context`) y de cierre (`browser-close`) sin abortar el resto de motores antes de escribir `results.json`.
+- **Validaciones realizadas realmente:** 10/10 casos simulados de clasificación y no revelación de mensajes; **54/54 casos estructurales** evaluados por tandas complementarias sobre código de GitHub sin fallos; sintaxis aislada del script de QA correcta.
+- **Aún no ejecutado:** 10 tests asíncronos, suite completa de Node, TypeScript, Next build, Playwright, axe y dispositivos reales; no se puede declarar 100 %.
+- Trabajo limitado a `app/(public)/garciloga/**` y `tests/public-experience.test.mjs`. No se tocó producción, no hubo merge ni despliegue.
+
+**Estado: sigue en desarrollo. No terminado.**
