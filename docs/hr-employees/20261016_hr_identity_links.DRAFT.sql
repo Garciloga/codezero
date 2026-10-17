@@ -18,6 +18,45 @@ create table public.hr_identity_invitation_links (
 );
 create index hr_identity_invitation_links_by_org on public.hr_identity_invitation_links(organization_id,employee_id);
 
+-- A privileged INSERT is still subject to the same tenant and email checks:
+-- the FK on invitation ID alone cannot prove ownership by organization.
+-- This trigger adds defense in depth without altering Identity's table.
+create function public.hr_validate_identity_invitation_link() returns trigger
+language plpgsql set search_path='' as $
+declare
+  v_email text;
+  v_intent_created timestamptz;
+begin
+  select employee.email, intent.created_at into v_email,v_intent_created
+  from public.hr_employee_records employee
+  join public.hr_invitation_intents intent
+    on intent.organization_id=employee.organization_id
+      and intent.employee_id=employee.id
+  where employee.organization_id=new.organization_id
+    and employee.id=new.employee_id and intent.id=new.intent_id;
+
+  if not found or not exists (
+    select 1 from public.organization_invitations invitation
+    where invitation.id=new.identity_invitation_id
+      and invitation.organization_id=new.organization_id
+      and invitation.email=v_email
+      and invitation.revoked_at is null
+      and (
+        (invitation.accepted_at is null and invitation.expires_at>now())
+        or (invitation.accepted_at>=v_intent_created
+          and invitation.accepted_at<invitation.expires_at)
+      )
+  ) then raise exception 'HR_IDENTITY_INVITATION_MISMATCH'; end if;
+  return new;
+end $;
+revoke all on function public.hr_validate_identity_invitation_link()
+  from public,anon,authenticated,service_role;
+create trigger hr_identity_invitation_links_validate
+  before insert on public.hr_identity_invitation_links
+  for each row execute function public.hr_validate_identity_invitation_link();
+
+
+
 -- This record is append-only and intentionally private; any correction
 -- requires a new operational review, not silent reassignment.
 create trigger hr_identity_invitation_links_immutable
