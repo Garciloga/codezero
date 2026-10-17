@@ -3,6 +3,7 @@ import { workspaceUser } from "../../../../lib/workspace-server";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { crmCanRead, crmUuid, CrmValidationError } from "../../../../lib/crm/domain";
 import { crmCsv } from "../../../../lib/crm/reports";
+import { crmAuditFilters } from "../../../../lib/crm/audit-filters";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,9 +69,19 @@ export async function GET(req: Request) {
     const from = page * PAGE_SIZE;
     // crm_audit uses occurred_at rather than created_at.
     const dateColumn = report==="audit" ? "occurred_at" : "created_at";
-    const {data,error} = await session.supabase.from(TABLES[report])
+    let query = session.supabase.from(TABLES[report])
       .select(columns.join(","))
-      .eq("organization_id",org)
+      .eq("organization_id",org);
+    if(report==="audit") {
+      const filters=crmAuditFilters({
+        entity:url.searchParams.get("entity"),
+        event:url.searchParams.get("event"),
+        page:pageParam,
+      });
+      if(filters.entity!=="all")query=query.eq("entity_type",filters.entity);
+      if(filters.event!=="all")query=query.eq("event_type",filters.event);
+    }
+    const {data,error} = await query
       .order(dateColumn,{ascending:false}).order("id",{ascending:false})
       .range(from,from+PAGE_SIZE-1);
     if (error || !data) return new Response("No se pudo generar el reporte",{status:503});
