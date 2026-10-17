@@ -114,7 +114,11 @@ create index crm_opportunities_pipeline_idx on public.crm_opportunities(organiza
 create index crm_opportunities_account_idx on public.crm_opportunities(organization_id,account_id);
 create index crm_activities_recent_idx on public.crm_activities(organization_id,account_id,occurred_at desc);
 create index crm_tasks_due_idx on public.crm_tasks(organization_id,state,due_on);
-create index crm_audit_org_idx on public.crm_audit(organization_id,occurred_at desc);
+-- Stable chronological navigation: both queries order by occurred_at,id DESC.
+create index crm_audit_org_idx on public.crm_audit(organization_id,occurred_at desc,id desc);
+-- Exact entity/event filters are both optional; tenant-first index never widens RLS.
+create index crm_audit_entity_event_idx
+  on public.crm_audit(organization_id,entity_type,event_type,occurred_at desc,id desc);
 
 create function crm_private.stamp_mutation()
 returns trigger language plpgsql security invoker set search_path = '' as $$
