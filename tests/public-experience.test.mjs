@@ -1112,3 +1112,19 @@ test("unknown module slugs produce true HTTP 404 rather than streamed notFound w
   assert.match(page, /PRODUCT_AREAS\.map\(area => \(\{ id: area\.id \}\)\)/);
   assert.match(page, /if \(!area\) notFound\(\)/);
 });
+
+
+
+test("QA proxy rejects unknown module paths before rendering without impacting support session handling", () => {
+  const proxy = file("proxy.ts");
+  assert.match(proxy, /const unknownModule=path\.match\(/);
+  assert.match(proxy, /status:404/);
+  assert.match(proxy, /NextResponse\.rewrite\(new URL\('\/garciloga\/ruta-no-encontrada',request\.url\)/);
+  assert.ok(proxy.indexOf("SUPPORT_READ_ONLY") < proxy.indexOf("const unknownModule="));
+  const routeRegex = /^\/garciloga\/modulos\/([^/]+)\/?$/;
+  const known = /^(personas|relaciones|formacion|soporte)$/;
+  for(const slug of ["personas","relaciones","formacion","soporte"])
+    assert.equal(known.test(routeRegex.exec("/garciloga/modulos/"+slug)?.[1]||""),true);
+  for(const slug of ["inexistente","administrador","PERSONAS","%2Fapi"])
+    assert.equal(known.test(routeRegex.exec("/garciloga/modulos/"+slug)?.[1]||""),false);
+});
