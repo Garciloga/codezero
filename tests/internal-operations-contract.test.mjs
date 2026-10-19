@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {INTERNAL_OPERATIONS} from '../lib/internal-operations.mjs';
+
+const root = new URL('../',import.meta.url);
+const read = path => readFileSync(fileURLToPath(new URL(path,root)),'utf8');
+
+test('all four localizations support every operational module and status', () => {
+  const keys = new Set([
+    'availableModules','plannedModules','plannedNote','noModules','loadError','retry',
+    ...INTERNAL_OPERATIONS.flatMap(item=>[item.titleKey,item.descriptionKey])
+  ]);
+  for(const locale of ['es','en','pt','fr']){
+    const copy = JSON.parse(read('lib/localization/internal-'+locale+'.json'));
+    for(const key of keys) assert.ok(typeof copy[key]==='string'&&copy[key].trim(),locale+': '+key);
+  }
+});
+
+test('internal operations home stays server-authorized and never promotes planned modules', () => {
+  const page=read('app/internal/page.tsx');
+  assert.match(page,/await getInternalAccess\(user\.id\)/);
+  assert.match(page,/if \(!access\.staff\) redirect\('\/dashboard'\)/);
+  assert.match(page,/visibleInternalOperations\(access\.permissions, access\.owner\)/);
+  assert.match(page,/item\.href\s*\?/);
+  assert.match(page,/planned\.map\(renderCard\)/);
+});
+
+test('staff management refuses partial fetches before rendering mutation forms', () => {
+  const page=read('app/internal/team/page.tsx');
+  const errorGuard=page.indexOf('.some(result=>result.error||!result.data)');
+  const mutationForm=page.indexOf('<form method="post"');
+  assert.ok(errorGuard>0,'a load failure guard is required');
+  assert.ok(mutationForm>errorGuard,'mutation forms must appear after the error guard');
+  assert.match(page,/role="alert"/);
+});
