@@ -9,7 +9,7 @@ const read = path => readFileSync(fileURLToPath(new URL(path,root)),'utf8');
 
 test('all four localizations support every operational module and status', () => {
   const keys = new Set([
-    'availableModules','plannedModules','plannedNote','noModules','loadError','retry',
+    'availableModules','plannedModules','plannedNote','noModules','loadError','retry','saveRole','revokeWarning','confirmRevoke',
     ...INTERNAL_OPERATIONS.flatMap(item=>[item.titleKey,item.descriptionKey])
   ]);
   for(const locale of ['es','en','pt','fr']){
@@ -34,4 +34,8 @@ test('staff management refuses partial fetches before rendering mutation forms',
   assert.ok(errorGuard>0,'a load failure guard is required');
   assert.ok(mutationForm>errorGuard,'mutation forms must appear after the error guard');
   assert.match(page,/role="alert"/);
+  assert.match(page,/<details className="ops-revoke-confirm">/);
+  assert.match(page,/\{t\.revokeWarning\}/);
+  assert.match(page,/\{t\.confirmRevoke\}/);
+  assert.match(page,/s\.active\?t\.saveRole:t\.saveReactivate/);
 });
