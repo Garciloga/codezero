@@ -99,5 +99,11 @@
   "extraRoles": "Roles adicionales",
   "addRole": "Asignar rol adicional",
   "removeRole": "Retirar rol adicional",
-  "roleExplain": "Un colaborador puede combinar responsabilidades sin adquirir privilegios de propietario. La denegación explícita de permisos prevalece."
+  "roleExplain": "Un colaborador puede combinar responsabilidades sin adquirir privilegios de propietario. La denegación explícita de permisos prevalece.",
+  "availableModules": "Módulos disponibles",
+  "plannedModules": "Módulos en preparación",
+  "plannedNote": "Estos módulos aún no están integrados. Se habilitarán después de validar permisos y pruebas.",
+  "noModules": "No tienes módulos internos asignados. Solicita acceso al propietario si lo necesitas.",
+  "loadError": "No pudimos consultar de forma completa los datos del equipo. Por seguridad, los controles de edición están deshabilitados.",
+  "retry": "Reintentar"
 }
