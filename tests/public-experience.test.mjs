@@ -1103,3 +1103,12 @@ test("landing primary demo and narrative journey CTAs route to their advertised 
   assert.match(page, /className=\{styles\.lightAction\} href="\/garciloga\/recorrido">Iniciar recorrido/);
   assert.doesNotMatch(page, /className=\{styles\.lightAction\} href="\/garciloga\/demo">Iniciar recorrido/);
 });
+
+
+test("unknown module slugs produce true HTTP 404 rather than streamed notFound with status 200", () => {
+  const page = file(area + "modulos/[id]/page.tsx");
+  assert.match(page, /export const dynamicParams = false;/);
+  assert.match(page, /generateStaticParams\(\)/);
+  assert.match(page, /PRODUCT_AREAS\.map\(area => \(\{ id: area\.id \}\)\)/);
+  assert.match(page, /if \(!area\) notFound\(\)/);
+});

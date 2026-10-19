@@ -7,6 +7,9 @@ import styles from "../../showcase.module.css";
 
 type PageProps = { params: Promise<{ id: string }> };
 
+// Restrict module pages to the four catalog entries; unknown IDs must return HTTP 404.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return PRODUCT_AREAS.map(area => ({ id: area.id }));
 }
