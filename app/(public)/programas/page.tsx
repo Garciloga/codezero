@@ -9,15 +9,15 @@ import {translatedMetadata} from "../../../lib/localization/metadata";
 import {publicMetadata} from "../../../lib/public-metadata";
 import {publicDiagnosticEnabled} from "../../../lib/public-diagnostic";
 const searchTermsByPosition: Record<string,string> = {
-  customer_success: "éxito del cliente retención cs",
-  onboarding: "incorporación implementación bienvenida",
-  account_manager: "gestión de cuentas clientes comercial ventas",
-  customer_support: "atención al cliente soporte ayuda tickets",
-  tech_support_l3: "soporte técnico incidencias helpdesk",
-  key_account_manager: "cuentas estratégicas cartera kam",
-  product_specialist: "producto especialización",
-  project_manager: "proyectos planificación coordinación",
-  manager_team_lead: "gerencia liderazgo supervisión equipo",
+  customer_success: "éxito del cliente retención cs sucesso cliente réussite client",
+  onboarding: "incorporación implementación bienvenida integração integração accueil intégration",
+  account_manager: "gestión de cuentas clientes comercial ventas contas comptes account",
+  customer_support: "atención al cliente soporte ayuda tickets suporte assistência assistance service client",
+  tech_support_l3: "soporte técnico incidencias helpdesk suporte técnico assistência technique assistance technique",
+  key_account_manager: "cuentas estratégicas cartera kam contas estratégicas comptes stratégiques",
+  product_specialist: "producto especialización produto produit",
+  project_manager: "proyectos planificación coordinación projetos projets planification",
+  manager_team_lead: "gerencia liderazgo supervisión equipo liderança gestão liderança leadership direction encadrement",
 };
 export async function generateMetadata(){return translatedMetadata(publicMetadata("Programas por puesto","Explora los programas profesionales de Garciloga y sus temarios.","/programas"));}
 export default async function ProgramsIndex(){const {locale}=await localeContext();
