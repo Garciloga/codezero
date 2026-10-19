@@ -36,3 +36,14 @@ test("catálogo: interfaz y ruta conectadas con resultados accesibles",()=>{
  assert.match(global,/@import "\.\/public-portal-finish\.css"/);
  assert.doesNotMatch(pricing,/Consultar lista de espera/);
 });
+
+test("temario de 15 niveles: índice accesible y destinos enlazados",()=>{
+ const detail=readFileSync(new URL("../app/(public)/programas/[position]/page.tsx",import.meta.url),"utf8");
+ const css=readFileSync(new URL("../app/public-portal-finish.css",import.meta.url),"utf8");
+ assert.match(detail,/className="program-level-jump"/);
+ assert.match(detail,/aria-label="Ir directamente a un nivel"/);
+ assert.match(detail,/href=\{"#nivel-"\+l.number\}/);
+ assert.match(detail,/id=\{"nivel-"\+l.number\}/);
+ assert.match(css,/min-height:44px/);
+ assert.match(css,/:target/);
+});

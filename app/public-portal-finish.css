@@ -26,3 +26,12 @@
  .public-program-explorer__summary {line-height:1.5;}
 }
 @media (prefers-reduced-motion: reduce) {.public-program-explorer__clear {transition:none;}}
+
+/* Fifteen-level syllabi: touch-sized jump links and visible keyboard target. */
+.program-level-jump {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px;max-width:50rem;margin:20px 0 26px;}
+.program-level-jump a {display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;
+ border-radius:12px;border:1px solid var(--linea,var(--borde-fuerte));background:var(--vivo-surface,var(--superficie));font-weight:700;}
+.program-level-jump a:hover {background:var(--vivo-soft,var(--primario-tinte));}
+.program-level-jump a:focus-visible {outline:3px solid var(--vivo-primary,var(--primario));outline-offset:2px;}
+.program-syllabus .card[id^="nivel-"] {scroll-margin-top:10rem;}
+.program-syllabus .card[id^="nivel-"]:target {outline:2px solid var(--vivo-primary,var(--primario));outline-offset:3px;}
