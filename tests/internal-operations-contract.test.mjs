@@ -54,7 +54,9 @@ test('staff page counts all staff, scopes sensitive lookups and paginates withou
   assert.match(page,/staff\.length!==Math\.max\(0,pager\.last-pager\.first\+1\)/);
   assert.match(page,/\.in\('id',staffIds\)/);
   assert.match(page,/\.in\('user_id',staffIds\)/);
-  assert.match(page,/users\.length!==staff\.length/);
+  assert.match(page,/completeStaffScope\(staff,users\)/);
+  assert.match(page,/editableStaffOnPage\(staff,users\)/);
+  assert.doesNotMatch(page,/users\.length!==staff\.length/);
   assert.match(page,/permissionTargets\.length>0/);
   assert.match(page,/pager\.hasPrevious/);
   assert.match(page,/pager\.hasNext/);
