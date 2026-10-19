@@ -7,6 +7,7 @@ import {INTERNAL_ROLES,PERMISSIONS} from '../../../lib/internal-access';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {parseStaffPage,staffPageWindow,STAFF_PAGE_SIZE} from '../../../lib/internal-staff-pagination.mjs';
+import {completeStaffScope,editableStaffOnPage} from '../../../lib/internal-staff-scope.mjs';
 export default async function InternalTeam({searchParams}:{searchParams:Promise<{page?:string;updated?:string}>}){
  if(!internalCenterEnabled())notFound();
  const {data:{user}}=await getServerUser();if(!user)redirect('/login');
@@ -51,9 +52,9 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  if([usersResult,overridesResult,extraRolesResult].some(result=>result.error||!result.data))return unavailable;
  const users=usersResult.data!,overrides=overridesResult.data!,extraRoles=extraRolesResult.data!;
  // Missing profile data means the administrator must not change an ambiguous identity.
- if(users.length!==staff.length||new Set(users.map(p=>p.id)).size!==staff.length)return unavailable;
+ if(!completeStaffScope(staff,users))return unavailable;
  const names=new Map(users.map(p=>[p.id,(p.full_name?.trim()?p.full_name.trim()+' · ':'')+(p.email||p.id)]));
- const activeStaff=staff.filter(s=>s.active&&users.find(p=>p.id===s.user_id)?.role!=='owner');
+ const activeStaff=editableStaffOnPage(staff,users);
  const permissionTargets=users.filter(p=>p.role!=='owner'&&activeStaff.some(s=>s.user_id===p.id));
  return <main className="wrap">
  <div className="nav"><div><span className="pill">{t.ownerOnly}</span><h1>{t.teamTitle}</h1><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
