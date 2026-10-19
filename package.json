@@ -15,9 +15,10 @@
     "test:visual:browser": "node scripts/visual-static-browser-check.mjs",
     "test:visual:browser:setup": "npm ci --prefix sandbox-runtime --ignore-scripts && node sandbox-runtime/node_modules/playwright/cli.js install chromium",
     "test:database": "node scripts/workspace-db-check.mjs && node scripts/practice-progress-db-check.mjs",
-    "prebuild": "node scripts/localization-sections.mjs && npm run test:portal",
+    "prebuild": "node scripts/localization-sections.mjs && npm run test:all:offline && npm run test:portal",
     "test:portal": "node --check scripts/portal-browser-qa.mjs && node --test tests/public-program-explorer.test.mjs tests/portal-browser-contract.test.mjs",
-    "test:portal:browser": "node scripts/portal-browser-qa.mjs"
+    "test:portal:browser": "node scripts/portal-browser-qa.mjs",
+    "test:all:offline": "env -u DATABASE_URL -u DIRECT_URL -u SUPABASE_SERVICE_ROLE_KEY -u STRIPE_WEBHOOK_SECRET -u VERCEL_TOKEN -u VERCEL_OIDC_TOKEN -u RESEND_API_KEY NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_placeholder SUPABASE_SECRET_KEY=sb_secret_ci_placeholder STRIPE_SECRET_KEY=sk_test_ci_placeholder node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
