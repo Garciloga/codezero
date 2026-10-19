@@ -22,6 +22,8 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const findings = [];
+// Diagnostic data is referenced after the browser closes, so keep it in outer scope.
+const firstPartyAssetFailures=[];
 let ignoredVercelFeedback=0;
 let checks = 0;
 const success = what => { checks++; console.log("PASS " + what); };
@@ -31,7 +33,6 @@ try {
   const context = await browser.newContext({ viewport:{width:1280,height:820}, colorScheme:"light", reducedMotion:"reduce" });
   const page = await context.newPage();
   const browserErrors=[];
-  const firstPartyAssetFailures=[];
   page.on("response",res=>{
     const url=res.url();
     if(url.startsWith(origin+"/_next/") && res.status()>=400 && ["script","stylesheet"].includes(res.request().resourceType())) {
@@ -178,7 +179,10 @@ try {
       }
     });
   }
-  await check("sin errores JavaScript no ignorados",async()=>assert.deepEqual(browserErrors,[]));
+  await check("sin errores JavaScript ni fallos de assets propios",async()=>{
+    assert.deepEqual(browserErrors,[]);
+    assert.deepEqual(firstPartyAssetFailures,[]);
+  });
   await context.close();
 } finally {
   await browser.close();

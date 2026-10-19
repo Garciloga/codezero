@@ -35,3 +35,12 @@ test("QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicac
   assert.match(src,/res\.status\(\)>=400/);
   assert.match(src,/javascriptErrors:browserErrors/);
 });
+
+test("el reporte final puede leer el diagnóstico de assets después de cerrar Chromium",()=>{
+  const declaration=src.indexOf("const firstPartyAssetFailures=[];");
+  const browserTry=src.indexOf("try {\n  const context");
+  const report=src.lastIndexOf("ignoredVercelFeedback,firstPartyAssetFailures,failures:findings");
+  assert.ok(declaration>=0 && declaration<browserTry, "la variable debe estar antes del bloque try");
+  assert.ok(report>browserTry,"el resumen debe conservar el diagnóstico");
+  assert.match(src,/assert\.deepEqual\(firstPartyAssetFailures,\[\]\)/);
+});
