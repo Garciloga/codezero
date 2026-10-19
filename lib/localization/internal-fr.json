@@ -108,5 +108,13 @@
   "retry": "Réessayer",
   "saveRole": "Enregistrer le rôle",
   "revokeWarning": "Cette action retire l'accès interne de cette personne. Confirmez uniquement après avoir vérifié son identité.",
-  "confirmRevoke": "Oui, retirer l'accès interne"
+  "confirmRevoke": "Oui, retirer l'accès interne",
+  "staffRange": "Collaborateurs affichés :",
+  "paginationLabel": "Pages de l'équipe interne",
+  "previousPage": "Page précédente",
+  "nextPage": "Page suivante",
+  "pageLabel": "Page",
+  "noActiveStaffOnPage": "Aucun collaborateur actif sur cette page pour attribuer des autorisations.",
+  "scopedStaffInfo": "Seuls les profils et autorisations des collaborateurs de cette page sont affichés. Utilisez la pagination pour voir les autres.",
+  "updatedMessage": "Votre demande administrative a été traitée. Vérifiez le statut actualisé du collaborateur."
 }
