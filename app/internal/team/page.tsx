@@ -17,12 +17,20 @@ export default async function InternalTeam(){
  academic:t.academicRole,engineering:t.engineeringRole,security:t.securityRole
  };
  const db=createAdminSupabase();
- const [{data:staff},{data:users},{data:overrides},{data:extraRoles}]=await Promise.all([
+ const [staffResult,usersResult,overridesResult,extraRolesResult]=await Promise.all([
  db.from('platform_staff').select('user_id,role_key,active').limit(200),
  db.from('profiles').select('id,full_name,email,role').is('deleted_at',null).limit(200),
  db.from('platform_permission_overrides').select('user_id,permission_key,effect').limit(500),
  db.from('platform_staff_role_grants').select('user_id,role_key').limit(500)
  ]);
+ // A partial administrator response must never look like an empty, editable roster.
+ // Do not render mutation forms unless every source has loaded successfully.
+ if([staffResult,usersResult,overridesResult,extraRolesResult].some(result=>result.error||!result.data))
+   return <main className="wrap"><h1>{t.teamTitle}</h1>
+     <p className="card" role="alert">{t.loadError}</p>
+     <a className="btn secondary" href="/internal/team">{t.retry}</a>
+   </main>;
+ const staff=staffResult.data,users=usersResult.data,overrides=overridesResult.data,extraRoles=extraRolesResult.data;
  const names=new Map((users??[]).map(p=>[p.id,p.email]));
  return <main className="wrap">
  <div className="nav"><div><span className="pill">{t.ownerOnly}</span><h1>{t.teamTitle}</h1><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
