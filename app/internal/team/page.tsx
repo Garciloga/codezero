@@ -20,18 +20,20 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  const params=await searchParams;
  const requestedPage=parseStaffPage(params.page);
  const db=createAdminSupabase();
- const staffResult=await db.from('platform_staff')
-   .select('user_id,role_key,active',{count:'exact'})
-   .order('user_id',{ascending:true})
-   .range((requestedPage-1)*STAFF_PAGE_SIZE,requestedPage*STAFF_PAGE_SIZE-1);
  const unavailable=<main className="wrap"><h1>{t.teamTitle}</h1>
    <p className="card" role="alert">{t.loadError}</p>
    <a className="btn secondary" href="/internal/team">{t.retry}</a>
  </main>;
- // Counts are mandatory: silently truncating the roster would be unsafe.
- if(staffResult.error||!staffResult.data||!Number.isSafeInteger(staffResult.count)||staffResult.count<0)return unavailable;
- const pager=staffPageWindow(requestedPage,staffResult.count);
+ // Resolve total first so invalid/out-of-range pages never hit a 416 from a stale range.
+ const countResult=await db.from('platform_staff').select('user_id',{count:'exact',head:true});
+ if(countResult.error||!Number.isSafeInteger(countResult.count)||countResult.count===null||countResult.count<0)return unavailable;
+ const pager=staffPageWindow(requestedPage,countResult.count);
  if(pager.page!==requestedPage)redirect('/internal/team?page='+pager.page);
+ const staffResult=await db.from('platform_staff')
+   .select('user_id,role_key,active')
+   .order('user_id',{ascending:true})
+   .range(pager.offset,pager.offset+STAFF_PAGE_SIZE-1);
+ if(staffResult.error||!staffResult.data)return unavailable;
  const staff=staffResult.data;
  if(staff.length!==Math.max(0,pager.last-pager.first+1))return unavailable;
  const staffIds=staff.map(s=>s.user_id);
@@ -61,7 +63,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  <label>{t.role}<select name="role_key">{Object.keys(INTERNAL_ROLES).map(key=><option key={key} value={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select></label><button className="btn">{t.inviteAction}</button>
  </form></section>
  <section className="card"><h2>{t.teamStaff}</h2>
- <p className="muted">{t.staffRange} {pager.first}–{pager.last} / {staffResult.count}</p>
+ <p className="muted">{t.staffRange} {pager.first}–{pager.last} / {countResult.count}</p>
  {(staff??[]).map(s=><article className="admin-user" key={s.user_id}>
  <div><b>{names.get(s.user_id)||s.user_id}</b><p className="muted">{s.active?t.active:t.revoked} · {s.role_key}</p></div>
  <form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="role"/><input type="hidden" name="user_id" value={s.user_id}/><label>{t.role}<select name="role_key" defaultValue={s.role_key}>{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select></label><button className="btn secondary">{s.active?t.saveRole:t.saveReactivate}</button></form>
