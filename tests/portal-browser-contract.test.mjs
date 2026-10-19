@@ -38,9 +38,28 @@ test("QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicac
 
 test("el reporte final puede leer el diagnóstico de assets después de cerrar Chromium",()=>{
   const declaration=src.indexOf("const firstPartyAssetFailures=[];");
-  const browserTry=src.indexOf("try {\n  const context");
+  const browserTry=src.search(/try\\s*\\{\\s*const context/);
   const report=src.lastIndexOf("ignoredVercelFeedback,firstPartyAssetFailures,failures:findings");
   assert.ok(declaration>=0 && declaration<browserTry, "la variable debe estar antes del bloque try");
   assert.ok(report>browserTry,"el resumen debe conservar el diagnóstico");
   assert.match(src,/assert\.deepEqual\(firstPartyAssetFailures,\[\]\)/);
+});
+
+test("las comprobaciones de scope de Chromium son compatibles con CRLF de Windows",()=>{
+  const windows=src.replace(/\\r?\\n/g,"\\r\\n");
+  const checkScope=text=>{
+    const declaration=text.indexOf("const firstPartyAssetFailures=[];");
+    const browserTry=text.search(/try\\s*\\{\\s*const context/);
+    const report=text.lastIndexOf("ignoredVercelFeedback,firstPartyAssetFailures,failures:findings");
+    assert.ok(declaration>=0 && browserTry>declaration && report>browserTry);
+  };
+  checkScope(src);
+  checkScope(windows);
+});
+test("el navegador espera a que React adjunte onChange antes de enviar la búsqueda",()=>{
+  assert.match(src,/waitForCatalogHydration/);
+  assert.match(src,/__reactProps\$/);
+  assert.match(src,/typeof input\[key\]\?\.onChange==="function"/);
+  assert.match(src,/React no activó el evento onChange/);
+  assert.match(src,/page\.waitForLoadState\("load"/);
 });

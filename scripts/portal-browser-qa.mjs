@@ -66,7 +66,44 @@ try {
   const visit=async(path)=>{
     const response=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:20000});
     assert.equal(response?.status(),200,"HTTP 200 "+path+" (check preview protection)");
-    if(path==="/programas") await page.locator("#public-program-query").waitFor({state:"visible",timeout:15000});
+    if(path==="/programas"){
+      await page.locator("#public-program-query").waitFor({state:"visible",timeout:15000});
+      // DOMContentLoaded only certifies server HTML, not React client hydration.
+      await page.waitForLoadState("load",{timeout:20000});
+    }
+  };
+  // A server-rendered catalog may display 9 cards without interactive React.
+  // React 19 attaches __reactProps$ to hydrated input nodes. Do not treat SSR
+  // markup as proof of the onChange handler being ready.
+  const waitForCatalogHydration=async()=>{
+    try {
+      await page.waitForFunction(()=>{
+        const input=document.querySelector("#public-program-query");
+        return !!input && Object.keys(input).some(key=>
+          key.startsWith("__reactProps$") && typeof input[key]?.onChange==="function");
+      },null,{timeout:18000});
+    } catch {
+      const snapshot=await page.evaluate(()=>{
+        const input=document.querySelector("#public-program-query");
+        const keys=input?Object.keys(input):[];
+        const scripts=[...document.scripts];
+        const resources=performance.getEntriesByType("resource");
+        return {
+          readyState:document.readyState,
+          inputPresent:!!input,
+          searchText:input?.value??null,
+          cards:document.querySelectorAll(".program-catalog-grid article").length,
+          reactPropsAttached:keys.some(key=>key.startsWith("__reactProps$")),
+          nextFlightStreamPresent:Array.isArray(window.__next_f),
+          scriptTags:scripts.length,
+          scriptResourceCount:resources.filter(r=>r.initiatorType==="script").length,
+          scriptResourcesWithNoTransfer:resources.filter(r=>r.initiatorType==="script"&&r.transferSize===0).length,
+        };
+      });
+      throw new Error("React no activó el evento onChange del buscador después de cargar la página: "+
+        JSON.stringify({...snapshot,firstPartyAssetFailures:firstPartyAssetFailures.slice(-8),
+          javascriptErrors:browserErrors.slice(-5)}));
+    }
   };
   await check("catálogo renderizado",async()=>{
     await visit("/programas");
@@ -75,6 +112,7 @@ try {
     assert.equal(await page.locator(".public-program-explorer__summary").getAttribute("aria-live"),"polite");
   });
   await check("búsqueda real y borrado tras hidratación",async()=>{
+    await waitForCatalogHydration();
     const field=page.locator("#public-program-query");
     await field.fill("soporte");
     await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===2);
@@ -117,8 +155,9 @@ try {
     const field=page.locator("#public-program-query");
     await field.focus();
     assert.equal(await field.evaluate(el=>el===document.activeElement),true);
-    // React may hydrate after DOMContentLoaded. Prove the onChange handler is active
-    // before making a product-level assertion; otherwise report hydration separately.
+    await waitForCatalogHydration();
+    // React may initialize between navigation and user input; verify behavior
+    // instead of assuming that server-rendered cards imply interactivity.
     let responsive=false;
     // A fast DOMContentLoaded can precede React hydration. Retry the *input*
     // (not only the assertion) so an event sent too early is not mistaken for a defect.
