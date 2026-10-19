@@ -106,12 +106,22 @@ try {
     assert.equal(await field.evaluate(el=>el===document.activeElement),true);
     // React may hydrate after DOMContentLoaded. Prove the onChange handler is active
     // before making a product-level assertion; otherwise report hydration separately.
-    await field.fill("qa-no-results-keyboard-readiness");
-    try {
-      await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===0,null,{timeout:12000});
-    } catch {
-      throw new Error("La búsqueda no responde tras cargar la página (posible problema de hidratación); no es un fallo de foco");
+    let responsive=false;
+    // A fast DOMContentLoaded can precede React hydration. Retry the *input*
+    // (not only the assertion) so an event sent too early is not mistaken for a defect.
+    for(let attempt=0;attempt<3 && !responsive;attempt++){
+      await field.fill("qa-no-results-keyboard-readiness");
+      try {
+        await page.waitForFunction(()=>{
+          return document.querySelectorAll(".program-catalog-grid article").length===0 &&
+            !!document.querySelector(".public-program-explorer__empty");
+        },null,{timeout:4500});
+        responsive=true;
+      } catch {
+        await page.waitForTimeout(350);
+      }
     }
+    assert.ok(responsive,"La búsqueda no responde tras 3 intentos de hidratación; revisar JavaScript del portal antes de evaluar foco");
     await field.fill("customer success");
     await page.waitForFunction(()=>{
       const cards=document.querySelectorAll(".program-catalog-grid article");
