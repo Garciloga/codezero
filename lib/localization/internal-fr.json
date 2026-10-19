@@ -105,5 +105,8 @@
   "plannedNote": "Ces modules ne sont pas encore intégrés. Ils seront activés après validation des autorisations et des tests.",
   "noModules": "Aucun module interne ne vous est attribué. Contactez le propriétaire si vous avez besoin d'un accès.",
   "loadError": "Impossible de charger toutes les données de l'équipe. Les contrôles de modification ont été désactivés par sécurité.",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "saveRole": "Enregistrer le rôle",
+  "revokeWarning": "Cette action retire l'accès interne de cette personne. Confirmez uniquement après avoir vérifié son identité.",
+  "confirmRevoke": "Oui, retirer l'accès interne"
 }
