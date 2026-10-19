@@ -10,6 +10,7 @@ const read = path => readFileSync(fileURLToPath(new URL(path,root)),'utf8');
 test('all four localizations support every operational module and status', () => {
   const keys = new Set([
     'availableModules','plannedModules','plannedNote','noModules','loadError','retry','saveRole','revokeWarning','confirmRevoke',
+    'staffRange','paginationLabel','previousPage','nextPage','pageLabel','noActiveStaffOnPage','scopedStaffInfo','updatedMessage',
     ...INTERNAL_OPERATIONS.flatMap(item=>[item.titleKey,item.descriptionKey])
   ]);
   for(const locale of ['es','en','pt','fr']){
@@ -38,4 +39,22 @@ test('staff management refuses partial fetches before rendering mutation forms',
   assert.match(page,/\{t\.revokeWarning\}/);
   assert.match(page,/\{t\.confirmRevoke\}/);
   assert.match(page,/s\.active\?t\.saveRole:t\.saveReactivate/);
+});
+
+test('staff page counts all staff, scopes sensitive lookups and paginates without silent truncation', () => {
+  const page=read('app/internal/team/page.tsx');
+  assert.match(page,/await requireOwner\(user\.id\)/);
+  assert.match(page,/parseStaffPage\(params\.page\)/);
+  assert.match(page,/select\('user_id,role_key,active',\{count:'exact'\}\)/);
+  assert.match(page,/\.order\('user_id',\{ascending:true\}\)/);
+  assert.match(page,/\.range\(\(requestedPage-1\)\*STAFF_PAGE_SIZE,requestedPage\*STAFF_PAGE_SIZE-1\)/);
+  assert.match(page,/Number\.isSafeInteger\(staffResult\.count\)/);
+  assert.match(page,/staff\.length!==Math\.max\(0,pager\.last-pager\.first\+1\)/);
+  assert.match(page,/\.in\('id',staffIds\)/);
+  assert.match(page,/\.in\('user_id',staffIds\)/);
+  assert.match(page,/users\.length!==staff\.length/);
+  assert.match(page,/permissionTargets\.length>0/);
+  assert.match(page,/pager\.hasPrevious/);
+  assert.match(page,/pager\.hasNext/);
+  assert.doesNotMatch(page,/\.limit\((?:200|500)\)/);
 });
