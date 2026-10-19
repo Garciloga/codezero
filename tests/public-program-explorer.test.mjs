@@ -47,3 +47,11 @@ test("temario de 15 niveles: índice accesible y destinos enlazados",()=>{
  assert.match(css,/min-height:44px/);
  assert.match(css,/:target/);
 });
+
+test("catálogo: contador plural legible en los cuatro idiomas",()=>{
+ const source=readFileSync(new URL("../app/components/public-program-explorer.tsx",import.meta.url),"utf8");
+ assert.match(source,/summaryPlural:string/);
+ for(const copy of ["programas disponibles","available programs","programas disponíveis","programmes disponibles"])
+  assert.ok(source.includes('summaryPlural:"'+copy+'"'),copy);
+ assert.match(source,/\{copy.summaryPlural\}/);
+});
