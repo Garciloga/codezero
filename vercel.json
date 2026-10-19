@@ -4,6 +4,7 @@
   "cleanUrls": true,
   "git": {
     "deploymentEnabled": {
+      "workstream/platform-reliability": false,
       "sandbox/role-training-phases-0-1": false,
       "sandbox/account-personalization": false,
       "sandbox/company-learning-expansion": false,
