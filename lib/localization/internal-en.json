@@ -108,5 +108,13 @@
   "retry": "Try again",
   "saveRole": "Save role",
   "revokeWarning": "This action revokes this collaborator's internal access. Confirm only after checking their identity.",
-  "confirmRevoke": "Yes, revoke internal access"
+  "confirmRevoke": "Yes, revoke internal access",
+  "staffRange": "Collaborators shown:",
+  "paginationLabel": "Internal staff pages",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageLabel": "Page",
+  "noActiveStaffOnPage": "There are no active collaborators on this page to assign permissions to.",
+  "scopedStaffInfo": "Only profiles and permissions for collaborators on this page are shown. Navigate between pages to view the others.",
+  "updatedMessage": "Your administration request was processed. Verify the collaborator's updated status."
 }
