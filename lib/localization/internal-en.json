@@ -105,5 +105,8 @@
   "plannedNote": "These modules are not integrated yet. They will be enabled after permissions and testing are verified.",
   "noModules": "You do not have any internal modules assigned. Ask the owner if you need access.",
   "loadError": "We could not fully load the team information. Editing controls have been disabled for safety.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "saveRole": "Save role",
+  "revokeWarning": "This action revokes this collaborator's internal access. Confirm only after checking their identity.",
+  "confirmRevoke": "Yes, revoke internal access"
 }
