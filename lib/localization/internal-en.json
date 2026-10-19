@@ -99,5 +99,11 @@
   "extraRoles": "Additional roles",
   "addRole": "Assign additional role",
   "removeRole": "Remove additional role",
-  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence."
+  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence.",
+  "availableModules": "Available modules",
+  "plannedModules": "Modules in preparation",
+  "plannedNote": "These modules are not integrated yet. They will be enabled after permissions and testing are verified.",
+  "noModules": "You do not have any internal modules assigned. Ask the owner if you need access.",
+  "loadError": "We could not fully load the team information. Editing controls have been disabled for safety.",
+  "retry": "Try again"
 }
