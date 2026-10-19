@@ -44,6 +44,16 @@ async function run(){
   await expectReject('authenticated user cannot read private tenant B progress','select id from grc_draft.reviews');
   await expectReject('authenticated user cannot insert private memberships',"insert into grc_draft.memberships(tenant_id,user_id,role) values ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002','owner')");
  } finally { await db.exec('reset role'); }
+ await db.exec(readFileSync('supabase/sandbox/migrations/20261019_grc_draft_progress_candidates.sql','utf8'));
+ await expectReject('unapproved review cannot create progress candidate',
+  'insert into grc_draft.progress_candidates(tenant_id,submission_id,review_id,learner_id,level) select $1,$2,id,$3,1 from grc_draft.reviews where submission_id=$2',
+  [ids.tenantA,sid,ids.learnerA]);
+ await db.query("update grc_draft.reviews set decision='approved' where submission_id=$1",[sid]);
+ await db.query('insert into grc_draft.progress_candidates(tenant_id,submission_id,review_id,learner_id,level) select $1,$2,id,$3,1 from grc_draft.reviews where submission_id=$2',[ids.tenantA,sid,ids.learnerA]);
+ passed++;console.log('PASS approved review produces sandbox candidate');
+ await expectReject('duplicate candidate',
+  'insert into grc_draft.progress_candidates(tenant_id,submission_id,review_id,learner_id,level) select $1,$2,id,$3,1 from grc_draft.reviews where submission_id=$2',
+  [ids.tenantA,sid,ids.learnerA]);
  const grants=await db.query("select has_schema_privilege('authenticated','grc_draft','USAGE') as access");
  assert.equal(grants.rows[0].access,false);passed++;console.log('PASS no authenticated schema access');
  console.log('PASS sandbox GRC checks:',passed);
