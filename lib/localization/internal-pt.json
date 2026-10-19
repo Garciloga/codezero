@@ -99,5 +99,11 @@
   "extraRoles": "Funções adicionais",
   "addRole": "Atribuir função adicional",
   "removeRole": "Retirar função adicional",
-  "roleExplain": "Colaboradores podem combinar responsabilidades sem acesso de proprietário. A negação explícita prevalece."
+  "roleExplain": "Colaboradores podem combinar responsabilidades sem acesso de proprietário. A negação explícita prevalece.",
+  "availableModules": "Módulos disponíveis",
+  "plannedModules": "Módulos em preparação",
+  "plannedNote": "Estes módulos ainda não foram integrados. Serão habilitados após a validação das permissões e dos testes.",
+  "noModules": "Você não tem módulos internos atribuídos. Solicite acesso ao proprietário, se necessário.",
+  "loadError": "Não foi possível carregar todos os dados da equipe. Por segurança, os controles de edição foram desabilitados.",
+  "retry": "Tentar novamente"
 }
