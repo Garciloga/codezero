@@ -29,10 +29,11 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
    <a className="btn secondary" href="/internal/team">{t.retry}</a>
  </main>;
  // Counts are mandatory: silently truncating the roster would be unsafe.
- if(staffResult.error||!staffResult.data||staffResult.count===null)return unavailable;
+ if(staffResult.error||!staffResult.data||!Number.isSafeInteger(staffResult.count)||staffResult.count<0)return unavailable;
  const pager=staffPageWindow(requestedPage,staffResult.count);
  if(pager.page!==requestedPage)redirect('/internal/team?page='+pager.page);
  const staff=staffResult.data;
+ if(staff.length!==Math.max(0,pager.last-pager.first+1))return unavailable;
  const staffIds=staff.map(s=>s.user_id);
  const [usersResult,overridesResult,extraRolesResult]=await Promise.all([
    staffIds.length
@@ -50,7 +51,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  // Missing profile data means the administrator must not change an ambiguous identity.
  if(users.length!==staff.length||new Set(users.map(p=>p.id)).size!==staff.length)return unavailable;
  const names=new Map(users.map(p=>[p.id,(p.full_name?.trim()?p.full_name.trim()+' · ':'')+(p.email||p.id)]));
- const activeStaff=staff.filter(s=>s.active);
+ const activeStaff=staff.filter(s=>s.active&&users.find(p=>p.id===s.user_id)?.role!=='owner');
  const permissionTargets=users.filter(p=>p.role!=='owner'&&activeStaff.some(s=>s.user_id===p.id));
  return <main className="wrap">
  <div className="nav"><div><span className="pill">{t.ownerOnly}</span><h1>{t.teamTitle}</h1><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
