@@ -40,8 +40,8 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  const staffIds=staff.map(s=>s.user_id);
  const [usersResult,overridesResult,extraRolesResult]=await Promise.all([
    staffIds.length
-     ? db.from('profiles').select('id,full_name,email,role').in('id',staffIds)
-     : Promise.resolve({data:[] as {id:string;full_name:string|null;email:string|null;role:string}[],error:null}),
+     ? db.from('profiles').select('id,full_name,email,role,deleted_at').in('id',staffIds)
+     : Promise.resolve({data:[] as {id:string;full_name:string|null;email:string|null;role:string;deleted_at:string|null}[],error:null}),
    staffIds.length
      ? db.from('platform_permission_overrides').select('user_id,permission_key,effect').in('user_id',staffIds)
      : Promise.resolve({data:[] as {user_id:string;permission_key:string;effect:string}[],error:null}),
