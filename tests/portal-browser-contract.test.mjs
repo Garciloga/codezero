@@ -38,7 +38,7 @@ test("QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicac
 
 test("el reporte final puede leer el diagnóstico de assets después de cerrar Chromium",()=>{
   const declaration=src.indexOf("const firstPartyAssetFailures=[];");
-  const browserTry=src.search(/try\\s*\\{\\s*const context/);
+  const browserTry=src.search(/try\s*\{\s*const context/);
   const report=src.lastIndexOf("ignoredVercelFeedback,firstPartyAssetFailures,failures:findings");
   assert.ok(declaration>=0 && declaration<browserTry, "la variable debe estar antes del bloque try");
   assert.ok(report>browserTry,"el resumen debe conservar el diagnóstico");
@@ -46,10 +46,10 @@ test("el reporte final puede leer el diagnóstico de assets después de cerrar C
 });
 
 test("las comprobaciones de scope de Chromium son compatibles con CRLF de Windows",()=>{
-  const windows=src.replace(/\\r?\\n/g,"\\r\\n");
+  const windows=src.replace(/\r?\n/g,"\r\n");
   const checkScope=text=>{
     const declaration=text.indexOf("const firstPartyAssetFailures=[];");
-    const browserTry=text.search(/try\\s*\\{\\s*const context/);
+    const browserTry=text.search(/try\s*\{\s*const context/);
     const report=text.lastIndexOf("ignoredVercelFeedback,firstPartyAssetFailures,failures:findings");
     assert.ok(declaration>=0 && browserTry>declaration && report>browserTry);
   };
