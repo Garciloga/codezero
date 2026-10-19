@@ -12,5 +12,6 @@
       "workstream/public-experience": false,
       "qa/f6-shell-integration-20261019": false
     }
-  }
+  },
+  "buildCommand": "node --test tests/public-experience.test.mjs && npm run typecheck && npm run build"
 }
