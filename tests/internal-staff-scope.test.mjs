@@ -35,3 +35,12 @@ test('empty scopes are valid but contain no writable users',()=>{
   assert.equal(completeStaffScope([],[]),true);
   assert.deepEqual(editableStaffOnPage([],[]),[]);
 });
+
+test('rejects missing roles and deleted profiles', () => {
+  assert.equal(completeStaffScope(staff,profiles.map((p,i)=>i===0?{id:p.id,role:''}:p)),false);
+  assert.equal(completeStaffScope(staff,profiles.map((p,i)=>i===0?{id:p.id,role:null}:p)),false);
+  assert.equal(completeStaffScope(staff,profiles.map((p,i)=>i===0?{...p,deleted_at:'2026-10-19T00:00:00Z'}:p)),false);
+});
+test('rejects malformed active status', () => {
+  assert.equal(completeStaffScope([{user_id:'a',active:'true'}],[{id:'a',role:'learner'}]),false);
+});
