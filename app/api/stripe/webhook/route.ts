@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { randomUUID } from "node:crypto";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
@@ -52,55 +53,13 @@ export async function POST(req: Request) {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
-    .from("stripe_webhook_events")
-    .select("event_id,status,attempts,updated_at")
-    .eq("event_id", event.id)
-    .maybeSingle();
-
-  if (existing?.status === "processed") {
-    return Response.json({ received: true, duplicate: true });
-  }
-
-  if (
-    existing?.status === "processing" &&
-    existing.updated_at &&
-    now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
-  ) {
-    return Response.json({ received: true, processing: true });
-  }
-
-  if (existing) {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (error) return new Response("Webhook claim failed", { status: 500 });
-  } else {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .insert({
-        event_id: event.id,
-        event_type: event.type,
-        status: "processing",
-        attempts: 1,
-        processed_at: null,
-        updated_at: nowIso,
-      });
-
-    if (error) {
-      if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
-      }
-      return new Response("Webhook claim failed", { status: 500 });
-    }
-  }
+  const claim = randomUUID();
+  const { data: claimStatus, error: claimError } = await admin.rpc("stripe_claim_webhook_event", {
+    p_event_id: event.id, p_event_type: event.type, p_claim: claim,
+  });
+  if (claimError) return new Response("Webhook claim failed", { status: 503, headers: { "Retry-After": "60" } });
+  if (claimStatus === "processed") return Response.json({ received: true, duplicate: true });
+  if (claimStatus !== "claimed") return new Response("Webhook busy", { status: 503, headers: { "Retry-After": "60" } });
 
   try {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
@@ -329,32 +288,16 @@ export async function POST(req: Request) {
       }
     }
 
-    const { error: completeError } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processed",
-        processed_at: nowIso,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (completeError) throw completeError;
-
+    const { data: finished, error: finishError } = await admin.rpc("stripe_finish_webhook_event", {
+      p_event_id: event.id, p_claim: claim, p_success: true, p_error: null,
+    });
+    if (finishError || finished !== true) throw new Error("Webhook finish rejected");
     return Response.json({ received: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Webhook processing failed";
-
-    await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "failed",
-        last_error: message.slice(0, 1000),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("event_id", event.id);
-
+    await admin.rpc("stripe_finish_webhook_event", {
+      p_event_id: event.id, p_claim: claim, p_success: false, p_error: message.slice(0, 400),
+    });
     return new Response("Webhook processing failed", { status: 500 });
   }
 }
-
