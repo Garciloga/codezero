@@ -45,10 +45,12 @@ test('staff page counts all staff, scopes sensitive lookups and paginates withou
   const page=read('app/internal/team/page.tsx');
   assert.match(page,/await requireOwner\(user\.id\)/);
   assert.match(page,/parseStaffPage\(params\.page\)/);
-  assert.match(page,/select\('user_id,role_key,active',\{count:'exact'\}\)/);
+  assert.match(page,/select\('user_id',\{count:'exact',head:true\}\)/);
+  assert.match(page,/select\('user_id,role_key,active'\)/);
   assert.match(page,/\.order\('user_id',\{ascending:true\}\)/);
-  assert.match(page,/\.range\(\(requestedPage-1\)\*STAFF_PAGE_SIZE,requestedPage\*STAFF_PAGE_SIZE-1\)/);
-  assert.match(page,/Number\.isSafeInteger\(staffResult\.count\)/);
+  assert.match(page,/\.range\(pager\.offset,pager\.offset\+STAFF_PAGE_SIZE-1\)/);
+  assert.match(page,/Number\.isSafeInteger\(countResult\.count\)/);
+  assert.match(page,/staffPageWindow\(requestedPage,countResult\.count\)/);
   assert.match(page,/staff\.length!==Math\.max\(0,pager\.last-pager\.first\+1\)/);
   assert.match(page,/\.in\('id',staffIds\)/);
   assert.match(page,/\.in\('user_id',staffIds\)/);
