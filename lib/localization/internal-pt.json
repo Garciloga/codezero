@@ -108,5 +108,13 @@
   "retry": "Tentar novamente",
   "saveRole": "Salvar função",
   "revokeWarning": "Esta ação revoga o acesso interno desta pessoa. Confirme somente após verificar sua identidade.",
-  "confirmRevoke": "Sim, revogar acesso interno"
+  "confirmRevoke": "Sim, revogar acesso interno",
+  "staffRange": "Colaboradores exibidos:",
+  "paginationLabel": "Páginas da equipe interna",
+  "previousPage": "Página anterior",
+  "nextPage": "Próxima página",
+  "pageLabel": "Página",
+  "noActiveStaffOnPage": "Não há colaboradores ativos nesta página para atribuir permissões.",
+  "scopedStaffInfo": "Somente perfis e permissões dos colaboradores desta página são mostrados. Use a paginação para consultar os demais.",
+  "updatedMessage": "Sua solicitação administrativa foi processada. Verifique o estado atualizado da pessoa."
 }
