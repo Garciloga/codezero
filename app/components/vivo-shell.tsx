@@ -68,6 +68,7 @@ export default function VivoShell({
   operatorRole?:string;
 }) {
   const path = usePathname();
+  const isGarcilogaPublicPath = path === "/garciloga" || path.startsWith("/garciloga/");
   const [read,setRead]=useState(newsRead);
   useEffect(()=>setRead(newsRead),[userId,newsRead]);
   useEffect(()=>{if(path==='/news'&&read!==LATEST_RELEASE){fetch('/api/news/read',{method:'POST'}).then(r=>{if(r.ok)setRead(LATEST_RELEASE);}).catch(()=>{});}},[path,read]);
@@ -85,11 +86,11 @@ export default function VivoShell({
     publicPaths.some(
       (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
     ) ||
-    path.startsWith("/auth/") || path.startsWith('/portfolio/share/') || !authenticated
+    path.startsWith("/auth/") || path.startsWith('/portfolio/share/') || isGarcilogaPublicPath || !authenticated
   )
     return (
       <div id="main-content" tabIndex={-1}>
-        {!publicHeaderPaths.includes(path) && <div className="vivo-toolbar"><NotificationBell/><LanguageSelector /></div>}
+        {!publicHeaderPaths.includes(path) && !isGarcilogaPublicPath && <div className="vivo-toolbar"><NotificationBell/><LanguageSelector /></div>}
         <PageMotion>{children}</PageMotion>
       </div>
     );
