@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "../sandbox-runtime/node_modules/playwright/index.mjs";
+import {isKnownVercelFeedbackNoise} from "./portal-console-policy.mjs";
 
 // Public, read-only QA. No login, test accounts, write API calls or financial actions.
 // Preview protection remains enabled. Use a short-lived trusted OIDC token if available.
@@ -21,6 +22,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const findings = [];
+let ignoredVercelFeedback=0;
 let checks = 0;
 const success = what => { checks++; console.log("PASS " + what); };
 const fail = (what,error) => findings.push(what + ": " + String(error?.message ?? error));
@@ -30,7 +32,15 @@ try {
   const page = await context.newPage();
   const browserErrors=[];
   page.on("pageerror",error=>browserErrors.push(error.message));
-  page.on("console",msg=>{ if(msg.type()==="error" && !/favicon/i.test(msg.text())) browserErrors.push(msg.text()); });
+  page.on("console",msg=>{
+    if(msg.type()!=="error" || /favicon/i.test(msg.text())) return;
+    const location=msg.location();
+    if(isKnownVercelFeedbackNoise(msg.text(),location?.url??"")) {
+      ignoredVercelFeedback++;
+      return;
+    }
+    browserErrors.push((location?.url??"unknown")+": "+msg.text());
+  });
   // Prevent all non-origin requests; no cross-site credentials, no mutating calls.
   await page.route("**/*",route=>{
     const request=route.request();
@@ -43,7 +53,7 @@ try {
   const visit=async(path)=>{
     const response=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:20000});
     assert.equal(response?.status(),200,"HTTP 200 "+path+" (check preview protection)");
-    await page.locator("#public-program-query").waitFor({state:"visible",timeout:15000}).catch(()=>{});
+    if(path==="/programas") await page.locator("#public-program-query").waitFor({state:"visible",timeout:15000});
   };
   await check("catálogo renderizado",async()=>{
     await visit("/programas");
@@ -94,8 +104,20 @@ try {
     const field=page.locator("#public-program-query");
     await field.focus();
     assert.equal(await field.evaluate(el=>el===document.activeElement),true);
+    // React may hydrate after DOMContentLoaded. Prove the onChange handler is active
+    // before making a product-level assertion; otherwise report hydration separately.
+    await field.fill("qa-no-results-keyboard-readiness");
+    try {
+      await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===0,null,{timeout:12000});
+    } catch {
+      throw new Error("La búsqueda no responde tras cargar la página (posible problema de hidratación); no es un fallo de foco");
+    }
     await field.fill("customer success");
-    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===1);
+    await page.waitForFunction(()=>{
+      const cards=document.querySelectorAll(".program-catalog-grid article");
+      return cards.length===1 && !!cards[0].querySelector('a[href="/programas/customer_success"]');
+    },null,{timeout:12000});
+    assert.equal(await field.inputValue(),"customer success");
     await field.press("Tab");
     assert.equal(await page.getByRole("button",{name:"Limpiar búsqueda"}).evaluate(el=>el===document.activeElement),true);
   });
@@ -129,5 +151,5 @@ try {
   await browser.close();
 }
 console.log(JSON.stringify({sha:process.env.GARCILOGA_PORTAL_QA_SHA??"not-supplied",
-  url:origin,pass:checks,fail:findings.length,failures:findings},null,2));
+  url:origin,pass:checks,fail:findings.length,ignoredVercelFeedback,failures:findings},null,2));
 if(findings.length) process.exitCode=1;

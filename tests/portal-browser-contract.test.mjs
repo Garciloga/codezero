@@ -19,3 +19,12 @@ test("portal browser QA: prueba búsquedas, navegación, cuatro tamaños y tecla
     assert.match(src,pattern);
   }
 });
+
+test("QA de teclado verifica hidratación antes de afirmar foco y errores no silenciados",()=>{
+  assert.match(src,/qa-no-results-keyboard-readiness/);
+  assert.match(src,/posible problema de hidratación/);
+  assert.match(src,/cards\[0\]\.querySelector/);
+  assert.match(src,/isKnownVercelFeedbackNoise/);
+  assert.match(src,/page\.on\("pageerror"/);
+  assert.match(src,/browserErrors\.push/);
+});
