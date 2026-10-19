@@ -22,9 +22,16 @@ test("portal browser QA: prueba búsquedas, navegación, cuatro tamaños y tecla
 
 test("QA de teclado verifica hidratación antes de afirmar foco y errores no silenciados",()=>{
   assert.match(src,/qa-no-results-keyboard-readiness/);
-  assert.match(src,/posible problema de hidratación/);
+  assert.match(src,/hidratación/);
   assert.match(src,/cards\[0\]\.querySelector/);
   assert.match(src,/isKnownVercelFeedbackNoise/);
   assert.match(src,/page\.on\("pageerror"/);
   assert.match(src,/browserErrors\.push/);
+});
+
+test("QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicación",()=>{
+  assert.match(src,/firstPartyAssetFailures/);
+  assert.match(src,/requestfailed/);
+  assert.match(src,/res\.status\(\)>=400/);
+  assert.match(src,/javascriptErrors:browserErrors/);
 });

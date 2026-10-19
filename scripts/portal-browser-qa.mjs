@@ -31,6 +31,18 @@ try {
   const context = await browser.newContext({ viewport:{width:1280,height:820}, colorScheme:"light", reducedMotion:"reduce" });
   const page = await context.newPage();
   const browserErrors=[];
+  const firstPartyAssetFailures=[];
+  page.on("response",res=>{
+    const url=res.url();
+    if(url.startsWith(origin+"/_next/") && res.status()>=400 && ["script","stylesheet"].includes(res.request().resourceType())) {
+      firstPartyAssetFailures.push(res.status()+" "+new URL(url).pathname);
+    }
+  });
+  page.on("requestfailed",request=>{
+    if(request.url().startsWith(origin+"/_next/") && ["script","stylesheet"].includes(request.resourceType())) {
+      firstPartyAssetFailures.push("NETWORK "+new URL(request.url()).pathname+" "+(request.failure()?.errorText??"unknown"));
+    }
+  });
   page.on("pageerror",error=>browserErrors.push(error.message));
   page.on("console",msg=>{
     if(msg.type()!=="error" || /favicon/i.test(msg.text())) return;
@@ -121,7 +133,18 @@ try {
         await page.waitForTimeout(350);
       }
     }
-    assert.ok(responsive,"La búsqueda no responde tras 3 intentos de hidratación; revisar JavaScript del portal antes de evaluar foco");
+    if(!responsive){
+      const diagnostic=await page.evaluate(()=>{
+        const input=document.querySelector("#public-program-query");
+        return {readyState:document.readyState,searchText:input?.value??null,
+          cards:document.querySelectorAll(".program-catalog-grid article").length,
+          emptyState:!!document.querySelector(".public-program-explorer__empty"),
+          scriptTags:document.scripts.length};
+      });
+      throw new Error("La búsqueda no responde tras 3 intentos de hidratación; revisar JavaScript del portal. "+JSON.stringify({
+        ...diagnostic,firstPartyAssetFailures:firstPartyAssetFailures.slice(-8),
+        javascriptErrors:browserErrors.slice(-5)}));
+    }
     await field.fill("customer success");
     await page.waitForFunction(()=>{
       const cards=document.querySelectorAll(".program-catalog-grid article");
@@ -161,5 +184,5 @@ try {
   await browser.close();
 }
 console.log(JSON.stringify({sha:process.env.GARCILOGA_PORTAL_QA_SHA??"not-supplied",
-  url:origin,pass:checks,fail:findings.length,ignoredVercelFeedback,failures:findings},null,2));
+  url:origin,pass:checks,fail:findings.length,ignoredVercelFeedback,firstPartyAssetFailures,failures:findings},null,2));
 if(findings.length) process.exitCode=1;
