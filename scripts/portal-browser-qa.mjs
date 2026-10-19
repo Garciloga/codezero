@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { chromium } from "../sandbox-runtime/node_modules/playwright/index.mjs";
+
+// Public, read-only QA. No login, test accounts, write API calls or financial actions.
+// Preview protection remains enabled. Use a short-lived trusted OIDC token if available.
+const raw = process.env.GARCILOGA_PORTAL_QA_URL;
+assert.ok(raw, "Specify GARCILOGA_PORTAL_QA_URL (QA preview or localhost)");
+const target = new URL(raw);
+const local = ["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
+const remote = target.protocol === "https:" &&
+  target.hostname.endsWith(".vercel.app") &&
+  process.env.GARCILOGA_PORTAL_QA_HOST === target.hostname;
+assert.ok((local || remote) && !target.username && !target.password && target.pathname === "/" &&
+  !target.search && !target.hash, "Refuse unknown or non-preview browser target");
+const origin = target.origin;
+const token = process.env.VERCEL_OIDC_TOKEN;
+// This token is injected only into requests matching this exact origin.
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.CODEZERO_BROWSER_EXECUTABLE ? {executablePath:process.env.CODEZERO_BROWSER_EXECUTABLE} : {}),
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+const findings = [];
+let checks = 0;
+const success = what => { checks++; console.log("PASS " + what); };
+const fail = (what,error) => findings.push(what + ": " + String(error?.message ?? error));
+const check = async (what,fn) => { try { await fn(); success(what); } catch (err) { fail(what,err); } };
+try {
+  const context = await browser.newContext({ viewport:{width:1280,height:820}, colorScheme:"light", reducedMotion:"reduce" });
+  const page = await context.newPage();
+  const browserErrors=[];
+  page.on("pageerror",error=>browserErrors.push(error.message));
+  page.on("console",msg=>{ if(msg.type()==="error" && !/favicon/i.test(msg.text())) browserErrors.push(msg.text()); });
+  // Prevent all non-origin requests; no cross-site credentials, no mutating calls.
+  await page.route("**/*",route=>{
+    const request=route.request();
+    const u=new URL(request.url());
+    if(u.origin!==origin || !["GET","HEAD"].includes(request.method())) return route.abort();
+    const headers={...request.headers()};
+    if(token) headers["x-vercel-trusted-oidc-idp-token"]=token;
+    return route.continue({headers});
+  });
+  const visit=async(path)=>{
+    const response=await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:20000});
+    assert.equal(response?.status(),200,"HTTP 200 "+path+" (check preview protection)");
+    await page.locator("#public-program-query").waitFor({state:"visible",timeout:15000}).catch(()=>{});
+  };
+  await check("catálogo renderizado",async()=>{
+    await visit("/programas");
+    assert.equal(await page.locator(".program-catalog-grid article").count(),9);
+    assert.equal(await page.locator("#public-program-query").getAttribute("type"),"search");
+    assert.equal(await page.locator(".public-program-explorer__summary").getAttribute("aria-live"),"polite");
+  });
+  await check("búsqueda real y borrado tras hidratación",async()=>{
+    const field=page.locator("#public-program-query");
+    await field.fill("soporte");
+    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===2);
+    await field.fill("cuentas");
+    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===2);
+    await field.fill("comptes");
+    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===2);
+    await field.fill("zzzx-sin-coincidencia");
+    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===0);
+    assert.equal(await page.locator(".public-program-explorer__empty").isVisible(),true);
+    await page.getByRole("button",{name:"Limpiar búsqueda"}).first().click();
+    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===9);
+    assert.equal(await field.inputValue(),"");
+  });
+  await check("navegación de catálogo al temario",async()=>{
+    await page.locator(".program-catalog-grid article").first().getByRole("link").click();
+    await page.waitForURL(/\/programas\/customer_success$/);
+    assert.equal(await page.locator(".program-level-jump a").count(),15);
+    assert.equal(await page.locator(".program-syllabus article[id^='nivel-']").count(),15);
+    await page.locator('.program-level-jump a[href="#nivel-15"]').click();
+    assert.equal(new URL(page.url()).hash,"#nivel-15");
+    assert.equal(await page.locator("#nivel-15").count(),1);
+  });
+  await check("cuatro viewports sin desplazamiento horizontal",async()=>{
+    for(const width of [320,360,390,412]){
+      await page.setViewportSize({width,height:850});
+      for(const path of ["/programas","/programas/customer_success"]){
+        await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:20000});
+        await page.waitForTimeout(220);
+        const metrics=await page.evaluate(()=>({document:document.documentElement.scrollWidth,
+          viewport:window.innerWidth,body:document.body.scrollWidth}));
+        assert.ok(metrics.document<=metrics.viewport+1,
+          width+" "+path+" width "+metrics.document+" > "+metrics.viewport);
+      }
+    }
+  });
+  await check("teclado y foco visibles en catálogo",async()=>{
+    await page.setViewportSize({width:1280,height:800});
+    await visit("/programas");
+    const field=page.locator("#public-program-query");
+    await field.focus();
+    assert.equal(await field.evaluate(el=>el===document.activeElement),true);
+    await field.fill("customer success");
+    await page.waitForFunction(()=>document.querySelectorAll(".program-catalog-grid article").length===1);
+    await field.press("Tab");
+    assert.equal(await page.getByRole("button",{name:"Limpiar búsqueda"}).evaluate(el=>el===document.activeElement),true);
+  });
+  await check("contraste estructural y movimiento reducido",async()=>{
+    await page.emulateMedia({colorScheme:"dark",reducedMotion:"reduce"});
+    await page.goto(origin+"/programas",{waitUntil:"domcontentloaded"});
+    assert.ok(await page.locator(".public-program-explorer").isVisible());
+    assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches),true);
+  });
+  await check("precios sin llamada a la antigua lista de espera",async()=>{
+    const response=await page.goto(origin+"/pricing",{waitUntil:"domcontentloaded"});
+    assert.equal(response?.status(),200);
+    assert.equal(await page.getByText("Consultar lista de espera").count(),0);
+    assert.ok(await page.getByRole("link",{name:"Ver hoja de ruta"}).count());
+  });
+  if(process.env.GARCILOGA_PORTAL_AXE==="1"){
+    await check("WCAG axe-core en catálogo y temario",async()=>{
+      const {readFileSync}=await import("node:fs");
+      const axe=readFileSync(new URL("../sandbox-runtime/node_modules/axe-core/axe.min.js",import.meta.url),"utf8");
+      for(const path of ["/programas","/programas/customer_success"]){
+        await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+        await page.addScriptTag({content:axe});
+        const results=await page.evaluate(async()=>globalThis.axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
+        assert.deepEqual(results.violations.map(v=>({id:v.id,nodes:v.nodes.length})),[],path);
+      }
+    });
+  }
+  await check("sin errores JavaScript no ignorados",async()=>assert.deepEqual(browserErrors,[]));
+  await context.close();
+} finally {
+  await browser.close();
+}
+console.log(JSON.stringify({sha:process.env.GARCILOGA_PORTAL_QA_SHA??"not-supplied",
+  url:origin,pass:checks,fail:findings.length,failures:findings},null,2));
+if(findings.length) process.exitCode=1;

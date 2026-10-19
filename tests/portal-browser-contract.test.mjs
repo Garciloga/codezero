@@ -1,0 +1,21 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const src=readFileSync(new URL("../scripts/portal-browser-qa.mjs",import.meta.url),"utf8");
+test("portal browser QA: apunta a un host QA exacto, evita mutaciones y fugas de token",()=>{
+  assert.match(src,/GARCILOGA_PORTAL_QA_HOST/);
+  assert.match(src,/endsWith\("\.vercel\.app"\)/);
+  assert.match(src,/!target\.username/);
+  assert.match(src,/!target\.password/);
+  assert.match(src,/u\.origin!==origin/);
+  assert.match(src,/\["GET","HEAD"\]/);
+  assert.match(src,/x-vercel-trusted-oidc-idp-token/);
+  assert.doesNotMatch(src,/console\.log\(token\)/);
+});
+test("portal browser QA: prueba búsquedas, navegación, cuatro tamaños y teclado",()=>{
+  for(const pattern of [/getByRole\("button"/,/program-catalog-grid article/,/cuentas/,
+   /comptes/,/zzzx-sin-coincidencia/,/320,360,390,412/,/\.program-level-jump a/,
+   /field\.press\("Tab"\)/,/GARCILOGA_PORTAL_AXE/,/browserErrors/]){
+    assert.match(src,pattern);
+  }
+});
