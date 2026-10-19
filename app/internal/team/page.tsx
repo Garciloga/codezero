@@ -31,7 +31,7 @@ export default async function InternalTeam(){
      <a className="btn secondary" href="/internal/team">{t.retry}</a>
    </main>;
  const staff=staffResult.data,users=usersResult.data,overrides=overridesResult.data,extraRoles=extraRolesResult.data;
- const names=new Map((users??[]).map(p=>[p.id,p.email]));
+ const names=new Map(users.map(p=>[p.id,(p.full_name?.trim()?p.full_name.trim()+' · ':'')+(p.email||p.id)]));
  return <main className="wrap">
  <div className="nav"><div><span className="pill">{t.ownerOnly}</span><h1>{t.teamTitle}</h1><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
  <section className="card"><h2>{t.inviteTitle}</h2><form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:540}}>
@@ -40,8 +40,16 @@ export default async function InternalTeam(){
  </form></section>
  <section className="card"><h2>{t.teamStaff}</h2>{(staff??[]).map(s=><article className="admin-user" key={s.user_id}>
  <div><b>{names.get(s.user_id)||s.user_id}</b><p className="muted">{s.active?t.active:t.revoked} · {s.role_key}</p></div>
- <form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="role"/><input type="hidden" name="user_id" value={s.user_id}/><select name="role_key" defaultValue={s.role_key}>{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select><button className="btn secondary">{t.saveReactivate}</button></form>
- {s.active&&<form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="user_id" value={s.user_id}/><button className="btn secondary">{t.revoke}</button></form>}
+ <form method="post" action="/api/internal/staff"><input type="hidden" name="action" value="role"/><input type="hidden" name="user_id" value={s.user_id}/><select name="role_key" defaultValue={s.role_key}>{Object.keys(INTERNAL_ROLES).map(key=><option value={key} key={key}>{roleNames[key as keyof typeof INTERNAL_ROLES]}</option>)}</select><button className="btn secondary">{s.active?t.saveRole:t.saveReactivate}</button></form>
+ {s.active&&<details className="ops-revoke-confirm">
+ <summary>{t.revoke} · {names.get(s.user_id)||s.user_id}</summary>
+ <p className="muted">{t.revokeWarning}</p>
+ <form method="post" action="/api/internal/staff">
+   <input type="hidden" name="action" value="revoke"/>
+   <input type="hidden" name="user_id" value={s.user_id}/>
+   <button type="submit" className="btn secondary">{t.confirmRevoke}</button>
+ </form>
+ </details>}
  </article>)}{!staff?.length&&<p>{t.noStaff}</p>}</section>
  <section className="card"><h2>{t.extraRoles}</h2><p>{t.roleExplain}</p>
  <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}>
