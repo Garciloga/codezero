@@ -108,5 +108,13 @@
   "retry": "Reintentar",
   "saveRole": "Guardar rol",
   "revokeWarning": "Esta acción revoca el acceso interno de este colaborador. Confirma solo si verificaste su identidad.",
-  "confirmRevoke": "Sí, revocar acceso interno"
+  "confirmRevoke": "Sí, revocar acceso interno",
+  "staffRange": "Colaboradores mostrados:",
+  "paginationLabel": "Páginas del equipo interno",
+  "previousPage": "Página anterior",
+  "nextPage": "Página siguiente",
+  "pageLabel": "Página",
+  "noActiveStaffOnPage": "No hay colaboradores activos en esta página para asignar permisos.",
+  "scopedStaffInfo": "Solo se muestran perfiles y permisos de los colaboradores de esta página. Usa la paginación para consultar los demás.",
+  "updatedMessage": "Se procesó la solicitud de administración. Comprueba el estado actualizado del colaborador."
 }
