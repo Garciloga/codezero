@@ -105,5 +105,8 @@
   "plannedNote": "Estes módulos ainda não foram integrados. Serão habilitados após a validação das permissões e dos testes.",
   "noModules": "Você não tem módulos internos atribuídos. Solicite acesso ao proprietário, se necessário.",
   "loadError": "Não foi possível carregar todos os dados da equipe. Por segurança, os controles de edição foram desabilitados.",
-  "retry": "Tentar novamente"
+  "retry": "Tentar novamente",
+  "saveRole": "Salvar função",
+  "revokeWarning": "Esta ação revoga o acesso interno desta pessoa. Confirme somente após verificar sua identidade.",
+  "confirmRevoke": "Sim, revogar acesso interno"
 }
