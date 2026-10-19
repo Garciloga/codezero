@@ -99,5 +99,11 @@
   "extraRoles": "Rôles supplémentaires",
   "addRole": "Attribuer un rôle supplémentaire",
   "removeRole": "Retirer un rôle supplémentaire",
-  "roleExplain": "Les collaborateurs peuvent cumuler des responsabilités sans droits de propriétaire. Un refus explicite prévaut."
+  "roleExplain": "Les collaborateurs peuvent cumuler des responsabilités sans droits de propriétaire. Un refus explicite prévaut.",
+  "availableModules": "Modules disponibles",
+  "plannedModules": "Modules en préparation",
+  "plannedNote": "Ces modules ne sont pas encore intégrés. Ils seront activés après validation des autorisations et des tests.",
+  "noModules": "Aucun module interne ne vous est attribué. Contactez le propriétaire si vous avez besoin d'un accès.",
+  "loadError": "Impossible de charger toutes les données de l'équipe. Les contrôles de modification ont été désactivés par sécurité.",
+  "retry": "Réessayer"
 }
