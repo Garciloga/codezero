@@ -34,21 +34,24 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  if(pager.page!==requestedPage)redirect('/internal/team?page='+pager.page);
  const staff=staffResult.data;
  const staffIds=staff.map(s=>s.user_id);
- const [usersResult,overridesResult,extraRolesResult]=staffIds.length ? await Promise.all([
-   db.from('profiles').select('id,full_name,email,role').in('id',staffIds),
-   db.from('platform_permission_overrides').select('user_id,permission_key,effect').in('user_id',staffIds),
-   db.from('platform_staff_role_grants').select('user_id,role_key').in('user_id',staffIds)
- ]) : [
-   {data:[] as {id:string;full_name:string|null;email:string|null;role:string}[],error:null},
-   {data:[] as {user_id:string;permission_key:string;effect:string}[],error:null},
-   {data:[] as {user_id:string;role_key:string}[],error:null}
- ];
+ const [usersResult,overridesResult,extraRolesResult]=await Promise.all([
+   staffIds.length
+     ? db.from('profiles').select('id,full_name,email,role').in('id',staffIds)
+     : Promise.resolve({data:[] as {id:string;full_name:string|null;email:string|null;role:string}[],error:null}),
+   staffIds.length
+     ? db.from('platform_permission_overrides').select('user_id,permission_key,effect').in('user_id',staffIds)
+     : Promise.resolve({data:[] as {user_id:string;permission_key:string;effect:string}[],error:null}),
+   staffIds.length
+     ? db.from('platform_staff_role_grants').select('user_id,role_key').in('user_id',staffIds)
+     : Promise.resolve({data:[] as {user_id:string;role_key:string}[],error:null})
+ ]);
  if([usersResult,overridesResult,extraRolesResult].some(result=>result.error||!result.data))return unavailable;
  const users=usersResult.data!,overrides=overridesResult.data!,extraRoles=extraRolesResult.data!;
  // Missing profile data means the administrator must not change an ambiguous identity.
  if(users.length!==staff.length||new Set(users.map(p=>p.id)).size!==staff.length)return unavailable;
  const names=new Map(users.map(p=>[p.id,(p.full_name?.trim()?p.full_name.trim()+' · ':'')+(p.email||p.id)]));
  const activeStaff=staff.filter(s=>s.active);
+ const permissionTargets=users.filter(p=>p.role!=='owner'&&activeStaff.some(s=>s.user_id===p.id));
  return <main className="wrap">
  <div className="nav"><div><span className="pill">{t.ownerOnly}</span><h1>{t.teamTitle}</h1><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
  {params.updated==='1'&&<p role="status" className="card">{t.updatedMessage}</p>}
@@ -87,8 +90,8 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  <span>{names.get(g.user_id)||g.user_id} · {roleNames[g.role_key as keyof typeof INTERNAL_ROLES]||g.role_key}</span><button className="btn secondary">{t.removeRole}</button></form>)}
  </section>
  <section className="card"><h2>{t.overrideTitle}</h2><p>{t.overrideIntro}</p>
- {activeStaff.length>0 ? <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}><input type="hidden" name="action" value="permission"/>
- <label>{t.user}<select name="user_id">{users.filter(p=>p.role!=='owner'&&activeStaff.some(s=>s.user_id===p.id)).map(p=><option value={p.id} key={p.id}>{names.get(p.id)}</option>)}}</select></label>
+ {permissionTargets.length>0 ? <form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:600}}><input type="hidden" name="action" value="permission"/>
+ <label>{t.user}<select name="user_id">{permissionTargets.map(p=><option value={p.id} key={p.id}>{names.get(p.id)}</option>)}</select></label>
  <label>{t.permission}<select name="permission_key">{PERMISSIONS.map(p=><option value={p} key={p}>{p}</option>)}</select></label>
  <label>{t.apply}<select name="effect"><option value="allow">{t.allow}</option><option value="deny">{t.deny}</option><option value="inherit">{t.inherit}</option></select></label><button className="btn">{t.savePermission}</button>
  </form> : <p className="muted">{t.noActiveStaffOnPage}</p>}<h3>{t.overrideList}</h3>{(overrides??[]).map((p,i)=><p className="muted" key={i}>{names.get(p.user_id)||p.user_id} · {p.permission_key} → {p.effect}</p>)}
