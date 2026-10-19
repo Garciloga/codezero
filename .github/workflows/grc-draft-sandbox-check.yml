@@ -1,0 +1,20 @@
+name: GRC draft sandbox checks
+on:
+  push:
+    branches:
+      - draft/grc-consistency-20261012
+  workflow_dispatch:
+jobs:
+  grc-draft:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:grc:sandbox
+      - run: node --test tests/draft-review-policy.test.mjs tests/grc-draft-server-review.test.mjs

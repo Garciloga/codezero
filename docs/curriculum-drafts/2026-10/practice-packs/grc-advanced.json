@@ -15,7 +15,13 @@
     "eachDimensionAtLeast4Scale": 3,
     "criticalErrorsAllowed": 0,
     "submissionAloneNeverUnlocks": true,
-    "modelCanSuggestOnly": true
+    "modelCanSuggestOnly": true,
+    "stageThresholdsByLevel": {
+      "1-3": 80,
+      "4-7": 85,
+      "8-11": 90,
+      "12-15": 90
+    }
   },
   "levels": [
     {
@@ -2090,7 +2096,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 85,
         "criticalErrorsAllowed": 0
       }
     },
@@ -2609,7 +2615,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 85,
         "criticalErrorsAllowed": 0
       }
     },
@@ -3128,7 +3134,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 85,
         "criticalErrorsAllowed": 0
       }
     },
@@ -3647,7 +3653,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 85,
         "criticalErrorsAllowed": 0
       }
     },
@@ -4166,7 +4172,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": true,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -4685,7 +4691,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -5204,7 +5210,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -5723,7 +5729,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -6242,7 +6248,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -6761,7 +6767,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -7280,7 +7286,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": false,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     },
@@ -7799,7 +7805,7 @@
         "writtenDefenseTasks": 8,
         "requiredHumanAssessment": true,
         "capstoneRequiresReview": true,
-        "minimumScore100": 80,
+        "minimumScore100": 90,
         "criticalErrorsAllowed": 0
       }
     }
