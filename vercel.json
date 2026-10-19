@@ -8,7 +8,9 @@
       "sandbox/account-personalization": false,
       "sandbox/company-learning-expansion": false,
       "fix/runtime-production-url": false,
-      "release/notion-suggestions-20261008": false
+      "release/notion-suggestions-20261008": false,
+      "workstream/public-experience": false,
+      "qa/f6-shell-integration-20261019": false
     }
   }
 }
