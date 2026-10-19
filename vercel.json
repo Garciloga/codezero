@@ -13,5 +13,5 @@
       "qa/f6-shell-integration-20261019": false
     }
   },
-  "buildCommand": "node --test tests/public-experience.test.mjs && npm run typecheck && npm run build"
+  "buildCommand": "node --test tests/public-experience.test.mjs && npm run typecheck && npm run build && npm i --no-save --no-package-lock playwright@1.62.1 @axe-core/playwright && npx playwright install chromium firefox webkit && node scripts/f6-preview-e2e-runner.mjs"
 }
