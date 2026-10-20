@@ -51,8 +51,8 @@ test('mobile and accessibility regressions are explicit',()=>{
 
 test('Windows QA launcher uses fixed preview, private local sessions and never prints OIDC',()=>{
   const ps1=readFileSync(new URL('../scripts/run-internal-browser-qa.ps1',import.meta.url),'utf8');
-  assert.match(ps1,/codezero-c6ocecdl6-codezerov1\.vercel\.app/);
-  assert.match(ps1,/4bd79b28e1e029ee739f1629e8d8f75090a3d0cd/);
+  assert.match(ps1,/codezero-po1vvatip-codezerov1\.vercel\.app/);
+  assert.match(ps1,/cdf2b5c7310453e26dbb657e7a4657a3237b8880/);
   assert.match(ps1,/GARCILOGA_INTERNAL_/);
   assert.match(ps1,/Read-Host/);
   assert.match(ps1,/IsPathRooted/);
