@@ -52,3 +52,34 @@ Las cookies, tokens OIDC y archivos `storageState` creados en la PC **no se tran
 5. **No compartas** `.env.local`, cookies, capturas de sesiones ni los JSON de `storageState`. Se pueden compartir solo las líneas `PASS`, `FAIL`, `BLOCKED`, el código de salida y el SHA de la preview; inspecciona antes cualquier traza en caso de error inesperado.
 
 Se debe obtener **PASS E2E por cada aserción realmente ejecutada**. Si falta acceso o aparece SSO, reportar `BLOCKED`, no certificación. Las pruebas solo lectura no abarcan invitación, revocación, facturación, transferencias reales, aislamiento cross-tenant de escritura ni Android físico. Esas rutas requieren suites separadas y autorización explícita.
+
+
+## Crear archivos storageState en Windows sin compartir credenciales
+
+**Escenario:** los cuatro usuarios QA ya existen en Supabase pero todavía no se han capturado sus sesiones. La captura se realiza localmente en cuatro navegadores Chromium nuevos. **No** se introduce la contraseña en la terminal ni se envían archivos de sesión a GitHub, Notion ni al chat.
+
+1. En PowerShell, desde el repositorio Garciloga/codezero (sin deshacer cambios locales):
+
+   ```powershell
+   git fetch origin
+   git switch --detach origin/qa/f6-portal-integrated-20261019
+   ```
+
+2. Comprueba que el token efímero `VERCEL_OIDC_TOKEN` sigue disponible en el proceso o en el archivo local `.env.local`. No publiques ni imprimas su valor. La preview destino permanece fijada a `https://codezero-c6ocecdl6-codezerov1.vercel.app/`.
+3. Ejecuta una sola vez el asistente interactivo:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-internal-qa-states.ps1
+   ```
+
+4. Para cada uno de **OWNER**, **FINANCE**, **STAFF** y **OUTSIDER**, se abre un Chromium independiente. Inicia sesión en **Garciloga QA** con el usuario y contraseña correspondientes **dentro del navegador**; comprueba que estás en `/dashboard` y que la cuenta corresponde al perfil esperado. Regresa a PowerShell y presiona **Enter** para guardar su sesión. El asistente detiene la captura si no puede confirmar la sesión. No utilices cuentas de producción ni hagas cambios administrativos.
+5. Quedarán los archivos privados `%LOCALAPPDATA%\Garciloga-QA-Sessions\owner.json`, `finance.json`, `staff.json`, `outsider.json`. Nunca están dentro de la carpeta Git ni en OneDrive por defecto; para reemplazar una sesión caducada, elimina **solo el archivo local** correspondiente y repite el asistente.
+6. Ejecuta la verificación completa del navegador, ahora con detección automática de los cuatro archivos privados:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-internal-browser-qa.ps1
+   ```
+
+7. Comparte únicamente resultados revisados `PASS`, `FAIL` o `BLOCKED` y el código de salida del proceso. **Nunca** compartas contenido de los JSON, contraseñas, `.env.local`, cookies o token OIDC.
+
+La captura permite autenticarse ante Supabase QA mediante el formulario normal del sitio. El runner de certificación posterior sigue estrictamente en modo **GET/HEAD**, sin realizar altas, bajas, cobros o modificaciones. Un inicio de sesión exitoso no demuestra por sí solo el rol asignado; los permisos se verifican en las pruebas E2E. El token OIDC puede caducar; si el navegador es redirigido a Vercel SSO, actualízalo mediante el flujo Vercel CLI en la PC, sin desactivar protección.
