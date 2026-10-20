@@ -29,7 +29,7 @@ test('four company tables have RLS with authenticated reads and no client writes
 });
 test('all company business RPCs allow only service_role and preserve original contractual checks',()=>{
  for(const name of ['company_seat_usage','company_can_invite','provision_company_contract','set_company_contract','create_company_invitation','configure_company_team','revoke_company_invitation','claim_company_invitation_email','update_workspace_member_details']){
-  assert.match(rpc,new RegExp('(?:CREATE|create) (?:OR REPLACE )?FUNCTION public\\.'+name+'\\('));
+  assert.match(rpc,new RegExp('CREATE (?:OR REPLACE )?FUNCTION public\\.'+name+'\\(', 'i'));
  }
  assert.match(rpc,/REVOKE ALL ON FUNCTION/);
  assert.match(rpc,/FROM PUBLIC,anon,authenticated/);
