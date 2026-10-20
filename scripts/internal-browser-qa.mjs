@@ -37,6 +37,8 @@ const report=(label,passed,details='')=>{
   if(!passed)issues.push(label+(details?': '+details:''));
 };
 const token=process.env.VERCEL_OIDC_TOKEN;
+assert.ok(!remote || (typeof token==='string' && token.trim()),
+  'BLOCKED: short-lived VERCEL_OIDC_TOKEN is required for protected QA preview; keep it private');
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const states={};
 try {
@@ -47,7 +49,12 @@ try {
     });
     const page=await context.newPage();
     const runtimeErrors=[];
+    const ssoRedirects=[];
     page.on('pageerror',err=>runtimeErrors.push(err.message));
+    page.on('response',response=>{
+      if(response.url().startsWith(origin+'/') && [301,302,303,307,308].includes(response.status()))
+        ssoRedirects.push(response.status());
+    });
     // Refuse ALL writes and cross-origin navigation/requests, including accidental form submits.
     await context.route('**/*',route=>{
       const req=route.request();
@@ -58,7 +65,15 @@ try {
       return route.continue({headers});
     });
     const visit=async pathname=>{
-      const response=await page.goto(origin+pathname,{waitUntil:'domcontentloaded',timeout:25000});
+      let response;
+      try {
+        response=await page.goto(origin+pathname,{waitUntil:'domcontentloaded',timeout:25000});
+      } catch(err) {
+        if(ssoRedirects.length)throw new Error('BLOCKED: preview redirected to Vercel SSO; refresh the local short-lived OIDC token');
+        throw err;
+      }
+      if(response && [401,403].includes(response.status()))
+        throw new Error('BLOCKED: preview denied access at Vercel or application gate (HTTP '+response.status()+')');
       await page.locator('body').waitFor({state:'visible',timeout:10000});
       return {response,url:new URL(page.url()),forms:await page.locator('form[action="/api/internal/staff"]').count()};
     };
@@ -75,7 +90,7 @@ try {
   for(const role of ['finance','staff','outsider']) {
     const result=await states[role].visit('/internal/team');
     report(role+' cannot use owner-only staff forms',
-      result.forms===0 && result.url.pathname!=='/internal/team',
+      result.forms===0 && (result.url.pathname!=='/internal/team' || [401,403,404].includes(result.response?.status()??0)),
       'non-owner must be redirected away from /internal/team');
   }
   const finance=await states.finance.visit('/internal');
@@ -88,7 +103,7 @@ try {
     await states.staff.page.locator('a[href="/internal/team"]').count()===0);
   const outsider=await states.outsider.visit('/internal');
   report('non-internal user cannot access platform center',
-    outsider.url.pathname!=='/internal' && outsider.url.origin===origin);
+    (outsider.url.pathname!=='/internal' || [401,403,404].includes(outsider.response?.status()??0)) && outsider.url.origin===origin);
 
   if(owner.forms>0) {
     for(const width of [320,360,390,412]) {

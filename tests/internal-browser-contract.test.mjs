@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const runner=new URL('../scripts/internal-browser-qa.mjs',import.meta.url);
 const code=readFileSync(runner,'utf8');
 
 test('multi-role browser QA runner parses in the current Node runtime',()=>{
-  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',new URL(runner).pathname],{
+  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',fileURLToPath(runner)],{
     stdio:'pipe',timeout:12000
   }));
 });
@@ -46,4 +47,18 @@ test('mobile and accessibility regressions are explicit',()=>{
   assert.match(code,/axe\.run/);
   assert.match(code,/wcag21aa/);
   assert.match(code,/pageerror/);
+});
+
+test('Windows QA launcher uses fixed preview, private local sessions and never prints OIDC',()=>{
+  const ps1=readFileSync(new URL('../scripts/run-internal-browser-qa.ps1',import.meta.url),'utf8');
+  assert.match(ps1,/codezero-c6ocecdl6-codezerov1\.vercel\.app/);
+  assert.match(ps1,/4bd79b28e1e029ee739f1629e8d8f75090a3d0cd/);
+  assert.match(ps1,/GARCILOGA_INTERNAL_/);
+  assert.match(ps1,/Read-Host/);
+  assert.match(ps1,/IsPathRooted/);
+  assert.match(ps1,/repository/);
+  assert.match(ps1,/--env-file=\.env\.local/);
+  assert.match(ps1,/node @nodeArgs 'scripts\/internal-browser-qa\.mjs'/);
+  assert.doesNotMatch(ps1,/Write-Host.*\$env:VERCEL_OIDC_TOKEN/);
+  assert.doesNotMatch(ps1,/Set-ExecutionPolicy/);
 });
