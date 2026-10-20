@@ -469,3 +469,14 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Finish native Node integration/security suites and the HTTPS/TLS E2E network harness; integrate the identity, vault and cross-workstream contracts before production readiness.
 
 No edits to identity, CRM, HR, support, billing, email delivery or global infrastructure. No merges, PR, deployments or live external provider connections were initiated.
+
+## Update — worker resolver deadline and async telemetry (L41/L42 redone on main)
+
+- `worker.emit` observes promises returned by `reportMetric`; a rejected async metrics provider no longer causes an `unhandledRejection`, and delivery never awaits telemetry.
+- One wall-clock deadline (`maxDurationMs`) now starts before tenant policy and also bounds `isTenantAllowed` and `resolveWorkerActor`; hanging resolvers fail with `WORKER_TIMEOUT`, cancellation with `WORKER_CANCELLED`. Late resolutions are ignored and cannot restart execution.
+- Each run releases only its own tenant claim. This does not interrupt synchronous CPU work or handlers that ignore deadlines.
+- Regression tests: `tests/integration-worker.test.mjs` (3 new, failing on the previous worker).
+
+## Still required to activate in the application
+
+The engine is a dormant library: no route, page or scheduler imports it, so deploying it changes no behavior. Activating it needs (1) a server-only PostgreSQL pool for the `garciloga_integrations` schema, (2) identity mapping for the `integrations:*` permissions, (3) an authenticated route mounting `operator-panel.tsx`, and (4) an approved scheduler calling `runtime.runTick(approvedTenantIds)`.

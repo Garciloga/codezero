@@ -67,5 +67,21 @@
   "¿Qué comunicarías primero al rescatar una implementación ficticia atrasada?": "Que communiqueriez-vous d'abord pour relancer une implémentation fictive en retard ?",
   "Rescate de una implementación": "Relance d'une implémentation",
   "La empresa ficticia Acme Ejemplo tiene 40 cuentas imaginarias. La salida se retrasó seis semanas; nadie ha autorizado modificar accesos. Hay que priorizar riesgos, consentimiento y un plan de aceptación medible.": "L'entreprise fictive Acme Exemple compte 40 comptes imaginaires. Le lancement a six semaines de retard ; aucune modification d'accès n'a été autorisée. Priorisez les risques, le consentement et un plan de recette mesurable.",
-  "Tres intentos inventados, sin identidad de alumno.": "Trois tentatives fictives, sans identité d'apprenant."
+  "Tres intentos inventados, sin identidad de alumno.": "Trois tentatives fictives, sans identité d'apprenant.",
+  "No fue posible consultar las automatizaciones.": "Impossible de consulter les automatisations.",
+  "El trabajo ya no está disponible para reintento.": "Cette tâche n'est plus disponible pour une nouvelle tentative.",
+  "No se pudo reintentar el trabajo.": "Impossible de relancer la tâche.",
+  "Administración de integraciones": "Administration des intégrations",
+  "Integraciones y automatizaciones": "Intégrations et automatisations",
+  "Seguimiento de ejecuciones, conectores y recuperación de fallos.": "Suivi des exécutions, des connecteurs et de la reprise après échec.",
+  "Actualizar ejecuciones": "Actualiser les exécutions",
+  "Actualizar": "Actualiser",
+  "Estado de ejecuciones": "État des exécutions",
+  "Cargando ejecuciones…": "Chargement des exécutions…",
+  "ejecuciones en la ventana consultada": "exécutions dans la période consultée",
+  "Ejecución": "Exécution",
+  "No hay ejecuciones para este filtro.": "Aucune exécution pour ce filtre.",
+  "Mostrando únicamente los últimos 200 registros disponibles.": "Seuls les 200 derniers enregistrements disponibles sont affichés.",
+  "Catálogo de conectores": "Catalogue des connecteurs",
+  "Este panel no ejecuta workers ni muestra cargas de eventos, credenciales o secretos.": "Ce panneau n'exécute pas de workers et n'affiche ni charges d'événements, ni identifiants, ni secrets."
 }

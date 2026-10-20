@@ -67,5 +67,21 @@
   "¿Qué comunicarías primero al rescatar una implementación ficticia atrasada?": "O que você comunicaria primeiro ao recuperar uma implementação fictícia atrasada?",
   "Rescate de una implementación": "Recuperação de uma implementação",
   "La empresa ficticia Acme Ejemplo tiene 40 cuentas imaginarias. La salida se retrasó seis semanas; nadie ha autorizado modificar accesos. Hay que priorizar riesgos, consentimiento y un plan de aceptación medible.": "A empresa fictícia Acme Exemplo tem 40 contas imaginárias. A entrada em produção atrasou seis semanas; ninguém autorizou mudanças de acesso. Priorize riscos, consentimento e um plano de aceitação mensurável.",
-  "Tres intentos inventados, sin identidad de alumno.": "Três tentativas fictícias, sem identidade de aluno."
+  "Tres intentos inventados, sin identidad de alumno.": "Três tentativas fictícias, sem identidade de aluno.",
+  "No fue posible consultar las automatizaciones.": "Não foi possível consultar as automações.",
+  "El trabajo ya no está disponible para reintento.": "Este trabalho não está mais disponível para nova tentativa.",
+  "No se pudo reintentar el trabajo.": "Não foi possível tentar o trabalho novamente.",
+  "Administración de integraciones": "Administração de integrações",
+  "Integraciones y automatizaciones": "Integrações e automações",
+  "Seguimiento de ejecuciones, conectores y recuperación de fallos.": "Acompanhamento de execuções, conectores e recuperação de falhas.",
+  "Actualizar ejecuciones": "Atualizar execuções",
+  "Actualizar": "Atualizar",
+  "Estado de ejecuciones": "Status das execuções",
+  "Cargando ejecuciones…": "Carregando execuções…",
+  "ejecuciones en la ventana consultada": "execuções na janela consultada",
+  "Ejecución": "Execução",
+  "No hay ejecuciones para este filtro.": "Não há execuções para este filtro.",
+  "Mostrando únicamente los últimos 200 registros disponibles.": "Mostrando apenas os últimos 200 registros disponíveis.",
+  "Catálogo de conectores": "Catálogo de conectores",
+  "Este panel no ejecuta workers ni muestra cargas de eventos, credenciales o secretos.": "Este painel não executa workers nem mostra cargas de eventos, credenciais ou segredos."
 }

@@ -67,5 +67,21 @@
   "¿Qué comunicarías primero al rescatar una implementación ficticia atrasada?": "What would you communicate first when rescuing a delayed fictional implementation?",
   "Rescate de una implementación": "Implementation recovery",
   "La empresa ficticia Acme Ejemplo tiene 40 cuentas imaginarias. La salida se retrasó seis semanas; nadie ha autorizado modificar accesos. Hay que priorizar riesgos, consentimiento y un plan de aceptación medible.": "The fictional company Acme Example has 40 imaginary accounts. Go-live was delayed by six weeks; no one has authorized access changes. Prioritize risks, consent, and a measurable acceptance plan.",
-  "Tres intentos inventados, sin identidad de alumno.": "Three fictional attempts, without learner identity."
+  "Tres intentos inventados, sin identidad de alumno.": "Three fictional attempts, without learner identity.",
+  "No fue posible consultar las automatizaciones.": "Could not load automations.",
+  "El trabajo ya no está disponible para reintento.": "This job is no longer available to retry.",
+  "No se pudo reintentar el trabajo.": "Could not retry the job.",
+  "Administración de integraciones": "Integration administration",
+  "Integraciones y automatizaciones": "Integrations and automations",
+  "Seguimiento de ejecuciones, conectores y recuperación de fallos.": "Track runs, connectors and failure recovery.",
+  "Actualizar ejecuciones": "Refresh runs",
+  "Actualizar": "Refresh",
+  "Estado de ejecuciones": "Run status",
+  "Cargando ejecuciones…": "Loading runs…",
+  "ejecuciones en la ventana consultada": "runs in the queried window",
+  "Ejecución": "Run",
+  "No hay ejecuciones para este filtro.": "There are no runs for this filter.",
+  "Mostrando únicamente los últimos 200 registros disponibles.": "Showing only the latest 200 available records.",
+  "Catálogo de conectores": "Connector catalog",
+  "Este panel no ejecuta workers ni muestra cargas de eventos, credenciales o secretos.": "This panel does not run workers or show event payloads, credentials or secrets."
 }

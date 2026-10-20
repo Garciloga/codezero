@@ -68,5 +68,8 @@
     "Révisions",
     "Messages d'équipe",
     "Actualités"
+  ],
+  "lib/integration-engine/operator-panel.tsx": [
+    "(v"
   ]
 }

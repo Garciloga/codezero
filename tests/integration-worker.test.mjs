@@ -78,3 +78,46 @@ test("scheduler rejects duplicate tenant IDs before starting any worker", async(
   await assert.rejects(runIntegrationWorkerTick(worker,["org-a","org-a"]),{code:"INVALID_INPUT"});
   assert.equal(count,0);
 });
+
+test("rejected async metrics never surface as unhandled rejections", async () => {
+  const unhandled = [];
+  const onUnhandled = reason => unhandled.push(reason);
+  process.on("unhandledRejection", onUnhandled);
+  try {
+    const worker = make({ processDue: async () => [] }, {
+      reportMetric: () => Promise.reject(new Error("metrics down token=secret")),
+    });
+    const result = await worker.runOnce({ tenantId: "org-a" });
+    assert.equal(result.outcome, "completed");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(unhandled, []);
+  } finally { process.off("unhandledRejection", onUnhandled); }
+});
+
+test("hanging tenant policy or actor resolver respects maxDurationMs and frees the tenant", async () => {
+  const never = () => new Promise(() => {});
+  const hungPolicy = make({ processDue: async () => [] }, { isTenantAllowed: never, maxDurationMs: 30 });
+  await assert.rejects(hungPolicy.runOnce({ tenantId: "org-a" }), e => e instanceof IntegrationError && e.code === "WORKER_TIMEOUT");
+
+  let actorCalls = 0;
+  const worker = make({ processDue: async () => [] }, {
+    maxDurationMs: 30,
+    resolveWorkerActor: async tenantId => (++actorCalls === 1 ? never() : { tenantId }),
+  });
+  await assert.rejects(worker.runOnce({ tenantId: "org-a" }), e => e.code === "WORKER_TIMEOUT");
+  // The tenant claim is released, so the next run is not reported BUSY.
+  assert.equal((await worker.runOnce({ tenantId: "org-a" })).outcome, "completed");
+});
+
+test("cancellation interrupts a pending resolver; late policy approval is ignored", async () => {
+  let approve;
+  const worker = make({ processDue: async () => { throw new Error("must not run"); } }, {
+    isTenantAllowed: () => new Promise(resolve => { approve = resolve; }),
+  });
+  const controller = new AbortController();
+  const run = worker.runOnce({ tenantId: "org-a", signal: controller.signal });
+  controller.abort();
+  await assert.rejects(run, e => e.code === "WORKER_CANCELLED");
+  approve(true);
+  await new Promise(resolve => setImmediate(resolve));
+});
