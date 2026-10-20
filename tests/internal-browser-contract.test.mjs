@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+
+const runner=new URL('../scripts/internal-browser-qa.mjs',import.meta.url);
+const code=readFileSync(runner,'utf8');
+
+test('multi-role browser QA runner parses in the current Node runtime',()=>{
+  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',new URL(runner).pathname],{
+    stdio:'pipe',timeout:12000
+  }));
+});
+
+test('browser QA limits target to confirmed exact preview host or localhost',()=>{
+  assert.match(code,/GARCILOGA_INTERNAL_QA_HOST/);
+  assert.match(code,/\.vercel\.app/);
+  assert.match(code,/target\.pathname==='\/'/);
+  assert.match(code,/!target\.username/);
+  assert.match(code,/dest\.origin!==origin/);
+});
+
+test('browser QA rejects writes, secrets in repo and unsafe fixture absence',()=>{
+  assert.match(code,/!\['GET','HEAD'\]\.includes\(req\.method\(\)\)/);
+  assert.match(code,/storageState:files\[role\]/);
+  assert.match(code,/isAbsolute\(path\)/);
+  assert.match(code,/repositoryRoot/);
+  assert.match(code,/VERCEL_OIDC_TOKEN/);
+  assert.match(code,/if\(token\)headers\['x-vercel-trusted-oidc-idp-token'\]=token/);
+  assert.doesNotMatch(code,/console\.log\(.*(?:token|path|storageState)/);
+});
+
+test('role matrix includes owner, finance, staff and outsider',()=>{
+  for(const role of ['owner','finance','staff','outsider'])
+    assert.match(code,new RegExp('GARCILOGA_INTERNAL_'+role.toUpperCase()+'_STATE'));
+  assert.match(code,/\/internal\/team/);
+  assert.match(code,/\/internal\/finance/);
+  assert.match(code,/non-internal user cannot access platform center/);
+  assert.match(code,/owner-only staff forms/);
+});
+
+test('mobile and accessibility regressions are explicit',()=>{
+  assert.match(code,/\[320,360,390,412\]/);
+  assert.match(code,/scrollWidth/);
+  assert.match(code,/unlabeled===0/);
+  assert.match(code,/axe\.run/);
+  assert.match(code,/wcag21aa/);
+  assert.match(code,/pageerror/);
+});
