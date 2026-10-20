@@ -1,3 +1,26 @@
+# IMPORTANTE · nueva Preview conectada a garciloga-qa (19/oct/2026)
+
+**Único host permitido para la siguiente certificación:** `https://codezero-po1vvatip-codezerov1.vercel.app/`. Vercel Deployment `dpl_5US64SfThmqpVqzgRe1cZzQSPns2`, Git SHA desplegado `cdf2b5c7310453e26dbb657e7a4657a3237b8880`, **READY** y `qa/f6-portal-integrated-20261019`. Los resultados previos del host `codezero-c6ocecdl6-codezerov1.vercel.app` no certifican este entorno.
+
+Los 4 `storageState` antiguos **son de otro proyecto Supabase**. NO reutilizarlos, incluso si funcionan. Los scripts actualizados guardan archivos nuevos bajo `%LOCALAPPDATA%\\Garciloga-QA-Sessions\\codezero-po1vvatip-codezerov1.vercel.app\\` y verifican sus nombres de tokens Supabase antes de ejecutar E2E. Esto no transmite cookies, passwords ni token OIDC.
+
+Desde la raíz del checkout Windows, ejecutar:
+
+```powershell
+git fetch origin
+git switch --detach origin/qa/f6-portal-integrated-20261019
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-internal-qa-states.ps1
+node scripts/verify-internal-qa-session-target.mjs
+```
+
+Capturar OWNER=`isaquiinmoto@gmail.com`, FINANCE=`isaquiinmoto+qa05@gmail.com`, STAFF=`isaquiinmoto+qa06@gmail.com`, OUTSIDER=`isaquiinmoto+qa08@gmail.com` **exclusivamente en el Chromium que abre la nueva Preview**. Cada sesión debe llegar a `/dashboard`. Volver a la terminal y presionar solo Enter. El validador debe mostrar 4 `QA_MATCH` y `SESSION_TARGET_QA CONFIRMED_BY_COOKIE_NAMES`. Si hay mismatch, **DETENER** y no cambiar permisos.
+
+Después, ejecutar `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-internal-browser-qa.ps1`. Este script vuelve a validar la carpeta del host y el proyecto antes del navegador. Sin elevación de roles ni cambios en producción durante la captura. Si los roles no existen en Supabase QA, registrar FAIL y resolver permisos QA **después** de confirmar sesiones.
+
+Esta sección prevalece sobre las URLs y rutas históricas que aparecen más abajo.
+
+---
+
 # F6 · Verificación real de accesos internos (solo QA)
 
 **Rama:** `draft/f6-experience-operations-20261019`. **No usar producción, Stripe Live ni Supabase productivo.** El runner es de solo lectura y rechaza solicitudes HTTP diferentes de GET/HEAD, dominios diferentes al origen QA, credenciales en la URL y destinos fuera de un host `.vercel.app` confirmado. Ningún formulario POST será enviado.
