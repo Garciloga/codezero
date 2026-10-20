@@ -20,6 +20,11 @@ test('offline QA identity verifier is syntax valid and only reads the local QA s
   assert.match(source,/TOKEN_EXPIRED/);
   assert.match(source,/UNEXPECTED_ISSUER/);
   assert.match(source,/QA_IDENTITY_CHECK/);
+  assert.match(source,/QA_IDENTITY_ACTUAL_LABEL/);
+  assert.match(source,/expectedLabels/);
+  assert.match(source,/UNRECOGNIZED_ACCOUNT/);
+  assert.match(source,/new Set\(validObserved\)\.size!==validObserved\.length/);
+  assert.doesNotMatch(source,/console\.log\(.*(?:result\.email|baseEmail|payload\.email|token)/);
   assert.doesNotMatch(source,/\b(fetch|writeFile|unlink|rmSync|axios|execSync)\s*\(/);
   assert.doesNotMatch(source,/console\.log\([^\n]*(?:email|token|payload|cookie|baseEmail)/);
   assert.doesNotMatch(source,/process\.env\.SUPABASE_SECRET_KEY|VERCEL_OIDC_TOKEN/);
