@@ -22,7 +22,11 @@ const roles={
 const widths=[320,360,390,412];
 const axeSource=await readFile(new URL('../sandbox-runtime/node_modules/axe-core/axe.min.js',import.meta.url),'utf8');
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-const results={pass:0,fail:0,blocked:0};
+const results={pass:0,fail:0,blocked:0,skipped:0};
+// The enterprise lab is an optional, mock-data demonstration guarded on the server
+// by CODEZERO_ENTERPRISE_PREVIEW=1; this Preview deliberately keeps it disabled.
+// A server HTTP 404 is the only response counted as an intentional omission.
+const optionalDisabledRoutes=new Set(['/internal/enterprise-lab']);
 function result(state,key,detail=''){
   results[state]++;
   console.log('QA_A11Y '+state.toUpperCase()+' '+key+(detail?' '+detail:''));
@@ -55,7 +59,13 @@ try{
         continue;
       }
       const final=new URL(page.url());
-      if(final.origin!==origin||final.pathname!==pathname||[401,403,404].includes(response?.status()??0)){
+      const httpStatus=response?.status()??0;
+      if(role==='owner'&&optionalDisabledRoutes.has(pathname)&&
+         final.origin===origin&&httpStatus===404){
+        result('skipped',role+' '+pathname+' OPTIONAL_FEATURE_DISABLED_HTTP_404_NOT_SCANNED');
+        continue;
+      }
+      if(final.origin!==origin||final.pathname!==pathname||[401,403,404].includes(httpStatus)){
         result('blocked',role+' '+pathname+' NOT_THE_REQUESTED_PAGE');
         continue;
       }

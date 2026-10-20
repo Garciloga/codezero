@@ -29,6 +29,14 @@ test('expanded a11y covers authenticated modules with axe and mobile sizes',()=>
   assert.match(code,/wcag21aa/);
   assert.match(code,/QA_A11Y_SUMMARY/);
   assert.match(code,/results\.fail\|\|results\.blocked/);
+  assert.match(code,/pass:0,fail:0,blocked:0,skipped:0/);
+  assert.match(code,/optionalDisabledRoutes=new Set\(\['\/internal\/enterprise-lab'\]\)/);
+  assert.match(code,/role==='owner'&&optionalDisabledRoutes\.has\(pathname\)/);
+  assert.match(code,/final\.origin===origin&&httpStatus===404/);
+  assert.match(code,/result\('skipped',role\+' '\+pathname\+' OPTIONAL_FEATURE_DISABLED_HTTP_404_NOT_SCANNED'\)/);
+  assert.match(code,/\[401,403,404\]\.includes\(httpStatus\)/);
+  assert.doesNotMatch(code,/optionalDisabledRoutes\.has\(pathname\).*\bpass\b/);
+
 });
 test('expanded WCAG scanner is opt-in and does not alter base E2E runner',()=>{
   const shell=readFileSync(new URL('../scripts/run-internal-browser-qa.ps1',import.meta.url),'utf8');
