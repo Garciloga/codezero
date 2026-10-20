@@ -4,7 +4,7 @@ import {stdin,stdout} from 'node:process';
 import {mkdir,access,writeFile,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {homedir} from 'node:os';
-import {dirname,join,resolve,relative,isAbsolute} from 'node:path';
+import {join,resolve,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from '../sandbox-runtime/node_modules/playwright/index.mjs';
 
@@ -66,9 +66,15 @@ try {
   assert.equal(loginFormCount,0,'BLOCKED: login form is still visible; session NOT saved');
   // The auth state is sensitive and stays only in LOCALAPPDATA, outside Git/OneDrive.
   const state=await context.storageState();
-  assert.ok(state.cookies.length>0 || state.origins.some(o=>o.localStorage.length>0),
-    'BLOCKED: no browser auth state to save');
-  await writeFile(file,JSON.stringify(state,null,2)+'\n',{flag:'wx',mode:0o600});
+  const appHost=new URL(origin).hostname;
+  // Save only the app origin, never cookies for Vercel SSO, identity providers or other sites.
+  const appState={
+    cookies:state.cookies.filter(c=>c.domain.replace(/^\./,'')===appHost),
+    origins:state.origins.filter(o=>o.origin===origin),
+  };
+  assert.ok(appState.cookies.length>0 || appState.origins.some(o=>o.localStorage.length>0),
+    'BLOCKED: no browser QA application session cookies or storage found; nothing saved');
+  await writeFile(file,JSON.stringify(appState,null,2)+'\n',{flag:'wx',mode:0o600});
   console.log('SAVED '+role.toUpperCase()+' storageState: '+file);
   console.log('Do NOT upload or paste this JSON, cookies or credentials.');
   await context.close();
