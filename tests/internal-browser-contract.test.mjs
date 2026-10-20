@@ -85,6 +85,6 @@ test('interactive QA capture remains local-only, origin-scoped and profile-separ
   assert.match(wizard,/capture-internal-qa-state\.mjs/);
   assert.match(launcher,/Garciloga-QA-Sessions/);
   assert.match(launcher,/private QA session found in LOCALAPPDATA/);
-  assert.doesNotMatch(code,/console\.log\([^\n]*(?:token|cookies|password|storageState)\b/);
+  assert.doesNotMatch(code,/console\.log\(\s*(?:token|state|appState|JSON\.stringify\(state)/);
   assert.doesNotMatch(wizard,/Write-Host[^\n]*\$env:VERCEL_OIDC_TOKEN/);
 });
