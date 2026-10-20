@@ -15,7 +15,9 @@
     "test:visual:browser": "node scripts/visual-static-browser-check.mjs",
     "test:visual:browser:setup": "npm ci --prefix sandbox-runtime --ignore-scripts && node sandbox-runtime/node_modules/playwright/cli.js install chromium",
     "test:database": "node scripts/workspace-db-check.mjs && node scripts/practice-progress-db-check.mjs",
-    "prebuild": "node scripts/localization-sections.mjs"
+    "prebuild": "node scripts/localization-sections.mjs && npm run test:portal",
+    "test:portal": "node --check scripts/portal-browser-qa.mjs && node --test tests/public-program-explorer.test.mjs tests/portal-browser-contract.test.mjs tests/portal-console-policy.test.mjs tests/public-notifications-guard.test.mjs",
+    "test:portal:browser": "node scripts/portal-browser-qa.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
