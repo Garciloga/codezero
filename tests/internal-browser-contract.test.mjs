@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const runner=new URL('../scripts/internal-browser-qa.mjs',import.meta.url);
 const code=readFileSync(runner,'utf8');
 
 test('multi-role browser QA runner parses in the current Node runtime',()=>{
-  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',new URL(runner).pathname],{
+  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',fileURLToPath(runner)],{
     stdio:'pipe',timeout:12000
   }));
 });
