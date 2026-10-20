@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {access, readFile, stat} from 'node:fs/promises';
+import {isAbsolute, resolve, relative} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {chromium} from '../sandbox-runtime/node_modules/playwright/index.mjs';
 
 // Read-only browser verification of real QA sessions. Never generates or saves credentials.
@@ -14,6 +16,7 @@ assert.ok((local || remote) && !target.username && !target.password &&
   target.pathname==='/' && !target.search && !target.hash,
   'BLOCKED: refusing unapproved browser target; provide exact GARCILOGA_INTERNAL_QA_HOST');
 const origin=target.origin;
+const repositoryRoot=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const files={
   owner:process.env.GARCILOGA_INTERNAL_OWNER_STATE,
   finance:process.env.GARCILOGA_INTERNAL_FINANCE_STATE,
@@ -22,6 +25,9 @@ const files={
 };
 for(const [role,path] of Object.entries(files)) {
   assert.ok(path,`BLOCKED: missing ${role} storageState path; do not send credentials in chat`);
+  assert.ok(isAbsolute(path),`BLOCKED: use an absolute path for the ${role} session outside Git repository`);
+  const inside=relative(repositoryRoot,resolve(path));
+  assert.ok(inside.startsWith('..') || isAbsolute(inside),`BLOCKED: ${role} session must NOT live inside the repository`);
   await access(path);
   assert.ok((await stat(path)).size>20,`BLOCKED: empty ${role} session file`);
 }
@@ -82,8 +88,7 @@ try {
     await states.staff.page.locator('a[href="/internal/team"]').count()===0);
   const outsider=await states.outsider.visit('/internal');
   report('non-internal user cannot access platform center',
-    outsider.url.pathname!=='/internal' ||
-    (await states.outsider.page.locator('a[href="/internal/finance"],a[href="/internal/team"]').count())===0);
+    outsider.url.pathname!=='/internal' && outsider.url.origin===origin);
 
   if(owner.forms>0) {
     for(const width of [320,360,390,412]) {
