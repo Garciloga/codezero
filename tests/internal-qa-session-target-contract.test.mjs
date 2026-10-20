@@ -9,7 +9,7 @@ const code=readFileSync(file,'utf8');
 test('QA-only session diagnostic parses on Node and contains no credential disclosure',()=>{
  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',fileURLToPath(file)]));
  assert.match(code,/lfbviwinvgcydgcpfezp/);
- assert.match(code,/codezero-c6ocecdl6-codezerov1\.vercel\.app/);
+ assert.match(code,/codezero-po1vvatip-codezerov1\.vercel\.app/);
  for(const role of ['owner','finance','staff','outsider'])assert.match(code,new RegExp("'"+role+"'"));
  assert.match(code,/OTHER_SUPABASE_PROJECT/);
  assert.match(code,/QA_MATCH/);
