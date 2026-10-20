@@ -63,3 +63,9 @@ test("el navegador espera a que React adjunte onChange antes de enviar la búsqu
   assert.match(src,/React no activó el evento onChange/);
   assert.match(src,/page\.waitForLoadState\("load"/);
 });
+
+test("runner soporta tres motores y WCAG 2.2 AA sin desproteger Vercel",()=>{
+  for(const pattern of [/const engines=\{chromium,firefox,webkit\}/,
+    /GARCILOGA_PORTAL_BROWSER/,/engineName==="chromium"/,
+    /wcag22aa/,/runOnly:\{type:"tag"/,/GARCILOGA_PORTAL_AXE/]) assert.match(src,pattern);
+});

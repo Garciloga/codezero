@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chromium } from "../sandbox-runtime/node_modules/playwright/index.mjs";
+import { chromium, firefox, webkit } from "../sandbox-runtime/node_modules/playwright/index.mjs";
 import {isKnownVercelFeedbackNoise} from "./portal-console-policy.mjs";
 
 // Public, read-only QA. No login, test accounts, write API calls or financial actions.
@@ -16,10 +16,14 @@ assert.ok((local || remote) && !target.username && !target.password && target.pa
 const origin = target.origin;
 const token = process.env.VERCEL_OIDC_TOKEN;
 // This token is injected only into requests matching this exact origin.
-const browser = await chromium.launch({
+const engines={chromium,firefox,webkit};
+const engineName=process.env.GARCILOGA_PORTAL_BROWSER??"chromium";
+assert.ok(Object.hasOwn(engines,engineName),"Supported browsers: chromium, firefox, webkit");
+const browser = await engines[engineName].launch({
   headless: true,
-  ...(process.env.CODEZERO_BROWSER_EXECUTABLE ? {executablePath:process.env.CODEZERO_BROWSER_EXECUTABLE} : {}),
-  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  ...(engineName==="chromium" && process.env.CODEZERO_BROWSER_EXECUTABLE
+    ? {executablePath:process.env.CODEZERO_BROWSER_EXECUTABLE} : {}),
+  ...(engineName==="chromium" ? {args:["--no-sandbox","--disable-dev-shm-usage"]} : {}),
 });
 const findings = [];
 // Diagnostic data is referenced after the browser closes, so keep it in outer scope.
@@ -207,15 +211,35 @@ try {
     assert.ok(await page.getByRole("link",{name:"Ver hoja de ruta"}).count());
   });
   if(process.env.GARCILOGA_PORTAL_AXE==="1"){
-    await check("WCAG axe-core en catálogo y temario",async()=>{
+    await check("WCAG axe-core 2.0/2.1/2.2 AA, móvil, luz y oscuridad",async()=>{
       const {readFileSync}=await import("node:fs");
       const axe=readFileSync(new URL("../sandbox-runtime/node_modules/axe-core/axe.min.js",import.meta.url),"utf8");
-      for(const path of ["/programas","/programas/customer_success"]){
-        await page.goto(origin+path,{waitUntil:"domcontentloaded"});
-        await page.addScriptTag({content:axe});
-        const results=await page.evaluate(async()=>globalThis.axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
-        assert.deepEqual(results.violations.map(v=>({id:v.id,nodes:v.nodes.length})),[],path);
+      const audits=[
+        {path:"/programas",width:1280},
+        {path:"/programas",width:320},
+        {path:"/programas/customer_success",width:390},
+        {path:"/pricing",width:1280}
+      ];
+      const violations=[];
+      for(const theme of ["light","dark"]){
+        for(const {path,width} of audits){
+          await page.setViewportSize({width,height:850});
+          await page.emulateMedia({colorScheme:theme,reducedMotion:"reduce"});
+          const response=await page.goto(origin+path,{waitUntil:"load",timeout:25000});
+          assert.equal(response?.status(),200,path+" status");
+          if(path==="/programas") await waitForCatalogHydration();
+          await page.addScriptTag({content:axe});
+          const result=await page.evaluate(async()=>globalThis.axe.run(document,{
+            runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}
+          }));
+          violations.push(...result.violations.map(v=>({
+            page:path,theme,width,id:v.id,impact:v.impact,
+            affected:v.nodes.length,
+            targets:v.nodes.slice(0,5).map(node=>node.target)
+          })));
+        }
       }
+      assert.deepEqual(violations,[],"WCAG violations; fix before promotion");
     });
   }
   await check("sin errores JavaScript ni fallos de assets propios",async()=>{
@@ -227,5 +251,5 @@ try {
   await browser.close();
 }
 console.log(JSON.stringify({sha:process.env.GARCILOGA_PORTAL_QA_SHA??"not-supplied",
-  url:origin,pass:checks,fail:findings.length,ignoredVercelFeedback,firstPartyAssetFailures,failures:findings},null,2));
+  url:origin,browser:engineName,axeEnabled:process.env.GARCILOGA_PORTAL_AXE==="1",pass:checks,fail:findings.length,ignoredVercelFeedback,firstPartyAssetFailures,failures:findings},null,2));
 if(findings.length) process.exitCode=1;

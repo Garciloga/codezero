@@ -55,3 +55,9 @@ test("catálogo: contador plural legible en los cuatro idiomas",()=>{
   assert.ok(source.includes('summaryPlural:"'+copy+'"'),copy);
  assert.match(source,/\{copy.summaryPlural\}/);
 });
+
+test("resultados de búsqueda tienen un landmark accesible con nombre",()=>{
+ const code=readFileSync(new URL("../app/components/public-program-explorer.tsx",import.meta.url),"utf8");
+ assert.match(code,/id="public-program-results" role="region"/);
+ assert.match(code,/aria-label=\{copy.heading\}/);
+});

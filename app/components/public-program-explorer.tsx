@@ -27,7 +27,7 @@ export default function PublicProgramExplorer({programs,locale}:{programs:Progra
   <p className="public-program-explorer__summary" aria-live="polite" aria-atomic="true">
    {copy.results} {visible.length} {copy.of} {programs.length} {copy.summaryPlural}.
   </p>
-  <div id="public-program-results" className="program-catalog-grid" aria-label={copy.heading}>
+  <div id="public-program-results" role="region" className="program-catalog-grid" aria-label={copy.heading}>
    {visible.map(program=><article className="card" key={program.key}>
     <span className="pill">{copy.card}</span><h2>{program.title}</h2>
     <p>{program.levels} {copy.units} · {program.lessons} {copy.lessons} · {program.projects} {copy.projects}</p>
