@@ -2,7 +2,7 @@
 # Garciloga F6: execute authenticated, READ-ONLY Chromium QA on this Windows PC.
 # Neither the OIDC token nor Playwright storageState files leave this computer.
 $ErrorActionPreference = 'Stop'
-$originHost = 'codezero-c6ocecdl6-codezerov1.vercel.app'
+$originHost = 'codezero-po1vvatip-codezerov1.vercel.app'
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Push-Location $root
 try {
@@ -13,7 +13,7 @@ try {
     $gitSha = (& git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'BLOCKED: unable to read git commit' }
     Write-Host "QA runner checkout: $gitSha"
-    Write-Host 'Preview SHA (server-verified): 4bd79b28e1e029ee739f1629e8d8f75090a3d0cd'
+    Write-Host 'Preview SHA (server-verified): cdf2b5c7310453e26dbb657e7a4657a3237b8880'
     Write-Host 'Target: Vercel Preview, GET/HEAD only, no production mutations'
     $env:GARCILOGA_INTERNAL_QA_URL = 'https://' + $originHost + '/'
     $env:GARCILOGA_INTERNAL_QA_HOST = $originHost
@@ -24,7 +24,7 @@ try {
         $path = [Environment]::GetEnvironmentVariable($name,'Process')
         if ([string]::IsNullOrWhiteSpace($path)) {
             if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-                $detected = Join-Path $env:LOCALAPPDATA ('Garciloga-QA-Sessions\' + $role.ToLowerInvariant() + '.json')
+                $detected = Join-Path $env:LOCALAPPDATA ('Garciloga-QA-Sessions\codezero-po1vvatip-codezerov1.vercel.app\' + $role.ToLowerInvariant() + '.json')
                 if (Test-Path -LiteralPath $detected -PathType Leaf) {
                     $path = $detected
                     Write-Host "$role private QA session found in LOCALAPPDATA"
