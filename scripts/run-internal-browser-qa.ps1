@@ -1,4 +1,5 @@
 #Requires -Version 5.1
+param([switch]$ExpandedA11y)
 # Garciloga F6: execute authenticated, READ-ONLY Chromium QA on this Windows PC.
 # Neither the OIDC token nor Playwright storageState files leave this computer.
 $ErrorActionPreference = 'Stop'
@@ -82,6 +83,14 @@ try {
     $status = $LASTEXITCODE
     if ($status -ne 0) {
         Write-Host "E2E runner exited with code $status (review FAIL/BLOCKED output)"
+    }
+    if ($status -eq 0 -and $ExpandedA11y) {
+        Write-Host 'Executing expanded READ-ONLY WCAG and mobile QA (opt-in)...'
+        & node @nodeArgs 'scripts/internal-expanded-a11y-qa.mjs'
+        $status = $LASTEXITCODE
+        if ($status -ne 0) {
+            Write-Host 'Expanded WCAG QA has FAIL/BLOCKED results; base role E2E results remain valid.'
+        }
     }
     exit $status
 }
