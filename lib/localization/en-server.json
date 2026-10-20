@@ -3031,5 +3031,7 @@
   "Recorre la interfaz de los módulos en desarrollo sin registrarte. Todas las acciones son simuladas, no se guardan datos y no se procesan pagos ni se envían correos.": "Explore the interfaces of modules in development without signing up. All actions are simulated; no data is saved, no payments are processed, and no emails are sent.",
   "Recorrer seis módulos": "Explore six modules",
   "Abrir Experience Center": "Open Experience Center",
-  "Muestra visual, no disponibilidad comercial de las funciones.": "Visual preview only; these features are not commercially available."
+  "Muestra visual, no disponibilidad comercial de las funciones.": "Visual preview only; these features are not commercially available.",
+  "Ir directamente a un nivel": "Jump directly to a level",
+  "Ver hoja de ruta": "View roadmap"
 }
