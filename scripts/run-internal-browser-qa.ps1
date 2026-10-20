@@ -45,8 +45,18 @@ try {
         if (-not (Test-Path -LiteralPath $absolute -PathType Leaf)) {
             throw "BLOCKED: $role session JSON is not available at the entered path"
         }
+        $expected = [System.IO.Path]::GetFullPath(
+            (Join-Path (Join-Path (Join-Path $env:LOCALAPPDATA 'Garciloga-QA-Sessions') $originHost) ($role.ToLowerInvariant() + '.json'))
+        )
+        if (-not $absolute.Equals($expected,[StringComparison]::OrdinalIgnoreCase)) {
+            throw "BLOCKED: $role state file must belong to this exact verified Preview; recapture instead of using old sessions"
+        }
         [Environment]::SetEnvironmentVariable($name,$absolute,'Process')
     }
+
+    Write-Host 'Verifying all four sessions belong to garciloga-qa (never displaying cookies)...'
+    & node 'scripts/verify-internal-qa-session-target.mjs'
+    if ($LASTEXITCODE -ne 0) { throw 'BLOCKED: session target mismatch; login again against the new Preview before E2E' }
 
     $nodeMajor = [int](& node -p "process.versions.node.split('.')[0]")
     if ($LASTEXITCODE -ne 0 -or $nodeMajor -lt 20) {
