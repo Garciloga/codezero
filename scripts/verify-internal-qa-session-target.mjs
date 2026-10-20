@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
 const qaRef='lfbviwinvgcydgcpfezp';
-const origin='https://codezero-c6ocecdl6-codezerov1.vercel.app';
+const origin='https://codezero-po1vvatip-codezerov1.vercel.app';
 const roles=['owner','finance','staff','outsider'];
 const dir=process.env.LOCALAPPDATA;
 assert.ok(process.platform==='win32' && dir,'BLOCKED: run locally on Windows (LOCALAPPDATA required)');
@@ -11,7 +11,7 @@ let mismatched=0,unrecognized=0;
 for (const role of roles) {
   let result='MISSING_FILE';
   try {
-    const json=JSON.parse(await readFile(join(dir,'Garciloga-QA-Sessions',role+'.json'),'utf8'));
+    const json=JSON.parse(await readFile(join(dir,'Garciloga-QA-Sessions','codezero-po1vvatip-codezerov1.vercel.app',role+'.json'),'utf8'));
     const cookies=Array.isArray(json.cookies)?json.cookies:[];
     const names=cookies.filter(c=>typeof c?.name==='string').map(c=>c.name);
     const storage=(Array.isArray(json.origins)?json.origins:[]).filter(o=>o.origin===origin)
