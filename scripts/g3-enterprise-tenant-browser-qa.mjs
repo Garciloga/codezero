@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile, stat} from 'node:fs/promises';
 import {resolve, join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {chromium} from '../sandbox-runtime/node_modules/playwright/index.mjs';
 
 // G3 QA only. DO NOT point at production. No mutating requests, screenshots,
@@ -123,5 +124,5 @@ async function run() {
   if(failed)process.exitCode=1;
   // X-01/X-02 partial browser evidence, NOT full enterprise 35/35 certification.
 }
-if(process.argv[1] && import.meta.url===new URL('file://'+resolve(process.argv[1]).replace(/\\/g,'/')).href)
+if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
   run().catch(e=>{console.error('BLOCKED G3: '+String(e?.message||e).slice(0,200));process.exitCode=2;});
