@@ -10,6 +10,9 @@ const statuses = new Set(["open","in_progress","waiting_user","resolved","closed
 const priorities = new Set(["low","normal","high","urgent"]);
 
 export async function POST(req: Request) {
+  if (process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1") {
+    return NextResponse.json({ error: "USE_OPERATOR_DESK" }, { status: 409 });
+  }
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -40,7 +43,7 @@ export async function POST(req: Request) {
   const priorityRaw = String(form.get("priority") ?? "");
   const reply = String(form.get("reply") ?? "").trim();
 
-  if (!Number.isInteger(ticketId) || !statuses.has(statusRaw) || !priorities.has(priorityRaw) || reply.length > 8000) {
+  if ((!Number.isSafeInteger(ticketId) || ticketId <= 0) || !statuses.has(statusRaw) || !priorities.has(priorityRaw) || reply.length > 8000) {
     return NextResponse.json({ error: "INVALID_UPDATE" }, { status: 400 });
   }
 
