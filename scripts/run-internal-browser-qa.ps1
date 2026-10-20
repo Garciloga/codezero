@@ -23,7 +23,16 @@ try {
         $name = 'GARCILOGA_INTERNAL_' + $role + '_STATE'
         $path = [Environment]::GetEnvironmentVariable($name,'Process')
         if ([string]::IsNullOrWhiteSpace($path)) {
-            $path = Read-Host "Absolute path to $role Playwright storageState JSON (never paste its contents)"
+            if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+                $detected = Join-Path $env:LOCALAPPDATA ('Garciloga-QA-Sessions\' + $role.ToLowerInvariant() + '.json')
+                if (Test-Path -LiteralPath $detected -PathType Leaf) {
+                    $path = $detected
+                    Write-Host "$role private QA session found in LOCALAPPDATA"
+                }
+            }
+            if ([string]::IsNullOrWhiteSpace($path)) {
+                $path = Read-Host "Absolute path to $role Playwright storageState JSON (never paste its contents)"
+            }
         }
         if (-not [System.IO.Path]::IsPathRooted($path)) {
             throw "BLOCKED: $role needs an absolute path"
