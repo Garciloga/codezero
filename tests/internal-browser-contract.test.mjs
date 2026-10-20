@@ -62,3 +62,29 @@ test('Windows QA launcher uses fixed preview, private local sessions and never p
   assert.doesNotMatch(ps1,/Write-Host.*\$env:VERCEL_OIDC_TOKEN/);
   assert.doesNotMatch(ps1,/Set-ExecutionPolicy/);
 });
+
+test('interactive QA capture remains local-only, origin-scoped and profile-separated',()=>{
+  const code=readFileSync(new URL('../scripts/capture-internal-qa-state.mjs',import.meta.url),'utf8');
+  const wizard=readFileSync(new URL('../scripts/capture-internal-qa-states.ps1',import.meta.url),'utf8');
+  const launcher=readFileSync(new URL('../scripts/run-internal-browser-qa.ps1',import.meta.url),'utf8');
+  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',fileURLToPath(new URL('../scripts/capture-internal-qa-state.mjs',import.meta.url))],{stdio:'pipe',timeout:12000}));
+  assert.match(code,/process\.platform==='win32'/);
+  assert.match(code,/VERCEL_OIDC_TOKEN/);
+  assert.match(code,/Garciloga-QA-Sessions/);
+  assert.match(code,/LOCALAPPDATA/);
+  assert.match(code,/mode:0o600/);
+  assert.match(code,/flag:'wx'/);
+  assert.match(code,/browser\.newContext/);
+  assert.match(code,/headless:false/);
+  assert.match(code,/x-vercel-trusted-oidc-idp-token/);
+  assert.match(code,/request\.url\(\)\)\.origin!==origin/);
+  assert.match(code,/origins:state\.origins\.filter\(o=>o\.origin===origin\)/);
+  assert.match(code,/outsidePhysical/);
+  assert.match(code,/Press ENTER after you have finished/);
+  assert.match(wizard,/foreach \(\$role in @\('owner','finance','staff','outsider'\)\)/);
+  assert.match(wizard,/capture-internal-qa-state\.mjs/);
+  assert.match(launcher,/Garciloga-QA-Sessions/);
+  assert.match(launcher,/private QA session found in LOCALAPPDATA/);
+  assert.doesNotMatch(code,/console\.log\([^\n]*(?:token|cookies|password|storageState)\b/);
+  assert.doesNotMatch(wizard,/Write-Host[^\n]*\$env:VERCEL_OIDC_TOKEN/);
+});
