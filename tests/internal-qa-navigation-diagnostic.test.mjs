@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const file=new URL('../scripts/diagnose-internal-qa-navigation.mjs',import.meta.url);
+const source=readFileSync(file,'utf8');
+test('read-only multi-role routing diagnostic is syntax valid and does not disclose secrets',()=>{
+  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',fileURLToPath(file)],{stdio:'pipe',timeout:12000}));
+  assert.match(source,/codezero-po1vvatip-codezerov1\.vercel\.app/);
+  assert.match(source,/GARCILOGA_INTERNAL_QA_URL/);
+  assert.match(source,/GARCILOGA_INTERNAL_QA_HOST/);
+  assert.match(source,/VERCEL_OIDC_TOKEN/);
+  assert.match(source,/\['GET','HEAD'\]/);
+  assert.match(source,/dest\.origin!==origin|url\.origin!==origin/);
+  assert.match(source,/for\(const role of roles\)/);
+  assert.match(source,/\['\/dashboard','\/internal','\/internal\/team','\/internal\/finance'\]/);
+  assert.match(source,/waitForTimeout\(1300\)/);
+  assert.match(source,/QA_ROUTE/);
+  assert.match(source,/ownerAdminLink/);
+  assert.match(source,/staffForms/);
+  assert.match(source,/notFound/);
+  assert.doesNotMatch(source,/console\.(?:log|error)\([^\n]*(?:statePaths|storageState|token|headers|cookies)\b/);
+  assert.doesNotMatch(source,/\b(?:POST|PUT|PATCH|DELETE)\b/);
+});
+test('Windows launcher runs read-only route diagnosis only on E2E failure',()=>{
+  const ps1=readFileSync(new URL('../scripts/run-internal-browser-qa.ps1',import.meta.url),'utf8');
+  assert.match(ps1,/if \(\$status -ne 0\) \{[\s\S]*diagnose-internal-qa-navigation\.mjs/);
+  assert.match(ps1,/QA session|session target mismatch/);
+  assert.doesNotMatch(ps1,/Set-ExecutionPolicy/);
+});
