@@ -3025,5 +3025,13 @@
   "Confirmo que el cobro quedó acordado con el alumno": "I confirm the fee was agreed with the learner",
   "Reiniciando…": "Resetting…",
   "Confirmar reinicio": "Confirm reset",
-  "Avance reiniciado. Los certificados y diplomas emitidos se conservan.": "Progress reset. Certificates and diplomas already issued are kept."
+  "Avance reiniciado. Los certificados y diplomas emitidos se conservan.": "Progress reset. Certificates and diplomas already issued are kept.",
+  "Demostración · Datos ficticios": "Demo · Fictional data",
+  "Explora Garciloga por dentro": "Explore Garciloga from the inside",
+  "Recorre la interfaz de los módulos en desarrollo sin registrarte. Todas las acciones son simuladas, no se guardan datos y no se procesan pagos ni se envían correos.": "Explore the interfaces of modules in development without signing up. All actions are simulated; no data is saved, no payments are processed, and no emails are sent.",
+  "Recorrer seis módulos": "Explore six modules",
+  "Abrir Experience Center": "Open Experience Center",
+  "Muestra visual, no disponibilidad comercial de las funciones.": "Visual preview only; these features are not commercially available.",
+  "Ir directamente a un nivel": "Jump directly to a level",
+  "Ver hoja de ruta": "View roadmap"
 }
