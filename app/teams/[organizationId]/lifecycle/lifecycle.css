@@ -1,0 +1,10 @@
+.company-lifecycle {overflow-wrap:anywhere;color:var(--user-text,#152033)}
+.company-lifecycle .card {margin-block:20px;background:var(--user-surface,#fff);border-color:var(--user-border,#e5e9f0)}
+.company-lifecycle form {display:grid;gap:16px}
+.company-lifecycle label {display:grid;gap:8px;font-weight:600}
+.company-lifecycle input:not([type="hidden"]),.company-lifecycle select {width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--user-border,#667085);border-radius:10px;background:var(--user-surface,#fff);color:inherit;font:inherit}
+.company-lifecycle button {min-height:44px;justify-self:start;font:inherit}
+.company-lifecycle nav {display:flex;flex-wrap:wrap;gap:20px}
+.company-lifecycle nav a {min-height:44px;display:inline-flex;align-items:center;text-decoration:underline}
+.company-lifecycle [role="alert"] {padding:16px;border:2px solid currentColor;border-radius:10px}
+@media(max-width:480px){.company-lifecycle button {width:100%}}
