@@ -40,6 +40,7 @@ try{
       if(r.url().startsWith(origin+'/') && [301,302,303,307,308].includes(r.status()))redirects.push(r.status());
     });
     for(const path of ['/dashboard','/internal','/internal/team','/internal/finance']){
+      redirects.length=0;
       let status='NO_RESPONSE',errorCode='';
       try{
         const response=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:25000});
