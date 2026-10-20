@@ -92,6 +92,9 @@ try {
     $status = $LASTEXITCODE
     if ($status -ne 0) {
         Write-Host "E2E runner exited with code $status (review FAIL/BLOCKED output)"
+        Write-Host 'Running READ-ONLY route diagnostics to distinguish auth, server errors and navigation timing...'
+        & node @nodeArgs 'scripts/diagnose-internal-qa-navigation.mjs'
+        if ($LASTEXITCODE -ne 0) { Write-Host 'Diagnostic had navigation errors; do not mark any E2E as passed.' }
     }
     exit $status
 }
