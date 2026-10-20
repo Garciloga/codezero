@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const file=new URL('../scripts/verify-internal-qa-identities.mjs',import.meta.url);
+const source=readFileSync(file,'utf8');
+test('offline QA identity verifier is syntax valid and only reads the local QA states',()=>{
+  assert.doesNotThrow(()=>execFileSync(process.execPath,['--check',fileURLToPath(file)],{stdio:'pipe'}));
+  assert.match(source,/lfbviwinvgcydgcpfezp/);
+  assert.match(source,/codezero-po1vvatip-codezerov1\.vercel\.app/);
+  assert.match(source,/process\.platform==='win32'/);
+  assert.match(source,/LOCALAPPDATA/);
+  assert.match(source,/readFile\(/);
+  assert.match(source,/\+qa05/);
+  assert.match(source,/\+qa06/);
+  assert.match(source,/\+qa08/);
+  assert.match(source,/WRONG_QA_ACCOUNT/);
+  assert.match(source,/IDENTITY_MATCH/);
+  assert.match(source,/TOKEN_EXPIRED/);
+  assert.match(source,/UNEXPECTED_ISSUER/);
+  assert.match(source,/QA_IDENTITY_CHECK/);
+  assert.doesNotMatch(source,/\b(fetch|writeFile|unlink|rmSync|axios|execSync)\s*\(/);
+  assert.doesNotMatch(source,/console\.log\([^\n]*(?:email|token|payload|cookie|baseEmail)/);
+  assert.doesNotMatch(source,/process\.env\.SUPABASE_SECRET_KEY|VERCEL_OIDC_TOKEN/);
+});
