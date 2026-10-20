@@ -1,6 +1,7 @@
--- GARCILOGA NOTIFICATION EMAIL / SQL BORRADOR - NO APLICAR A PRODUCCION
--- Apply ONLY by a human/operator to a disposable local PostgreSQL + Supabase QA schema.
--- Deliberately NOT placed in supabase/migrations/ (migrations remain disabled).
+-- F8 · Garciloga notification emails: opt-in preferences and backend-only outbox.
+-- Additive and idempotent. Creating these tables sends nothing: delivery stays off
+-- until CODEZERO_NOTIFICATION_EMAIL(_PRODUCTION) and the send-mode flags are set.
+-- Apply to QA first (garciloga-qa), then to production with owner approval.
 create table if not exists public.notification_email_preferences (
  user_id uuid primary key references public.profiles(id) on delete cascade,
  opted_in boolean not null default false,

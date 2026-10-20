@@ -5,11 +5,11 @@ import {supportSession} from '../../../../lib/support-session';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {localeContext} from '../../../../lib/localization/server';
-import {normalizeEmailNoticeTypes,notificationEmailSandboxEnabled} from '../../../../lib/notification-email-policy.mjs';
+import {normalizeEmailNoticeTypes,notificationEmailEnabled} from '../../../../lib/notification-email-policy.mjs';
 
 const headers={'Cache-Control':'private, no-store'};
 export async function POST(req:Request){
- if(!notificationEmailSandboxEnabled())return new Response(null,{status:404,headers});
+ if(!notificationEmailEnabled())return new Response(null,{status:404,headers});
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL)||await supportSession())return new Response(null,{status:403,headers});
  let form:FormData;
  try{form=await boundedForm(req,4096);}catch{return new Response(null,{status:413,headers});}

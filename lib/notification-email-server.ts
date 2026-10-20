@@ -1,7 +1,7 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
 import {
- approvedEmailRecipient,isEmailNoticeType,notificationEmailSandboxEnabled,
+ approvedEmailRecipient,isEmailNoticeType,notificationEmailEnabled,notificationEmailOrigin,
  notificationEmailTemplate,validNotificationKey,validNotificationUser
 } from './notification-email-policy.mjs';
 
@@ -14,7 +14,7 @@ const noCache={'Cache-Control':'private, no-store'};
  * Consent is checked at enqueue and once more immediately before dispatch.
  */
 export async function queueNotificationEmail(userId:string,category:string,eventKey:string):Promise<EnqueueResult>{
- if(!notificationEmailSandboxEnabled())return 'disabled';
+ if(!notificationEmailEnabled())return 'disabled';
  if(!validNotificationUser(userId)||!isEmailNoticeType(category)||!validNotificationKey(eventKey))return 'invalid';
  try{
   const admin=createAdminSupabase();
@@ -25,13 +25,6 @@ export async function queueNotificationEmail(userId:string,category:string,event
   const {error}=await admin.from(TABLE).insert({user_id:userId,category,event_key:eventKey});
   return error?.code==='23505'?'duplicate':error?'unavailable':'queued';
  }catch{return 'unavailable';}
-}
-function safeOrigin(value:string|undefined){
- try{
-  const u=new URL(value||'');
-  if(!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash||u.pathname!=='/')return null;
-  return u.origin;
- }catch{return null;}
 }
 async function updateClaim(admin:ReturnType<typeof createAdminSupabase>,job:ClaimedEmail,status:string,extra:Record<string,unknown>={}){
  const {error}=await admin.from(TABLE).update({status,locked_at:null,...extra})
@@ -46,15 +39,15 @@ async function markFailed(admin:ReturnType<typeof createAdminSupabase>,job:Claim
 }
 export type EmailDispatchSummary={claimed:number;accepted:number;simulated:number;suppressed:number;retried:number;failed:number};
 /** Authenticated backend batch. 2xx from provider means *accepted*, not delivered.
- * The code deliberately defaults to dry_run; provider use requires explicit later activation.
+ * Defaults to dry_run; Resend use requires CODEZERO_NOTIFICATION_SEND_MODE=resend plus explicit approval.
  */
 export async function dispatchNotificationEmailBatch():Promise<EmailDispatchSummary>{
- if(!notificationEmailSandboxEnabled())throw Error('EMAIL_DISABLED');
+ if(!notificationEmailEnabled())throw Error('EMAIL_DISABLED');
  const admin=createAdminSupabase();
  const {data:batch,error}=await admin.rpc('claim_notification_email_batch',{p_limit:10});
  if(error||!Array.isArray(batch))throw Error('EMAIL_QUEUE_UNAVAILABLE');
  const result:EmailDispatchSummary={claimed:batch.length,accepted:0,simulated:0,suppressed:0,retried:0,failed:0};
- const origin=safeOrigin(process.env.NEXT_PUBLIC_APP_URL);
+ const origin=notificationEmailOrigin(process.env.NEXT_PUBLIC_APP_URL);
  for(const job of batch as ClaimedEmail[]){
   try{
    const [pref,profile,userResult]=await Promise.all([

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
  EMAIL_NOTICE_TYPES,approvedEmailRecipient,normalizeEmailNoticeTypes,
- notificationEmailSandboxEnabled,notificationEmailTemplate,validNotificationKey,
+ notificationEmailSandboxEnabled,notificationEmailProductionEnabled,notificationEmailEnabled,
+ notificationEmailOrigin,notificationEmailTemplate,validNotificationKey,
  validNotificationUser
 } from '../lib/notification-email-policy.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
@@ -20,6 +21,34 @@ test('email module remains off by default, for production, and for hosted databa
  assert.equal(notificationEmailSandboxEnabled({...env,NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co'}),false);
  assert.equal(notificationEmailSandboxEnabled({...env,NEXT_PUBLIC_SUPABASE_URL:'http://evil.com'}),false);
  assert.equal(notificationEmailSandboxEnabled(env),true);
+});
+test('hosted QA needs an explicit non-production project ref',()=>{
+ const qa={...env,NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co',CODEZERO_SANDBOX_PROJECT_REF:'lfbviwinvgcydgcpfezp'};
+ assert.equal(notificationEmailSandboxEnabled(qa),true);
+ assert.equal(notificationEmailSandboxEnabled({...qa,CODEZERO_SANDBOX_PROJECT_REF:'otherprojectrefabcde'}),false);
+ assert.equal(notificationEmailSandboxEnabled({...qa,NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co',CODEZERO_SANDBOX_PROJECT_REF:'kwfzhpapvpdatdfwhouf'}),false);
+});
+const prod={CODEZERO_NOTIFICATION_EMAIL_PRODUCTION:'1',CODEZERO_ENVIRONMENT:'production',VERCEL_ENV:'production',NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co'};
+test('production uses its own flag and only the production database',()=>{
+ assert.equal(notificationEmailProductionEnabled(prod),true);
+ assert.equal(notificationEmailEnabled(prod),true);
+ assert.equal(notificationEmailProductionEnabled({...prod,CODEZERO_NOTIFICATION_EMAIL_PRODUCTION:'0'}),false);
+ assert.equal(notificationEmailProductionEnabled({...prod,VERCEL_ENV:'preview'}),false);
+ assert.equal(notificationEmailProductionEnabled({...prod,NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co'}),false);
+ assert.equal(notificationEmailEnabled({...prod,CODEZERO_NOTIFICATION_EMAIL:'1',CODEZERO_NOTIFICATION_EMAIL_PRODUCTION:'0'}),false);
+ assert.equal(approvedEmailRecipient('client@example.com',prod),true);
+ assert.equal(approvedEmailRecipient('client@example.com\nBcc:x@y.z',prod),false);
+ assert.equal(approvedEmailRecipient('not-an-email',prod),false);
+});
+test('email links use a bare origin; plain http only on localhost outside production',()=>{
+ assert.equal(notificationEmailOrigin('https://garciloga.com/',prod),'https://garciloga.com');
+ assert.equal(notificationEmailOrigin('https://garciloga.com',prod),'https://garciloga.com');
+ assert.equal(notificationEmailOrigin('http://localhost:3000',env),'http://localhost:3000');
+ assert.equal(notificationEmailOrigin('http://localhost:3000',prod),null);
+ assert.equal(notificationEmailOrigin('http://evil.com',env),null);
+ assert.equal(notificationEmailOrigin('https://garciloga.com/x?y=1',prod),null);
+ assert.equal(notificationEmailOrigin('https://u:p@garciloga.com',prod),null);
+ assert.equal(notificationEmailOrigin(undefined,prod),null);
 });
 test('only specifically approved recipient addresses may be used',()=>{
  assert.equal(approvedEmailRecipient('qa@codezero.example.test',env),true);
@@ -56,8 +85,8 @@ test('copy available in all four languages and never embeds source content',()=>
  }
  assert.throws(()=>notificationEmailTemplate('billing','es','http://127.0.0.1:3000'));
 });
-test('SQL is an inert draft with role isolation, dedupe, opt-in and concurrent claim',()=>{
- const sql=read('docs/operations/drafts/garciloga-automatic-email.DRAFT.sql');
+test('SQL migration is additive with role isolation, dedupe, opt-in and concurrent claim',()=>{
+ const sql=read('supabase/migrations/20261021090000_notification_email_outbox.sql');
  assert.match(sql,/opted_in boolean not null default false/);
  assert.match(sql,/unique \(user_id,event_key\)/);
  assert.match(sql,/enable row level security/g);
@@ -70,7 +99,7 @@ test('SQL is an inert draft with role isolation, dedupe, opt-in and concurrent c
 });
 test('worker fails closed for disabled environments, unverified users and consent changes',()=>{
  const src=read('lib/notification-email-server.ts');
- assert.match(src,/notificationEmailSandboxEnabled\(\)/);
+ assert.match(src,/notificationEmailEnabled\(\)/);
  assert.match(src,/email_confirmed_at/);
  assert.match(src,/pref\.data\?\.opted_in/);
  assert.match(src,/approvedEmailRecipient\(recipient\)/);
@@ -85,11 +114,14 @@ test('worker fails closed for disabled environments, unverified users and consen
 test('job route is isolated and requires a long secret in a header',()=>{
  const route=read('app/api/internal/notification-email/route.ts');
  assert.match(route,/export async function POST/);
- assert.doesNotMatch(route,/export async function GET/);
+ assert.match(route,/export async function GET/);
+ assert.match(route,/CRON_SECRET/);
+ assert.doesNotMatch(route,/searchParams/);
  assert.match(route,/timingSafeEqual/);
  assert.match(route,/expected\.length<32/);
+ assert.match(route,/CODEZERO_NOTIFICATION_JOB_SECRET/);
  assert.match(route,/x-garciloga-job-secret/);
- assert.match(route,/notificationEmailSandboxEnabled/);
+ assert.match(route,/notificationEmailEnabled/);
 });
 test('preferences endpoint uses browser origin, session, verified email, rate limits and allowlist',()=>{
  const route=read('app/api/notifications/email-preferences/route.ts');
@@ -106,7 +138,7 @@ test('UI has independent opt-in, saves no email unless enabled and supports four
  const page=read('app/profile/page.tsx');
  assert.match(ui,/name="opt_in"/);
  assert.match(ui,/name="enabled"/);
- assert.match(ui,/notificationEmailSandboxEnabled/);
+ assert.match(ui,/notificationEmailEnabled/);
  assert.match(ui,/localeContext/);
  for(const l of ['es','en','pt','fr'])assert.ok(ui.includes(l+':{'));
  assert.match(page,/NotificationEmailPreferences userId=\{user\.id\}/);
@@ -148,4 +180,14 @@ test('team messages enqueue only for bounded active authorized audience after RP
  assert.match(route,/audience\.data\.length<=50/);
  assert.match(route,/id!==session\.user\.id/);
  assert.match(route,/Promise\.allSettled/);
+});
+
+test('in-app feed orders mixed UTC, -06:00 and millisecond timestamps by instant',()=>{
+ const src=read('lib/notifications-server.ts');
+ assert.doesNotMatch(src,/b\.at\.localeCompare\(a\.at\)/);
+ assert.match(src,/noticeInstant\(b\.at\)-noticeInstant\(a\.at\)/);
+ // Same comparator as noticeInstant: text order would put the -06:00 item first.
+ const at=['2026-10-18T05:00:00.000Z','2026-10-17T00:00:00-06:00','2026-10-18T01:00:00Z'];
+ const instant=v=>{const t=Date.parse(v);return Number.isFinite(t)?t:0;};
+ assert.deepEqual([...at].sort((a,b)=>instant(b)-instant(a)),[at[0],at[2],at[1]]);
 });

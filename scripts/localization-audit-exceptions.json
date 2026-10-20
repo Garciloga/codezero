@@ -43,5 +43,30 @@
   ],
   "app/api/role-training/approval-flow/route.ts": [
     "Revisa permisos, participantes y versión de la configuración."
+  ],
+  "app/components/notification-email-preferences.tsx": [
+    "Correos automáticos",
+    "Opcional: recibe por correo únicamente los tipos seleccionados. Nunca incluimos mensajes, calificaciones ni datos personales en los avisos.",
+    "Quiero recibir correos automáticos",
+    "Guardar correos",
+    "Los correos de seguridad y recuperación de cuenta son independientes.",
+    "Preferencias de correo guardadas.",
+    "No pudimos guardar las preferencias de correo.",
+    "E-mails automáticos",
+    "Opcional: receba por e-mail apenas os tipos escolhidos. Os avisos nunca incluem mensagens, notas ou dados pessoais.",
+    "Quero receber e-mails automáticos",
+    "Salvar preferências",
+    "E-mails de segurança e recuperação de conta são independentes.",
+    "Preferências de e-mail salvas.",
+    "Não foi possível salvar as preferências.",
+    "Revisões",
+    "Optionnel : recevez uniquement les types sélectionnés. Les avis ne contiennent ni messages, ni notes, ni données personnelles.",
+    "Les e-mails de sécurité et de récupération du compte sont indépendants.",
+    "Préférences e-mail enregistrées.",
+    "Impossible d'enregistrer les préférences.",
+    "Activités",
+    "Révisions",
+    "Messages d'équipe",
+    "Actualités"
   ]
 }
