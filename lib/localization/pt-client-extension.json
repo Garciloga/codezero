@@ -452,5 +452,20 @@
   "No hay movimientos registrados.": "Nenhuma movimentação registrada.",
   "Baja": "Desligamento",
   "Reactivación": "Reativação",
-  "No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.": "Não foi possível concluir a movimentação. Verifique permissões, responsável, contrato e vagas; depois atualize a página."
+  "No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.": "Não foi possível concluir a movimentação. Verifique permissões, responsável, contrato e vagas; depois atualize a página.",
+  "Historial de bajas y reactivaciones": "Histórico de desligamentos e reativações",
+  "Tipo de movimiento": "Tipo de movimentação",
+  "Todos los movimientos": "Todas as movimentações",
+  "Bajas": "Desligamentos",
+  "Reactivaciones": "Reativações",
+  "Filtrar movimientos": "Filtrar movimentações",
+  "Fecha y hora de Ciudad de México. El historial se conserva después de la baja.": "Datas e horários de Cidade do México. O histórico é mantido após o desligamento.",
+  "No hay movimientos para este filtro.": "Nenhuma movimentação para este filtro.",
+  "Colaborador no disponible": "Colaborador indisponível",
+  "Fecha y hora": "Data e hora",
+  "Registrado por": "Registrado por",
+  "Sin motivo registrado": "Nenhum motivo registrado",
+  "Paginación del historial": "Paginação do histórico",
+  "Cargando movimientos administrativos…": "Carregando movimentações administrativas…",
+  "Ver historial completo": "Ver histórico completo"
 }

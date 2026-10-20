@@ -452,5 +452,20 @@
   "No hay movimientos registrados.": "Aucun changement enregistré.",
   "Baja": "Départ",
   "Reactivación": "Réactivation",
-  "No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.": "Le changement n’a pas pu être effectué. Vérifiez les autorisations, le responsable, le contrat et les places, puis actualisez la page."
+  "No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.": "Le changement n’a pas pu être effectué. Vérifiez les autorisations, le responsable, le contrat et les places, puis actualisez la page.",
+  "Historial de bajas y reactivaciones": "Historique des départs et réactivations",
+  "Tipo de movimiento": "Type de changement",
+  "Todos los movimientos": "Tous les changements",
+  "Bajas": "Départs",
+  "Reactivaciones": "Réactivations",
+  "Filtrar movimientos": "Filtrer les changements",
+  "Fecha y hora de Ciudad de México. El historial se conserva después de la baja.": "Dates et heures de Mexico. L’historique est conservé après le départ.",
+  "No hay movimientos para este filtro.": "Aucun changement pour ce filtre.",
+  "Colaborador no disponible": "Collaborateur indisponible",
+  "Fecha y hora": "Date et heure",
+  "Registrado por": "Enregistré par",
+  "Sin motivo registrado": "Aucun motif enregistré",
+  "Paginación del historial": "Pagination de l’historique",
+  "Cargando movimientos administrativos…": "Chargement des changements administratifs…",
+  "Ver historial completo": "Voir l’historique complet"
 }

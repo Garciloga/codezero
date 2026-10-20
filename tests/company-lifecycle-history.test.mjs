@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCompanyLifecycleHistoryQuery as parse,companyLifecycleHistoryHref as href,companyLifecycleAuditReason as reason} from '../lib/company-lifecycle-history.ts';
+const org='00000000-0000-4000-8000-000000000001';
+test('history defaults to first page and both transitions',()=>assert.deepEqual(parse({}),{page:1,action:'all'}));
+for(const action of ['all','offboard','reactivate'])test(`history ${action} filter is preserved in paging links`,()=>{const q=parse({page:'2',action});assert.deepEqual(q,{page:2,action});assert.equal(href(org,q),`/teams/${org}/lifecycle/history?action=${action}&page=2`);});
+test('invalid and duplicated page values reject',()=>{for(const page of ['0','-1','1.0','01','1e3','1000000',1,null,['1','2']])assert.equal(parse({page}),null);});
+test('unknown or duplicated action values reject',()=>{for(const action of ['delete','member_offboard','ALL','',null,['offboard','reactivate']])assert.equal(parse({action}),null);});
+test('history links cannot inject org paths or pagination',()=>{for(const id of ['/../../admin','https://evil.test',org+'/'])assert.throws(()=>href(id,{page:1,action:'all'}));assert.throws(()=>href(org,{page:-1,action:'all'}));});
+test('legacy and malformed audit metadata use a safe empty reason',()=>{for(const value of [null,{},[],{reason:{}},{reason:12},{reason:' '}])assert.equal(reason(value),null);});
+test('audit reason is retained as plain text with a display length bound',()=>{assert.equal(reason({reason:'<script>alert(1)</script>'}),'<script>alert(1)</script>');assert.equal(reason({reason:'x'.repeat(700)}).length,500);});

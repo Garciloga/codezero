@@ -452,5 +452,20 @@
   "No hay movimientos registrados.": "No changes have been recorded.",
   "Baja": "Offboarding",
   "Reactivación": "Reactivation",
-  "No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.": "The change could not be completed. Check permissions, manager, contract and seat availability, then refresh the page."
+  "No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.": "The change could not be completed. Check permissions, manager, contract and seat availability, then refresh the page.",
+  "Historial de bajas y reactivaciones": "Offboarding and reactivation history",
+  "Tipo de movimiento": "Change type",
+  "Todos los movimientos": "All changes",
+  "Bajas": "Offboarding",
+  "Reactivaciones": "Reactivations",
+  "Filtrar movimientos": "Filter changes",
+  "Fecha y hora de Ciudad de México. El historial se conserva después de la baja.": "Dates and times use Mexico City time. History is retained after offboarding.",
+  "No hay movimientos para este filtro.": "No changes match this filter.",
+  "Colaborador no disponible": "Employee unavailable",
+  "Fecha y hora": "Date and time",
+  "Registrado por": "Recorded by",
+  "Sin motivo registrado": "No reason recorded",
+  "Paginación del historial": "History pagination",
+  "Cargando movimientos administrativos…": "Loading administrative changes…",
+  "Ver historial completo": "View full history"
 }

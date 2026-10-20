@@ -26,6 +26,7 @@ export default async function CompanyLifecycle({params,searchParams}:{params:Pro
  <p>La baja conserva el historial y retira los permisos de equipo. La reactivación requiere contrato vigente y cupo disponible.</p>
  {query.result==='saved'&&<p role="status">Cambios guardados.</p>}
  {query.result==='failed'&&<p role="alert">No se pudo completar el movimiento. Revisa permisos, responsable, contrato y cupo; después actualiza la página.</p>}
+ <p><Link href={`/teams/${org}/lifecycle/history`}>Ver historial completo</Link></p>
  {!roster.data.length&&<p>No hay colaboradores registrados.</p>}
  {roster.data.map(member=><section className="card" key={member.user_id}><h2 translate="no">{member.display_name}</h2><p>{member.active?'Activo':'Inactivo'}</p>
  <form action="/api/company/lifecycle" method="post">

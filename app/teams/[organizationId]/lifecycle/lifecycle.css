@@ -6,5 +6,7 @@
 .company-lifecycle button {min-height:44px;justify-self:start;font:inherit}
 .company-lifecycle nav {display:flex;flex-wrap:wrap;gap:20px}
 .company-lifecycle nav a {min-height:44px;display:inline-flex;align-items:center;text-decoration:underline}
+.company-lifecycle .history-card dt {margin-top:16px;font-weight:700}
+.company-lifecycle .history-card dd {margin:4px 0 0;white-space:pre-wrap}
 .company-lifecycle [role="alert"] {padding:16px;border:2px solid currentColor;border-radius:10px}
 @media(max-width:480px){.company-lifecycle button {width:100%}}
