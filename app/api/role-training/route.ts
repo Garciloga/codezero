@@ -72,7 +72,7 @@ export async function POST(req:Request){
    org,recipient,action,String(f.get('due_at')??''),String(f.get('activity')??''),
    f.getAll('units').map(String).sort()
   ])).digest('hex').slice(0,32);
-  try{await queueNotificationEmail(recipient,'assignment',dedupe);}catch{/* optional email */}
+  try{await queueNotificationEmail(recipient,'assignment',dedupe,{organizationId:org});}catch{/* optional email */}
  }
  const destination=action==='reinforce'?`/teams/${org}/person/${String(f.get('user_id'))}`:'/role-training';
  return Response.redirect(new URL(destination+'?result='+(action==='diploma'?'diploma':'saved')+(destination==='/role-training'&&org?'&organization_id='+org:'')+(destination==='/role-training'&&PROFESSIONAL_ROUTES.some(r=>r.key===f.get('route'))?'&route='+String(f.get('route')):''),req.url),303);

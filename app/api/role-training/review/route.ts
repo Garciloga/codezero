@@ -26,7 +26,7 @@ export async function POST(req:Request){
  const {error}=await admin.rpc('review_training_practice',{p_actor:session.user.id,p_submission:id,p_scores:scores,p_feedback:String(f.get('feedback')??''),p_errors:f.getAll('errors').map(String),p_expected:expected,p_assistance:String(f.get('assistance')),p_stage:stage,p_decision:decision});
  if(error)return Response.json({error:'REVIEW_FAILED',detail:'Revisa alcance, rúbrica y versión de la revisión.'},{status:409});
  // Only the submission's verified learner receives this metadata-only notice.
- try{await queueNotificationEmail(s.user_id,'review','review:'+id+':'+(expected||'first')+':'+decision);}catch{/* optional email */}
+ try{await queueNotificationEmail(s.user_id,'review','review:'+id+':'+(expected||'first')+':'+decision,{organizationId:s.organization_id??null});}catch{/* optional email */}
  const {data:run,error:runError}=await admin.from('learning_project_review_runs').select('state,authorizer_id').eq('submission_id',id).maybeSingle();
  if(runError)return Response.json({error:'REVIEW_SAVED_STATUS_PENDING'},{status:503});
  if(run&&run.state!=='approved')return Response.redirect(new URL('/role-training/review?organization_id='+s.organization_id,req.url),303);

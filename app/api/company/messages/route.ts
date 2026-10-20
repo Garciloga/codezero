@@ -30,7 +30,7 @@ export async function POST(req:Request){
       .eq('organization_id',org).eq('active',true).in('user_id',users).limit(51);
      users=verified.error?[]:(verified.data??[]).map(m=>m.user_id);
     }
-    await Promise.allSettled(users.map((id:string)=>queueNotificationEmail(id,'message','message:'+result.data)));
+    await Promise.allSettled(users.map((id:string)=>queueNotificationEmail(id,'message','message:'+result.data,{organizationId:org})));
    }
   }catch{/* message is already saved, optional notices cannot change its outcome */}
  }

@@ -67,9 +67,26 @@
     "Activités",
     "Révisions",
     "Messages d'équipe",
-    "Actualités"
+    "Actualités",
+    "Los correos automáticos están suspendidos después de un rebote o una queja. No se enviarán nuevos mensajes hasta una revisión autorizada.",
+    "Automatic emails are paused after a bounce or complaint. No new messages will be sent until an authorized review.",
+    "Os e-mails automáticos foram suspensos após uma falha de entrega ou reclamação. Novas mensagens não serão enviadas até uma revisão autorizada.",
+    "Les e-mails automatiques sont suspendus après un rejet ou une plainte. Aucun nouvel envoi ne sera effectué avant une vérification autorisée."
   ],
   "lib/integration-engine/operator-panel.tsx": [
     "(v"
+  ],
+  "app/notifications/email-settings/page.tsx": [
+    "Puedes cancelar un correo futuro antes de que comience su procesamiento.",
+    "Cancelar",
+    "No se pudieron consultar los correos.",
+    "No hay correos programados.",
+    "No scheduled emails.",
+    "Lista indisponível.",
+    "E-mails programmés",
+    "Annulez un e-mail futur avant son traitement.",
+    "E-mail programmé annulé.",
+    "Aucun e-mail programmé.",
+    "UTC"
   ]
 }

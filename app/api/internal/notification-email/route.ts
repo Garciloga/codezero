@@ -5,9 +5,12 @@ import {dispatchNotificationEmailBatch} from '../../../../lib/notification-email
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store'};
+// Compare UTF-8 bytes: string length differs from byte length for non-ASCII input.
 function sameSecret(supplied:string,expected:string|undefined){
- if(!expected||expected.length<32||supplied.length!==expected.length)return false;
- return timingSafeEqual(Buffer.from(supplied,'utf8'),Buffer.from(expected,'utf8'));
+ const expectedBytes=Buffer.from(expected||'','utf8');
+ const suppliedBytes=Buffer.from(supplied,'utf8');
+ return expectedBytes.length>=32&&suppliedBytes.length===expectedBytes.length
+  &&timingSafeEqual(suppliedBytes,expectedBytes);
 }
 async function dispatch(){
  try{return Response.json({ok:true,...await dispatchNotificationEmailBatch()},{headers});}

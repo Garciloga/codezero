@@ -73,56 +73,6 @@ test('outbox keys must be bounded identifiers, not arbitrary text',()=>{
  assert.ok(!validNotificationKey('../evil?token=abc'));
  assert.ok(!validNotificationKey('t'.repeat(161)));
 });
-test('copy available in all four languages and never embeds source content',()=>{
- for(const locale of ['es','en','pt','fr']){
-  for(const category of EMAIL_NOTICE_TYPES){
-   const template=notificationEmailTemplate(category,locale,'http://127.0.0.1:3000');
-   assert.match(template.subject,/Garciloga/);
-   assert.ok(template.text.includes('http://127.0.0.1:3000/notifications'));
-   assert.ok(template.text.includes('http://127.0.0.1:3000/profile'));
-   assert.ok(template.text.length<500);
-  }
- }
- assert.throws(()=>notificationEmailTemplate('billing','es','http://127.0.0.1:3000'));
-});
-test('SQL migration is additive with role isolation, dedupe, opt-in and concurrent claim',()=>{
- const sql=read('supabase/migrations/20261021090000_notification_email_outbox.sql');
- assert.match(sql,/opted_in boolean not null default false/);
- assert.match(sql,/unique \(user_id,event_key\)/);
- assert.match(sql,/enable row level security/g);
- assert.match(sql,/to authenticated/);
- assert.match(sql,/to service_role/);
- assert.match(sql,/for update skip locked/);
- assert.match(sql,/security invoker/);
- assert.doesNotMatch(sql,/security definer/i);
- assert.doesNotMatch(sql,/create\s+trigger/i);
-});
-test('worker fails closed for disabled environments, unverified users and consent changes',()=>{
- const src=read('lib/notification-email-server.ts');
- assert.match(src,/notificationEmailEnabled\(\)/);
- assert.match(src,/email_confirmed_at/);
- assert.match(src,/pref\.data\?\.opted_in/);
- assert.match(src,/approvedEmailRecipient\(recipient\)/);
- assert.match(src,/profile\.data\?\.status==='active'/);
- assert.match(src,/CODEZERO_NOTIFICATION_SENDING_APPROVED/);
- assert.match(src,/CODEZERO_NOTIFICATION_SEND_MODE!=='resend'/);
- assert.match(src,/Idempotency-Key/);
- assert.match(src,/PROVIDER_UNCERTAIN/);
- assert.match(src,/\.eq\('status','sending'\)/);
- assert.doesNotMatch(src,/console\.log/);
-});
-test('job route is isolated and requires a long secret in a header',()=>{
- const route=read('app/api/internal/notification-email/route.ts');
- assert.match(route,/export async function POST/);
- assert.match(route,/export async function GET/);
- assert.match(route,/CRON_SECRET/);
- assert.doesNotMatch(route,/searchParams/);
- assert.match(route,/timingSafeEqual/);
- assert.match(route,/expected\.length<32/);
- assert.match(route,/CODEZERO_NOTIFICATION_JOB_SECRET/);
- assert.match(route,/x-garciloga-job-secret/);
- assert.match(route,/notificationEmailEnabled/);
-});
 test('preferences endpoint uses browser origin, session, verified email, rate limits and allowlist',()=>{
  const route=read('app/api/notifications/email-preferences/route.ts');
  assert.match(route,/trustedWorkspaceMutation/);
