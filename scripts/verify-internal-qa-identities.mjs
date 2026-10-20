@@ -60,21 +60,36 @@ const expected={
   staff:prefix+'+qa06'+domain,
   outsider:prefix+'+qa08'+domain,
 };
+const expectedLabels=new Map(Object.entries(expected).map(([role,email])=>[email,role.toUpperCase()]));
+function nonSensitiveIdentityLabel(email) {
+  if(typeof email!=='string')return 'NOT_DECODED';
+  const matched=expectedLabels.get(email);
+  if(matched)return matched;
+  if(email.startsWith(prefix+'+qa') && email.endsWith(domain)) {
+    const alias=email.slice((prefix+'+').length,email.length-domain.length).toUpperCase();
+    if(/^QA[0-9]{2}$/.test(alias))return alias;
+  }
+  return 'UNRECOGNIZED_ACCOUNT';
+}
 let invalid=0;
 const observed=[];
 for(const role of names){
   let check;
+  let actual='NOT_DECODED';
   try{
     const pathname=join(root,'Garciloga-QA-Sessions',hostname,role+'.json');
     const content=JSON.parse(await readFile(pathname,'utf8'));
     const result=identityOf(content);
     check=result.status==='DECODABLE'?(result.email===expected[role]?'IDENTITY_MATCH':'WRONG_QA_ACCOUNT'):result.status;
+    actual=nonSensitiveIdentityLabel(result.email);
     observed.push(result.email??null);
   }catch{check='FILE_OR_SESSION_UNREADABLE';observed.push(null);}
   if(check!=='IDENTITY_MATCH')invalid++;
   console.log('QA_IDENTITY '+role.toUpperCase()+' = '+check);
+  if(check==='WRONG_QA_ACCOUNT')console.log('QA_IDENTITY_ACTUAL_LABEL '+role.toUpperCase()+' = '+actual);
 }
-const duplicates=observed.filter(Boolean).some((email,index)=>observed.indexOf(email)!==index);
+const validObserved=observed.filter(Boolean);
+const duplicates=new Set(validObserved).size!==validObserved.length;
 if(duplicates){console.log('QA_IDENTITY_DUPLICATE_ACCOUNTS = DETECTED');invalid++}
 console.log('QA_IDENTITY_CHECK '+(invalid?'NOT_VERIFIED':'ALL_FOUR_MATCH'));
 if(invalid)process.exitCode=2;
