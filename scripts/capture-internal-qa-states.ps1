@@ -11,7 +11,7 @@ try {
   if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
     throw 'BLOCKED: LOCALAPPDATA is required to store private QA sessions'
   }
-  $stateDir=Join-Path $env:LOCALAPPDATA 'Garciloga-QA-Sessions'
+  $stateDir=Join-Path (Join-Path $env:LOCALAPPDATA 'Garciloga-QA-Sessions') 'codezero-po1vvatip-codezerov1.vercel.app'
   $nodeMajor=[int](& node -p "process.versions.node.split('.')[0]")
   if ($LASTEXITCODE -ne 0 -or $nodeMajor -lt 20) {throw 'BLOCKED: Node.js 20 or later is required'}
   $args=@()
