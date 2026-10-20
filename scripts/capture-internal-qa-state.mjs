@@ -12,13 +12,13 @@ import {chromium} from '../sandbox-runtime/node_modules/playwright/index.mjs';
 const role=process.argv[2]?.toLowerCase();
 const roles=['owner','finance','staff','outsider'];
 assert.ok(roles.includes(role),'Usage: node scripts/capture-internal-qa-state.mjs owner|finance|staff|outsider');
-const origin='https://codezero-c6ocecdl6-codezerov1.vercel.app';
+const origin='https://codezero-po1vvatip-codezerov1.vercel.app';
 const token=process.env.VERCEL_OIDC_TOKEN;
 assert.ok(token?.trim(),'BLOCKED: short-lived VERCEL_OIDC_TOKEN is missing. Do not paste it into chat.');
 assert.ok(process.platform==='win32','BLOCKED: interactive session capture is designed for local Windows Chrome, not remote CI');
 const appData=process.env.LOCALAPPDATA;
 assert.ok(appData && isAbsolute(appData),'BLOCKED: a Windows LOCALAPPDATA directory is required');
-const directory=resolve(appData,'Garciloga-QA-Sessions');
+const directory=resolve(appData,'Garciloga-QA-Sessions','codezero-po1vvatip-codezerov1.vercel.app');
 const repo=resolve(fileURLToPath(new URL('../',import.meta.url)));
 const outside=relative(repo,directory);
 assert.ok(outside && (outside.startsWith('..')||isAbsolute(outside)),
