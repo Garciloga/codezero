@@ -4,7 +4,7 @@ import {NextResponse} from 'next/server';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {boundedForm} from '../../../../lib/bounded-form';
-import {unambiguousCompanyManagementForm,mexicoCityContractExpiry} from '../../../../lib/company-manage-input';
+import {unambiguousCompanyManagementForm,validCompanyManagementActionForm,mexicoCityContractExpiry} from '../../../../lib/company-manage-input';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 export async function POST(req:Request){
@@ -13,6 +13,7 @@ export async function POST(req:Request){
  const rate=await consumeRateLimit('company-manage:'+session.user.id,30,600);if(!rate.allowed)return new Response(null,{status:429});
  let form:FormData;try{form=await boundedForm(req,12000);}catch(e){return new Response(null,{status:e instanceof Error&&e.message==='FORM_TOO_LARGE'?413:400});}
  if(!unambiguousCompanyManagementForm(form))return new Response(null,{status:400});
+ if(!validCompanyManagementActionForm(form))return new Response(null,{status:400});
  const action=String(form.get('action')),org=String(form.get('organization_id')??'');
  const admin=createAdminSupabase();let result;
  if(action==='contract_create'||action==='contract_update'){
@@ -49,4 +50,5 @@ export async function POST(req:Request){
  }catch{return new Response(null,{status:400});}
  return NextResponse.redirect(new URL(`/teams/${org}/settings?result=${result.error?'failed':'saved'}`,process.env.NEXT_PUBLIC_APP_URL??req.url),303);
 }
+
 

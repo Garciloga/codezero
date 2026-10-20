@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import ts from 'typescript';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {parseCompanyLifecycleHistoryQuery,companyLifecycleHistoryHref,companyLifecycleAuditReason} from '../lib/company-lifecycle-history.ts';
+const org='00000000-0000-4000-8000-000000000001',owner='00000000-0000-4000-8000-000000000002',employee='00000000-0000-4000-8000-000000000003';
+const event={id:'00000000-0000-4000-8000-000000000004',actor_id:owner,target_id:employee,action:'member_offboard',metadata:{reason:'Approved return <script>bad()</script>'},created_at:'2026-10-20T05:00:00Z'};
+let enabled,manager,audit,identities,queries;
+function reset(){enabled=true;manager=true;audit={data:[event],error:null,count:1};identities={data:[{user_id:owner,display_name:'QA owner'},{user_id:employee,display_name:'QA historical employee'}],error:null};queries=[];}
+const database={from:table=>{const q={table,eq:[],in:[],order:[],range:null};queries.push(q);const chain={select:()=>chain,eq:(k,v)=>{q.eq.push([k,v]);return chain;},in:(k,v)=>{q.in.push([k,v]);return chain;},order:(k,v)=>{q.order.push([k,v]);return chain;},range:(a,b)=>{q.range=[a,b];return chain;},then:resolve=>Promise.resolve(table==='organization_audit_log'?audit:identities).then(resolve)};return chain;}};
+globalThis.__historyPageQA={React,Link:({href,children,...props})=>React.createElement('a',{href,...props},children),notFound:()=>{throw Error('NOT_FOUND');},redirect:path=>{throw Error('REDIRECT:'+path);},companyContext:async()=>({manager,company:{name:'QA Company'},supabase:database}),createAdminSupabase:()=>{queries.push({privileged:true});return database;},workspaceSandboxEnabled:()=>enabled,parseCompanyLifecycleHistoryQuery,companyLifecycleHistoryHref,companyLifecycleAuditReason,LocalizedContent:({children})=>children};
+const source=readFileSync(new URL('../app/teams/[organizationId]/lifecycle/history/page.tsx',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
+const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React}}).outputText;
+const module=await import('data:text/javascript;base64,'+Buffer.from('const {'+Object.keys(globalThis.__historyPageQA).join(',')+'}=globalThis.__historyPageQA;\n'+compiled).toString('base64'));
+async function render(query={}){return renderToStaticMarkup(await module.default({params:Promise.resolve({organizationId:org}),searchParams:Promise.resolve(query)}));}
+test('history remains disabled outside sandbox',async()=>{reset();enabled=false;await assert.rejects(()=>render(),/NOT_FOUND/);assert.equal(queries.length,0);});
+test('nonmanager cannot read history or identities',async()=>{reset();manager=false;await assert.rejects(()=>render(),/NOT_FOUND/);assert.equal(queries.length,0);});
+test('duplicated filters redirect before any audit query',async()=>{reset();await assert.rejects(()=>render({action:['offboard','reactivate']}),/REDIRECT:/);assert.equal(queries.length,0);});
+test('audit and identity reads always bind the authorized organization',async()=>{reset();await render();for(const q of queries.filter(q=>q.table))assert.ok(q.eq.some(([k,v])=>k==='organization_id'&&v===org));assert.deepEqual(queries.find(q=>q.table==='organization_audit_log').range,[0,24]);});
+test('audit page uses stable timestamp and id order',async()=>{reset();await render();assert.deepEqual(queries[0].order,[['created_at',{ascending:false}],['id',{ascending:false}]]);});
+test('identity lookups are limited to actors and targets returned by the RLS audit',async()=>{reset();await render();assert.equal(queries[0].table,'organization_audit_log');const q=queries.find(q=>q.table==='organization_memberships');assert.deepEqual(q.in,[['user_id',[owner,employee]]]);});
+test('action filter is enforced in the database read',async()=>{reset();await render({action:'offboard'});assert.ok(queries[0].eq.some(([k,v])=>k==='action'&&v==='member_offboard'));});
+test('reasons and historical identities render as escaped text',async()=>{reset();const html=await render();assert.match(html,/QA historical employee/);assert.match(html,/QA owner/);assert.match(html,/&lt;script&gt;bad\(\)&lt;\/script&gt;/);assert.doesNotMatch(html,/<script>/);assert.doesNotMatch(html,/method="post"/);
+ if(process.env.GARCILOGA_HISTORY_PREVIEW_PATH)writeFileSync(process.env.GARCILOGA_HISTORY_PREVIEW_PATH,'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QA lifecycle history component</title><link rel="stylesheet" href="/app/globals.css"><link rel="stylesheet" href="/app/motion-quality.css"><link rel="stylesheet" href="/app/workspace-layout.css"></head><body>'+html+'</body></html>');
+});
+test('timestamp uses Mexico City rather than UTC calendar day',async()=>{reset();const html=await render();assert.match(html,/19 oct 2026/);assert.match(html,/datetime="2026-10-20T05:00:00Z"/i);});
+test('empty filter provides a status without privileged identity reads',async()=>{reset();audit={data:[],count:0,error:null};const html=await render();assert.match(html,/role="status"/);assert.equal(queries.length,1);});
+test('audit query failure never loads identities',async()=>{reset();audit.error={};await assert.rejects(()=>render(),/COMPANY_DATA_UNAVAILABLE/);assert.equal(queries.length,1);});
+test('partial audit page fails closed',async()=>{reset();audit.count=2;await assert.rejects(()=>render(),/COMPANY_DATA_UNAVAILABLE/);assert.equal(queries.length,1);});
+test('out of range page preserves its action filter in redirect',async()=>{reset();await assert.rejects(()=>render({page:'2',action:'offboard'}),/action=offboard&page=1/);});
+test('identity query errors fail closed',async()=>{reset();identities.error={};await assert.rejects(()=>render(),/COMPANY_DATA_UNAVAILABLE/);});
+test('unexpected or duplicated identity rows fail closed',async()=>{reset();identities.data.push({user_id:'foreign-user',display_name:'foreign'});await assert.rejects(()=>render(),/COMPANY_DATA_UNAVAILABLE/);reset();identities.data.push(identities.data[0]);await assert.rejects(()=>render(),/COMPANY_DATA_UNAVAILABLE/);});
+test('missing historic identities remain readable without inventing a name',async()=>{reset();identities.data=[];assert.match(await render(),/Colaborador no disponible/);});
+test('legacy metadata without a reason has an explicit empty state',async()=>{reset();audit.data=[{...event,metadata:{}}];assert.match(await render(),/Sin motivo registrado/);});
+test('next-page links preserve action filter',async()=>{reset();audit.data=Array.from({length:25},(_,i)=>({...event,id:String(i)}));audit.count=26;assert.match(await render({action:'offboard'}),/action=offboard&amp;page=2/);});
