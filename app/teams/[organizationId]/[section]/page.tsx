@@ -343,7 +343,7 @@ export default async function TeamSection({
                       maxLength={120}
                     />
                   </label>
-                  <label>
+                  {workspaceSandboxEnabled() ? <><input type="hidden" name="active" value={p.active?'1':'0'} /><Link href={`/teams/${org}/lifecycle`}>Bajas y reactivaciones</Link></> : <label>
                     <input
                       type="checkbox"
                       name="active"
@@ -351,7 +351,7 @@ export default async function TeamSection({
                       defaultChecked={p.active}
                     />{" "}
                     Acceso activo
-                  </label>
+                  </label>}
                   <button className="btn">Guardar rol y jefe</button>
                 </form>
               </section>
