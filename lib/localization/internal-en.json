@@ -99,5 +99,22 @@
   "extraRoles": "Additional roles",
   "addRole": "Assign additional role",
   "removeRole": "Remove additional role",
-  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence."
+  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence.",
+  "availableModules": "Available modules",
+  "plannedModules": "Modules in preparation",
+  "plannedNote": "These modules are not integrated yet. They will be enabled after permissions and testing are verified.",
+  "noModules": "You do not have any internal modules assigned. Ask the owner if you need access.",
+  "loadError": "We could not fully load the team information. Editing controls have been disabled for safety.",
+  "retry": "Try again",
+  "saveRole": "Save role",
+  "revokeWarning": "This action revokes this collaborator's internal access. Confirm only after checking their identity.",
+  "confirmRevoke": "Yes, revoke internal access",
+  "staffRange": "Collaborators shown:",
+  "paginationLabel": "Internal staff pages",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageLabel": "Page",
+  "noActiveStaffOnPage": "There are no active collaborators on this page to assign permissions to.",
+  "scopedStaffInfo": "Only profiles and permissions for collaborators on this page are shown. Navigate between pages to view the others.",
+  "updatedMessage": "Your administration request was processed. Verify the collaborator's updated status."
 }

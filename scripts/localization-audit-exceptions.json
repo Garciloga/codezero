@@ -88,5 +88,37 @@
     "E-mail programmé annulé.",
     "Aucun e-mail programmé.",
     "UTC"
+  ],
+  "app/components/public-program-explorer.tsx": [
+    "Essayez un autre poste ou mot-clé, ou effacez la recherche pour tout voir.",
+    "leçons",
+    "Affichage de",
+    "Effacer la recherche",
+    "Rechercher par poste ou compétence",
+    "programas disponíveis",
+    "Tente outro cargo ou termo, ou limpe a busca para ver todos os programas.",
+    "Nenhum programa corresponde à busca",
+    "Ver conteúdo",
+    "níveis",
+    "Programa disponível",
+    "Ex.: suporte, liderança, contas",
+    "Buscar por cargo ou habilidade",
+    "No programs match your search",
+    "Prueba otro puesto o palabra, o limpia la búsqueda para ver todo el catálogo.",
+    "No encontramos programas con ese término",
+    "Limpiar búsqueda",
+    "Buscar por puesto o habilidad",
+    "Encuentra tu programa"
+  ],
+  "app/(public)/programas/page.tsx": [
+    "gerencia liderazgo supervisión equipo liderança gestão liderança leadership direction encadrement",
+    "proyectos planificación coordinación projetos projets planification",
+    "producto especialización produto produit",
+    "cuentas estratégicas cartera kam contas estratégicas comptes stratégiques",
+    "soporte técnico incidencias helpdesk suporte técnico assistência technique assistance technique",
+    "atención al cliente soporte ayuda tickets suporte assistência assistance service client",
+    "gestión de cuentas clientes comercial ventas contas comptes account",
+    "incorporación implementación bienvenida integração integração accueil intégration",
+    "éxito del cliente retención cs sucesso cliente réussite client"
   ]
 }
