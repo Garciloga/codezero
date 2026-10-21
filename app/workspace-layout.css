@@ -1,5 +1,7 @@
 /* Authenticated workspaces use the available canvas instead of a centered rail. */
 .vivo-content { container-type:inline-size; }
+.vivo-content .inicio { width:100%;max-width:none;margin-inline:0; }
+.admin-workspace > .grid4 { margin-block-end:24px; }
 .vivo-content .wrap { width:100%;max-width:none;margin-inline:0;padding:24px clamp(16px,2vw,32px) 40px; }
 .vivo-content .vivo-toolbar { max-width:none;margin:0;padding:16px clamp(16px,2vw,32px) 0; }
 .vivo-content .grid2 { grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); }
