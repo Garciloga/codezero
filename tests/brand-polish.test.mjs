@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = (path) => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const layer = read('app/garciloga-pulido-20261021.css');
+const declared = layer.replace(/\/\*[\s\S]*?\*\//g, '');
+const ISO_RING = 'M78.64 19.86A40.5 40.5 0 1 0 62.5 87V67.8A23 23 0 1 1 66.26 32.24Z';
+
+test('the polish layer is the last sheet globals.css imports', () => {
+  const imports = [...read('app/globals.css').matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
+  assert.equal(imports.at(-1), 'garciloga-pulido-20261021.css');
+});
+
+test('only transform and box-shadow animate, and reveals never start transparent', () => {
+  for (const [, value] of declared.matchAll(/transition:\s*([^;]+);/g)) {
+    for (const part of value.split(',')) assert.match(part.trim(), /^(transform|box-shadow)\b/, 'unexpected transition: ' + part.trim());
+  }
+  assert.doesNotMatch(declared, /@keyframes[^{]+\{[^}]*\bopacity\b/);
+  assert.doesNotMatch(declared, /animation:[^;]*\b(forwards|both)\b/);
+  assert.match(layer, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(layer, /forced-colors: active/);
+  assert.match(layer, /@media print/);
+  // White text on the slate sidebar does not move on hover.
+  assert.doesNotMatch(declared, /\.vivo-sidebar nav a[^{,]*:hover[^{]*\{[^}]*transform/);
+});
+
+test('colours derive from Vivo tokens; the only literals are light, shade and the approved logo colours', () => {
+  const hex = [...declared.replace(/url\("data:[^"]+"\)/g, '').matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0].toLowerCase());
+  assert.deepEqual([...new Set(hex)].sort(), ['#000', '#09634d', '#fff']);
+});
+
+test('the approved isotype is used for the mark, the app icons and the hero watermark', () => {
+  assert.ok(read('app/components/brand-mark.tsx').includes(ISO_RING));
+  assert.ok(read('app/components/brand-logo.tsx').includes(ISO_RING));
+  assert.ok(read('app/icon.svg').includes(ISO_RING));
+  assert.ok(layer.includes(ISO_RING), 'hero watermark uses the approved outline');
+  for (const icon of ['app/apple-icon.png', 'public/icon-192.png', 'public/icon-512.png', 'public/icon-maskable-512.png']) assert.ok(fs.statSync(new URL('../' + icon, import.meta.url)).size > 0, icon);
+  const manifest = read('app/manifest.ts');
+  assert.match(manifest, /purpose: "maskable"/);
+  assert.match(read('app/layout.tsx'), /themeColor/);
+});
+
+test('the public footer carries the logotype and every legal and contact link, translated', () => {
+  const footer = read('app/components/public-footer.tsx');
+  assert.match(read('app/(public)/layout.tsx'), /<PublicFooter\/>/);
+  assert.match(footer, /<BrandLogo\/>/);
+  assert.match(footer, /LocalizedContent/);
+  for (const href of ['/news', '/help', '/about', '/programas', '/roadmap', '/terms', '/privacy', '/refunds', '/contact']) assert.ok(footer.includes(`"${href}"`), href);
+  for (const locale of ['en', 'pt', 'fr']) {
+    const dictionary = JSON.parse(read(`lib/localization/${locale}-server.json`));
+    for (const key of ['Explora', 'Ayuda', 'Legal', 'Aprender · Aplicar · Crecer', 'Novedades']) assert.ok(dictionary[key], `${locale}: ${key}`);
+  }
+});

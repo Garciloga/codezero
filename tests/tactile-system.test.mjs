@@ -7,9 +7,9 @@ const layer = read('app/tactile-system-20261011.css');
 const globals = read('app/globals.css');
 const depth = read('app/visual-depth-20261011.css');
 
-test('tactile layer is the last sheet globals.css imports', () => {
+test('tactile layer loads after every earlier layer, followed only by the brand polish layer', () => {
   const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
-  assert.equal(imports.at(-1), 'tactile-system-20261011.css');
+  assert.deepEqual(imports.slice(-2), ['tactile-system-20261011.css', 'garciloga-pulido-20261021.css']);
 });
 
 test('shadows use an ink token that turns black in dark mode instead of the light text colour', () => {
