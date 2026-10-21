@@ -14,7 +14,7 @@ Continúa el release #155 desde main e392c30e. Este cambio implementa los contra
 
 Rutas: /teams/[org]/import, /teams/[org]/departures, /admin/operations/files y /admin/operations/monitoring. Los formularios nuevos de bajas tienen copias ES/EN/PT/FR; importación/recuperación también tienen textos traducidos. El propietario ve recuperación; un administrador común no recibe ese permiso.
 
-Aplicar las cinco migraciones por orden. QA necesitó los prerrequisitos de CRM/Seats que producción ya tenía; se conservó el SQL exacto acotado en supabase/qa. Los triggers privados de QA exigen límites de asientos: el ensayo registra su propio límite sintético sin desactivar controles. La prueba scripts/support-block-qa-transaction.sql hace rollback completo.
+Aplicar las seis migraciones por orden (incluida la corrección del alias del scheduler). QA necesitó los prerrequisitos de CRM/Seats que producción ya tenía; se conservó el SQL exacto acotado en supabase/qa. Los triggers privados de QA exigen límites de asientos: el ensayo registra su propio límite sintético sin desactivar controles. La prueba scripts/support-block-qa-transaction.sql hace rollback completo.
 
 Scheduler Supabase (pg_cron + pg_net + Vault): invitaciones cada 15 min, bajas/renovaciones y monitor cada 5 min, copias diarias. Vercel Hobby conserva cron diario; no se cambia su plan. La credencial nueva está acotada a los callbacks operativos y no se devuelve a clientes; se guarda cifrada en Vault y como variable sensible del proyecto. La activación se realiza solo después de READY y de comprobar autenticación. El corte RLS no depende de la puntualidad del cron. Procesamiento limitado por ejecución; los límites y backoff del proveedor existente se conservan. Un envío aceptado por Resend no equivale a entrega en buzón. No se activa correo ni facturación solo por desplegar.
 
@@ -28,3 +28,16 @@ Scheduler Supabase (pg_cron + pg_net + Vault): invitaciones cada 15 min, bajas/r
 ## Reversión
 
 Revertir el commit de aplicación conserva tablas/evidencia. Pausar los cron nuevos y la ejecución financiera. No borrar eventos ni reactivar miembros como reversión automática. Los datos nuevos de staging/reservas deben conciliarse antes de volver a código que desconozca su significado. Conservar RLS de corte por fecha y buckets privados. Los jobs financieros no se habilitan sin aprobación de sus pruebas.
+
+
+## Verificación productiva y cierre documental · 21/oct/2026
+
+PR #164 integrada en main ada008e7b7520df26b393c969798716af54da0f9. Vercel dpl_BupSUNFtevHqdecRr3dpHE8QduQ1 READY con alias codezero-nine.vercel.app. Build Next/TypeScript completo aprobado; preview previo READY. Se aplicaron las migraciones en ambos proyectos. La primera llamada real del scheduler detectó una ambigüedad entre alias SQL y record PL/pgSQL; la sexta migración la corrige en QA y producción. Tras corregir: monitor y ciclo de vida HTTP 200 desde pg_net, sin timeout. Cuatro trabajos activos. No se cambió el plan Vercel.
+
+Navegador Chromium contra producción mediante gateway local HTTP hacia HTTPS verificado con la CA administrada (sin desactivar TLS): tres logins reales, captura válida normalizada a WebP, propietario/admin permitidos, otra cuenta/anónimo rechazados y denegación con JWT anterior después de degradar admin o suspender propietario PASS. Recuperación rechaza a usuario no propietario. Captura falsa rechazada sin crear ticket. Tickets a 320/360/390/412/1280 px, modos claro y oscuro, sin desbordamiento horizontal PASS. No equivale a WebView físico ni prueba del origen seguro directamente en Chromium.
+
+Storage productivo con evidencia sintética: copia y restauración tras borrar el original con SHA-256 idéntico, sobrescritura rechazada, acceso cruzado a origen/archivo denegado y URL firmada válida seguida de caducidad PASS. El simulacro utiliza el SDK Storage; el worker y sus carreras se validan además en las pruebas específicas. No se atribuye un clic real de propietario en el formulario de restauración. Se eliminaron las tres cuentas y el ticket del ensayo final, y todas las copias de fixture. Consulta posterior: 0 usuarios, 0 tickets y 0 archivos sintéticos restantes. Endpoint de ensayo reemplazado por 410 y verificación JWT obligatoria; no queda capacidad administrativa temporal.
+
+Monitor autenticado: invitationDelivery=false, financialExecution=false, stripeMode=live. El acceso a operaciones está habilitado por rol; el envío de invitaciones y las reducciones financieras no están activados. No se enviaron invitaciones ni se mutaron cobros. Para terminar la activación: configurar/verificar el proveedor de invitaciones existente, ejecutar Stripe Test real antes de cualquier ejecución financiera, y certificar HTTP multiempresa de importación/bajas. Android físico, accesibilidad ampliada, destino de alertas y respaldo independiente permanecen pendientes.
+
+Las seis fichas del bloque A y la imagen vigente de Notion distinguen código desplegado, pruebas realizadas y pendientes. Conservan Por validar; no cambian conteos globales históricos ni el NO-GO de PR #76. La imagen se derivó de la versión más reciente #163, conservando los demás frentes.
