@@ -30,7 +30,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  ] as const;
  return <main className="wrap">
  <div className="nav"><div><span className="pill">{t.financeBadge}</span><h1>{t.financeTitle}</h1><p className="muted">{t.financeIntro}</p></div><a className="btn secondary" href="/admin">{t.center}</a></div>
- <section className="card"><p><a className="btn secondary" href="/internal/finance/finops">Gastos y renovaciones</a> <a className="btn" href="/internal/finance/planning">{forecast.title}</a></p><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">{t.query}</button></form>
+ <section className="card"><p><a className="btn secondary" href="/internal/finance/finops">Gastos y renovaciones</a> <a className="btn" href="/internal/finance/planning">{forecast.title}</a> <a className="btn secondary" href="/internal/finance/cfdi">CFDI y comprobantes</a> <a className="btn secondary" href="/internal/finance/stripe">Conciliación Stripe</a> <a className="btn secondary" href="/internal/finance/alerts">Alertas</a></p><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">{t.query}</button></form>
  {params.created&&<p role="status">{t.saved}</p>}{limited&&<p role="alert">{t.partial}</p>}
  <p><b>{t.taxCaution}</b></p></section>
  <div className="grid grid4">{metrics.map(([label,value])=><div className="card" key={label}><div className="muted">{label}</div><div className="stat">{mxn(value)}</div></div>)}</div>
