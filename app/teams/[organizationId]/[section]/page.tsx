@@ -288,6 +288,9 @@ export default async function TeamSection({
               </button>
             </form>
             <Link prefetch={false} className="btn" href={`/teams/${org}/monthly`}>Reporte mensual</Link>
+            {["owner", "admin"].includes(d.own.role) && (
+              <Link prefetch={false} className="btn secondary" href={`/bi/${org}`}>Business Intelligence</Link>
+            )}
             <a className="btn secondary" href={`/api/teams/${org}/report`}>
               Descargar reporte CSV de mi alcance
             </a>
