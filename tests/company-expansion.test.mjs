@@ -34,6 +34,6 @@ test('all route decisions have distinct localized alternatives; pilot numeric fa
  }
 });
 test('professional route keys and reevaluations refer to unique activities and existing units',()=>{
- const keys=new Set(PROFESSIONAL_ACTIVITIES.map(a=>a.key));assert.equal(keys.size,356);
+ const keys=new Set(PROFESSIONAL_ACTIVITIES.map(a=>a.key));assert.equal(keys.size,400);
  for(const route of PROFESSIONAL_ROUTES){const activities=PROFESSIONAL_ACTIVITIES.filter(a=>a.route===route.key);assert.equal(activities.length,route.key==='grc'?48:44);for(const level of [1,2,3,4])assert.equal(activities.filter(a=>a.key.includes('-unit-')&&a.level===level).length,route.focus.length);assert.equal(activities.filter(a=>a.kind==='capstone').length,1);for(const a of activities.filter(a=>a.reevaluationOf))assert.ok(keys.has(a.reevaluationOf));}
 });
