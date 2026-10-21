@@ -35,7 +35,7 @@ type PageProps = { searchParams: Promise<{ checkout?: string; view?: string }> }
 export default async function Dashboard({ searchParams }: PageProps) {
   const { checkout,view } = await searchParams;
   const account=await accountNavigation();
-  if(account?.organization&&account.organization.role!=="learner"&&view!=="learning")redirect(`/teams/${account.organization.organization_id}/people`);
+  if(view!=="learning")redirect(checkout?'/dashboard?view=learning&checkout='+encodeURIComponent(checkout):'/inicio');
   const team=account?.organization?await organizationView(account.organization.organization_id):null;
   const own=team?.people.find(p=>p.user_id===account?.user.id);
   const supabase = await createServerSupabase();
