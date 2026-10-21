@@ -1,5 +1,7 @@
 import {SIMULATOR_SCENARIOS} from './situation-simulator.ts';
 import {TOOL_LABS} from './tool-labs.ts';
+import {TOOL_LABS_ADVANCED} from './tool-labs-advanced.ts';
+import {ROLE_SKILLS} from './role-skills.ts';
 import {validLocale} from './localization/shared.ts';
 /**
  * Prefills the existing suggestions form when a learner reports an inconsistency in a preview.
@@ -7,7 +9,8 @@ import {validLocale} from './localization/shared.ts';
  */
 const MODULES:Record<string,{label:string;contexts:Record<string,string>}>={
  simulator:{label:'Simulador de situaciones',contexts:Object.fromEntries(SIMULATOR_SCENARIOS.map(s=>[s.key,s.title]))},
- 'tool-labs':{label:'Laboratorios de herramientas',contexts:Object.fromEntries(TOOL_LABS.map(l=>[l.key,l.title]))},
+ 'tool-labs':{label:'Laboratorios de herramientas',contexts:Object.fromEntries([...TOOL_LABS,...TOOL_LABS_ADVANCED].map(l=>[l.key,l.title]))},
+ 'role-skills':{label:'Formación por puesto',contexts:Object.fromEntries(ROLE_SKILLS.map(s=>[s.lab.key,s.lab.title]))},
 };
 export const PREVIEW_FEEDBACK_LABEL='¿Encontraste un error o algo confuso? Avísanos';
 export function previewFeedbackHref(module:string,context:string,locale:string){
