@@ -51,6 +51,10 @@ La cobertura de todas las fuentes arranca el día de la migración: la primera f
 - `npm run typecheck` y `npm run build`.
 - Esquema de producción verificado en solo lectura: columnas y enum `profile_status` compatibles; `codezero_private` existe; ningún objeto BI creado.
 
+## Estado de QA (`garciloga-qa`, 21 octubre 2026)
+
+QA ya tenía la versión preliminar (`schema-review.sql`) de `bi_daily_metrics_v1` y `organization_bi_daily_v1`, sin filas, y **no** tiene `platform_usage_daily` ni `company_seat_orders`. La migración es idempotente sobre esa versión (reemplaza política y vista, añade `refreshed_at` y la FK) y cada conector se omite si falta su tabla fuente: en QA `registered_users`, `daily_active_users`, `activity_events` y `paid_subscriptions` quedarán «Sin datos». Cubierto por `tests/business-intelligence-db-upgrade.test.mjs`.
+
 ## Pasos de activación (requieren aprobación)
 
 1. **QA:** aplicar la migración en `garciloga-qa`, configurar `CRON_SECRET` y ejecutar `curl -H "Authorization: Bearer $CRON_SECRET" https://<qa>/api/cron/bi-refresh`. Repetir la matriz de `qa-preflight.md` con tokens reales.

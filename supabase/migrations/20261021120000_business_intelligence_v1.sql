@@ -6,7 +6,9 @@
 -- GARCILOGA_BI_APPROVED_VIEW=1 until the activation checklist is signed off.
 begin;
 
-create table public.bi_daily_metrics_v1 (
+-- Idempotent over the earlier review candidate (docs/business-intelligence/schema-review.sql),
+-- which some environments already applied.
+create table if not exists public.bi_daily_metrics_v1 (
  organization_id uuid not null references public.organizations(id) on delete cascade,
  day date not null,
  segment text not null,
@@ -24,6 +26,13 @@ create table public.bi_daily_metrics_v1 (
  )),
  constraint bi_nonnegative_check check(value >= 0 and value <= 9007199254740991)
 );
+alter table public.bi_daily_metrics_v1 add column if not exists refreshed_at timestamptz not null default now();
+do $$begin
+ if not exists(select 1 from pg_constraint where conrelid='public.bi_daily_metrics_v1'::regclass and contype='f') then
+  alter table public.bi_daily_metrics_v1 add constraint bi_daily_metrics_v1_organization_fkey
+   foreign key(organization_id) references public.organizations(id) on delete cascade;
+ end if;
+end$$;
 alter table public.bi_daily_metrics_v1 enable row level security;
 alter table public.bi_daily_metrics_v1 force row level security;
 revoke all on public.bi_daily_metrics_v1 from public, anon, authenticated;
@@ -32,7 +41,7 @@ grant all on public.bi_daily_metrics_v1 to service_role;
 
 -- Definer helper avoids depending on the RLS of memberships/organizations/profiles
 -- inside the policy, and only ever answers for the calling user.
-create function codezero_private.bi_can_read_organization(p_org uuid) returns boolean
+create or replace function codezero_private.bi_can_read_organization(p_org uuid) returns boolean
 language sql stable security definer set search_path='' as $$
  select (select auth.uid()) is not null and exists(
   select 1 from public.organization_memberships m
@@ -49,11 +58,12 @@ $$;
 revoke all on function codezero_private.bi_can_read_organization(uuid) from public, anon;
 grant execute on function codezero_private.bi_can_read_organization(uuid) to authenticated, service_role;
 
+drop policy if exists bi_org_admin_select_v1 on public.bi_daily_metrics_v1;
 create policy bi_org_admin_select_v1 on public.bi_daily_metrics_v1
  for select to authenticated
  using (codezero_private.bi_can_read_organization(organization_id));
 
-create view public.organization_bi_daily_v1
+create or replace view public.organization_bi_daily_v1
  with (security_invoker=true, security_barrier=true)
  as select organization_id,day,segment,metric,value from public.bi_daily_metrics_v1;
 revoke all on public.organization_bi_daily_v1 from public, anon, authenticated;
@@ -134,8 +144,10 @@ begin
  snapshot := p_day = today - 1;
  select
   coalesce(bool_or(source='hr' and enabled and covered_from<=p_day),false),
-  coalesce(bool_or(source='usage' and enabled and covered_from<=p_day),false),
-  coalesce(bool_or(source='support' and enabled and covered_from<=p_day),false),
+  coalesce(bool_or(source='usage' and enabled and covered_from<=p_day),false)
+   and to_regclass('public.platform_usage_daily') is not null,
+  coalesce(bool_or(source='support' and enabled and covered_from<=p_day),false)
+   and to_regclass('public.support_tickets') is not null,
   coalesce(bool_or(source='finance' and enabled and covered_from<=p_day),false),
   coalesce(bool_or(source='crm' and enabled and covered_from<=p_day),false)
  into hr,usage,support,finance,crm from public.bi_source_connectors;
@@ -200,7 +212,8 @@ begin
    left join public.bi_finance_payments f on f.organization_id=o.id and f.currency='mxn'
     and f.paid_at>=day_start and f.paid_at<day_end
    where o.active group by o.id;
-  if snapshot then
+  -- A missing source table leaves the metric unknown; statements are only planned when reached.
+  if snapshot and to_regclass('public.company_seat_orders') is not null and to_regclass('public.organization_contracts') is not null then
    insert into pg_temp.bi_values select o.id,'paid_subscriptions',
     (select count(*) from public.company_seat_orders s where s.organization_id=o.id and s.status='active')
     +(select count(*) from public.organization_contracts c where c.organization_id=o.id and c.active and c.valid_until>=day_end)
