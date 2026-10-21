@@ -50,6 +50,9 @@ jobs:
       - name: Mixed role routes database checks
         run: node scripts/mixed-role-db-check.mjs
 
+      - name: CRM, Excel import, seats, retention and closed beta database checks
+        run: node scripts/operations-db-check.mjs
+
       - name: Development plans and notices scope checks
         run: node scripts/growth-db-check.mjs
 

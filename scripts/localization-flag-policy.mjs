@@ -17,5 +17,12 @@ export function translationGate(file,env=process.env){
   'app/admin/curriculum/drafts/next-20261011/page.tsx',
   'app/admin/curriculum/drafts/professional-needs-20261011/page.tsx'
  ].includes(file);
+ // Operations release (CRM, Excel import, licenses, retention, evaluation reports, closed beta)
+ // ships behind GARCILOGA_OPERATIONS_ENABLED / GARCILOGA_CLOSED_BETA in Spanish only. Translate
+ // before enabling for non-Spanish customers; until then report missing EN/PT/FR as warnings.
+ const operationsSpanishOnly=/^lib\/(crm|team-import|seat-lifecycle|retention-alerts|data-lifecycle|evaluation-report|closed-beta|custom-domain|proposed-catalog)\.ts$/.test(file)
+  ||/^app\/(admin\/(crm|beta|operations)|beta|teams\/\[organizationId\]\/(import|licenses|evaluation))\/page\.tsx$/.test(file)
+  ||file==='app/components/enterprise/team-import.tsx';
+ if(operationsSpanishOnly)return 'warning';
  return authoredSpanishOnly?'warning':mixed&&env.CODEZERO_MIXED_ROUTES==='0'?'warning':'error';
 }

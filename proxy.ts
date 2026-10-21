@@ -1,7 +1,11 @@
 import {NextResponse,type NextRequest} from 'next/server';
 import {SUPPORT_COOKIE,openSupport} from './lib/support-session-crypto.mjs';
+import {canonicalRedirect} from './lib/custom-domain';
 export function proxy(request:NextRequest){
- const path=request.nextUrl.pathname;const value=request.cookies.get(SUPPORT_COOKIE)?.value;
+ const path=request.nextUrl.pathname;
+ // Own domain: production *.vercel.app GET/HEAD move to the canonical host; webhooks and APIs never do.
+ const canonical=canonicalRedirect(process.env,{method:request.method,host:request.headers.get('host'),pathname:path,search:request.nextUrl.search});if(canonical)return NextResponse.redirect(canonical,308);
+ const value=request.cookies.get(SUPPORT_COOKIE)?.value;
  if(value&&path!=='/api/admin/users/return'&&path!=='/support-return'){
   const support=openSupport(value,process.env.SUPABASE_SECRET_KEY);
   if(!['GET','HEAD','OPTIONS'].includes(request.method))return NextResponse.json({error:'SUPPORT_READ_ONLY'},{status:403});
