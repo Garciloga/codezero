@@ -9,12 +9,13 @@ import { useEffect, useRef } from "react";
 
 const links = [
   { label: "Sobre Garciloga", href: "/about" },
-  { label: "Cómo funciona", href: "/#como-funciona" },
+  { label: "Cómo funciona", href: "/como-funciona" },
   { label: "Programas", href: "/programas" },
-  { label: "La ruta", href: "/#ruta" },
+  { label: "La ruta", href: "/ruta" },
   { label: "Para empresas", href: "/companies" },
   { label: "Precios", href: "/pricing" },
   { label: "Próximamente", href: "/roadmap" },
+  { label: "Novedades", href: "/news" },
   { label: "Preguntas", href: "/faq" },
 ];
 export default function PublicHeader({ authenticated }: { authenticated: boolean }) {
