@@ -29,11 +29,17 @@ END $$;
 DROP TRIGGER IF EXISTS launch_gate_evidence_no_change ON public.launch_gate_evidence;
 CREATE TRIGGER launch_gate_evidence_no_change BEFORE UPDATE OR DELETE ON public.launch_gate_evidence
  FOR EACH ROW EXECUTE FUNCTION public.launch_gate_evidence_append_only();
+-- Row triggers do not fire on TRUNCATE; block it explicitly.
+DROP TRIGGER IF EXISTS launch_gate_evidence_no_truncate ON public.launch_gate_evidence;
+CREATE TRIGGER launch_gate_evidence_no_truncate BEFORE TRUNCATE ON public.launch_gate_evidence
+ FOR EACH STATEMENT EXECUTE FUNCTION public.launch_gate_evidence_append_only();
 REVOKE ALL ON FUNCTION public.launch_gate_evidence_append_only() FROM PUBLIC, anon, authenticated;
 
 ALTER TABLE public.launch_gate_evidence ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.launch_gate_evidence FROM PUBLIC, anon, authenticated;
+-- Supabase default privileges grant ALL on new public objects, service_role included: reset first.
+REVOKE ALL ON public.launch_gate_evidence FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT, INSERT ON public.launch_gate_evidence TO service_role;
+REVOKE ALL ON SEQUENCE public.launch_gate_evidence_id_seq FROM PUBLIC, anon, authenticated, service_role;
 GRANT USAGE ON SEQUENCE public.launch_gate_evidence_id_seq TO service_role;
 DROP POLICY IF EXISTS "No client access to launch evidence" ON public.launch_gate_evidence;
 CREATE POLICY "No client access to launch evidence" ON public.launch_gate_evidence

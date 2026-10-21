@@ -16,7 +16,10 @@ const rejects = async (promise, pattern) => assert.match(String((await promise.t
 async function setup() {
   const db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
-    grant usage on schema public to anon,authenticated,service_role;`);
+    grant usage on schema public to anon,authenticated,service_role;
+    -- Same default privileges Supabase applies to new public objects.
+    alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
+    alter default privileges in schema public grant all on sequences to anon,authenticated,service_role;`);
   await db.exec(sql);
   await db.exec(sql); // idempotent re-apply
   return db;
@@ -43,7 +46,9 @@ test('launch evidence draft: service role appends, clients are denied, history i
     // service_role has no UPDATE/DELETE grant; the trigger also stops the table owner.
     await rejects(db.query(`update public.launch_gate_evidence set status='fail'`), /permission denied/);
     await rejects(db.query(`delete from public.launch_gate_evidence`), /permission denied/);
+    await rejects(db.query(`truncate public.launch_gate_evidence`), /permission denied/);
     await db.exec('reset role');
+    await rejects(db.query(`truncate public.launch_gate_evidence`), /LAUNCH_EVIDENCE_APPEND_ONLY/);
     await rejects(db.query(`update public.launch_gate_evidence set status='fail'`), /LAUNCH_EVIDENCE_APPEND_ONLY/);
     await rejects(db.query(`delete from public.launch_gate_evidence`), /LAUNCH_EVIDENCE_APPEND_ONLY/);
     await db.exec('set role service_role');
@@ -56,6 +61,7 @@ test('launch evidence draft: service role appends, clients are denied, history i
       await db.exec(`reset role; set role ${role}`);
       await rejects(db.query('select * from public.launch_gate_evidence'), /permission denied/);
       await rejects(insert(db, {...rows[0], recorded_at: '2026-10-21T11:00:00Z'}), /permission denied/);
+      await rejects(db.query(`select nextval('public.launch_gate_evidence_id_seq')`), /permission denied/);
     }
   } finally {
     await db.close();
