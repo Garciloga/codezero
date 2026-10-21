@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../../lib/operation-observability";
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {boundedForm} from '../../../../../lib/bounded-form';
@@ -9,7 +10,7 @@ import {readSpreadsheet,SpreadsheetError,SPREADSHEET_LIMITS} from '../../../../.
 import {previewTeamImport,importReady} from '../../../../../lib/team-import';
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 /** ENT-IMPORT-01. Preview and commit both re-read the uploaded file: rows from the browser are never trusted. */
-export async function POST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
+async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
  const {organizationId:org}=await params;
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return json({error:'FORBIDDEN'},403);
  const session=await operationsCompany(org);if(!session)return json({error:'NOT_FOUND'},404);
@@ -30,3 +31,5 @@ export async function POST(req:Request,{params}:{params:Promise<{organizationId:
  let queued=0;for(const row of created)if(await deliverCompanyInvitation(row.invitation,session.user.id)==='queued')queued++;
  return json({created:created.length,queued,prepared:created.length-queued});
 }
+
+export const POST=observeOperation("invitation",handlePOST,true);

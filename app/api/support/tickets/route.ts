@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import { NextResponse } from "next/server";
 import { randomUUID, createHash } from "node:crypto";
 import { isSupportModule } from "../../../../lib/support-modules.mjs";
@@ -14,7 +15,7 @@ const categories = new Set([
   "cuenta","aprendizaje","facturacion","tutor_ia","certificado","privacidad","tecnico","otro",
 ]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -137,3 +138,5 @@ export async function POST(req: Request) {
   }
   return NextResponse.redirect(new URL(`/help/tickets/${ticketId}?created=1`, req.url), 303);
 }
+
+export const POST=observeOperation("ticket",handlePOST,true);

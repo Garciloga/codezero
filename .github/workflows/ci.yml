@@ -86,6 +86,9 @@ jobs:
       - name: Translation coverage
         run: node scripts/localization-audit.mjs
 
+      - name: Operations monitoring and private photo permissions
+        run: node scripts/operation-monitor-db-check.mjs
+
       - name: Support workflow database checks
         run: node scripts/support-workflow-db-check.mjs
 

@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../../lib/operation-observability";
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {boundedForm} from '../../../../../lib/bounded-form';
@@ -9,7 +10,7 @@ import {validImportEmail,IMPORT_ROLES} from '../../../../../lib/team-import';
 const REASONS=['left_company','role_change','other'];
 const KNOWN=['SELF','OWNER','INACTIVE','SUCCESSOR_INVALID','SEAT_LIMIT','ALREADY_MEMBER','INVITATION_EXISTS','INVALID_MANAGER','HIERARCHY_CYCLE'];
 /** BILL-SEAT-01 · LIC-02 · OFF-01: offboarding, reassignment and releasing reserved seats. */
-export async function POST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
+async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
  const {organizationId:org}=await params;
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
  const session=await operationsCompany(org);if(!session)return new Response(null,{status:404});
@@ -33,3 +34,5 @@ export async function POST(req:Request,{params}:{params:Promise<{organizationId:
  const code=result.error?KNOWN.find(c=>result.error?.message?.includes(c))??'FAILED':'saved';
  return NextResponse.redirect(new URL(`/teams/${org}/licenses?result=${code}`,process.env.NEXT_PUBLIC_APP_URL??req.url),303);
 }
+
+export const POST=observeOperation("team",handlePOST,true);

@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../../../lib/operation-observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "../../../../../../lib/supabase-server";
 import { createAdminSupabase, requireAdmin } from "../../../../../../lib/admin";
@@ -8,7 +9,7 @@ import { boundedForm, FORM_LIMIT_BYTES } from "../../../../../../lib/bounded-for
 const statuses = new Set(["open","in_progress","waiting_user","resolved","closed"]);
 const priorities = new Set(["low","normal","high","urgent"]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -50,3 +51,5 @@ export async function POST(req: Request) {
   if (error) return NextResponse.json({ error: "UPDATE_FAILED" }, { status: 500 });
   return NextResponse.redirect(new URL("/admin?ticket=updated", req.url), 303);
 }
+
+export const POST=observeOperation("ticket",handlePOST,true);

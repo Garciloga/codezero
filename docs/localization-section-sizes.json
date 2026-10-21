@@ -5,7 +5,7 @@
     "public": 167581,
     "learning": 206616,
     "teams": 120016,
-    "admin": 193049,
+    "admin": 193068,
     "help": 182122
   },
   "pt": {
@@ -14,7 +14,7 @@
     "public": 173661,
     "learning": 214265,
     "teams": 124328,
-    "admin": 199997,
+    "admin": 200017,
     "help": 188470
   },
   "fr": {
@@ -23,7 +23,7 @@
     "public": 180437,
     "learning": 223330,
     "teams": 129144,
-    "admin": 208414,
+    "admin": 208434,
     "help": 196340
   }
 }
