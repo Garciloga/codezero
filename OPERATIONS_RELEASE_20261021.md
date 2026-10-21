@@ -16,6 +16,13 @@ Todo queda **apagado** hasta activar `GARCILOGA_OPERATIONS_ENABLED=1` (y `GARCIL
 | **Beta cerrada 10–20 alumnos (meta 2 nov)** | Invitación por correo (tope de 20 en SQL), consentimiento obligatorio, retiro voluntario, comentarios con calificación (10 por día), indicador de preparación hacia la meta. | `/admin/beta`, `/beta` |
 | **Propuesto** | 14 módulos, 4 cursos/detector, 3 complementos para empresas, App iOS y otros quedan como catálogo interno **no publicado ni vendible** (`lib/proposed-catalog.ts`). | `/admin/operations` |
 
+## Estado en producción (21 oct 2026)
+
+- Supabase producción: aplicadas como `operations_1_crm`, `operations_2a_invitation_columns`, `operations_2b_import_function`, `operations_2c_seat_events`, `operations_3a_retention_alerts` y `operations_3b_closed_beta` (mismo SQL que la migración del repo, dividido en partes).
+- **Pendiente**: `supabase/manual/20261021_operations_pending.sql` (bajas/reasignación de asientos y purga LIF-01). El conector de Supabase exige confirmación humana para SQL con borrados; ejecutarlo en SQL Editor.
+- Vercel producción: `GARCILOGA_OPERATIONS_ENABLED=1` y `GARCILOGA_CLOSED_BETA=1` configuradas. **Pendiente**: `CRON_SECRET`.
+- Security Advisor: sin hallazgos nuevos salvo el aviso informativo esperado de RLS sin políticas en tablas solo de servidor.
+
 ## Activación (en orden)
 
 1. Aplicar la migración en Supabase (revisar primero con `node scripts/operations-db-check.mjs`, que la ejecuta en PostgreSQL desechable: 13 comprobaciones).
