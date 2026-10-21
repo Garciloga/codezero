@@ -78,7 +78,6 @@ html[data-design="vivo"] .public-header {
     backdrop-filter: saturate(1.6) blur(16px);
   }
 }
-@media (min-width: 640px) { html[data-design="vivo"] .public-brand .brand-logo { height: 1.55em; } }
 /* Navigation links: a coral stroke draws in under the link you point at or are on. */
 html[data-design="vivo"] .public-desktop-nav a { position: relative; border-radius: 10px; }
 html[data-design="vivo"] .public-desktop-nav a::after {
@@ -96,8 +95,8 @@ html[data-design="vivo"] .public-desktop-nav a::after {
 html[data-design="vivo"] .public-desktop-nav a:is(:hover, [aria-current="page"])::after { transform: scaleX(1); }
 html[data-design="vivo"] .public-desktop-nav a[aria-current="page"] { color: var(--vivo-primary); font-weight: 600; }
 html[data-design="vivo"] .public-desktop-nav a:hover { background: transparent; }
-html[data-design="vivo"] .public-auth > a:not(.btn) { padding-inline: 10px; border-radius: 999px; font-weight: 600; }
-html[data-design="vivo"] .public-auth > a:not(.btn):hover { background: var(--vivo-soft); }
+/* No extra padding here: the desktop header fits brand, nine links, language and account on one row with none to spare. */
+html[data-design="vivo"] .public-auth > a:not(.btn):hover { text-decoration: underline; text-underline-offset: 4px; }
 /* The phone menu opens as a floating sheet that drops in from the summary. */
 html[data-design="vivo"] .public-mobile-menu summary { border-radius: 999px; box-shadow: var(--brillo), var(--relieve-1); background: var(--vivo-surface); }
 html[data-design="vivo"] .public-mobile-menu .menu-chevron { display: inline-block; transition: transform var(--mov-medio) var(--curva-salida); }
