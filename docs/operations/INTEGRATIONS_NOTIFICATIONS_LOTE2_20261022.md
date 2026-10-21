@@ -16,7 +16,7 @@ El Lote 2 crea una infraestructura común para ejecutar procesos y enviar avisos
 
 ## Configuración en producción
 
-`RESEND_API_KEY` es una clave solo de envío. `RESEND_WEBHOOK_SECRET` corresponde al webhook registrado para los eventos sent, delivered, delivery_delayed, bounced y complained. `GARCILOGA_FINANCE_ALERT_EMAIL=1`. El destino temporal es el correo dueño de la cuenta Resend y el remitente es `onboarding@resend.dev`, el modo de pruebas de Resend, hasta verificar el dominio propio. `STRIPE_SECRET_KEY` no está configurada en producción, así que la importación diaria de Stripe informa «not_configured».
+`RESEND_API_KEY` es una clave solo de envío. `RESEND_WEBHOOK_SECRET` corresponde al webhook registrado para los eventos sent, delivered, delivery_delayed, bounced y complained. `GARCILOGA_FINANCE_ALERT_EMAIL=1`. El destino temporal es el correo dueño de la cuenta Resend y el remitente es `onboarding@resend.dev`, el modo de pruebas de Resend, hasta verificar el dominio propio. La primera ejecución en producción (22 oct) completó `finance.daily`, con la importación de Stripe en «completed», y `notify.dispatch` sin errores.
 
 ## Validación
 
