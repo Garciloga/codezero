@@ -51,5 +51,5 @@ export default async function RoleSkillsPage({searchParams}:{searchParams:Promis
    <p className="muted">{copy.competencies}: {skill.competencies.map(k=>t(COMPETENCIES[k])).join(" · ")}</p>
    <ToolLabPlayer lab={lab} cells={cells} copy={labCopy} organizationId={org} progress={p?{attempts:p.attempts,best:p.best_correct,total:p.total,mastered:p.mastered}:null}
     report={{label:t(PREVIEW_FEEDBACK_LABEL),href:previewFeedbackHref("role-skills",skill.lab.key,locale)}}/></section>;})}
-  <LocalizedContent><p><Link className="btn secondary" href="/tool-labs">Laboratorios de herramientas</Link></p></LocalizedContent></main>;
+  <LocalizedContent><p><Link className="btn secondary" href={`/growth${org?`?organization_id=${org}`:""}`}>Desarrollo profesional</Link> <Link className="btn secondary" href="/tool-labs">Laboratorios de herramientas</Link></p></LocalizedContent></main>;
 }

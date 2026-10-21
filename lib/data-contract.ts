@@ -14,6 +14,7 @@ const RULES:Rule[]=[
  {match:/^public\.(organization_bi_daily_v1|bi_daily_metrics_v1)$/,c:{domain:'analytics',pii:'none',role:'derived',retention:R.company}},
  {match:/^public\.(bi_refresh_runs|bi_source_connectors)$/,c:{domain:'analytics',pii:'none',role:'log',retention:R.log}},
  {match:/^public\.bi_finance_payments$/,c:{domain:'finance',pii:'financial',role:'derived',retention:R.fiscal}},
+ {match:/^public\.onboarding_milestone_confirmations$/,c:{domain:'companies',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(organizations|organization_.*|company_.*)$/,c:{domain:'companies',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(crm_.*|retention_alerts|client_data_requests)$/,c:{domain:'crm',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(finance_mutations_v2|finance_stripe_sync_runs)$/,c:{domain:'finance',pii:'none',role:'log',retention:R.fiscal}},

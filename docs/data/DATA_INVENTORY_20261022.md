@@ -1,6 +1,6 @@
 # DAT-01 · Inventario de datos de la plataforma
 
-Foto de **codezero (production)** del 2026-10-22. 143 relaciones clasificadas por dominio, responsable, nivel de datos personales, rol y retención. Método: pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración..
+Foto de **codezero (production)** del 2026-10-22. 144 relaciones clasificadas por dominio, responsable, nivel de datos personales, rol y retención. Método: pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración. Lote 6 (23 oct): se agregó public.onboarding_milestone_confirmations..
 
 Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.test.mjs` falla si aparece una tabla sin clasificar, sin RLS, expuesta sin sesión o escribible por clientes donde no corresponde.
 
@@ -12,7 +12,7 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | assessment | 13 | 11 | Calidad académica |
 | billing | 9 | 7 | Finanzas |
 | community | 6 | 6 | Calidad académica |
-| companies | 18 | 18 | Customer Success |
+| companies | 19 | 19 | Customer Success |
 | crm | 7 | 7 | Ventas |
 | finance | 14 | 12 | Finanzas |
 | identity | 16 | 16 | Owner · Seguridad |
@@ -60,6 +60,7 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | Certificados y diplomas 30 días | `certificates`, `issued_block_diplomas` | registro manual |
 | Intentos de laboratorio 30 días | `activity_attempts` | registro manual |
 | Dominio en laboratorios 30 días | `activity_attempts` | registro manual |
+| Hitos de onboarding confirmados 30 días | `onboarding_milestone_confirmations` | registro manual |
 | Tickets abiertos | `support_tickets` | registro manual |
 | Tickets nuevos 7 días | `support_tickets` | registro manual |
 | Trabajos sin completar | `ops_jobs` | ≤ 1 h |
@@ -116,6 +117,7 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | `company_reserved_seats` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (1) | no / no | denegada |
 | `company_seat_events` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (1) | no / no | denegada |
 | `company_seat_orders` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (6) | no / sí | denegada |
+| `onboarding_milestone_confirmations` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (1) | no / sí | denegada |
 | `organization_contracts` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (6) | no / no | denegada |
 | `organization_invitations` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (6) | no / no | denegada |
 | `organization_memberships` | companies | Personales | Fuente de verdad | Mientras el contrato esté vigente + 1 año | sí (6) | no / sí | denegada |
