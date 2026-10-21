@@ -9,3 +9,4 @@
 .finops-page td{overflow-wrap:anywhere}
 .finops-page details form{margin-top:14px}
 @media(max-width:600px){.finops-page h1{font-size:clamp(26px,7vw,36px)}.finops-page .stat{font-size:clamp(24px,6vw,34px)}.finops-page .card{padding:18px}.finops-page form{max-width:100%}}
+.finops-page table.wide{min-width:820px}.finops-page td ul{margin:6px 0;padding-left:18px}
