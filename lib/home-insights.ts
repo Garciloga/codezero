@@ -1,3 +1,4 @@
+import {reviewedLearningComparison} from './reviewed-learning-comparison.ts';
 import {competencyProfile, type CompetencyEvidence, type JobProfile, type CompetencyKey} from './competency-matrix.ts';
 import {goalProgress, type DevelopmentPlan} from './development-plan.ts';
 import {assignedProgressSummary} from './home-dashboard.ts';
@@ -47,7 +48,7 @@ export function homeInsights(input:HomeInput, filters:HomeFilters={}) {
       const valid=at.competencies.filter(c=>c.count>=3&&(!filters.competency||c.key===filters.competency));
       return {at:cutoff.toISOString(),level:valid.length?Math.round(valid.reduce((n,c)=>n+c.level,0)/valid.length*100)/100:null,count:valid.length};
     }).filter(point=>Date.parse(point.at)>=since);
-    return {...p,competencies,strengths,gaps,tasks,pending,overdue,completed,started,goals,reasons,timeline,
+    return {...p,comparison:reviewedLearningComparison(history,p.user_id,input.organizationId,end),competencies,strengths,gaps,tasks,pending,overdue,completed,started,goals,reasons,timeline,
       total:tasks.length,percent:progressError||!tasks.length?null:Math.round(completed/tasks.length*100),
       state:progressError?'error':!tasks.length?'unassigned':!started?'not_started':'measured',
       updatedAt:history.map(e=>e.observed_at).concat(input.results.filter(e=>e.user_id===p.user_id&&Date.parse(e.observed_at)<=end).map(e=>e.observed_at)).sort().at(-1)??null};
