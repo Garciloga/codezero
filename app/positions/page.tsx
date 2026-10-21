@@ -1,3 +1,5 @@
+import PositionExamDebrief from "../components/position-exam-debrief";
+import {buildPositionAssessmentDebrief} from "../../lib/position-assessment-debrief";
 import Link from 'next/link';
 import {redirect,notFound} from 'next/navigation';
 import {randomUUID} from 'node:crypto';
@@ -30,6 +32,7 @@ export default async function Positions({searchParams}:{searchParams:Promise<{or
  const own=positionProgram(a.position),ownProgress=own?state.progress[own.key]:null;
  const unlocked=!a.required||a.level<=1||Boolean(ownProgress?.passed.has(a.level-1)),lessonsReady=(own?.lessons??[]).filter(l=>l.level===a.level).every(l=>state.completed.has(l.key));
  const needsProject=Boolean(own?.projects.some(p=>p.level===a.level));
+ const debrief=latest?.key===a.key&&own?buildPositionAssessmentDebrief(a,latest.answers,own.lessons,locale):null;
  const canSubmit=(a.type==='diagnostic'||entitled)&&unlocked&&(a.type!=='exam'||(lessonsReady&&(!needsProject||Boolean(ownProgress?.projects.has(a.level)))));
  return <section className="card" key={a.key}><span className="pill">{a.type==='diagnostic'?s.diagnostic:a.type==='optional'?s.optional:s.level+' '+a.level}</span><h2>{title(a)}</h2>{a.type==='lesson'&&<><h3>{s.focus}</h3><p>{s.focusNote}</p><p><b>{title(a)}</b> · {application?.task??t(a.source.task)}</p><h3>{s.focus}</h3><p>{application?.case??t(a.source.example)}</p>{application&&<><h3>{s.rubric}</h3><p>{application.rule}</p><p>{application.evidence}</p></>}<h3>{s.process}</h3><p>{t(a.source.lesson)}</p><h3>{s.steps}</h3>{application&&<p>{application.process}</p>}<ol>{[s.step1,s.step2,s.step3].map(x=><li key={x}>{x}</li>)}</ol></>}
  {a.type==='project'&&<>{a.level===15&&<><h3>{s.finalRequired}</h3><ol>{s.finalCriteria.map(rule=><li key={rule}>{rule}</li>)}</ol><p>{s.finalApproval}</p><p>{ownProgress?.projects.has(15)?s.finalPassed:s.finalPending}</p><p>{s.finalPortfolio}</p></>}<p>{a.brief?a.brief[locale]:a.level===8?s.project1:s.project2}</p><p>{s.projectNote}</p><h3>{s.rubric}</h3><ul>{a.source.rubric.map(r=><li key={r}>{t(r)}</li>)}</ul>{!a.brief&&<p>{t(a.source.task)}</p>}</>}
@@ -37,6 +40,7 @@ export default async function Positions({searchParams}:{searchParams:Promise<{or
  {a.type==='optional'&&<><p>{application?.process??t(a.source.lesson)}</p><p>{application?.task??t(a.source.task)}</p><p>{s.optional}</p></>}
  {canSubmit?<form action="/api/positions" method="post"><input type="hidden" name="action" value="submit"/><input type="hidden" name="item" value={a.key}/><input type="hidden" name="request_id" value={randomUUID()}/>{org&&<input type="hidden" name="organization_id" value={org}/>}<input type="hidden" name="assistance" value="guided"/>{questions.map((q,i)=><fieldset key={i}><legend>{a.type==='lesson'?s.exercise+' '+(i+1):i+1}. {application?q.prompt:t(q.prompt)}</legend>{q.options.map((o,n)=><label key={n} style={{display:'block'}}><input type="radio" required name={'q_'+i} value={n}/>{application?o:t(o)}</label>)}</fieldset>)}{a.type!=='exam'&&a.type!=='diagnostic'&&<><label>{s.draft}<textarea name="draft" rows={8} minLength={a.type==='project'?300:120} maxLength={24000} required placeholder={application?.template??t(a.source.template)}/></label><details><summary>{s.example}</summary><p>{application?.example??t(a.source.example)}</p><p style={{whiteSpace:'pre-wrap'}}>{application?.template??t(a.source.template)}</p></details></>}<button className="btn">{a.type==='exam'?s.exam:s.submit}</button></form>:<p>{!entitled?t('Este curso práctico está incluido en Pro y Enterprise, con examen y certificado sin cargo adicional al aprobar.'):!unlocked?s.locked:s.projectNote}</p>}
  {latest?.key===a.key&&<div role="status"><h3>{s.feedback}</h3><ul>{questions.map((q,i)=><li key={i}>{latest.answers[i]===q.correct?'✓':'↻'} {application?q.feedback:t(q.feedback)}</li>)}</ul></div>}
+ {debrief&&<PositionExamDebrief report={debrief} locale={locale} organizationId={org} translateCompetency={t}/>}
  <h3>{t('Competencias')}</h3><ul>{a.source.competencies.map(k=><li key={k}>{t(COMPETENCIES[k])}</li>)}</ul><ul>{a.source.sourceUrls.map(url=><li key={url}><a href={url} rel="noreferrer" target="_blank">{s.reference}</a></li>)}</ul>
  </section>;
  };

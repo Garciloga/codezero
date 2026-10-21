@@ -7,7 +7,7 @@ export const CHECKPOINTS=[
  {day:90,key:'mastery',label:'Día 90 · Dominio',goal:'80 % completado, promedio de 75 o más y sin correcciones abiertas.',minCompletion:0.8,minScore:75,minCompleted:1},
 ] as const;
 export type CheckpointKey=typeof CHECKPOINTS[number]['key'];
-export type CheckpointStatus='pending'|'met'|'not_met'|'no_data';
+export type CheckpointStatus='pending'|'met'|'not_met'|'no_data'|'insufficient_evidence';
 export type ReportAssignment={user_id:string;activity_key:string;competency:string;created_at:string};
 export type ReportEvidence={user_id:string;activity_key:string;completed:boolean;score:number|null;observed_at:string};
 export type ReportError={user_id:string;activity_key:string};
@@ -18,7 +18,8 @@ const average=(xs:number[])=>xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.len
 
 export function personPlan(member:ReportMember,assignments:ReportAssignment[],evidence:ReportEvidence[],errors:ReportError[],now=Date.now()){
  const tasks=assignments.filter(a=>a.user_id===member.user_id);
- const start=tasks.length?Math.min(...tasks.map(t=>Date.parse(t.created_at))):null;
+ const starts=tasks.map(t=>Date.parse(t.created_at));
+ const start=starts.length&&starts.every(Number.isFinite)?Math.min(...starts):null;
  const results=new Map(evidence.filter(e=>e.user_id===member.user_id).map(e=>[e.activity_key,e]));
  const openErrors=new Set(errors.filter(e=>e.user_id===member.user_id).map(e=>e.activity_key));
  const elapsed=start==null?null:Math.floor((now-start)/DAY);
@@ -29,7 +30,8 @@ export function personPlan(member:ReportMember,assignments:ReportAssignment[],ev
   const scores=done.map(t=>results.get(t.activity_key)?.score).filter(validScore);
   const completion=due.length?done.length/due.length:null,score=average(scores);
   if(now<cutoff)return {key:c.key,label:c.label,goal:c.goal,status:'pending' as CheckpointStatus,completion,score};
-  const ok=done.length>=c.minCompleted&&(c.minCompletion==null||(completion??0)>=c.minCompletion)&&(c.minScore==null||score==null||score>=c.minScore)&&(c.key!=='mastery'||!due.some(t=>openErrors.has(t.activity_key)&&!results.get(t.activity_key)?.completed));
+  if(c.minScore!=null&&done.length>=c.minCompleted&&(c.minCompletion==null||(completion??0)>=c.minCompletion)&&score==null)return {key:c.key,label:c.label,goal:c.goal,status:'insufficient_evidence' as CheckpointStatus,completion,score};
+  const ok=done.length>=c.minCompleted&&(c.minCompletion==null||(completion??0)>=c.minCompletion)&&(c.minScore==null||(score!=null&&score>=c.minScore))&&(c.key!=='mastery'||!due.some(t=>openErrors.has(t.activity_key)&&!results.get(t.activity_key)?.completed));
   return {key:c.key,label:c.label,goal:c.goal,status:(ok?'met':'not_met') as CheckpointStatus,completion,score};
  });
  const completedAll=tasks.filter(t=>results.get(t.activity_key)?.completed);
@@ -52,16 +54,20 @@ export function postPlanReport(plans:PersonPlan[]){
  if(paceRate!=null&&paceRate<60)recommendations.push('El ritmo del día 30 es bajo: reduce asignaciones simultáneas o reserva tiempo de estudio.');
  if(competencies.length&&competencies[competencies.length-1].score<70)recommendations.push(`Asigna refuerzo en «${competencies[competencies.length-1].name}», la competencia con menor promedio.`);
  const pendingFixes=finished.reduce((n,p)=>n+p.openErrors,0);if(pendingFixes)recommendations.push(`Hay ${pendingFixes} correcciones abiertas: cierra la revisión antes de certificar.`);
- if(!recommendations.length&&finished.length)recommendations.push('El grupo cumplió el plan: considera asignar la siguiente ruta o un proyecto integrador.');
+ if(!recommendations.length&&finished.length)recommendations.push(finished.every(p=>p.checkpoints.every(c=>c.status==='met'))?'El grupo cumplió el plan: considera asignar la siguiente ruta o un proyecto integrador.':'Revisa los objetivos pendientes o la evidencia insuficiente antes de cerrar el plan.');
  return {people:plans.length,finished:finished.length,inProgress:plans.length-finished.length,rates:{start:startRate,pace:paceRate,mastery:masteryRate},
   score:average(finished.map(p=>p.score).filter(validScore)),competencies,recommendations};
 }
 
 const csvCell=(v:unknown)=>{const s=v==null?'':String(v);const safe=/^[=+\-@\t\r]/.test(s)?"'"+s:s;return /[";\n\r]/.test(safe)?'"'+safe.replaceAll('"','""')+'"':safe;};
-const STATUS_LABEL:Record<CheckpointStatus,string>={pending:'Pendiente',met:'Cumplido',not_met:'No cumplido',no_data:'Sin asignaciones'};
+const STATUS_LABEL:Record<CheckpointStatus,string>={pending:'Pendiente',met:'Cumplido',not_met:'No cumplido',no_data:'Sin fecha de inicio válida',insufficient_evidence:'Evidencia insuficiente'};
 export const checkpointLabel=(s:CheckpointStatus)=>STATUS_LABEL[s];
 export function evaluationCsv(plans:PersonPlan[]){
  const head=['Persona','Puesto','Inicio del plan','Días transcurridos','Asignadas','Completadas','Promedio','Correcciones abiertas',...CHECKPOINTS.map(c=>c.label)];
  const rows=plans.map(p=>[p.display_name,p.job_title,p.start?.slice(0,10),p.elapsedDays,p.assigned,p.completed,p.score,p.openErrors,...p.checkpoints.map(c=>STATUS_LABEL[c.status])]);
  return '﻿'+[head,...rows].map(r=>r.map(csvCell).join(';')).join('\r\n')+'\r\n';
 }
+
+
+
+
