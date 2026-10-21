@@ -43,12 +43,19 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
 
    const entryQuery=`select public.finance_create_manual_entry(
       $1::date,$2::text,$3::text,$4::numeric,$5::numeric,$6::numeric,
-      $7::boolean,$8::text,$9::numeric,$10::numeric,$11::uuid) as id`;
+      $7::boolean,$8::text,$9::numeric,$10::numeric,$11::uuid,$12::uuid) as id`;
+   const entryKey='00000000-0000-4000-8000-000000000021';
    const args=['2026-10-11','expense','Prueba honorarios',1000,0.16,160,true,
-              'professional_general',100,106.67,sampleUser];
+              'professional_general',100,106.67,sampleUser,entryKey];
    const create=await db.query(entryQuery,args);
    assert.match(create.rows[0].id,/^[0-9a-f-]{36}$/);
    assert.equal(await count(db,'finance_entries'),1);
+   // Same key and payload: a resubmitted form returns the original entry, no duplicate.
+   assert.equal((await db.query(entryQuery,args)).rows[0].id,create.rows[0].id);
+   assert.equal(await count(db,'finance_entries'),1);
+   // Same key, different payload: rejected instead of silently reusing the key.
+   await assert.rejects(()=>db.query(entryQuery,[...args.slice(0,3),2000,...args.slice(4)]),/IDEMPOTENCY_CONFLICT/);
+   await assert.rejects(()=>db.query(entryQuery,[...args.slice(0,11),null]),/ACTOR_OR_KEY_REQUIRED/);
    assert.equal((await db.query("select count(*)::int n from public.admin_audit_log where action='finance_entry_manual_created'")).rows[0].n,1);
 
    // Force audit failure. A financial entry must not persist without its audit.
@@ -57,7 +64,7 @@ test('draft financial migrations: real PostgreSQL transactions, idempotency and 
     create trigger audit_failure before insert on public.admin_audit_log
     for each row when (new.action='finance_entry_manual_created')
     execute function public.reject_finance_audit();`);
-   await assert.rejects(()=>db.query(entryQuery,[...args.slice(0,2),'Otra entrada',...args.slice(3)]));
+   await assert.rejects(()=>db.query(entryQuery,[...args.slice(0,2),'Otra entrada',...args.slice(3,11),'00000000-0000-4000-8000-000000000022']));
    assert.equal(await count(db,'finance_entries'),1);
    await db.exec('drop trigger audit_failure on public.admin_audit_log; drop function public.reject_finance_audit();');
 

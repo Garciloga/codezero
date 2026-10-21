@@ -14,11 +14,8 @@ export function isTrustedBrowserRequest(req: Request) {
     } catch {}
   }
 
-  const forwardedHost = req.headers.get("x-forwarded-host");
-  const forwardedProto = req.headers.get("x-forwarded-proto") ?? "https";
-  if (forwardedHost) {
-    allowed.add(`${forwardedProto}://${forwardedHost}`);
-  }
+  // x-forwarded-host/proto arrive with the request and may be client-controlled,
+  // so they are never reflected into the allowlist (issue #136).
 
   return allowed.has(origin);
 }
