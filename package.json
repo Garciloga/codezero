@@ -12,7 +12,8 @@
     "audit:curriculum": "node scripts/audit-published-positions.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:database": "node scripts/workspace-db-check.mjs && node scripts/practice-progress-db-check.mjs",
-    "prebuild": "node scripts/localization-sections.mjs"
+    "prebuild": "node scripts/localization-sections.mjs",
+    "test:bi-concurrency": "node scripts/bi-db-concurrency-check.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

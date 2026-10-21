@@ -237,3 +237,7 @@ Para el modo real `source.ts` pide `count:'exact'` en **cada página** de la vis
 **Verificación:** 36/36 pruebas aisladas del motor y 5/5 controles estáticos de calidad de la interfaz. Se incorporaron pruebas que distinguen cobertura parcial en el período actual y completo en el anterior, además de datos simulados totalmente cubiertos. No se ha ejecutado `node --test`, `tsc`, `next build` ni E2E autenticado desde un checkout real, por ausencia del checkout completo; no atribuir esas certificaciones al ciclo.
 
 **Aislamiento:** sin DDL en Supabase QA, sin acceso Stripe Live, sin merge ni despliegue. Sigue pendiente la vista BI v1 bajo RLS comprobado y su productor con fuentes certificadas.
+
+## Cierre productivo — 21 octubre 2026
+
+Integrada la rama en `ccr-5347f004-ajtr4q` sobre `main` actual. Entregados: migración `20261021120000_business_intelligence_v1.sql`, productor diario idempotente y serializado, worker `/api/cron/bi-refresh` con `CRON_SECRET`, cron de Vercel 00:20 UTC, conectores RR. HH., uso, soporte, finanzas (ledger Stripe) y CRM (registrado, apagado hasta que existan sus tablas), traducciones del tablero y acceso desde el panel de empresa. Verificado con la suite completa, typecheck, build Next 16, PGlite (RLS multiempresa) y PostgreSQL 16 real (concurrencia). Pendiente solo lo que requiere aprobación: aplicar la migración en QA/producción, definir `CRON_SECRET` y activar `GARCILOGA_BI_APPROVED_VIEW`. Ver `production-runbook.md`.

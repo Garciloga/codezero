@@ -10,5 +10,11 @@
       "fix/runtime-production-url": false,
       "release/notion-suggestions-20261008": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/bi-refresh",
+      "schedule": "20 0 * * *"
+    }
+  ]
 }
