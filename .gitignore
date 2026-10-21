@@ -18,3 +18,6 @@ lib/localization/.extension-cache-*.json
 
 # Generated dictionaries; rebuilt from audited source catalogs
 lib/localization/sections/
+
+# Local release gate evidence (per SHA, never committed)
+.launch-evidence/
