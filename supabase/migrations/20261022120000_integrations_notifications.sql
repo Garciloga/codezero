@@ -115,11 +115,16 @@ begin
 end $$;
 
 -- ── F8 · Avisos ──────────────────────────────────────────────────────────────
+-- Suppressions are lifted, never deleted: each row keeps when and who lifted it.
 create table public.notification_suppressions(
- email text primary key check(email=lower(email) and length(email) between 3 and 254),
+ id uuid primary key default gen_random_uuid(),
+ email text not null check(email=lower(email) and length(email) between 3 and 254),
  reason text not null check(reason in('bounce','complaint','manual')),
- source_event text,created_at timestamptz not null default now()
+ source_event text,created_at timestamptz not null default now(),
+ lifted_at timestamptz,lifted_by uuid references public.profiles,
+ check((lifted_at is null)=(lifted_by is null))
 );
+create unique index notification_suppressions_active_idx on public.notification_suppressions(email) where lifted_at is null;
 create table public.notification_outbox(
  id uuid primary key default gen_random_uuid(),
  dedupe_key text not null unique check(length(dedupe_key) between 3 and 200),
@@ -166,7 +171,7 @@ create function public.notify_email(p_dedupe text,p_template text,p_category tex
 returns uuid language plpgsql security invoker set search_path='' as $$
 declare o uuid;v_email text=lower(trim(p_email));blocked boolean;
 begin
- blocked=exists(select 1 from public.notification_suppressions x where x.email=v_email)
+ blocked=exists(select 1 from public.notification_suppressions x where x.email=v_email and x.lifted_at is null)
   or (p_user is not null and exists(select 1 from public.notice_preferences n where n.user_id=p_user and p_category=any(n.disabled_types)));
  insert into public.notification_outbox(dedupe_key,template,category,recipient_user_id,recipient_email,sender,subject,body_text,state)
   values(p_dedupe,p_template,p_category,p_user,v_email,p_sender,p_subject,p_body,case when blocked then 'suppressed' else 'queued' end)
@@ -186,7 +191,7 @@ create function public.notify_claim(p_limit integer default 20) returns setof pu
 begin
  return query update public.notification_outbox o set state='sending',lease=gen_random_uuid(),lease_until=now()+interval '2 minutes',attempts=o.attempts+1,updated_at=now()
   where o.id in(select x.id from public.notification_outbox x where (x.state in('queued','failed') and x.next_attempt_at<=now() or x.state='sending' and x.lease_until<now()) and x.attempts<6
-   and not exists(select 1 from public.notification_suppressions s where s.email=x.recipient_email)
+   and not exists(select 1 from public.notification_suppressions s where s.email=x.recipient_email and s.lifted_at is null)
    order by x.next_attempt_at for update skip locked limit least(50,greatest(1,p_limit)))
   returning o.*;
 end $$;
@@ -215,14 +220,14 @@ begin
  if o.state in('bounced','complained') or (o.state='delivered' and next_state='delayed') then return 'kept';end if;
  update public.notification_outbox set state=next_state,delivered_at=case when next_state='delivered' then p_occurred else delivered_at end,updated_at=now() where id=o.id;
  if next_state in('bounced','complained') then
-  insert into public.notification_suppressions(email,reason,source_event) values(o.recipient_email,case next_state when 'bounced' then 'bounce' else 'complaint' end,p_event_id) on conflict(email) do nothing;
+  insert into public.notification_suppressions(email,reason,source_event) values(o.recipient_email,case next_state when 'bounced' then 'bounce' else 'complaint' end,p_event_id) on conflict(email) where lifted_at is null do nothing;
  end if;
  return next_state;
 end $$;
 create function public.notify_unsuppress(p_actor uuid,p_email text) returns boolean language plpgsql security invoker set search_path='' as $$
 begin
  if not public.ops_staff_allowed(p_actor) then raise exception 'FORBIDDEN';end if;
- delete from public.notification_suppressions x where x.email=lower(trim(p_email));
+ update public.notification_suppressions x set lifted_at=now(),lifted_by=p_actor where x.email=lower(trim(p_email)) and x.lifted_at is null;
  if not found then return false;end if;
  insert into public.admin_audit_log(actor_user_id,action,target_type,target_id,metadata) values(p_actor,'notification_unsuppressed','notification_suppression',md5(lower(trim(p_email))),'{}'::jsonb);
  return true;
@@ -239,7 +244,7 @@ alter table public.user_inbox_notifications enable row level security;
 revoke all on public.ops_jobs,public.ops_job_attempts,public.ops_schedules,public.notification_suppressions,public.notification_outbox,public.notification_delivery_events,public.user_inbox_notifications from public,anon,authenticated;
 grant select,insert,update on public.ops_jobs,public.ops_schedules,public.notification_outbox to service_role;
 grant select,insert on public.ops_job_attempts,public.notification_delivery_events,public.user_inbox_notifications to service_role;
-grant select,insert,delete on public.notification_suppressions to service_role;
+grant select,insert,update on public.notification_suppressions to service_role;
 -- Users read only their own in-app notifications.
 grant select on public.user_inbox_notifications to authenticated;
 create policy user_inbox_notifications_own on public.user_inbox_notifications for select to authenticated using (user_id=(select auth.uid()));
@@ -259,7 +264,7 @@ insert into public.ops_schedules(kind,every_minutes,offset_minutes,priority) val
 on conflict(kind) do nothing;
 
 -- Dedicated «ops» callback for pg_cron. Existing Block A objects are left untouched: the runner has its
--- own request log and reuses only the Vault credential.
+-- own request log (about 290 rows a day, kept without deletion) and reuses only the Vault credential.
 create table public.ops_runner_requests(
  request_id bigint primary key,requested_at timestamptz not null default now(),status integer,timed_out boolean,reported boolean not null default false
 );
@@ -280,7 +285,6 @@ begin
   end if;
   update public.ops_runner_requests set reported=true where request_id=x.request_id;
  end loop;
- delete from public.ops_runner_requests where requested_at<now()-interval '30 days';
  request=net.http_get(url:='https://codezero-nine.vercel.app/api/cron/ops',headers:=jsonb_build_object('Authorization','Bearer '||credential),timeout_milliseconds:=300000);
  insert into public.ops_runner_requests(request_id) values(request);return request;
 end $$;

@@ -43,14 +43,16 @@ assert.equal((await one(`select notify_delivery_event('evt_1','re_abc','email.de
 assert.equal((await one(`select notify_delivery_event('evt_1','re_abc','email.delivered',now()) r`)).r,'duplicate');
 assert.equal((await one(`select notify_delivery_event('evt_2','re_abc','email.delivery_delayed',now()) r`)).r,'kept');
 assert.equal((await one(`select notify_delivery_event('evt_3','re_abc','email.bounced',now()) r`)).r,'bounced');
-assert.equal((await one(`select reason from notification_suppressions where email='ops@example.invalid'`)).reason,'bounce');
+assert.equal((await one(`select reason from notification_suppressions where email='ops@example.invalid' and lifted_at is null`)).reason,'bounce');
 const blocked=await send('dd4','ops@example.invalid');assert.equal((await one(`select state from notification_outbox where id=$1`,[blocked])).state,'suppressed');
 assert.equal((await one(`select notify_delivery_event('evt_4','re_unknown','email.delivered',now()) r`)).r,'unknown_message');console.log('PASS delivery events idempotent, monotonic; bounce suppresses future sends');
 const f=await send('dd5','retry@example.invalid');const fc=(await db.query('select * from notify_claim(10)')).rows.find(r=>r.id===f);
 assert.equal((await one(`select notify_finish($1,$2,false,null,'HTTP_503',true) s`,[f,fc.lease])).s,'failed');
 const g=await send('dd6','perm@example.invalid');const gc=(await db.query('select * from notify_claim(10)')).rows.find(r=>r.id===g);
 assert.equal((await one(`select notify_finish($1,$2,false,null,'HTTP_422',false) s`,[g,gc.lease])).s,'dead');console.log('PASS outbox retry vs permanent failure');
-await assert.rejects(()=>db.query(`select notify_unsuppress($1,'ops@example.invalid')`,[learner]));assert.equal((await one(`select notify_unsuppress($1,'OPS@example.invalid') ok`,[owner])).ok,true);console.log('PASS unsuppress staff-only and audited');
+await assert.rejects(()=>db.query(`select notify_unsuppress($1,'ops@example.invalid')`,[learner]));assert.equal((await one(`select notify_unsuppress($1,'OPS@example.invalid') ok`,[owner])).ok,true);assert.equal((await one(`select notify_unsuppress($1,'ops@example.invalid') ok`,[owner])).ok,false);
+assert.deepEqual(await one(`select count(*)::int n,bool_and(lifted_by=$1) who from notification_suppressions where email='ops@example.invalid'`,[owner]),{n:1,who:true});
+const reopened=await send('dd7','ops@example.invalid');assert.equal((await one(`select state from notification_outbox where id=$1`,[reopened])).state,'queued');console.log('PASS unsuppress: staff-only, audited, row kept with who/when, address usable again');
 // In-app: own rows only through RLS; disabled category skipped.
 assert.ok((await one(`select notify_in_app($1,'xx1','operations','Finanzas: 2 avisos abiertos','/internal/finance/alerts') id`,[owner])).id);
 assert.equal((await one(`select notify_in_app($1,'xx1','operations','Finanzas: 2 avisos abiertos','/internal/finance/alerts') id`,[owner])).id,null);

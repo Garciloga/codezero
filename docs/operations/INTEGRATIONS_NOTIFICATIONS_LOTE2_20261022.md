@@ -10,7 +10,7 @@ El Lote 2 crea una infraestructura común para ejecutar procesos y enviar avisos
 - **Avisos (F8):**
   - Correo: bandeja `notification_outbox` con clave única y tipo de plantilla. Antes de crear un correo se revisan las preferencias del usuario y las direcciones suprimidas. Cada envío usa `Idempotency-Key` por mensaje. Los errores 4xx son permanentes; los 5xx, 408 y 429 se reintentan.
   - En la app: tabla `user_inbox_notifications`, que cada usuario lee solo con sus propios permisos (RLS). Se integra al centro de avisos con el nuevo tipo «Avisos operativos», traducido a inglés, portugués y francés.
-- **Seguimiento de entregas:** webhook `/api/webhooks/resend` con firma Svix verificada (HMAC-SHA256, ventana de 5 min y secretos rotados). Registra entregado, retrasado, rebote y queja sin procesar dos veces el mismo evento, y sin retroceder de estado. Un rebote o una queja suprime la dirección para futuros envíos; quitar una supresión requiere confirmación y queda auditado.
+- **Seguimiento de entregas:** webhook `/api/webhooks/resend` con firma Svix verificada (HMAC-SHA256, ventana de 5 min y secretos rotados). Registra entregado, retrasado, rebote y queja sin procesar dos veces el mismo evento, y sin retroceder de estado. Un rebote o una queja suprime la dirección para futuros envíos; quitar una supresión requiere confirmación, queda auditado y no borra la fila: se marca como levantada con fecha y responsable.
 - **Avisos migrados:** las alertas de Finanzas ahora pasan por la bandeja común con seguimiento de entrega. Además, el owner y el personal de Finanzas reciben un aviso diario en la app mientras haya alertas abiertas. Las invitaciones de empresa siguen con su ruta propia: sin dominio verificado, Resend solo puede entregar al correo dueño de la cuenta. Se migrarán cuando exista el dominio.
 - **Panel:** `/internal/operations`, enlazado desde la tarjeta «Tecnología» del centro interno. Muestra intentos y fallos de los últimos 7 días, duración p95, conectores, programación con «Ejecutar ahora», cola de fallidos, trabajos recientes, correos con su estado de entrega (direcciones enmascaradas) y supresiones.
 
@@ -27,4 +27,4 @@ El Lote 2 crea una infraestructura común para ejecutar procesos y enviar avisos
 
 ## Reversión
 
-`select cron.unschedule('garciloga-ops-runner')` detiene el ejecutor. Para apagar el envío de alertas, poner `GARCILOGA_FINANCE_ALERT_EMAIL=0`. Para apagar un trabajo programado, usar `update ops_schedules set enabled=false`. La migración es aditiva; no se borran colas ni historial.
+`select cron.unschedule('garciloga-ops-runner')` detiene el ejecutor. Para apagar el envío de alertas, poner `GARCILOGA_FINANCE_ALERT_EMAIL=0`. Para apagar un trabajo programado, usar `update ops_schedules set enabled=false`. La migración es aditiva y no contiene `delete`: no se borran colas, historial ni supresiones (el registro del ejecutor crece unas 290 filas al día).
