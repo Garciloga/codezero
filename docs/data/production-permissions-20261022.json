@@ -1,7 +1,7 @@
 {
  "project": "codezero (production)",
  "captured_at": "2026-10-22",
- "method": "pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración.",
+ "method": "pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración. Lote 6 (23 oct): se agregó public.onboarding_milestone_confirmations.",
  "relations": {
   "codezero_private.learning_resets": {
    "kind": "table",
@@ -878,6 +878,16 @@
    "anon_select": false,
    "auth_select": false,
    "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.onboarding_milestone_confirmations": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
    "client_write_scope": "denied"
   },
   "public.operation_events": {
