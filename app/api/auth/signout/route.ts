@@ -1,8 +1,9 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedBrowserRequest } from "../../../../lib/security";
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -15,3 +16,5 @@ export async function POST(req: Request) {
     303
   );
 }
+
+export const POST=observeOperation("session",handlePOST,true);

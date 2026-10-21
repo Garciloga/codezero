@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
 import {cancellationAction} from '../../../../lib/cancellation-history';
@@ -27,7 +28,7 @@ function customerIdOf(value: Stripe.Subscription["customer"] | Stripe.Invoice["c
   return typeof value === "string" ? value : value?.id ?? null;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -360,3 +361,5 @@ export async function POST(req: Request) {
   }
 }
 
+
+export const POST=observeOperation("webhook",handlePOST,false);

@@ -8,7 +8,7 @@ function load(path,overrides={}) {
  const code=ts.transpileModule(readFileSync(new URL('../'+path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const fileUrl=new URL('../'+path,import.meta.url);
  // Unmocked relative imports resolve from the loaded file, not from tests/.
- const resolve=name=>Object.hasOwn(overrides,name)?overrides[name]:require(name.startsWith('.')?new URL(name,fileUrl).pathname:name);
+ const resolve=name=>name.endsWith("/operation-observability")?{observeOperation:(_event,handler)=>handler}:Object.hasOwn(overrides,name)?overrides[name]:require(name.startsWith('.')?new URL(name,fileUrl).pathname:name);
  const module={exports:{}};new Function('require','module','exports',code)(resolve,module,module.exports);return module.exports;
 }
 const {normalizeSupportEvidence,MAX_SUPPORT_EVIDENCE_BYTES}=load('lib/support-evidence.ts');
@@ -77,10 +77,10 @@ test('ticket route handles failed compensating deletion without unhandled reject
 test('expired/absent route session cannot upload or call the privileged RPC',async()=>{
  const r=route({rpc:async()=>{throw Error('must never run')},user:null});assert.equal((await r.POST(await request())).status,303);assert.deepEqual(r.calls,{rpc:0,upload:0,remove:0});
 });
-function evidenceReader({user={id:actor},own=null,operator=false,operatorTicket=null}) {
+function evidenceReader({user={id:actor},own=null,operator=false,operatorTicket=null,active=true}) {
  const calls={download:0,privilegedRead:0};
  const chain=data=>({select(){return this},eq(){return this},maybeSingle:async()=>({data})});
- const admin={from:()=>{calls.privilegedRead++;return chain(operatorTicket)},storage:{from:()=>({download:async()=>{calls.download++;return {data:new Blob(['fictional webp bytes']),error:null}}})}};
+ const admin={from:table=>{if(table==="profiles")return chain({status:active?"active":"suspended",deleted_at:null});calls.privilegedRead++;return chain(operatorTicket)},storage:{from:()=>({download:async()=>{calls.download++;return {data:new Blob(['fictional webp bytes']),error:null}}})}};
  const GET=load('app/api/support/tickets/[id]/evidence/route.ts',{
  '../../../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{getUser:async()=>({data:{user}})},from:()=>chain(own)})},
  '../../../../../../lib/admin':{createAdminSupabase:()=>admin,requireAdmin:async()=>{if(!operator)throw Error('FORBIDDEN')}},
@@ -116,4 +116,8 @@ test('idempotent replay removes its redundant upload without deleting the stored
  const r=route({rpc:async()=>({data:41,error:null}),lookup:async()=>({data:{evidence_path:actor+'/original.webp'},error:null}),remove:async values=>{paths.push(...values);return {error:null}}});
  assert.equal((await r.POST(await request(true,'00000000-0000-4000-8000-000000000088'))).status,303);
  assert.equal(paths.length,1);assert.notEqual(paths[0],actor+'/original.webp');assert.equal(r.calls.upload,1);
+});
+
+test('suspended ticket owner cannot download evidence with a still valid session',async()=>{
+ const r=evidenceReader({active:false,own:{id:1,evidence_path:'own/fixture.webp'}});assert.equal((await r.read('1')).status,404);assert.equal(r.calls.download,0);
 });

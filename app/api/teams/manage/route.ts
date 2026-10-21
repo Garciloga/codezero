@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import {deliverCompanyInvitation} from "../../../../lib/company-invitation-delivery";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "../../../../lib/admin";
@@ -5,7 +6,7 @@ import { workspaceUser } from "../../../../lib/workspace-server";
 import { isUuid, isTestInvitationEmail, validInvitationEmail, workspaceProductionEnabled, trustedWorkspaceMutation, workspaceEnabled } from "../../../../lib/workspace-sandbox";
 import { parseAssignedActivity } from "../../../../lib/team-report";
 import { boundedForm } from "../../../../lib/bounded-form";
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!workspaceEnabled()) return new Response(null,{status:404});
   if (!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL)) return new Response(null,{status:403});
   const context = await workspaceUser();
@@ -61,3 +62,5 @@ export async function POST(req: Request) {
   return NextResponse.redirect(new URL(`/teams/${org}?result=${failed?"failed":"saved"}`,process.env.NEXT_PUBLIC_APP_URL ?? req.url),303);
 }
 
+
+export const POST=observeOperation("team",handlePOST,true);

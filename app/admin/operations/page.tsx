@@ -14,7 +14,7 @@ export default async function OperationsPage(){
  const hours=lastEvent?Math.round((Date.now()-Date.parse(lastEvent.processed_at))/3600000):null;
  const list=(items:{key:string;label:string;scope:string}[])=><ul>{items.map(i=><li key={i.key}><strong>{i.label}</strong>: {i.scope}</li>)}</ul>;
  return <LocalizedContent><main className="wrap">
-  <h1>Operación</h1><p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/beta">Beta cerrada</Link></p>
+  <h1>Operación</h1><p><Link href="/admin/operations/monitoring">Monitoreo de operación y alertas</Link></p><p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/beta">Beta cerrada</Link></p>
   <section className="card"><h2>Dominio propio y webhook de Stripe</h2>
    <p>Dominio actual: <strong translate="no">{status.host??'sin configurar'}</strong>{status.webhookUrl&&<> · Endpoint esperado: <code>{status.webhookUrl}</code></>}</p>
    <ul>{status.checks.map(c=><li key={c.key}>{c.ok?'✅':'⏳'} {c.label}</li>)}</ul>
