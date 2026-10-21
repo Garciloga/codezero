@@ -152,88 +152,95 @@ begin
   coalesce(bool_or(source='crm' and enabled and covered_from<=p_day),false)
  into hr,usage,support,finance,crm from public.bi_source_connectors;
 
- -- Temporary tables are qualified so the empty search_path cannot be hijacked.
- drop table if exists pg_temp.bi_members, pg_temp.bi_values;
- create temporary table pg_temp.bi_members on commit drop as
-  select m.organization_id, m.user_id, (p.status='active') as registered
-  from public.organization_memberships m
-  join public.organizations o on o.id=m.organization_id and o.active
-  left join public.profiles p on p.id=m.user_id
-  where m.active;
-
- create temporary table pg_temp.bi_values(organization_id uuid, metric text, value bigint) on commit drop;
-
+ -- Each metric is upserted directly (no temporary tables): one statement per source,
+ -- planned only when its branch runs, so a missing source table cannot break the job.
  if hr and snapshot then
   used := used || 'hr'::text;
-  insert into pg_temp.bi_values select o.id,'active_employees',count(m.user_id)
-   from public.organizations o left join pg_temp.bi_members m on m.organization_id=o.id
-   where o.active group by o.id;
+  insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+   select o.id,p_day,'overall','active_employees',count(m.user_id),now()
+    from public.organizations o left join public.organization_memberships m on m.organization_id=o.id and m.active
+    where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
  end if;
 
  if usage then
   used := used || 'usage'::text;
-  insert into pg_temp.bi_values select o.id,'activity_events',coalesce(sum(u.visits+u.clicks),0)
-   from public.organizations o
-   left join pg_temp.bi_members m on m.organization_id=o.id and m.registered
-   left join public.platform_usage_daily u on u.user_id=m.user_id and u.day=p_day
-   where o.active group by o.id;
+  insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+   select o.id,p_day,'overall','activity_events',coalesce(sum(u.visits+u.clicks),0),now()
+    from public.organizations o left join (public.organization_memberships m join public.profiles p on p.id=m.user_id and p.status='active') on m.organization_id=o.id and m.active
+    left join public.platform_usage_daily u on u.user_id=m.user_id and u.day=p_day
+    where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
   if snapshot then
-   insert into pg_temp.bi_values select o.id,'registered_users',count(m.user_id)
-    from public.organizations o left join pg_temp.bi_members m on m.organization_id=o.id and m.registered
-    where o.active group by o.id;
+   insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+    select o.id,p_day,'overall','registered_users',count(m.user_id),now()
+     from public.organizations o left join (public.organization_memberships m join public.profiles p on p.id=m.user_id and p.status='active') on m.organization_id=o.id and m.active
+     where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
    -- Active users are a subset of registered members, so adoption never exceeds 100%.
-   insert into pg_temp.bi_values select o.id,'daily_active_users',count(distinct u.user_id)
-    from public.organizations o
-    left join pg_temp.bi_members m on m.organization_id=o.id and m.registered
-    left join public.platform_usage_daily u on u.user_id=m.user_id and u.day=p_day and u.visits+u.clicks>0
-    where o.active group by o.id;
+   insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+    select o.id,p_day,'overall','daily_active_users',count(distinct u.user_id),now()
+     from public.organizations o left join (public.organization_memberships m join public.profiles p on p.id=m.user_id and p.status='active') on m.organization_id=o.id and m.active
+     left join public.platform_usage_daily u on u.user_id=m.user_id and u.day=p_day and u.visits+u.clicks>0
+     where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
   end if;
  end if;
 
  if support then
   used := used || 'support'::text;
-  insert into pg_temp.bi_values select o.id,'tickets_created',count(t.id)
-   from public.organizations o
-   left join pg_temp.bi_members m on m.organization_id=o.id
-   left join public.support_tickets t on t.user_id=m.user_id and t.created_at>=day_start and t.created_at<day_end
-   where o.active group by o.id;
-  insert into pg_temp.bi_values select o.id,'tickets_resolved',count(t.id)
-   from public.organizations o
-   left join pg_temp.bi_members m on m.organization_id=o.id
-   left join public.support_tickets t on t.user_id=m.user_id and t.resolved_at>=day_start and t.resolved_at<day_end
-   where o.active group by o.id;
+  insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+   select o.id,p_day,'overall','tickets_created',count(t.id),now()
+    from public.organizations o left join public.organization_memberships m on m.organization_id=o.id and m.active
+    left join public.support_tickets t on t.user_id=m.user_id and t.created_at>=day_start and t.created_at<day_end
+    where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
+  insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+   select o.id,p_day,'overall','tickets_resolved',count(t.id),now()
+    from public.organizations o left join public.organization_memberships m on m.organization_id=o.id and m.active
+    left join public.support_tickets t on t.user_id=m.user_id and t.resolved_at>=day_start and t.resolved_at<day_end
+    where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
  end if;
 
  if finance then
   used := used || 'finance'::text;
   -- revenue_cents is MXN by contract; other currencies are never mixed in.
-  insert into pg_temp.bi_values select o.id,'revenue_cents',coalesce(sum(f.amount_cents),0)
-   from public.organizations o
-   left join public.bi_finance_payments f on f.organization_id=o.id and f.currency='mxn'
-    and f.paid_at>=day_start and f.paid_at<day_end
-   where o.active group by o.id;
-  -- A missing source table leaves the metric unknown; statements are only planned when reached.
+  insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+   select o.id,p_day,'overall','revenue_cents',coalesce(sum(f.amount_cents),0),now()
+    from public.organizations o
+    left join public.bi_finance_payments f on f.organization_id=o.id and f.currency='mxn'
+     and f.paid_at>=day_start and f.paid_at<day_end
+    where o.active group by o.id
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
+  -- A missing source table leaves the metric unknown.
   if snapshot and to_regclass('public.company_seat_orders') is not null and to_regclass('public.organization_contracts') is not null then
-   insert into pg_temp.bi_values select o.id,'paid_subscriptions',
-    (select count(*) from public.company_seat_orders s where s.organization_id=o.id and s.status='active')
-    +(select count(*) from public.organization_contracts c where c.organization_id=o.id and c.active and c.valid_until>=day_end)
-   from public.organizations o where o.active;
+   insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+    select o.id,p_day,'overall','paid_subscriptions',
+     (select count(*) from public.company_seat_orders s where s.organization_id=o.id and s.status='active')
+     +(select count(*) from public.organization_contracts c where c.organization_id=o.id and c.active and c.valid_until>=day_end),now()
+     from public.organizations o where o.active
+  on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
+  get diagnostics n = row_count; written := written + n;
   end if;
  end if;
 
  if crm and snapshot and to_regclass('public.crm_accounts') is not null then
   used := used || 'crm'::text;
-  execute 'insert into pg_temp.bi_values select o.id,''active_customers'',count(a.id)
+  execute 'insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
+   select o.id,$1,''overall'',''active_customers'',count(a.id),now()
    from public.organizations o left join public.crm_accounts a on a.organization_id=o.id and a.lifecycle=''customer''
-   where o.active group by o.id';
+   where o.active group by o.id
+   on conflict(organization_id,day,segment,metric) do update set value=excluded.value, refreshed_at=excluded.refreshed_at' using p_day;
+  get diagnostics n = row_count; written := written + n;
  end if;
-
- insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
-  select organization_id,p_day,'overall',metric,value,now() from pg_temp.bi_values
- on conflict(organization_id,day,segment,metric)
-  do update set value=excluded.value, refreshed_at=excluded.refreshed_at;
- get diagnostics n = row_count;
- written := n;
 
  insert into public.bi_refresh_runs(day,status,rows_written,sources,started_at)
   values(p_day,'succeeded',written,used,started);

@@ -55,6 +55,16 @@ La cobertura de todas las fuentes arranca el día de la migración: la primera f
 
 QA ya tenía la versión preliminar (`schema-review.sql`) de `bi_daily_metrics_v1` y `organization_bi_daily_v1`, sin filas, y **no** tiene `platform_usage_daily` ni `company_seat_orders`. La migración es idempotente sobre esa versión (reemplaza política y vista, añade `refreshed_at` y la FK) y cada conector se omite si falta su tabla fuente: en QA `registered_users`, `daily_active_users`, `activity_events` y `paid_subscriptions` quedarán «Sin datos». Cubierto por `tests/business-intelligence-db-upgrade.test.mjs`.
 
+### Migración aplicada en QA
+
+Aplicada en `garciloga-qa` en 7 partes (`business_intelligence_v1_part1…part6`). El conector MCP de Supabase se queda esperando una confirmación que nunca aparece ante cualquier `DROP`; por eso el productor ya no usa tablas temporales y la política se actualizó con `alter policy`. En producción, aplicar el archivo completo con `supabase db push`.
+
+Resultados (cobertura abierta para el 2026-10-20, solo en QA):
+- `bi_refresh_daily_metrics('2026-10-20')` → 8 filas (2 empresas × `active_employees`, `tickets_created`, `tickets_resolved`, `revenue_cents`); bitácora `succeeded`, fuentes `{hr,support,finance}`.
+- Matriz RLS con los usuarios reales de QA y rol `authenticated`: owner A ve solo A (4 filas) y 0 al pedir el id de B; owner B ve solo B y 0 de A; los learners de A y B ven 0 en tabla y vista.
+- Privilegios: `anon` sin lectura; `authenticated` sin INSERT/UPDATE/DELETE, sin acceso a ledger, bitácora ni conectores, y sin ejecutar el productor ni el registro de fallos; solo `service_role` ejecuta el productor.
+- Pendiente: llamada HTTP real a `/api/cron/bi-refresh` con `CRON_SECRET` desde un despliegue de QA.
+
 ## Pasos de activación (requieren aprobación)
 
 1. **QA:** aplicar la migración en `garciloga-qa`, configurar `CRON_SECRET` y ejecutar `curl -H "Authorization: Bearer $CRON_SECRET" https://<qa>/api/cron/bi-refresh`. Repetir la matriz de `qa-preflight.md` con tokens reales.
