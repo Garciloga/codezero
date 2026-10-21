@@ -258,33 +258,42 @@ insert into public.ops_schedules(kind,every_minutes,offset_minutes,priority) val
  ('finance.daily',1440,820,50) -- 13:40 UTC
 on conflict(kind) do nothing;
 
--- The existing Supabase scheduler gains an «ops» callback every 5 minutes (same Vault credential).
-alter table public.operational_worker_requests drop constraint if exists operational_worker_requests_job_check;
-alter table public.operational_worker_requests add constraint operational_worker_requests_job_check check(job in ('invitations','lifecycle','monitoring','files','ops'));
-create or replace function codezero_private.run_operational_worker(p_job text) returns bigint language plpgsql security definer set search_path='' as $$
-declare callback_path text;credential text;request bigint;r record;
+-- Dedicated «ops» callback for pg_cron. Existing Block A objects are left untouched: the runner has its
+-- own request log and reuses only the Vault credential.
+create table public.ops_runner_requests(
+ request_id bigint primary key,requested_at timestamptz not null default now(),status integer,timed_out boolean,reported boolean not null default false
+);
+create index ops_runner_requests_time_idx on public.ops_runner_requests(requested_at);
+alter table public.ops_runner_requests enable row level security;
+revoke all on public.ops_runner_requests from public,anon,authenticated;
+grant select on public.ops_runner_requests to service_role;
+create function codezero_private.run_ops_worker() returns bigint language plpgsql security definer set search_path='' as $$
+declare credential text;request bigint;x record;
 begin
- callback_path=case p_job when 'invitations' then '/api/cron/company-invitations' when 'lifecycle' then '/api/cron/company-lifecycle' when 'monitoring' then '/api/cron/monitoring' when 'files' then '/api/cron/private-files' when 'ops' then '/api/cron/ops' else null end;
- if callback_path is null then raise exception 'INVALID_WORKER';end if;
  select decrypted_secret into credential from vault.decrypted_secrets where name='garciloga_block_a_worker_20261021' limit 1;
  if credential is null then raise exception 'WORKER_CREDENTIAL_NOT_CONFIGURED';end if;
- -- Capture only status/timeout; never copy response payloads or authorization headers into telemetry.
- -- «response» alias (not «r»): the loop variable below is also named r (fix from 20261021124000).
- update public.operational_worker_requests w set status=response.status_code,timed_out=response.timed_out from net._http_response response where w.request_id=response.id and not w.reported;
- for r in select * from public.operational_worker_requests where not reported and (status is not null or timed_out) for update loop
-  if coalesce(r.status,503)>=500 or r.timed_out or r.status in (401,403,404) then
-   perform public.record_operation_event(case when r.job='files' then 'backup' else 'operations' end,503,0,null,null,'production',gen_random_uuid());
+ -- Status/timeout only; response bodies and headers are never copied.
+ update public.ops_runner_requests w set status=response.status_code,timed_out=response.timed_out from net._http_response response where w.request_id=response.id and not w.reported;
+ for x in select * from public.ops_runner_requests where not reported and (status is not null or timed_out) for update loop
+  if coalesce(x.status,503)>=500 or x.timed_out or x.status in (401,403,404) then
+   perform public.record_operation_event('operations',503,0,null,null,'production',gen_random_uuid());
   end if;
-  update public.operational_worker_requests set reported=true where request_id=r.request_id;
+  update public.ops_runner_requests set reported=true where request_id=x.request_id;
  end loop;
- delete from public.operational_worker_requests where requested_at<now()-interval '30 days';
- request=net.http_get(url:='https://codezero-nine.vercel.app'||callback_path,headers:=jsonb_build_object('Authorization','Bearer '||credential),timeout_milliseconds:=300000);
- insert into public.operational_worker_requests(request_id,job) values(request,p_job);return request;
+ delete from public.ops_runner_requests where requested_at<now()-interval '30 days';
+ request=net.http_get(url:='https://codezero-nine.vercel.app/api/cron/ops',headers:=jsonb_build_object('Authorization','Bearer '||credential),timeout_milliseconds:=300000);
+ insert into public.ops_runner_requests(request_id) values(request);return request;
 end $$;
-revoke all on function codezero_private.run_operational_worker(text) from public,anon,authenticated,service_role;
+revoke all on function codezero_private.run_ops_worker() from public,anon,authenticated,service_role;
 create function codezero_private.activate_ops_worker() returns void language plpgsql security definer set search_path='' as $$
 begin
  if not exists(select 1 from vault.secrets where name='garciloga_block_a_worker_20261021') then raise exception 'WORKER_CREDENTIAL_NOT_CONFIGURED';end if;
- perform cron.schedule('garciloga-ops-runner','*/5 * * * *','select codezero_private.run_operational_worker(''ops'');');
+ perform cron.schedule('garciloga-ops-runner','*/5 * * * *','select codezero_private.run_ops_worker();');
 end $$;
 revoke all on function codezero_private.activate_ops_worker() from public,anon,authenticated,service_role;
+create function public.ops_runner_state() returns jsonb language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('active',exists(select 1 from cron.job where jobname='garciloga-ops-runner' and active),'last_requested',(select max(requested_at) from public.ops_runner_requests),
+  'recent_failures',(select count(*) from public.ops_runner_requests where requested_at>now()-interval '1 hour' and (status>=500 or status in (401,403,404) or timed_out)));
+$$;
+revoke all on function public.ops_runner_state() from public,anon,authenticated;
+grant execute on function public.ops_runner_state() to service_role;
