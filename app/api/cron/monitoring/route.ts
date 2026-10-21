@@ -1,12 +1,9 @@
-import {timingSafeEqual} from 'node:crypto';
+import {workerAuthorized} from '../../../../lib/worker-authorization';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {operationAlerts} from '../../../../lib/operation-events.mjs';
 export const dynamic='force-dynamic';
 export async function GET(req:Request){
- const secret=process.env.CRON_SECRET,given=Buffer.from(req.headers.get('authorization')??'');
- if(!secret||secret.length<16)return new Response(null,{status:401});
- const expected=Buffer.from('Bearer '+secret);
- if(given.length!==expected.length||!timingSafeEqual(given,expected))return new Response(null,{status:401});
+ if(!workerAuthorized(req))return new Response(null,{status:401});
  const admin=createAdminSupabase();
  const imported=await admin.rpc('import_auth_operation_events',{p_environment:process.env.VERCEL_ENV??'production'});
  if(imported.error)return Response.json({error:'AUTH_AUDIT_IMPORT_UNAVAILABLE'},{status:503});

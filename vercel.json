@@ -22,19 +22,7 @@
     },
     {
       "path": "/api/cron/monitoring",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/cron/company-invitations",
-      "schedule": "*/15 * * * *"
-    },
-    {
-      "path": "/api/cron/company-lifecycle",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/cron/private-files",
-      "schedule": "45 13 * * *"
+      "schedule": "35 13 * * *"
     }
   ]
 }

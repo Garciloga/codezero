@@ -14,9 +14,9 @@ Continúa el release #155 desde main e392c30e. Este cambio implementa los contra
 
 Rutas: /teams/[org]/import, /teams/[org]/departures, /admin/operations/files y /admin/operations/monitoring. Los formularios nuevos de bajas tienen copias ES/EN/PT/FR; importación/recuperación también tienen textos traducidos. El propietario ve recuperación; un administrador común no recibe ese permiso.
 
-Aplicar las cuatro migraciones por orden. QA necesitó los prerrequisitos de CRM/Seats que producción ya tenía; se conservó el SQL exacto acotado en supabase/qa. Los triggers privados de QA exigen límites de asientos: el ensayo registra su propio límite sintético sin desactivar controles. La prueba scripts/support-block-qa-transaction.sql hace rollback completo.
+Aplicar las cinco migraciones por orden. QA necesitó los prerrequisitos de CRM/Seats que producción ya tenía; se conservó el SQL exacto acotado en supabase/qa. Los triggers privados de QA exigen límites de asientos: el ensayo registra su propio límite sintético sin desactivar controles. La prueba scripts/support-block-qa-transaction.sql hace rollback completo.
 
-Cron: invitaciones cada 15 min, bajas/renovaciones cada 5 min, copias diarias. El corte RLS no depende de la puntualidad del cron. Procesamiento limitado por ejecución; los límites y backoff del proveedor existente se conservan. Un envío aceptado por Resend no equivale a entrega en buzón. No se activa correo ni facturación solo por desplegar.
+Scheduler Supabase (pg_cron + pg_net + Vault): invitaciones cada 15 min, bajas/renovaciones y monitor cada 5 min, copias diarias. Vercel Hobby conserva cron diario; no se cambia su plan. La credencial nueva está acotada a los callbacks operativos y no se devuelve a clientes; se guarda cifrada en Vault y como variable sensible del proyecto. La activación se realiza solo después de READY y de comprobar autenticación. El corte RLS no depende de la puntualidad del cron. Procesamiento limitado por ejecución; los límites y backoff del proveedor existente se conservan. Un envío aceptado por Resend no equivale a entrega en buzón. No se activa correo ni facturación solo por desplegar.
 
 ## Evidencia hasta el candidato
 
