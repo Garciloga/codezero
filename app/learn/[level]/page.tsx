@@ -3,7 +3,7 @@ import LocalizedContent from "../../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../lib/supabase-server";
-import { getPassedLevelNumbers, isLevelUnlocked, isLevelIncludedInPlan } from "../../../lib/learning";
+import { coreCourseId, getPassedLevelNumbers, isLevelUnlocked, isLevelIncludedInPlan } from "../../../lib/learning";
 
 import { LESSON_STATE_LABELS, isLessonUnlocked, lessonPercent, lessonState } from "../../../lib/lesson-rules";
 
@@ -68,6 +68,7 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
   const { data: currentLevel, error: levelError } = await supabase
     .from("levels")
     .select("id, level_number, slug, title, description, estimated_hours")
+    .eq("course_id", await coreCourseId(supabase) ?? -1)
     .eq("level_number", levelNumber)
     .single();
 

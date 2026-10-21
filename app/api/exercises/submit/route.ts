@@ -39,8 +39,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "EXERCISE_NOT_FOUND" }, { status: 404 });
   }
 
-  const { lesson, levelNumber } = resolved;
-  if (!(await canAccessLevel(user.id, levelNumber))) {
+  const { lesson, levelNumber, courseId } = resolved;
+  if (!(await canAccessLevel(user.id, levelNumber, courseId))) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
 

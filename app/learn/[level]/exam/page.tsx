@@ -4,7 +4,7 @@ import AssessmentProtection from "../../../components/assessment-protection";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
-import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
+import { coreCourseId, getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
 
 import { createAdminSupabase } from "../../../../lib/admin";
 import { createExamSitting } from "../../../../lib/exam-sitting";
@@ -45,6 +45,7 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
   const { data: currentLevel } = await supabase
     .from("levels")
     .select("id, level_number, title")
+    .eq("course_id", await coreCourseId(supabase) ?? -1)
     .eq("level_number", levelNumber)
     .single();
 

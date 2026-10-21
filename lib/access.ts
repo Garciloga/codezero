@@ -1,10 +1,15 @@
 import {effectiveLearningPlan} from "./company-learning-server";
 import { createAdminSupabase } from "./admin";
 import { createServerSupabase } from "./supabase-server";
-import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "./learning";
+import { coreCourseId, getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "./learning";
 
-export async function canAccessLevel(userId: string, levelNumber: number) {
+/**
+ * Plan and unlock rules are defined for the core course only. Content of any
+ * other course stays closed here until its own enrollment contract exists (#86).
+ */
+export async function canAccessLevel(userId: string, levelNumber: number, courseId: number) {
   const supabase = await createServerSupabase();
+  if (courseId !== (await coreCourseId(supabase))) return false;
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, plan_name, status")
@@ -51,7 +56,7 @@ export async function getLessonLevel(lessonId: number) {
   const level = await getPublishedLevel(Number(lesson.level_id));
 
   if (!level) return null;
-  return { lesson, levelNumber: Number(level.level_number) };
+  return { lesson, levelNumber: Number(level.level_number), levelId: Number(level.id), courseId: Number(level.course_id) };
 }
 
 export async function getExerciseLevel(exerciseId: number) {
@@ -81,7 +86,7 @@ export async function getExamLevel(examId: number) {
   const level = await getPublishedLevel(Number(exam.level_id));
 
   if (!level) return null;
-  return { exam, levelNumber: Number(level.level_number) };
+  return { exam, levelNumber: Number(level.level_number), levelId: Number(level.id), courseId: Number(level.course_id) };
 }
 
 export async function getProjectLevel(projectId: number) {
@@ -98,5 +103,5 @@ export async function getProjectLevel(projectId: number) {
   const level = await getPublishedLevel(Number(project.level_id));
 
   if (!level) return null;
-  return { project, levelNumber: Number(level.level_number) };
+  return { project, levelNumber: Number(level.level_number), levelId: Number(level.id), courseId: Number(level.course_id) };
 }

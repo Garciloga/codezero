@@ -41,8 +41,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "EXAM_NOT_FOUND" }, { status: 404 });
   }
 
-  const { exam, levelNumber } = resolved;
-  if (!(await canAccessLevel(user.id, levelNumber))) {
+  const { exam, levelNumber, levelId, courseId } = resolved;
+  if (!(await canAccessLevel(user.id, levelNumber, courseId))) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
 
@@ -54,16 +54,11 @@ export async function POST(req: Request) {
   if(sitting.attempt_id){const {data:previous}=await supabase.from("exam_attempts").select("passed").eq("id",sitting.attempt_id).eq("user_id",user.id).maybeSingle();return NextResponse.redirect(new URL(`/learn/${levelNumber}/exam?result=${previous?.passed?'passed':'failed'}`,req.url),303);}
   if(Date.parse(sitting.expires_at)<Date.now())return NextResponse.json({error:"RELOAD_EXAM"},{status:409});
 
-  const { data: currentLevel } = await admin
-    .from("levels")
-    .select("id")
-    .eq("level_number", levelNumber)
-    .single();
-
+  // The exam's own level: a level number alone is ambiguous across courses (#86).
   const { data: lessons } = await admin
     .from("lessons")
     .select("id")
-    .eq("level_id", currentLevel?.id)
+    .eq("level_id", levelId)
     .eq("status", "published");
 
   const lessonIds = (lessons ?? []).map((x: any) => Number(x.id));
@@ -85,7 +80,7 @@ export async function POST(req: Request) {
   const { data: project } = await admin
     .from("level_projects")
     .select("id")
-    .eq("level_id", currentLevel?.id)
+    .eq("level_id", levelId)
     .eq("status", "published")
     .maybeSingle();
 

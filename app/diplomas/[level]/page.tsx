@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { createAdminSupabase } from "../../../lib/admin";
 import { canIssueBlockDiploma } from "../../../lib/block-diplomas";
+import { coreCourseId } from "../../../lib/learning";
 import PrintDiploma from "../../components/print-diploma";
 import BlockDiplomaDocument from "../../components/block-diploma-document";
 import { workspaceEnabled } from "../../../lib/workspace-sandbox";
@@ -36,7 +37,7 @@ export default async function BlockDiplomaPage({ params, searchParams }: { param
   // Learner evidence remains scoped to the verified user through existing RLS.
   if (!process.env.SUPABASE_SECRET_KEY) return <LocalizedContent><main className="wrap"><h1>No pudimos comprobar el bloque</h1><p>La emisión está pendiente de configuración. No se emitió un diploma.</p></main></LocalizedContent>;
   const catalog = createAdminSupabase();
-  const { data: block, error: blockError } = await catalog.from("levels").select("id,title,level_number").eq("level_number", Number(level)).eq("status","published").single();
+  const { data: block, error: blockError } = await catalog.from("levels").select("id,title,level_number").eq("course_id", await coreCourseId(catalog) ?? -1).eq("level_number", Number(level)).eq("status","published").single();
   if (blockError || !block) notFound();
   const results = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),

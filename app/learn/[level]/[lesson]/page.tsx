@@ -5,7 +5,7 @@ import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase, getServerUser } from "../../../../lib/supabase-server";
-import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
+import { coreCourseId, getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
 
 import { ACTIVITY_KIND_LABELS, LESSON_STATE_LABELS, canCompleteLesson, isLessonUnlocked, lessonPercent, lessonState } from "../../../../lib/lesson-rules";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
@@ -62,6 +62,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
   const { data: currentLevel } = await supabase
     .from("levels")
     .select("id, level_number, title")
+    .eq("course_id", await coreCourseId(supabase) ?? -1)
     .eq("level_number", levelNumber)
     .single();
 

@@ -1,7 +1,20 @@
 import { createServerSupabase } from "./supabase-server";
 
+/**
+ * Level numbers repeat across courses (unique key is course_id + level_number,
+ * issue #86). /learn/[level], level progress and diplomas belong to this course.
+ */
+export const CORE_COURSE_SLUG = "codezero";
+
+export async function coreCourseId(client: { from: (table: string) => any }) {
+  const { data } = await client.from("courses").select("id").eq("slug", CORE_COURSE_SLUG).maybeSingle();
+  return data ? Number(data.id) : null;
+}
+
 export async function getPassedLevelNumbers(userId: string) {
   const supabase = await createServerSupabase();
+  const courseId = await coreCourseId(supabase);
+  if (courseId === null) return new Set<number>();
 
   const { data: exams } = await supabase
     .from("level_exams")
@@ -11,7 +24,8 @@ export async function getPassedLevelNumbers(userId: string) {
 
   const { data: levels } = await supabase
     .from("levels")
-    .select("id, level_number");
+    .select("id, level_number")
+    .eq("course_id", courseId);
 
   const levelNumberById = new Map<number, number>();
   for (const level of levels ?? []) {

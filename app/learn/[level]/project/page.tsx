@@ -3,7 +3,7 @@ import LocalizedContent from "../../../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
-import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
+import { coreCourseId, getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from "../../../../lib/learning";
 
 type PageProps = {
   params: Promise<{ level: string }>;
@@ -39,6 +39,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   const { data: currentLevel } = await supabase
     .from("levels")
     .select("id, level_number, title")
+    .eq("course_id", await coreCourseId(supabase) ?? -1)
     .eq("level_number", levelNumber)
     .single();
 

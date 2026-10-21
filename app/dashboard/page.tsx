@@ -13,7 +13,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 import { getEntitlements } from "../../lib/entitlements";
-import { getPassedLevelNumbers, isLevelUnlocked, isLevelIncludedInPlan } from "../../lib/learning";
+import { coreCourseId, getPassedLevelNumbers, isLevelUnlocked, isLevelIncludedInPlan } from "../../lib/learning";
 import LearningNavigation from '../components/learning-navigation';
 import {workspaceEnabled} from '../../lib/workspace-sandbox';
 import {accountNavigation,organizationView} from '../../lib/organization-server';
@@ -68,6 +68,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
   const { data: levels, error: levelsError } = await supabase
     .from("levels")
     .select("id, level_number, slug, title, description, estimated_hours")
+    .eq("course_id", await coreCourseId(supabase) ?? -1)
     .order("level_number", { ascending: true });
 
   const learningLevels = (levels ?? []) as Level[];
