@@ -6,7 +6,7 @@ create table public.company_departures (
  reason text not null check(reason='VOLUNTARY_RESIGNATION'),note text check(length(note)<=500),
  disposition text not null check(disposition in ('release_at_renewal','reserve')),
  state text not null default 'scheduled' check(state in ('scheduled','effective','cancelled','attention')),
- version integer not null default 1,created_at timestamptz not null default now(),processed_at timestamptz,
+ version integer not null default 1,handoff_confirmed_at timestamptz not null default now(),created_at timestamptz not null default now(),processed_at timestamptz,
  unique(organization_id,actor_id,request_id)
 );
 create unique index departure_active_target on public.company_departures(organization_id,target_id) where state in ('scheduled','attention');

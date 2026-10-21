@@ -499,5 +499,9 @@
   "Jefe directo": "Responsable direct",
   "Descargar errores en Excel": "Télécharger les erreurs en Excel",
   "filas válidas como pendientes": "lignes valides en attente",
-  "Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.": "Seules les lignes valides sont enregistrées ; les erreurs et doublons sont ignorés. L’enregistrement n’envoie aucun e-mail, ne réserve aucune licence et n’accorde aucun accès."
+  "Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.": "Seules les lignes valides sont enregistrées ; les erreurs et doublons sont ignorés. L’enregistrement n’envoie aucun e-mail, ne réserve aucune licence et n’accorde aucun accès.",
+  "Copias creadas:": "Copies créées :",
+  "· Fallos:": "· Échecs :",
+  "Archivo recuperado y verificado.": "Fichier récupéré et vérifié.",
+  "No se realizó la recuperación. Revisa la copia y comprueba que el archivo actual no exista.": "La récupération n’a pas été effectuée. Vérifiez la copie et assurez-vous que le fichier actuel n’existe pas."
 }

@@ -499,5 +499,9 @@
   "Jefe directo": "Direct manager",
   "Descargar errores en Excel": "Download errors in Excel",
   "filas válidas como pendientes": "valid rows as pending",
-  "Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.": "Only valid rows are saved; errors and duplicates are skipped. Saving does not send emails, reserve seats or grant access."
+  "Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.": "Only valid rows are saved; errors and duplicates are skipped. Saving does not send emails, reserve seats or grant access.",
+  "Copias creadas:": "Copies created:",
+  "· Fallos:": "· Failures:",
+  "Archivo recuperado y verificado.": "File recovered and verified.",
+  "No se realizó la recuperación. Revisa la copia y comprueba que el archivo actual no exista.": "No recovery was performed. Check the copy and make sure the current file does not already exist."
 }

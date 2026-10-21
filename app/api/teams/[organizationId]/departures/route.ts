@@ -17,7 +17,7 @@ export async function POST(req:Request,{params}:C){
  const v=(key:string)=>String(f.get(key)??''),action=v('action'),admin=createAdminSupabase();let result;
  if(action==='schedule'){
   const target=v('target_id'),successor=v('successor_id'),effective=v('effective_at'),zone=v('time_zone'),request=v('request_id'),disposition=v('disposition'),note=v('note');
-  if(!isUuid(target)||!isUuid(successor)||!isUuid(request)||!validDepartureDate(effective,zone)||!['reserve','release_at_renewal'].includes(disposition)||note.length>500||f.get('confirm_access')!=='1'||f.get('confirm_seat')!=='1')return new Response(null,{status:400});
+  if(!isUuid(target)||!isUuid(successor)||!isUuid(request)||!validDepartureDate(effective,zone)||!['reserve','release_at_renewal'].includes(disposition)||note.length>500||f.get('confirm_access')!=='1'||f.get('confirm_seat')!=='1'||f.get('confirm_handoff')!=='1')return new Response(null,{status:400});
   result=await admin.rpc('schedule_company_departure',{p_org:org,p_actor:s.user.id,p_target:target,p_successor:successor,p_effective:effective,p_zone:zone,p_disposition:disposition,p_note:note,p_request:request,p_contract_version:v('contract_version')});
   if(!result.error)after(async()=>{try{await applyDueDepartures()}catch{console.error('{"type":"departure_worker_unavailable"}')}});
  }else if(action==='cancel'){

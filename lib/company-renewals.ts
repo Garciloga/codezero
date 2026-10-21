@@ -1,5 +1,6 @@
 import 'server-only';
 import Stripe from 'stripe';
+import {operationsEnabled} from './operations-feature';
 import {createAdminSupabase} from './admin';
 import {validSeatPrice,validSeatQuantity} from './seat-policy';
 import {BASE_PRICES} from './modular-offers';
@@ -25,7 +26,7 @@ export async function scheduleSeatRenewal(stripe:Stripe,job:{organization_id:str
 export async function processCompanyRenewals(limit=5){
  const admin=createAdminSupabase();let processed=0;
  // Financial execution is a separate release gate; the full code is deployed without bypassing Stripe Test acceptance.
- if(process.env.GARCILOGA_SEAT_RENEWALS_ENABLED!=='1'||!process.env.STRIPE_SECRET_KEY)return {processed,enabled:false};
+ if(!operationsEnabled()||process.env.GARCILOGA_SEAT_RENEWALS_ENABLED!=='1'||!process.env.STRIPE_SECRET_KEY)return {processed,enabled:false};
  const stripe=new Stripe(process.env.STRIPE_SECRET_KEY,{timeout:20000,maxNetworkRetries:1});
  for(let i=0;i<limit;i++){
   const claimed=await admin.rpc('claim_company_renewal');if(claimed.error)throw Error('RENEWAL_QUEUE_UNAVAILABLE');const job=claimed.data?.[0];if(!job)break;

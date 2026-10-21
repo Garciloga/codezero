@@ -499,5 +499,9 @@
   "Jefe directo": "Gestor direto",
   "Descargar errores en Excel": "Baixar erros em Excel",
   "filas válidas como pendientes": "linhas válidas como pendentes",
-  "Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.": "Somente as linhas válidas são salvas; erros e duplicatas são ignorados. Salvar não envia e-mails, reserva licenças nem concede acesso."
+  "Se guardan solo las filas válidas; los errores y duplicados se omiten. Guardar no envía correos, reserva asientos ni concede acceso.": "Somente as linhas válidas são salvas; erros e duplicatas são ignorados. Salvar não envia e-mails, reserva licenças nem concede acesso.",
+  "Copias creadas:": "Cópias criadas:",
+  "· Fallos:": "· Falhas:",
+  "Archivo recuperado y verificado.": "Arquivo recuperado e verificado.",
+  "No se realizó la recuperación. Revisa la copia y comprueba que el archivo actual no exista.": "A recuperação não foi realizada. Revise a cópia e verifique se o arquivo atual está ausente."
 }

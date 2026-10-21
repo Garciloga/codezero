@@ -1,3 +1,5 @@
+import {NextResponse} from 'next/server';
+import {recordOperationEvent} from '../../../../../lib/operation-observability';
 import {observeOperation} from '../../../../../lib/operation-observability';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {requireOwner} from '../../../../../lib/admin';
@@ -13,10 +15,10 @@ async function run(req:Request){
  let form:FormData;try{form=await boundedForm(req,2000)}catch{return new Response(null,{status:413})}
  if(form.get('confirm')!=='1')return new Response(null,{status:400});
  try{
-  if(form.get('action')==='backup')return Response.json(await backupPrivateFiles(20),{headers:{'Cache-Control':'no-store'}});
+  if(form.get('action')==='backup'){const result=await backupPrivateFiles(20);return NextResponse.redirect(new URL('/admin/operations/files?result=backup&copied='+result.copied+'&failed='+result.failed,req.url),303)}
   const id=String(form.get('id'));if(form.get('action')!=='restore'||!isUuid(id))return new Response(null,{status:400});
-  return Response.json(await restorePrivateFile(id,user.id),{headers:{'Cache-Control':'no-store'}});
- }catch(error){return Response.json({error:'RECOVERY_REJECTED'},{status:error instanceof Error&&error.message.includes('CHECKSUM')?503:409,headers:{'Cache-Control':'no-store'}})}
+  await restorePrivateFile(id,user.id);return NextResponse.redirect(new URL('/admin/operations/files?result=restored',req.url),303);
+ }catch(error){if(error instanceof Error&&error.message.includes('CHECKSUM'))await recordOperationEvent('integrity',503);return NextResponse.redirect(new URL('/admin/operations/files?result=rejected',req.url),303)}
 }
 
 export const POST=observeOperation('integrity',run,true);

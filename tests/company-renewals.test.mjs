@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {loadTs} from './helpers/load-typescript.mjs';
-import {renewalProjection,validDepartureDate} from '../lib/company-lifecycle-policy.mjs';
+import {renewalProjection,validDepartureDate,paidCycleSeatInvoice} from '../lib/company-lifecycle-policy.mjs';
 import {writeSpreadsheet} from '../lib/spreadsheet-writer.mjs';
 const {readSpreadsheet}=loadTs('lib/spreadsheet-reader.ts');
 test('XLSX template round-trips 500 rows, Unicode and XML escaping; formulas stay inert strings',()=>{
@@ -24,4 +24,12 @@ test('Stripe boundary plan preserves paid quantity and price, uses no proration 
 });
 test('Stripe schedules owned elsewhere, pending payments and discounts are never overwritten',async()=>{
  const old=process.env.STRIPE_STARTER_PRICE_ID;process.env.STRIPE_STARTER_PRICE_ID='price_starter';try{for(const options of [{schedule:'sched_foreign'},{pending_update:{}},{discounts:['discount']}]){const f=fixture(options);await assert.rejects(f.run());assert.equal(f.calls.length,0)}}finally{if(old===undefined)delete process.env.STRIPE_STARTER_PRICE_ID;else process.env.STRIPE_STARTER_PRICE_ID=old;}
+});
+
+test('a prior paid invoice cannot release a new period seat reservation',()=>{
+ const item={id:'si_fixture',quantity:5,price:{id:'price_fixture'},current_period_start:200,current_period_end:300},line={quantity:5,period:{start:200,end:300},pricing:{price_details:{price:'price_fixture'}},parent:{subscription_item_details:{subscription:'sub_fixture',subscription_item:'si_fixture',proration:false}}};
+ const invoice={status:'paid',billing_reason:'subscription_cycle',lines:{has_more:false,data:[line]}};
+ assert.equal(paidCycleSeatInvoice(invoice,item,'sub_fixture'),true);
+ for(const changed of [{...line,period:{start:100,end:200}},{...line,quantity:7},{...line,parent:{subscription_item_details:{...line.parent.subscription_item_details,proration:true}}}])assert.equal(paidCycleSeatInvoice({...invoice,lines:{data:[changed]}},item,'sub_fixture'),false);
+ assert.equal(paidCycleSeatInvoice({...invoice,status:'open'},item,'sub_fixture'),false);
 });
