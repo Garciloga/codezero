@@ -5,11 +5,13 @@ import {getServerUser} from '../../lib/supabase-server';
 import {getInternalAccess} from '../../lib/internal-access';
 import {localeContext} from '../../lib/localization/server';
 import {internalCopy} from '../../lib/localization/internal';
+import {launchCopy} from '../../lib/localization/launch';
 export default async function InternalHome(){
  if(!internalCenterEnabled())notFound();
  const {data:{user}}=await getServerUser();if(!user)redirect('/login');
  const access=await getInternalAccess(user.id);if(!access.staff)redirect('/dashboard');
- const t=internalCopy((await localeContext()).locale);
+ const locale=(await localeContext()).locale;
+ const t=internalCopy(locale),launch=launchCopy(locale);
  const cards=[
   {permission:'finance.view',href:'/internal/finance',title:t.financeModule,detail:t.financeDesc},
   {permission:'staff.view',href:'/internal/team',title:t.teamModule,detail:t.teamDesc},
@@ -18,6 +20,7 @@ export default async function InternalHome(){
   {permission:'sales.view',href:'',title:t.salesModule,detail:t.modulePending},
   {permission:'marketing.view',href:'',title:t.marketingModule,detail:t.modulePending},
   {permission:'academic.view',href:'',title:t.academicModule,detail:t.modulePending},
+  {permission:'engineering.view',href:'/internal/launch',title:launch.module,detail:launch.moduleDesc},
   {permission:'engineering.view',href:'',title:t.engineeringModule,detail:t.modulePending},
   {permission:'security.audit',href:'',title:t.auditModule,detail:t.modulePending}
  ] as const;

@@ -113,3 +113,32 @@ test('runner never deploys and local gates cannot be overridden by manual files'
   assert.match(runner, /records\.filter\(item => !local\.has\(item\.gateId\)\)/);
   assert.match(read('.gitignore'), /^\.launch-evidence\/$/m);
 });
+
+test('launch view copy is complete in es, en, pt and fr for every gate, front and state', async () => {
+  const {launchCopy} = await import('../lib/localization/launch.ts');
+  const shape = value => Object.fromEntries(Object.entries(value).map(([k, v]) => [k, typeof v === 'object' ? Object.keys(v).sort() : 'text']));
+  const es = launchCopy('es');
+  for (const locale of ['en', 'pt', 'fr']) {
+    const copy = launchCopy(locale);
+    assert.deepEqual(shape(copy), shape(es), locale + ' has the same keys');
+    assert.notEqual(copy.intro, es.intro, locale + ' is translated');
+  }
+  for (const locale of ['es', 'en', 'pt', 'fr']) {
+    const copy = launchCopy(locale);
+    assert.deepEqual(Object.keys(copy.gates).sort(), LAUNCH_GATES.map(g => g.id).sort(), locale + ' names every gate');
+    assert.ok(Object.values(copy.gates).every(text => text.trim().length > 5));
+  }
+  assert.equal(launchCopy('de'), es, 'unknown locales fall back to Spanish');
+});
+
+test('internal launch view is flag-gated, permission-gated and read-only', () => {
+  const page = read('app/internal/launch/page.tsx');
+  assert.match(page, /if\(!internalCenterEnabled\(\)\)notFound\(\)/);
+  assert.match(page, /if\(!user\)redirect\('\/login'\)/);
+  assert.match(page, /if\(!access\.permissions\.has\('engineering\.view'\)\)redirect\('\/internal'\)/);
+  assert.doesNotMatch(page, /<form|method="post"|createAdminSupabase/);
+  assert.match(read('app/internal/page.tsx'), /permission:'engineering\.view',href:'\/internal\/launch'/);
+  const loader = read('lib/launch-evidence-server.ts');
+  assert.match(loader, /^import 'server-only';/);
+  assert.match(loader, /if \(!SHA\.test\(sha\)\) return \[\];/, 'SHA validated before it becomes a path');
+});

@@ -9,7 +9,10 @@ Puerta de lanzamiento local, verificable por SHA y sin depender de GitHub Action
 | `lib/launch-readiness.ts` | Catálogo de 20 puertas (19 obligatorias + #85 opcional) y evaluador puro GO/NO-GO. |
 | `scripts/launch-static-checks.mjs` | Comprobaciones estáticas: cabeceras/CSP y previews de Vercel (F10), fuente Android release (F12), páginas legales y sitemap (F13). |
 | `scripts/launch-gate.mjs` | Runner local: ejecuta las puertas locales sobre `HEAD`, guarda logs con SHA-256, fusiona evidencia QA/humana y escribe el reporte. |
-| `tests/launch-readiness.test.mjs` | 13 pruebas de reglas y de regresión de las comprobaciones estáticas. |
+| `tests/launch-readiness.test.mjs` | 15 pruebas: reglas, regresiones estáticas, textos en 4 idiomas y protección de la vista. |
+| `app/internal/launch/page.tsx` | Vista interna de solo lectura `/internal/launch` (permiso `engineering.view`, apagada sin `GARCILOGA_INTERNAL_CENTER_ENABLED=1`). |
+| `lib/localization/launch.ts` | Textos de la vista en español, inglés, portugués y francés. |
+| `lib/launch-evidence-server.ts` | Lee la SHA desplegada (`VERCEL_GIT_COMMIT_SHA`, `LAUNCH_GATE_SHA` o `.git` local) y la evidencia del runner; sin archivo = todo pendiente. |
 
 ## Puertas
 
@@ -50,6 +53,10 @@ Formato de evidencia externa:
  {"gateId":"F13-LEGAL-REVIEW","sha":"<40 hex>","status":"pass","recordedAt":"2026-10-21T18:10:00Z",
   "source":"Dictamen jurídico","reviewer":"Nombre de la persona revisora"}]
 ```
+
+## Vista interna
+
+`/internal/launch` muestra la decisión, el avance por frente y cada puerta con su estado. En local (`npm run dev`) lee `.launch-evidence/<sha>/evidence.json`; en Vercel esa carpeta no se despliega (está en `.gitignore`), así que la vista muestra todo pendiente y NO-GO hasta que exista un almacenamiento de evidencia aprobado. Nunca muestra un GO sin evidencia.
 
 ## Límites
 
