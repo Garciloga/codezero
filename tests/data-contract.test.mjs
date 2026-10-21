@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {loadTs} from './helpers/load-typescript.mjs';
+const dc=loadTs('lib/data-contract.ts'),cc=loadTs('lib/command-center.ts');
+const snap=JSON.parse(fs.readFileSync('docs/data/production-permissions-20261022.json','utf8'));
+test('every production relation is classified with owner, data level, role and retention',()=>{for(const name of Object.keys(snap.relations)){const c=dc.classify(name);assert.ok(c,name);assert.ok(c.owner&&c.retention&&c.domain&&c.pii&&c.role,name);}});
+test('no critical findings: RLS everywhere, nothing exposed without session, no client writes on protected data',()=>{assert.deepEqual(dc.permissionFindings(snap.relations).filter(f=>f.level==='critical'),[]);});
+test('every table in the snapshot has RLS enabled',()=>{for(const [n,p] of Object.entries(snap.relations))if(p.kind==='table')assert.equal(p.rls,true,n);});
+test('only public catalogs are visible to anon',()=>{for(const [n,p] of Object.entries(snap.relations))if((p.anon_visible_rows??0)>0)assert.equal(dc.classify(n).role,'catalog',n);});
+test('finance, billing logs and audit logs never accept client writes',()=>{for(const [n,p] of Object.entries(snap.relations)){const c=dc.classify(n);if(c.domain==='finance'||c.role==='log'||c.role==='catalog')assert.equal(p.client_write_scope,'denied',n);}});
+test('own-row client writes require an explicit grant and stay on personal tables',()=>{for(const [n,p] of Object.entries(snap.relations))if(p.client_write_scope==='own_rows'){assert.ok(p.auth_write,n);assert.notEqual(dc.classify(n).pii,'none',n);}});
+test('findings flag the anon grants on personal data for revocation',()=>{const w=dc.permissionFindings(snap.relations).filter(f=>f.code==='ANON_GRANT_ON_PII').map(f=>f.relation);assert.ok(w.includes('public.support_tickets'));assert.ok(w.every(r=>dc.classify(r).pii!=='none'));});
+test('new tables are caught: an unknown relation is unclassified and critical',()=>{const f=dc.permissionFindings({'public.unknown_new_table':{kind:'table',rls:true,policies:0,anon_select:false,auth_select:false,auth_write:false,client_write_scope:'denied'}});assert.equal(f[0].code,'UNCLASSIFIED');assert.equal(f[0].level,'critical');});
+test('every command-center metric reads only inventoried, classified sources',()=>{for(const m of cc.METRICS)for(const s of m.sources){assert.ok(snap.relations[s],`${m.id} → ${s}`);assert.ok(dc.classify(s),s);}});
+test('every migration-created public table is in the snapshot or explicitly newer',()=>{
+ const created=new Set();for(const f of fs.readdirSync('supabase/migrations'))for(const m of fs.readFileSync('supabase/migrations/'+f,'utf8').matchAll(/create table (?:if not exists )?public\.([a-z_0-9]+)/gi))created.add('public.'+m[1].toLowerCase());
+ const missing=[...created].filter(t=>!snap.relations[t]&&dc.classify(t)===null);assert.deepEqual(missing,[],'Clasifica o elimina: '+missing.join(', '));});
