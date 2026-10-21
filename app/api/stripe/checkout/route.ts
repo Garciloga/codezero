@@ -1,3 +1,5 @@
+import {supportSession} from '../../../../lib/support-session';
+import {boundedJson} from '../../../../lib/bounded-json';
 import Stripe from "stripe";
 import { randomInt } from "node:crypto";
 import { createServerSupabase } from "../../../../lib/supabase-server";
@@ -21,14 +23,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "APP_URL_NOT_CONFIGURED" }, { status: 503 });
   }
 
+  if(await supportSession())return NextResponse.json({error:'FORBIDDEN'},{status:403});
   const stripe = new Stripe(stripeSecretKey);
   const supabase = await createServerSupabase();
 
   const {
     data: { user },
+    error:authError,
   } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (authError || !user) {
     return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
   }
 
@@ -43,7 +47,9 @@ export async function POST(req: Request) {
   let payload: { plan?: string; paymentAuthorization?: boolean; interval?: unknown };
 
   try {
-    payload = await req.json();
+    const parsed=await boundedJson(req,8192);
+    if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('INVALID_REQUEST');
+    payload=parsed as typeof payload;
   } catch {
     return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
   }
@@ -70,13 +76,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "PRICE_NOT_CONFIGURED" }, { status: 400 });
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error:profileError } = await supabase
     .from("profiles")
-    .select("status, plan_name, stripe_customer_id, stripe_subscription_id")
+    .select("status, deleted_at, plan_name, stripe_customer_id, stripe_subscription_id")
     .eq("id", user.id)
     .single();
 
-  if (!profile || profile.status !== "active") {
+  if (profileError || !profile || profile.status !== "active" || profile.deleted_at) {
     return NextResponse.json({ error: "ACCOUNT_INACTIVE" }, { status: 403 });
   }
 
@@ -94,6 +100,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ url: portal.url, existingSubscription: true });
   }
 
+  const approvedPrice=await stripe.prices.retrieve(price);
+  const expected=plan==='starter'?24900:69900;
+  if(!approvedPrice.active||approvedPrice.currency!=='mxn'||!approvedPrice.recurring||approvedPrice.recurring.interval!==interval||approvedPrice.recurring.interval_count!==1||(interval==='month'&&approvedPrice.unit_amount!==expected))return NextResponse.json({error:'PRICE_CONFIGURATION_MISMATCH'},{status:409});
   const session = await stripe.checkout.sessions.create({
     integration_identifier: "codezero-base-" + Array.from({length:8},()=>String.fromCharCode(97+randomInt(26))).join(""),
     mode: "subscription",
