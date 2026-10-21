@@ -1,0 +1,58 @@
+{
+  "commit": "56b19526b2b2f50aa4c6c99b27602b9b292bff5c",
+  "repository": "Garciloga/codezero",
+  "pr": 96,
+  "runs": [
+    {
+      "run_id": 38809280084,
+      "jobs": [
+        {
+          "id": 116678105617,
+          "name": "Security checks",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:21:52Z",
+          "completed_at": "2026-10-15T21:21:55Z",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "run_id": 38809280219,
+      "jobs": [
+        {
+          "id": 116678106731,
+          "name": "browsers (chromium)",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:21:53Z",
+          "completed_at": "2026-10-15T21:21:56Z",
+          "steps": []
+        },
+        {
+          "id": 116678106864,
+          "name": "browsers (webkit)",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:21:53Z",
+          "completed_at": "2026-10-15T21:21:55Z",
+          "steps": []
+        },
+        {
+          "id": 116678106925,
+          "name": "browsers (firefox)",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:21:53Z",
+          "completed_at": "2026-10-15T21:21:55Z",
+          "steps": []
+        },
+        {
+          "id": 116678106931,
+          "name": "build",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:21:53Z",
+          "completed_at": "2026-10-15T21:21:55Z",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "interpretation": "Remote jobs failed without executed steps. Cause unknown. Local checks passed; remote CI and security are not certified. No reruns requested."
+}
