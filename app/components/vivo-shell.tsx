@@ -114,7 +114,7 @@ export default function VivoShell({
     company = role === "owner" || role === "admin";
   const home = "/inicio";
   const groups = [
-    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning']]:[])]}] : []),
+    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],['Clientes','/admin/clients','people'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning']]:[])]}] : []),
     {
       title: "YO APRENDO",
       items: [
@@ -151,6 +151,7 @@ export default function VivoShell({
             items: [
               ["Invitar personas", base + "/invite", "people"],
               ["Puestos y permisos", base + "/permissions", "people"],
+              ["Datos y continuidad", base + "/continuity", "task"],
               ["Módulos", base + "/modules", "learning"],
               ["Historial de cambios", base + "/history", "task"],
               ...(role === "owner"
@@ -261,5 +262,6 @@ export default function VivoShell({
     </div>
   );
 }
+
 
 
