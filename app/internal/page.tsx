@@ -22,6 +22,7 @@ export default async function InternalHome(){
   {permission:'security.audit',href:'',title:t.auditModule,detail:t.modulePending}
  ] as const;
  return <main className="wrap"><div className="nav"><div><span className="pill">{t.internal}</span><h1>{t.center}</h1><p className="muted">{t.homeIntro}</p></div><a className="btn secondary" href="/dashboard">{t.myAccount}</a></div>
+ {access.owner&&<section className="card"><h2>{t.commandCenter}</h2><p>{t.commandCenterDesc}</p><a className="btn" href="/internal/command-center">{t.openCommandCenter}</a></section>}
  <section className="grid grid3">{cards.filter(c=>access.permissions.has(c.permission)).map(c=><article className="card" key={c.title}><h2>{c.title}</h2><p>{c.detail}</p>{c.href&&(c.href!=='/internal/team'||access.owner)?<a className="btn secondary" href={c.href}>{t.open}</a>:<p className="muted">{t.soon}</p>}</article>)}</section>
  {access.owner&&<p className="muted">{t.ownerNote}</p>}
  </main>;
