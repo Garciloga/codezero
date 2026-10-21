@@ -110,6 +110,8 @@ jobs:
 
 
 
+  # Owner decision 2026-10-21: end-to-end browser checks are advisory, not a merge gate.
+  # They keep running for signal; failures are triaged after customer tickets (QA_E2E_POLICY.md).
   browsers:
     runs-on: ubuntu-latest
     strategy:
@@ -134,22 +136,30 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://localhost:3256
         run: npm run build
       - name: Language, support and accessibility browser checks
+        id: e2e_localization
+        continue-on-error: true
         env:
           CODEZERO_REVIEW_BUILT: '1'
           CODEZERO_BROWSER_ENGINE: ${{ matrix.engine }}
         run: node scripts/localization-browser-check.mjs
 
       - name: Community and mentoring browser workflows
+        id: e2e_social
+        continue-on-error: true
         env:
           CODEZERO_BROWSER_ENGINE: ${{ matrix.engine }}
         run: node scripts/social-workflows-browser-check.mjs
 
       - name: Mixed role routes browser workflows
+        id: e2e_mixed
+        continue-on-error: true
         env:
           CODEZERO_BROWSER_ENGINE: ${{ matrix.engine }}
         run: node scripts/mixed-role-browser-check.mjs
 
       - name: Role-training sandbox browser flow
+        id: e2e_role_training
+        continue-on-error: true
         env:
           CODEZERO_BROWSER_ENGINE: ${{ matrix.engine }}
         run: node scripts/role-training-browser-check.mjs
@@ -170,8 +180,24 @@ jobs:
         run: rm -rf .next/dev/types && npm run build
 
       - name: Execute Python and SQL in isolated browser workers
+        id: e2e_practice
         if: matrix.engine == 'chromium'
+        continue-on-error: true
         run: node scripts/browser-practice-check.mjs
+
+      - name: Advisory E2E summary
+        if: always()
+        run: |
+          failed=""
+          for outcome in "${{ steps.e2e_localization.outcome }}" "${{ steps.e2e_social.outcome }}" "${{ steps.e2e_mixed.outcome }}" "${{ steps.e2e_role_training.outcome }}" "${{ steps.e2e_practice.outcome }}"; do
+            if [ "$outcome" = "failure" ]; then failed="yes"; fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::warning title=E2E advisory::One or more browser checks failed on ${{ matrix.engine }}. Not a merge gate; triage after customer tickets (QA_E2E_POLICY.md)."
+            echo "### E2E advisory (${{ matrix.engine }}): failures found; triage after customer tickets" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### E2E advisory (${{ matrix.engine }}): all executed browser checks passed" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
 
 
