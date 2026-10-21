@@ -6,7 +6,7 @@ import {PROFESSIONAL_ACTIVITIES} from '../lib/professional-route-content.ts';
 
 test('remote reinforcements and work-like projects reuse seven existing catalog activities',()=>{
  const catalog=[...TRAINING_ACTIVITIES,...PROFESSIONAL_ACTIVITIES];
- assert.equal(catalog.length,409);assert.equal(new Set(catalog.map(a=>a.key)).size,409);
+ assert.equal(catalog.length,453);assert.equal(new Set(catalog.map(a=>a.key)).size,453);
  assert.equal(PRACTICE_EXTENSIONS.length,7);
  for(const extension of PRACTICE_EXTENSIONS){const activity=findTrainingActivity(extension.key);assert.ok(activity,extension.key);assert.ok(activity.task.includes(extension.task));assert.ok(activity.optionalPractice.includes(extension.acceptance));assert.equal(activity.rubric.length,4);}
  assert.equal(PRACTICE_EXTENSIONS.filter(a=>a.key.startsWith('common-')).length,4);
