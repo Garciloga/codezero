@@ -18,6 +18,8 @@ export async function loadNotices(){
  s.supabase.from('notice_preferences').select('disabled_types').eq('user_id',s.user.id).maybeSingle(),
  // Account email comes from verified Auth, not request input or mutable profile text.
  s.user.email_confirmed_at&&s.user.email?createAdminSupabase().from('organization_invitations').select('id,expires_at').ilike('email',s.user.email.replace(/[\\%_]/g,'\\$&')).is('accepted_at',null).is('revoked_at',null).gt('expires_at',new Date().toISOString()).limit(30):Promise.resolve({data:[],error:null}),
+ // In-app channel (F8): rows written by the server, read here through the user's own RLS policy.
+ s.supabase.from('user_inbox_notifications').select('id,category,title,href,created_at').eq('user_id',s.user.id).gte('created_at',cutoff).order('created_at',{ascending:false}).limit(80),
  ]);if(results.some(r=>r.error))throw Error('NOTIFICATIONS_UNAVAILABLE');
  const add=(id:string,type:NoticeType,title:string,href:string,at:string)=>events.push({id,type,title,href,at});
  for(const a of results[0].data??[]){const due=a.due_at&&Date.parse(a.due_at)-Date.now()<7*86400000;add('assignment:'+a.organization_id+':'+a.activity_key+(due?':due':''),'assignment',due?'Asignación próxima a vencer':'Nueva asignación','/role-training?organization_id='+a.organization_id,a.created_at);}
@@ -28,6 +30,7 @@ export async function loadNotices(){
  for(const m of results[5].data??[])add('mentoring:'+m.id+':'+m.status,'mentoring','Tu solicitud de mentoría cambió de estado','/mentoring',m.created_at);
  for(const i of results[8].data??[])add('invitation:'+i.id,'invitation','Invitación a una compañía','/teams/join?id='+i.id,new Date(Date.parse(i.expires_at)-7*86400000).toISOString());
  for(const w of publishedWeeklyCases())add('weekly:'+w.key,'weekly','Caso semanal disponible','/weekly-cases',WEEKLY_CASE_SEEDS[WEEKLY_CASES.indexOf(w)][0]+'T00:00:00-06:00');
+ for(const n of results[9].data??[])add('inbox:'+n.id,n.category as NoticeType,n.title,n.href,n.created_at);
  for(const n of RELEASE_NOTES)if(n.date>=cutoff.slice(0,10))add('news:'+n.id,'news',n.title,'/news',n.date+'T00:00:00Z');
  const disabled=results[7].data?.disabled_types??[],read=new Set((results[6].data??[]).map(r=>r.event_key));
  const notices=events.filter(e=>!disabled.includes(e.type)).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,150).map(e=>({...e,read:read.has(e.id)}));return {session:s,notices,disabled};

@@ -16,6 +16,7 @@
   "salesModule": "Sales",
   "marketingModule": "Marketing",
   "academicModule": "Academic",
+  "engineeringDesc": "Integrations, scheduled jobs, retries and email deliveries.",
   "engineeringModule": "Engineering",
   "auditModule": "Audit",
   "modulePending": "Module not yet connected to granular permissions.",

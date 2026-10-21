@@ -1,7 +1,8 @@
 import 'server-only';
 import {createHash} from 'node:crypto';
 import {createAdminSupabase} from './admin';
-import {alertCandidates,alertEmail} from './finance-alerts';
+import {alertCandidates} from './finance-alerts';
+import {render} from './ops';
 import type {FinopsContract} from './finops';
 export const todayMx=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 /** Persists today's candidates. Existing keys are kept as they are, so acknowledged alerts stay acknowledged. */
@@ -27,16 +28,16 @@ export async function refreshFinanceAlerts(admin=createAdminSupabase(),today=tod
  for(let i=0;i<stale.length;i+=200){const done=await admin.from('finance_alerts').update({state:'suppressed'}).in('key',stale.slice(i,i+200)).in('state',['pending','failed']);if(done.error)throw Error('ALERTS_UNAVAILABLE');}
  return {candidates:candidates.length,suppressed:stale.length};
 }
-/** Sends one digest email per run. Delivery is opt-in; without configuration alerts stay visible in the panel. */
-export async function deliverFinanceAlerts(admin=createAdminSupabase(),fetcher:typeof fetch=fetch){
- const {RESEND_API_KEY:credential,GARCILOGA_FINANCE_ALERT_TO:to,GARCILOGA_FINANCE_ALERT_FROM:from,NEXT_PUBLIC_APP_URL:app}=process.env;
- if(process.env.GARCILOGA_FINANCE_ALERT_EMAIL!=='1'||!credential||!to||!from||!app||/[\r\n]/.test(to+from)||!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(to))return {state:'not_configured' as const,sent:0};
+/** Enqueues one digest per run in the shared outbox; the «notify.dispatch» job sends it and tracks delivery. */
+export async function deliverFinanceAlerts(admin=createAdminSupabase()){
+ const {GARCILOGA_FINANCE_ALERT_TO:to,GARCILOGA_FINANCE_ALERT_FROM:from,NEXT_PUBLIC_APP_URL:app}=process.env;
+ if(process.env.GARCILOGA_FINANCE_ALERT_EMAIL!=='1'||!to||!from||!app||/[\r\n]/.test(to+from)||!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(to))return {state:'not_configured' as const,sent:0};
  const claimed=await admin.rpc('finance_alert_claim',{p_limit:20});if(claimed.error)throw Error('ALERT_CLAIM_UNAVAILABLE');
  const rows=(claimed.data??[]) as {key:string;lease:string;title:string;kind:'finops_renewal';attempts:number}[];if(!rows.length)return {state:'idle' as const,sent:0};
- const email=alertEmail(rows,app),idempotency='garciloga-finance-alerts-'+createHash('sha256').update(rows.map(r=>r.key+':'+r.attempts).sort().join('|')).digest('hex').slice(0,40);
- let ok=false,provider:string|null=null,error='SEND_FAILED';
- try{const res=await fetcher('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+credential,'Content-Type':'application/json','Idempotency-Key':idempotency},body:JSON.stringify({from,to:[to],...email}),signal:AbortSignal.timeout(10000)});
-  if(res.ok){const json=await res.json().catch(()=>null) as {id?:unknown}|null;if(typeof json?.id==='string'){ok=true;provider=json.id;}else error='UNCONFIRMED_PROVIDER_RESPONSE';}else error='HTTP_'+res.status;}catch{error='PROVIDER_TIMEOUT';}
- for(const r of rows)await admin.rpc('finance_alert_finish',{p_key:r.key,p_lease:r.lease,p_ok:ok,p_provider_id:provider,p_error:ok?null:error});
- return {state:ok?'sent' as const:'failed' as const,sent:ok?rows.length:0};
+ const digest=createHash('sha256').update(rows.map(r=>r.key+':'+r.attempts).sort().join('|')).digest('hex').slice(0,40);
+ const msg=render('finance.alert_digest',{lines:rows.map(r=>r.title),url:new URL('/internal/finance/alerts',app).toString()});
+ const queued=await admin.rpc('notify_email',{p_dedupe:'finance-alerts:'+digest,p_template:'finance.alert_digest',p_category:'operations',p_user:null,p_email:to,p_sender:from,p_subject:msg.subject,p_body:msg.text});
+ const ok=!queued.error&&typeof queued.data==='string';
+ for(const r of rows)await admin.rpc('finance_alert_finish',{p_key:r.key,p_lease:r.lease,p_ok:ok,p_provider_id:ok?'outbox:'+queued.data:null,p_error:ok?null:'OUTBOX_UNAVAILABLE'});
+ return {state:ok?'queued' as const:'failed' as const,sent:ok?rows.length:0};
 }
