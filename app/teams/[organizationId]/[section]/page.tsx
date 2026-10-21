@@ -14,6 +14,7 @@ import TrainingTeam from '../../../components/enterprise/training-team';
 import DraftCourseAssignment from '../../../components/enterprise/draft-course-assignment';
 import {draftCourseAssignmentsEnabled} from '../../../../lib/draft-course-assignment-policy';
 import {workspaceSandboxEnabled} from '../../../../lib/workspace-sandbox';
+import {toolLabsEnabled} from '../../../../lib/tool-labs';
 const actions: Record<string, string> = {
   organization_created: "Organización creada",
   membership_updated: "Puesto y jerarquía actualizados",
@@ -288,6 +289,7 @@ export default async function TeamSection({
               </button>
             </form>
             <Link prefetch={false} className="btn" href={`/teams/${org}/monthly`}>Reporte mensual</Link>
+            {toolLabsEnabled() && <Link prefetch={false} className="btn secondary" href={`/teams/${org}/labs`}>Avance en laboratorios</Link>}
             {["owner", "admin"].includes(d.own.role) && (
               <Link prefetch={false} className="btn secondary" href={`/bi/${org}`}>Business Intelligence</Link>
             )}
