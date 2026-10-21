@@ -40,3 +40,21 @@ Se retiraron del árbol efectivo de #76 todos los 41 archivos de aplicación, c�
 - [ ] Aprobación expresa del propietario para el siguiente merge/despliegue.
 
 **Indicadores del corte actual:** productos nuevos desplegables = **0**; código de producto pendiente dentro de Zona = **0**; PR de release = **DRAFT**, **NO MERGE**, **NO DEPLOY**. El único archivo diferente de `main` es este contrato documental y tampoco constituye autorización de lanzamiento.
+
+## Corte 21/oct/2026 · F5–F9 integrados por instrucción expresa del propietario
+
+El propietario ordenó integrar en Zona la rama de entrega `ccr-bac9f4af-mmm3h6` (`a761df2`, base `main` `c3c1f8f`) **antes** de completar la QA E2E. Este corte **no** constituye certificación ni autorización de merge o despliegue.
+
+**Contenido:** F5 soporte (`workstream/support-operations`), F6 portal y operaciones (#141, #142, `deploy/garciloga-visual-preview-20261016`), F7 motor de integraciones (librería dormida), F8 notificaciones (`workstream/notification-service`), F9 BI (`workstream/business-intelligence`). Guías: `docs/operations/F5_SUPPORT.md`, `F6_PORTAL.md`, `F8_NOTIFICATIONS.md`, `F9_BI.md` y `lib/integration-engine/README.md`.
+
+**Puertas en este corte:**
+
+- [x] `npm test` 1006/1006, `npm run typecheck` y `npm run build` PASS, en sandbox, sobre el árbol de este merge (idéntico a `a761df2`).
+- [x] Migraciones aplicadas en `garciloga-qa` (21/oct): F5 `20261015120000`, F8 `20261021090000`, F9 `20261021100000`; F6 ya presente en QA. Producción **sin** migrar.
+- [ ] Preview Vercel de esta SHA con variables QA.
+- [ ] E2E reales: permisos, roles, aislamiento multiempresa, idiomas, Android, correos (dry_run) y checklists de cada guía.
+- [ ] Security/CI en la SHA final (GitHub Actions es opcional según la decisión del 19/oct; la evidencia puede venir de un runner alternativo).
+- [ ] Migraciones en producción, en orden, **antes** del despliegue: la de F5 es obligatoria, porque sin ella fallan `/help/tickets/[id]` y `/admin`.
+- [ ] Aprobación expresa del propietario para el merge a `main` y el despliegue.
+
+**Estado:** PR DRAFT · **NO MERGE** · **NO DEPLOY** hasta cerrar las puertas pendientes.
