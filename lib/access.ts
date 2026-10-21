@@ -9,7 +9,7 @@ import { coreCourseId, getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlo
  */
 export async function canAccessLevel(userId: string, levelNumber: number, courseId: number) {
   const supabase = await createServerSupabase();
-  if (courseId !== (await coreCourseId(supabase))) return false;
+  if (courseId !== (await coreCourseId())) return false;
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, plan_name, status")

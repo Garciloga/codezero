@@ -1,4 +1,5 @@
 import { createServerSupabase } from "./supabase-server";
+import { createAdminSupabase } from "./admin";
 
 /**
  * Level numbers repeat across courses (unique key is course_id + level_number,
@@ -6,14 +7,15 @@ import { createServerSupabase } from "./supabase-server";
  */
 export const CORE_COURSE_SLUG = "codezero";
 
-export async function coreCourseId(client: { from: (table: string) => any }) {
-  const { data } = await client.from("courses").select("id").eq("slug", CORE_COURSE_SLUG).maybeSingle();
+// Server catalog read: resolving the id must not depend on a learner-facing courses policy.
+export async function coreCourseId() {
+  const { data } = await createAdminSupabase().from("courses").select("id").eq("slug", CORE_COURSE_SLUG).eq("status", "published").maybeSingle();
   return data ? Number(data.id) : null;
 }
 
 export async function getPassedLevelNumbers(userId: string) {
   const supabase = await createServerSupabase();
-  const courseId = await coreCourseId(supabase);
+  const courseId = await coreCourseId();
   if (courseId === null) return new Set<number>();
 
   const { data: exams } = await supabase

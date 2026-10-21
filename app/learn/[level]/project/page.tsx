@@ -39,7 +39,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   const { data: currentLevel } = await supabase
     .from("levels")
     .select("id, level_number, title")
-    .eq("course_id", await coreCourseId(supabase) ?? -1)
+    .eq("course_id", await coreCourseId() ?? -1)
     .eq("level_number", levelNumber)
     .single();
 

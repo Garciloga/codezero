@@ -12,7 +12,7 @@ test('level-number lookups are scoped to the core course',()=>{
     const lookups=src.split('from("levels")').slice(1);
     assert.ok(lookups.length>0,path+' no longer reads levels');
     for(const tail of lookups)
-      assert.ok(tail.slice(0,260).includes('.eq("course_id", await coreCourseId('),path+' reads levels without course identity');
+      assert.ok(tail.slice(0,260).includes('.eq("course_id", await coreCourseId()'),path+' reads levels without course identity');
   }
   const learning=read('lib/learning.ts');
   assert.ok(learning.includes('export const CORE_COURSE_SLUG = "codezero"'));
@@ -22,7 +22,7 @@ test('level-number lookups are scoped to the core course',()=>{
 test('level APIs authorize with the course of the resolved content',()=>{
   const access=read('lib/access.ts');
   assert.ok(access.includes('canAccessLevel(userId: string, levelNumber: number, courseId: number)'));
-  assert.ok(access.includes('if (courseId !== (await coreCourseId(supabase))) return false;'),'other courses must fail closed');
+  assert.ok(access.includes('if (courseId !== (await coreCourseId())) return false;'),'other courses must fail closed');
   for(const path of ['app/api/lessons/complete/route.ts','app/api/exercises/submit/route.ts','app/api/projects/submit/route.ts','app/api/exams/submit/route.ts'])
     assert.ok(read(path).includes('canAccessLevel(user.id, levelNumber, courseId)'),path);
   const exam=read('app/api/exams/submit/route.ts');

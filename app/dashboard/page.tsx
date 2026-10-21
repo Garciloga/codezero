@@ -68,7 +68,7 @@ export default async function Dashboard({ searchParams }: PageProps) {
   const { data: levels, error: levelsError } = await supabase
     .from("levels")
     .select("id, level_number, slug, title, description, estimated_hours")
-    .eq("course_id", await coreCourseId(supabase) ?? -1)
+    .eq("course_id", await coreCourseId() ?? -1)
     .order("level_number", { ascending: true });
 
   const learningLevels = (levels ?? []) as Level[];

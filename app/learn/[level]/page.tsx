@@ -68,7 +68,7 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
   const { data: currentLevel, error: levelError } = await supabase
     .from("levels")
     .select("id, level_number, slug, title, description, estimated_hours")
-    .eq("course_id", await coreCourseId(supabase) ?? -1)
+    .eq("course_id", await coreCourseId() ?? -1)
     .eq("level_number", levelNumber)
     .single();
 
