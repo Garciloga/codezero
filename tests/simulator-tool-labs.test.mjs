@@ -61,3 +61,11 @@ test('simulator and lab copy is translated in every locale and keeps numeric fac
   for(const s of strings){assert.ok(messages[s],`${lang}: ${s}`);assert.deepEqual(digits(messages[s].replace(/(\d),(\d{3})/g,'$1 $2')),digits(s),`${lang}: ${s}`);}
  }
 });
+test('preview reports prefill the suggestions form only for whitelisted modules and activities',async()=>{
+ const {previewFeedbackHref,previewFeedbackPrefill}=await import('../lib/preview-feedback.ts');
+ assert.equal(previewFeedbackHref('simulator','support-export','en'),'/help/suggestions?module=simulator&context=support-export&lang=en');
+ const prefill=previewFeedbackPrefill('simulator','support-export','en');
+ assert.equal(prefill.category,'contenido');assert.ok(prefill.title.includes('Incidente de exportación en Faro'));assert.ok(prefill.detail.includes('Idioma: en'));assert.ok(prefill.title.length<=160);
+ assert.ok(previewFeedbackPrefill('tool-labs','crm-pipeline','xx').detail.includes('Idioma: es'));
+ for(const [m,c] of [['simulator','<script>'],['admin','support-export'],['tool-labs','support-export'],[undefined,undefined],['__proto__','x'],['simulator','toString']])assert.equal(previewFeedbackPrefill(m,c,'es'),null);
+});

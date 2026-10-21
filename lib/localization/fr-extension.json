@@ -2371,5 +2371,7 @@
   "Probar vista previa sin costo": "Essayer l’aperçu gratuit",
   "Volver a módulos": "Retour aux modules",
   "Cima Educación": "Cima Educación",
-  "Siguiente decisión": "Décision suivante"
+  "Siguiente decisión": "Décision suivante",
+  "¿Encontraste un error o algo confuso? Avísanos": "Vous avez trouvé une erreur ou quelque chose de confus ? Dites-le-nous",
+  "Módulo: {0} Actividad: {1} ({2}) Idioma: {3} Qué esperabas y qué ocurrió:": "Module : {0} Activité : {1} ({2}) Langue : {3} Ce que vous attendiez et ce qui s’est passé :"
 }

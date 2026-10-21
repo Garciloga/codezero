@@ -6,7 +6,7 @@ type Copy={[K in Exclude<keyof typeof SIMULATOR_COPY,"bands">]:string}&{bands:Re
 const format=(template:string,...values:(string|number)[])=>template.replace(/\{(\d+)\}/g,(token,i)=>String(values[Number(i)]??token));
 
 /** Receives already-translated scenarios and copy; all scoring stays deterministic and local. */
-export default function SituationSimulatorPlayer({scenarios,copy}:{scenarios:SimulatorScenario[];copy:Copy}){
+export default function SituationSimulatorPlayer({scenarios,copy,report}:{scenarios:SimulatorScenario[];copy:Copy;report:{label:string;hrefs:Record<string,string>}}){
  const [state,setState]=useState<SimulatorState|null>(null);
  const [selected,setSelected]=useState<number|null>(null);
  const [revealed,setRevealed]=useState(false);
@@ -20,6 +20,7 @@ export default function SituationSimulatorPlayer({scenarios,copy}:{scenarios:Sim
  </section>;
 
  const done=simulationComplete(state,scenarios);
+ const feedback=<p className="muted"><a href={report.hrefs[scenario.key]}>{report.label}</a></p>;
  const metrics=<p className="muted" aria-live="polite">{copy.trust}: {state.metrics.trust}/100 · {copy.risk}: {state.metrics.risk}/100</p>;
  if(done&&!revealed){
   const summary=summarizeSimulation(state,scenarios);
@@ -28,7 +29,7 @@ export default function SituationSimulatorPlayer({scenarios,copy}:{scenarios:Sim
    <p role="status">{copy.bands[summary.band]}</p>
    <h3>{copy.reviewTitle}</h3>
    {summary.review.length?<ol>{summary.review.map(r=>{const step=scenario.steps[r.step];return <li key={r.step}><p><strong>{step.prompt}</strong></p><p>{copy.yourChoice}: {step.options[r.chosen].text}. {step.options[r.chosen].feedback}</p><p>{copy.bestChoice}: {step.options[r.best].text}. {step.options[r.best].feedback}</p></li>;})}</ol>:<p>{copy.allBest}</p>}
-   <div className="public-actions"><button type="button" className="btn" onClick={()=>begin(scenario.key)}>{copy.restart}</button> <button type="button" className="btn secondary" onClick={()=>setState(null)}>{copy.other}</button></div>
+   <div className="public-actions"><button type="button" className="btn" onClick={()=>begin(scenario.key)}>{copy.restart}</button> <button type="button" className="btn secondary" onClick={()=>setState(null)}>{copy.other}</button></div>{feedback}
   </section>;
  }
 
@@ -41,6 +42,6 @@ export default function SituationSimulatorPlayer({scenarios,copy}:{scenarios:Sim
    {step.options.map((option,i)=><label key={i} style={{display:"block",margin:".5rem 0"}}><input type="radio" name={`step-${index}`} checked={(revealed?state.choices[index]:selected)===i} onChange={()=>setSelected(i)}/> {option.text}</label>)}
   </fieldset>
   {picked?<div role="status"><h3>{copy.outcome}</h3><p>{picked.feedback}</p><button type="button" className="btn" onClick={next}>{done?copy.finish:copy.next}</button></div>
-   :<button type="button" className="btn" disabled={selected===null} onClick={confirm}>{copy.confirm}</button>}
+   :<button type="button" className="btn" disabled={selected===null} onClick={confirm}>{copy.confirm}</button>}{feedback}
  </section>;
 }

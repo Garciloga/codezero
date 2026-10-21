@@ -7,7 +7,7 @@ type Cell={text:string;name:boolean};
 const format=(template:string,...values:(string|number)[])=>template.replace(/\{(\d+)\}/g,(token,i)=>String(values[Number(i)]??token));
 
 /** Receives an already-translated lab and pre-formatted cells; answers never leave the browser. */
-export default function ToolLabPlayer({lab,cells,copy}:{lab:ToolLab;cells:Cell[][];copy:Copy}){
+export default function ToolLabPlayer({lab,cells,copy,report}:{lab:ToolLab;cells:Cell[][];copy:Copy;report:{label:string;href:string}}){
  const empty=()=>lab.tasks.map(():LabAnswer=>null);
  const [answers,setAnswers]=useState<LabAnswer[]>(empty);
  const [checked,setChecked]=useState(false);
@@ -26,5 +26,6 @@ export default function ToolLabPlayer({lab,cells,copy}:{lab:ToolLab;cells:Cell[]
   </li>;})}</ol>
   {result&&<p role="status"><strong>{format(copy.result,result.correct,result.total)}</strong></p>}
   <div className="public-actions"><button type="button" className="btn" onClick={()=>setChecked(true)}>{copy.check}</button> <button type="button" className="btn secondary" onClick={()=>{setAnswers(empty());setChecked(false);}}>{copy.reset}</button></div>
+  <p className="muted"><a href={report.href}>{report.label}</a></p>
  </article>;
 }
