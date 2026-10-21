@@ -8,7 +8,8 @@
       "sandbox/account-personalization": false,
       "sandbox/company-learning-expansion": false,
       "fix/runtime-production-url": false,
-      "release/notion-suggestions-20261008": false
+      "release/notion-suggestions-20261008": false,
+      "gpt-work/diploma-contract-20261015": false
     }
   },
   "crons": [

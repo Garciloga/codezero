@@ -1,0 +1,57 @@
+{
+  "source_commit": "69ff47d593b4c0a86c56e642b050867d7626f7e3",
+  "pr": 97,
+  "runs": [
+    {
+      "run_id": 38811100178,
+      "jobs": [
+        {
+          "id": 116684223107,
+          "name": "browsers (firefox)",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:36:00Z",
+          "completed_at": "2026-10-15T21:36:03Z",
+          "steps": []
+        },
+        {
+          "id": 116684223490,
+          "name": "browsers (webkit)",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:36:00Z",
+          "completed_at": "2026-10-15T21:36:03Z",
+          "steps": []
+        },
+        {
+          "id": 116684223507,
+          "name": "browsers (chromium)",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:36:00Z",
+          "completed_at": "2026-10-15T21:36:03Z",
+          "steps": []
+        },
+        {
+          "id": 116684223532,
+          "name": "build",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:36:00Z",
+          "completed_at": "2026-10-15T21:36:03Z",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "run_id": 38811100159,
+      "jobs": [
+        {
+          "id": 116684223360,
+          "name": "Security checks",
+          "conclusion": "failure",
+          "started_at": "2026-10-15T21:36:00Z",
+          "completed_at": "2026-10-15T21:36:03Z",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "interpretation": "All five remote jobs failed in three seconds with steps=[]; no build/browser/security steps executed. Cause not established from available metadata. Local tests/lint/build passed. Draft; no reruns."
+}
