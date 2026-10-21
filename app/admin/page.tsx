@@ -1,3 +1,4 @@
+import { supportModuleLabel } from "../../lib/support-modules.mjs";
 import {internalCenterEnabled} from '../../lib/internal-feature';
 import {operationsEnabled} from '../../lib/operations-feature';
 import LocalizedContent from "../components/localization/server";
@@ -33,6 +34,7 @@ export default async function Admin({ searchParams }: PageProps) {
     redirect("/dashboard");
   }
 
+  const supportOpsDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1";
   const admin = createAdminSupabase();
 
   const [
@@ -86,7 +88,7 @@ export default async function Admin({ searchParams }: PageProps) {
       .in("status", ["open", "in_progress", "waiting_user"]),
     admin
       .from("support_tickets")
-      .select("id,user_id,subject,category,priority,status,description,created_at,updated_at")
+      .select("id,user_id,subject,category,affected_module,evidence_path,priority,status,description,created_at,updated_at")
       .in("status", ["open", "in_progress", "waiting_user"])
       .order("created_at", { ascending: true })
       .limit(30),
@@ -129,6 +131,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo">{ownerDemoCopy(locale).title}</a>}
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
         {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}
+        {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
         <a className="btn secondary" href="/customer-success/review">Revisar proyectos Customer Success</a>
@@ -196,7 +199,7 @@ export default async function Admin({ searchParams }: PageProps) {
 
       <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
 
-      <div className="card" style={{ marginTop: 18 }}>
+      {!supportOpsDraftEnabled&&<div className="card" style={{ marginTop: 18 }}>
         <span className="pill">GARCILOGA SUPPORT</span>
         <h2>Bandeja de soporte</h2>
         <p className="muted">Responde tickets, cambia prioridad y controla el estado desde el mismo panel.</p>
@@ -209,9 +212,10 @@ export default async function Admin({ searchParams }: PageProps) {
               <div key={supportTicket.id} style={{ borderTop: "1px solid #e5e9f0", paddingTop: 16 }}>
                 <b>#{supportTicket.id} · <span translate="no">{supportTicket.subject}</span></b>
                 <p className="muted">
-                  Usuario {supportTicket.user_id} · {supportTicket.category} · {supportTicket.priority} · {supportTicket.status}
+                  Usuario {supportTicket.user_id} · {supportTicket.category} · {supportModuleLabel(supportTicket.affected_module)} · {supportTicket.priority} · {supportTicket.status}
                 </p>
-                <p style={{ whiteSpace: "pre-wrap" }}>{supportTicket.description}</p>{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><button className="btn secondary">Ver como usuario</button></form>}
+                <p style={{ whiteSpace: "pre-wrap" }}>{supportTicket.description}</p>
+                {supportTicket.evidence_path && <p><a href={"/api/support/tickets/"+supportTicket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta (acceso restringido)</a></p>}{operatorRole==='owner'&&<form action="/api/admin/users/become" method="post"><input type="hidden" name="user_id" value={supportTicket.user_id}/><button className="btn secondary">Ver como usuario</button></form>}
                 <form action="/api/admin/support/tickets/update" method="post" style={{ display:"grid", gap:10, maxWidth:760 }}>
                   <input type="hidden" name="ticket_id" value={supportTicket.id} />
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
@@ -236,7 +240,7 @@ export default async function Admin({ searchParams }: PageProps) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       <div className="card" style={{ marginTop: 18 }}>
         <h2>Sugerencias recientes</h2>

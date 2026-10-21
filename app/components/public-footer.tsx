@@ -1,0 +1,32 @@
+import Link from "next/link";
+import LocalizedContent from "./localization/server";
+import BrandLogo from "./brand-logo";
+import BrandMark from "./brand-mark";
+
+const groups: [string, [string, string][]][] = [
+  ["Explora", [["Sobre Garciloga", "/about"], ["Programas", "/programas"], ["Próximamente", "/roadmap"], ["Novedades", "/news"]]],
+  ["Ayuda", [["Centro de ayuda", "/help"], ["Contacto", "/contact"]]],
+  ["Legal", [["Términos", "/terms"], ["Privacidad", "/privacy"], ["Cancelaciones y reembolsos", "/refunds"]]],
+];
+
+/** Public footer: the approved logotype, the brand line and the legal and contact links. */
+export default function PublicFooter() {
+  return <LocalizedContent><footer className="public-footer">
+    <div className="public-footer-inner">
+      <div className="public-footer-brand">
+        <Link prefetch={false} className="public-brand" href="/" aria-label="Garciloga · Inicio"><BrandLogo/></Link>
+        <p className="public-footer-tagline">Aprender · Aplicar · Crecer</p>
+      </div>
+      <nav className="public-footer-links" aria-label="Información legal y contacto">
+        {groups.map(([title, links]) => <div key={title}>
+          <h2>{title}</h2>
+          <ul>{links.map(([label, href]) => <li key={href}><Link prefetch={false} href={href}>{label}</Link></li>)}</ul>
+        </div>)}
+      </nav>
+    </div>
+    <div className="public-footer-base">
+      <BrandMark className="public-footer-seal"/>
+      <small><span translate="no">© 2026 Garciloga</span></small>
+    </div>
+  </footer></LocalizedContent>;
+}
