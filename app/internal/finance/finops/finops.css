@@ -1,0 +1,11 @@
+.finops-page,.finops-page .card,.finops-page form,.finops-page .grid{min-width:0}
+.finops-page form{width:100%;max-width:660px}
+.finops-page label{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.finops-page input:not([type="checkbox"]),.finops-page select{box-sizing:border-box;width:100%;max-width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line,#ccd5e2);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit}
+.finops-page label:has(input[type="checkbox"]){display:flex;align-items:flex-start;gap:10px}
+.finops-page input[type="checkbox"]{flex:none;width:18px;height:18px;margin-top:3px}
+.finops-page .nav{flex-wrap:wrap;gap:14px}
+.finops-page .btn{white-space:normal;text-align:center;overflow-wrap:anywhere}
+.finops-page td{overflow-wrap:anywhere}
+.finops-page details form{margin-top:14px}
+@media(max-width:600px){.finops-page h1{font-size:clamp(26px,7vw,36px)}.finops-page .stat{font-size:clamp(24px,6vw,34px)}.finops-page .card{padding:18px}.finops-page form{max-width:100%}}
