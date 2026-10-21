@@ -86,6 +86,9 @@ jobs:
       - name: Translation coverage
         run: node scripts/localization-audit.mjs
 
+      - name: Deferred imports, departures, reserved seats and recovery permissions
+        run: node scripts/support-block-db-check.mjs
+
       - name: Operations monitoring and private photo permissions
         run: node scripts/operation-monitor-db-check.mjs
 

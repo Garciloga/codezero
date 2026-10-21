@@ -16,3 +16,8 @@ export function observeOperation<T extends [Request,...unknown[]]>(event:string,
   })(...args);
  };
 }
+
+export async function recordOperationEvent(event:string,status:number){
+ try{const row=operationEvent({event,status,durationMs:0,environment:process.env.VERCEL_ENV??process.env.CODEZERO_ENVIRONMENT});
+ console.info(JSON.stringify({type:'operation',...row}));await createAdminSupabase().rpc('record_operation_event',{p_event:row.event,p_status:row.status,p_duration:0,p_actor:null,p_tenant:null,p_environment:row.environment,p_correlation:row.correlation_id}).abortSignal(AbortSignal.timeout(1500));}catch{/* observability cannot replace the business outcome */}
+}

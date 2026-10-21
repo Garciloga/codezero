@@ -1,0 +1,62 @@
+import {createClient} from 'npm:@supabase/supabase-js@2.57.0';
+const EXPECTED='__DRILL_AUTH_HASH__';
+const hex=(b:ArrayBuffer)=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const digest=async(s:string)=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+async function sign(key:string,text:string){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',k,new TextEncoder().encode(text)));}
+Deno.serve(async req=>{
+ const key=req.headers.get('x-drill-key')??'';if(await digest(key)!==EXPECTED)return new Response(null,{status:404});
+ const admin=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}});
+ try{
+  const body=await req.json();
+  if(body.action==='setup'){
+   const run=crypto.randomUUID(),users=[];
+   for(let i=0;i<3;i++){
+    const email=`codezero-blocka-${run}-${i}@example.test`,password=crypto.randomUUID()+'Aa8!';
+    const result=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:'Fixture Block A '+i,locale:'es'}});if(result.error||!result.data.user)throw Error('FIXTURE_CREATE_FAILED');
+    const id=result.data.user.id;const saved=await admin.from('profiles').update({role:i===2?'admin':'user',status:'active'}).eq('id',id);if(saved.error)throw Error('FIXTURE_PROFILE_FAILED');
+    users.push({id,email,password});
+   }
+   const payload=JSON.stringify({run,ids:users.map(u=>u.id)}),receipt={payload,signature:await sign(key,payload)};
+   return Response.json({users,receipt});
+  }
+  const receipt=body.receipt;if(!receipt||await sign(key,receipt.payload)!==receipt.signature)return new Response(null,{status:403});
+  const data=JSON.parse(receipt.payload),ids=data.ids;if(!Array.isArray(ids)||ids.length!==3)throw Error('INVALID_FIXTURE');
+  for(const id of ids){const u=await admin.auth.admin.getUserById(id);if(u.error||!u.data.user?.email?.startsWith('codezero-blocka-'+data.run+'-')||!u.data.user.email.endsWith('@example.test'))throw Error('FIXTURE_SCOPE');}
+  if(body.action==='suspend'||body.action==='resume'||body.action==='demote'){
+   const result=await admin.from('profiles').update(body.action==='demote'?{role:'user'}:{status:body.action==='suspend'?'suspended':'active'}).eq('id',body.action==='demote'?ids[2]:ids[0]);if(result.error)throw Error('FIXTURE_UPDATE_FAILED');return Response.json({ok:true});
+  }
+  if(body.action==='inspect'){
+   const tickets=await admin.from('support_tickets').select('id,evidence_path').in('user_id',ids);if(tickets.error)throw Error('FIXTURE_INSPECT_FAILED');return Response.json({tickets:tickets.data?.map(t=>({id:t.id,hasEvidence:!!t.evidence_path}))});
+  }
+  if(body.action==='storage'){
+   const tickets=await admin.from('support_tickets').select('evidence_path').eq('user_id',ids[0]).not('evidence_path','is',null).limit(1).single();if(tickets.error)throw Error('FIXTURE_EVIDENCE_MISSING');
+   const path=tickets.data.evidence_path;if(!path.startsWith(ids[0]+'/'))throw Error('FIXTURE_SCOPE');
+   const source=await admin.storage.from('support-ticket-evidence').download(path);if(source.error||!source.data)throw Error('FIXTURE_STORAGE_READ');const bytes=new Uint8Array(await source.data.arrayBuffer()),sha=hex(await crypto.subtle.digest('SHA-256',bytes)),archive=`fixture-recovery-${data.run}/copy.webp`;
+   const upload=await admin.storage.from('private-file-recovery').upload(archive,bytes,{contentType:'image/webp',upsert:false});if(upload.error)throw Error('FIXTURE_BACKUP_FAILED');
+   const copy=await admin.storage.from('private-file-recovery').download(archive);if(copy.error||!copy.data||hex(await crypto.subtle.digest('SHA-256',await copy.data.arrayBuffer()))!==sha)throw Error('FIXTURE_CHECKSUM');
+   const removed=await admin.storage.from('support-ticket-evidence').remove([path]);if(removed.error)throw Error('FIXTURE_DELETE_FAILED');
+   const restore=await admin.storage.from('support-ticket-evidence').upload(path,bytes,{contentType:'image/webp',upsert:false});if(restore.error)throw Error('FIXTURE_RESTORE_FAILED');
+   const restored=await admin.storage.from('support-ticket-evidence').download(path);if(restored.error||!restored.data||hex(await crypto.subtle.digest('SHA-256',await restored.data.arrayBuffer()))!==sha)throw Error('FIXTURE_RESTORE_CHECKSUM');
+   const overwrite=await admin.storage.from('support-ticket-evidence').upload(path,bytes,{contentType:'image/webp',upsert:false});if(!overwrite.error)throw Error('FIXTURE_OVERWRITE_ALLOWED');
+   const privateClient=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_ANON_KEY')!,{auth:{persistSession:false}});
+   const login=await privateClient.auth.signInWithPassword({email:`codezero-blocka-${data.run}-1@example.test`,password:body.password});if(login.error||login.data.user?.id!==ids[1])throw Error('FIXTURE_SECOND_AUTH_FAILED');
+   const denied=await privateClient.storage.from('support-ticket-evidence').download(path);if(!denied.error)throw Error('CROSS_ACCOUNT_STORAGE_ACCESS');
+   const archivedDenied=await privateClient.storage.from('private-file-recovery').download(archive);if(!archivedDenied.error)throw Error('CROSS_ACCOUNT_ARCHIVE_ACCESS');
+   const signed=await admin.storage.from('support-ticket-evidence').createSignedUrl(path,1);if(signed.error)throw Error('SIGNED_URL_FAILED');const first=await fetch(signed.data.signedUrl);if(!first.ok)throw Error('SIGNED_URL_UNAVAILABLE');await first.arrayBuffer();await new Promise(r=>setTimeout(r,2200));const expired=await fetch(signed.data.signedUrl);if(expired.ok)throw Error('SIGNED_URL_DID_NOT_EXPIRE');
+   return Response.json({backupChecksum:true,restoreChecksum:true,noOverwrite:true,crossAccountDenied:true,privateArchiveDenied:true,signedURLExpired:true});
+  }
+  if(body.action==='cleanup'){
+   const tickets=await admin.from('support_tickets').select('id,evidence_path').in('user_id',ids);if(tickets.error)throw Error('CLEANUP_INVENTORY');
+   const paths=(tickets.data??[]).map(t=>t.evidence_path).filter(Boolean);if(paths.some(p=>!ids.some(id=>p.startsWith(id+'/'))))throw Error('FIXTURE_SCOPE');
+   if(paths.length){const result=await admin.storage.from('support-ticket-evidence').remove(paths);if(result.error)throw Error('CLEANUP_STORAGE');}
+   const registry=await admin.from('private_ticket_evidence_registry').delete().in('owner_id',ids);if(registry.error)throw Error('CLEANUP_REGISTRY');
+   const ticketIds=(tickets.data??[]).map(t=>t.id);
+   if(ticketIds.length){const messages=await admin.from('support_ticket_messages').delete().in('ticket_id',ticketIds);if(messages.error)throw Error('CLEANUP_MESSAGES');const rows=await admin.from('support_tickets').delete().in('id',ticketIds);if(rows.error)throw Error('CLEANUP_TICKETS');}
+   await admin.storage.from('private-file-recovery').remove([`fixture-recovery-${data.run}/copy.webp`]);
+   if(paths.length){const copies=await admin.from('private_file_recovery').select('id,archive_path').in('source_path',paths);if(copies.error)throw Error('CLEANUP_COPIES');if(copies.data?.length){const gone=await admin.storage.from('private-file-recovery').remove(copies.data.map(r=>r.archive_path));if(gone.error)throw Error('CLEANUP_COPIES_STORAGE');await admin.from('private_file_recovery').delete().in('id',copies.data.map(r=>r.id));}}
+   for(const id of ids){const result=await admin.auth.admin.deleteUser(id);if(result.error)throw Error('CLEANUP_AUTH');}
+   return Response.json({removedUsers:ids.length,removedTickets:ticketIds.length,cleanup:true});
+  }
+  return new Response(null,{status:400});
+ }catch(error){return Response.json({error:error instanceof Error?error.message:'FIXTURE_FAILED'},{status:500})}
+});

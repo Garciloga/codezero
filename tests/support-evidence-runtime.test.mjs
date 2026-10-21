@@ -37,7 +37,7 @@ test('evidence decoder rejects hostile, malformed, oversized and multi-page inpu
 const actor='00000000-0000-4000-8000-000000000001';
 function route({rpc,remove=async()=>({error:null}),lookup=async()=>({data:null,error:null}),user={id:actor}}){
  const calls={upload:0,remove:0,rpc:0};
- const admin={rpc:async(...args)=>{calls.rpc++;return rpc(...args)},storage:{from:()=>({upload:async()=>{calls.upload++;return {error:null}},remove:async p=>{calls.remove++;return remove(p)}})},from:()=>({select(){return this},eq(){return this},maybeSingle:lookup})};
+ const admin={rpc:async(...args)=>{if(args[0]==="stage_private_ticket_evidence")return {data:args[1].p_actor+"/"+args[1].p_evidence_id+".webp",error:null};calls.rpc++;return rpc(...args)},storage:{from:()=>({upload:async()=>{calls.upload++;return {error:null}},remove:async p=>{calls.remove++;return remove(p)}})},from:()=>({select(){return this},eq(){return this},maybeSingle:lookup})};
  const mods={
  'next/server':{NextResponse:{redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}}),json:(data,init)=>Response.json(data,init)}},
  '../../../../lib/support-modules.mjs':{isSupportModule:x=>x==='android'},

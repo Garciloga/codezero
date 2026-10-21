@@ -67,8 +67,9 @@ function LoginForm() {
     setBusy(true);
     try {
       if (mode === "login") {
-        const result = await supabase.auth.signInWithPassword({ email, password });
-        if (result.error) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
+        const form=new FormData();form.set("email",email);form.set("password",password);
+        const result = await fetch("/api/auth/login",{method:"POST",body:form,credentials:"same-origin"});
+        if (!result.ok) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
         router.push("/inicio"); router.refresh(); return;
       }
       const result = await supabase.auth.signUp({

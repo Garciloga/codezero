@@ -68,11 +68,10 @@ async function handlePOST(req: Request) {
     evidencePath = `${user.id}/${evidenceId}.webp`;
     // An opt-in, support-only durable journal is registered BEFORE Storage upload.
     // This makes crashes discoverable; journal failures must never trigger uploads.
-    if (process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
-        process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL === "1") {
+    {
       try {
         const staged = prepareSupportEvidenceJournal(user.id, evidenceId, imageHash);
-        const {data:registered, error:journalError} = await admin.rpc("register_support_evidence_upload",{
+        const {data:registered, error:journalError} = await admin.rpc("stage_private_ticket_evidence",{
           p_actor:staged.ownerId,p_evidence_id:staged.evidenceId,p_sha256:staged.sha256
         });
         if (journalError || registered !== staged.storagePath || registered !== evidencePath) {
