@@ -15,7 +15,8 @@ const observations=Array.from({length:30_000},(_,index)=>({
 const report={
  source:'simulated',
  bounds:{from:'2026-09-01',to:'2026-09-30',previousFrom:'2026-08-02',previousTo:'2026-08-31'},
- observations,measures:[],adoption:{value:null,previous:null,changePp:null}
+ // The detail exporter labels each row with its measure unit.
+ observations,measures:[{key:'activity_events',unit:'events'}],adoption:{value:null,previous:null,changePp:null}
 };
 function entries(buffer){
  const results={};let offset=0;
