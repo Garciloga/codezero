@@ -10,14 +10,14 @@ export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null
   const {locale}=useLanguage();
   const words=mobileTabLabels[locale]??mobileTabLabels.es;
   const paths=[
-    "/dashboard?view=learning",
+    "/inicio?vista=alumno",
     roleTrainingActive?"/positions"+(orgId?"?organization_id="+encodeURIComponent(orgId):""):"/dashboard?view=learning#my-learning-path",
     "/weekly-cases"+(orgId?"?organization_id="+encodeURIComponent(orgId):""),
     "/competencies",
     "/profile"
   ];
   const active=(index:number)=>{
-    if(index===0)return pathname==="/dashboard";
+    if(index===0)return pathname==="/inicio"||pathname==="/dashboard";
     if(index===1)return pathname.startsWith("/positions")||pathname.startsWith("/learn/")||pathname.startsWith("/role-training");
     if(index===2)return pathname.startsWith("/weekly-cases")||pathname.startsWith("/decisions");
     if(index===3)return pathname.startsWith("/competencies")||pathname.startsWith("/certificates");

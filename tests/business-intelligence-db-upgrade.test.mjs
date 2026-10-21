@@ -6,7 +6,7 @@ import {PGlite} from '@electric-sql/pglite';
 // Mirrors garciloga-qa: the review candidate is already applied and some source
 // tables (platform_usage_daily, company_seat_orders) do not exist.
 const file=path=>readFileSync(new URL(path,import.meta.url),'utf8');
-const migration=file('../supabase/migrations/20261021120000_business_intelligence_v1.sql');
+const migration=file('../supabase/migrations/20261021180000_business_intelligence_v1.sql');
 const review=file('../docs/business-intelligence/schema-review.sql');
 const ORG='00000000-0000-4000-8000-000000000101',OWNER='00000000-0000-4000-8000-000000000001';
 

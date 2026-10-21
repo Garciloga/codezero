@@ -6,7 +6,7 @@
 
 | Pieza | Archivo |
 |---|---|
-| Migración productiva (tabla, RLS, vista invoker, conectores, ledger de finanzas, bitácora, productor) | `supabase/migrations/20261021120000_business_intelligence_v1.sql` |
+| Migración productiva (tabla, RLS, vista invoker, conectores, ledger de finanzas, bitácora, productor) | `supabase/migrations/20261021180000_business_intelligence_v1.sql` |
 | Worker diario autenticado (`CRON_SECRET`) | `app/api/cron/bi-refresh/route.ts`, `lib/business-intelligence/refresh-job.mjs` |
 | Programador | `vercel.json` → `crons: /api/cron/bi-refresh` a las 00:20 UTC |
 | Conector de finanzas (Stripe `invoice.paid` de asientos empresariales) | `lib/business-intelligence/finance-ledger.mjs`, `app/api/stripe/webhook/route.ts` |
@@ -28,7 +28,7 @@ Todas las métricas se escriben con `segment='overall'` (total de la organizaci�
 | Finanzas | `company_seat_orders` activas + `organization_contracts` vigentes | `paid_subscriptions` | corte |
 | CRM (`crm`) | `crm_accounts.lifecycle='customer'` | `active_customers` | corte |
 
-Reglas: un día no cubierto por su conector **no** produce fila (queda «Sin datos», nunca cero). Los cortes solo se escriben para el último día UTC completo; los flujos se recalculan dentro de una ventana de corrección de 3 días. Un usuario que pertenece a dos empresas cuenta en ambas. CRM está registrado pero apagado (`enabled=false`) porque sus tablas aún no están en `main`; se activa con:
+Reglas: un día no cubierto por su conector **no** produce fila (queda «Sin datos», nunca cero). Los cortes solo se escriben para el último día UTC completo; los flujos se recalculan dentro de una ventana de corrección de 3 días. Un usuario que pertenece a dos empresas cuenta en ambas. CRM está registrado pero apagado (`enabled=false`). La `crm_accounts` que ya está en `main` es la CRM comercial de la plataforma (sin `lifecycle`) y el productor nunca la lee; el conector solo corre con la CRM por empresa (`workstream/crm-enterprise`, columna `lifecycle`). Cuando esa CRM exista, se activa con:
 
 ```sql
 update public.bi_source_connectors set enabled=true, covered_from=(now() at time zone 'utc')::date where source='crm';

@@ -49,7 +49,7 @@ await psql(`
  insert into public.support_tickets(user_id,created_at)
   select id,((now() at time zone 'utc')::date-1)::timestamp at time zone 'utc'+interval '1 hour' from auth.users where right(id::text,1)='7';
 `);
-await psql(readFileSync(new URL('../supabase/migrations/20261021120000_business_intelligence_v1.sql',import.meta.url),'utf8'));
+await psql(readFileSync(new URL('../supabase/migrations/20261021180000_business_intelligence_v1.sql',import.meta.url),'utf8'));
 const yesterday=await psql(`select ((now() at time zone 'utc')::date-1)::text`);
 // Connectors are seeded with coverage from the migration day; open the test window.
 await psql(`update public.bi_source_connectors set covered_from='${yesterday}' where enabled`);

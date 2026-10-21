@@ -5,7 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 
 // Runs the production BI migration on PostgreSQL (PGlite) over minimal source-domain
 // stubs, then checks producer output and multi-tenant RLS with real role switching.
-const migration=readFileSync(new URL('../supabase/migrations/20261021120000_business_intelligence_v1.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../supabase/migrations/20261021180000_business_intelligence_v1.sql',import.meta.url),'utf8');
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const ORG_A=id(101),ORG_B=id(102),ORG_OFF=id(103);
 const OWNER_A=id(1),ADMIN_A=id(2),LEARNER_A=id(3),MANAGER_A=id(4),EX_OWNER_A=id(5),OWNER_B=id(6),SUSPENDED_ADMIN_A=id(7),OWNER_OFF=id(8),OUTSIDER=id(9);

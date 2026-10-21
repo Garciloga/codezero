@@ -232,7 +232,10 @@ begin
   end if;
  end if;
 
- if crm and snapshot and to_regclass('public.crm_accounts') is not null then
+ -- Only the tenant CRM (crm_accounts.lifecycle) describes each organization's customers;
+ -- the platform sales CRM in main has a different shape and is never read here.
+ if crm and snapshot and exists(select 1 from information_schema.columns
+   where table_schema='public' and table_name='crm_accounts' and column_name='lifecycle') then
   used := used || 'crm'::text;
   execute 'insert into public.bi_daily_metrics_v1(organization_id,day,segment,metric,value,refreshed_at)
    select o.id,$1,''overall'',''active_customers'',count(a.id),now()

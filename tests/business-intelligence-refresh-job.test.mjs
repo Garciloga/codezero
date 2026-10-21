@@ -54,7 +54,7 @@ test('a failing day is logged with a sanitized code, others still run, and the j
 
 test('vercel schedules the BI worker daily after midnight UTC',()=>{
  const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
- assert.deepEqual(config.crons,[{path:'/api/cron/bi-refresh',schedule:'20 0 * * *'}]);
+ assert.deepEqual(config.crons.filter(c=>c.path==='/api/cron/bi-refresh'),[{path:'/api/cron/bi-refresh',schedule:'20 0 * * *'}]);
  const route=readFileSync(new URL('../app/api/cron/bi-refresh/route.ts',import.meta.url),'utf8');
  assert.match(route,/process\.env\.CRON_SECRET/);
 });

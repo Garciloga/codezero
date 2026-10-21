@@ -7,7 +7,7 @@ export function usageSection(path: string): UsageSection | null {
   if (key === 'portfolio' && root[1] === 'share') return null;
   if (key === 'positions' || key === 'customer-success' || key === 'weekly-cases') return 'training';
   if (key === 'role-training') return root[1] === 'career-map' ? 'career' : root[1] === 'reinforcements' ? 'reinforcements' : 'training';
-  const sections: Record<string, UsageSection> = {dashboard:'dashboard',learn:'learning',competencies:'competencies',certificates:'certificates',certificate:'certificates',diplomas:'certificates',community:'community',mentoring:'mentoring','employment-kit':'employment',practice:'practice',teams:'teams',profile:'profile',help:'support',news:'news',notifications:'notifications',portfolio:'portfolio',modules:'modules',checkout:'billing',admin:'administration'};
+  const sections: Record<string, UsageSection> = {inicio:'dashboard',dashboard:'dashboard',learn:'learning',competencies:'competencies',certificates:'certificates',certificate:'certificates',diplomas:'certificates',community:'community',mentoring:'mentoring','employment-kit':'employment',practice:'practice',teams:'teams',profile:'profile',help:'support',news:'news',notifications:'notifications',portfolio:'portfolio',modules:'modules',checkout:'billing',admin:'administration'};
   return sections[key] ?? null;
 }
 export function validUsageBatch(input: unknown): input is {id:string;section:UsageSection;clicks:number;visits:number} {

@@ -2,6 +2,7 @@ import { translatedMetadata } from '../lib/localization/metadata';
 import "./globals.css";
 import "./motion-quality.css";
 import "./workspace-layout.css";
+import "./roadmap-visual-quality.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
@@ -23,7 +24,7 @@ import VivoShell from "./components/vivo-shell";
 import {accountNavigation} from "../lib/organization-server";
 import {VIVO_CSS_VARIABLES, VIVO_THEME_CSS} from "../lib/vivo-design";
 import type {CSSProperties} from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
 import AppearanceProvider from "./components/appearance-provider";
 import LanguageProvider from "./components/localization/section-loader";
@@ -34,6 +35,17 @@ import { localeContext, uiMessages } from "../lib/localization/server";
 import { LANGUAGE_TAGS } from "../lib/localization/shared";
 import { workspaceEnabled } from "../lib/workspace-sandbox";
 import { appearanceStorageKey } from "../lib/user-appearance";
+
+// Browser chrome and the Android status bar take the page colour of each theme.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F1F6F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1512" },
+  ],
+};
 
 export async function generateMetadata() { return translatedMetadata({
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://codezero-nine.vercel.app"),
