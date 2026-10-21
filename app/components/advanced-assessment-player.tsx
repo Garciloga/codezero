@@ -1,4 +1,7 @@
 "use client";
+import AssessmentDebriefView from "./assessment-debrief-view";
+import type {AssessmentDebrief} from "../../lib/assessment-debrief";
+
 
 import {useState} from "react";
 import AssessmentProtection from "./assessment-protection";
@@ -7,7 +10,7 @@ import {advancedCopyFor,advancedScenarioText} from "../../lib/localization/advan
 import type {AdvancedInput,AdvancedMetrics} from "../../lib/advanced-assessment";
 import type {DevelopmentFeedback} from "../../lib/assessment-development-feedback";
 import AssessmentDevelopmentReport from "./assessment-development-report";
-type ResponseState={step:number;scene:string;metrics:AdvancedMetrics;complete:boolean;
+type ResponseState={debrief?:AssessmentDebrief;step:number;scene:string;metrics:AdvancedMetrics;complete:boolean;
  summary?:{objective:number;critical:number;readyForHumanReview:boolean;signals:Record<string,{count:number;indicative:number|null}>};
  recommendations?:string[];developmentFeedback?:DevelopmentFeedback};
 const start:ResponseState={step:0,scene:"intake",complete:false,metrics:{trust:44,adoption:42,risk:68,budget:12000,days:45}};
@@ -100,6 +103,7 @@ export default function AdvancedAssessmentPlayer({locale,org,canSave}:{locale:st
     <div className="card"><p>{t.review}</p><strong>{progress.summary?.critical??0} {t.critical}</strong></div>
    </div>
    <p className="muted">{t.notice}</p>
+   {progress.debrief&&<AssessmentDebriefView report={progress.debrief} locale={locale}/>}
    {progress.developmentFeedback&&<AssessmentDevelopmentReport feedback={progress.developmentFeedback} locale={locale}/> }
    <h3>{t.focus}</h3>
    {(progress.recommendations??[]).length>0?<ul>{(progress.recommendations??[]).map(k=><li key={k}>{t.skills[k as keyof typeof t.skills]}</li>)}</ul>:<p>{t.review}</p>}

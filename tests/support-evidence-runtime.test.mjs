@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ function load(path,overrides={}) {
  const code=ts.transpileModule(readFileSync(new URL('../'+path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const fileUrl=new URL('../'+path,import.meta.url);
  // Unmocked relative imports resolve from the loaded file, not from tests/.
- const resolve=name=>name.endsWith("/operation-observability")?{observeOperation:(_event,handler)=>handler}:Object.hasOwn(overrides,name)?overrides[name]:require(name.startsWith('.')?new URL(name,fileUrl).pathname:name);
+ const resolve=name=>name.endsWith("/operation-observability")?{observeOperation:(_event,handler)=>handler}:Object.hasOwn(overrides,name)?overrides[name]:require(name.startsWith('.')?fileURLToPath(new URL(name,fileUrl)):name);
  const module={exports:{}};new Function('require','module','exports',code)(resolve,module,module.exports);return module.exports;
 }
 const {normalizeSupportEvidence,MAX_SUPPORT_EVIDENCE_BYTES}=load('lib/support-evidence.ts');
@@ -121,3 +122,4 @@ test('idempotent replay removes its redundant upload without deleting the stored
 test('suspended ticket owner cannot download evidence with a still valid session',async()=>{
  const r=evidenceReader({active:false,own:{id:1,evidence_path:'own/fixture.webp'}});assert.equal((await r.read('1')).status,404);assert.equal(r.calls.download,0);
 });
+
