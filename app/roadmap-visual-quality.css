@@ -181,3 +181,7 @@
   :root[data-design="vivo"] .public-header-inner .language-selector select { inline-size: 96px; min-inline-size: 0; max-inline-size: 100%; }
   :root[data-design="vivo"] .public-mobile-menu summary { font-size: .875rem; white-space: normal; padding: 8px 12px; }
 }
+@media (max-width: 339px) {
+  :root[data-design="vivo"] .public-auth { gap: 4px; }
+  :root[data-design="vivo"] .public-mobile-menu summary { font-size: .8125rem; padding-inline: 8px; }
+}
