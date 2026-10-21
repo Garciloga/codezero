@@ -1,3 +1,4 @@
+import ReviewedComparison from '../components/reviewed-comparison';
 import Link from 'next/link';
 import {COMPETENCIES} from '../../lib/competency-matrix';
 import {positionProgram} from '../../lib/position-curriculum';
@@ -24,6 +25,7 @@ export default function EvidencePanel({data,view,filters={},base,locale='es-MX'}
         <button className="inicio-btn" type="submit">Aplicar filtros</button>
       </form>
       <ProgressVisuals data={data} self={self} locale={locale}/>
+      {self&&own&&<ReviewedComparison report={own.comparison} locale={locale} unavailable={data.errors.includes('history')}/>}
       <p className="inicio-muted">El periodo filtra las asignaciones y los planes por fecha de creación, y la evolución por fecha de corte. El avance muestra su estado actual; las competencias usan la evidencia acumulada hasta hoy.</p>
       <p className="inicio-muted">Consulta actualizada: <time dateTime={data.readAt}>{date(data.readAt)}</time>. {self?'Última evidencia: '+date(own?.updatedAt??null):'Solo personas y equipos autorizados.'}</p>
       {data.errors.length>0&&<div className="inicio-notice" role="status"><strong>Error de lectura parcial.</strong><p>No están disponibles todas las fuentes. Los indicadores afectados muestran «No disponible»; vuelve a cargar para reintentar.</p><p className="inicio-muted">Fuentes: {data.errors.join(', ')}</p><Link prefetch={false} href="/inicio">Volver a cargar</Link></div>}
@@ -52,3 +54,4 @@ export default function EvidencePanel({data,view,filters={},base,locale='es-MX'}
     </section>
   </LocalizedContent>;
 }
+

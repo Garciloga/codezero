@@ -23,3 +23,9 @@ Pendientes que no se certifican por estas pruebas: matriz completa de registro/c
 Cambio web compatible con la WebView actual: no cambia host, callback, permisos ni código Kotlin. No requiere APK nuevo. Confirmar los flujos en dispositivo físico sigue pendiente.
 
 Verificar Preview compilado del commit exacto antes de merge y producción READY después. Registrar PR, SHA final, migración productiva y despliegue en Notion. El rollback de interfaz consiste en restaurar el despliegue previo; la tabla se conserva sin pérdida de datos.
+
+## Cierre de integración
+
+PR #158 publicada en main 3c5f957 con Vercel dpl_3nZBnXjaB5bVixkZhDFKs6dUduA4 READY, migración aplicada en producción. Suite completa 647/647 PASS en candidato 76e9a8a, TypeScript PASS, 11 controles SQL locales PASS y SQL alojado con rollback PASS.
+
+La extensión conecta el comparador de PR #54 al historial real que ya carga /inicio con RLS. Dos ventanas de 30 días, separadas por al menos 90 días, únicamente casos independientes revisados por manager/admin y sin errores críticos. No incluye futuro, otras cuentas/empresas ni autoevaluación. Si falta evidencia se mantiene indisponible; no asigna nivel ni aptitud laboral. Evita mostrar dos informes Faro cuando la bandera antigua estuviera activa.
