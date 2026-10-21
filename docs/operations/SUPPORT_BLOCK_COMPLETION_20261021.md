@@ -1,0 +1,30 @@
+# Bloque A · soporte, archivos y operación interna
+
+Continúa el release #155 desde main e392c30e. Este cambio implementa los contratos que faltaban, preservando el soporte, empresas, permisos y proveedores existentes.
+
+- ENT-IMPORT-01: plantilla XLSX real y exportación de errores; hasta 500 filas por archivo; se guardan filas válidas como pendientes sin crear Auth, membresías, invitaciones ni reservas. Lista paginada, corrección/cancelación con versión, selección múltiple o todas (hasta 500), confirmación explícita del número de destinatarios y aprobación atómica por cupo. Cola durable con leases, backoff y reintentos limitados, revalidación de permisos y aceptación/expiración visibles. Nunca envía correos al importar. Proveedor apagado o sin credenciales: el worker no consume intentos ni envía mensajes. No se envían invitaciones durante las pruebas.
+- OFF-01: renuncia voluntaria con fecha, zona, sucesor, nota limitada, doble confirmación y versión contractual. El corte de acceso RLS ocurre por fecha, aunque el worker todavía no haya materializado la baja. La cuenta personal y otros tenants permanecen disponibles. No se revocan globalmente sesiones, porque eso cerraría también accesos personales y otras empresas. Se retiran equipos y grants al materializar, se transfieren reportes y cuentas CRM abiertas de esa organización al sucesor y se conserva evidencia. Líderes requieren un grant can_offboard explícito; owner/admin pueden otorgarlo por API.
+- LIC-02: el asiento de una baja efectiva sigue ocupado como reservado o liberación pendiente. Reservar cancela la reducción futura sin reactivar al exempleado. Reasignar libera la reserva y crea una invitación a otra identidad en la misma transacción; nunca copia progreso/documentos. Versiones, idempotencia y lock de organización protegen cambios simultáneos.
+- Renovaciones: proyección con mínimo 5 (conservando contratos existentes menores), base Starter 249 MXN y Pro 699 MXN, impuesto desglosado solo si está configurado y total sin inventar. Adaptador Stripe conserva precio/cantidad del periodo pagado y crea una fase futura sin prorrateo; rechaza schedules ajenos, descuentos, pagos pendientes y límites de periodo ya cerrado. Una factura de ciclo pagada y conciliada libera solo el número de asientos confirmado, en la misma transacción que actualiza capacidad. Cantidad divergente queda en atención. Ejecución financiera separada por GARCILOGA_SEAT_RENEWALS_ENABLED: permanece apagada hasta Stripe Test real. Desplegar el código no acredita esa puerta ni cambia cobros.
+- STO-01: registro durable antes de subir una captura, enlace transaccional al ticket y recolección de huérfanos a 48 h con lease. Una evidencia reclamada para borrar no puede adjuntarse mediante un commit tardío. Compatibilidad con solicitudes antiguas en vuelo; los objetos antiguos sin registro no se borran automáticamente.
+- Recuperación: copias privadas verificadas SHA-256, manifiesto previo a Storage, retención de 30 días y recuperación de objetos ausentes sin sobrescritura. Lease de recuperación serializa copia/restauración/expiración. El bucket adicional es de recuperación; no duplica los buckets de producto. Las copias están en el mismo proyecto y no son protección contra pérdida completa del proyecto; un respaldo externo independiente sigue siendo trabajo de infraestructura.
+- OPS-OBS-01: login web por servidor con errores genéricos y rate limit pseudonimizado; auditoría Auth importada sin IP/correo/payload; eventos de copias, integridad y divergencias financieras. Panel privado con umbrales y responsables. No se envían alertas externas sin configurar un destino autorizado.
+
+## Entrega y activación
+
+Rutas: /teams/[org]/import, /teams/[org]/departures, /admin/operations/files y /admin/operations/monitoring. Los formularios nuevos de bajas tienen copias ES/EN/PT/FR; importación/recuperación también tienen textos traducidos. El propietario ve recuperación; un administrador común no recibe ese permiso.
+
+Aplicar las cuatro migraciones por orden. QA necesitó los prerrequisitos de CRM/Seats que producción ya tenía; se conservó el SQL exacto acotado en supabase/qa. Los triggers privados de QA exigen límites de asientos: el ensayo registra su propio límite sintético sin desactivar controles. La prueba scripts/support-block-qa-transaction.sql hace rollback completo.
+
+Cron: invitaciones cada 15 min, bajas/renovaciones cada 5 min, copias diarias. El corte RLS no depende de la puntualidad del cron. Procesamiento limitado por ejecución; los límites y backoff del proveedor existente se conservan. Un envío aceptado por Resend no equivale a entrega en buzón. No se activa correo ni facturación solo por desplegar.
+
+## Evidencia hasta el candidato
+
+- TypeScript PASS. 23 casos de reglas de renovación, XLSX, registro, carreras de limpieza y rutas de soporte PASS; 12 grupos PostgreSQL locales del bloque PASS.
+- QA PostgreSQL real: lote 500, staging sin acceso/cupos, aprobación por cupo atómica, replay, corte RLS con claims anteriores, conservación personal/reserva y registro de evidencia transaccional PASS; fixtures revertidas.
+- Suite general: 123/126 archivos PASS en el corte inicial. Tres fallos preexistentes respecto a este cambio: dos tests de orden CSS quedaron desactualizados por el release público #160; la auditoría encuentra 147 traducciones en páginas públicas ajenas al bloque. Los archivos propios no tienen faltantes activos. No se declaran esos controles globales aprobados.
+- No se certifican Stripe Test real, dispositivo Android físico, entrega de correo a buzones o copia externa independiente con estas pruebas.
+
+## Reversión
+
+Revertir el commit de aplicación conserva tablas/evidencia. Pausar los cron nuevos y la ejecución financiera. No borrar eventos ni reactivar miembros como reversión automática. Los datos nuevos de staging/reservas deben conciliarse antes de volver a código que desconozca su significado. Conservar RLS de corte por fecha y buckets privados. Los jobs financieros no se habilitan sin aprobación de sus pruebas.

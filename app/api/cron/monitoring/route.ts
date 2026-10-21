@@ -7,7 +7,10 @@ export async function GET(req:Request){
  if(!secret||secret.length<16)return new Response(null,{status:401});
  const expected=Buffer.from('Bearer '+secret);
  if(given.length!==expected.length||!timingSafeEqual(given,expected))return new Response(null,{status:401});
- const admin=createAdminSupabase(),{data,error}=await admin.rpc('operation_monitor_snapshot');
+ const admin=createAdminSupabase();
+ const imported=await admin.rpc('import_auth_operation_events',{p_environment:process.env.VERCEL_ENV??'production'});
+ if(imported.error)return Response.json({error:'AUTH_AUDIT_IMPORT_UNAVAILABLE'},{status:503});
+ const {data,error}=await admin.rpc('operation_monitor_snapshot');
  if(error)return Response.json({error:'MONITOR_UNAVAILABLE'},{status:503});
  const alerts=operationAlerts(data??[]);for(const alert of alerts)console.warn(JSON.stringify({type:'operation_alert',...alert}));
  const {error:purgeError}=await admin.rpc('purge_operation_events');

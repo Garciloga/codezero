@@ -6,5 +6,5 @@ export async function GET(){
  if(!await operationsStaff())return new Response(null,{status:404,headers:{'Cache-Control':'private, no-store'}});
  const {data,error}=await createAdminSupabase().rpc('operation_monitor_snapshot');
  if(error)return Response.json({error:'MONITOR_UNAVAILABLE'},{status:503,headers:{'Cache-Control':'private, no-store'}});
- return Response.json({windowMinutes:15,signals:data,alerts:operationAlerts(data??[])},{headers:{'Cache-Control':'private, no-store'}});
+ return Response.json({windowMinutes:15,signals:data,alerts:operationAlerts(data??[]),capabilities:{invitationDelivery:process.env.CODEZERO_INVITATION_EMAIL==='1'&&!!process.env.RESEND_API_KEY&&!!process.env.CODEZERO_INVITATION_FROM,financialExecution:process.env.GARCILOGA_SEAT_RENEWALS_ENABLED==='1',stripeMode:process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_')?'test':process.env.STRIPE_SECRET_KEY?'live':'unconfigured'}},{headers:{'Cache-Control':'private, no-store'}});
 }

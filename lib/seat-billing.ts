@@ -1,5 +1,6 @@
 import 'server-only';
 import Stripe from 'stripe';
+import {recordOperationEvent} from './operation-observability';
 import {createAdminSupabase} from './admin';
 import {BASE_PRICES} from './modular-offers';
 import {validSeatPrice,validSeatQuantity} from './seat-policy';
@@ -26,7 +27,8 @@ export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Sub
  const active=!deleted&&['active','trialing'].includes(subscription.status);
  const paid=latest?.status==='paid';
  const periodEnd=base.current_period_end;
- const result=await admin.rpc('sync_company_seat_subscription',{p_order:order.id,p_subscription:subscription.id,p_customer:customer,p_plan:plan,p_seats:base.quantity,p_until:new Date(periodEnd*1000).toISOString(),p_active:active,p_paid:paid});
+ const result=await admin.rpc('sync_company_seat_renewal',{p_order:order.id,p_subscription:subscription.id,p_customer:customer,p_plan:plan,p_seats:base.quantity,p_until:new Date(periodEnd*1000).toISOString(),p_active:active,p_paid:paid,p_start:new Date(base.current_period_start*1000).toISOString(),p_invoice:latest?.id??null,p_cycle:latest?.billing_reason==='subscription_cycle'});
  if(result.error)throw result.error;
+ if(result.data){const job=await admin.from('company_renewal_jobs').select('last_error').eq('organization_id',result.data).maybeSingle();if(job.data?.last_error==='INVOICE_QUANTITY_MISMATCH')await recordOperationEvent('payment',503);}
  return true;
 }
