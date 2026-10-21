@@ -1,11 +1,10 @@
+/** Public release notes. Only describe features evidenced by completed production releases. */
 export const RELEASE_NOTES=[
- {id:'2026-10-08-growth-grc',date:'2026-10-08',tag:'Nuevo',title:'Desarrollo y GRC',body:'Mapa de carrera, planes con objetivos y avisos personales. GRC incorpora gobierno, riesgos, controles y auditoría. Imágenes más nítidas y transiciones suaves.'},
- {id:'2026-10-08-suggestions',date:'2026-10-08',tag:'Mejora',title:'Aprendizaje y equipos',body:'Próximo paso, casos semanales, mapa de competencias, reportes mensuales y portafolio voluntario.'},
- {id:'2026-10-08-mixed',date:'2026-10-08',tag:'Nuevo',title:'Rutas mixtas',body:'Seis casos combinan programación, procesos y decisiones con datos ficticios y revisión humana.'},
- {id:'2026-10-08-company',date:'2026-10-08',tag:'Nuevo',title:'Compañías y equipos',body:'Invitaciones, equipos internos y alcance por puesto con cupos de contrato.'},
- {id:'2026-10-08-profile',date:'2026-10-08',tag:'Mejora',title:'Personalización y fotos',body:'Colores, modo oscuro y foto privada de perfil.'},
- {id:'2026-10-07-training',date:'2026-10-07',tag:'Nuevo',title:'Formación por puesto',body:'Actividades de práctica y competencias con evidencia.'},
- {id:'2026-10-07-vivo',date:'2026-10-07',tag:'Mejora',title:'Diseño C · Vivo',body:'Navegación compartida, cuatro idiomas y diseño adaptable.'},
+ {id:"2026-10-21-web",date:"2026-10-21",tag:"Web pública",title:"Explorar Garciloga, programas y navegación renovados",body:"Se reorganizaron los enlaces públicos, mejoró la navegación móvil y se revisó el contenido de programas, empresas, precios, preguntas y próximas funciones. Los temarios consultables no equivalen a cursos ya certificados."},
+ {id:"2026-10-21-learning",date:"2026-10-21",tag:"Aprendizaje",title:"Lecturas y resultados de evaluación con más contexto",body:"Las mejoras publicadas incorporan puntos de lectura y reportes académicos ampliados. La disponibilidad depende de cada ruta, sesión y permisos; no sustituye una revisión humana."},
+ {id:"2026-10-21-progress",date:"2026-10-21",tag:"Experiencia",title:"Indicadores de avance y diseño adaptable",body:"El inicio de la plataforma suma gráficas de progreso y visualizaciones de competencias para las cuentas autorizadas, con ajustes de espacio y adaptación móvil."},
+ {id:"2026-10-21-support",date:"2026-10-21",tag:"Operación",title:"Mejoras de soporte y protección de archivos",body:"Se reforzaron los flujos de soporte, el seguimiento operativo y el acceso privado a evidencias. Estas funciones están sujetas a rol y no se anuncian como accesibles para todas las cuentas."},
+ {id:"2026-10-21-mobile",date:"2026-10-21",tag:"Diseño",title:"Menú móvil y experiencia más fluida",body:"Se ajustó el menú para navegar sin desplazar el contenido, así como controles, superficies y legibilidad en pantallas pequeñas. La app Android permanece en pruebas privadas, no en tiendas."},
+ {id:"2026-10-08-growth-grc",date:"2026-10-08",tag:"Histórico",title:"Ideas de desarrollo profesional y GRC",body:"Se exploraron mapas de carrera, procesos y contenido de GRC. El material avanzado de GRC sigue en preparación y no se presenta como un curso acreditado disponible."}
 ] as const;
 export const LATEST_RELEASE=RELEASE_NOTES[0].id;
-
