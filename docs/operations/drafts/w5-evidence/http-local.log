@@ -1,0 +1,10 @@
+PASS download page 200 
+PASS unpublished APK 404 
+PASS invalid evidence ID 404 
+PASS evidence without session 401 
+PASS tickets without session 307 /login
+PASS operator without session 307 /login
+PASS creation without session 303 http://localhost:3095/login
+PASS operator mutation without session 303 http://localhost:3095/login
+PASS legacy bypass blocked with operator flag 409 
+9 local HTTP checks; no authenticated end-to-end flow or remote backend.

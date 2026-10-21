@@ -89,7 +89,7 @@ export default function VivoShell({
   )
     return (
       <div id="main-content" tabIndex={-1}>
-        {!publicHeaderPaths.includes(path) && <div className="vivo-toolbar"><NotificationBell/><LanguageSelector /></div>}
+        {!publicHeaderPaths.includes(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
         <PageMotion>{children}</PageMotion>
       </div>
     );

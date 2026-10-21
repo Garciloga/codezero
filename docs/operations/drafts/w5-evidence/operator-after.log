@@ -1,0 +1,14 @@
+PASS create carries SLA and initial event
+PASS no student or suspended owner can act as operator
+PASS assign only active staff; learner cannot be assigned
+PASS priority has an auditable event and recalculates internal SLA
+PASS internal notes are hidden from students
+PASS agent reply records first response, waiting customer and conversation
+PASS customer response moves waiting ticket to open
+PASS state changes reject premature waiting or premature close
+PASS resolution requires summary and starts audited resolution
+PASS close and reopen preserve history and increment counter
+PASS customer close/reopen uses preexisting own-ticket RPC
+PASS failed private note audit rolls back its insertion
+PASS privileged function cannot be invoked as authenticated client
+13 operator lifecycle checks passed. Synthetic PGlite only; production untouched.

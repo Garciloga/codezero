@@ -1,0 +1,686 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> codezero-saas@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ academic drafts are unpublished, progressive, with distinct cases and objectives (2.008176ms)
+✔ all capstones require human review and sound scoring criteria (0.428921ms)
+✔ ISO metadata tracks 2026 edition and protects certification boundaries (0.300162ms)
+✔ draft content cannot leak via public curriculum module references (0.269537ms)
+✔ seven newly found Coming soon modules are drafts with human checks and original cases (4.701812ms)
+✔ owner-only inspector enumerates and reviews all 12 drafts without public imports (0.568446ms)
+(node:27) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ palettes reject CSS injection, unexpected keys, arrays and incomplete hex values (1.835822ms)
+✔ readability warnings detect custom collisions and preserve user choices (0.558271ms)
+✔ profile photo normalization decodes, crops, strips metadata and caps dimensions (116.307833ms)
+✔ preset accent replaces custom button colors while retaining independent borders and selection (0.562999ms)
+(node:28) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ advanced simulation has eight reasoning stages, branching and cumulative business consequences (3.024442ms)
+✔ business crises branch after earlier mistakes and critical commitments never grant readiness (0.301303ms)
+✔ short rationales, altered choices, extra steps and unfinished cases are rejected (0.790734ms)
+✔ all supported languages contain nine branching scenes with four public choices each (0.437814ms)
+✔ students never receive scoring weights and manager review is authoritative (0.89668ms)
+✔ awaiting human review cannot reduce or increase previously validated competency levels (1.322286ms)
+✔ Android beta blocks HTTP, invalid certificates and permission prompts (1.973996ms)
+✔ Android enforces same-origin HTTPS and release cannot enable debugging (0.534737ms)
+✔ ten owner-approved administrative categories map to nine scoped staff roles (1.410807ms)
+✔ financial view does not present corporate ISR as an applicable personal tax (0.222788ms)
+(node:46) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/assessment-90day-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 90-day comparison needs two independently reviewed cases per period (2.119159ms)
+✔ fail-closed on tenant/user mix, reused scenario key and future sequence (6.420261ms)
+✔ one case, self review and missing independent cases are not evidence of weakness (0.409192ms)
+✔ draft has no new database, identity, payment, credential or API writes (0.544581ms)
+(node:47) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/assessment-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ five escalating challenge levels use a real decision chain and preserve clean initial state (3.38311ms)
+✔ bad choices create a different stage and critical errors cannot be averaged away (0.236348ms)
+✔ invalid rationale, long rationale and unknown options cannot register an attempt (0.182669ms)
+✔ every stage and alternative is localized in Spanish, English, Portuguese and French (6.287546ms)
+✔ owner-only advanced pilot remains guarded and cannot write directly to learner records (1.220006ms)
+(node:82) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ report cannot be generated for an unfinished assessment or malformed stage (2.068004ms)
+✔ strong signals cite their decision stages but never claim verified competence or hiring fit (2.476916ms)
+✔ critical decisions lead to humane support, not denial or automatic low job fit (0.425727ms)
+✔ supported locales have the complete narrative contract, no silent Spanish fallback for known locale (0.357386ms)
+✔ final feedback is server gated and never affects intermediate assessment steps (0.550401ms)
+(node:88) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/assessment-variants.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ numeric question grades its saved private snapshot and never exposes the solution (2.096756ms)
+(node:102) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/auth-invitation-error.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ classifies provider email-rate throttling without exposing raw messages (1.111135ms)
+✔ owner creation and invitation surface explicit HTTP 429, with no email retry (1.020012ms)
+✔ a missing interval means monthly and anything unknown is rejected (0.990198ms)
+✔ annual stays dormant until both annual prices exist (0.243358ms)
+✔ webhook map resolves monthly and annual prices to the same plan and skips unset ones (1.233296ms)
+(node:117) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/bounded-form.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ form byte limit rejects an oversized body even with a forged length header (6.652794ms)
+(node:128) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/career-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every pilot branch has a valid destination and an explained consequence; all nodes are reachable (1.883363ms)
+✔ a misconception opens support only after showing its consequence and does not count comprehension (0.48225ms)
+✔ learner can explore another branch and close without silently marking pending checks complete (0.314533ms)
+✔ three applied criteria are unique across retries; back, reflection and restart remain available (0.279582ms)
+✔ invalid choices do not mutate the pilot, and repeated exploration has bounded history (1.633194ms)
+✔ pilot stays separate from affinity and introductory progress, survives goal changes and resets with the module (0.361342ms)
+(node:136) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/career-guidance-adaptive.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ base activities always finish before discriminators (0.874387ms)
+✔ selects CSM vs AM discriminator for a practical tie (0.222588ms)
+✔ selects closest supported tie inside top five (0.138754ms)
+✔ does not repeat an already completed discriminator (0.133056ms)
+✔ stops after maximum three discriminators (0.179385ms)
+✔ returns clear result when top positions are sufficiently separated (0.102241ms)
+✔ findTiedPairs uses the practical five-point threshold (0.927666ms)
+✔ progress caps base and discriminator counts (0.185203ms)
+(node:144) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/career-guidance-results.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ career result exposes model version and top recommendations (2.100882ms)
+✔ career result marks practical ties (0.451635ms)
+✔ senior roles apply experience gates (0.40765ms)
+✔ result disclaimer avoids deterministic career claims (1.34565ms)
+(node:151) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/career-guidance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical profile ranks developer first (9.484076ms)
+✔ canonical profile ranks tech_support_l1 first (0.379689ms)
+✔ canonical profile ranks tech_support_l2 first (4.027027ms)
+✔ canonical profile ranks tech_support_l3 first (0.314423ms)
+✔ canonical profile ranks customer_support first (0.33995ms)
+✔ canonical profile ranks onboarding first (0.243518ms)
+✔ canonical profile ranks customer_success first (0.186464ms)
+✔ canonical profile ranks account_manager first (21.368451ms)
+✔ canonical profile ranks key_account_manager first (0.171733ms)
+✔ canonical profile ranks sdr_bdr first (0.232562ms)
+✔ canonical profile ranks account_executive first (0.166545ms)
+✔ canonical profile ranks pre_sales first (4.633811ms)
+✔ canonical profile ranks project_manager first (0.144803ms)
+✔ canonical profile ranks administrative_assistant first (0.356194ms)
+✔ canonical profile ranks executive_assistant first (0.358568ms)
+✔ canonical profile ranks manager_team_lead first (0.098776ms)
+✔ practical ties use five point threshold (0.096592ms)
+✔ confidence stays preliminary with sparse evidence (0.347612ms)
+✔ confidence grows with diverse behavioral evidence (0.144002ms)
+✔ manager requires progression evidence (0.24499ms)
+✔ tech support L3 requires more than affinity (0.177401ms)
+✔ detects strong capability preference tension (0.468199ms)
+✔ does not infer tension with insufficient evidence (3.058973ms)
+(node:152) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/career-lab.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only active owners have laboratory access (5.270238ms)
+✔ request validation rejects real input, missing opt-in, stale model and forged scoring (0.598841ms)
+✔ out of order, duplicated and out of range activity answers are rejected (1.17473ms)
+✔ guided transcripts finish after eight base and at most three nonrepeating comparisons (109.888558ms)
+✔ synthetic scenarios cover all positions and never return invalid numeric results (13.363903ms)
+✔ empty and sparse scenarios retain missing dimensions and preliminary confidence (0.379408ms)
+✔ experience affects gates but never affinity; management remains progression (1.875932ms)
+✔ conflicting capability and preference are visible without inventing other dimensions (0.16297ms)
+✔ each position has a task, deliverable, review criterion and example (1.380782ms)
+✔ hidden page and endpoint independently enforce access; no laboratory persistence (26.34983ms)
+(node:165) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/career-learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 16 positions have distinct introductory decisions, guided steps and challenge conditions (5.313973ms)
+✔ a learner can choose a challenge immediately and return to foundations without a diagnostic gate (0.386018ms)
+✔ a misconception gives corrective feedback without marking comprehension reviewed (0.412117ms)
+✔ comprehension and self-review support complete paths for every position (0.56391ms)
+✔ partial, missing or forged self-review cannot mark a mission reviewed (0.220955ms)
+✔ review progress survives goal changes while module state stays isolated (0.234785ms)
+✔ invalid answer indices and goals cannot mutate the path (0.208457ms)
+✔ long exploratory paths have bounded recent history (0.401602ms)
+(node:177) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/code-runtime-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ code execution requires an explicit local sandbox and different cookie hosts (1.707433ms)
+✔ parent accepts only bounded results for the current execution (0.409222ms)
+✔ production runtime is limited to the exact public app and isolated engine origin (0.257339ms)
+(node:183) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/cancellation-history.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cancellation history observes transitions, not unrelated subscription updates (0.895198ms)
+✔ company logos retain aspect ratio and strip metadata; raster covers and invalid uploads are bounded (636.032091ms)
+✔ all route decisions have distinct localized alternatives; pilot numeric facts remain unchanged (160.143564ms)
+✔ professional route keys and reevaluations refer to unique activities and existing units (0.893135ms)
+(node:193) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ replays and corrections do not create three independent evidences (1.739221ms)
+✔ automatic grades never prove autonomy; self review remains provisional (0.452896ms)
+✔ critical errors and future records cannot grant a level (0.228316ms)
+✔ failed decisions do not prove recognition and self correction cannot erase a human critical error (0.362734ms)
+✔ role training requires explicit activation and the exact environment/database target (0.494749ms)
+✔ level four needs human capstone and linked recheck at least thirty days later (0.41438ms)
+✔ recent evidence doubles weight without automatically increasing demonstrated level (0.188467ms)
+✔ scores must declare one to three known competencies with integer rubric values (0.213845ms)
+✔ missing evidence does not invent three strengths or a trend (0.44805ms)
+✔ approved curriculum has 29 units, 87 decisions and a reconciled 165 hour estimate (0.841099ms)
+(node:200) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/customer-success-course.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course requires an active paid included plan or trusted administrative role (1.159627ms)
+✔ eight instructional units have original deliverables, decisions, examples and review criteria (0.414481ms)
+(node:207) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/customer-success-practical-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CS decisions give case-specific feedback and can be explored in any order (1.265974ms)
+✔ unknown or cross-stage choices cannot display feedback from another decision (0.219183ms)
+✔ dashboard career map only links when route enabled and never prefetches private RSC (0.975937ms)
+✔ Android download is fail-closed without explicit release, TLS, version and hash (1.572024ms)
+✔ Support module selector has stable unique keys and fallback (0.552573ms)
+✔ Ticket API enforces auth, private image conversion and cleanup on RPC failure (0.750936ms)
+✔ Support SQL is a single balanced function and preserves ticket actions (0.441289ms)
+✔ branching curriculum is a tracked, unpublished Spanish editorial draft (0.987274ms)
+(node:252) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/draft-branch-scenarios.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all twelve scenarios produce unique domain-specific choices in three phases (2.723609ms)
+✔ different topics and competencies yield different choices (0.261375ms)
+✔ reviewed selections branch the next prompt and have different cumulative effects (0.554045ms)
+✔ missing or invalid choices cannot create imaginary approved progress (0.549849ms)
+✔ draft student sees consequence of prior approved choice and branch-specific pressure (0.863111ms)
+✔ manager reviews the actually chosen impact without automatic grading (0.214135ms)
+✔ editor shows scenario-specific choice tradeoffs, version and evidence (0.200435ms)
+(node:259) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/draft-course-assignment-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course assignment is disabled in production and by default (1.159527ms)
+✔ assignments require valid approved draft course, competency, intensity, future date (0.401991ms)
+✔ draft assignment endpoint is sandbox-only and never touches existing learning assignments (1.227447ms)
+✔ team viewing alone never confers course assignment permissions (0.411736ms)
+✔ reject calendar rollovers instead of accepting normalized impossible deadlines (0.261294ms)
+✔ twelve course extensions have fifteen domain-specific titles (1.231152ms)
+✔ expansion stays editor only and never registers draft as a released route (0.277829ms)
+✔ expanded cases offer defensible alternatives with three stages, never a trivial single answer (0.166926ms)
+✔ expanded 15-level viewer is owner protected, no student route (1.074952ms)
+✔ all twelve courses have unique and substantive five-format practice packs (15.917521ms)
+✔ answer keys remain in an authenticated owner-only module, not the public catalog (0.565703ms)
+✔ recruiting and people programs prohibit automatic hiring decisions (0.267474ms)
+(node:298) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/draft-review-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stage thresholds increase at higher levels (1.040832ms)
+✔ reviewed evidence meets first-level policy only after human review (0.585822ms)
+✔ no learner can pass with acknowledgement, duplicate evidence or unverified scores (0.226203ms)
+(node:305) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/editorial-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ editorial review fingerprints invalidate marks on edited content (1.64423ms)
+✔ missing review never implies approval (0.180225ms)
+(node:315) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/exam-sitting.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all shuffled options grade back to the original server answer without serializing solutions (5.396653ms)
+✔ foreign, missing and malformed displayed answers fail closed (0.447398ms)
+✔ finance creation uses atomic RPCs with service role-only execution (1.421953ms)
+✔ honorarios a persona fisica: retenciones sobre base e IVA (1.547788ms)
+✔ RESICO persona fisica: tasa de retencion ISR 1.25% (0.185753ms)
+✔ una venta nunca dispara retenciones de proveedor (0.330847ms)
+✔ IVA e ISR se presentan por separado (0.453287ms)
+✔ ignora movimientos anulados (0.19025ms)
+✔ partial receipts and outstanding values are not double-counted (3.37583ms)
+✔ future dates are transparent, overdue amounts prioritized (0.338758ms)
+✔ cancelled or settled items never inflate open obligations (0.260473ms)
+✔ date horizon is UTC calendar date based (0.136601ms)
+✔ insufficient history never triggers artificial price rise forecast (0.187516ms)
+✔ draft financial migrations: real PostgreSQL transactions, idempotency and RLS (2933.939471ms)
+(node:353) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/development-plan.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public case summaries match the guarded learning catalog (1.647015ms)
+✔ development goals reject duplicate, oversized and unknown targets (0.344286ms)
+✔ development goals do not grant competency without reviewed independent evidence (1.237231ms)
+✔ GRC includes six subjects at every stage, examinations, capstone and primary sources (0.477373ms)
+(node:354) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/role-practice-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every existing position has process, activities, acceptance, deliverable checklist and review rubric (1.686393ms)
+✔ each current exploration role has three lifecycle cases, choices, evidence and failure variants (0.289827ms)
+✔ personalized choices remain known persisted samples and omit resolved samples (1.309258ms)
+✔ runtime challenges cover filter, sum, invalid input and grouping without persisted quota IDs (0.513446ms)
+✔ evidence validates structure, bounds and exact fields without claiming correctness (0.426407ms)
+✔ server variants are stable per attempt, varied across attempts, and public projection excludes answer (1.392921ms)
+✔ Tutor unavailable never reserves queries or cost (0.69288ms)
+✔ Tutor replay does not dispatch twice and rejects different reservation cost (0.345949ms)
+✔ Tutor query and cost caps include pending calls (1.337118ms)
+✔ only never-dispatched reservations can release cost and query capacity (2.829104ms)
+✔ timeout after dispatch retains reservation until reconciliation; no free retry assumption (0.555718ms)
+✔ unexpected actual cost is retained and blocks further cost, rather than silently capped (0.596758ms)
+✔ refused, incomplete and malformed provider fixtures never produce a usable answer and still reconcile cost (0.395732ms)
+✔ invalid Tutor ledgers and usage fail closed (2.160471ms)
+✔ monthly add-ons reuse base subscription and preserve base item; unready and one-time cannot be appended (0.761732ms)
+✔ existing active price is frozen and cancellation removes only the chosen item (0.452867ms)
+✔ new Tutor phase intent contains only existing 50 and 100 IDs and all base items (0.316005ms)
+✔ Pro included launch add-ons have no extra item and future modules remain absent (0.43446ms)
+✔ certificates are a plan benefit independent of legacy payment; monthly and duplicate ownership remain guarded (0.398326ms)
+✔ joint invoice failure does not guess an add-on or change base plan (0.147748ms)
+✔ certificate needs trusted completion, paid/included ownership and operational readiness (0.182118ms)
+✔ public certificate projection omits email, account and private evidence and preserves revocation (0.903019ms)
+✔ controlled Tutor concurrent replay dispatches one mocked provider call and reconciles once (14.674281ms)
+✔ controlled Tutor blocks disabled provider before store operations (0.166455ms)
+✔ controlled Tutor refusal records billed usage without an answer (0.189499ms)
+✔ controlled Tutor missing usage or provider failure retains uncertain cost (0.403864ms)
+✔ controlled Tutor timeout holds cost, aborts transport, and reconciles late fixture completion (6.206887ms)
+✔ internal finance and staff stay disabled unless explicitly enabled on the server (1.213096ms)
+✔ draft assignments reject production and the connected Supabase production project (0.558201ms)
+✔ finance/RBAC drafts cannot become deployable migrations accidentally (1.168521ms)
+✔ RLS read policy consolidation stays isolated, with drift detection and no new grants (0.569598ms)
+(node:384) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/learning-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ level 1 is always unlocked (0.908126ms)
+✔ later levels require every previous level (0.161047ms)
+✔ free access is limited to level 1 (0.143562ms)
+✔ paid plans can access all levels (0.137943ms)
+✔ owner and admin bypass plan limits (0.180907ms)
+(node:392) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/lesson-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ lesson states follow evidence, never a declared status (1.035304ms)
+✔ completion needs every published activity passed; a lesson without activities cannot be verified (0.189278ms)
+✔ percentage is verifiable: activities weigh 90 and only completion reaches 100 (0.259692ms)
+✔ lessons open in order; completed lessons, including historical ones, stay open (0.211251ms)
+✔ minimum check is free only until the activity is passed (0.166254ms)
+✔ answers are normalised per kind; ordering needs four distinct positions (0.997318ms)
+✔ new visible labels and placeholders are detected, while form values and opaque code stay literal (6.564503ms)
+✔ all detected authored strings have three translations (1083.511328ms)
+✔ every level has a complementary example, an error case, a variation and a primary resource (63.411855ms)
+✔ technical glossary preserves meaning and literal identifiers after catalog regeneration (8.028219ms)
+✔ UI catalog stays within its transfer budget and supplemental lessons remain server-only (6.173658ms)
+✔ localization audit handles Windows and POSIX separators consistently (0.216689ms)
+✔ no human review leaves beta and no empty manifest passes (1.043836ms)
+✔ independent full review marks only a verified draft (0.303006ms)
+✔ self review, invalid date, missing check or critical finding blocks approval (0.145735ms)
+✔ original or translated text change invalidates approval (0.134317ms)
+✔ missing locales and duplicated manifest or reviews fail closed (0.689745ms)
+(node:416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ en: all authored curriculum strings have translations and remain server-only (22.73679ms)
+✔ pt: all authored curriculum strings have translations and remain server-only (19.449ms)
+✔ fr: all authored curriculum strings have translations and remain server-only (20.91631ms)
+✔ render localization preserves original form values, user data, code and security props (8.57273ms)
+✔ locale validation, whitespace and dynamic messages do not alter caller-owned variables (0.527126ms)
+✔ release handoff includes mission, vision and marketing synchronization without false publication (1.289839ms)
+(node:430) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/mixed-role-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every case has a fictional dataset and every tool step has structured fields (1.310138ms)
+✔ code starters carry the actual previous artifact as inert JSON, including hostile text (4.512382ms)
+✔ six complete units reuse canonical activities without creating duplicate routes (6.816074ms)
+✔ all ten competencies have one type and existing scale is preserved (1.056856ms)
+✔ type calculations use validated competency levels, not self-assessment or weighted rubric (13.591628ms)
+✔ team aggregates the same per-person calculation and does not invent empty-team levels (0.402001ms)
+✔ invalid type mappings and interleaving are rejected (0.932072ms)
+✔ Mobile dashboard reads actual progress and routes instead of fabricated metrics (1.256039ms)
+✔ Mobile nav has five real links and accessible active state (0.221025ms)
+✔ Android marker is presentation-only; share is guarded by trusted HTTPS origin (0.330016ms)
+✔ Mobile CSS preserves nav safe area and keyboard focus (0.153636ms)
+✔ mobile notification panel is an independently sized overlay rather than compressed toolbar flex content (1.003006ms)
+✔ accessibility and custom brand palette are preserved (0.218031ms)
+(node:454) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/modular-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ future career catalog cannot be sold or unlocked by Pro or launch readiness (5.524111ms)
+✔ Starter combines the tutor promotion and route on one monthly quote (0.911051ms)
+✔ Pro inclusions never charge twice and duplicate selections are idempotent (0.133467ms)
+✔ inactive products remain blocked even when Pro lists an inclusion (0.306271ms)
+✔ Free cannot generate a standalone 50-peso tutor charge and certificates have no separate charge (0.151794ms)
+✔ unknown modules fail closed and monthly and one-time prices remain separate (0.157912ms)
+✔ certificate fees never appear on any base plan and exam packs are not sold (2.358962ms)
+✔ Android announcement remains a nonpublic draft with no downloadable URL (0.981245ms)
+✔ owner-only preview requires authentication and authorization before rendering (0.362724ms)
+✔ copy distinguishes APK beta from unreleased code and supports all four languages (0.404365ms)
+✔ eleven Notion initiatives are documented as owner-only unapproved drafts (2.671673ms)
+✔ private inspector has owner gate and does not publish via roadmap (0.481028ms)
+✔ visual depth loads last, has mobile, reduced-motion and forced-color fallbacks (0.436934ms)
+✔ Android native and web visuals share versioned draft without altering origins or auth (0.430704ms)
+(node:478) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/notice-preference-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ checked means receive notice; all enabled stores empty disabled list (1.292613ms)
+✔ saving preferences never reads the event feed first and remains owner scoped (0.565593ms)
+✔ visible checkboxes are positive and success or failure visible (0.236838ms)
+✔ new notice UI copy translated in beta locales (20.401862ms)
+✔ onboarding titles are distinct in every locale while stable ids remain (22.028877ms)
+✔ repeating a title blocks publication (14.099235ms)
+(node:496) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/organization-metrics.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ team metrics ignore unassigned evidence and completed activity alerts (1.282187ms)
+✔ empty tasks and missing grades are unknown, never invented zero scores (0.2042ms)
+✔ alerts and competence extrema come from the same person and assignments (0.236688ms)
+✔ owner creation chooses exactly one invitation path and does not send when unchecked (107.792877ms)
+✔ owner deletion cannot run without owner role or archive authorization (56.936283ms)
+✔ become requires owner authorization and records only a short support session (69.761513ms)
+✔ curriculum inspector authenticates a verified owner before using privileged database access (2.57432ms)
+✔ owner inspection is read-only, never awards learning progress or certificates (0.290437ms)
+✔ inspector covers all currently published position programs and technical levels (2.410158ms)
+(node:520) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/localization/owner-demo.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ owner-only control center guards every authenticated entry point (1.650509ms)
+✔ owner self reset is limited to personal education and retains billing, memberships, credentials and issued certificates (0.501248ms)
+✔ 100% generated data never persists or pollutes real companies or customer metrics (0.3874ms)
+✔ owner controls are provided in four supported languages (0.323737ms)
+(node:528) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/platform-usage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ usage strips identifiers, queries and public token paths (1.574528ms)
+✔ usage only accepts bounded count batches, never identity or free text (0.662916ms)
+✔ usage byte bound checks actual streamed bytes even with absent content length (4.471091ms)
+(node:534) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/portfolio-evidence-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only approved personal evidence appears in opt-in portfolio (0.825775ms)
+(node:542) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every role requires a final integrative project after level 14 (1.104005ms)
+✔ human-reviewed rubric must be 3/4+ and free of critical errors (0.31222ms)
+✔ launch language labels and full rubric exist for ES EN PT FR (0.201496ms)
+✔ a complete level produces no findings (3.23317ms)
+✔ scaffold signs are reported and the publishing blockers are marked (1.097165ms)
+✔ quality signs that do not block are still listed (0.411556ms)
+✔ single-level files and summaries are supported (2.378652ms)
+(node:558) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ complete curriculum with source-backed lessons, formative feedback, keys and optional technical support (90.051335ms)
+✔ latest human review controls approval; self review, critical errors and other org cannot unlock (0.333521ms)
+✔ every position program has fifteen gated levels and totals derived from its content (59.112321ms)
+✔ Onboarding lessons carry their own scenario and a three-option decision in four languages (1.811377ms)
+✔ Onboarding exams and projects are gradable and reviewable like Customer Success (0.608125ms)
+✔ onboarding answer positions are not a fixed rotation and stay aligned across languages (0.423783ms)
+✔ sign-up offers exactly the connected position programs (0.870371ms)
+✔ Account Manager is a full, distinct program in four languages (18.047967ms)
+✔ Customer Support is a full, distinct program in four languages (19.2796ms)
+✔ Tech Support is a full, distinct program in four languages (7.557174ms)
+✔ Key Account Manager is a full, distinct program in four languages (12.926508ms)
+✔ Product Specialist is a full, distinct program in four languages (14.406268ms)
+✔ Project Manager is a full, distinct program in four languages (13.166732ms)
+✔ Managers y Team Leads is a full, distinct program in four languages (8.151439ms)
+✔ written deliverables are distinct, case-specific and localized across every professional role (4.666559ms)
+(node:568) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/practice-learning.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordered practice rejects partial, duplicated and untrusted answers (1.545645ms)
+✔ written code practice normalizes only appropriate answers without evaluating code (0.323616ms)
+✔ each integration case distinguishes an observed failure from a correct diagnosis (1.293965ms)
+✔ simulator rejects external endpoints, incorrect methods, real tokens and broken contracts (0.322695ms)
+✔ competency coverage never counts duplicates or unknown evidence and distinguishes missing practice (0.331157ms)
+✔ weekly plan follows role-specific gaps and real calendar dates (0.925973ms)
+(node:574) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/practice-progress.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ private progress rejects forged evidence, catalog versions and invalid calendar dates (2.126931ms)
+✔ workspace sandbox rejects production deployment even with loopback configuration (0.320031ms)
+✔ seven independent role-specific module drafts contain unique actionable branching (1.250591ms)
+✔ HR Tech extends industry product with nine domain-specific cases; no real brand (0.607744ms)
+✔ diagnostic design is voluntary, separate from Career Guidance and no progression shortcut (0.259341ms)
+✔ owner-only reviewer and explicit unpublished localization scope (0.52363ms)
+✔ dashboard uses saved professional role as default, preserves optional technical track (1.076675ms)
+✔ professional step cannot unlock lessons or override a dated team assignment (1.710769ms)
+(node:599) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/public-diagnostic.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public diagnostic stays off unless explicitly enabled (1.03214ms)
+✔ stages group the published levels in order, three at a time (0.845364ms)
+✔ focus is the first stage the person cannot yet do alone (0.472345ms)
+✔ the public page never ships exam material, storage or network calls (0.303016ms)
+✔ sitemap lists the catalog and every published program (0.28531ms)
+(node:601) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/public-plans.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pricing uses database cents and quotas in stable order and strips non-public fields (34.625782ms)
+✔ incomplete, duplicated or unsafe commercial data fails closed instead of publishing misleading prices (0.36667ms)
+(node:612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/registration-details.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration metadata is informational and does not invent an adult-only gate (4.016413ms)
+✔ registration rejects malformed age values without coercing them to an adult age (0.524361ms)
+(node:623) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/seat-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a team requires one account and at least four extra seats; fractional and unbounded values fail (1.128631ms)
+✔ seat price must preserve the existing monthly MXN price and licensed quantity semantics (0.280032ms)
+✔ only activated releases leave coming soon; mentoring and community remain visible (0.391486ms)
+✔ brand history preserves CodeZero while current labels use Garciloga (0.606964ms)
+(node:632) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/security.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ same-origin browser POST is trusted (2.76454ms)
+✔ cross-origin browser POST is rejected (0.419958ms)
+✔ missing Origin is rejected (0.518593ms)
+✔ staff invitation completes profile/staff/audit as one PostgreSQL transaction (3120.872373ms)
+✔ Auth-created invitation has compensation for failed staff transaction (1.068783ms)
+✔ staff permission/role updates are owner-only and audit-atomic in PGlite (3457.996704ms)
+(node:647) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/stripe-test-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ billing test readiness fails closed without standalone test credentials (1.268898ms)
+✔ separate test credentials allow configuration checks without contacting Stripe (0.640833ms)
+✔ submission_read migration preserves owner, manager, reviewer, outsider and archived denials (3230.007935ms)
+(node:672) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/subscription-classification.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ combined subscriptions remain a base plan regardless of item order (1.109123ms)
+✔ legacy Tutor, unrelated and ambiguous subscriptions cannot become a guessed base plan (0.226894ms)
+(node:673) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/next-learning-step.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ next step respects dated assignments then partial then path and avoids invalid dates (1.169942ms)
+✔ scheduled cases remain unavailable until CDMX midnight, archive retains published cases (0.289446ms)
+✔ monthly report excludes future observations, does not fabricate no-evidence grades and CSV formulas are neutralized (1.295858ms)
+✔ PDF emits valid cross references and a bounded summary (0.941085ms)
+✔ only explicitly disabled exclusive module texts warn; visible shared text remains blocking (0.250649ms)
+✔ monthly completion merges legacy and human keys, excludes weak review and respects later changes (1.088983ms)
+▶ support evidence SQL: PostgreSQL, privacy and legacy workflow
+  ✔ existing public bucket becomes private with file restrictions (6.400973ms)
+  ✔ ticket works without image; legacy calls retain default module (21.433993ms)
+  ✔ valid image UUID generates private WebP storage path (3.686567ms)
+  ✔ rejects malformed image IDs and module types without partial writes (25.151905ms)
+  ✔ ticket RLS isolates identities and clients cannot invoke privileged RPC (7.930354ms)
+  ✔ existing admin update and customer reply preserve history (18.252007ms)
+✔ support evidence SQL: PostgreSQL, privacy and legacy workflow (3276.192879ms)
+✔ evidence decoder: valid PNG/JPEG/WebP are normalized without metadata (60.294096ms)
+✔ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (346.436618ms)
+✔ ticket route compensates confirmed RPC failure (200.649198ms)
+✔ ticket route preserves an uncertain in-flight upload until reconciliation (123.679422ms)
+✔ ticket route reconciles uncertain commit before deleting its screenshot (82.712137ms)
+✔ ticket route preserves evidence on failed reconciliation and reports unavailable (71.153622ms)
+✔ ticket route handles failed compensating deletion without unhandled rejection (117.832265ms)
+✔ expired/absent route session cannot upload or call the privileged RPC (92.638118ms)
+✔ evidence reader denies foreign ticket and revoked operator without storage read (35.103835ms)
+✔ evidence reader verifies session, safe IDs and private response headers (259.841988ms)
+✔ ticket creation passes a scoped request fingerprint and accepts text-only submissions (47.634251ms)
+✔ idempotent replay removes its redundant upload without deleting the stored evidence (69.608027ms)
+▶ support integrated PostgreSQL order 91 → 67 → 75
+  ✔ module, image, SLA and private notes coexist (30.86124ms)
+  ✔ legacy update cannot bypass mandatory operator resolution (7.573879ms)
+  ✔ customer reply reopens resolution without stale summary and records actor (16.557112ms)
+  ✔ customer explicit reopen clears summary and attributes its event (16.945725ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (20.170132ms)
+  ✔ revoked profile and missing identity cannot operate (11.770256ms)
+  ✔ creation retry returns same ticket and rejects changed payload for that key (21.611112ms)
+  ✔ repeated close is idempotent without duplicated audit or history (14.508928ms)
+  ✔ audit failure rolls back message, state and history atomically (17.485209ms)
+✔ support integrated PostgreSQL order 91 → 67 → 75 (3127.509543ms)
+▶ support integrated PostgreSQL order 67 → 75 → 91
+  ✔ module, image, SLA and private notes coexist (16.589911ms)
+  ✔ legacy update cannot bypass mandatory operator resolution (5.031587ms)
+  ✔ customer reply reopens resolution without stale summary and records actor (9.424242ms)
+  ✔ customer explicit reopen clears summary and attributes its event (15.697147ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (12.101014ms)
+  ✔ revoked profile and missing identity cannot operate (8.259057ms)
+  ✔ creation retry returns same ticket and rejects changed payload for that key (14.147906ms)
+  ✔ repeated close is idempotent without duplicated audit or history (10.606334ms)
+  ✔ audit failure rolls back message, state and history atomically (12.878097ms)
+✔ support integrated PostgreSQL order 67 → 75 → 91 (1284.024256ms)
+✔ operator API fails closed outside isolated sandbox and authenticates every action (2.279896ms)
+✔ ticketing database draft offers separate public history and private notes (0.538423ms)
+✔ operator screen keeps private notes away from client and allows all cycle actions (0.438575ms)
+✔ four language operator dictionary covers same keys (0.290898ms)
+✔ draft does not enable itself in production or call external paid services (2.154752ms)
+✔ support return state is authenticated, encrypted and bounded (3.391612ms)
+✔ tactile layer is the last sheet globals.css imports (11.621066ms)
+✔ shadows use an ink token that turns black in dark mode instead of the light text colour (0.454019ms)
+✔ colours derive from Vivo tokens so accents and custom palettes follow (1.847309ms)
+✔ keys press down, disabled keys lie flat, and slate panels keep outline keys see-through (0.283357ms)
+✔ native progress matches the brand instead of the browser default (0.283147ms)
+✔ only transform and box-shadow animate: colour and opacity never sit half-way (0.464313ms)
+✔ entrance animations never hold a transform after they finish and respect reduced motion (0.766588ms)
+✔ regressions fixed in the depth layer stay fixed (0.256017ms)
+✔ Android follows the system theme and keeps the keyboard clear of fields (0.530431ms)
+(node:764) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/team-report.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ assignment selection accepts only bounded published catalog identifiers (8.288922ms)
+✔ CSV treats spreadsheet formulas as text and escapes embedded quotes, commas and lines (0.40787ms)
+✔ report includes only active visible roster and assigned activity evidence (0.822431ms)
+(node:772) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/technical-addon-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approved technical prices are unique and purchase is fail-closed (1.872777ms)
+✔ team addon is per-seat with a hard minimum, no single-user upsell (0.472145ms)
+✔ existing technical benefits stay available with the existing paid plan (0.182579ms)
+(node:780) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/tutor-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tutor input does not accept client context, identity, scores or invalid lesson IDs (1.794993ms)
+✔ authorized context contains a bounded lesson and only aggregated recent practice (0.653602ms)
+✔ inactive user never reaches course or private progress reads (0.480978ms)
+✔ unpublished, missing or mismatched lesson is rejected before private reads (0.290968ms)
+✔ unpublished or invalid level is never allowed (0.416644ms)
+✔ Free cannot get paid lessons and missing prerequisite denies even privileged roles (0.338238ms)
+✔ Free first level needs no invented prerequisites or practice evidence (0.320522ms)
+✔ database errors and malformed outcomes fail closed without optimistic progress (0.725128ms)
+✔ lesson excerpt and titles are bounded; completion comes from stored state (0.399969ms)
+✔ draft isolates data, has storage/output limits and cannot dispatch a provider or consume quotas (0.471975ms)
+✔ Responses extraction handles reasoning-first and multiple assistant text blocks without SDK helper (0.301153ms)
+✔ Responses extraction rejects incomplete, failed, refused, missing and oversized answers (0.180495ms)
+✔ cost estimate multiplies sessions by turns and separates tokens from FX assumption (0.200986ms)
+✔ cost estimate rejects invalid FX, fractions in counts and unsupported oversized assumptions (0.271639ms)
+(node:781) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/tutor-internal-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ internal preview is fail-closed for the public even with a key configured (2.653756ms)
+✔ both providers receive exactly the same canonical fictional lesson content (0.475781ms)
+✔ Gemini OK, 429, denied and malformed replies are safe without network calls (10.810263ms)
+✔ server-only API cannot dispatch provider while feature is OFF (0.501578ms)
+(node:796) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/tutor-schedule.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Tutor starts at renewal, skips 75 and preserves every other item and grandfathered price (1.526266ms)
+✔ canceling Tutor removes only its item at renewal (0.321944ms)
+(node:802) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ appearance rejects unsupported colors and separates signed-in accounts (1.465748ms)
+✔ diploma requires every lesson, exam and required project (0.242767ms)
+✔ enterprise visibility follows organization and reporting line (0.467558ms)
+✔ enterprise rejects cycles, cross-org parents, invalid roles and inactive memberships (1.274016ms)
+✔ progress counts assigned evidence once and preserves empty as no evidence (0.220565ms)
+(node:812) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/workplace-practice-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ remote reinforcements and work-like projects reuse seven existing catalog activities (3.031001ms)
+✔ contract fixtures reconcile unique valid rows, reject missing currency and preserve unmatched records (1.063285ms)
+✔ webhook retry after uncertain response is reconciled instead of duplicated (0.29924ms)
+✔ batch recovery preserves the checkpoint and leaves invalid rows rejected on a second run (0.265641ms)
+✔ employment certificate translations retain the limits on official degrees and guaranteed employment (22.637664ms)
+(node:813) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/workspace-sandbox.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sandbox guard cannot be enabled on the known production or a mismatched project (1.210612ms)
+✔ mutations reject cross-origin and spoofed forwarded hosts (1.532737ms)
+✔ invitation delivery accepts synthetic addresses only; preferences reject invalid inputs (0.34012ms)
+✔ pagination retains requirements after the first page and fails rather than presenting partial metrics (3.401888ms)
+✔ production workspace needs explicit activation and the exact production database (0.221807ms)
+✔ production waitlists are independent from commercial review flags (0.186895ms)
+(node:828) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/workspace-session.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production reaches verified Auth and own active profile; review flag is unnecessary (1.021944ms)
+✔ wrong environment, invalid session, suspended or mismatched profile cannot enter workspace (0.276087ms)
+ℹ tests 442
+ℹ suites 0
+ℹ pass 442
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7695.629362

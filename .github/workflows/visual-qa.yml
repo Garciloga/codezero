@@ -1,0 +1,51 @@
+name: Garciloga Visual QA
+
+# Manual only while the account cannot allocate GitHub-hosted runners.
+# Re-enable PR triggers after GitHub Actions quota/runner availability is verified.
+on:
+  workflow_dispatch:
+    inputs:
+      run_browser:
+        description: 'Execute Chromium smoke after tests and build'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garciloga-visual-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-checks:
+    name: Visual regression + Next build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_SECRET_KEY: sb_secret_ci_placeholder
+      NEXT_PUBLIC_APP_URL: http://localhost:3256
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run visual-only Node tests
+        run: npm run test:visual
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Next production build (placeholder environment)
+        run: npm run build
+      - name: Prepare isolated Chromium smoke dependencies (optional)
+        if: ${{ inputs.run_browser == true }}
+        run: npm run test:visual:browser:setup
+      - name: Run isolated browser smoke (optional)
+        if: ${{ inputs.run_browser == true }}
+        run: npm run test:visual:browser

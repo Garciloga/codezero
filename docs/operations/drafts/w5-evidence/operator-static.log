@@ -1,0 +1,13 @@
+✔ operator API fails closed outside isolated sandbox and authenticates every action (0.991148ms)
+✔ ticketing database draft offers separate public history and private notes (0.342555ms)
+✔ operator screen keeps private notes away from client and allows all cycle actions (0.276928ms)
+✔ four language operator dictionary covers same keys (0.195177ms)
+✔ draft does not enable itself in production or call external paid services (0.581686ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.198366
