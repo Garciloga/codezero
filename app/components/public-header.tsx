@@ -26,7 +26,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
     const closeOutside = (event: PointerEvent) => {
       if (mobileMenu.current?.open && !mobileMenu.current.contains(event.target as Node)) closeMenu();
     };
-    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   const navigation = <LocalizedContent><>{links.map(link => <Link prefetch={false} href={link.href} key={link.href}
