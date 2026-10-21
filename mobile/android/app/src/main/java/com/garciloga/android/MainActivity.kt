@@ -1,6 +1,7 @@
 package com.garciloga.android
 
 import android.app.Activity
+import android.animation.ValueAnimator
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -16,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.Message
+import android.os.PowerManager
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +29,7 @@ import android.webkit.DownloadListener
 import android.webkit.SslErrorHandler
 import android.net.http.SslError
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -72,6 +75,12 @@ class MainActivity : Activity() {
     private var firstPageShown = false
     private var systemNight = false
     private lateinit var palette: Palette
+    private lateinit var nativeTools: NativeTools
+    private lateinit var nativeToolbar: View
+    private lateinit var launchPanel: LinearLayout
+    private var pageLoading = true
+    private var rendererGone = false
+    private val toolbarHeight: Int get() = dp(48)
 
     /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
     private class Palette(
@@ -118,7 +127,15 @@ class MainActivity : Activity() {
             ))
         }
         browser = createBrowser()
-        root.addView(browser, FrameLayout.LayoutParams(-1, -1))
+        root.addView(browser, FrameLayout.LayoutParams(-1, -1).apply { topMargin = toolbarHeight })
+
+        launchPanel = buildLaunchPanel()
+        root.addView(launchPanel, FrameLayout.LayoutParams(-1, -1).apply { topMargin = toolbarHeight })
+        nativeTools = NativeTools(this, browser, { shareGarciloga() },
+            { browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true },
+            { pageLoading || isMainFrameUnavailable })
+        nativeToolbar = nativeTools.toolbar()
+        root.addView(nativeToolbar, FrameLayout.LayoutParams(-1, toolbarHeight, Gravity.TOP))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
@@ -128,10 +145,10 @@ class MainActivity : Activity() {
             visibility = View.GONE
             contentDescription = getString(R.string.app_name)
         }
-        root.addView(progress, FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP))
+        root.addView(progress, FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP).apply { topMargin = toolbarHeight })
 
         errorPanel = buildOfflinePanel()
-        root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
+        root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1).apply { topMargin = toolbarHeight })
         setContentView(root)
 
         // Android 15 y superior fuerza interfaz edge-to-edge.
@@ -156,12 +173,18 @@ class MainActivity : Activity() {
                 val lower = maxOf(bars.bottom, keyboard)
                 for (content in listOf<View>(browser, errorPanel)) {
                     (content.layoutParams as FrameLayout.LayoutParams).apply {
-                        setMargins(bars.left, bars.top, bars.right, lower)
+                            setMargins(bars.left, bars.top + toolbarHeight, bars.right, lower)
                     }.also { content.layoutParams = it }
                 }
                 (progress.layoutParams as FrameLayout.LayoutParams).apply {
-                    setMargins(bars.left, bars.top, bars.right, 0)
+                    setMargins(bars.left, bars.top + toolbarHeight, bars.right, 0)
                 }.also { progress.layoutParams = it }
+                (nativeToolbar.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top, bars.right, 0)
+                }.also { nativeToolbar.layoutParams = it }
+                (launchPanel.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top + toolbarHeight, bars.right, lower)
+                }.also { launchPanel.layoutParams = it }
                 top.layoutParams = top.layoutParams.apply { height = bars.top }
                 bottom.layoutParams = bottom.layoutParams.apply { height = bars.bottom }
                 insets
@@ -172,8 +195,10 @@ class MainActivity : Activity() {
         // Android 12+: el logo de arranque se desvanece hacia la app en vez de cortarse.
         if (Build.VERSION.SDK_INT >= 31) {
             splashScreen.setOnExitAnimationListener { splash ->
-                splash.animate().alpha(0f).scaleX(1.05f).scaleY(1.05f).setDuration(240)
-                    .withEndAction { splash.remove() }.start()
+                if (motionEnabled()) {
+                    splash.animate().alpha(0f).setDuration(180)
+                        .withEndAction { splash.remove() }.start()
+                } else splash.remove()
             }
         }
 
@@ -192,9 +217,11 @@ class MainActivity : Activity() {
             // sin el destello en blanco. Si algo tarda, se muestra igual tras 2.5 s.
             browser.alpha = 0f
             browser.postDelayed({ revealBrowser() }, 2500)
-            browser.loadUrl(homeUrl)
+            browser.loadUrl(shortcutUrl(intent))
         } else {
             firstPageShown = true
+            launchPanel.visibility = View.GONE
+            pageLoading = false
         }
     }
 
@@ -207,7 +234,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.0.3"
+            userAgentString = userAgentString + " GarcilogaAndroid/" + BuildConfig.VERSION_NAME
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
@@ -238,17 +265,23 @@ class MainActivity : Activity() {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                pageLoading = true
                 isMainFrameUnavailable = false
                 errorPanel.visibility = View.GONE
                 showProgress(5)
             }
 
             override fun onPageFinished(view: WebView, url: String) {
+                pageLoading = false
                 hideProgress()
                 if (!isMainFrameUnavailable) errorPanel.visibility = View.GONE
                 revealBrowser()
                 syncChromeWithPage(view, url)
                 CookieManager.getInstance().flush()
+            }
+
+            override fun onPageCommitVisible(view: WebView, url: String) {
+                if (isTrustedOrigin(Uri.parse(url))) revealBrowser()
             }
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
@@ -269,12 +302,21 @@ class MainActivity : Activity() {
                 handler.cancel() // Nunca saltar certificados vencidos, inválidos o interceptados.
                 showConnectionProblem()
             }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                // A reclaimed/crashed renderer must never bring down the whole Android shell.
+                rendererGone = true
+                nativeTools.destroy()
+                root.removeView(view)
+                view.destroy()
+                showConnectionProblem()
+                return true
+            }
         }
 
         webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView, value: Int) {
                 if (value < 100 && !isMainFrameUnavailable) showProgress(value) else hideProgress()
-                if (value >= 80) revealBrowser()
             }
 
             override fun onPermissionRequest(request: PermissionRequest) {
@@ -352,11 +394,12 @@ class MainActivity : Activity() {
         progress.animate().cancel()
         progress.alpha = 1f
         progress.visibility = View.VISIBLE
-        progress.setProgress(value, true)
+        progress.setProgress(value, motionEnabled())
     }
 
     private fun hideProgress() {
         if (progress.visibility != View.VISIBLE) return
+        if (!motionEnabled()) { progress.visibility = View.GONE; return }
         progress.animate().alpha(0f).setDuration(180)
             .withEndAction { progress.visibility = View.GONE }.start()
     }
@@ -364,7 +407,14 @@ class MainActivity : Activity() {
     private fun revealBrowser() {
         if (firstPageShown) return
         firstPageShown = true
-        browser.animate().alpha(1f).setDuration(220).start()
+        if (motionEnabled()) {
+            browser.animate().alpha(1f).setDuration(180).start()
+            launchPanel.animate().alpha(0f).setDuration(180)
+                .withEndAction { launchPanel.visibility = View.GONE }.start()
+        } else {
+            browser.alpha = 1f
+            launchPanel.visibility = View.GONE
+        }
     }
 
     /**
@@ -374,7 +424,7 @@ class MainActivity : Activity() {
      * JavaScript ni permite que la página llame a código Android.
      */
     private fun syncChromeWithPage(view: WebView, url: String) {
-        if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
+        if (!isTrustedOrigin(Uri.parse(url))) return
         view.evaluateJavascript("document.documentElement.getAttribute('data-appearance')") { value ->
             applyPageTheme(
                 when (value?.trim('"')) {
@@ -387,13 +437,20 @@ class MainActivity : Activity() {
     }
 
     private fun applyPageTheme(dark: Boolean) {
-        if (Build.VERSION.SDK_INT < 35) return
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = if (dark) palette.surfaceNight else palette.surfaceDay
+        }
         bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
-        window.insetsController?.setSystemBarsAppearance(
+        if (Build.VERSION.SDK_INT >= 30) window.insetsController?.setSystemBarsAppearance(
             if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         )
+        else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
     }
 
     /** Solo el origen HTTPS exacto puede navegar dentro de esta WebView. */
@@ -539,9 +596,10 @@ class MainActivity : Activity() {
                 ColorStateList.valueOf(Color.argb(60, 255, 255, 255)), pill, mask
             )
             setOnClickListener {
+                performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                 errorPanel.visibility = View.GONE
                 isMainFrameUnavailable = false
-                browser.loadUrl(homeUrl)
+                if (rendererGone) recreate() else browser.loadUrl(homeUrl)
             }
             contentDescription = getString(R.string.retry)
         }
@@ -553,6 +611,7 @@ class MainActivity : Activity() {
     }
 
     private fun showConnectionProblem() {
+        pageLoading = false
         isMainFrameUnavailable = true
         progress.animate().cancel()
         progress.visibility = View.GONE
@@ -560,7 +619,8 @@ class MainActivity : Activity() {
         if (errorPanel.visibility != View.VISIBLE) {
             errorPanel.alpha = 0f
             errorPanel.visibility = View.VISIBLE
-            errorPanel.animate().alpha(1f).setDuration(200).start()
+            if (motionEnabled()) errorPanel.animate().alpha(1f).setDuration(180).start()
+            else errorPanel.alpha = 1f
         }
     }
 
@@ -617,19 +677,62 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        nativeTools.destroy()
         fileResult?.onReceiveValue(null)
         fileResult = null
         if (Build.VERSION.SDK_INT >= 33) {
             systemBack?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         }
         root.removeView(browser)
-        browser.stopLoading()
-        browser.webChromeClient = null
-        browser.webViewClient = WebViewClient()
-        browser.destroy()
+        if (!rendererGone) {
+            browser.stopLoading()
+            browser.webChromeClient = null
+            browser.webViewClient = WebViewClient()
+            browser.destroy()
+        }
         super.onDestroy()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun motionEnabled(): Boolean = ValueAnimator.areAnimatorsEnabled() &&
+        !(getSystemService(POWER_SERVICE) as PowerManager).isPowerSaveMode
+
+    private fun buildLaunchPanel(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(dp(32), dp(24), dp(32), dp(24))
+        setBackgroundColor(palette.ink)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        addView(ImageView(this@MainActivity).apply {
+            setImageResource(R.drawable.brand_wordmark)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(240), dp(64)))
+        addView(TextView(this@MainActivity).apply {
+            text = getString(R.string.launch_tagline)
+            setTextColor(0xFFBFD6CC.toInt())
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(0, dp(18), 0, 0)
+        }, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    /** Launcher shortcuts accept only fixed destinations, never arbitrary incoming URLs. */
+    private fun shortcutUrl(source: Intent?): String = when (source?.getStringExtra("destination")) {
+        "dashboard" -> homeUrl + "dashboard"
+        "help" -> homeUrl + "help"
+        else -> homeUrl
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.hasExtra("destination")) {
+            // Avoid silently replacing unsaved work when a launcher shortcut is used.
+            android.app.AlertDialog.Builder(this).setMessage(R.string.shortcut_confirm)
+                .setPositiveButton(R.string.shortcut_open) { _, _ -> browser.loadUrl(shortcutUrl(intent)) }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+    }
     private fun toast(resource: Int) = Toast.makeText(this, resource, Toast.LENGTH_SHORT).show()
 }
