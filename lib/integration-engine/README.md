@@ -1,6 +1,6 @@
 # Garciloga · Frente 7 · Integrations & automation engine
 
-**Status:** partial functional implementation, NOT production ready.
+**Status (2026-10-21):** production wiring complete behind `GARCILOGA_INTEGRATIONS_ENABLED` (off by default). See "Production runtime" below; the historical log that follows documents earlier cycles.
 **Branch:** `workstream/integration-engine` (isolated from all other workstreams).
 **Owned paths:** `lib/integration-engine/*`, `tests/integration-*.test.mjs`.
 
@@ -469,3 +469,22 @@ For rollout: use a trusted PostgreSQL server client and the `createPostgresInteg
 - Finish native Node integration/security suites and the HTTPS/TLS E2E network harness; integrate the identity, vault and cross-workstream contracts before production readiness.
 
 No edits to identity, CRM, HR, support, billing, email delivery or global infrastructure. No merges, PR, deployments or live external provider connections were initiated.
+
+
+## Production runtime — completed 2026-10-21
+
+All "Pending (required before 100%)" items above are resolved as follows:
+
+| Pending item | Resolution |
+| --- | --- |
+| Durable store wired to a real server driver | `supabase-rpc-store.mjs` implements the exact store, connector-store and retention contracts over PostgreSQL functions (`supabase/migrations/20261021130000_integration_engine_f7_runtime.sql`). Each store operation is ONE SQL function = ONE transaction, preserving the per-tenant advisory lock, `FOR UPDATE SKIP LOCKED`, fenced lease IDs and bounded DLQ fencing of `postgres-store.mjs`. No pg driver, pooler or extra DB credential is needed; only `service_role` can execute the functions and the schema stays unexposed. |
+| Native Node / PGlite suites | Executed natively: `node --test tests/integration-*.test.mjs` (all pass), plus `tests/integration-rpc-store-postgres.test.mjs` running the original engine end-to-end on real PostgreSQL. |
+| Approved scheduler | `/api/integrations/worker` (Bearer `CRON_SECRET` or `INTEGRATIONS_WORKER_SECRET`, ≥32 chars) runs `runIntegrationWorkerTick` for tenants returned by `gi_due_tenants` (database-derived, enabled companies only) and bounded retention. Every minute via `pg_cron` + `pg_net` (`supabase/templates/integration_worker_schedule.sql`); daily Vercel Cron fallback (Hobby plan limit). New product/inbound events also trigger an immediate bounded tick. |
+| Identity integration | Tenant = `organizations.id` of an active company with a valid contract. Human actors come only from the server-verified membership (`companyContext`): owner/admin → read, manage, retry, publish; manager → read; learners none. Service actors (worker/producer/inbound/retention) are built only in `garciloga-runtime.mjs`. |
+| Tenant-scoped vault resolver | Supabase Vault via `gi_secret_read/gi_secret_store` with fixed names `gi.<tenant uuid>.<ref>`: a reference can never reach another company or platform secrets. Signing secrets are generated server-side and shown once. |
+| Egress policy + HTTPS/TLS E2E | Per-company `egress_allowlist` (managed by company owner/admin) is the transport allowlist; `authorizeEgress` also requires the `webhook` connector enabled. `tests/integration-garciloga-runtime.test.mjs` performs real HTTPS/TLS deliveries to a local server: valid signed delivery, untrusted certificate rejected (retryable), private DNS answer denied (DLQ), unapproved host denied, 5xx retried. |
+| Mounted admin endpoint and panel | `/api/company/[org]/integrations/[operation]` mounts `admin-http.mjs` with server context and origin verification (+ rate limit and audit log). `/teams/[org]/integrations` embeds `operator-panel.tsx` and setup forms; translated EN/PT/FR. |
+| Event contracts across producers | `member.joined` (IDs only) and `integration.test` are validated against `contracts.mjs` before publishing. Inbound events are bounded by core limits. |
+| Observability | `garciloga_integrations.worker_ticks` heartbeat and `/api/integrations/health` (503 on backlog >10 min, stuck leases, or worker silent >15 min). |
+
+Still out of scope: OAuth connectors and native SaaS connectors (integrate via signed webhooks); IPv6 egress (intentionally disabled).

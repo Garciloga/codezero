@@ -75,3 +75,7 @@ Para un incidente que afecte datos personales, pagos o acceso generalizado, prio
 ## 10. Idiomas y contenido
 
 El selector global admite es/en/pt/fr. La preferencia de la cuenta verificada prevalece sobre la cookie del visitante. Para volver al español, usar el selector; no editar permisos ni planes. Los catálogos y la guía de mantenimiento están descritos en LOCALIZATION_RELEASE_20261007.md. Cambiar contenido curricular exige actualizar sus traducciones y ejecutar `tests/localization.test.mjs`. Los nombres, entregas, código y mensajes escritos por usuarios se conservan literalmente.
+
+## 11. Motor de integraciones (F7)
+
+Ver `lib/integration-engine/README.md` → "Production runtime". Pausa global: vaciar `GARCILOGA_INTEGRATIONS_ENABLED` (la cola espera, no se pierde) y `select cron.unschedule('garciloga-integrations-worker');`. Salud: `GET /api/integrations/health` con `Authorization: Bearer $INTEGRATIONS_WORKER_SECRET`. Fallidos: reintento desde `/teams/<compañía>/integrations`.
