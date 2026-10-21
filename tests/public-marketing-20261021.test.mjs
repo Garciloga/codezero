@@ -1,0 +1,5 @@
+import {test} from 'node:test';import {strict as assert} from 'node:assert';import {readFileSync} from 'node:fs';
+const src=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('Menu público: ocho opciones, FAQ independiente',()=>{const h=src('app/components/public-header.tsx');for(const n of ['Sobre Garciloga','Cómo funciona','Programas','La ruta','Para empresas','Precios','Próximamente','Preguntas'])assert.ok(h.includes(n),n);assert.match(h,/href: "\/faq"/);});
+test('Sin CTA de listas de espera obsoletas',()=>{for(const p of ['app/(public)/roadmap/page.tsx','app/(public)/pricing/page.tsx'])assert.doesNotMatch(src(p),/Consultar lista de espera|Ver módulos y listas de espera|Registrarte en una lista de espera/);});
+test('Menu movil: scroll y tamaño acotados',()=>{const css=src('app/public-marketing-revamp-20261021.css');assert.match(css,/max-height:min\(64dvh,480px\)/);assert.match(css,/overflow-y:auto/);assert.match(css,/grid-row:2/);});
