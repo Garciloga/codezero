@@ -1,5 +1,11 @@
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
+import PublicHeader from "../components/public-header";
+import PublicFooter from "../components/public-footer";
+import {getServerUser} from "../../lib/supabase-server";
+import {translatedMetadata} from "../../lib/localization/metadata";
+import {publicMetadata} from "../../lib/public-metadata";
+export async function generateMetadata(){return translatedMetadata(publicMetadata("Preguntas frecuentes","Resuelve tus dudas sobre programas, precios, suscripciones, idiomas y privacidad.","/faq"));}
 
 const faqs = [
   {
@@ -56,9 +62,10 @@ const faqs = [
   },
 ];
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const {data:{user}}=await getServerUser();
   return (
-    <LocalizedContent><main className="wrap">
+    <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap">
       <div className="nav">
         <div>
           <span className="pill">FAQ</span>
@@ -86,7 +93,7 @@ export default function FAQPage() {
         <Link className="btn secondary" href="/pricing">Ver planes</Link>
         <Link className="btn secondary" href="/contact">Contacto</Link>
       </div>
-    </main></LocalizedContent>
+    </main></LocalizedContent><PublicFooter/></div>
   );
 }
 
