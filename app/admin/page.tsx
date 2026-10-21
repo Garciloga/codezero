@@ -1,5 +1,6 @@
 import { supportModuleLabel } from "../../lib/support-modules.mjs";
 import {internalCenterEnabled} from '../../lib/internal-feature';
+import {operationsEnabled} from '../../lib/operations-feature';
 import LocalizedContent from "../components/localization/server";
 import {localeContext} from "../../lib/localization/server";
 import {ownerCopy} from "../../lib/localization/owner-inspector";
@@ -129,6 +130,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo">{ownerDemoCopy(locale).title}</a>}
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
+        {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}
         {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
