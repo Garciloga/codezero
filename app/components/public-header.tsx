@@ -15,7 +15,7 @@ const links = [
   { label: "Para empresas", href: "/companies" },
   { label: "Precios", href: "/pricing" },
   { label: "Próximamente", href: "/roadmap" },
-  { label: "Preguntas", href: "/#preguntas" },
+  { label: "Preguntas", href: "/faq" },
 ];
 export default function PublicHeader({ authenticated }: { authenticated: boolean }) {
   const pathname = usePathname();
