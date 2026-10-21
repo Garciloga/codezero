@@ -3,6 +3,7 @@ import {COMPETENCIES} from '../../lib/competency-matrix';
 import {positionProgram} from '../../lib/position-curriculum';
 import type {HomeInsights,HomeFilters} from '../../lib/home-insights';
 import LocalizedContent from '../components/localization/server';
+import ProgressVisuals from './progress-visuals';
 
 function formatDate(value:string|null,locale:string){return value?new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(value)):'Sin fecha registrada';}
 export default function EvidencePanel({data,view,filters={},base,locale='es-MX'}:{data:HomeInsights;view:'alumno'|'manager'|'empresa';filters?:HomeFilters;base:string;locale?:string}) {
@@ -22,6 +23,7 @@ export default function EvidencePanel({data,view,filters={},base,locale='es-MX'}
         <label>Competencia<select name="competencia" defaultValue={filters.competency??''}><option value="">Todas</option>{Object.entries(COMPETENCIES).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
         <button className="inicio-btn" type="submit">Aplicar filtros</button>
       </form>
+      <ProgressVisuals data={data} self={self} locale={locale}/>
       <p className="inicio-muted">El periodo filtra las asignaciones y los planes por fecha de creación, y la evolución por fecha de corte. El avance muestra su estado actual; las competencias usan la evidencia acumulada hasta hoy.</p>
       <p className="inicio-muted">Consulta actualizada: <time dateTime={data.readAt}>{date(data.readAt)}</time>. {self?'Última evidencia: '+date(own?.updatedAt??null):'Solo personas y equipos autorizados.'}</p>
       {data.errors.length>0&&<div className="inicio-notice" role="status"><strong>Error de lectura parcial.</strong><p>No están disponibles todas las fuentes. Los indicadores afectados muestran «No disponible»; vuelve a cargar para reintentar.</p><p className="inicio-muted">Fuentes: {data.errors.join(', ')}</p><Link prefetch={false} href="/inicio">Volver a cargar</Link></div>}
