@@ -44,9 +44,31 @@ Arnés: `scripts/qa/local-journey/qa_checks.sql`. Verificado después: 7 usuario
 | ENT-02 / ENT-06 | **FAIL** · invitar como `service_role` (como la app) → `permission denied for table users` |
 | LRN-QA | **FAIL** · faltan `complete_verified_lesson`, `submit_graded_lesson_attempt`, `finish_exam_sitting`; catálogo con 0 niveles |
 
-## Hallazgos que requieren decisión
+## Decisiones de Isaac (21/oct/2026) y lo aplicado
 
-1. **Producto:** el plan free permite 1 examen al mes; quien reprueba el nivel 1 no puede reintentar hasta el mes siguiente.
-2. **QA (#131):** los triggers `qa_invite_count_guard`, `qa_invitation_before_insert` y `qa_member_seat_guard` (vía `qa_assert_seat_capacity`) son `SECURITY INVOKER` y leen `auth.users`; `service_role` no tiene permiso, por lo que toda invitación desde la app falla en QA. Corregir en las migraciones `supabase/qa/migrations` de la rama QA.
-3. **QA (#131):** el recorrido del alumno no puede correr en garciloga-qa hasta aplicar las migraciones de aprendizaje y cargar el catálogo.
-4. **Producción:** `20261021140000` y `20261021141000` están solo en el repo; la primera es idéntica a lo que ya existe en producción y la segunda reemplaza una función verificada idéntica (md5 `79557028…`) a la del repo.
+1. **Producto · decidido:** el plan free con **1 examen al mes** es intencional. Quien reprueba el nivel 1 reintenta el mes siguiente o con un plan de pago.
+2. **Producción · aplicado** (`codezero`, autorizado):
+   - `20261021073140 stripe_webhook_claim_rpc`: columna `claim_token` y RPC de reclamación/cierre, solo `service_role`.
+   - `20261021073430 courses_read_policy_parity`: crea la política solo si falta; en producción ya existía, así que no cambió nada. El primer intento con `DROP POLICY` agotó el tiempo esperando el bloqueo de `courses`, por eso la migración quedó condicional.
+   - `20261021073548 core_course_block_diploma`: la función previa era idéntica a la del repo (md5 `79557028…`, verificado de nuevo justo antes).
+   - Avisos de seguridad sin hallazgos nuevos.
+3. **QA · aplicado** (`garciloga-qa`, autorizado):
+   - `qa_seat_guards_verified_email` (`supabase/qa/migrations/20261021150000_…`): los guardas de cupos e invitaciones leen el correo verificado con `codezero_private.company_verified_email()` en lugar de `auth.users`. Ningún rol recibió permisos nuevos. Invitar como `service_role` ahora funciona: crear, aceptar, rechazar correo ajeno, bloquear entre empresas, `ALREADY_MEMBER` y `SEAT_LIMIT`.
+   - `qa_learning_journey_parity` (`supabase/qa/migrations/20261021151000_…`): columnas `category`, `correct_sequence` y `verified_at`; tabla `exam_sittings` solo de servidor; `consume_quota`, `complete_verified_lesson`, `submit_graded_lesson_attempt` y `finish_exam_sitting`, idénticas a producción por md5.
+   - Catálogo copiado de producción con los mismos ids: curso `codezero`, niveles 1–2, exámenes 1–2 con 10 preguntas, y las 8 lecciones y 18 ejercicios del nivel 1. El md5 de lecciones y ejercicios es igual al de producción. El nivel 2 no tiene lecciones en QA.
+
+## 3. garciloga-qa · recorrido del alumno tras la paridad
+
+Arnés: `scripts/qa/local-journey/qa_learner_checks.sql` (se revierte siempre). **7/7 PASS.**
+
+| ID | Resultado |
+|---|---|
+| QLRN-01 | alumno free ve el nivel 1 y sus 8 lecciones |
+| QLRN-02 | `locked` fuera de orden, `blocked` sin ejercicios, `incorrect`, respuesta inválida rechazada |
+| QLRN-03 | 18 ejercicios correctos y 8/8 lecciones completadas |
+| QLRN-04 | examen `submitted` → reenvío `replay` → sesión ajena `SITTING_UNAVAILABLE` |
+| QLRN-04b | free reprueba y el reintento queda en `limit` |
+| QLRN-05 | A ve solo lo suyo; `exam_sittings` cerrado a clientes |
+| QLRN-06 | diploma emitido una vez; alumno sin examen aprobado → `BLOCK_INCOMPLETE` |
+
+Después de cada corrida QA conserva sus 7 usuarios y 0 filas sintéticas de progreso, intentos, sesiones de examen, diplomas o invitaciones.
