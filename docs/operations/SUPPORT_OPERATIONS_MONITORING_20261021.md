@@ -33,3 +33,7 @@ OFF-01 completo requiere fecha efectiva, programación, RELEASE_AT_RENEWAL, reas
 - Migración aplicada en Supabase QA y producción. QA remoto con transacción revertida registra 5xx y excluye Preview del agregado. En ambos entornos, RLS activo, sin SELECT de clientes/anónimo, RPC solo de servidor y 0 políticas de escritura directa de fotos. Producción conserva los tres buckets privados.
 - La compilación local compila Turbopack pero el proceso de verificación TypeScript de Next termina con `Could not parse output from TypeScript's --showConfig`; no se considera build completo. Typecheck independiente PASS. La compilación completa se comprobará en Vercel sobre el commit publicado.
 - Sin E2E con cuenta real ni simulacro de restauración de archivos en este corte.
+
+Preview Vercel del candidato `8b49ceef`: `dpl_28dtJh99VjWEuhYGUCpbbLEErUdS` READY, build completo terminado en 1 minuto. GitHub Actions del PR #155 figura fallido sin pasos y sin logs recuperables (BlobNotFound); no se declara CI aprobada ni causa conocida. GitGuardian PASS. Se conservan las pruebas locales y el build independiente de Vercel como evidencia distinta.
+
+La fuente SVG aprobada se preserva en `docs/roadmap/roadmap-before-block-a-20261021.svg`; `scripts/update-roadmap-block-a.py` regenera el bloque A conservando jerarquía, colores, posiciones y el resto del corte. La imagen vigente y su evidencia productiva se adjuntan en Notion después de comprobar producción.
