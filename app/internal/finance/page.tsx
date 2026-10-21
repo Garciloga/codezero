@@ -1,4 +1,5 @@
 import {notFound} from 'next/navigation';
+import {randomUUID} from 'node:crypto';
 import {internalCenterEnabled} from '../../../lib/internal-feature';
 import {redirect} from 'next/navigation';
 import {getServerUser} from '../../../lib/supabase-server';
@@ -38,6 +39,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  <div className="grid grid4">{metrics.map(([label,value])=><div className="card" key={label}><div className="muted">{label}</div><div className="stat">{mxn(value)}</div></div>)}</div>
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.addEntry}</h2><p>{t.entryIntro}</p>
  <form action="/api/internal/finance/entries" method="post" style={{display:'grid',gap:12,maxWidth:560}}>
+ <input type="hidden" name="request_key" value={randomUUID()}/>
  <label>{t.date}<input name="operation_date" type="date" required defaultValue={new Date().toISOString().slice(0,10)}/></label>
  <label>{t.movement}<select name="kind"><option value="income">{t.income}</option><option value="expense">{t.expense}</option></select></label>
  <label>{t.concept}<input name="description" required minLength={3} maxLength={180}/></label>
