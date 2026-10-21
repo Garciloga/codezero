@@ -25,7 +25,7 @@
       "schedule": "35 13 * * *"
     },
     {
-      "path": "/api/cron/finance",
+      "path": "/api/cron/ops",
       "schedule": "40 13 * * *"
     }
   ]

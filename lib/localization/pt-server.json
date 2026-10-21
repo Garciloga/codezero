@@ -3054,5 +3054,6 @@
   "Registrar resolución y comprobar recuperación en una nueva ventana.": "Registrar a resolução e verificar a recuperação em uma nova janela.",
   "Umbrales: 5 fallos o 10 denegaciones por área en 15 minutos; 1 fallo para respaldo, integridad o conciliación. Retención de eventos: 30 días. Los fallos del monitor se conservan en logs de Vercel.": "Limites: 5 falhas ou 10 recusas por área em 15 minutos; 1 falha para backup, integridade ou conciliação. Retenção dos eventos: 30 dias. Falhas do monitor permanecem nos logs da Vercel.",
   "Login directo de Supabase, respaldos y conciliación requieren sus fuentes específicas; no se infiere su estado de la ausencia de eventos. No se envían correos ni mensajes automáticos.": "Login direto no Supabase, backups e conciliação exigem fontes próprias; a ausência de eventos não indica funcionamento correto. Não são enviados e-mails ou mensagens automáticas.",
-  "Monitoreo de operación y alertas": "Monitoramento da operação e alertas"
+  "Monitoreo de operación y alertas": "Monitoramento da operação e alertas",
+  "Avisos operativos": "Avisos operacionais"
 }

@@ -16,6 +16,7 @@
   "salesModule": "Vendas",
   "marketingModule": "Marketing",
   "academicModule": "Acadêmico",
+  "engineeringDesc": "Integrações, tarefas agendadas, novas tentativas e entregas de e-mail.",
   "engineeringModule": "Tecnologia",
   "auditModule": "Auditoria",
   "modulePending": "Módulo ainda não integrado às permissões.",

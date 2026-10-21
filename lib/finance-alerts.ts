@@ -29,8 +29,3 @@ export function alertCandidates(input:{today:string;contracts:FinopsContract[];o
   out.push({key:`payout:${p.id}`,kind:'stripe_unreconciled',target_id:p.id,title:clip(`Payout Stripe ${p.id} del ${p.arrival_date} sin conciliar`),due_date:p.arrival_date,threshold:null});
  return out;
 }
-export function alertEmail(alerts:{title:string;kind:AlertKind}[],appUrl:string){
- const lines=alerts.map(a=>'• '+a.title.replace(/[\r\n]+/g,' '));
- return {subject:`Garciloga Finanzas: ${alerts.length} aviso${alerts.length===1?'':'s'} pendiente${alerts.length===1?'':'s'}`,
-  text:`Avisos de Finanzas de Garciloga:\n\n${lines.join('\n')}\n\nRevísalos en ${new URL('/internal/finance/alerts',appUrl)}.\nEste correo no autoriza pagos ni sustituye la revisión contable.`};
-}

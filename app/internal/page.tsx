@@ -18,7 +18,7 @@ export default async function InternalHome(){
   {permission:'sales.view',href:'',title:t.salesModule,detail:t.modulePending},
   {permission:'marketing.view',href:'',title:t.marketingModule,detail:t.modulePending},
   {permission:'academic.view',href:'',title:t.academicModule,detail:t.modulePending},
-  {permission:'engineering.view',href:'',title:t.engineeringModule,detail:t.modulePending},
+  {permission:'engineering.view',href:'/internal/operations',title:t.engineeringModule,detail:t.engineeringDesc},
   {permission:'security.audit',href:'',title:t.auditModule,detail:t.modulePending}
  ] as const;
  return <main className="wrap"><div className="nav"><div><span className="pill">{t.internal}</span><h1>{t.center}</h1><p className="muted">{t.homeIntro}</p></div><a className="btn secondary" href="/dashboard">{t.myAccount}</a></div>
