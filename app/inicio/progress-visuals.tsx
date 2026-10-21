@@ -27,9 +27,9 @@ export default function ProgressVisuals({data,self,locale}:Props){
     </div>
     {self&&<div className="inicio-card inicio-trend-card"><div className="inicio-card-head"><h2>Evolución validada</h2><span className="inicio-pill none">Nivel / 4</span></div>
       {evidenceError?<p className="inicio-empty">La evolución no está disponible. Vuelve a cargar para reintentar.</p>:points.some(p=>p.level!==null)?<>
-        <svg className="inicio-trend" viewBox="0 0 480 190" role="img" aria-label="Evolución del nivel validado. Consulta los valores en los botones debajo de la gráfica.">
+        <svg className="inicio-trend" viewBox="0 0 480 190" role="img" aria-label="Evolución del nivel validado. Consulta los valores debajo de la gráfica.">
           {[0,1,2,3,4].map(level=><g key={level}><line x1="36" x2="450" y1={155-level*32} y2={155-level*32} className="inicio-chart-grid"/><text x="12" y={160-level*32}>{level}</text></g>)}
-          {points.map((p,i)=>{const x=points.length===1?243:48+i*390/(points.length-1);const prev=points[i-1];return p.level===null?null:<g key={p.at}>{prev?.level!==null&&prev&&<line x1={48+(i-1)*390/(points.length-1)} y1={155-prev.level*32} x2={x} y2={155-p.level*32} className="inicio-chart-line"/>}<circle cx={x} cy={155-p.level*32} r="6" className="inicio-chart-point"><title>{date(p.at)}: {p.level}/4</title></circle></g>;})}
+          {points.map((p,i)=>{const x=points.length===1?243:48+i*390/(points.length-1);const prev=points[i-1];return p.level===null?null:<g key={p.at}>{prev?.level!==null&&prev&&<line x1={48+(i-1)*390/(points.length-1)} y1={155-prev.level*32} x2={x} y2={155-p.level*32} className="inicio-chart-line"/>}<circle cx={x} cy={155-p.level*32} r="6" className="inicio-chart-point"><title>{date(p.at) + ": " + p.level + "/4"}</title></circle></g>;})}
         </svg>
         <div className="inicio-chart-values">{points.map(p=><div key={p.at}><time dateTime={p.at}>{date(p.at)}</time><strong>{p.level===null?'Sin evidencia':`${p.level}/4`}</strong><small>{p.count} competencias medidas</small></div>)}</div>
       </>:<p className="inicio-empty">Aún no hay evidencia suficiente para dibujar tu evolución. Cada competencia requiere al menos tres evidencias válidas.</p>}
