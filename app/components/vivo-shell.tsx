@@ -75,12 +75,23 @@ export default function VivoShell({
   useEffect(() => {
     const media = matchMedia("(max-width:900px)");
     const apply = () => {
-      if (menu.current) menu.current.open = !media.matches;
+      if (menu.current) {
+        menu.current.open = !media.matches;
+        menu.current.dataset.navigationReady = "true";
+      }
     };
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [path]);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (matchMedia("(max-width:900px)").matches && menu.current?.open &&
+          !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside, { passive: true });
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   if (
     publicPaths.some(
       (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
@@ -206,7 +217,10 @@ export default function VivoShell({
             }}
           >
             <summary>Menú de Garciloga</summary>
-            <nav aria-label="Navegación de Garciloga">
+            <nav aria-label="Navegación de Garciloga" onClick={event => {
+              if (matchMedia("(max-width:900px)").matches &&
+                  (event.target as Element).closest("a") && menu.current) menu.current.open = false;
+            }}>
               {groups.map((g) => (
                 <section key={g.title}>
                   <h2>{g.title}</h2>
