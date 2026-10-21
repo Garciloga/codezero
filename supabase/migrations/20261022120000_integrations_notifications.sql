@@ -269,7 +269,8 @@ begin
  select decrypted_secret into credential from vault.decrypted_secrets where name='garciloga_block_a_worker_20261021' limit 1;
  if credential is null then raise exception 'WORKER_CREDENTIAL_NOT_CONFIGURED';end if;
  -- Capture only status/timeout; never copy response payloads or authorization headers into telemetry.
- update public.operational_worker_requests w set status=r.status_code,timed_out=r.timed_out from net._http_response r where w.request_id=r.id and not w.reported;
+ -- «response» alias (not «r»): the loop variable below is also named r (fix from 20261021124000).
+ update public.operational_worker_requests w set status=response.status_code,timed_out=response.timed_out from net._http_response response where w.request_id=response.id and not w.reported;
  for r in select * from public.operational_worker_requests where not reported and (status is not null or timed_out) for update loop
   if coalesce(r.status,503)>=500 or r.timed_out or r.status in (401,403,404) then
    perform public.record_operation_event(case when r.job='files' then 'backup' else 'operations' end,503,0,null,null,'production',gen_random_uuid());

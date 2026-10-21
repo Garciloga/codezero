@@ -63,5 +63,6 @@ for(const t of ['ops_jobs','notification_outbox','notification_suppressions','no
 await assert.rejects(()=>db.query(`select ops_enqueue('finance.daily','evil')`));await assert.rejects(()=>db.query(`select notify_email('eee','finance.alert_digest','operations',null,'a@b.c','G <x@y.z>','S','B')`));await db.exec('reset role');
 console.log('PASS in-app: own rows via RLS, external links rejected, client cannot enqueue or read queues');
 await db.query(`insert into operational_worker_requests(request_id,job) values(99,'ops')`);await db.exec(`insert into vault.secrets values('garciloga_block_a_worker_20261021');select codezero_private.activate_ops_worker();`);
+await db.exec(`insert into net._http_response values(99,200,false)`);assert.equal((await one(`select codezero_private.run_operational_worker('ops') id`)).id,1);assert.equal((await one(`select status from operational_worker_requests where request_id=99`)).status,200);
 console.log('PASS scheduler accepts the ops callback');
 await db.close();console.log('Lote 2 Integraciones y avisos PostgreSQL checks PASS');
