@@ -1,7 +1,7 @@
 /**
  * Tool labs (tool_labs add-on) · guided preview.
- * Fictitious datasets with answers checked in the browser: no storage, no billing,
- * no assessment or certificate. Off unless GARCILOGA_TOOL_LABS=1.
+ * Fictitious datasets. Since Lote 4 answers are graded on the server and stored as practice attempts
+ * (activity_attempts): no billing, no assessment, competency or certificate. Off unless GARCILOGA_TOOL_LABS=1.
  */
 export const TOOL_LABS_VERSION='tool-labs-v1';
 export function toolLabsEnabled(env:Record<string,string|undefined>=process.env){return env.GARCILOGA_TOOL_LABS==='1';}
@@ -61,13 +61,24 @@ export const TOOL_LABS:ToolLab[]=[
 
 export const TOOL_LABS_COPY={
  title:'Laboratorios de herramientas',
- intro:'Practica con datos de trabajo realistas en hojas de cálculo, CRM y mesa de ayuda.',
- notice:'Vista previa con datos ficticios. Tus respuestas se comprueban en tu navegador y no se guardan; no es una evaluación ni una certificación.',
+ intro:'Practica con datos de trabajo realistas: hojas de cálculo, CRM, mesa de ayuda, SQL, encuestas, experimentos, salud de cuentas y registros de API.',
+ notice:'Vista previa con datos ficticios. Tus respuestas se califican en el servidor y se guardan como práctica para medir tu avance; no es una evaluación ni una certificación.',
+ basic:'Laboratorios base',
+ advanced:'Laboratorios avanzados',
+ progress:'Tu avance',
+ progressSummary:'{0} de {1} laboratorios dominados · {2} intentos',
+ best:'Mejor resultado: {0} de {1}',
+ attempts:'Intentos: {0}',
+ mastered:'Dominado',
+ notStarted:'Sin intentos',
+ saving:'Calificando…',
+ saved:'Intento guardado',
+ saveFailed:'No se pudo guardar el intento. Revisa tu conexión e inténtalo de nuevo.',
  tool:'Herramienta',
  data:'Datos',
  tasks:'Preguntas',
  numberPlaceholder:'Escribe un número',
- check:'Comprobar respuestas',
+ check:'Enviar y calificar',
  correct:'Correcto',
  incorrect:'Revisa este punto',
  unanswered:'Sin responder',

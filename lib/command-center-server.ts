@@ -49,6 +49,9 @@ export async function loadCommandCenter(admin:Admin=createAdminSupabase(),now=ne
   step('learning',['lessons_completed_30d','credentials_30d'],async()=>{const [l,c,d]=await Promise.all([count(admin.from('lesson_progress').select('id',{count:'exact',head:true}).gte('completed_at',d30)),
    count(admin.from('certificates').select('id',{count:'exact',head:true}).gte('issued_at',d30)),count(admin.from('issued_block_diplomas').select('id',{count:'exact',head:true}).gte('issued_at',d30))]);
    set('lessons_completed_30d',l,null);set('credentials_30d',c+d,null);}),
+  step('labs',['lab_attempts_30d','lab_mastery_30d'],async()=>{const r=await admin.from('activity_attempts').select('correct,total,created_at').gte('created_at',d30).order('created_at',{ascending:false}).limit(CAP+1);if(r.error)throw Error();
+   const rows=(r.data??[]).slice(0,CAP),partial=(r.data??[]).length>CAP,last=rows[0]?.created_at??null;
+   set('lab_attempts_30d',rows.length,last,{partial});set('lab_mastery_30d',rate(rows.filter(x=>x.correct===x.total).length,rows.length),last,{partial});}),
   step('support',['tickets_open','tickets_new_7d'],async()=>{const [o,n]=await Promise.all([count(admin.from('support_tickets').select('id',{count:'exact',head:true}).is('resolved_at',null).is('closed_at',null)),count(admin.from('support_tickets').select('id',{count:'exact',head:true}).gte('created_at',d7))]);
    set('tickets_open',o,null);set('tickets_new_7d',n,null);}),
   step('ops',['jobs_dead','job_failure_rate_7d'],async()=>{const [dead,att,last]=await Promise.all([count(admin.from('ops_jobs').select('id',{count:'exact',head:true}).eq('state','dead')),

@@ -1,6 +1,6 @@
 # DAT-01 · Inventario de datos de la plataforma
 
-Foto de **codezero (production)** del 2026-10-22. 141 relaciones clasificadas por dominio, responsable, nivel de datos personales, rol y retención. Método: pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes.
+Foto de **codezero (production)** del 2026-10-22. 143 relaciones clasificadas por dominio, responsable, nivel de datos personales, rol y retención. Método: pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración..
 
 Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.test.mjs` falla si aparece una tabla sin clasificar, sin RLS, expuesta sin sesión o escribible por clientes donde no corresponde.
 
@@ -16,7 +16,7 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | crm | 7 | 7 | Ventas |
 | finance | 14 | 12 | Finanzas |
 | identity | 16 | 16 | Owner · Seguridad |
-| learning | 33 | 20 | Calidad académica |
+| learning | 35 | 22 | Calidad académica |
 | operations | 12 | 2 | Ingeniería |
 | support | 5 | 5 | Soporte |
 
@@ -58,6 +58,8 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | Usuarios activos 7 días | `platform_usage_daily` | ≤ 48 h |
 | Lecciones completadas 30 días | `lesson_progress` | registro manual |
 | Certificados y diplomas 30 días | `certificates`, `issued_block_diplomas` | registro manual |
+| Intentos de laboratorio 30 días | `activity_attempts` | registro manual |
+| Dominio en laboratorios 30 días | `activity_attempts` | registro manual |
 | Tickets abiertos | `support_tickets` | registro manual |
 | Tickets nuevos 7 días | `support_tickets` | registro manual |
 | Trabajos sin completar | `ops_jobs` | ≤ 1 h |
@@ -164,6 +166,8 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | `codezero_private.owner_self_learning_resets` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (0) | no / no | denegada |
 | `codezero_private.position_programs` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (0) | no / no | denegada |
 | `academic_lesson_checkpoints` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (2) | no / sí | denegada |
+| `activity_attempts` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (1) | no / sí | denegada |
+| `activity_progress_v1` | learning | Personales | Derivada | Mientras la cuenta exista; baja según solicitud LIF-01 | vista | no / sí | denegada |
 | `courses` | learning | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | sí (0 visibles) / sí | denegada |
 | `cs_course_units` | learning | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | no / sí | denegada |
 | `exam_questions` | learning | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | sí (0 visibles) / sí | denegada |
