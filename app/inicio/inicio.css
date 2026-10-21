@@ -146,3 +146,140 @@
 }
 .inicio .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:480px){.inicio-tabs{flex-wrap:wrap;overflow-x:visible}.inicio-tabs a{padding:8px;min-width:0}.inicio-hero-main .inicio-chips{display:none}.inicio-hero h1{font-size:32px}.inicio-hero-main{gap:14px}}
+
+
+/*
+ * /inicio · recuperar el ancho útil del móvil (2026-10-21).
+ * La captura del panel alumno/owner mostraba márgenes acumulados:
+ * .vivo-content .wrap (16px) + .inicio-hero (20px) + .inicio-next (24px).
+ * Acotar los cambios a Inicio para no alterar admin, formularios u otras rutas.
+ */
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-inline: 0;
+    padding-inline: 12px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-inline: 0;
+  }
+}
+@media (max-width: 600px) {
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    padding-inline: 8px;
+    padding-top: 10px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-design="vivo"] .inicio-page .inicio {
+    gap: 12px;
+  }
+  /* Selector alumno/admin: usar todo el ancho sin recortar nombres largos. */
+  html[data-design="vivo"] .inicio-page .inicio-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
+    gap: 4px;
+    padding: 4px;
+    margin: 0;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-tabs a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 48px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: clamp(.875rem, 3.6vw, 1rem);
+    line-height: 1.24;
+    padding: 10px 6px;
+  }
+  /* Todo el contenido del home ocupa la columna; sin ancho mínimo heredado. */
+  html[data-design="vivo"] .inicio-page :is(.inicio-hero, .inicio-hero-main, .inicio-next, .inicio-kpis, .inicio-row, .inicio-card, .inicio-visuals) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-hero {
+    width: 100%;
+    padding: 16px 14px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-next {
+    width: 100%;
+    flex: 1 1 100%;
+    padding: 16px 14px;
+    border-radius: 18px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-hero-main {
+    flex-basis: 100%;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-hero h1 {
+    font-size: clamp(1.75rem, 7.3vw, 2rem);
+    line-height: 1.13;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-hero-lead {
+    font-size: clamp(.94rem, 3.9vw, 1.06rem);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-next h2 {
+    font-size: clamp(1.28rem, 5.5vw, 1.7rem);
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-card,
+  html[data-design="vivo"] .inicio-page .inicio-visuals > .inicio-card {
+    padding: 15px 13px;
+    border-radius: 18px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-kpi {
+    padding: 15px 13px;
+    border-radius: 18px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-row,
+  html[data-design="vivo"] .inicio-page .inicio-grid3,
+  html[data-design="vivo"] .inicio-page .inicio-visuals {
+    gap: 12px;
+    width: 100%;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-roadmap {
+    padding: 16px 13px;
+    border-radius: 18px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-table,
+  html[data-design="vivo"] .inicio-page .inicio-heat-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+@media (max-width: 360px) {
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    padding-inline: 6px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-hero {
+    padding-inline: 12px;
+  }
+  html[data-design="vivo"] .inicio-page .inicio-next {
+    padding-inline: 12px;
+  }
+}
+@media (min-width: 901px) {
+  /* Escritorio: usar exactamente los contenedores y anchos existentes. */
+  html[data-design="vivo"] .inicio-page .inicio {
+    max-width: 1240px;
+  }
+}

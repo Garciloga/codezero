@@ -120,7 +120,7 @@ export default async function Inicio({searchParams}: PageProps) {
 
   return (
     <LocalizedContent>
-      <main className="wrap">
+      <main className="wrap inicio-page">
         <ActivationReturn userId={user.id}/>
         <div className="inicio">
           {views.length > 1 && (
