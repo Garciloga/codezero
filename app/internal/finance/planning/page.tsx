@@ -1,17 +1,14 @@
+import {financeEnabled,financeSession} from '../../../../lib/finance-access';
 import {notFound} from 'next/navigation';
-import {internalCenterEnabled} from '../../../../lib/internal-feature';
 import {randomUUID} from 'node:crypto';
 import {redirect} from 'next/navigation';
-import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
-import {getInternalAccess} from '../../../../lib/internal-access';
 import {cashPlanning,daysUntil,outstanding,type Obligation} from '../../../../lib/finance-planning';
 import {localeContext} from '../../../../lib/localization/server';
 import {forecastCopy} from '../../../../lib/localization/finance-planning';
 export default async function FinancePlanning({searchParams}:{searchParams:Promise<{updated?:string}>}){
- if(!internalCenterEnabled())notFound();
- const {data:{user}}=await getServerUser();if(!user)redirect('/login');
- const access=await getInternalAccess(user.id);
+ if(!financeEnabled())notFound();
+ const session=await financeSession();if(!session)redirect('/login');const {access}=session;
  if(!access.permissions.has('finance.view'))redirect('/internal');
  const t=forecastCopy((await localeContext()).locale);
  const {data,error}=await createAdminSupabase().from('finance_obligations')
@@ -35,11 +32,11 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  {(await searchParams).updated&&<p role="status">{t.updated}</p>}
  {limited&&<p role="alert">{t.limit}</p>}
  <section className="grid grid4">{metrics.map(([label,value])=><div className="card" key={label}><p className="muted">{label}</p><strong className="stat">{typeof value==='number'&&(label===t.overdueCount||label===t.soon)?String(value):money(value)}</strong></div>)}</section>
- <section className="card"><h2>{t.forecast}</h2><div className="vivo-table-scroll"><table><thead><tr><th>{t.horizon}</th><th>{t.incoming}</th><th>{t.outgoing}</th><th>{t.optimistic}</th><th>{t.prudent}</th><th>{t.stress}</th></tr></thead>
+ <section className="card"><p>Los pagos manuales de esta vista actualizan el saldo. Los pagos de proveedores registrados en Gastos y renovaciones generan además el egreso en el libro financiero.</p><h2>{t.forecast}</h2><div className="vivo-table-scroll"><table><thead><tr><th>{t.horizon}</th><th>{t.incoming}</th><th>{t.outgoing}</th><th>{t.optimistic}</th><th>{t.prudent}</th><th>{t.stress}</th></tr></thead>
  <tbody>{summary.projections.map(p=><tr key={p.days}><td>{p.days}</td><td>{money(p.predictedIn)}</td><td>{money(p.committedOut)}</td><td>{money(p.optimistic)}</td><td>{money(p.prudent)}</td><td>{money(p.stressed)}</td></tr>)}</tbody></table></div><p className="muted">{t.caution}</p></section>
  <section className="card"><h2>{t.recommend}</h2><h3>{recommendation[0]}</h3><p>{recommendation[1]}</p><p><b>{t.review}</b> <time dateTime={summary.nextReview}>{summary.nextReview}</time></p><p className="muted">{t.advice}</p></section>
  {access.permissions.has('finance.write')&&<section className="card"><h2>{t.newTitle}</h2><form action="/api/internal/finance/obligations" method="post" style={{display:'grid',gap:12,maxWidth:600}}>
- <input name="action" type="hidden" value="create"/>
+ <input name="action" type="hidden" value="create"/><input type="hidden" name="request_key" value={randomUUID()}/>
  <label>{t.type}<select name="direction"><option value="receivable">{t.client}</option><option value="payable">{t.supplier}</option></select></label>
  <label>{t.counterparty}<input name="counterparty" required minLength={2} maxLength={140}/></label>
  <label>{t.description}<input name="description" required minLength={3} maxLength={240}/></label>

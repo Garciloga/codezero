@@ -1,3 +1,5 @@
+import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
+import {verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
 import {observeOperation} from "../../../../lib/operation-observability";
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
@@ -37,10 +39,10 @@ async function handlePOST(req: Request) {
   }
 
   const stripe = new Stripe(stripeSecretKey);
-  const body = await req.text();
   const signature = (await headers()).get("stripe-signature");
 
   if (!signature) return new Response("Missing signature", { status: 400 });
+  const body = await req.text();
 
   let event: Stripe.Event;
 
@@ -54,55 +56,10 @@ async function handlePOST(req: Request) {
   const now = new Date();
   const nowIso = now.toISOString();
 
-  const { data: existing } = await admin
-    .from("stripe_webhook_events")
-    .select("event_id,status,attempts,updated_at")
-    .eq("event_id", event.id)
-    .maybeSingle();
-
-  if (existing?.status === "processed") {
-    return Response.json({ received: true, duplicate: true });
-  }
-
-  if (
-    existing?.status === "processing" &&
-    existing.updated_at &&
-    now.getTime() - new Date(existing.updated_at).getTime() < 5 * 60 * 1000
-  ) {
-    return Response.json({ received: true, processing: true });
-  }
-
-  if (existing) {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processing",
-        attempts: Number(existing.attempts ?? 0) + 1,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (error) return new Response("Webhook claim failed", { status: 500 });
-  } else {
-    const { error } = await admin
-      .from("stripe_webhook_events")
-      .insert({
-        event_id: event.id,
-        event_type: event.type,
-        status: "processing",
-        attempts: 1,
-        processed_at: null,
-        updated_at: nowIso,
-      });
-
-    if (error) {
-      if ((error as any).code === "23505") {
-        return Response.json({ received: true, duplicate: true });
-      }
-      return new Response("Webhook claim failed", { status: 500 });
-    }
-  }
+  let lease:Awaited<ReturnType<typeof claimStripeEvent>>;
+  try{lease=await claimStripeEvent(admin,event);}catch{return new Response('Webhook claim failed',{status:500});}
+  if(lease.state==='processed')return Response.json({received:true,duplicate:true});
+  if(lease.state==='busy')return new Response('Webhook busy',{status:503,headers:{'Retry-After':'30'}});
 
   try {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
@@ -135,7 +92,7 @@ async function handlePOST(req: Request) {
           if (month1 && month3) {
             const schedule = await stripe.subscriptionSchedules.create({
               from_subscription: subscriptionId,
-            });
+            },{idempotencyKey:'garciloga-tutor-schedule-'+subscriptionId});
 
             if (schedule.current_phase) {
               const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
@@ -172,11 +129,13 @@ async function handlePOST(req: Request) {
 
           if (error) throw error;
         }
-      } else if (userId && validPlan && session.payment_status === "paid") {
+      } else if (userId && validPlan && !session.metadata?.garciloga_seat_order && session.payment_status === "paid") {
+        const subId=typeof session.subscription==='string'?session.subscription:session.subscription?.id;if(!subId)throw Error('SUBSCRIPTION_REQUIRED');
+        const verifiedPlan=verifiedCheckoutPlan(session,await stripe.subscriptions.retrieve(subId),priceToPlan);
         const { error } = await admin
           .from("profiles")
           .update({
-            plan_name: plan,
+            plan_name: verifiedPlan,
             stripe_customer_id: customerIdOf(session.customer),
             stripe_subscription_id:
               typeof session.subscription === "string"
@@ -186,7 +145,7 @@ async function handlePOST(req: Request) {
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
           })
-          .eq("id", userId);
+          .eq("id", userId).eq("status","active").is("deleted_at",null);
 
         if (error) throw error;
       }
@@ -332,30 +291,11 @@ async function handlePOST(req: Request) {
       }
     }
 
-    const { error: completeError } = await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "processed",
-        processed_at: nowIso,
-        last_error: null,
-        updated_at: nowIso,
-      })
-      .eq("event_id", event.id);
-
-    if (completeError) throw completeError;
+    await finishStripeEvent(admin,event.id,lease.token,true);
 
     return Response.json({ received: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Webhook processing failed";
-
-    await admin
-      .from("stripe_webhook_events")
-      .update({
-        status: "failed",
-        last_error: message.slice(0, 1000),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("event_id", event.id);
+    try{await finishStripeEvent(admin,event.id,lease.token,false);}catch{}
 
     return new Response("Webhook processing failed", { status: 500 });
   }
