@@ -143,3 +143,26 @@ export function progressBar(percent: number, width = 10): string {
   const filled = Math.max(0, Math.min(width, Math.floor((percent / 100) * width)));
   return '█'.repeat(filled) + '░'.repeat(width - filled);
 }
+
+/** Row shape of public.launch_gate_evidence (draft 20261021120000). */
+export type LaunchEvidenceRow = {
+  gate_id: string; sha: string; status: EvidenceStatus; recorded_at: string; source: string;
+  passed: number | null; total: number | null; reviewer: string | null; artifact_sha256: string | null; note: string | null;
+};
+
+export function toEvidenceRow(e: LaunchEvidence): LaunchEvidenceRow {
+  return {
+    gate_id: e.gateId, sha: e.sha, status: e.status, recorded_at: e.recordedAt, source: e.source,
+    passed: e.passed ?? null, total: e.total ?? null, reviewer: e.reviewer ?? null, artifact_sha256: e.artifactSha256 ?? null, note: e.note ?? null
+  };
+}
+
+export function fromEvidenceRow(r: LaunchEvidenceRow): LaunchEvidence {
+  const e: LaunchEvidence = {gateId: r.gate_id, sha: r.sha, status: r.status, recordedAt: r.recorded_at, source: r.source};
+  if (r.passed !== null) e.passed = r.passed;
+  if (r.total !== null) e.total = r.total;
+  if (r.reviewer !== null) e.reviewer = r.reviewer;
+  if (r.artifact_sha256 !== null) e.artifactSha256 = r.artifact_sha256;
+  if (r.note !== null) e.note = r.note;
+  return e;
+}

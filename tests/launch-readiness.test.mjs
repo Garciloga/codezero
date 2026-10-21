@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {LAUNCH_GATES, evaluateLaunch, progressBar} from '../lib/launch-readiness.ts';
 import {platformConfigFailures, androidReleaseFailures, legalPagesFailures} from '../scripts/launch-static-checks.mjs';
 
@@ -140,5 +140,17 @@ test('internal launch view is flag-gated, permission-gated and read-only', () =>
   assert.match(read('app/internal/page.tsx'), /permission:'engineering\.view',href:'\/internal\/launch'/);
   const loader = read('lib/launch-evidence-server.ts');
   assert.match(loader, /^import 'server-only';/);
-  assert.match(loader, /if \(!SHA\.test\(sha\)\) return \[\];/, 'SHA validated before it becomes a path');
+  assert.match(loader, /if \(!SHA\.test\(sha\)\) return \{records: \[\], store: 'none', unavailable: false\};/, 'SHA validated before it becomes a path or query');
+});
+
+test('server evidence ledger stays a draft and the view only reads it behind an explicit flag', () => {
+  const migrations = readdirSync(new URL('../supabase/migrations/', import.meta.url));
+  assert.equal(migrations.some(f => /launch_gate_evidence/.test(f)), false, 'not a deployable migration yet');
+  const loader = read('lib/launch-evidence-server.ts');
+  assert.match(loader, /process\.env\.LAUNCH_EVIDENCE_STORE === 'supabase'/);
+  assert.match(loader, /if \(error\) return \{records: \[\], store: 'supabase', unavailable: true\}/, 'read errors fail closed');
+  assert.match(loader, /\.eq\('sha', sha\)/);
+  const runner = read('scripts/launch-gate.mjs');
+  assert.match(runner, /if \(flag\('--publish'\)\)/);
+  assert.match(runner, /ignoreDuplicates: true/);
 });

@@ -1,9 +1,11 @@
 import 'server-only';
 import fs from 'node:fs';
 import path from 'node:path';
-import type {LaunchEvidence} from './launch-readiness';
+import {createAdminSupabase} from './admin';
+import {fromEvidenceRow,type LaunchEvidence,type LaunchEvidenceRow} from './launch-readiness';
 
 const SHA = /^[0-9a-f]{40}$/;
+const COLUMNS = 'gate_id,sha,status,recorded_at,source,passed,total,reviewer,artifact_sha256,note';
 
 /** Deployed SHA from Vercel, an explicit override, or the local checkout (dev only). */
 export function currentReleaseSha(root = process.cwd()): string | null {
@@ -19,13 +21,25 @@ export function currentReleaseSha(root = process.cwd()): string | null {
   }
 }
 
-/** Evidence written by `npm run launch:gate`. Missing or unreadable files mean no evidence (fail closed). */
-export function readLaunchEvidence(sha: string, root = process.cwd()): LaunchEvidence[] {
-  if (!SHA.test(sha)) return [];
+/** Off until the draft table is applied: LAUNCH_EVIDENCE_STORE=supabase switches the view to the server ledger. */
+export const launchEvidenceStoreEnabled = () => process.env.LAUNCH_EVIDENCE_STORE === 'supabase';
+
+export type LoadedEvidence = {records: LaunchEvidence[]; store: 'supabase' | 'local' | 'none'; unavailable: boolean};
+
+/** Evidence written by `npm run launch:gate`. Any read failure means no evidence (fail closed). */
+export async function loadLaunchEvidence(sha: string, root = process.cwd()): Promise<LoadedEvidence> {
+  if (!SHA.test(sha)) return {records: [], store: 'none', unavailable: false};
+  if (launchEvidenceStoreEnabled()) {
+    const {data, error} = await createAdminSupabase().from('launch_gate_evidence').select(COLUMNS)
+      .eq('sha', sha).order('recorded_at', {ascending: false}).limit(500);
+    if (error) return {records: [], store: 'supabase', unavailable: true};
+    return {records: (data as LaunchEvidenceRow[]).map(fromEvidenceRow), store: 'supabase', unavailable: false};
+  }
   try {
     const records: unknown = JSON.parse(fs.readFileSync(path.join(root, '.launch-evidence', sha, 'evidence.json'), 'utf8'));
-    return Array.isArray(records) ? records.filter((r): r is LaunchEvidence => !!r && typeof r === 'object' && typeof (r as LaunchEvidence).gateId === 'string') : [];
+    const list = Array.isArray(records) ? records.filter((r): r is LaunchEvidence => !!r && typeof r === 'object' && typeof (r as LaunchEvidence).gateId === 'string') : [];
+    return {records: list, store: list.length ? 'local' : 'none', unavailable: false};
   } catch {
-    return [];
+    return {records: [], store: 'none', unavailable: false};
   }
 }

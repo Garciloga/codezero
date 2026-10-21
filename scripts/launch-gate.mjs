@@ -5,15 +5,17 @@
  *   npm run launch:gate -- --skip-build       # skip `next build` (gate stays pending)
  *   npm run launch:gate -- --evidence qa.json # merge QA/human/owner records for this SHA
  *   npm run launch:gate -- --report-only      # only evaluate existing evidence
+ *   npm run launch:gate -- --publish          # also append this SHA's evidence to Supabase
+ *                                             # (needs NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SECRET_KEY)
  *
  * Writes .launch-evidence/<sha>/{<gate>.log,evidence.json,report.json}. Exit 1 on NO-GO.
- * It never deploys, merges, pushes or contacts Stripe/Supabase.
+ * It never deploys, merges, pushes or contacts Stripe; it contacts Supabase only with --publish.
  */
 import {execSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import {LAUNCH_GATES, evaluateLaunch, progressBar} from '../lib/launch-readiness.ts';
+import {LAUNCH_GATES, evaluateLaunch, progressBar, toEvidenceRow} from '../lib/launch-readiness.ts';
 import {STATIC_CHECKS} from './launch-static-checks.mjs';
 
 const args = process.argv.slice(2);
@@ -80,6 +82,17 @@ console.log(`\nPlatform and launch · ${sha}`);
 for (const front of report.fronts) {
   console.log(`\n${front.front} · ${front.name}  ${progressBar(front.percent)} ${front.passed}/${front.mandatory} (${front.percent} %)`);
   for (const r of front.gates) console.log(`  ${r.state.toUpperCase().padEnd(7)} ${r.gate.id}${r.gate.mandatory ? '' : ' (optional)'}${r.reason ? ` — ${r.reason}` : ''}`);
+}
+if (flag('--publish')) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) throw new Error('--publish needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY');
+  const {createClient} = await import('@supabase/supabase-js');
+  const client = createClient(url, key, {auth: {autoRefreshToken: false, persistSession: false}});
+  // Append-only ledger: records already published for this SHA are ignored, never overwritten.
+  const {error} = await client.from('launch_gate_evidence')
+    .upsert(evidence.map(toEvidenceRow), {onConflict: 'sha,gate_id,recorded_at,artifact_sha256', ignoreDuplicates: true});
+  if (error) throw new Error(`publish failed: ${error.message}`);
+  console.log(`\nPublished ${evidence.length} evidence records for ${sha} to launch_gate_evidence.`);
 }
 console.log(`\nMandatory ${report.passed}/${report.mandatory} (${report.percent} %) · Decision: ${report.decision}`);
 process.exitCode = report.decision === 'GO' ? 0 : 1;

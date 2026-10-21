@@ -12,7 +12,9 @@ Puerta de lanzamiento local, verificable por SHA y sin depender de GitHub Action
 | `tests/launch-readiness.test.mjs` | 15 pruebas: reglas, regresiones estáticas, textos en 4 idiomas y protección de la vista. |
 | `app/internal/launch/page.tsx` | Vista interna de solo lectura `/internal/launch` (permiso `engineering.view`, apagada sin `GARCILOGA_INTERNAL_CENTER_ENABLED=1`). |
 | `lib/localization/launch.ts` | Textos de la vista en español, inglés, portugués y francés. |
-| `lib/launch-evidence-server.ts` | Lee la SHA desplegada (`VERCEL_GIT_COMMIT_SHA`, `LAUNCH_GATE_SHA` o `.git` local) y la evidencia del runner; sin archivo = todo pendiente. |
+| `lib/launch-evidence-server.ts` | Lee la SHA desplegada (`VERCEL_GIT_COMMIT_SHA`, `LAUNCH_GATE_SHA` o `.git` local) y la evidencia: de Supabase con `LAUNCH_EVIDENCE_STORE=supabase`, si no del archivo local. Sin evidencia o con error = todo pendiente. |
+| `supabase/drafts/2026-10/20261021120000_launch_gate_evidence_draft.sql` | **Borrador** de la tabla `launch_gate_evidence`: solo inserción, sin edición ni borrado, sin acceso de clientes. |
+| `tests/launch-evidence-postgres.test.mjs` | Prueba la tabla en PostgreSQL en memoria (PGlite): permisos, inmutabilidad, restricciones, duplicados e ida y vuelta GO. |
 
 ## Puertas
 
@@ -41,6 +43,7 @@ npm run launch:gate                          # todas las puertas locales sobre H
 npm run launch:gate -- --skip-build          # sin next build (F10-BUILD queda pendiente)
 npm run launch:gate -- --evidence qa.json    # añade evidencia QA/humana de esta SHA
 npm run launch:gate -- --report-only         # solo reevalúa la evidencia guardada
+npm run launch:gate -- --publish             # además la añade a Supabase (NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SECRET_KEY)
 ```
 
 Salida en `.launch-evidence/<sha>/` (ignorada por git): un `.log` por puerta, `evidence.json` y `report.json`.
@@ -56,7 +59,19 @@ Formato de evidencia externa:
 
 ## Vista interna
 
-`/internal/launch` muestra la decisión, el avance por frente y cada puerta con su estado. En local (`npm run dev`) lee `.launch-evidence/<sha>/evidence.json`; en Vercel esa carpeta no se despliega (está en `.gitignore`), así que la vista muestra todo pendiente y NO-GO hasta que exista un almacenamiento de evidencia aprobado. Nunca muestra un GO sin evidencia.
+`/internal/launch` muestra la decisión, el avance por frente y cada puerta con su estado. En local (`npm run dev`) lee `.launch-evidence/<sha>/evidence.json`; en Vercel esa carpeta no se despliega (está en `.gitignore`), así que en servidor la evidencia se guarda en Supabase. Nunca muestra un GO sin evidencia.
+
+## Registro de evidencia en Supabase (preparado, no aplicado)
+
+Tabla `public.launch_gate_evidence`, solo inserción: una corrección es un registro nuevo. `service_role` puede insertar y leer; `anon` y `authenticated` no tienen acceso; un trigger impide editar o borrar incluso al dueño de la tabla. Un mismo registro publicado dos veces se ignora.
+
+Activación, en este orden y con autorización del propietario:
+
+1. Aplicar el borrador en **Supabase QA** y correr el Security Advisor.
+2. En QA: `npm run launch:gate -- --publish` con las claves de QA y `LAUNCH_EVIDENCE_STORE=supabase` en el entorno de Preview; comprobar `/internal/launch`.
+3. Mover el archivo a `supabase/migrations/` (la prueba que lo impide se actualiza en el mismo cambio), aplicarlo en producción y activar `LAUNCH_EVIDENCE_STORE=supabase` en Vercel.
+
+Mientras la variable no esté activa, la vista sigue leyendo solo el archivo local. Si está activa pero la tabla no existe o falla la lectura, muestra un aviso y todas las puertas pendientes.
 
 ## Límites
 
