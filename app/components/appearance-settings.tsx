@@ -3,7 +3,7 @@ import LineIcon from "./line-icon";
 import LocalizedContent from "./localization/client";
 
 import { useEffect, useState } from "react";
-import { ACCENTS, withAccent, PALETTE_FIELDS, paletteFor, paletteWarnings, DEFAULT_APPEARANCE, appearanceStorageKey, parseAppearance, type Appearance } from "../../lib/user-appearance";
+import { ACCENTS, withAccent, PALETTE_FIELDS, paletteFor, paletteWarnings, DEFAULT_APPEARANCE, appearanceStorageKey, parseAppearance, resolveDarkMode, type Appearance } from "../../lib/user-appearance";
 import { APPEARANCE_EVENT } from "./appearance-provider";
 export default function AppearanceSettings({ userId, initialPreference, syncEnabled=false }: { userId: string | null; initialPreference?: unknown; syncEnabled?: boolean }) {
   const [preference, setPreference] = useState<Appearance>(DEFAULT_APPEARANCE);
@@ -19,7 +19,7 @@ export default function AppearanceSettings({ userId, initialPreference, syncEnab
   const palette = paletteFor(editing,paletteMode);
   const warnings = paletteWarnings(editing,paletteMode);
   useEffect(() => {
-    try { const next=parseAppearance(initialPreference ?? JSON.parse(localStorage.getItem(appearanceStorageKey(userId)) ?? "null"));setPreference(next);setPaletteMode(next.mode === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : next.mode); }
+    try { const next=parseAppearance(initialPreference ?? JSON.parse(localStorage.getItem(appearanceStorageKey(userId)) ?? "null"));setPreference(next);setPaletteMode(resolveDarkMode(next.mode,matchMedia("(prefers-color-scheme: dark)").matches,new Date().getHours()) ? "dark" : "light"); }
     catch { setPreference({ ...DEFAULT_APPEARANCE }); }
   }, [userId, initialPreference]);
   const [saving,setSaving] = useState(false);
@@ -50,9 +50,9 @@ export default function AppearanceSettings({ userId, initialPreference, syncEnab
   }
   return <LocalizedContent><section className="card appearance-settings" style={{ marginTop: 18 }} aria-labelledby="appearance-heading" aria-busy={saving}>
     <span className="pill">A TU MANERA</span><h2 id="appearance-heading">Personaliza Garciloga</h2>
-    <p className="muted">Elige modo claro, oscuro o automático y personaliza los colores de la plataforma.</p>
+    <p className="muted">Elige claro, oscuro, el modo del dispositivo o el cambio automático por horario. También puedes personalizar tus colores.</p>
     <fieldset disabled={saving}><legend>Modo de pantalla</legend><div className="appearance-options">
-      {([{key:"system",label:"Dispositivo",detail:"Sigue tu preferencia del sistema"},{key:"light",label:"Claro",detail:"Una superficie luminosa"},{key:"dark",label:"Oscuro",detail:"Una superficie tenue"}] as const).map(mode=>
+      {([{key:"system",label:"Dispositivo",detail:"Sigue tu preferencia del sistema"},{key:"light",label:"Claro",detail:"Una superficie luminosa"},{key:"dark",label:"Oscuro",detail:"Una superficie tenue"},{key:"schedule",label:"Según la hora",detail:"Claro de 8:00 a 19:00; oscuro de 19:00 a 8:00 (hora local)"}] as const).map(mode=>
         <label className="appearance-choice" key={mode.key}><input type="radio" name="appearance-mode" value={mode.key} checked={editing.mode===mode.key} onChange={()=>draft ? preview({...draft,mode:mode.key}) : save({...preference,mode:mode.key})}/>
           <span className="appearance-symbol"><LineIcon kind="settings"/></span><span><strong>{mode.label}</strong><small>{mode.detail}</small></span></label>)}
     </div></fieldset>
@@ -66,7 +66,7 @@ export default function AppearanceSettings({ userId, initialPreference, syncEnab
       <summary>Todos los colores</summary>
       <p className="muted">Configura una paleta para modo claro y otra para oscuro. Los cambios se muestran como vista previa; pulsa Guardar colores para conservarlos.</p>
       <label htmlFor="palette-mode">Paleta que quieres editar</label>
-      <select id="palette-mode" value={paletteMode} onChange={e=>{const mode=e.target.value as "light"|"dark";setPaletteMode(mode);preview({...editing,mode});}}><option value="light">Claro</option><option value="dark">Oscuro</option></select>
+      <select id="palette-mode" value={paletteMode} onChange={e=>{const mode=e.target.value as "light"|"dark";setPaletteMode(mode);/* Edit palette without overriding system/scheduled mode. */}}><option value="light">Claro</option><option value="dark">Oscuro</option></select>
       <fieldset disabled={saving}><legend>Colores de la plataforma</legend><div className="palette-grid">
         {Object.entries(PALETTE_FIELDS).map(([key,field])=><label key={key}>
           <span>{field.label}</span><input type="color" aria-label={field.label} value={palette[key as keyof typeof palette]}
