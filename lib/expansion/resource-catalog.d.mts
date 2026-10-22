@@ -23,3 +23,5 @@ export function searchResources(options?: {
   group?: string;
   locale?: string;
 }): ResourceResult[];
+
+export const COLLABORATION_RULES:Readonly<Record<'community'|'mentoring',Readonly<Record<'es'|'en'|'pt'|'fr',string>>>>;

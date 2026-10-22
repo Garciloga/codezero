@@ -27,7 +27,7 @@ test('accent-insensitive multilingual search of catalog metadata', () => {
 test('category filtering intersects query and does not reveal unrelated entries', () => {
   assert.equal(searchResources({group:'collaborate'}).length, 2);
   assert.deepEqual(searchResources({group:'support',q:'carrera'}), []);
-  assert.equal(searchResources({group:'career'}).length, 3);
+  assert.equal(searchResources({group:'career'}).length, 5);
 });
 test('non-text queries, unsupported groups and locales fail closed to safe defaults', () => {
   assert.deepEqual(searchResources({q:{private:'secret'},group:'bogus',locale:'xx'}), searchResources());
@@ -39,4 +39,10 @@ test('index is static and contains no company/person identifiers or paid provide
   for(const sensitive of ['organization_id','user_id','stripe','openai_api_key','supabase_secret']) {
     assert.equal(data.includes(sensitive),false);
   }
+});
+test('5.1/5.2: center is in the menu and collaboration rules exist in every locale', async () => {
+  const fs = await import('node:fs');
+  assert.match(fs.readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Recursos", "\/resources", "help"\]/);
+  const { COLLABORATION_RULES } = await import('../lib/expansion/resource-catalog.mjs');
+  for (const k of ['community', 'mentoring']) for (const l of ['es', 'en', 'pt', 'fr']) assert.ok(COLLABORATION_RULES[k][l].length > 20, k + l);
 });
