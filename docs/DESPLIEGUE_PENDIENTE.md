@@ -7,7 +7,7 @@ Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha
 1. `ccr-e366edc4-hib87z`: identidad y contacto, UX-05 (tareas y avisos), UX-06 (modo concentración) y UX-09 (sistema de diseño).
 2. PR #192 y después PR #198 (`feat/ux-first-visit-20261022`): Bloque 1 UX y UX-10 (guía de primera visita, también para manager y empresa).
 3. PR #194 (`feat/academic-microlearning-review-20261022`): Bloque 2 completo (AC-01 a AC-08) y división del catálogo de traducciones.
-4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1, B3.2 (planes de formación), B3.3 (academias privadas), B3.4 (competencias validadas) y B3.5 (credenciales internas).
+4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1, B3.2 (planes de formación), B3.3 (academias privadas), B3.4 (competencias validadas), B3.5 (credenciales internas) y B3.6 (feedback y mentorías).
 
 Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`. Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
 
@@ -22,6 +22,7 @@ Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-sug
 | `20261024130000_training_plans.sql` | #195 | B3.2 planes de formación |
 | `20261024140000_company_academies.sql` | #195 | B3.3 academias privadas |
 | `20261024150000_internal_credentials.sql` | #195 | B3.5 credenciales internas y tarea diaria `credentials.reminders` |
+| `20261024160000_feedback_and_mentoring.sql` | #195 | B3.6 feedback 180°/360° y mentorías internas |
 
 Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
 
@@ -40,7 +41,7 @@ Verificar al desplegar (hoy solo aparecen en preview):
 
 - `CODEZERO_WORKSPACE_PRODUCTION=1` y `CODEZERO_ENVIRONMENT=production` en producción. Las pantallas de equipo, el guardado de práctica, el historial de repaso (AC-02/03) y los planes (B3.2) dependen de ellos. Si ya funcionan los equipos en producción, están definidos por otra vía; confirmarlo antes de dar por encendido AC-02/03.
 
-Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-05, UX-06, UX-09, UX-10, AC-01, AC-05/06 en `/role-skills`, B3.1, B3.2, B3.3, B3.4, B3.5 (su tarea diaria corre en el ejecutor existente `/api/cron/ops`).
+Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-05, UX-06, UX-09, UX-10, AC-01, AC-05/06 en `/role-skills`, B3.1, B3.2, B3.3, B3.4, B3.6, B3.5 (su tarea diaria corre en el ejecutor existente `/api/cron/ops`).
 
 ## 4. Permisos a conceder tras desplegar
 
@@ -58,6 +59,7 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - `/teams/[org]/academy/edit`: escribir, publicar y ver `/teams/[org]/academy` como persona de la empresa con y sin puesto.
 - `/teams/[org]/evidence`: niveles oficiales, detalle por competencia y descarga del CSV.
 - `/teams/[org]/credentials`: definir, otorgar a otra persona, renovar y revocar; comprobar el aviso en «Tareas y avisos» y que `credentials.reminders` aparece en `/internal/operations`.
+- `/teams/[org]/feedback`: 360° con 3 colegas (ver que con 2 respuestas no se muestran), compartir con el manager y verlo desde su cuenta; proponer y aceptar una mentoría.
 - Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
 
 ## 6. Pendientes conocidos
