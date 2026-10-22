@@ -11,7 +11,7 @@
   "teamModule": "Usuários e permissões",
   "teamDesc": "Convites e revogações: somente proprietário.",
   "supportModule": "Suporte",
-  "supportDesc": "A migração dos controles do suporte anterior permanece pendente.",
+  "supportDesc": "Chamados, conversas, prioridades e resolução.",
   "csModule": "Sucesso do cliente",
   "salesModule": "Vendas",
   "marketingModule": "Marketing",
@@ -104,5 +104,9 @@
   "addRole": "Atribuir função adicional",
   "removeRole": "Retirar função adicional",
   "roleExplain": "Colaboradores podem combinar responsabilidades sem acesso de proprietário. A negação explícita prevalece.",
-  "academicDesc": "Cursos em rascunho, revisão com regra de quatro olhos, aprovação e versões publicadas."
+  "academicDesc": "Cursos em rascunho, revisão com regra de quatro olhos, aprovação e versões publicadas.",
+  "csDesc": "Planos de acompanhamento e alertas de retenção.",
+  "salesDesc": "Prospectos, acompanhamento e etapas comerciais.",
+  "marketingDesc": "Campanhas, canais, calendário e resultados.",
+  "auditDesc": "Histórico de operações, responsáveis e rastreabilidade."
 }

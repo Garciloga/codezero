@@ -11,7 +11,7 @@
   "teamModule": "Users and permissions",
   "teamDesc": "Invitations and revocation: owner only.",
   "supportModule": "Support",
-  "supportDesc": "Access migration for legacy support remains pending.",
+  "supportDesc": "Tickets, conversations, priorities and resolution.",
   "csModule": "Customer Success",
   "salesModule": "Sales",
   "marketingModule": "Marketing",
@@ -104,5 +104,9 @@
   "addRole": "Assign additional role",
   "removeRole": "Remove additional role",
   "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence.",
-  "academicDesc": "Draft courses, four-eyes review, approval and published versions."
+  "academicDesc": "Draft courses, four-eyes review, approval and published versions.",
+  "csDesc": "Customer follow-up plans and retention alerts.",
+  "salesDesc": "Prospects, follow-ups and sales stages.",
+  "marketingDesc": "Campaigns, channels, schedules and outcomes.",
+  "auditDesc": "Operation history, actors and traceability."
 }

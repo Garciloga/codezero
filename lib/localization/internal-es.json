@@ -11,7 +11,7 @@
   "teamModule": "Usuarios y permisos",
   "teamDesc": "Altas y revocaciones: solamente propietario.",
   "supportModule": "Soporte",
-  "supportDesc": "La migración de controles del soporte anterior está pendiente.",
+  "supportDesc": "Tickets, conversaciones, prioridades y resolución.",
   "csModule": "Customer Success",
   "salesModule": "Ventas",
   "marketingModule": "Marketing",
@@ -104,5 +104,9 @@
   "addRole": "Asignar rol adicional",
   "removeRole": "Retirar rol adicional",
   "roleExplain": "Un colaborador puede combinar responsabilidades sin adquirir privilegios de propietario. La denegación explícita de permisos prevalece.",
-  "academicDesc": "Cursos en borrador, revisión con regla de cuatro ojos, aprobación y versiones publicadas."
+  "academicDesc": "Cursos en borrador, revisión con regla de cuatro ojos, aprobación y versiones publicadas.",
+  "csDesc": "Planes de acompañamiento, clientes y alertas de continuidad.",
+  "salesDesc": "Prospectos, seguimiento y etapas comerciales.",
+  "marketingDesc": "Campañas, canales, calendario y resultados.",
+  "auditDesc": "Historial de operaciones, responsables y trazabilidad."
 }
