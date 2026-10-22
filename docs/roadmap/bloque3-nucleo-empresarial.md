@@ -33,3 +33,11 @@
 - Peso de proyectos revisados vs prácticas automáticas para lectura empresarial.
 - Autoridad/firma/caducidad de revisiones humanas.
 - Confidencialidad, mínimo de participantes y retención del feedback 180°/360°.
+
+## B3.2 · Planes de formación (código, sin aplicar)
+
+- Migración `20261024130000_training_plans.sql`: `training_plans`, `training_plan_items`, `training_plan_targets` y columna `learning_assignments.training_plan_id`. Sin acceso de cliente.
+- Gestionan planes owner/admin/manager/supervisor activos. Cada persona del plan debe ser gestionable por quien guarda o activa (`organization_access.can_manage`), comprobado al guardar y de nuevo al activar.
+- Activar crea asignaciones normales con plazo a las 23:59 de CDMX; repetir no duplica y conserva el plazo más cercano. Cerrar no borra asignaciones ni evidencia. Todo queda en `organization_audit_log`.
+- Avance por persona: evidencia completada o revisión humana (manager/admin). Es seguimiento formativo, sin ranking ni decisiones laborales.
+- Pantallas `/teams/[org]/plans` y `/teams/[org]/plans/[id]`, enlazadas desde Habilidades del equipo. Traducciones EN/PT/FR, incluidas las pendientes de B3.1.
