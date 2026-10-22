@@ -703,5 +703,11 @@
   "nunca": "never",
   "· vence": "· expires",
   "Integraciones": "Integrations",
-  "Solo owner o admin gestionan llaves.": "Only owners or admins manage keys."
+  "Solo owner o admin gestionan llaves.": "Only owners or admins manage keys.",
+  "Correo repetido en el archivo.": "Email repeated in the file.",
+  "Ya es miembro de la compañía.": "Already a member of the company.",
+  "Ya tiene una invitación pendiente.": "Already has a pending invitation.",
+  "explicación": "explanation",
+  "Nombre demasiado largo, con fórmula o con caracteres invisibles.": "Name too long, with a formula or with invisible characters.",
+  "Puesto demasiado largo, con fórmula o con caracteres invisibles.": "Job title too long, with a formula or with invisible characters."
 }
