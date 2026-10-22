@@ -1,4 +1,6 @@
 "use client";
+import FocusModeToggle from "./focus-mode-toggle";
+import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import BrandLogo from "./brand-logo";
 import {LATEST_RELEASE} from "../../lib/release-notes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -82,6 +84,25 @@ export default function VivoShell({
     try { window.localStorage.setItem("garciloga.sidebar.compact.v1", next ? "1" : "0"); }
     catch { /* The preference remains usable for this session. */ }
   };
+  const [focusMode, setFocusMode] = useState(false);
+  useEffect(() => {
+    try { setFocusMode(window.localStorage.getItem(FOCUS_MODE_STORAGE_KEY) === "1"); }
+    catch { /* Private browsing must not break navigation. */ }
+  }, []);
+  const toggleFocusMode = () => {
+    const next = !focusMode;
+    setFocusMode(next);
+    try { window.localStorage.setItem(FOCUS_MODE_STORAGE_KEY, next ? "1" : "0"); }
+    catch { /* The preference remains usable for this session. */ }
+  };
+  const focusAvailable = focusModeAvailable(path);
+  const focusActive = focusAvailable && focusMode;
+  useEffect(() => {
+    if (!focusActive) return;
+    const exit = (event: KeyboardEvent) => { if (event.key === "Escape") toggleFocusMode(); };
+    document.addEventListener("keydown", exit);
+    return () => document.removeEventListener("keydown", exit);
+  });
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width:900px)");
@@ -192,7 +213,7 @@ export default function VivoShell({
     learner: "Ves solo tu propio avance y tus competencias.",
   };
   return (
-    <div className="vivo-shell" data-menu-density={desktopCompact ? "compact" : "expanded"}>
+    <div className="vivo-shell" data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/></Link>
@@ -281,7 +302,7 @@ export default function VivoShell({
         </aside>
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1}>
-        <div className="vivo-toolbar"><NotificationBell/><LanguageSelector /></div>
+        <div className="vivo-toolbar">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /></div>
         <PageMotion>{children}</PageMotion>
       </div>
       <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} />

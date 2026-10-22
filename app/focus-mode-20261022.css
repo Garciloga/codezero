@@ -1,0 +1,9 @@
+/* UX-06 · Modo concentración: oculta navegación y avisos solo en superficies de aprendizaje. */
+.focus-mode-toggle{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.focus-mode-toggle[aria-pressed="true"]{background:var(--accent,#248365);border-color:var(--accent,#248365);color:#fff}
+.focus-mode-toggle:focus-visible{outline:3px solid var(--accent,#248365);outline-offset:2px}
+.vivo-shell[data-focus-mode="on"] .vivo-sidebar,
+.vivo-shell[data-focus-mode="on"] .garciloga-mobile-tabs,
+.vivo-shell[data-focus-mode="on"] .vivo-toolbar>:not(.focus-mode-toggle){display:none!important}
+.vivo-shell[data-focus-mode="on"]{grid-template-columns:minmax(0,1fr)!important}
+.vivo-shell[data-focus-mode="on"] .vivo-content{margin-left:0!important;max-width:960px;margin-inline:auto!important;width:100%}
