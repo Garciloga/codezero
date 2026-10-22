@@ -153,11 +153,12 @@ class MainActivity : Activity() {
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1).apply { topMargin = toolbarHeight })
         setContentView(root)
 
-        // WebView M136+ forwards system bars to CSS safe-area-inset-*.
-        // M139+ also adjusts the visual viewport for the soft keyboard.
+        // M136+ supports CSS safe area only on fullscreen WebViews. Because this
+        // WebView sits beneath a native toolbar, safe areas work on every build
+        // only from M144 onward. M139+ handles keyboard via visual viewport.
         webViewMajorVersion = WebView.getCurrentWebViewPackage()?.versionName
             ?.substringBefore('.')?.toIntOrNull() ?: 0
-        webViewSupportsSafeArea = webViewMajorVersion >= 136
+        webViewSupportsSafeArea = webViewMajorVersion >= 144
 
         // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
@@ -184,9 +185,9 @@ class MainActivity : Activity() {
                 val webSide = if (webViewSupportsSafeArea) 0 else bars.left
                 val webRight = if (webViewSupportsSafeArea) 0 else bars.right
                 val webBottom = when {
-                    !webViewSupportsSafeArea -> maxOf(bars.bottom, keyboard)
-                    webViewMajorVersion < 139 -> (keyboard - bars.bottom).coerceAtLeast(0)
-                    else -> 0 // M139+ resizes the visual viewport for the IME.
+                    webViewMajorVersion < 139 -> maxOf(bars.bottom, keyboard)
+                    !webViewSupportsSafeArea -> bars.bottom // M139–143: IME automatic; safe area not supported below toolbar.
+                    else -> 0 // M144+: CSS handles system bars and visual viewport handles IME.
                 }
                 (browser.layoutParams as FrameLayout.LayoutParams).apply {
                     setMargins(webSide, bars.top + toolbarHeight, webRight, webBottom)
@@ -460,7 +461,7 @@ class MainActivity : Activity() {
             @Suppress("DEPRECATION")
             window.navigationBarColor = if (dark) palette.surfaceNight else palette.surfaceDay
         }
-        // Let M136+ WebView paint beneath the navigation bar; older WebViews
+        // Let M144+ WebView paint beneath the navigation bar; older WebViews
         // retain an opaque scrim and conservative physical margins.
         bottomScrim?.setBackgroundColor(
             if (webViewSupportsSafeArea) Color.TRANSPARENT
