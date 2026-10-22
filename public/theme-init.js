@@ -5,6 +5,8 @@
     if (root.dataset.appearance) return;
     var saved = JSON.parse(localStorage.getItem(root.dataset.appearanceKey) || "null");
     var mode = (saved && saved.mode) || "system";
-    root.dataset.appearance = mode === "dark" || (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    var hour = new Date().getHours();
+    var dark = mode === "dark" || (mode === "schedule" ? (hour < 8 || hour >= 19) : (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+    root.dataset.appearance = dark ? "dark" : "light";
   } catch (error) {}
 })();

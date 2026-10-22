@@ -14,6 +14,8 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Environment
 import android.os.Message
 import android.view.Gravity
@@ -72,6 +74,17 @@ class MainActivity : Activity() {
     private var firstPageShown = false
     private var systemNight = false
     private lateinit var palette: Palette
+    // The WebView changes themes without a page navigation. Refresh native gesture-bar
+    // colors while foregrounded; never expose a JavaScript-to-native bridge.
+    private val chromeHandler = Handler(Looper.getMainLooper())
+    private val chromeSync = object : Runnable {
+        override fun run() {
+            if (Build.VERSION.SDK_INT >= 35 && ::browser.isInitialized) {
+                browser.url?.let { syncChromeWithPage(browser, it) }
+                chromeHandler.postDelayed(this, 1500L)
+            }
+        }
+    }
 
     /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
     private class Palette(
@@ -82,6 +95,19 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FILE_PICKER_REQUEST = 4102
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (Build.VERSION.SDK_INT >= 35) {
+            chromeHandler.removeCallbacks(chromeSync)
+            chromeHandler.post(chromeSync)
+        }
+    }
+
+    override fun onPause() {
+        chromeHandler.removeCallbacks(chromeSync)
+        super.onPause()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,6 +163,8 @@ class MainActivity : Activity() {
         // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
+            // Prevent Android's system contrast scrim from painting a white gesture strip.
+            window.isNavigationBarContrastEnforced = false
             // Franja superior en verde pizarrón (iconos claros), igual que la cabecera de la web;
             // franja inferior del color de la barra de pestañas de la página visible.
             val top = View(this).apply { setBackgroundColor(palette.ink) }
