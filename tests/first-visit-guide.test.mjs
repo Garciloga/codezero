@@ -36,3 +36,12 @@ test("keyboard and compact screens have accessible controls",()=>{
   assert.match(styles,/prefers-reduced-motion:reduce/);
   assert.match(styles,/min-height:44px/);
 });
+test("manager and company homes get their own guide per organization",()=>{
+  const enterprise=readFileSync("app/components/enterprise-home-personalizer.tsx","utf8");
+  assert.match(enterprise,/<FirstVisitGuide audience=\{view\} organizationId=\{organizationId\}\/>/);
+  for(const audience of ["manager","company"])assert.match(guide,new RegExp("\\b"+audience+":\\{"));
+  assert.match(guide,/encodeURIComponent\(organizationId\)\+":"\+audience/);
+  // Learner key stays as before so finished guides are not shown again.
+  assert.match(guide,/audience==="learner" \? "garciloga\.first-visit\.v1:"\+account :/);
+  assert.match(guide,/No evalúa desempeño ni decide ascensos/);
+});

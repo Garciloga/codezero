@@ -1,5 +1,6 @@
 /* UX-10 · First visit: inline, dismissible, account-scoped guidance. */
 html[data-design="vivo"] .gx-personalize-toolbar{flex-wrap:wrap;gap:10px}
+html[data-design="vivo"] .gx-enterprise-layout-toolbar{flex-wrap:wrap;gap:10px}
 html[data-design="vivo"] .gx-tour-launch{order:0;min-height:44px;padding:9px 16px;border-radius:14px;border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 15%,transparent));background:var(--vivo-surface);color:var(--vivo-text);font:inherit;font-size:.84rem;font-weight:650;cursor:pointer}
 html[data-design="vivo"] .gx-tour-launch:disabled{opacity:.5;cursor:default}
 html[data-design="vivo"] .gx-personalize-settings{order:1}

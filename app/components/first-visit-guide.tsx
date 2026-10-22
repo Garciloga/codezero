@@ -46,15 +46,68 @@ const CONTENT={
   }
 } as const;
 
-function storageKey(){
+type Audience="learner"|"manager"|"company";
+type Step={heading:string;body:string};
+/** Manager and company steps describe panels that already exist; no new data is read. */
+const ROLE_STEPS:Record<Exclude<Audience,"learner">,Record<keyof typeof CONTENT,readonly Step[]>>={
+  manager:{
+    es:[
+      {heading:"Mira a tu equipo de un vistazo",body:"El mapa de habilidades muestra el avance de las personas que te reportan, según los permisos de tu organización."},
+      {heading:"Prepara tus reuniones 1:1",body:"La guía de conversación sugiere temas a partir de actividades reales. No evalúa desempeño ni decide ascensos."},
+      {heading:"Ajusta tu panel",body:"En Personalizar puedes ocultar o mostrar secciones. El cambio se guarda en este navegador para esta organización."}
+    ],
+    en:[
+      {heading:"See your team at a glance",body:"The skills map shows progress for people who report to you, within your organization’s permissions."},
+      {heading:"Prepare your 1:1 meetings",body:"The conversation guide suggests topics from real activity. It does not rate performance or decide promotions."},
+      {heading:"Adjust your dashboard",body:"Use Customize to show or hide sections. The change is saved in this browser for this organization."}
+    ],
+    pt:[
+      {heading:"Veja sua equipe de relance",body:"O mapa de habilidades mostra o progresso de quem se reporta a você, conforme as permissões da organização."},
+      {heading:"Prepare suas reuniões 1:1",body:"O guia de conversa sugere temas a partir de atividades reais. Não avalia desempenho nem decide promoções."},
+      {heading:"Ajuste seu painel",body:"Em Personalizar você pode mostrar ou ocultar seções. A mudança fica salva neste navegador para esta organização."}
+    ],
+    fr:[
+      {heading:"Voyez votre équipe d’un coup d’œil",body:"La carte des compétences montre la progression de vos collaborateurs, selon les droits de votre organisation."},
+      {heading:"Préparez vos entretiens 1:1",body:"Le guide de conversation propose des sujets issus d’activités réelles. Il n’évalue pas la performance et ne décide pas des promotions."},
+      {heading:"Ajustez votre tableau de bord",body:"Avec Personnaliser, affichez ou masquez des sections. Le choix est conservé dans ce navigateur pour cette organisation."}
+    ]
+  },
+  company:{
+    es:[
+      {heading:"Avance por puesto",body:"Consulta qué tanto cubre cada puesto las prácticas prioritarias. Es una referencia formativa y requiere revisión humana."},
+      {heading:"Licencias y alertas siempre visibles",body:"La misión, los indicadores críticos, las licencias y las alertas no se pueden ocultar para que nada importante pase desapercibido."},
+      {heading:"Reporte de impacto y accesos",body:"Abre el reporte de impacto y los accesos rápidos, o escóndelos desde Personalizar. La preferencia se guarda por organización."}
+    ],
+    en:[
+      {heading:"Progress by role",body:"See how much each role covers its priority practices. It is a learning reference and needs human review."},
+      {heading:"Licenses and alerts always visible",body:"Mission, critical indicators, licenses and alerts cannot be hidden, so nothing important goes unnoticed."},
+      {heading:"Impact report and shortcuts",body:"Open the impact report and quick links, or hide them from Customize. The preference is saved per organization."}
+    ],
+    pt:[
+      {heading:"Progresso por cargo",body:"Veja quanto cada cargo cobre das práticas prioritárias. É uma referência formativa e exige revisão humana."},
+      {heading:"Licenças e alertas sempre visíveis",body:"Missão, indicadores críticos, licenças e alertas não podem ser ocultados, para que nada importante passe despercebido."},
+      {heading:"Relatório de impacto e atalhos",body:"Abra o relatório de impacto e os atalhos, ou oculte-os em Personalizar. A preferência fica salva por organização."}
+    ],
+    fr:[
+      {heading:"Progression par poste",body:"Voyez dans quelle mesure chaque poste couvre ses pratiques prioritaires. C’est un repère de formation qui exige une revue humaine."},
+      {heading:"Licences et alertes toujours visibles",body:"Mission, indicateurs critiques, licences et alertes ne peuvent pas être masqués, pour ne rien laisser passer."},
+      {heading:"Rapport d’impact et raccourcis",body:"Ouvrez le rapport d’impact et les raccourcis, ou masquez-les via Personnaliser. Le choix est conservé par organisation."}
+    ]
+  }
+};
+
+function storageKey(audience:Audience="learner",organizationId=""){
   // Same authenticated-account identity already used by appearance and home layouts.
   const account=document.documentElement.dataset.appearanceKey;
-  return account ? "garciloga.first-visit.v1:"+account : null;
+  if(!account)return null;
+  // The learner key is unchanged so people who already finished the guide do not see it again.
+  return audience==="learner" ? "garciloga.first-visit.v1:"+account : "garciloga.first-visit.v1:"+account+":"+encodeURIComponent(organizationId)+":"+audience;
 }
 
-export default function FirstVisitGuide(){
+export default function FirstVisitGuide({audience="learner",organizationId=""}:{audience?:Audience;organizationId?:string}){
   const {locale}=useLanguage();
-  const words=CONTENT[locale as keyof typeof CONTENT]??CONTENT.es;
+  const lang=(locale in CONTENT?locale:"es") as keyof typeof CONTENT;
+  const words={...CONTENT[lang],steps:audience==="learner"?CONTENT[lang].steps:ROLE_STEPS[audience][lang]};
   const [open,setOpen]=useState(false);
   const [step,setStep]=useState(0);
   const [ready,setReady]=useState(false);
@@ -63,11 +116,11 @@ export default function FirstVisitGuide(){
   const launch=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     try{
-      const key=storageKey();
+      const key=storageKey(audience,organizationId);
       setOpen(key ? localStorage.getItem(key)!=="done" : true);
     }catch{setOpen(true);}
     setReady(true);
-  },[]);
+  },[audience,organizationId]);
   useEffect(()=>{
     // Avoid stealing focus at page load; restore it only during an explicit tour.
     if(open&&manual)heading.current?.focus();
@@ -75,7 +128,7 @@ export default function FirstVisitGuide(){
   function close(){
     setOpen(false);
     setManual(false);
-    try{const key=storageKey();if(key)localStorage.setItem(key,"done");}
+    try{const key=storageKey(audience,organizationId);if(key)localStorage.setItem(key,"done");}
     catch{/* Storage blocked: dismissal still works during this visit. */}
     launch.current?.focus();
   }
