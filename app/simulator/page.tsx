@@ -17,7 +17,8 @@ export default async function SimulatorPage(){
  const scenarios=SIMULATOR_SCENARIOS.map(s=>({...s,title:t(s.title),role:t(s.role),context:t(s.context),steps:s.steps.map(step=>({prompt:t(step.prompt),options:step.options.map(option=>({...option,text:t(option.text),feedback:t(option.feedback)}))}))}));
  const {bands,...rest}=SIMULATOR_COPY;
  const copy={...Object.fromEntries(Object.entries(rest).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof rest]:string},bands:Object.fromEntries(Object.entries(bands).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof bands]:string}};
- return <main className="wrap"><LocalizedContent><h1>Simulador de situaciones</h1><p>Practica decisiones de trabajo en situaciones realistas y recibe retroalimentación inmediata sobre cada elección.</p><p className="muted">Vista previa: práctica guiada con situaciones ficticias. No usa IA, no guarda tus respuestas y no es una evaluación ni una certificación.</p></LocalizedContent>
+ return <main className="wrap gx-page gx-simulator" data-experience="simulador"><LocalizedContent><header className="gx-heading"><p className="gx-eyebrow">EMPRESA DE PRÁCTICA</p><h1>Simulador de situaciones</h1></header><p>Practica decisiones de trabajo en situaciones realistas y recibe retroalimentación inmediata sobre cada elección.</p><p className="muted">Práctica guiada con situaciones ficticias. No usa IA, no guarda tus respuestas y no es una evaluación ni una certificación.</p></LocalizedContent>
   <SituationSimulatorPlayer scenarios={scenarios} copy={copy} report={report}/>
-  <LocalizedContent><p><Link className="btn secondary" href="/modules">Volver a módulos</Link></p></LocalizedContent></main>;
+  <LocalizedContent><p><Link className="btn secondary" href="/practicar">Volver a practicar</Link></p></LocalizedContent></main>;
 }
+

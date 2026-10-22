@@ -9,7 +9,7 @@ test("Mobile dashboard reads actual progress and routes instead of fabricated me
   assert.match(page,/nextTitle=\{professionalTitle\?\?nextLesson\?\.title/);
   assert.match(read("app/components/mobile-learning-home.tsx"),/role="progressbar"/);
 });
-test("Mobile nav has five real links and accessible active state",()=>{
+test("Mobile nav keeps practice, development and profile routes with accessible active state",()=>{
   const nav=read("app/components/mobile-tabs.tsx");
   assert.match(nav,/\/weekly-cases/);
   assert.match(nav,/\/competencies/);
@@ -29,3 +29,4 @@ test("Mobile CSS preserves nav safe area and keyboard focus",()=>{
   assert.match(css,/:focus-visible/);
   assert.match(css,/@media print/);
 });
+

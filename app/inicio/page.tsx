@@ -64,7 +64,7 @@ export default async function Inicio({searchParams}: PageProps) {
     canViewTeams: Boolean((org as {can_view_teams?: boolean} | null)?.can_view_teams),
     platformRole,
   });
-  const view = resolveHomeView(params.vista, views);
+  const view = resolveHomeView(params.vista ?? 'alumno', views);
   const now = new Date();
   const pageLocale=(await localeContext()).locale;
   const translate=await serverTranslator();
@@ -86,7 +86,7 @@ export default async function Inicio({searchParams}: PageProps) {
       studentData(user.id, orgId, firstName, hello, dateLabel),
       loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters),
     ]);
-    content = <><ReadingResume userId={user.id}/><StudentHome translate={translate} data={data} evidence={<EvidencePanel data={insight} view="alumno" filters={filters} base={base} locale={pageLocale}/>}/></>;
+    content = <><StudentHome translate={translate} data={data} evidence={<><ReadingResume userId={user.id}/><EvidencePanel data={insight} view="alumno" filters={filters} base={base} locale={pageLocale}/></>}/></>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
     const insight=team?await loadHomeInsights(orgId,'team',team.people.filter(p=>p.user_id!==user.id).map(p=>({...p,learning_position_key:null})),filters):null;
@@ -262,3 +262,4 @@ async function platformData(name: string, hello: string, isOwner: boolean): Prom
     roadmap: roadmapItems().map(r => ({key: r.key, label: r.label, audience: r.audience})),
   };
 }
+
