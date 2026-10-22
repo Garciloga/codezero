@@ -16,7 +16,7 @@ export default async function TeamOnboarding({params,searchParams}:{params:Promi
  if(!toolLabsEnabled())notFound();
  const [{organizationId:org},q]=await Promise.all([params,searchParams]);if(!isUuid(org))notFound();
  const session=await workspaceUser();if(!session)redirect('/login');
- const [{data,error},t]=await Promise.all([createAdminSupabase().rpc('onboarding_state',{p_org:org,p_actor:session.user.id}),serverTranslator()]);
+ const [{data,error},t]=await Promise.all([createAdminSupabase().rpc('onboarding_state_v2',{p_org:org,p_actor:session.user.id}),serverTranslator()]);
  if(error)notFound();
  const c=Object.fromEntries(Object.entries(PEOPLE_COPY).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof PEOPLE_COPY]:string};
  const people=((data??[]) as Row[]).map(r=>({...r,eval:evaluateOnboarding(r,r.position_key)})).sort((a,b)=>(a.display_name??'').localeCompare(b.display_name??''));

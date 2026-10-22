@@ -23,6 +23,11 @@ export function translationGate(file,env=process.env){
  const operationsSpanishOnly=/^lib\/(crm|team-import|seat-lifecycle|retention-alerts|data-lifecycle|evaluation-report|closed-beta|custom-domain|proposed-catalog)\.ts$/.test(file)
   ||/^app\/(admin\/(crm|beta|operations)|beta|teams\/\[organizationId\]\/(import|licenses|evaluation))\/page\.tsx$/.test(file)
   ||file==='app/components/enterprise/team-import.tsx';
- if(operationsSpanishOnly)return 'warning';
+ // Internal center (Owner and staff only, Mexico: CFDI/SAT, ledger, FinOps, operations, command center, DAT-01)
+ // ships in Spanish through lib/localization/internal-*.json where it is translated; remaining authored strings are
+ // reported as pending, never as a released multilingual product. Customer-facing files stay blocking.
+ const internalSpanishOnly=/^app\/(internal|api\/internal)\//.test(file)||/^lib\/(command-center|command-center-server|data-contract|cfdi|ops|finance-alerts)\.ts$/.test(file)
+  ||['app/admin/page.tsx','app/admin/clients/page.tsx','app/admin/clients/[organizationId]/page.tsx'].includes(file);
+ if(operationsSpanishOnly||internalSpanishOnly)return 'warning';
  return authoredSpanishOnly?'warning':mixed&&env.CODEZERO_MIXED_ROUTES==='0'?'warning':'error';
 }

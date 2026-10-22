@@ -50,5 +50,5 @@ test('financial view does not present corporate ISR as an applicable personal ta
   assert.doesNotMatch(ui,/s\.estimatedCorporateAnnualIsrOnSimplifiedMargin/);
   assert.doesNotMatch(ui,/t\.mCorporate/);
   assert.match(ui,/t\.taxCaution/);
-  assert.match(ui,/internalCenterEnabled\(\)/);
+  assert.match(ui,/if\(!financeEnabled\(\)\)notFound\(\)/);
 });

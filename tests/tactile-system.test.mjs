@@ -8,7 +8,8 @@ const globals = read('app/globals.css');
 const depth = read('app/visual-depth-20261011.css');
 
 test('tactile layer loads after every earlier layer, followed only by the brand polish layer', () => {
-  const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
+  // Public-only sheets (#160–#162) load later; they style public pages and are checked in brand-polish.test.mjs.
+  const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]).filter((f) => !/^public-[a-z-]+-\d{8}\.css$/.test(f));
   assert.deepEqual(imports.slice(-2), ['tactile-system-20261011.css', 'garciloga-pulido-20261021.css']);
 });
 

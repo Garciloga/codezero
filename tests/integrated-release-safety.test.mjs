@@ -15,9 +15,11 @@ test('internal finance and staff stay disabled unless explicitly enabled on the 
   const financeApi = read('app/api/internal/finance/entries/route.ts');
   assert.match(flag, /process\.env\.GARCILOGA_INTERNAL_CENTER_ENABLED\s*===\s*['"]1['"]/);
   assert.match(home, /if\s*\(!internalCenterEnabled\(\)\)\s*notFound\(\)/);
-  assert.match(finance, /if\s*\(!internalCenterEnabled\(\)\)\s*notFound\(\)/);
-  assert.match(financeApi, /if\s*\(!internalCenterEnabled\(\)\)\s*return\s+Response\.json\(\{error:['"]NOT_FOUND['"]\},\{status:404\}\)/);
-  assert.match(financeApi, /requireInternalPermission\(user\.id,\s*['"]finance\.write['"]\)/);
+  // Since #168 the finance page opens with its own flag or the internal-center flag; both must be explicit.
+  assert.match(finance, /if\s*\(!financeEnabled\(\)\)\s*notFound\(\)/);
+  assert.match(read('lib/finance-access.ts'), /financeEnabled=\(\)=>process\.env\.GARCILOGA_FINANCE_ENABLED==='1'\|\|process\.env\.GARCILOGA_INTERNAL_CENTER_ENABLED==='1'/);
+  assert.match(financeApi, /if\s*\(!financeEnabled\(\)\)\s*return\s+Response\.json\(\{error:['"]NOT_FOUND['"]\},\{status:404\}\)/);
+  assert.match(financeApi, /financeSession\(['"]finance\.write['"]\)/);
 });
 
 test('draft assignments reject production and the connected Supabase production project', () => {
