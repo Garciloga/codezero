@@ -14,3 +14,11 @@ export const mobileTabLabels={
 export const mobileNavigationLabels={
  es:"Navegación móvil",en:"Mobile navigation",fr:"Navigation mobile",pt:"Navegação móvel"
 } as const;
+
+
+export const focusTabLabels={
+ es:["Hoy","Practicar","Mi desarrollo","Perfil"],
+ en:["Today","Practice","My growth","Profile"],
+ fr:["Aujourd’hui","Pratiquer","Évolution","Profil"],
+ pt:["Hoje","Praticar","Meu progresso","Perfil"]
+} as const;

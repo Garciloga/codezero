@@ -130,6 +130,8 @@ export default function VivoShell({
       title: "YO APRENDO",
       items: [
         ["Inicio", "/inicio", "home"],
+        ["Practicar", "/practicar", "task"],
+        ["Mi pasaporte", "/pasaporte", "certificate"],
         ["Mi ruta", roleTrainingActive?"/positions"+(org?"?organization_id="+org.organization_id:""):"/dashboard?view=learning#my-learning-path", "learning"],
         ...(org ? [["Mis tareas", base + "/tasks", "task"]] : []),
         ["Mis competencias", "/competencies", "learning"],
@@ -240,8 +242,8 @@ export default function VivoShell({
                   (event.target as Element).closest("a") && menu.current) menu.current.open = false;
             }}>
               {groups.map((g) => (
-                <section key={g.title}>
-                  <h2>{g.title}</h2>
+                <details className="vivo-navigation-group" key={g.title} open={g.title === "YO APRENDO" || g.items.some(([,href])=>path===href||path.startsWith(href+"/"))}>
+                  <summary title={g.title} aria-label={g.title}>{g.title}</summary>
                   {g.items.map(([label, href, icon]) => {
                     // A sub-page keeps its section highlighted unless another menu entry matches the address more closely.
                     const nested = (h: string) => !h.includes("#") && h !== "/" && path.startsWith(h + "/");
@@ -259,7 +261,7 @@ export default function VivoShell({
                       </Link>
                     );
                   })}
-                </section>
+                </details>
               ))}
             </nav>
           </details>
@@ -280,6 +282,7 @@ export default function VivoShell({
     </div>
   );
 }
+
 
 
 

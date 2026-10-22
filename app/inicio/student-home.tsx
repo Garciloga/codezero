@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import LocalizedContent from '../components/localization/server';
 import Radar from './radar';
+import FocusHome from './focus-home';
 
 export type StudentHomeData = {
   name: string;
@@ -29,7 +30,7 @@ function when(iso: string) {
   return `Hace ${days} días`;
 }
 
-export default function StudentHome({data,evidence,translate=(s:string)=>s}: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
+function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
   const graded = data.competencies.filter(c => c.count >= 3);
   const routePercent = typeof data.position?.percent === 'number' && Number.isFinite(data.position.percent)
     ? Math.max(0, Math.min(100, data.position.percent)) : null;
@@ -253,4 +254,9 @@ export default function StudentHome({data,evidence,translate=(s:string)=>s}: {da
       )}
     </LocalizedContent>
   );
+}
+
+
+export default function StudentHome(props: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
+  return <FocusHome data={props.data} details={<DetailedStudentHome {...props}/>}/>;
 }

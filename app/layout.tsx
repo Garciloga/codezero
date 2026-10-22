@@ -7,6 +7,7 @@ import "./orbit-garciloga-20261021.css";
 import "./orbit-visible-mobile-20261021.css";
 import "./orbit-premium-dashboard-20261021.css";
 import "./mobile-vertical-safearea-20261022.css";
+import "./enfoque-experience.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
@@ -97,6 +98,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     </html>
   );
 }
+
 
 
 
