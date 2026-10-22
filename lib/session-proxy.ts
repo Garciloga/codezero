@@ -4,6 +4,10 @@ import { NextResponse, type NextRequest } from 'next/server';
 /** Refresh in a writable context before Server Components consume the cookies. */
 export async function refreshSession(request: NextRequest, headers: Headers) {
   let response = NextResponse.next({ request: { headers } });
+  const path=headers.get('x-garciloga-path')??'';
+  // The outer proxy still enforces canonical routing and support read-only mode.
+  // API endpoints always retain session refresh, even if their names end in an image extension.
+  if(!path.startsWith('/api/')&&/\.(?:svg|png|jpg|jpeg|gif|webp|woff2?)$/i.test(path))return response;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key || !request.cookies.getAll().some(({ name }) => /^sb-.+-auth-token(?:\.\d+)?$/.test(name))) return response;

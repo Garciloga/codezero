@@ -15,4 +15,4 @@ export async function proxy(request:NextRequest){
  }
  const headers=new Headers(request.headers);headers.set('x-garciloga-path',path);return refreshSession(request,headers);
 }
-export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|social/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2?)$).*)']};
+export const config={matcher:['/((?!_next/static|_next/image|favicon.ico|social/).*)']};

@@ -27,6 +27,12 @@ test('anonymous public requests avoid Auth and retain routing headers',async()=>
  const s=setup(()=>{throw Error('must not call');});const headers=new Headers({'x-garciloga-path':'/'});
  const r=await s.refreshSession({cookies:jar()},headers);assert.equal(s.calls(),0);assert.equal(r.forwarded.get('x-garciloga-path'),'/');assert.equal(r.headers.has('cache-control'),false);
 });
+
+test('public images avoid Auth but an API image still verifies the session',async()=>{
+ const s=setup(async()=>({error:null}));
+ await s.refreshSession({cookies:jar([cookie('valid')])},new Headers({'x-garciloga-path':'/executive-horizon.svg'}));assert.equal(s.calls(),0);
+ await s.refreshSession({cookies:jar([cookie('valid')])},new Headers({'x-garciloga-path':'/api/private/image.png'}));assert.equal(s.calls(),1);
+});
 test('renewed tokens reach both Server Components and browser with options and no cache',async()=>{
  const s=setup(async cookies=>{cookies.setAll([{...cookie('rotated'),options:{secure:true,sameSite:'lax',path:'/'}}]);return {data:{user:{id:'a'}},error:null};});
  const req={cookies:jar([cookie('expired')])};const r=await s.refreshSession(req,new Headers({'x-garciloga-path':'/inicio'}));
