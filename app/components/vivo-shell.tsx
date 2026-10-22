@@ -201,6 +201,7 @@ export default function VivoShell({
       items: [
         ...(org?[["Compañía y equipos",base+"/settings","settings"],["Comunicador",base+"/messages","people"],...(!company&&org.can_invite?[["Invitar personas",base+"/invite","people"]]:[])]:[]),
         ["Novedades", "/news", "help"],
+        ["Recursos", "/resources", "help"],
         ["Soporte", "/help", "help"],
         ["Ajustes", "/profile", "settings"],
       ],

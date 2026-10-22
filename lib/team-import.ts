@@ -28,6 +28,8 @@ export const importEmail=(value:string)=>value.trim().toLowerCase();
 export const validImportEmail=(email:string)=>email.length<=200&&/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email)&&!email.includes('..');
 // Spreadsheet formula prefixes are refused so exported data never becomes executable.
 const formulaLike=(value:string)=>/^[=+\-@\t\r]/.test(value);
+// 5.5: control characters and invisible direction marks can disguise a name; they are refused, not stripped.
+const unsafeText=(value:string)=>/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(value);
 
 export function previewTeamImport(sheet:SheetRows,context:ImportContext):ImportPreview{
  const issues:ImportIssue[]=[],rows:ImportRow[]=[],skipped:ImportPreview['skipped']=[];
@@ -40,6 +42,8 @@ export function previewTeamImport(sheet:SheetRows,context:ImportContext):ImportP
  const seen=new Set<string>();
  const parsed=data.map((cells,i)=>{const value=(key:keyof Omit<ImportRow,'row'>)=>cells[columns.indexOf(key)]??'';return {row:i+2,email:importEmail(value('email')),name:value('display_name').trim(),role:fold(value('role')),job:value('job_title').trim(),team:value('team').trim(),reports:importEmail(value('reports_to_email'))};});
  for(const p of parsed){
+  // 5.5: fully blank lines (common at the end of a sheet) are ignored instead of reported as invalid emails.
+  if(!p.email&&!p.name&&!p.role&&!p.job&&!p.team&&!p.reports)continue;
   const before=issues.length;
   if(!validImportEmail(p.email)){issues.push({row:p.row,field:'email',code:'INVALID_EMAIL'});continue;}
   if(seen.has(p.email)){skipped.push({row:p.row,email:p.email,reason:'duplicate_in_file'});continue;}
@@ -47,8 +51,8 @@ export function previewTeamImport(sheet:SheetRows,context:ImportContext):ImportP
   if(members.has(p.email)){skipped.push({row:p.row,email:p.email,reason:'already_member'});continue;}
   if(pending.has(p.email)){skipped.push({row:p.row,email:p.email,reason:'already_invited'});continue;}
   const role=ROLE_ALIASES[p.role];if(!role)issues.push({row:p.row,field:'role',code:'INVALID_ROLE'});
-  if(p.name.length>120||formulaLike(p.name))issues.push({row:p.row,field:'display_name',code:'INVALID_NAME'});
-  if(p.job.length>120||formulaLike(p.job))issues.push({row:p.row,field:'job_title',code:'INVALID_JOB_TITLE'});
+  if(p.name.length>120||formulaLike(p.name)||unsafeText(p.name))issues.push({row:p.row,field:'display_name',code:'INVALID_NAME'});
+  if(p.job.length>120||formulaLike(p.job)||unsafeText(p.job))issues.push({row:p.row,field:'job_title',code:'INVALID_JOB_TITLE'});
   const team=p.team?teams.get(fold(p.team)):null;if(p.team&&!team)issues.push({row:p.row,field:'team',code:'UNKNOWN_TEAM'});
   if(p.reports&&(p.reports===p.email||!validImportEmail(p.reports)||!managers.has(p.reports)))issues.push({row:p.row,field:'reports_to',code:'UNKNOWN_MANAGER'});
   if(issues.length===before&&role)rows.push({row:p.row,email:p.email,display_name:p.name||null,role,job_title:p.job||null,team:team??null,reports_to_email:p.reports||null});
@@ -61,7 +65,7 @@ export const importReady=(preview:ImportPreview)=>preview.issues.length===0&&pre
 export const IMPORT_ISSUE_LABELS:Record<string,string>={
  MISSING_EMAIL_COLUMN:'El archivo necesita una columna «correo».',TOO_MANY_ROWS:`Máximo ${IMPORT_MAX_ROWS} personas por archivo.`,
  INVALID_EMAIL:'Correo inválido.',INVALID_ROLE:'Rol no reconocido: usa colaborador, supervisor, gerente o administrador.',
- INVALID_NAME:'Nombre demasiado largo o con fórmula.',INVALID_JOB_TITLE:'Puesto demasiado largo o con fórmula.',
+ INVALID_NAME:'Nombre demasiado largo, con fórmula o con caracteres invisibles.',INVALID_JOB_TITLE:'Puesto demasiado largo, con fórmula o con caracteres invisibles.',
  UNKNOWN_TEAM:'El equipo no existe en tu compañía; créalo antes de importar.',UNKNOWN_MANAGER:'El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.',
 };
 /** Template opened correctly by Excel in Spanish locales (BOM + semicolon). */

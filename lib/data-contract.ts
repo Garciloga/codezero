@@ -39,6 +39,8 @@ const RULES:Rule[]=[
  {match:/^public\.organization_credential_awards$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(organization_academies|organization_academy_items)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
  {match:/^public\.(training_plans|training_plan_items|training_plan_targets)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.organization_api_keys$/,c:{domain:'identity',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.organization_api_requests$/,c:{domain:'identity',pii:'none',role:'log',retention:R.log}},
  {match:/^public\.(activity_attempts|lesson_progress|progress|private_practice_progress|academic_lesson_checkpoints|learning_.*|owner_lesson_editorial_reviews|tutor_requests)$|^codezero_private\.(learning_resets|owner_self_learning_resets|position_programs)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.(support_tickets|support_ticket_messages|private_ticket_evidence_registry)$/,c:{domain:'support',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.(support_suggestions|support_faq_feedback)$/,c:{domain:'support',pii:'personal',role:'truth',retention:R.account}},

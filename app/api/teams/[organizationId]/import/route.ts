@@ -9,7 +9,7 @@ import {isUuid} from '../../../../../lib/workspace-sandbox';
 import {writeSpreadsheet} from '../../../../../lib/spreadsheet-writer.mjs';
 import {operationsImportCompany,companyImportContext} from '../../../../../lib/operations-server';
 import {readSpreadsheet,SpreadsheetError,SPREADSHEET_LIMITS} from '../../../../../lib/spreadsheet-reader';
-import {previewTeamImport} from '../../../../../lib/team-import';
+import {IMPORT_ISSUE_LABELS,previewTeamImport} from '../../../../../lib/team-import';
 const json=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 /** ENT-IMPORT-01. Preview and commit both re-read the uploaded file: rows from the browser are never trusted. */
 async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:string}>}){
@@ -37,7 +37,8 @@ async function handlePOST(req:Request,{params}:{params:Promise<{organizationId:s
  try{preview=previewTeamImport(readSpreadsheet(fileBytes),await companyImportContext(org));}
  catch(error){return json({error:error instanceof SpreadsheetError?error.message:'COMPANY_DATA_UNAVAILABLE'},error instanceof SpreadsheetError?400:503);}
  if(action==='errors'){
-  const rows=[['fila','campo','error'],...preview.issues.map(i=>[String(i.row),i.field,i.code]),...preview.skipped.map(i=>[String(i.row),'correo',i.reason])];
+  const SKIP:Record<string,string>={already_member:'Ya es miembro de la compañía.',already_invited:'Ya tiene una invitación pendiente.',duplicate_in_file:'Correo repetido en el archivo.'};
+  const rows=[['fila','campo','error','explicación'],...preview.issues.map(i=>[String(i.row),i.field,i.code,IMPORT_ISSUE_LABELS[i.code]??'']),...preview.skipped.map(i=>[String(i.row),'correo',i.reason,SKIP[i.reason]??''])];
   return new Response(new Uint8Array(writeSpreadsheet(rows)),{headers:{'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','Content-Disposition':'attachment; filename="errores-importacion.xlsx"','Cache-Control':'private, no-store'}});
  }
  if(action==='preview')return json({preview,ready:preview.rows.length>0});
