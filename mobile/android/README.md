@@ -1,5 +1,22 @@
 # Garciloga Android · Código fuente
 
+## Candidato Android 1.1.0 · 21 octubre 2026
+
+`versionCode=7`, `versionName=1.1.0`, `applicationId=com.garciloga.android`.
+
+- Logo oficial de `app/components/brand-logo.tsx` en icono adaptativo, splash, portada de carga, barra nativa y pantalla de error. Los contornos se conservan con precisión de 0.01 unidades; las letras se separan por glifo para evitar un único vector costoso.
+- Barra Android con menú accesible: buscar en la página (contador, anterior/siguiente), guardar PDF o imprimir mediante el diálogo del sistema, compartir Garciloga, abrir Descargas y mantener pantalla encendida mientras la app está visible.
+- Accesos de launcher a Continuar y Ayuda. Solo aceptan dos destinos fijos del origen HTTPS configurado; no contienen datos personales ni evitan el inicio de sesión.
+- Fundidos breves de arranque y carga; se desactivan si Android desactiva animaciones o activa ahorro de batería. Respuesta háptica en las acciones nativas según ajustes del teléfono. Aceleración gráfica de la ventana; sin forzar frecuencia de refresco ni mantener capas de GPU innecesarias.
+- Aparición del navegador al recibir contenido visible, adaptación de insets/teclado y color inferior al tema en Android 8+. Recuperación controlada si Android termina el proceso del navegador.
+- Nuevos textos ES/EN/FR/PT. Sin permisos Android nuevos, biometría simulada, notificaciones push ni almacenamiento de credenciales.
+
+Compilación debug con Java 17, Gradle 8.13, compileSdk 36, targetSdk 35, minSdk 26. Para equipos con restricciones se puede pasar `-PgarcilogaDebugKeystore=/ruta/local/debug.keystore`; no incluir esa llave en Git ni en paquetes fuente.
+
+Esta APK debug sirve para pruebas privadas. La actualización sobre otra instalación requiere el mismo identificador y certificado de firma; no se ha verificado el certificado de la app instalada en el teléfono. No desinstalar la app anterior sin revisar primero esa compatibilidad y los datos locales pendientes.
+
+QA físico pendiente: instalación/actualización, arranque frío y caliente, navegación con sesión, teclado y safe-area, herramientas de búsqueda/PDF/compartir, shortcuts, TalkBack, letra grande, cuatro idiomas, temas y ahorro de batería. El emulador local no se pudo usar por ausencia de aceleración y conexión ADB operativa; no es evidencia de prueba de pantalla. La documentación inferior conserva el historial de versiones anteriores.
+
 **Tipo de proyecto:** aplicación Android en Kotlin + WebView segura, ubicada en `mobile/android/` del repositorio `Garciloga/codezero`. Se compiló un **APK debug 1.0.0** con GitHub Actions (10-10-2026); el código no incluye llaves de firma comercial. Esta app no modifica por sí sola Vercel, Stripe ni Supabase.
 
 ## Estrategia
