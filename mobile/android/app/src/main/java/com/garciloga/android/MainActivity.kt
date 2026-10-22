@@ -71,6 +71,8 @@ class MainActivity : Activity() {
     private var bottomScrim: View? = null
     private var firstPageShown = false
     private var systemNight = false
+    private var webViewMajorVersion = 0
+    private var webViewSupportsSafeArea = false
     private lateinit var palette: Palette
 
     /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
@@ -134,13 +136,26 @@ class MainActivity : Activity() {
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
 
-        // Android 15 y superior fuerza interfaz edge-to-edge.
+        // WebView M136+ forwards systemBars() and displayCutout() to CSS safe-area-inset-*.
+        // Older installed WebViews need the legacy inset margins or controls can be obscured.
+        // IME visual-viewport resizing arrived in M139.
+        webViewMajorVersion = WebView.getCurrentWebViewPackage()?.versionName
+            ?.substringBefore('.')?.toIntOrNull() ?: 0
+        webViewSupportsSafeArea = webViewMajorVersion >= 136
+        // Android 15+ enforces edge-to-edge. Let a capable WebView paint behind system bars.
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
             // Franja superior en verde pizarrón (iconos claros), igual que la cabecera de la web;
             // franja inferior del color de la barra de pestañas de la página visible.
-            val top = View(this).apply { setBackgroundColor(palette.ink) }
-            val bottom = View(this)
+            val top = View(this).apply {
+                setBackgroundColor(if (webViewSupportsSafeArea) Color.TRANSPARENT else palette.ink)
+                isClickable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val bottom = View(this).apply {
+                isClickable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
             root.addView(top, FrameLayout.LayoutParams(-1, 0, Gravity.TOP))
             root.addView(bottom, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM))
             topScrim = top
@@ -150,15 +165,23 @@ class MainActivity : Activity() {
                 val bars = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
                 )
-                // Con edge-to-edge el sistema ya no encoge la ventana: sin sumar el teclado,
-                // los campos de texto quedaban tapados al escribir.
                 val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
-                val lower = maxOf(bars.bottom, keyboard)
-                for (content in listOf<View>(browser, errorPanel)) {
-                    (content.layoutParams as FrameLayout.LayoutParams).apply {
-                        setMargins(bars.left, bars.top, bars.right, lower)
-                    }.also { content.layoutParams = it }
+                // Do not reserve the top and bottom bars twice: on M136+ the WebView
+                // renders edge-to-edge and CSS positions controls using safe-area-inset-*.
+                // On old WebViews retain the conservative, non-overlapping fallback.
+                val webTop = if (webViewSupportsSafeArea) 0 else bars.top
+                val webBottom = when {
+                    !webViewSupportsSafeArea -> maxOf(bars.bottom, keyboard)
+                    webViewMajorVersion < 139 -> (keyboard - bars.bottom).coerceAtLeast(0)
+                    else -> 0 // M139+ resizes the visual viewport when IME appears.
                 }
+                (browser.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, webTop, bars.right, webBottom)
+                }.also { browser.layoutParams = it }
+                // The native offline screen has no CSS, so it still needs physical insets.
+                (errorPanel.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard))
+                }.also { errorPanel.layoutParams = it }
                 (progress.layoutParams as FrameLayout.LayoutParams).apply {
                     setMargins(bars.left, bars.top, bars.right, 0)
                 }.also { progress.layoutParams = it }
@@ -388,7 +411,10 @@ class MainActivity : Activity() {
 
     private fun applyPageTheme(dark: Boolean) {
         if (Build.VERSION.SDK_INT < 35) return
-        bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
+        bottomScrim?.setBackgroundColor(
+            if (webViewSupportsSafeArea) Color.TRANSPARENT
+            else if (dark) palette.surfaceNight else palette.surfaceDay
+        )
         window.insetsController?.setSystemBarsAppearance(
             if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
