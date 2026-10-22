@@ -1,5 +1,7 @@
 "use client";
 import LocalizedContent from "./localization/client";
+import AcademicMicrolearning from "./academic-microlearning";
+
 
 
 import { useState } from "react";
@@ -94,6 +96,7 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
     <section className="card" style={{marginTop:24}}><h2>Decide tu siguiente paso</h2><label>¿Qué quieres practicar ahora? <select value={approach} onChange={event=>setApproach(event.target.value as PracticeApproach)}><option value="process">Entender un proceso</option><option value="code">Trabajar con código y datos</option><option value="customer">Explicar al cliente</option></select></label><p>Tu elección orienta estas muestras; puedes cambiar de enfoque o puesto en cualquier momento. El enfoque solo dura esta sesión.</p>
       {suggestions.length ? <ul>{suggestions.map(item=><li key={item.id}><a href={`#sample-${item.id}`} onClick={()=>setLevel(null)}>{item.title}</a><p className="muted">{item.reason}</p></li>)}</ul> : <p>Ya exploraste las muestras de este objetivo. Revisa tu evidencia con la rúbrica o elige otro puesto; esto no acredita dominio.</p>}
     </section>
+    <AcademicMicrolearning role={role} passed={passed} onOpenSample={() => setLevel(null)} />
     <section style={{ marginTop: 24 }}><h2>Práctica de lógica, código y comunicación</h2>
       <div className="grid grid2">{activities.map(activity => <Activity key={activity.id} activity={activity} onSuccess={record} />)}</div>
       {!activities.length && <p>No hay muestra de este formato para el nivel seleccionado.</p>}
