@@ -116,3 +116,8 @@ Cambio nativo: `versionCode=4`, `versionName=1.0.3`, agente `GarcilogaAndroid/1.
 - **Icono temático** (Android 13+) y corrección del error de lint `windowLightNavigationBar` (API 27 con mínimo 26).
 
 Por probar en un dispositivo antes de compartir el APK: inicio de sesión, escribir en un formulario largo con el teclado abierto, rotación, modo oscuro del sistema, tema claro forzado desde Ajustes con el teléfono en oscuro, subida de foto y la pantalla sin conexión (modo avión).
+
+
+## Garciloga Executive · actualización visual nativa 22/oct/2026 (DRAFT)
+
+La identidad Executive está especificada en `mobile/shared/executive-tokens.json` y `docs/design/GARCILOGA_EXECUTIVE_MOBILE_20261022.md`. Los archivos de colores y la barra nativa de progreso se actualizan en una **rama aislada**; la UI principal sigue cargando el dashboard web oficial y solo adoptará el nuevo diseño cuando Claude publique la interfaz web aprobada. Compilar/instalar una APK nueva será necesario para actualizar estos colores nativos. No afirmar que una captura conceptual es QA Android. Seguir verificando safe-area y franjas inferiores en Android 15+.
