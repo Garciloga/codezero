@@ -71,6 +71,17 @@ export default function VivoShell({
   const [read,setRead]=useState(newsRead);
   useEffect(()=>setRead(newsRead),[userId,newsRead]);
   useEffect(()=>{if(path==='/news'&&read!==LATEST_RELEASE){fetch('/api/news/read',{method:'POST'}).then(r=>{if(r.ok)setRead(LATEST_RELEASE);}).catch(()=>{});}},[path,read]);
+  const [desktopCompact, setDesktopCompact] = useState(false);
+  useEffect(() => {
+    try { setDesktopCompact(window.localStorage.getItem("garciloga.sidebar.compact.v1") === "1"); }
+    catch { /* Private browsing must not break navigation. */ }
+  }, []);
+  const toggleDesktopMenu = () => {
+    const next = !desktopCompact;
+    setDesktopCompact(next);
+    try { window.localStorage.setItem("garciloga.sidebar.compact.v1", next ? "1" : "0"); }
+    catch { /* The preference remains usable for this session. */ }
+  };
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width:900px)");
@@ -179,10 +190,16 @@ export default function VivoShell({
     learner: "Ves solo tu propio avance y tus competencias.",
   };
   return (
-    <div className="vivo-shell">
+    <div className="vivo-shell" data-menu-density={desktopCompact ? "compact" : "expanded"}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/></Link>
+          <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
+            aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
+            title={desktopCompact ? "Expandir menú" : "Compactar menú"}
+            aria-expanded={!desktopCompact}>
+            <span aria-hidden="true">{desktopCompact ? "»" : "«"}</span>
+          </button>
           {org?.logo_version&&<img decoding="async" alt={org.name} width={64} height={64} style={{objectFit:"contain"}} src={`/api/company/${org.organization_id}/brand?kind=logo&v=${org.logo_version}`}/>}
           {org?.cover_version&&<img loading="lazy" decoding="async" alt="Imagen de compañía" width={220} height={80} style={{objectFit:"cover",maxWidth:"100%"}} src={`/api/company/${org.organization_id}/brand?kind=cover&v=${org.cover_version}`}/>}
           {org && <section className="vivo-position">
@@ -232,6 +249,7 @@ export default function VivoShell({
                     return (
                       <Link
                         prefetch={false}
+                        title={label}
                         key={label}
                         href={href}
                         aria-current={active ? "page" : undefined}
