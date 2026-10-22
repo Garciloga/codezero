@@ -13,6 +13,7 @@ import "./f6-mobile-shell-20261022.css";
 import "./theme-schedule-android-20261022.css";
 import "./navigation-search.css";
 import "./home-personalizer.css";
+import "./enterprise-home-personalizer.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
