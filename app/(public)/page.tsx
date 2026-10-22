@@ -5,7 +5,7 @@ import { translatedMetadata } from '../../lib/localization/metadata';
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import { publicMetadata } from "../../lib/public-metadata";
-export async function generateMetadata() { return translatedMetadata(publicMetadata("Construye tu camino profesional desde cero", "Formación por puesto · procesos, herramientas y decisiones", "/")); }
+export async function generateMetadata() { return translatedMetadata(publicMetadata("Construye tu camino profesional desde cero", "Workforce Development & Skills Intelligence Suite · suite modular de desarrollo profesional y competencias", "/")); }
 // Approved manual snapshot, verified against published catalog on 2026-10-06.
 export default async function Home() {
   const counts=await publishedCatalogCounts();

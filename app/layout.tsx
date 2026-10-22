@@ -62,7 +62,7 @@ export async function generateMetadata() { return translatedMetadata({
     default: "Garciloga",
     template: "%s · Garciloga",
   },
-  description: "Formación por puesto · procesos, herramientas y decisiones",
+  description: "Workforce Development & Skills Intelligence Suite · suite modular de desarrollo profesional y competencias",
   applicationName: "Garciloga",
   openGraph: {
     title: "Garciloga",
