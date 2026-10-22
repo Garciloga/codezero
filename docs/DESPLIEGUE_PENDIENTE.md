@@ -1,0 +1,62 @@
+# Despliegue pendiente · checklist único
+
+Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha desplegado ni aplicado en Supabase**. El objetivo es que, al desplegar, todo quede encendido de una vez.
+
+## 1. Orden de integración a `main`
+
+1. `ccr-e366edc4-hib87z`: identidad y contacto, UX-05 (tareas y avisos), UX-06 (modo concentración) y UX-09 (sistema de diseño).
+2. PR #192 y después PR #198 (`feat/ux-first-visit-20261022`): Bloque 1 UX y UX-10 (guía de primera visita, también para manager y empresa).
+3. PR #194 (`feat/academic-microlearning-review-20261022`): Bloque 2 completo (AC-01 a AC-08) y división del catálogo de traducciones.
+4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1 y B3.2 (planes de formación).
+
+Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`. Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
+
+## 2. Migraciones de Supabase (en este orden; primero QA con rollback)
+
+| Archivo | Rama | Qué hace |
+|---|---|---|
+| `20261024090000_practice_review_events.sql` | #194 | AC-02 historial de repaso |
+| `20261024100000_situation_simulator_attempts.sql` | #194 | AC-04 simulaciones en `activity_attempts` |
+| `20261024110000_course_editorial.sql` | #194 | AC-07 editor de cursos y permisos `academic.edit/approve` |
+| `20261024120000_guided_workshops.sql` | #194 | AC-08 talleres |
+| `20261024130000_training_plans.sql` | #195 | B3.2 planes de formación |
+
+Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
+
+## 3. Interruptores en Vercel (producción y preview)
+
+Ya encendidos en producción: `GARCILOGA_SITUATION_SIMULATOR`, `GARCILOGA_TOOL_LABS`, `GARCILOGA_INTERNAL_CENTER_ENABLED`.
+
+Encender al desplegar:
+
+| Variable | Valor | Enciende |
+|---|---|---|
+| `GARCILOGA_COURSE_EDITOR` | `1` | AC-07 editor de cursos (`/internal/academic/courses`) |
+| `GARCILOGA_WORKSHOPS` | `1` | AC-08 talleres (`/workshops` y `/internal/academic/workshops`) |
+
+Verificar al desplegar (hoy solo aparecen en preview):
+
+- `CODEZERO_WORKSPACE_PRODUCTION=1` y `CODEZERO_ENVIRONMENT=production` en producción. Las pantallas de equipo, el guardado de práctica, el historial de repaso (AC-02/03) y los planes (B3.2) dependen de ellos. Si ya funcionan los equipos en producción, están definidos por otra vía; confirmarlo antes de dar por encendido AC-02/03.
+
+Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-05, UX-06, UX-09, UX-10, AC-01, AC-05/06 en `/role-skills`, B3.1, B3.2.
+
+## 4. Permisos a conceder tras desplegar
+
+- `academic.edit` y `academic.approve` a las personas del equipo académico (desde el equipo interno, como excepción de permisos). El dueño ya los tiene. Para aprobar se necesita una segunda persona distinta de quien escribió.
+
+## 5. Comprobaciones después de desplegar
+
+- `/contact`, `/notifications?vista=todo`, modo concentración en `/learn`, guía en Inicio (alumno, manager y empresa).
+- `/practice`: superar una muestra y ver «Repaso programado».
+- `/simulator`: terminar, volver a decidir y confirmar que no se duplica el intento.
+- `/role-skills`: sección «Laboratorios y simulaciones de tu puesto».
+- `/internal/academic/courses`: crear, enviar, aprobar con otra persona y publicar.
+- `/workshops` e `/internal/academic/workshops`: crear, publicar, inscribirse, entregar y confirmar asistencia.
+- `/teams/[org]/plans`: crear, activar y ver el avance.
+- Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
+
+## 6. Pendientes conocidos
+
+- Prueba de traducciones: falla desde `main` por textos sin traducir en `app/components/appearance-settings.tsx` y `app/components/vivo-shell.tsx`.
+- Publicar un curso en el editor aún no lo muestra a alumnos (decisión pendiente sobre el catálogo en código).
+- Falta un acceso a «Talleres» en el menú.
