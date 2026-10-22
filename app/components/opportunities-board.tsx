@@ -15,7 +15,7 @@ const money = (n: number) => n.toLocaleString("es-MX", { style: "currency", curr
 const SCHEME_LABEL: Record<PayScheme, string> = { nomina: "Nómina", honorarios: "Honorarios", resico: "RESICO" };
 
 async function api(body?: object) {
-  const res = await fetch("/api/opportunities", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  const res = await fetch("/api/opportunities", { ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" as const }), signal: AbortSignal.timeout(20000) });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json.error ?? "No se pudo completar");
   return json;
@@ -29,7 +29,7 @@ export default function OpportunitiesBoard({ taxYear, taxNotes }: { taxYear: num
   const [notice, setNotice] = useState("");
   const [undo, setUndo] = useState<Undo | null>(null);
 
-  useEffect(() => { api().then(j => { setProfile(j.profile); setRecords(j.records); setState("ready"); if (!j.profile) setTab("perfil"); }).catch(() => setState("error")); }, []);
+  useEffect(() => { let active=true; api().then(j => { if(!active)return; setProfile(j.profile); setRecords(j.records); setState("ready"); }).catch(() => {if(active)setState("error");}); return ()=>{active=false;}; }, []);
 
   const stages = stagesOf(profile);
   const remindDays = profile?.remindDays ?? 5;
@@ -53,7 +53,7 @@ export default function OpportunitiesBoard({ taxYear, taxNotes }: { taxYear: num
   const act = (fn: () => Promise<unknown>) => () => { setNotice(""); fn().catch(e => setNotice(e.message)); };
 
   if (state === "loading") return <p role="status">Cargando tu búsqueda…</p>;
-  if (state === "error") return <p role="alert">No pudimos cargar tu información. Vuelve a intentarlo en unos minutos.</p>;
+  if (state === "error") return <section className="card"><p role="alert">La consulta tardó demasiado o no pudimos cargar tu información.</p><button className="btn" type="button" onClick={()=>{setState("loading");api().then(j=>{setProfile(j.profile);setRecords(j.records);setState("ready");}).catch(()=>setState("error"));}}>Reintentar</button></section>;
 
   return <div className="opp-board">
     <nav className="opp-tabs" role="tablist" aria-label="Secciones de Mis oportunidades">
