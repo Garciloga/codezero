@@ -85,7 +85,12 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
   const activities = PRACTICE_ACTIVITIES.filter(item => level === null || item.level === level);
   const labs = API_LABS.filter(item => level === null || item.level === level);
   const coverage = skillPracticeCoverage(passed, role); const plan = weeklyPracticePlan(passed, role, startDay);
-  function record(id: string) { setPassed(current => current.includes(id) ? current : [...current, id]); }
+  function record(id: string) {
+    setPassed(current => current.includes(id) ? current : [...current, id]);
+    // AC-02: dated history for future review planning. Best effort; never blocks practice.
+    const requestId = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : null;
+    if (requestId) fetch("/api/practice-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sample: id, outcome: "passed", requestId }) }).catch(() => {});
+  }
   return <LocalizedContent><>
     <section className="card"><h2>Elige tu objetivo y tu práctica</h2>
       <label>Puesto objetivo <select value={role} onChange={event => setRole(event.target.value)}>{TARGET_ROLES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>{" "}

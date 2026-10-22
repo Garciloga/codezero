@@ -61,3 +61,12 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 - AC-02–08: **planeados, NO implementados por este incremento**.
 - Porcentajes de avance de este bloque: **sin denominador verificado de esfuerzo;
   no se publica porcentaje inventado**.
+
+## AC-02 · Historial versionado e idempotente de repaso (código, sin aplicar)
+
+- Migración aditiva `20261024090000_practice_review_events.sql`: eventos fechados por muestra (`samples-v1`), `unique(user_id,request_id)`, RLS de solo lectura propia, sin visibilidad para empresas.
+- `record_practice_review` toma la identidad de `auth.uid()`; un reintento devuelve el mismo evento y reutilizar el id para otra muestra se rechaza. Límite de 200 eventos/24 h.
+- Retención: 400 días, `purge_practice_review_events()` solo para `service_role`. Clasificada en `lib/data-contract.ts`.
+- API `POST /api/practice-review` y registro best-effort al superar una muestra en `/practice`; nunca bloquea la práctica.
+- Los eventos son autodeclarados (calificación en navegador): base para AC-03, no evidencia de competencia.
+- Pendiente: aplicar la migración en QA con rollback, prueba multiusuario de RLS y QA autenticado.
