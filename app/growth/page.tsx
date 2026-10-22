@@ -55,5 +55,6 @@ export default async function GrowthPage({searchParams}:{searchParams:Promise<{o
    {evidence.hasEvidence?<ul>{evidence.skills.length>0&&<li>{c.skillsMastered}: {evidence.skills.map(s=>t(s)).join(" · ")}</li>}<li>{fill(c.labsMastered,evidence.labsMastered)}</li>{org&&<li>{fill(c.milestonesDone,evidence.milestonesDone)}</li>}</ul>:<p>{c.noEvidence}</p>}
    <p><Link prefetch={false} className="btn secondary" href="/employment-kit">{c.openKit}</Link></p>
   </section>
+  <LocalizedContent><p><Link prefetch={false} className="btn secondary" href="/install">Instalar la aplicación</Link></p></LocalizedContent>
  </main>;
 }

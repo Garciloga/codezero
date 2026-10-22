@@ -18,9 +18,9 @@ export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null
   ];
   const active=(index:number)=>{
     if(index===0)return pathname==="/inicio"||pathname==="/dashboard";
-    if(index===1)return pathname.startsWith("/positions")||pathname.startsWith("/learn/")||pathname.startsWith("/role-training");
+    if(index===1)return pathname.startsWith("/positions")||pathname.startsWith("/learn/")||pathname.startsWith("/role-training")||pathname.startsWith("/role-skills")||pathname.startsWith("/tool-labs");
     if(index===2)return pathname.startsWith("/weekly-cases")||pathname.startsWith("/decisions");
-    if(index===3)return pathname.startsWith("/competencies")||pathname.startsWith("/certificates");
+    if(index===3)return pathname.startsWith("/competencies")||pathname.startsWith("/certificates")||pathname.startsWith("/growth")||pathname.startsWith("/diplomas");
     return pathname.startsWith("/profile");
   };
   return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
