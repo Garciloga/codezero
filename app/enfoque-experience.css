@@ -117,3 +117,21 @@ html[data-design="vivo"] .garciloga-mobile-tabs a span{font-size:.69rem;line-hei
  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group>summary::before{content:"+";font-size:20px}
  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group[open]>summary::before{content:"−"}
 }
+
+/* Place the mobile menu lower without adding a second system-bar inset. */
+@media(max-width:900px){
+ html[data-design="vivo"] .vivo-shell > .vivo-sidebar{padding-top:calc(28px + env(safe-area-inset-top,0px));padding-bottom:18px;gap:18px}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation{margin-top:12px}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary{min-height:48px;padding-block:10px}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open] > nav{margin-top:12px}
+}
+
+@media(max-width:900px){
+ /* The installed Android WebView already reserves system bars in native margins.
+    Do not lift the bottom menu with the same inset a second time. */
+ html[data-design="vivo"][data-native-insets="true"] .vivo-shell .garciloga-mobile-tabs{padding-bottom:4px}
+ html[data-design="vivo"][data-native-insets="true"] .vivo-shell{padding-bottom:76px}
+ html[data-design="vivo"][data-native-insets="true"] .vivo-shell > .vivo-sidebar{padding-top:28px}
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{justify-content:flex-end;padding-bottom:5px}
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a>span{min-height:2.4em;display:flex;align-items:flex-end;justify-content:center}
+}
