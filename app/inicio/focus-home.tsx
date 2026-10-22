@@ -14,6 +14,12 @@ export default function FocusHome({data,details}:{data:StudentHomeData;details:R
   const title=unavailable?'Retoma tu ruta':position?.nextTitle??(position&&position.done===position.total?'Tu ruta está completa':'Elige tu próximo puesto');
   return <LocalizedContent><HomePersonalizer><div className="gx-home" data-experience="enfoque">
     <header className="gx-heading"><p className="gx-eyebrow">HOY · {data.dateLabel}</p><p className="gx-greeting">Hola, <span translate="no">{data.name}</span></p><h1>Tu siguiente paso</h1><span className="gx-role"><LineIcon kind="learning"/>{position?.title??'Tu desarrollo profesional'}</span></header>
+    <section className="gx-kpis" aria-label="Resumen de tu avance">
+      <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="learning"/></span><div><h2>Progreso de tu ruta</h2><strong>{typeof position?.percent==='number'?`${position.percent}%`:'—'}</strong>{typeof position?.percent==='number'?<progress max={100} value={position.percent} aria-label="Avance de tu ruta"/>:<p>Sin avance todavía</p>}</div></article>
+      <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="task"/></span><div><h2>Lecciones</h2><strong>{position?.done!=null?`${position.done}/${position.total}`:'—'}</strong><p>completadas</p></div></article>
+      <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="certificate"/></span><div><h2>Certificados</h2><strong>{data.certificates??'—'}</strong><p>obtenidos</p></div></article>
+      <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="people"/></span><div><h2>Fortalezas</h2><strong>{data.strengths.length}</strong><p>competencias comprobadas</p></div></article>
+    </section>
     <div className="gx-home-layout">
       <section className="gx-mission" aria-labelledby="mission-title"><span className="gx-mission-icon"><LineIcon kind="task"/></span><p className="gx-eyebrow">{position?'CONTINÚA TU RUTA':'EMPIEZA AQUÍ'}</p><h2 id="mission-title">{title}</h2><p>{unavailable?'El avance no está disponible en este momento. Abre tu ruta para volver a consultarlo.':position?'Un paso a la vez. Aprende, practica y construye evidencia de lo que sabes hacer.':'Selecciona el puesto para el que te quieres preparar y descubre su programa.'}</p><Link prefetch={false} className="gx-button" href={href}>{unavailable?'Ver mi ruta':position?.nextTitle?'Continuar':'Explorar mi ruta'} <span aria-hidden="true">→</span></Link></section>
       <FocusSession routeHref={href} simulatorEnabled={situationSimulatorEnabled()}/>

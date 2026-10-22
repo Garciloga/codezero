@@ -46,6 +46,8 @@ html[data-design="vivo"] .vivo-content .gx-panel {
 html[data-design="vivo"] .vivo-sidebar { background: var(--vivo-sidebar); }
 html[data-design="vivo"] .vivo-content h1,
 html[data-design="vivo"] .vivo-content h2 { letter-spacing: -0.01em; color: var(--vivo-text); }
+/* Dark hero cards keep their own light heading color. */
+html[data-design="vivo"] .vivo-content .gx-mission :is(h1,h2,h3) { color: #f2faf5; }
 html[data-design="vivo"] .vivo-content .btn:not(.secondary) { background: var(--vivo-primary); color: var(--user-accent-foreground, var(--exec-on-action)); }
 html[data-design="vivo"] :focus-visible { outline: 3px solid var(--vivo-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
