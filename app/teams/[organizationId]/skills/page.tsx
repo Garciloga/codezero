@@ -34,6 +34,6 @@ export default async function TeamSkills({params}:{params:Promise<{organizationI
    {view.length?<div className="vivo-table-scroll"><table><thead><tr><th scope="col">Persona</th><th scope="col">Puesto</th><th scope="col">Prioritarias dominadas</th><th scope="col">Habilidades dominadas</th><th scope="col">Intentos</th></tr></thead>
     <tbody>{view.map(p=><tr key={p.user_id}><th scope="row" translate="no">{p.name||p.user_id.slice(0,8)}</th><td>{p.pos&&Object.hasOwn(ROLE_WORKFLOWS,p.pos)?t(ROLE_WORKFLOWS[p.pos as keyof typeof ROLE_WORKFLOWS].title):'—'}</td><td>{p.priority?`${p.priorityMastered} / ${p.priority}`:'—'}</td><td>{p.mastered}</td><td>{p.attempts}</td></tr>)}</tbody></table></div>
    :<p>Todavía no hay práctica por puesto desde esta compañía.</p>}</section>
-  <p><Link className="btn secondary" href={`/role-skills?organization_id=${org}`}>Abrir formación por puesto</Link> <Link className="btn secondary" href={`/teams/${org}/labs`}>Avance en laboratorios</Link> <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  <p><Link className="btn secondary" href={`/role-skills?organization_id=${org}`}>Abrir formación por puesto</Link> <Link className="btn secondary" href={`/teams/${org}/labs`}>Avance en laboratorios</Link> <Link className="btn secondary" href={`/teams/${org}/radar`}>Team Radar</Link> <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
  </main></LocalizedContent>;
 }

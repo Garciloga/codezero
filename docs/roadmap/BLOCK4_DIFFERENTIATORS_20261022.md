@@ -33,3 +33,14 @@ Diferenciar la plataforma con cinco experiencias **sobre sistemas existentes**, 
 3. Probar WCAG, móvil/Android y ES/EN/PT/FR; armonizar diseño con Bloque 1.
 4. Revisar consentimiento antes de compartir SkillProof y privacidad de Team Radar.
 5. Llevar el candidato a Zona de abordaje solo tras QA y aprobación; no fusionar directo a producción.
+
+## Segundo lote · 4.2 a 4.6 (código, sin migraciones ni despliegue)
+
+- Typecheck del SHA del primer lote: PASS. Build integral de esta rama: PASS.
+- **4.2 SkillProof:** desglose por competencia con evidencia de revisión humana válida (actividad, puntaje, fecha) y marca «por renovar» si tiene más de un año. Privado: sin certificados ni enlaces; para compartir remite al portafolio existente.
+- **4.3 Career GPS:** sugerencias de práctica por brecha (`suggestedUnits`) y comparación con otro perfil de puesto sin cambiar el guardado.
+- **4.4 Mission Control:** misiones desde las asignaciones propias (RLS), ordenadas por plazo, con vencidas visibles; un error de lectura se muestra, nunca como cero.
+- **4.5 Team Radar:** `/teams/[org]/radar` para owner/admin/manager/supervisor. Personas con brecha por competencia frente a su perfil de puesto, solo con grupos de 5 o más, sin nombres, sin ranking y sin resultados de simulación. Filtro por equipo.
+- **4.6 Scenario Studio:** `/diferenciadores/escenarios`, catálogo versionado sobre el simulador existente con rúbrica explícita (bandas y regla de decisión crítica). El reconocimiento como evidencia sigue requiriendo revisión humana.
+- `/diferenciadores` usa el catálogo de traducciones `focus`. Textos en ES/EN/PT/FR.
+- Pendiente 4.7: E2E autenticado por rol, WCAG, 320–412 px y Android físico.
