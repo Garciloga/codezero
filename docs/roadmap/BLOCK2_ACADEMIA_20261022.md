@@ -79,3 +79,12 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 - Traducciones EN/PT/FR de AC-01 y AC-03. `/practice` usa ahora el catálogo `focus`; las cadenas de práctica ya no inflan `learning`.
 - Riesgo: el catálogo `learning` en francés está a ~240 bytes de su límite de 230 000 (ya estaba a ~700 antes). Conviene repartirlo antes de añadir más texto en `app/components`.
 - Pendiente: migración AC-02 aplicada en QA, QA autenticado con fechas reales y revisión móvil.
+
+## AC-04 · Simulaciones conectadas con el motor de intentos (código, sin aplicar)
+
+- `lib/simulation-attempts.ts` repite las elecciones en el motor puro del simulador; el servidor recalcula puntaje y resultados. El cliente nunca envía puntos.
+- `POST /api/simulator/attempt` usa `record_activity_attempt` (`activity_kind='situation_sim'`), idempotente por `request_id`, con límite de 60 envíos/10 min.
+- Un `request_id` por partida: volver a decidir (replay) no genera un intento nuevo ni puntos duplicados; Reiniciar sí crea uno.
+- Migración `20261024100000_situation_simulator_attempts.sql`: solo amplía el tipo permitido. La vista de empresa y la métrica de laboratorios del centro de mando siguen filtrando `tool_lab`.
+- Catálogo i18n: `learning` ahora sigue los imports de sus rutas (fr 163 719 / 230 000 bytes).
+- Pendiente: aplicar ambas migraciones en QA, QA autenticado y prueba de reintentos de red.

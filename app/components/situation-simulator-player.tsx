@@ -13,15 +13,24 @@ export default function SituationSimulatorPlayer({scenarios,copy,report}:{scenar
  const [state,setState]=useState<SimulatorState|null>(null);
  const [selected,setSelected]=useState<number|null>(null);
  const [revealed,setRevealed]=useState(false);
+ // AC-04: one request id per run; rewinding keeps it, so a run is stored once on the server.
+ const [run,setRun]=useState<string|null>(null);
+ const [saved,setSaved]=useState<{run:string;status:'saving'|'saved'|'replayed'|'error'}|null>(null);
  const heading=useRef<HTMLHeadingElement>(null);
  const {locale}=useLanguage();const words=extra[locale]??extra.es;
  const scenario=state?scenarios.find(s=>s.key===state.scenario)??null:null;
  useEffect(()=>{if(state)heading.current?.focus();},[state?.scenario,state?.choices.length,revealed]);
- function begin(key:string){setState(startSimulation(key,scenarios));setSelected(null);setRevealed(false);}
+ useEffect(()=>{
+  if(!state||!run||saved?.run===run||!simulationComplete(state,scenarios)||revealed)return;
+  setSaved({run,status:'saving'});
+  fetch('/api/simulator/attempt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:state.scenario,choices:state.choices,request_id:run})})
+   .then(r=>r.ok?r.json():Promise.reject()).then(d=>setSaved({run,status:d.replayed?'replayed':'saved'})).catch(()=>setSaved({run,status:'error'}));
+ },[state,run,saved,revealed,scenarios]);
+ function begin(key:string){setState(startSimulation(key,scenarios));setRun(typeof crypto!=='undefined'&&'randomUUID' in crypto?crypto.randomUUID():null);setSaved(null);setSelected(null);setRevealed(false);}
  function confirm(){if(!state||selected===null||revealed)return;setState(applyChoice(state,selected,scenarios));setRevealed(true);}
  function next(){setSelected(null);setRevealed(false);}
- function rewind(index:number){if(!state)return;setState(rewindSimulation(state,index,scenarios));setSelected(null);setRevealed(false);}
- function exit(){setState(null);setSelected(null);setRevealed(false);}
+ function rewind(index:number){if(!state)return;if(saved?.run===run&&saved?.status==='saved')setSaved({run:saved.run,status:'replayed'});setState(rewindSimulation(state,index,scenarios));setSelected(null);setRevealed(false);}
+ function exit(){setRun(null);setSaved(null);setState(null);setSelected(null);setRevealed(false);}
  if(!state||!scenario)return <section aria-labelledby="simulator-choose"><h2 id="simulator-choose" style={{marginBottom:20}}>{copy.choose}</h2><div className="gx-case-picker">{scenarios.map(s=><article className="gx-panel" key={s.key}><span className="gx-role">{s.role}</span><h3>{s.title}</h3><p>{s.context}</p><button type="button" className="gx-button" onClick={()=>begin(s.key)}>{copy.start} <span aria-hidden="true">→</span></button></article>)}</div></section>;
  const done=simulationComplete(state,scenarios);
  const feedback=<p><a className="gx-text-link" href={report.hrefs[scenario.key]}>{report.label}</a></p>;
@@ -30,6 +39,7 @@ export default function SituationSimulatorPlayer({scenarios,copy,report}:{scenar
   const summary=summarizeSimulation(state,scenarios);
   return <section className="gx-panel" aria-labelledby="simulator-summary"><span className="gx-role">{scenario.role}</span><h2 ref={heading} tabIndex={-1} id="simulator-summary" className="gx-case-title">{copy.summary} · {scenario.title}</h2>{metrics}<p>{words.note}</p>
    <p><strong>{copy.score}:</strong> {summary.score}/100 · <strong>{copy.critical}:</strong> {summary.critical}</p><p role="status">{copy.bands[summary.band]}</p>
+   {saved&&saved.run===run&&<p className="muted" aria-live="polite">{saved.status==='saving'?words.saving:saved.status==='saved'?words.saved:saved.status==='replayed'?words.replayed:words.saveError}</p>}
    <h3>{copy.reviewTitle}</h3>{summary.review.length?<ol>{summary.review.map(r=>{const step=scenario.steps[r.step];return <li key={r.step}><p><strong>{step.prompt}</strong></p><p>{copy.yourChoice}: {step.options[r.chosen].text}. {step.options[r.chosen].feedback}</p><p>{copy.bestChoice}: {step.options[r.best].text}. {step.options[r.best].feedback}</p><button className="gx-secondary" type="button" onClick={()=>rewind(r.step)}>{words.rewind}</button></li>;})}</ol>:<p>{copy.allBest}</p>}
    <div className="gx-case-actions"><button type="button" className="gx-button" onClick={()=>begin(scenario.key)}>{copy.restart}</button><button type="button" className="gx-secondary" onClick={exit}>{copy.other}</button></div>{feedback}
   </section>;
