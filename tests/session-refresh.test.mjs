@@ -20,7 +20,7 @@ const cookie=(value)=>({name:'sb-qa-auth-token',value});
 function setup(run) {
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://qa.example.test';process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='public-test-key';
  let calls=0;
- const {refreshSession}=load('lib/session-proxy.ts',{'next/server':{NextResponse},'@supabase/ssr':{createServerClient:(_u,_k,options)=>{calls++;return {auth:{getUser:()=>run(options.cookies)}};}}});
+ const {refreshSession}=load('lib/session-proxy.ts',{'next/server':{NextResponse},'@supabase/ssr':{createServerClient:(_u,_k,options)=>{calls++;return {auth:{getClaims:()=>run(options.cookies)}};}}});
  return {refreshSession,calls:()=>calls};
 }
 test('anonymous public requests avoid Auth and retain routing headers',async()=>{
@@ -45,6 +45,13 @@ test('invalid session cookie removal is returned to browser',async()=>{
 });
 test('transient Auth exception fails closed without deleting cookies',async()=>{
  const s=setup(async()=>{throw Error('offline');});const req={cookies:jar([cookie('keep')])};const r=await s.refreshSession(req,new Headers());assert.equal(r.status,503);assert.equal(req.cookies.getAll()[0].value,'keep');assert.equal(r.cookies.getAll().length,0);
+});
+
+test('a hanging signature check returns 503 at the deadline and preserves the session',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const s=setup(()=>new Promise(()=>{}));const req={cookies:jar([cookie('keep')])};
+ const pending=s.refreshSession(req,new Headers());t.mock.timers.tick(8001);
+ const response=await pending;assert.equal(response.status,503);assert.equal(req.cookies.getAll()[0].value,'keep');assert.match(await response.text(),/verificación/);
 });
 test('signout rejects untrusted requests and exposes failure rather than a success redirect',async()=>{
  let trusted=false,calls=0,fail=true;

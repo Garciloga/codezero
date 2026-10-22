@@ -1,4 +1,6 @@
 /* Executive Horizon: shared by desktop, Android WebView, iOS WKWebView and PWA. */
+html[data-design="vivo"] .vivo-content main.wrap.inicio-page{width:100%;max-width:none;min-width:0;margin-inline:0;box-sizing:border-box}
+html[data-design="vivo"] .vivo-content .inicio-page :is(.inicio,.gx-personalized-home,.gx-home){width:100%;max-width:none;min-width:0;box-sizing:border-box}
 html[data-design="vivo"] .gx-personalize-toolbar{margin-bottom:12px;gap:8px}
 html[data-design="vivo"] .gx-tour-panel{padding:16px 20px;gap:10px;margin:0 0 4px;border-radius:14px;box-shadow:none}
 html[data-design="vivo"] .gx-tour-heading h2{font-size:1.05rem}
