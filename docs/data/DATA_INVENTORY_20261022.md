@@ -1,6 +1,6 @@
 # DAT-01 · Inventario de datos de la plataforma
 
-Foto de **codezero (production)** del 2026-10-22. 144 relaciones clasificadas por dominio, responsable, nivel de datos personales, rol y retención. Método: pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración. Lote 6 (23 oct): se agregó public.onboarding_milestone_confirmations..
+Foto de **codezero (production)** del 2026-10-22. 144 relaciones clasificadas por dominio, responsable, nivel de datos personales, rol y retención. Método: pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración. Lote 6 (23 oct): se agregó public.onboarding_milestone_confirmations. Cierre C.5 (23 oct): se revocaron los permisos anon de las 9 tablas con datos personales; anon_select actualizado..
 
 Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.test.mjs` falla si aparece una tabla sin clasificar, sin RLS, expuesta sin sesión o escribible por clientes donde no corresponde.
 
@@ -23,16 +23,7 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 ## Hallazgos
 
 - **Críticos: 0.** No hay tablas sin clasificar, sin RLS, expuestas sin sesión ni escribibles por clientes en catálogos, bitácoras o finanzas.
-- **Advertencias: 9.** `anon` tiene permiso de lectura sobre tablas con datos personales y RLS lo bloquea (0 filas visibles medidas como `anon`). Es una sola capa de defensa; se recomienda revocar el permiso:
-  - `account_addons`
-  - `certificates`
-  - `exam_attempts`
-  - `exercise_attempts`
-  - `lesson_progress`
-  - `project_submissions`
-  - `support_suggestions`
-  - `support_ticket_messages`
-  - `support_tickets`
+- **Advertencias: 0.** `anon` tiene permiso de lectura sobre tablas con datos personales y RLS lo bloquea (0 filas visibles medidas como `anon`). Es una sola capa de defensa; se recomienda revocar el permiso:
 - **Informativos: 11.** `authenticated` conserva permiso de escritura, pero sus políticas de escritura son solo restrictivas, así que la escritura efectiva está denegada: `certificates`, `courses`, `exam_questions`, `exercises`, `lessons`, `level_exams`, `level_projects`, `levels`, `plans`, `profiles`, `usage_monthly`.
 - Escritura de clientes permitida solo sobre filas propias (`user_id = auth.uid()`): `addon_waitlist`, `private_practice_progress`, `support_faq_feedback`, `support_suggestions`, `user_preferences`.
 
@@ -82,18 +73,18 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | `site_daily_metrics` | analytics | Sin datos personales | Derivada | Permanente (agregado) | sí (4) | no / no | denegada |
 | `codezero_private.position_assessments` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (0) | no / no | denegada |
 | `certificate_publications` | assessment | Personales | Fuente de verdad | Permanente (auditoría) | sí (5) | no / sí | denegada |
-| `certificates` | assessment | Personales | Fuente de verdad | Permanente (auditoría) | sí (5) | sí (0 visibles) / sí | denegada |
+| `certificates` | assessment | Personales | Fuente de verdad | Permanente (auditoría) | sí (5) | no / sí | denegada |
 | `cs_course_attempts` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / sí | denegada |
 | `cs_course_projects` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / sí | denegada |
-| `exam_attempts` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | sí (0 visibles) / sí | denegada |
+| `exam_attempts` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / sí | denegada |
 | `exam_sittings` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (4) | no / no | denegada |
 | `exam_solutions` | assessment | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | no / no | denegada |
-| `exercise_attempts` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | sí (0 visibles) / sí | denegada |
+| `exercise_attempts` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / sí | denegada |
 | `exercise_solutions` | assessment | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | no / no | denegada |
 | `issued_block_diplomas` | assessment | Personales | Fuente de verdad | Permanente (auditoría) | sí (5) | no / sí | denegada |
-| `project_submissions` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | sí (0 visibles) / sí | denegada |
+| `project_submissions` | assessment | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / sí | denegada |
 | `public_portfolios` | assessment | Personales | Fuente de verdad | Permanente (auditoría) | sí (4) | no / no | denegada |
-| `account_addons` | billing | Financieros | Fuente de verdad | 5 años (obligación fiscal MX); nunca se borra, se anula | sí (5) | sí (0 visibles) / sí | denegada |
+| `account_addons` | billing | Financieros | Fuente de verdad | 5 años (obligación fiscal MX); nunca se borra, se anula | sí (5) | no / sí | denegada |
 | `account_cancellation_history` | billing | Financieros | Fuente de verdad | 5 años (obligación fiscal MX); nunca se borra, se anula | sí (5) | no / sí | denegada |
 | `account_entitlements` | billing | Financieros | Fuente de verdad | 5 años (obligación fiscal MX); nunca se borra, se anula | vista | no / sí | denegada |
 | `addon_billing_operations` | billing | Financieros | Fuente de verdad | 5 años (obligación fiscal MX); nunca se borra, se anula | sí (5) | no / sí | denegada |
@@ -189,7 +180,7 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | `learning_project_review_participants` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | no / sí | denegada |
 | `learning_project_review_runs` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | no / sí | denegada |
 | `learning_project_review_votes` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | no / sí | denegada |
-| `lesson_progress` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | sí (0 visibles) / sí | denegada |
+| `lesson_progress` | learning | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / sí | denegada |
 | `lessons` | learning | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | sí (0 visibles) / sí | denegada |
 | `level_exams` | learning | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | sí (0 visibles) / sí | denegada |
 | `level_projects` | learning | Sin datos personales | Catálogo | Versionado; sin datos personales | sí (5) | sí (0 visibles) / sí | denegada |
@@ -213,9 +204,9 @@ Se regenera con `node scripts/data-inventory-report.mjs`. `tests/data-contract.t
 | `private_file_worker_lease` | operations | Sin datos personales | Cola | 30 días tras completarse | sí (0) | no / no | denegada |
 | `private_ticket_evidence_registry` | support | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (0) | no / no | denegada |
 | `support_faq_feedback` | support | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (5) | no / no | solo filas propias |
-| `support_suggestions` | support | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | sí (0 visibles) / sí | solo filas propias |
-| `support_ticket_messages` | support | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | sí (0 visibles) / sí | denegada |
-| `support_tickets` | support | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | sí (0 visibles) / sí | denegada |
+| `support_suggestions` | support | Personales | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | no / sí | solo filas propias |
+| `support_ticket_messages` | support | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | no / sí | denegada |
+| `support_tickets` | support | Sensibles | Fuente de verdad | Mientras la cuenta exista; baja según solicitud LIF-01 | sí (6) | no / sí | denegada |
 
 ## Pendiente para cerrar DAT-01
 
