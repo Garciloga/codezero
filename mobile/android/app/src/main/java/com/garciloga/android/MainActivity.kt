@@ -203,7 +203,7 @@ class MainActivity : Activity() {
                     setMargins(bars.left, bars.top, bars.right, 0)
                 }.also { nativeToolbar.layoutParams = it }
                 (launchPanel.layoutParams as FrameLayout.LayoutParams).apply {
-                    setMargins(bars.left, bars.top + toolbarHeight, bars.right, lower)
+                    setMargins(bars.left, bars.top + toolbarHeight, bars.right, maxOf(bars.bottom, keyboard))
                 }.also { launchPanel.layoutParams = it }
                 top.layoutParams = top.layoutParams.apply { height = bars.top }
                 bottom.layoutParams = bottom.layoutParams.apply { height = bars.bottom }
