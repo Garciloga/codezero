@@ -41,3 +41,11 @@
 - Activar crea asignaciones normales con plazo a las 23:59 de CDMX; repetir no duplica y conserva el plazo más cercano. Cerrar no borra asignaciones ni evidencia. Todo queda en `organization_audit_log`.
 - Avance por persona: evidencia completada o revisión humana (manager/admin). Es seguimiento formativo, sin ranking ni decisiones laborales.
 - Pantallas `/teams/[org]/plans` y `/teams/[org]/plans/[id]`, enlazadas desde Habilidades del equipo. Traducciones EN/PT/FR, incluidas las pendientes de B3.1.
+
+## B3.3 · Academias privadas por empresa (código, sin aplicar)
+
+- Migración `20261024140000_company_academies.sql`: `organization_academies` (título, bienvenida, acento, publicada) y `organization_academy_items` (actividades del catálogo, recursos https y notas, por sección y opcionalmente por puesto).
+- Leen solo personas activas de la organización y solo si está publicada (RLS). Editan owner/admin o quien tenga `can_brand`, comprobado también en SQL. Todo cambio queda en la bitácora.
+- Reutiliza el logo y la portada existentes; Garciloga siempre visible («con Garciloga»). El acento se rechaza si no deja leer texto blanco (contraste < 4.5:1).
+- Editor en texto (`# Sección`, `- actividad:`, `- recurso:`, `- nota:`, `[puestos: …]`) para que funcione en el celular; los errores señalan la línea.
+- Cursos propios de la empresa: se conectarán con el editor de cursos de AC-07 (PR #194) cuando ambas ramas estén integradas.

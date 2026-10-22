@@ -1,0 +1,3 @@
+/* B3.3 · Acento de la academia privada; validado en servidor para contraste 4.5:1 con texto blanco. */
+.company-academy .btn:not(.secondary){background:var(--company-accent,var(--accent,#248365));border-color:var(--company-accent,var(--accent,#248365));color:#fff}
+.company-academy h2{border-left:4px solid var(--company-accent,transparent);padding-left:8px}
