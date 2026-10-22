@@ -163,6 +163,8 @@ class MainActivity : Activity() {
         // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
+            // Prevent Android's system contrast scrim from painting a white gesture strip.
+            window.isNavigationBarContrastEnforced = false
             // Franja superior en verde pizarrón (iconos claros), igual que la cabecera de la web;
             // franja inferior del color de la barra de pestañas de la página visible.
             val top = View(this).apply { setBackgroundColor(palette.ink) }
