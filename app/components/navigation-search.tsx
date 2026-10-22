@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {useEffect, useMemo, useRef, useState, type KeyboardEvent} from "react";
 import {useLanguage} from "./localization/provider";
@@ -83,11 +84,11 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
   };
   return <>
     <button ref={trigger} className="gx-search-trigger" type="button" onClick={()=>setOpen(true)}
-      aria-label={words.open} aria-haspopup="dialog" aria-expanded={open}>
+      aria-label={words.open} aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Control+K Meta+K">
       <span className="gx-search-icon" aria-hidden="true">⌕</span>
       <span>{words.open}</span><kbd aria-hidden="true">⌘ K</kbd>
     </button>
-    {open&&<div className="gx-search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
+    {open&&createPortal(<div className="gx-search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
       <section ref={modal} className="gx-search-modal" role="dialog" aria-modal="true" aria-labelledby="gx-search-heading" onKeyDown={onDialogKey}>
         <header><div><h2 id="gx-search-heading">{words.title}</h2><p>{words.shortcuts}</p></div>
           <button type="button" className="gx-search-close" onClick={close} aria-label={words.close}>×</button>
@@ -104,6 +105,6 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
           </Link>):<p className="gx-search-empty" role="status">{words.empty}</p>}
         </nav>
       </section>
-    </div>}
+    </div>, document.body)}
   </>;
 }
