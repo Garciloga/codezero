@@ -1,0 +1,4 @@
+/** 5.4 · One-time page that shows a new API key. Inputs must already be HTML-escaped. */
+export function apiKeyOncePage(key:string,back:string){
+ return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Llave creada · API key created</title><main style="font-family:system-ui;max-width:640px;margin:32px auto;padding:0 16px;line-height:1.5"><h1>Llave creada · API key created</h1><p>Cópiala ahora: no volverá a mostrarse. Si la pierdes, revócala y crea otra.</p><p lang="en">Copy it now: it will not be shown again. If you lose it, revoke it and create another.</p><pre style="white-space:pre-wrap;word-break:break-all;padding:12px;border:1px solid #888;border-radius:8px">${key}</pre><p><code>Authorization: Bearer &lt;key&gt;</code></p><p><a href="${back}">Volver · Back</a></p></main></html>`;
+}
