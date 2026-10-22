@@ -22,7 +22,7 @@ export default function ProfilePhotoSettings({name,initialVersion,userId}:{name:
     } catch {setMessage("No pudimos guardar el cambio. Revisa que la imagen sea válida e intenta nuevamente.");}
     finally {setSaving(false);}
   }
-  return <LocalizedContent><section aria-labelledby="photo-heading" aria-busy={saving}>
+  return <LocalizedContent><section className="profile-photo-settings" aria-labelledby="photo-heading" aria-busy={saving}>
     <h3 id="photo-heading">Foto de perfil</h3><ProfileAvatar name={name} version={version} userId={userId}/>
     <p className="muted">JPG, PNG o WebP, hasta 2 MB. Puedes reemplazar o eliminar tu foto cuando quieras.</p>
     <label htmlFor="profile-photo">Seleccionar foto</label>

@@ -22,7 +22,7 @@ export default function PlatformHome({data}: {data: PlatformHomeData}) {
   const conversion = data.users && data.paying !== null ? Math.round((data.paying / data.users) * 1000) / 10 : null;
   return (
     <LocalizedContent>
-      <section className="inicio-hero" aria-label="Resumen de la plataforma">
+      <section className="inicio-hero platform-hero" aria-label="Resumen de la plataforma">
         <div className="inicio-hero-main">
           <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
             <p className="inicio-eyebrow">Panel de Garciloga · últimos 30 días</p>
@@ -58,7 +58,7 @@ export default function PlatformHome({data}: {data: PlatformHomeData}) {
           )) : <p className="inicio-empty">{data.visits === null ? 'No pudimos consultar las visitas de este periodo.' : 'Aún no hay visitas registradas en este periodo.'}</p>}
         </section>
 
-        <section className="inicio-card board" aria-labelledby="roadmap-title">
+        <section className="inicio-card board platform-roadmap" aria-labelledby="roadmap-title">
           <div className="inicio-card-head">
             <h2 id="roadmap-title">Roadmap</h2>
             <Link prefetch={false} href="/roadmap">Ver público</Link>

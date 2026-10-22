@@ -34,7 +34,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
   const appearance = cloudAppearance
     ? (await supabase.from("user_preferences").select("mode,accent,colors").eq("user_id",user.id).maybeSingle()).data : null;
   return (
-    <LocalizedContent><main className="wrap">
+    <LocalizedContent><main className="wrap profile-page">
       <div className="nav">
         <div>
           <span className="pill">PERFIL</span>
