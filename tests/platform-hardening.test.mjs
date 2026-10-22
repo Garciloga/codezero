@@ -24,5 +24,5 @@ test('5.7 server logs never include request bodies, emails, tokens or raw errors
 test('5.8 no AI provider is called outside the existing, gated tutor', () => {
   const allowed = new Set(['app/api/ai/tutor/route.ts', 'lib/tutor-internal-provider.ts']);
   const found = [...files('app'), ...files('lib')].filter(f => /api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis/.test(fs.readFileSync(f, 'utf8')));
-  assert.deepEqual(found.filter(f => !allowed.has(f)), [], 'Nueva llamada a proveedor de IA: requiere aprobación de gasto (Bloque 5 · 5.8)');
+  assert.deepEqual(found.filter(f => !allowed.has(f.replaceAll('\\', '/'))), [], 'Nueva llamada a proveedor de IA: requiere aprobación de gasto (Bloque 5 · 5.8)');
 });
