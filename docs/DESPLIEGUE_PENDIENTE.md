@@ -7,7 +7,7 @@ Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha
 1. `ccr-e366edc4-hib87z`: identidad y contacto, UX-05 (tareas y avisos), UX-06 (modo concentración) y UX-09 (sistema de diseño).
 2. PR #192 y después PR #198 (`feat/ux-first-visit-20261022`): Bloque 1 UX y UX-10 (guía de primera visita, también para manager y empresa).
 3. PR #194 (`feat/academic-microlearning-review-20261022`): Bloque 2 completo (AC-01 a AC-08) y división del catálogo de traducciones.
-4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1 y B3.2 (planes de formación).
+4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1, B3.2 (planes de formación) y B3.3 (academias privadas).
 
 Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`. Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
 
@@ -20,6 +20,7 @@ Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-sug
 | `20261024110000_course_editorial.sql` | #194 | AC-07 editor de cursos y permisos `academic.edit/approve` |
 | `20261024120000_guided_workshops.sql` | #194 | AC-08 talleres |
 | `20261024130000_training_plans.sql` | #195 | B3.2 planes de formación |
+| `20261024140000_company_academies.sql` | #195 | B3.3 academias privadas |
 
 Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
 
@@ -38,7 +39,7 @@ Verificar al desplegar (hoy solo aparecen en preview):
 
 - `CODEZERO_WORKSPACE_PRODUCTION=1` y `CODEZERO_ENVIRONMENT=production` en producción. Las pantallas de equipo, el guardado de práctica, el historial de repaso (AC-02/03) y los planes (B3.2) dependen de ellos. Si ya funcionan los equipos en producción, están definidos por otra vía; confirmarlo antes de dar por encendido AC-02/03.
 
-Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-05, UX-06, UX-09, UX-10, AC-01, AC-05/06 en `/role-skills`, B3.1, B3.2.
+Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-05, UX-06, UX-09, UX-10, AC-01, AC-05/06 en `/role-skills`, B3.1, B3.2, B3.3.
 
 ## 4. Permisos a conceder tras desplegar
 
@@ -53,6 +54,7 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - `/internal/academic/courses`: crear, enviar, aprobar con otra persona y publicar.
 - `/workshops` e `/internal/academic/workshops`: crear, publicar, inscribirse, entregar y confirmar asistencia.
 - `/teams/[org]/plans`: crear, activar y ver el avance.
+- `/teams/[org]/academy/edit`: escribir, publicar y ver `/teams/[org]/academy` como persona de la empresa con y sin puesto.
 - Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
 
 ## 6. Pendientes conocidos
