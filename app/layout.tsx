@@ -71,7 +71,9 @@ export async function generateMetadata() { return translatedMetadata({
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { supabase, user, locale } = await localeContext();
-  const section=messageSection((await headers()).get('x-garciloga-path')??'/');
+  const requestHeaders=await headers();
+  const nativeInsets=/(?:^|\s)GarcilogaAndroid\/1\./.test(requestHeaders.get('user-agent')??'');
+  const section=messageSection(requestHeaders.get('x-garciloga-path')??'/');
   const messages = locale==='es'?{}:(await import(`../lib/localization/sections/${locale}-${section}.json`)).default;
   const support=await supportSession();
   const navigation = user ? await accountNavigation() : null;
@@ -79,7 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     ? (await supabase.from("user_preferences").select("mode,accent,colors,news_read").eq("user_id",user.id).maybeSingle()).data : null;
   const serverMode: "system"|"light"|"dark" = preference?.mode==="dark"||preference?.mode==="light" ? preference.mode : "system";
   return (
-    <html lang={LANGUAGE_TAGS[locale]} data-design="vivo" data-appearance={serverMode==="system"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
+    <html lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
       <head><style>{VIVO_THEME_CSS}</style>
       {/* Sets the theme before first paint so dark mode never flashes light; colours follow in AppearanceProvider. */}
       <script src="/theme-init.js"/>
