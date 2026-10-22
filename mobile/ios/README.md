@@ -34,3 +34,10 @@ El proyecto Xcode se genera localmente desde project.yml: no se incluye una carp
 El origen autorizado se comprueba exactamente (HTTPS, host correcto, puerto estándar, sin userinfo). La política de origen es **de presentación, no de acceso**: el backend debe autorizar cada lectura, evaluación, progreso y cambio de equipo. Los destinos externos no comparten cookies del WKWebView. Nunca usar el User-Agent o la app instalada como prueba de identidad.
 
 **Estado esperado en Notion: Borrador + Coming soon** hasta que se comprueben build, pruebas humanas y entrega real.
+
+
+## Garciloga Executive — base visual de iOS · 22/oct/2026 (DRAFT, sin app nueva)
+
+Se conserva el cliente SwiftUI/WKWebView ya existente, sin crear otro proyecto ni enviar una aplicación a TestFlight/App Store. El shell, panel sin conexión, progreso y safe areas comparten los tokens Executive con Android mediante `mobile/shared/executive-tokens.json`; `ExecutiveTokens.swift` contiene los valores tipados y la regla horaria de referencia, `ExecutiveTheme.swift` expone colores nativos. El tema de la página se **lee** del atributo `data-appearance` al cargar y al regresar al primer plano, sin un bridge nativo JS y sin usar ese valor para autorizar nada. Cambios de apariencia realizados dentro de una SPA sin navegación pueden reflejarse en la zona segura solo al volver al primer plano: QA real obligatorio. El modo horario se aplica desde preferencias web, no se fuerza desde iOS. `ExecutiveTokensTests.swift` incorpora los límites 08:00/19:00.
+
+**Pendiente:** ejecutar `xcodegen generate`, `xcodebuild`/XCTest y pruebas reales en iPhone con una Mac, además de VoiceOver, Type Large, descarga/subida, login/SSO/MFA, offline, dark/light/scheduled, 4 idiomas y revisión de políticas App Store. Ninguna prueba iOS se declara aprobada en esta rama. No se crean cuentas, certificados, IPA, notificaciones push, cobros ni cambios productivos.

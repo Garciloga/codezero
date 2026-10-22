@@ -4,7 +4,7 @@ export type Role='truth'|'derived'|'log'|'catalog'|'queue';
 export type Domain='identity'|'companies'|'learning'|'assessment'|'support'|'community'|'billing'|'finance'|'operations'|'analytics'|'crm'|'platform';
 export type Classification={domain:Domain;owner:string;pii:Pii;role:Role;retention:string};
 const OWNERS:Record<Domain,string>={identity:'Owner · Seguridad',companies:'Customer Success',learning:'Calidad académica',assessment:'Calidad académica',support:'Soporte',community:'Calidad académica',billing:'Finanzas',finance:'Finanzas',operations:'Ingeniería',analytics:'Ingeniería',crm:'Ventas',platform:'Ingeniería'};
-const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fiscal:'5 años (obligación fiscal MX); nunca se borra, se anula',log:'90 días salvo auditoría',audit:'Permanente (auditoría)',catalog:'Versionado; sin datos personales',queue:'30 días tras completarse',company:'Mientras el contrato esté vigente + 1 año'};
+const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fiscal:'5 años (obligación fiscal MX); nunca se borra, se anula',log:'90 días salvo auditoría',audit:'Permanente (auditoría)',catalog:'Versionado; sin datos personales',queue:'30 días tras completarse',review:'400 días por evento (AC-02); baja con la cuenta',company:'Mientras el contrato esté vigente + 1 año'};
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
@@ -27,6 +27,20 @@ const RULES:Rule[]=[
  {match:/^public\.(exam_attempts|exam_sittings|exercise_attempts|cs_course_attempts|cs_course_projects|project_submissions)$|^codezero_private\.position_assessments$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.(certificates|certificate_publications|issued_block_diplomas|public_portfolios)$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.activity_progress_v1$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.account}},
+ {match:/^public\.(course_drafts|course_draft_versions)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.course_editorial_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
+ {match:/^public\.workshops$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.workshop_participants$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.practice_review_events$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.review}},
+ {match:/^public\.(impact_studies|impact_measurements)$/,c:{domain:'analytics',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.(succession_roles|succession_candidates)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.(feedback_requests|feedback_reviewers|mentoring_pairs)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.organization_credentials$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.organization_credential_awards$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.(organization_academies|organization_academy_items)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.(training_plans|training_plan_items|training_plan_targets)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.organization_api_keys$/,c:{domain:'identity',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.organization_api_requests$/,c:{domain:'identity',pii:'none',role:'log',retention:R.log}},
  {match:/^public\.(activity_attempts|lesson_progress|progress|private_practice_progress|academic_lesson_checkpoints|learning_.*|owner_lesson_editorial_reviews|tutor_requests)$|^codezero_private\.(learning_resets|owner_self_learning_resets|position_programs)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.(support_tickets|support_ticket_messages|private_ticket_evidence_registry)$/,c:{domain:'support',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.(support_suggestions|support_faq_feedback)$/,c:{domain:'support',pii:'personal',role:'truth',retention:R.account}},

@@ -5,7 +5,7 @@ import LocalizedContent from '../components/localization/server';
 import {getServerUser} from '../../lib/supabase-server';
 import {translatedMetadata} from '../../lib/localization/metadata';
 import {publicMetadata} from '../../lib/public-metadata';
-export async function generateMetadata(){return translatedMetadata(publicMetadata('Sobre Garciloga','Misión, visión, historia, valores y objetivos de Garciloga: formación práctica para el trabajo real.','/about'));}
+export async function generateMetadata(){return translatedMetadata(publicMetadata('Sobre Garciloga','Garciloga 360° · Workforce Development & Skills Intelligence Suite. Formación práctica, competencias y desarrollo profesional por puesto.','/about'));}
 // Approved institutional copy (Notion · Identidad, 9 Oct 2026). No dates, figures or claims beyond the record.
 const values=[
  ['Libertad para elegir el propio camino','Cada persona puede construir más de un camino profesional; una recomendación nunca impone límites.'],
@@ -31,7 +31,7 @@ export default async function About(){
  const {data:{user}}=await getServerUser();
  return <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap about">
  <section className="about-intro"><p className="public-eyebrow">Sobre Garciloga</p><h1>Aprende para el trabajo real. Crece hacia lo que sigue.</h1>
- <p className="about-lead">Garciloga es una plataforma de formación profesional por puesto: procesos, casos, herramientas y decisiones, desde los primeros pasos hasta supervisión, gerencia y dirección.</p></section>
+ <p className="about-lead">Garciloga 360° es una Workforce Development &amp; Skills Intelligence Suite: una suite SaaS modular para desarrollar, evaluar y demostrar competencias profesionales mediante formación práctica por puesto, procesos, casos y decisiones, tanto para personas como para equipos.</p></section>
  <section className="about-mission" aria-labelledby="about-mission"><h2 id="about-mission" className="public-eyebrow">Nuestra misión</h2>
  <p className="about-statement">Impulsar el crecimiento profesional de las personas mediante una formación práctica, accesible y enfocada en el mundo laboral real.</p>
  <div className="about-columns"><p>En Garciloga ayudamos a desarrollar conocimientos, habilidades y competencias para desempeñarse con confianza en distintos puestos de trabajo, desde los primeros pasos profesionales hasta posiciones de liderazgo y dirección.</p>

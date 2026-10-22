@@ -1,12 +1,13 @@
 /** Garciloga design tokens (data-design="vivo") shared by HTML, CSS and public social images. */
+// Garciloga Executive (22 oct 2026): base values from mobile/shared/executive-tokens.json.
 export const VIVO_COLORS = {
-  bg: "#F1F6F3",
-  surface: "#FFFFFF",
-  text: "#0E2A22",
-  muted: "#3F5A51",
-  sidebar: "#0E2A22",
-  "sidebar-card": "#1B4035",
-  "sidebar-muted": "#BFD6CC",
+  bg: "#F6F5F0",
+  surface: "#FFFEFB",
+  text: "#142B24",
+  muted: "#52665D",
+  sidebar: "#073A2D",
+  "sidebar-card": "#0F4A3A",
+  "sidebar-muted": "#C7DDD4",
   primary: "#09634D",
   hover: "#074F3D",
   soft: "#DCEBE4",

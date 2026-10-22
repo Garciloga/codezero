@@ -13,6 +13,8 @@ import {COMPETENCIES} from "../../lib/competency-matrix";
 import {ROLE_WORKFLOWS} from "../../lib/career-role-workflows";
 import type {ProgressRow} from "../../lib/activity-attempts";
 import {PREVIEW_FEEDBACK_LABEL,previewFeedbackHref} from "../../lib/preview-feedback";
+import {practiceForPosition,type PracticeRow} from "../../lib/role-practice-map";
+import {situationSimulatorEnabled} from "../../lib/situation-simulator";
 
 const fill=(template:string,...values:(string|number)[])=>template.replace(/\{(\d+)\}/g,(token,i)=>String(values[Number(i)]??token));
 const isPosition=(v:unknown):v is keyof typeof ROLE_WORKFLOWS=>typeof v==="string"&&Object.hasOwn(ROLE_WORKFLOWS,v);
@@ -28,8 +30,11 @@ export default async function RoleSkillsPage({searchParams}:{searchParams:Promis
  if(org&&!own.data)notFound();
  const saved=(own.data as {learning_position_key:string|null}|null)?.learning_position_key??null;
  const position=isPosition(q.position)?q.position:isPosition(saved)?saved:null;
- const [t,{locale},progress]=await Promise.all([serverTranslator(),localeContext(),
-  session.supabase.from("activity_progress_v1").select("activity_key,attempts,best_correct,total,mastered,last_at").eq("user_id",session.user.id).eq("activity_kind","tool_lab").like("activity_key","skill-%").then(r=>r.error?null:(r.data??[]) as ProgressRow[])]);
+ const [t,{locale},progress,practiceRows]=await Promise.all([serverTranslator(),localeContext(),
+  session.supabase.from("activity_progress_v1").select("activity_key,attempts,best_correct,total,mastered,last_at").eq("user_id",session.user.id).eq("activity_kind","tool_lab").like("activity_key","skill-%").then(r=>r.error?null:(r.data??[]) as ProgressRow[]),
+  // AC-05/06: own labs and simulations (RLS); shown as practice next to the human-reviewed evaluation.
+  session.supabase.from("activity_progress_v1").select("activity_kind,activity_key,attempts,mastered").eq("user_id",session.user.id).in("activity_kind",["tool_lab","situation_sim"]).then(r=>r.error?null:(r.data??[]) as PracticeRow[])]);
+ const practice=practiceForPosition(position,practiceRows??[],situationSimulatorEnabled());
  const mine=new Map((progress??[]).map(r=>[r.activity_key,r]));
  const priority=prioritySkillKeys(position),mastered=priority.filter(k=>mine.get(k)?.mastered).length;
  const labCopy=Object.fromEntries(Object.entries(TOOL_LABS_COPY).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof TOOL_LABS_COPY]:string};
@@ -45,6 +50,12 @@ export default async function RoleSkillsPage({searchParams}:{searchParams:Promis
    <p><Link prefetch={false} className="btn secondary" href={`/role-training${org?`?organization_id=${org}`:""}`}>{copy.choosePosition}</Link></p>
    <ul>{list.map(({skill,weight})=><li key={skill.lab.key}><a href={`#${skill.lab.key}`}>{t(skill.lab.tool)}</a> · {weight==="high"?copy.priority:weight==="medium"?copy.recommended:copy.optional}{mine.get(skill.lab.key)?.mastered?` · ${labCopy.mastered}`:""}</li>)}</ul>
   </section>
+  {position&&practice.items.length>0&&<LocalizedContent><section className="card" aria-labelledby="role-practice" style={{marginTop:20}}><h2 id="role-practice">Laboratorios y simulaciones de tu puesto</h2>
+   <p>Práctica que ya existe en Garciloga, ordenada para este puesto. {practiceRows?`Practicaste ${practice.practiced} de ${practice.items.length}; dominas ${practice.mastered}.`:"No pudimos cargar tu avance; puedes practicar igual."}</p>
+   <p className="muted">Complementa tu evaluación integral por competencias, que solo cambia cuando una persona revisa tus entregables. No es una calificación del puesto ni decide contrataciones.</p>
+   <ul>{practice.items.map(i=><li key={i.kind+i.key}><Link prefetch={false} href={i.href}>{t(i.title)}</Link> · {i.kind==="tool_lab"?"Laboratorio":"Simulación"}: {t(i.tool)}{i.mastered?" · Dominado":i.attempts>0?" · Practicado":""}</li>)}</ul>
+   <p><Link prefetch={false} className="btn secondary" href={`/role-training${org?`?organization_id=${org}`:""}`}>Ver mi evaluación con revisión humana</Link></p>
+  </section></LocalizedContent>}
   {list.map(({skill,weight,lab,cells})=>{const p=mine.get(skill.lab.key);return <section key={skill.lab.key} id={skill.lab.key} aria-label={lab.tool}>
    <p><span className="pill">{weight==="high"?copy.priority:weight==="medium"?copy.recommended:copy.optional}</span> <span className="pill">{t(ROLE_SKILL_BLOCKS[skill.block])}</span></p>
    <p><strong>{copy.concept}:</strong> {t(skill.concept)}</p>

@@ -19,7 +19,7 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       const root = document.documentElement;
       root.dataset.appearance = dark ? "dark" : "light";
       // Native/browser chrome should never stay light after choosing a dark palette.
-      const chromeColor = dark ? "#102922" : "#FAFCFB";
+      const chromeColor = dark ? "#0B1512" : "#F6F5F0"; // Executive canvas
       document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content",chromeColor));
       const colors = preference.colors?.[dark ? "dark" : "light"] ?? {};
       root.dataset.customPalette = Object.keys(colors).length ? "true" : "false";

@@ -1,5 +1,9 @@
 "use client";
 import LocalizedContent from "./localization/client";
+import AcademicMicrolearning from "./academic-microlearning";
+import SpacedReview from "./spaced-review";
+import type { ReviewEvent } from "../../lib/spaced-review";
+
 
 
 import { useState } from "react";
@@ -55,7 +59,7 @@ function ApiActivity({ lab, onSuccess }: { lab: ApiLab; onSuccess: (id: string) 
   </article></LocalizedContent>;
 }
 
-export default function PracticeLearningPreview({ initialLevel, persistence = false, saved = null }: { initialLevel: number | null; persistence?: boolean; saved?: { progress: PracticeProgress; revision: number } | null }) {
+export default function PracticeLearningPreview({ initialLevel, persistence = false, saved = null, reviewEvents = null }: { initialLevel: number | null; persistence?: boolean; saved?: { progress: PracticeProgress; revision: number } | null; reviewEvents?: ReviewEvent[] | null }) {
   const initial = saved?.progress ?? EMPTY_PRACTICE_PROGRESS;
   const [revision, setRevision] = useState(saved?.revision ?? 0);
   const [saving, setSaving] = useState(false);
@@ -83,7 +87,12 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
   const activities = PRACTICE_ACTIVITIES.filter(item => level === null || item.level === level);
   const labs = API_LABS.filter(item => level === null || item.level === level);
   const coverage = skillPracticeCoverage(passed, role); const plan = weeklyPracticePlan(passed, role, startDay);
-  function record(id: string) { setPassed(current => current.includes(id) ? current : [...current, id]); }
+  function record(id: string) {
+    setPassed(current => current.includes(id) ? current : [...current, id]);
+    // AC-02: dated history for future review planning. Best effort; never blocks practice.
+    const requestId = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : null;
+    if (requestId) fetch("/api/practice-review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sample: id, outcome: "passed", requestId }) }).catch(() => {});
+  }
   return <LocalizedContent><>
     <section className="card"><h2>Elige tu objetivo y tu práctica</h2>
       <label>Puesto objetivo <select value={role} onChange={event => setRole(event.target.value)}>{TARGET_ROLES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>{" "}
@@ -94,6 +103,8 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
     <section className="card" style={{marginTop:24}}><h2>Decide tu siguiente paso</h2><label>¿Qué quieres practicar ahora? <select value={approach} onChange={event=>setApproach(event.target.value as PracticeApproach)}><option value="process">Entender un proceso</option><option value="code">Trabajar con código y datos</option><option value="customer">Explicar al cliente</option></select></label><p>Tu elección orienta estas muestras; puedes cambiar de enfoque o puesto en cualquier momento. El enfoque solo dura esta sesión.</p>
       {suggestions.length ? <ul>{suggestions.map(item=><li key={item.id}><a href={`#sample-${item.id}`} onClick={()=>setLevel(null)}>{item.title}</a><p className="muted">{item.reason}</p></li>)}</ul> : <p>Ya exploraste las muestras de este objetivo. Revisa tu evidencia con la rúbrica o elige otro puesto; esto no acredita dominio.</p>}
     </section>
+    <AcademicMicrolearning role={role} passed={passed} onOpenSample={() => setLevel(null)} />
+    {reviewEvents && <SpacedReview events={reviewEvents} titles={Object.fromEntries([...PRACTICE_ACTIVITIES, ...API_LABS].map(item => [item.id, item.title]))} onOpenSample={() => setLevel(null)} />}
     <section style={{ marginTop: 24 }}><h2>Práctica de lógica, código y comunicación</h2>
       <div className="grid grid2">{activities.map(activity => <Activity key={activity.id} activity={activity} onSuccess={record} />)}</div>
       {!activities.length && <p>No hay muestra de este formato para el nivel seleccionado.</p>}

@@ -49,7 +49,7 @@ export default async function GrowthPage({searchParams}:{searchParams:Promise<{o
   </section>
   <section className="card" aria-labelledby="career"><h2 id="career">{c.career}</h2>
    {!position?<p>{c.choosePosition}</p>:careers.length?<ul>{careers.map(o=><li key={o.position}><strong>{title(o.position)}</strong> · {fill(c.ready,o.ready,o.priority)}. {o.gaps.length?<>{c.gaps}: {o.gaps.map(skillName).join(" · ")}</>:c.noGaps}</li>)}</ul>:<p>{c.careerNone}</p>}
-   <p><Link prefetch={false} className="btn secondary" href={withOrg("/role-skills")}>{c.openSkills}</Link></p>
+   <p><Link prefetch={false} className="btn secondary" href={withOrg("/role-skills")}>{c.openSkills}</Link>{org&&<> <LocalizedContent><Link prefetch={false} className="btn secondary" href="/growth/mobility">Movilidad interna</Link></LocalizedContent></>}</p>
   </section>
   <section className="card" aria-labelledby="employability"><h2 id="employability">{c.employability}</h2><p className="muted">{c.employabilityNote}</p>
    {evidence.hasEvidence?<ul>{evidence.skills.length>0&&<li>{c.skillsMastered}: {evidence.skills.map(s=>t(s)).join(" · ")}</li>}<li>{fill(c.labsMastered,evidence.labsMastered)}</li>{org&&<li>{fill(c.milestonesDone,evidence.milestonesDone)}</li>}</ul>:<p>{c.noEvidence}</p>}

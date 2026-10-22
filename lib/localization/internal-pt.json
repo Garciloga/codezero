@@ -103,5 +103,6 @@
   "extraRoles": "Funções adicionais",
   "addRole": "Atribuir função adicional",
   "removeRole": "Retirar função adicional",
-  "roleExplain": "Colaboradores podem combinar responsabilidades sem acesso de proprietário. A negação explícita prevalece."
+  "roleExplain": "Colaboradores podem combinar responsabilidades sem acesso de proprietário. A negação explícita prevalece.",
+  "academicDesc": "Cursos em rascunho, revisão com regra de quatro olhos, aprovação e versões publicadas."
 }

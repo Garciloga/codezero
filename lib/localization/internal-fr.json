@@ -103,5 +103,6 @@
   "extraRoles": "Rôles supplémentaires",
   "addRole": "Attribuer un rôle supplémentaire",
   "removeRole": "Retirer un rôle supplémentaire",
-  "roleExplain": "Les collaborateurs peuvent cumuler des responsabilités sans droits de propriétaire. Un refus explicite prévaut."
+  "roleExplain": "Les collaborateurs peuvent cumuler des responsabilités sans droits de propriétaire. Un refus explicite prévaut.",
+  "academicDesc": "Cours en brouillon, revue à quatre yeux, approbation et versions publiées."
 }

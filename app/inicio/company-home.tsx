@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LocalizedContent from '../components/localization/server';
+import EnterpriseHomePersonalizer from '../components/enterprise-home-personalizer';
 import {progressByGroup, returnSummary} from '../../lib/home-dashboard';
 import type {TeamPerson} from './manager-home';
 
@@ -33,6 +34,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
 
   return (
     <LocalizedContent>
+      <EnterpriseHomePersonalizer view="company" organizationId={data.base}>
       <section className="inicio-hero" aria-label="Resumen de la empresa">
         <div className="inicio-hero-main">
           <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
@@ -55,7 +57,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
           ) : limit ? (
             <>
               <h2>{`${used} de ${limit} en uso`}</h2>
-              <div className="inicio-bar" role="img" aria-label={`${used} de ${limit} licencias en uso`}><i style={{width: `${seatPct}%`}}/></div>
+              <div className="inicio-bar" role="progressbar" aria-label={`${used} de ${limit} licencias en uso`} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={Math.min(used,limit)}><i style={{width: `${seatPct}%`}}/></div>
               <p className="inicio-muted">{data.contract?.plan_name ?? 'Plan de equipo'}{renews ? ` · vigente hasta el ${renews}` : ''}</p>
             </>
           ) : (
@@ -77,7 +79,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
       </div>
 
       <div className="inicio-row">
-        <section className="inicio-card wide" aria-labelledby="puestos-title">
+        <section className="inicio-card wide gx-enterprise-role-progress" aria-labelledby="puestos-title">
           <h2 id="puestos-title">Avance por puesto</h2>
           {groups.length ? groups.map(g => (
             <div className="inicio-meter" key={g.name}>
@@ -89,7 +91,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
             </div>
           )) : <p className="inicio-empty">Todavía no hay personas en la empresa.</p>}
         </section>
-        <section className="inicio-card" aria-labelledby="atajos-title">
+        <section className="inicio-card gx-enterprise-quick-links" aria-labelledby="atajos-title">
           <h2 id="atajos-title">Accesos rápidos</h2>
           <ul className="inicio-list">
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/people'}><span style={{fontWeight: 600}}>Personas</span><small>Directorio y avance individual</small></Link></li>
@@ -100,7 +102,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
         </section>
       </div>
 
-      <section className="inicio-card" aria-labelledby="retorno-title" style={{gap: 22}}>
+      <section className="inicio-card gx-enterprise-impact" aria-labelledby="retorno-title" style={{gap: 22}}>
         <div className="inicio-card-head">
           <div className="inicio-stack">
             <span className="inicio-next-label">Reporte de retorno</span>
@@ -128,6 +130,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
           </div>
         </div>
       </section>
+      </EnterpriseHomePersonalizer>
     </LocalizedContent>
   );
 }

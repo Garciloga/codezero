@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Garciloga",
     short_name: "Garciloga",
-    description: "Formación por puesto · procesos, herramientas y decisiones",
+    description: "Workforce Development & Skills Intelligence Suite · suite modular de desarrollo profesional y competencias",
     id: "/dashboard",
     start_url: "/dashboard",
     scope: "/",
