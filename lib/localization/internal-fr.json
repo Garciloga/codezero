@@ -11,7 +11,7 @@
   "teamModule": "Utilisateurs et autorisations",
   "teamDesc": "Invitations et révocations : propriétaire uniquement.",
   "supportModule": "Assistance",
-  "supportDesc": "La migration des accès de l’ancien support reste à effectuer.",
+  "supportDesc": "Tickets, conversations, priorités et résolution.",
   "csModule": "Réussite client",
   "salesModule": "Ventes",
   "marketingModule": "Marketing",
@@ -104,5 +104,9 @@
   "addRole": "Attribuer un rôle supplémentaire",
   "removeRole": "Retirer un rôle supplémentaire",
   "roleExplain": "Les collaborateurs peuvent cumuler des responsabilités sans droits de propriétaire. Un refus explicite prévaut.",
-  "academicDesc": "Cours en brouillon, revue à quatre yeux, approbation et versions publiées."
+  "academicDesc": "Cours en brouillon, revue à quatre yeux, approbation et versions publiées.",
+  "csDesc": "Plans de suivi client et alertes de fidélisation.",
+  "salesDesc": "Prospects, suivi et étapes commerciales.",
+  "marketingDesc": "Campagnes, canaux, calendrier et résultats.",
+  "auditDesc": "Historique des opérations, responsables et traçabilité."
 }

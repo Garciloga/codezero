@@ -13,13 +13,13 @@ export default async function InternalHome(){
  const cards=[
   {permission:'finance.view',href:'/internal/finance',title:t.financeModule,detail:t.financeDesc},
   {permission:'staff.view',href:'/internal/team',title:t.teamModule,detail:t.teamDesc},
-  {permission:'support.view',href:'',title:t.supportModule,detail:t.supportDesc},
-  {permission:'cs.view',href:'',title:t.csModule,detail:t.modulePending},
-  {permission:'sales.view',href:'',title:t.salesModule,detail:t.modulePending},
-  {permission:'marketing.view',href:'',title:t.marketingModule,detail:t.modulePending},
+  {permission:'support.view',href:'/internal/support',title:t.supportModule,detail:t.supportDesc},
+  {permission:'cs.view',href:'/internal/cs',title:t.csModule,detail:t.csDesc},
+  {permission:'sales.view',href:'/internal/sales',title:t.salesModule,detail:t.salesDesc},
+  {permission:'marketing.view',href:'/internal/marketing',title:t.marketingModule,detail:t.marketingDesc},
   {permission:'academic.view',href:process.env.GARCILOGA_COURSE_EDITOR==='1'?'/internal/academic/courses':'',title:t.academicModule,detail:process.env.GARCILOGA_COURSE_EDITOR==='1'?t.academicDesc:t.modulePending},
   {permission:'engineering.view',href:'/internal/operations',title:t.engineeringModule,detail:t.engineeringDesc},
-  {permission:'security.audit',href:'',title:t.auditModule,detail:t.modulePending}
+  {permission:'security.audit',href:'/internal/audit',title:t.auditModule,detail:t.auditDesc}
  ] as const;
  return <main className="wrap"><div className="nav"><div><span className="pill">{t.internal}</span><h1>{t.center}</h1><p className="muted">{t.homeIntro}</p></div><a className="btn secondary" href="/dashboard">{t.myAccount}</a></div>
  {access.owner&&<section className="card"><h2>{t.commandCenter}</h2><p>{t.commandCenterDesc}</p><a className="btn" href="/internal/command-center">{t.openCommandCenter}</a></section>}
