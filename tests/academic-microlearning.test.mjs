@@ -30,7 +30,8 @@ test("resuelve el siguiente caso pendiente y no infla cobertura con duplicados",
   assert.deepEqual(once.map(item => item.skill), ["communication", "apis", "python"]);
   assert.equal(once.find(item => item.skill === "apis").sampleId, "api-12");
   assert.equal(once.find(item => item.skill === "apis").explored, 1);
-  assert.equal(once.find(item => item.skill === "python").mode, "reinforce");
+  assert.equal(once.find(item => item.skill === "python").mode, "explore");
+  assert.equal(once.find(item => item.skill === "python").sampleId, "python-error");
 });
 
 test("rechaza puestos y límites inválidos; recomendaciones no contienen notas", () => {
