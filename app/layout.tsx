@@ -13,6 +13,7 @@ import "./f6-mobile-shell-20261022.css";
 import "./theme-schedule-android-20261022.css";
 import "./focus-mode-20261022.css";
 import "./design-system-20261022.css";
+import "./executive-design-20261022.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
@@ -53,7 +54,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F1F6F3" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F5F0" },
     { media: "(prefers-color-scheme: dark)", color: "#0B1512" },
   ],
 };

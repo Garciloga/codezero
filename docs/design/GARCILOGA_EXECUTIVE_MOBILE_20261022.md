@@ -30,3 +30,10 @@ La opción **Garciloga Executive (opción 1)** es la referencia visual obligator
 5. Todo se mantiene **DRAFT**; sin merge a main, sin modificación de PR #76, producción, Stripe Live ni Supabase prod hasta aprobación y QA.
 
 Este lote es preparación técnica visual de los clientes móviles, **no despliegue** ni implementación de todo el dashboard Executive.
+
+## Web · implementación (rama `ccr-e366edc4-hib87z`, sin desplegar)
+- Integrada la rama `feat/mobile-executive-android-ios-20261022` para compartir `mobile/shared/executive-tokens.json`.
+- `app/executive-design-20261022.css` (última capa): canvas marfil con degradado a `canvasLightEnd`, tarjetas `cardLight`, bordes `borderLight`, sidebar `ink`; oscuro con `canvasDark`/`cardDark`/`borderDark` y acción `actionDark`. La paleta personalizada del usuario sigue teniendo prioridad.
+- `lib/vivo-design.ts` (base, manifiesto e imágenes sociales) y el acento verde por defecto (`lib/user-appearance.ts`: claro `#09634D`, oscuro `#73D5BF` con texto `#0E2A22`) alineados; barra del navegador/sistema `#F6F5F0` / `#0B1512`.
+- `tests/executive-web.test.mjs`: igualdad web ↔ tokens compartidos y contraste WCAG AA (texto, texto secundario, botones y sidebar) en claro y oscuro.
+- Verificación visual con el CSS compilado real en Chromium: 1280, 390 y 320 px, claro y oscuro. Pendiente: QA autenticado por rol, tablet y Android físico con APK nuevo.
