@@ -103,5 +103,6 @@
   "extraRoles": "Additional roles",
   "addRole": "Assign additional role",
   "removeRole": "Remove additional role",
-  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence."
+  "roleExplain": "Staff can combine responsibilities without owner privileges. Explicit permission denials take precedence.",
+  "academicDesc": "Draft courses, four-eyes review, approval and published versions."
 }

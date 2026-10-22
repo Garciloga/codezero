@@ -17,7 +17,7 @@ export default async function InternalHome(){
   {permission:'cs.view',href:'',title:t.csModule,detail:t.modulePending},
   {permission:'sales.view',href:'',title:t.salesModule,detail:t.modulePending},
   {permission:'marketing.view',href:'',title:t.marketingModule,detail:t.modulePending},
-  {permission:'academic.view',href:'',title:t.academicModule,detail:t.modulePending},
+  {permission:'academic.view',href:process.env.GARCILOGA_COURSE_EDITOR==='1'?'/internal/academic/courses':'',title:t.academicModule,detail:process.env.GARCILOGA_COURSE_EDITOR==='1'?t.academicDesc:t.modulePending},
   {permission:'engineering.view',href:'/internal/operations',title:t.engineeringModule,detail:t.engineeringDesc},
   {permission:'security.audit',href:'',title:t.auditModule,detail:t.modulePending}
  ] as const;
