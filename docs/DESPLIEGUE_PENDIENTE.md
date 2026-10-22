@@ -9,7 +9,9 @@ Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha
 3. PR #194 (`feat/academic-microlearning-review-20261022`): Bloque 2 completo (AC-01 a AC-08) y división del catálogo de traducciones.
 4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1, B3.2 (planes de formación), B3.3 (academias privadas), B3.4 (competencias validadas), B3.5 (credenciales internas), B3.6 (feedback y mentorías), B3.7 (sucesión y partners) y B3.8 (impacto y retorno).
 
-Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`. Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
+5. PR #196 (`feat/roadmap-b4-differentiators-20261022`): Bloque 4 (SkillProof, Career GPS, Mission Control, Team Radar y Scenario Studio). Sin migraciones.
+
+Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`, `lib/localization/section.ts` y `scripts/localization-sections.mjs` (#194 y #196 agregan rutas al catálogo `focus`), y la línea de enlaces de `app/teams/[organizationId]/skills/page.tsx` (#195 y #196). Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
 
 ## 2. Migraciones de Supabase (en este orden; primero QA con rollback)
 
@@ -63,6 +65,7 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - `/teams/[org]/credentials`: definir, otorgar a otra persona, renovar y revocar; comprobar el aviso en «Tareas y avisos» y que `credentials.reminders` aparece en `/internal/operations`.
 - `/teams/[org]/feedback`: 360° con 3 colegas (ver que con 2 respuestas no se muestran), compartir con el manager y verlo desde su cuenta; proponer y aceptar una mentoría.
 - `/teams/[org]/succession`: crear puesto, nominar, aceptar desde la cuenta candidata y ver la banca; marcar un partner y comprobar qué ve en la academia.
+- `/diferenciadores`: misiones, desglose de SkillProof, comparación de puesto; `/diferenciadores/escenarios`; `/teams/[org]/radar` con menos y con más de 5 personas.
 - `/teams/[org]/impact`: crear un estudio, capturar los cuatro valores y revisar que el método y el retorno coincidan con un cálculo a mano.
 - Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
 
