@@ -1,0 +1,65 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import LocalizedContent from '../../../components/localization/server';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {impact,methodText,type Measure,type Study} from '../../../../lib/impact-study';
+export const dynamic='force-dynamic';
+const ERRORS:Record<string,string>={INVALID_STUDY:'Revisa el estudio: nombre y métrica (3+), unidad, dirección, etiquetas de periodo (3+) y montos no negativos.',INVALID_MEASURE:'Captura un promedio numérico, un tamaño de muestra entero (1 o más) y la fuente (5 a 500 caracteres).',INVALID_PLAN:'Ese plan de formación no es de esta empresa.',NOT_FOUND:'No encontramos el estudio.',FORBIDDEN:'Solo owner o admin gestionan los estudios de impacto.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
+const COHORT={trained:'Grupo formado',comparison:'Grupo de comparación (opcional)'} as const;
+
+/** B3.8 · Impacto y retorno con línea base: valores agregados, método explícito y límites visibles. */
+export default async function Impact({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|undefined>>}){
+ if(!workspaceEnabled())notFound();
+ const {organizationId:org}=await params;if(!isUuid(org))notFound();
+ const session=await workspaceUser();if(!session)redirect('/login');
+ const q=await searchParams,admin=createAdminSupabase();
+ const own=await admin.from('organization_memberships').select('role,member_kind,active').eq('organization_id',org).eq('user_id',session.user.id).maybeSingle();
+ if(own.error||!own.data?.active||!['owner','admin'].includes(own.data.role)||own.data.member_kind!=='employee')redirect(`/teams/${org}`);
+ const [studies,plans]=await Promise.all([
+  admin.from('impact_studies').select('*').eq('organization_id',org).is('archived_at',null).order('created_at',{ascending:false}),
+  admin.from('training_plans').select('id,name').eq('organization_id',org).order('name'),
+ ]);
+ if(studies.error||plans.error)throw Error('IMPACT_UNAVAILABLE');
+ const current=(studies.data??[]).find(s=>s.id===q.s)??null;
+ const measures=current?((await admin.from('impact_measurements').select('cohort,period,mean,sample_size,source,recorded_at').eq('study_id',current.id)).data??[]):[];
+ const study:Study|null=current?{metric:current.metric,unit:current.unit,better:current.better,training_cost:current.training_cost===null?null:Number(current.training_cost),value_per_unit:current.value_per_unit===null?null:Number(current.value_per_unit),currency:current.currency}:null;
+ const result=study?impact(study,measures.map(m=>({...m,mean:Number(m.mean)})) as Measure[]):null;
+ const v=current??{name:'',metric:'',unit:'',better:'lower',training_plan_id:'',baseline_label:'',after_label:'',training_cost:'',value_per_unit:'',currency:'MXN',method_notes:''};
+ const hidden=(n:string,val:string)=><input type="hidden" name={n} value={val}/>;
+ return <LocalizedContent><main className="wrap"><span className="pill">Impacto</span><h1>Impacto y retorno de la formación</h1>
+  <p>Compara una métrica de negocio antes y después de la formación, con un grupo de comparación si lo tienes. Solo se capturan promedios y tamaños de muestra con su fuente, nunca datos por persona. El resultado muestra su método y sus límites para que cualquiera pueda recalcularlo.</p>
+  {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
+  <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p>Aún no hay estudios.</p>}
+   {current&&<p><Link prefetch={false} href={`/teams/${org}/impact`}>Nuevo estudio</Link></p>}</section>
+  {current&&study&&result&&<section className="card"><h2>{current.name}</h2>
+   {result.ready?<><p><strong>Mejora:</strong> {result.improvement} {study.unit}{result.percent!==null?` (${result.percent}% frente a la línea base)`:''} · método: {result.method==='difference_in_differences'?'diferencia en diferencias':'antes y después'}</p>
+    {result.benefit!==null&&<p><strong>Beneficio estimado:</strong> {result.benefit.toLocaleString('es-MX')} {study.currency}{result.roi!==null?` · retorno ${result.roi}%`:''}</p>}</>:null}
+   <p className="muted">{methodText(study,result)}</p>
+   <ul>{result.caveats.map(c=><li key={c}>{c}</li>)}</ul>
+   {current.training_plan_id&&<p><Link prefetch={false} href={`/teams/${org}/plans/${current.training_plan_id}`}>Ver avance del plan de formación</Link></p>}
+   <h3>Valores agregados</h3>{(['trained','comparison'] as const).map(cohort=><fieldset key={cohort}><legend>{COHORT[cohort]}</legend>{(['baseline','after'] as const).map(period=>{const m=measures.find(x=>x.cohort===cohort&&x.period===period);return <form key={period} method="post" action="/api/teams/impact" style={{marginBottom:12}}>
+    {hidden('organization_id',org)}{hidden('study_id',current.id)}{hidden('cohort',cohort)}{hidden('period',period)}
+    <p><strong>{period==='baseline'?current.baseline_label:current.after_label}</strong>{m?` · registrado ${m.recorded_at.slice(0,10)}`:''}</p>
+    <label>Promedio ({current.unit})<input name="mean" inputMode="decimal" required defaultValue={m?String(m.mean):''}/></label>
+    <label>Casos medidos<input name="sample_size" type="number" min={1} required defaultValue={m?.sample_size??''}/></label>
+    <label>Fuente (sistema, reporte o periodo)<input name="source" required minLength={5} maxLength={500} defaultValue={m?.source??''}/></label>
+    <button className="btn secondary" name="action" value="measure">Guardar valor</button>{m&&<> <button className="btn secondary" name="action" value="remove">Quitar</button></>}</form>;})}</fieldset>)}
+  </section>}
+  <form className="card" method="post" action="/api/teams/impact"><h2>{current?'Editar estudio':'Nuevo estudio'}</h2>{hidden('organization_id',org)}{hidden('action','save')}{current&&hidden('study_id',current.id)}
+   <label>Nombre<input name="name" required minLength={3} maxLength={120} defaultValue={v.name}/></label>
+   <label>Métrica de negocio<input name="metric" required minLength={3} maxLength={120} defaultValue={v.metric} placeholder="Tiempo medio de resolución de tickets"/></label>
+   <label>Unidad<input name="unit" required maxLength={30} defaultValue={v.unit} placeholder="horas"/></label>
+   <label>¿Qué es mejor?<select name="better" defaultValue={v.better}><option value="lower">Que baje</option><option value="higher">Que suba</option></select></label>
+   <label>Plan de formación evaluado (opcional)<select name="training_plan_id" defaultValue={v.training_plan_id??''}><option value="">Sin plan</option>{(plans.data??[]).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+   <label>Periodo base<input name="baseline_label" required minLength={3} maxLength={80} defaultValue={v.baseline_label} placeholder="Ago–sep 2026"/></label>
+   <label>Periodo posterior<input name="after_label" required minLength={3} maxLength={80} defaultValue={v.after_label} placeholder="Nov–dic 2026"/></label>
+   <label>Costo total de la formación (opcional)<input name="training_cost" inputMode="decimal" defaultValue={v.training_cost===null?'':String(v.training_cost)}/></label>
+   <label>Valor de una unidad de mejora por caso (opcional)<input name="value_per_unit" inputMode="decimal" defaultValue={v.value_per_unit===null?'':String(v.value_per_unit)}/></label>
+   <label>Moneda<input name="currency" maxLength={3} pattern="[A-Za-z]{3}" defaultValue={v.currency}/></label>
+   <label>Notas de método (cómo se eligieron grupos y periodos)<textarea name="method_notes" rows={3} maxLength={3000} defaultValue={v.method_notes??''}/></label>
+   <button className="btn">Guardar estudio</button></form>
+  <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+ </main></LocalizedContent>;
+}
