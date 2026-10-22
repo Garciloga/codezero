@@ -163,7 +163,7 @@ export default function VivoShell({
         ["Mentorías", "/mentoring", "people"],
       ],
     },
-    {title:"COMPLEMENTOS",items:[["Programación · ruta técnica","/technical-addon","learning"],["Módulos opcionales","/modules","learning"]]},
+    {title:"COMPLEMENTOS",items:[["Mis oportunidades","/oportunidades","task"],["Programación · ruta técnica","/technical-addon","learning"],["Módulos opcionales","/modules","learning"]]},
     ...(team
       ? [
           {

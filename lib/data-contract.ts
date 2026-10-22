@@ -31,6 +31,7 @@ const RULES:Rule[]=[
  {match:/^public\.course_editorial_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.workshops$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.workshop_participants$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.opportunity_(profiles|records)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.practice_review_events$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.review}},
  {match:/^public\.(impact_studies|impact_measurements)$/,c:{domain:'analytics',pii:'none',role:'truth',retention:R.company}},
  {match:/^public\.(succession_roles|succession_candidates)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
