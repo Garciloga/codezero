@@ -57,7 +57,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
           ) : limit ? (
             <>
               <h2>{`${used} de ${limit} en uso`}</h2>
-              <div className="inicio-bar" role="img" aria-label={`${used} de ${limit} licencias en uso`}><i style={{width: `${seatPct}%`}}/></div>
+              <div className="inicio-bar" role="progressbar" aria-label={`${used} de ${limit} licencias en uso`} aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}><i style={{width: `${seatPct}%`}}/></div>
               <p className="inicio-muted">{data.contract?.plan_name ?? 'Plan de equipo'}{renews ? ` · vigente hasta el ${renews}` : ''}</p>
             </>
           ) : (
