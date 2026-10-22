@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LocalizedContent from '../components/localization/server';
+import EnterpriseHomePersonalizer from '../components/enterprise-home-personalizer';
 import {
   PERSON_STATUS_LABELS, assignedProgressSummary, competencyHeatmap, oneOnOneScript, personStatus, sortByAttention, statusCounts,
 } from '../../lib/home-dashboard';
@@ -48,6 +49,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
 
   return (
     <LocalizedContent>
+      <EnterpriseHomePersonalizer view="manager" organizationId={data.base}>
       <section className="inicio-hero" aria-label="Resumen del equipo">
         <div className="inicio-hero-main">
           <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
@@ -79,7 +81,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
           </div>
         </div>
         {people.length ? (
-          <div className="inicio-table">
+          <div className="inicio-table" role="region" aria-label="Tabla de personas y avance, desplazable horizontalmente" tabIndex={0}>
             <table>
               <thead><tr><th scope="col">Persona</th><th scope="col">Puesto</th><th scope="col">Avance</th><th scope="col">Estado</th><th scope="col">Pendiente</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>
@@ -106,7 +108,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
       </section>
 
       <div className="inicio-row">
-        <section className="inicio-card wide" aria-labelledby="calor-title">
+        <section className="inicio-card wide gx-enterprise-heatmap" aria-labelledby="calor-title">
           <h2 id="calor-title">Mapa de calor de brechas</h2>
           <p className="inicio-muted">Nivel validado multiplicado por 25 para mostrarlo de 0 a 100. El color describe el nivel; las brechas se comparan contra el perfil esperado en la matriz anterior.</p>
           {heat.names.length ? (
@@ -146,7 +148,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
         </section>
       </div>
 
-      <section id="guion-1a1" className="inicio-row" aria-label="Guion para tu próximo 1:1" style={{scrollMarginTop: 90}}>
+      <section id="guion-1a1" className="inicio-row gx-enterprise-coaching" aria-label="Guion para tu próximo 1:1" style={{scrollMarginTop: 90}}>
         <div className="inicio-card wide">
           {focus && script ? (
             <>
@@ -184,6 +186,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
           </div>
         )}
       </section>
+      </EnterpriseHomePersonalizer>
     </LocalizedContent>
   );
 }

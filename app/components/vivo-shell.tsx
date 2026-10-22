@@ -17,6 +17,7 @@ import NotificationBell from './notification-bell';
 import PageMotion from './page-motion';
 import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
+import NavigationSearch from "./navigation-search";
 const publicHeaderPaths = ["/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news"];
 type Organization = {
   organization_id: string;
@@ -217,6 +218,7 @@ export default function VivoShell({
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/></Link>
+          <div className="vivo-search-slot"><NavigationSearch groups={groups}/></div>
           <div className="vivo-mobile-header-actions"><NotificationBell/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
