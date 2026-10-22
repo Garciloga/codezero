@@ -65,11 +65,11 @@ export async function generateMetadata() { return translatedMetadata({
     default: "Garciloga",
     template: "%s · Garciloga",
   },
-  description: "Workforce Development & Skills Intelligence Suite · suite modular de desarrollo profesional y competencias",
+  description: "Garciloga 360° · Workforce Development & Skills Intelligence Suite. Suite SaaS modular de desarrollo y evaluación de competencias profesionales por puesto.",
   applicationName: "Garciloga",
   openGraph: {
     title: "Garciloga",
-    description: "Aprende, practica y decide: construye tu camino profesional con Garciloga.",
+    description: "Garciloga 360°: formación profesional por puesto, práctica y seguimiento de competencias para personas y equipos.",
     type: "website",
     locale: "es_MX",
   },
