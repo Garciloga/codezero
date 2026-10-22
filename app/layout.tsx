@@ -9,6 +9,7 @@ import "./orbit-premium-dashboard-20261021.css";
 import "./mobile-vertical-safearea-20261022.css";
 import "./enfoque-experience.css";
 import "./mobile-nav-breathing-20261022.css";
+import "./navigation-search.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
