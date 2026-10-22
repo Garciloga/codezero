@@ -196,6 +196,7 @@ export default function VivoShell({
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/></Link>
+          <div className="vivo-mobile-header-actions"><NotificationBell/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
             title={desktopCompact ? "Expandir menú" : "Compactar menú"}
@@ -236,7 +237,7 @@ export default function VivoShell({
               }
             }}
           >
-            <summary>Menú de Garciloga</summary>
+            <summary aria-label="Menú de Garciloga"><span className="vivo-mobile-menu-short">Menú</span><span className="vivo-mobile-menu-long">Menú de Garciloga</span></summary>
             <nav aria-label="Navegación de Garciloga" onClick={event => {
               if (matchMedia("(max-width:900px)").matches &&
                   (event.target as Element).closest("a") && menu.current) menu.current.open = false;
@@ -263,6 +264,11 @@ export default function VivoShell({
                   })}
                 </details>
               ))}
+              <div className="vivo-mobile-menu-account">
+                <span translate="no">{name}</span>
+                <small>{org ? org.name + " · " : ""}{plan.charAt(0).toUpperCase() + plan.slice(1)}</small>
+              </div>
+              <div className="vivo-mobile-menu-language"><LanguageSelector id="codezero-language-mobile"/></div>
             </nav>
           </details>
           <div className="vivo-account">
