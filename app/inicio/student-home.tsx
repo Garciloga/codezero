@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type {CSSProperties} from 'react';
 import LocalizedContent from '../components/localization/server';
 import Radar from './radar';
 
@@ -30,6 +31,9 @@ function when(iso: string) {
 
 export default function StudentHome({data,evidence,translate=(s:string)=>s}: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
   const graded = data.competencies.filter(c => c.count >= 3);
+  const routePercent = typeof data.position?.percent === 'number' && Number.isFinite(data.position.percent)
+    ? Math.max(0, Math.min(100, data.position.percent)) : null;
+  const focusCompetencies = graded.slice().sort((a,b) => b.level - a.level).slice(0,4);
   return (
     <LocalizedContent>
       <section className="inicio-hero" aria-label="Resumen de hoy">
@@ -74,6 +78,61 @@ export default function StudentHome({data,evidence,translate=(s:string)=>s}: {da
           )}
         </div>
       </section>
+
+      <div className="orbit-summary-grid" aria-label="Tu espacio de aprendizaje">
+        <section className="orbit-panel orbit-progress-panel" aria-labelledby="orbit-progress-title">
+          <div className="orbit-panel-head">
+            <h2 id="orbit-progress-title">Avance de mi ruta</h2>
+            <Link prefetch={false} href={data.position?.nextHref ?? data.pickPositionHref}>Ver ruta <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className="orbit-progress-body">
+            <div className="orbit-progress-ring" role="img"
+              aria-label={routePercent === null ? 'Avance no disponible' : `${routePercent}% de lecciones completadas`}
+              style={{'--orbit-percent': `${routePercent ?? 0}%`} as CSSProperties}>
+              <span>{routePercent === null ? '—' : `${routePercent}%`}</span>
+            </div>
+            <div className="orbit-progress-details">
+              <strong>{data.position?.title ?? 'Tu próxima ruta'}</strong>
+              <span>{data.position?.done === null || !data.position
+                ? 'Empieza a crear tu trayectoria profesional'
+                : `${data.position.done} de ${data.position.total} lecciones completadas`}</span>
+              <Link prefetch={false} href={data.position?.nextHref ?? data.pickPositionHref}>
+                {data.position ? 'Continuar aprendizaje' : 'Explorar programas'} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section className="orbit-panel orbit-shortcuts-panel" aria-labelledby="orbit-shortcuts-title">
+          <div className="orbit-panel-head"><h2 id="orbit-shortcuts-title">Accesos rápidos</h2></div>
+          <nav className="orbit-quicklinks" aria-label="Accesos rápidos a módulos de formación">
+            <Link prefetch={false} href={data.pickPositionHref}><span aria-hidden="true">◎</span>Mi ruta</Link>
+            <Link prefetch={false} href="/weekly-cases"><span aria-hidden="true">◇</span>Retos</Link>
+            <Link prefetch={false} href="/competencies"><span aria-hidden="true">◈</span>Competencias</Link>
+            <Link prefetch={false} href="/certificates"><span aria-hidden="true">✧</span>Certificados</Link>
+          </nav>
+          <p className="orbit-panel-note">Aprende, demuestra y conserva tus evidencias.</p>
+        </section>
+        <section className="orbit-panel orbit-skills-panel" aria-labelledby="orbit-skills-title">
+          <div className="orbit-panel-head">
+            <h2 id="orbit-skills-title">Mis competencias</h2>
+            <Link prefetch={false} href="/competencies">Ver todas <span aria-hidden="true">↗</span></Link>
+          </div>
+          {focusCompetencies.length ? (
+            <ul className="orbit-skills-list">
+              {focusCompetencies.map(c => (
+                <li key={c.name}>
+                  <div className="orbit-skill-name"><span>{translate(c.name)}</span><strong>{c.level}/4</strong></div>
+                  <div className="orbit-skill-bar" role="img" aria-label={`${translate(c.name)}: nivel ${c.level} de 4`}>
+                    <span style={{width: `${Math.max(0, Math.min(4, c.level)) * 25}%`}}/>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="orbit-panel-note">Tus niveles aparecerán al reunir evidencias revisadas. No se muestra un avance estimado.</p>
+          )}
+        </section>
+      </div>
 
       {evidence}
       <div className="inicio-kpis">
