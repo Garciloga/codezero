@@ -307,7 +307,7 @@ html[data-design="vivo"] .inicio-page .inicio-hero .inicio-chip {
   background: color-mix(in srgb, #fff 10%, transparent);
   border: 1px solid color-mix(in srgb, #fff 14%, transparent);
 }
-html[data-design="vivo"] .inicio-page .inicio-hero :is(.inicio-btn,.inicio-btn:not(.ghost)) {
+html[data-design="vivo"] .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
   background: var(--vivo-primary);
   color: var(--user-accent-foreground, #fff) !important;
 }
