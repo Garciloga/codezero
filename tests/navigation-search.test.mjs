@@ -35,3 +35,16 @@ test("style follows appearance tokens, touch targets, reduced motion, and safe-a
   assert.match(css,/safe-area-inset-top/);
   assert.match(css,/prefers-reduced-motion/);
 });
+
+test("search coexists with the F6 compact mobile header at 320px",()=>{
+  assert.match(shell,/className="vivo-search-slot"><NavigationSearch groups=\{groups\}/);
+  assert.match(css,/grid-template-columns:minmax\(0,1fr\) 44px 44px auto/);
+  assert.match(css,/max-width:360px/);
+  assert.match(css,/max-width:min\(31vw,110px\)/);
+});
+test("dialog escapes the sidebar stacking context and advertises its shortcut",()=>{
+  assert.match(search,/createPortal\(/);
+  assert.match(search,/, document\.body\)/);
+  assert.match(search,/aria-keyshortcuts="Control\+K Meta\+K"/);
+  assert.match(search,/requestAnimationFrame\(\(\)=>trigger\.current\?\.focus\(\)\)/);
+});
