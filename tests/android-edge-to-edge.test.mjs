@@ -19,6 +19,7 @@ test('native toolbar, offline panel and progress have separate insets', () => {
   assert.match(source, /setMargins\(bars\.left, bars\.top \+ toolbarHeight, bars\.right, maxOf\(bars\.bottom, keyboard\)\)/);
   assert.match(source, /setMargins\(bars\.left, bars\.top \+ toolbarHeight, bars\.right, 0\)/);
   assert.match(source, /setMargins\(bars\.left, bars\.top, bars\.right, 0\)/);
+  assert.match(source, /\(launchPanel\.layoutParams as FrameLayout\.LayoutParams\)[\s\S]*?setMargins\(bars\.left, bars\.top \+ toolbarHeight, bars\.right, maxOf\(bars\.bottom, keyboard\)\)/);
   assert.match(source, /root\.requestApplyInsets\(\)/);
 });
 
