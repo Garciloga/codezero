@@ -81,8 +81,11 @@ export default async function Inicio({searchParams}: PageProps) {
   let content: React.ReactNode = null;
 
   if (view === 'alumno') {
-    const data = await studentData(user.id, orgId, firstName, hello, dateLabel);
-    const insight=await loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters);
+    // Independent reads run together: reduce dashboard time-to-first-byte.
+    const [data, insight] = await Promise.all([
+      studentData(user.id, orgId, firstName, hello, dateLabel),
+      loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters),
+    ]);
     content = <><ReadingResume userId={user.id}/><StudentHome translate={translate} data={data} evidence={<EvidencePanel data={insight} view="alumno" filters={filters} base={base} locale={pageLocale}/>}/></>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);

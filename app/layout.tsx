@@ -3,6 +3,8 @@ import "./globals.css";
 import "./motion-quality.css";
 import "./workspace-layout.css";
 import "./roadmap-visual-quality.css";
+import "./orbit-garciloga-20261021.css";
+import "./orbit-visible-mobile-20261021.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
