@@ -47,12 +47,19 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
     const onShortcut=(event:globalThis.KeyboardEvent)=>{
       if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==="k"){
         event.preventDefault();
-        setOpen(previous=>!previous);
+        if(open){
+          setOpen(false);
+          setQuery("");
+          setSelected(0);
+          requestAnimationFrame(()=>trigger.current?.focus());
+        }else{
+          setOpen(true);
+        }
       }
     };
     window.addEventListener("keydown",onShortcut);
     return ()=>window.removeEventListener("keydown",onShortcut);
-  },[]);
+  },[open]);
   useEffect(()=>{
     if(!open)return;
     input.current?.focus();
