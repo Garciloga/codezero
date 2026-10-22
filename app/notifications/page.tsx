@@ -3,12 +3,13 @@ import {redirect} from 'next/navigation';
 import {loadNotices} from '../../lib/notifications-server';
 import {NOTICE_TYPES} from '../../lib/notification-types';
 import LocalizedContent from '../components/localization/server';
+import StateMessage from '../components/state-message';
 import {actionCenter} from '../../lib/action-center.mjs';
 export default async function Notifications({searchParams}:{searchParams:Promise<{vista?:string}>}){
  const {vista}=await searchParams;
  let d;
  try{d=await loadNotices();}catch{
-  return <LocalizedContent><main className="wrap gx-page"><h1>Avisos</h1><section className="gx-panel" role="alert"><p>No pudimos cargar tus avisos. Inténtalo de nuevo.</p><Link className="gx-button" href="/notifications">Reintentar</Link><Link href="/inicio">Mi Garciloga</Link></section></main></LocalizedContent>;
+  return <LocalizedContent><main className="wrap gx-page"><h1>Avisos</h1><StateMessage kind="error" title="No pudimos cargar tus avisos. Inténtalo de nuevo." actions={[{href:"/notifications",label:"Reintentar"},{href:"/inicio",label:"Mi Garciloga"}]}/></main></LocalizedContent>;
  }
  if(!d)redirect('/login');
  const c=actionCenter(d.notices,vista);
@@ -18,5 +19,5 @@ export default async function Notifications({searchParams}:{searchParams:Promise
  {d.unavailable.length>0&&<section className="gx-panel" role="status"><p>Algunos avisos no están disponibles. Puedes reintentar sin salir de esta página.</p><Link className="gx-text-link" href="/notifications">Reintentar</Link></section>}
  <form action="/api/notifications" method="post"><button className="btn secondary" name="action" value="read_all" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</button></form>
  <div className="notice-list">{c.items.map(n=><article className="card" key={n.id}><span className="pill">{NOTICE_TYPES[n.type]} · {n.read?'Leído':'Sin leer'}</span><h2><Link prefetch={false} href={n.href}>{n.title}</Link></h2><time dateTime={n.at}>{n.at.slice(0,10)}</time>{!n.read&&<form action="/api/notifications" method="post"><input type="hidden" name="id" value={n.id}/><button className="btn secondary" name="action" value="read">Marcar como leído</button></form>}</article>)}</div>
- {!c.items.length&&!d.unavailable.length&&<p>{c.view==='todo'?'No tienes tareas pendientes.':'No hay avisos para mostrar.'}</p>}<Link href="/profile">Preferencias de avisos</Link></main></LocalizedContent>;
+ {!c.items.length&&!d.unavailable.length&&<StateMessage kind="empty" title={c.view==='todo'?'No tienes tareas pendientes.':'No hay avisos para mostrar.'}/>}<Link href="/profile">Preferencias de avisos</Link></main></LocalizedContent>;
 }

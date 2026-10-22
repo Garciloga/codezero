@@ -12,6 +12,7 @@ import "./mobile-nav-breathing-20261022.css";
 import "./f6-mobile-shell-20261022.css";
 import "./theme-schedule-android-20261022.css";
 import "./focus-mode-20261022.css";
+import "./design-system-20261022.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
