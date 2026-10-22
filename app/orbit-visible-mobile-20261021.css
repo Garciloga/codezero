@@ -224,3 +224,22 @@ html[data-design="vivo"] .public-header-inner {
     transition: none !important;
   }
 }
+
+/* Consistent Orbit rail on every authenticated page, without diagonal wallpaper. */
+html[data-design="vivo"] .vivo-shell .vivo-sidebar {
+  background-color: var(--vivo-sidebar);
+  background-image:
+    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--vivo-primary) 14%, transparent), transparent 55%),
+    linear-gradient(170deg, var(--vivo-sidebar), color-mix(in srgb, var(--vivo-sidebar) 82%, #000));
+}
+html[data-design="vivo"] .vivo-shell .vivo-sidebar nav a[aria-current="page"] {
+  background-color: var(--vivo-primary);
+  background-image: none;
+  color: var(--user-accent-foreground,#fff);
+}
+@media(max-width:900px) {
+  html[data-design="vivo"] .vivo-sidebar {
+    box-shadow: none;
+    border-bottom: 1px solid color-mix(in srgb,var(--vivo-primary) 24%,transparent);
+  }
+}
