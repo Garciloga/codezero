@@ -9,6 +9,7 @@ import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
 import SiteVisit from './components/site-visit';
+import ServiceWorkerRegister from './components/service-worker-register';
 import "@fontsource/bricolage-grotesque/latin-ext-700.css";
 import "@fontsource/bricolage-grotesque/latin-ext-800.css";
 import "@fontsource/bricolage-grotesque/latin-700.css";
@@ -82,6 +83,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <SiteVisit/>
+        <ServiceWorkerRegister enabled={process.env.NODE_ENV==='production'&&process.env.GARCILOGA_PWA!=='0'}/>
         <PlatformUsage userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.role!=='owner'}/>
         <LanguageProvider section={section} locale={locale} messages={messages}>
         {support&&<SupportSessionBanner expires={support.expires}/>}
