@@ -12,6 +12,9 @@ import styles from './workspace.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Centro corporativo · Garciloga',robots:{index:false,follow:false}};
 const date=(value:string|null)=>value?new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(value)):'Sin fecha';
+function workspaceQuery(admin:ReturnType<typeof createAdminSupabase>,source:string,columns:string){
+ return admin.from(source).select(columns,{count:'exact'});
+}
 type Props={params:Promise<{module:string}>;searchParams:Promise<{q?:string;status?:string;page?:string;result?:string;ticket?:string}>};
 export default async function Workspace({params,searchParams}:Props){
  const {module}=await params;if(!isWorkspace(module))notFound();
@@ -21,7 +24,7 @@ export default async function Workspace({params,searchParams}:Props){
  const q=String(p.q??'').trim().slice(0,120).replace(/[%_\\]/g,''),status=Object.hasOwn(config.states,p.status??'')?p.status!:'';
  const states=config.states as Record<string,string>,endpoint=`/api/internal/workspaces/${module}`;
  const columns=module==='support'?'id,subject,description,status,priority,updated_at,created_at':module==='sales'?'id,name,stage,source,next_step,next_step_at,expected_mxn_cents,lost_reason,updated_at':module==='audit'?'id,actor_user_id,action,target_type,target_id,created_at':'id,title,body,contact,channel,organization_id,status,due_date,outcome,updated_at';
- let query=admin.from(config.source).select(columns,{count:'exact'}).order(module==='audit'?'created_at':'updated_at',{ascending:false});
+ let query=workspaceQuery(admin,config.source,columns).order(module==='audit'?'created_at':'updated_at',{ascending:false});
  if(module==='cs'||module==='marketing')query=query.eq('module',module);
  if(status)query=query.eq(module==='sales'?'stage':'status',status);
  if(q)query=query.ilike(module==='audit'?'action':module==='support'?'subject':module==='sales'?'name':'title',`%${q}%`);
