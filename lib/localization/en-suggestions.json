@@ -699,5 +699,15 @@
   "Repaso registrado.": "Review recorded.",
   "Marcar como repasado": "Mark as reviewed",
   "Guardando…": "Saving…",
-  "Evento inválido": "Invalid event"
+  "Evento inválido": "Invalid event",
+  "Laboratorios y simulaciones de tu puesto": "Labs and simulations for your role",
+  "Práctica que ya existe en Garciloga, ordenada para este puesto.": "Practice that already exists in Garciloga, organized for this role.",
+  "Practicaste {0} de {1}; dominas {2}.": "You practiced {0} of {1}; you have mastered {2}.",
+  "No pudimos cargar tu avance; puedes practicar igual.": "We could not load your progress; you can still practice.",
+  "Complementa tu evaluación integral por competencias, que solo cambia cuando una persona revisa tus entregables. No es una calificación del puesto ni decide contrataciones.": "It complements your overall competency evaluation, which only changes when a person reviews your deliverables. It is not a role rating and does not decide hiring.",
+  "Simulación": "Simulation",
+  "Ver mi evaluación con revisión humana": "View my human-reviewed evaluation",
+  "Laboratorio": "Lab",
+  "Dominado": "Mastered",
+  "Practicado": "Practiced"
 }

@@ -88,3 +88,10 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 - Migración `20261024100000_situation_simulator_attempts.sql`: solo amplía el tipo permitido. La vista de empresa y la métrica de laboratorios del centro de mando siguen filtrando `tool_lab`.
 - Catálogo i18n: `learning` ahora sigue los imports de sus rutas (fr 163 719 / 230 000 bytes).
 - Pendiente: aplicar ambas migraciones en QA, QA autenticado y prueba de reintentos de red.
+
+## AC-05 / AC-06 · Evaluación integral y laboratorios por puesto (código, sin desplegar)
+
+- Ya existían: rúbrica por competencia con revisión humana (`/role-training/review`), plantillas de entregable por actividad y perfil por puesto (`competencyProfile`). No se duplicaron.
+- Nuevo `lib/role-practice-map.ts`: asigna los 11 laboratorios de herramientas y los 4 escenarios del simulador a los 16 puestos; cada puesto recibe al menos una práctica, sin contenido nuevo.
+- `/role-skills` muestra «Laboratorios y simulaciones de tu puesto» con avance propio (RLS) y enlace a la evaluación con revisión humana. Se presenta como práctica: no califica el puesto ni decide contrataciones.
+- Pendiente: validar con una persona experta las asignaciones puesto↔práctica, QA autenticado y móvil.

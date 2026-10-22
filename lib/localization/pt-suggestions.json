@@ -699,5 +699,15 @@
   "Repaso registrado.": "Revisão registrada.",
   "Marcar como repasado": "Marcar como revisado",
   "Guardando…": "Salvando…",
-  "Evento inválido": "Evento inválido"
+  "Evento inválido": "Evento inválido",
+  "Laboratorios y simulaciones de tu puesto": "Laboratórios e simulações do seu cargo",
+  "Práctica que ya existe en Garciloga, ordenada para este puesto.": "Prática que já existe na Garciloga, organizada para este cargo.",
+  "Practicaste {0} de {1}; dominas {2}.": "Você praticou {0} de {1}; domina {2}.",
+  "No pudimos cargar tu avance; puedes practicar igual.": "Não foi possível carregar seu progresso; você pode praticar mesmo assim.",
+  "Complementa tu evaluación integral por competencias, que solo cambia cuando una persona revisa tus entregables. No es una calificación del puesto ni decide contrataciones.": "Complementa sua avaliação integral por competências, que só muda quando uma pessoa revisa suas entregas. Não é uma nota do cargo nem decide contratações.",
+  "Simulación": "Simulação",
+  "Ver mi evaluación con revisión humana": "Ver minha avaliação com revisão humana",
+  "Laboratorio": "Laboratório",
+  "Dominado": "Dominado",
+  "Practicado": "Praticado"
 }
