@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,type ReactNode} from "react";
 import {useLanguage} from "./localization/provider";
+import FirstVisitGuide from "./first-visit-guide";
 
 type HomeLayout = {progress:boolean;quickLinks:boolean;details:boolean;compact:boolean};
 const DEFAULT:HomeLayout={progress:true,quickLinks:true,details:true,compact:false};
@@ -43,6 +44,7 @@ export default function HomePersonalizer({children}:{children:ReactNode}){
     data-home-details={preferences.details}
     data-home-compact={preferences.compact}>
     <div className="gx-personalize-toolbar">
+      <FirstVisitGuide/>
       <details className="gx-personalize-settings">
         <summary>{words.title}</summary>
         <div className="gx-personalize-options">
