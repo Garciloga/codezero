@@ -15,6 +15,6 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,8000);}catch{return new Response(null,{status:413});}
  const org=String(f.get('organization_id')??''),user=String(f.get('user_id')??''),key=String(f.get('milestone')??''),action=String(f.get('action')??''),note=String(f.get('note')??'').slice(0,500);
  if(!isUuid(org)||!isUuid(user)||!MANUAL_MILESTONE_KEYS.includes(key)||!['confirm','revoke'].includes(action))return new Response(null,{status:400});
- const {error}=await createAdminSupabase().rpc('set_onboarding_milestone',{p_org:org,p_actor:session.user.id,p_user:user,p_key:key,p_confirm:action==='confirm',p_note:note||null});
+ const {error}=await createAdminSupabase().rpc('set_onboarding_milestone_v2',{p_org:org,p_actor:session.user.id,p_user:user,p_key:key,p_confirm:action==='confirm',p_note:note||null});
  return Response.redirect(new URL(`/teams/${org}/onboarding?result=${error?'failed':'saved'}#person-${user}`,process.env.NEXT_PUBLIC_APP_URL??req.url),303);
 }

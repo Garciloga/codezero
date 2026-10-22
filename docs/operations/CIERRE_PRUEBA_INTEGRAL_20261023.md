@@ -1,4 +1,4 @@
-# Cierre · Prueba integral · avance al 23 de octubre de 2026
+# Cierre · Prueba integral · 23 de octubre de 2026
 
 ## C.5 · Permisos `anon` sobre datos personales: revocados ✅
 
@@ -36,8 +36,41 @@ Falta probarlo en dispositivos reales con Android e iPhone.
 
 `/growth`, `/role-skills`, `/tool-labs` y `/teams/<id>/onboarding` redirigen al login.
 
-## C.1 a C.3 · Recorrido con sesión por rol: pendiente
+## C.1 a C.3 · Prueba integral por rol en QA ✅ (36/36)
 
-Hace falta un ambiente de vista previa conectado a QA con su llave de servidor (`SUPABASE_SECRET_KEY` de QA) y cuentas de prueba por rol: Owner, Finanzas, manager, persona y sin sesión. La llave está guardada como «sensitive» en otras ramas de vista previa; no se descifró ni se copió.
+`scripts/qa/role-e2e.sql` crea, dentro de un bloque que siempre se revierte, seis cuentas de prueba: Owner, Finanzas, manager, persona, par y persona de otra compañía. También crea dos compañías con jerarquía real (`rebuild_organization_access`). Después recorre las reglas de los Lotes 1 a 6 con la base y los permisos reales de QA. Al terminar se confirmó que en QA no quedó ninguna cuenta, compañía, intento ni confirmación.
 
-## C.6 · Reporte final: pendiente de C.1 a C.3
+- **Laboratorios y formación por puesto:**
+  - un intento reintentado se guarda una sola vez;
+  - una persona de otra compañía no puede registrar práctica ni ver el avance;
+  - el manager sí ve el avance de su equipo.
+- **Onboarding:**
+  - el manager y el owner confirman hitos;
+  - la persona misma, un par y alguien de otra compañía no pueden;
+  - solo quien puede confirmar ve los botones;
+  - cada confirmación queda auditada.
+- **Diploma:** QA acepta la firma por número de bloque y exige los requisitos (`BLOCK_INCOMPLETE`).
+- **Con sesión** (RLS simulado):
+  - la persona solo ve sus intentos y sus hitos;
+  - no puede leer el libro de Finanzas, la cola de operación ni los correos;
+  - no puede escribir calificaciones ni ejecutar funciones del servidor;
+  - Finanzas tampoco lee el libro directamente: lo lee el servidor según el permiso.
+- **Sin sesión:** las 11 tablas sensibles responden «denegado» y las FAQ públicas siguen legibles.
+
+**Hallazgo corregido:** el primer recorrido encontró que un *manager* de equipo podía ver a su gente, pero no confirmar sus hitos de onboarding, porque `can_manage` solo existe para owner/admin. La corrección es aditiva: `20261023160000_onboarding_managers_confirm.sql` agrega `onboarding_can_confirm`, `set_onboarding_milestone_v2` y `onboarding_state_v2`. Quedó aplicada en QA y producción y la app ya usa las funciones v2.
+
+**Alcance:** la prueba cubre las reglas de autorización y datos con la base real de QA. Las pantallas con sesión no se recorrieron en el navegador, porque eso requiere la llave de servidor de QA en un preview. Las pantallas sí se verificaron sin sesión (login, 401 y 403) y en móvil.
+
+## C.6 · Cierre del roadmap ✅
+
+- Suite completa: **800/800**. Se corrigieron las 5 pruebas que fallaban desde antes en `main`:
+  - **Capas de estilo (2 pruebas):** las capas públicas (#160–#162) solo estilan páginas públicas y la prueba ahora lo verifica.
+  - **Bandera de Finanzas (2 pruebas):** desde #168 hay una bandera propia; ambas banderas siguen requiriendo «1».
+  - **Traducciones (1 prueba):** se tradujeron 314 frases de páginas y componentes para clientes a EN/PT/FR. El centro interno (Owner y staff en México) queda marcado como solo en español, igual que los módulos de operación.
+- Verificaciones de base de datos: 77 PASS.
+- Inventario DAT-01: 11 hallazgos, todos informativos.
+
+## Pendiente fuera del alcance técnico
+
+- **Lote 7.4 a 7.6, publicación en tiendas:** necesita aprobar la compra de Google Play Console ($25 USD, pago único) y Apple Developer Program ($99 USD al año).
+- **Prueba con sesión en el navegador:** se puede agregar cuando exista un preview conectado a QA con su llave de servidor.

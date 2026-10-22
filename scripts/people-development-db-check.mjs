@@ -4,7 +4,7 @@ await db.exec(`create role anon;create role authenticated;create role service_ro
 create schema auth;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.uid',true),'')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;
 create schema codezero_private;create table codezero_private.organization_access(organization_id uuid,viewer_id uuid,target_id uuid,can_manage boolean);
 create table public.profiles(id uuid primary key,full_name text,status text,deleted_at timestamptz);create table public.organizations(id uuid primary key);
-create table public.organization_memberships(organization_id uuid,user_id uuid,display_name text,active boolean,learning_position_key text);
+create table public.organization_memberships(organization_id uuid,user_id uuid,display_name text,active boolean,learning_position_key text,role text default 'learner');
 create table public.organization_audit_log(id uuid primary key default gen_random_uuid(),organization_id uuid,actor_id uuid,target_id uuid,action text,metadata jsonb,created_at timestamptz default now());
 create table public.courses(id bigint primary key,slug text,status text);create table public.levels(id bigint primary key,course_id bigint,level_number int,title text,status text);
 create table public.issued_block_diplomas(id uuid primary key default gen_random_uuid(),user_id uuid,level_id bigint,level_number int,learner_name text,block_title text,requirements jsonb,issued_at timestamptz default now());`);
@@ -13,7 +13,7 @@ await db.query(`insert into organizations values($1),($2)`,[org,other]);
 await db.query(`insert into organization_memberships values($1,$2,'Mara',true,'manager_team_lead'),($1,$3,'Ana',true,'customer_success'),($1,$4,'Beto',true,'customer_support'),($1,$5,'Pía',true,'customer_support')`,[org,manager,ana,beto,peer]);
 // Manager manages Ana and Beto; peer can see Ana but not manage.
 await db.query(`insert into codezero_private.organization_access values($1,$2,$3,true),($1,$2,$4,true),($1,$5,$3,false)`,[org,manager,ana,beto,peer]);
-for(const f of ['20261023090000_academic_activity_attempts.sql','20261023120000_people_development.sql'])await db.exec(fs.readFileSync(new URL('../supabase/migrations/'+f,import.meta.url),'utf8'));
+for(const f of ['20261023090000_academic_activity_attempts.sql','20261023120000_people_development.sql','20261023160000_onboarding_managers_confirm.sql'])await db.exec(fs.readFileSync(new URL('../supabase/migrations/'+f,import.meta.url),'utf8'));
 const one=async(sql,args)=>(await db.query(sql,args)).rows[0];
 const set=(actor,user,key,confirm,note=null)=>one(`select set_onboarding_milestone($1,$2,$3,$4,$5,$6) ok`,[org,actor,user,key,confirm,note]).then(r=>r.ok);
 assert.equal(await set(manager,ana,'d30-tools-ready',true,'Accesos listos'),true);assert.equal(await set(manager,ana,'d30-tools-ready',true),false);
@@ -39,3 +39,14 @@ await assert.rejects(()=>db.query(`insert into onboarding_milestone_confirmation
 await assert.rejects(()=>db.query(`select set_onboarding_milestone($1,$2,$3,'d30-x',true)`,[org,manager,ana]));
 await db.exec(`select set_config('request.jwt.uid','${beto}',false);`);assert.equal((await one('select count(*)::int n from onboarding_milestone_confirmations')).n,0);
 await db.exec('reset role');console.log('PASS RLS: own rows only; no client writes or RPC access');
+// v2: a team manager (view access, can_manage=false) may confirm; a learner with view access may not.
+const lead=randomUUID();await db.query(`insert into profiles values($1,'L','active',null)`,[lead]);
+await db.query(`insert into organization_memberships values($1,$2,'Lia',true,'manager_team_lead','manager')`,[org,lead]);
+await db.query(`update organization_memberships set role='learner' where user_id=$1`,[peer]);
+await db.query(`insert into codezero_private.organization_access values($1,$2,$3,false)`,[org,lead,beto]);
+const v2=(actor,user,key)=>one(`select set_onboarding_milestone_v2($1,$2,$3,$4,true) ok`,[org,actor,user,key]).then(r=>r.ok);
+assert.equal(await v2(lead,beto,'d30-first-one-on-one'),true);
+await assert.rejects(()=>v2(peer,ana,'d30-first-one-on-one'),/FORBIDDEN/);await assert.rejects(()=>v2(beto,beto,'d30-first-one-on-one'),/FORBIDDEN/);
+assert.deepEqual((await db.query(`select display_name,can_manage from onboarding_state_v2($1,$2)`,[org,lead])).rows,[{display_name:'Beto',can_manage:true}]);
+assert.deepEqual((await db.query(`select can_manage from onboarding_state_v2($1,$2)`,[org,peer])).rows,[{can_manage:false}]);
+console.log('PASS v2: team manager confirms reports; learners and self stay denied; state reports who may confirm');

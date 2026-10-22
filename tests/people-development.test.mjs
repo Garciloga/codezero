@@ -33,6 +33,6 @@ test('employability evidence lists only verified items',()=>{
 });
 test('milestone route accepts only manual keys and defers authorization to the RPC',()=>{
  const src=fs.readFileSync('app/api/onboarding/milestone/route.ts','utf8'),sql=fs.readFileSync('supabase/migrations/20261023120000_people_development.sql','utf8');
- assert.match(src,/MANUAL_MILESTONE_KEYS\.includes\(key\)/);assert.match(src,/trustedWorkspaceMutation/);assert.match(src,/p_actor:session\.user\.id/);
+ assert.match(src,/MANUAL_MILESTONE_KEYS\.includes\(key\)/);assert.match(src,/set_onboarding_milestone_v2/);assert.match(src,/trustedWorkspaceMutation/);assert.match(src,/p_actor:session\.user\.id/);
  assert.match(sql,/if p_actor=p_user then raise exception 'FORBIDDEN'/);assert.match(sql,/can_manage/);assert.doesNotMatch(sql,/\b(drop|delete)\b/i);
 });

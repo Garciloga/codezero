@@ -29,7 +29,7 @@ export default async function GrowthPage({searchParams}:{searchParams:Promise<{o
  const orgs=mine.length?await createAdminSupabase().from("organizations").select("id,name").in("id",mine.map(m=>m.organization_id)):{data:[] as {id:string;name:string}[]};
  const position=(org?mine.find(m=>m.organization_id===org)?.learning_position_key:(profile.data as {learning_position_key:string|null}|null)?.learning_position_key)??null;
  const c=Object.fromEntries(Object.entries(PEOPLE_COPY).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof PEOPLE_COPY]:string};
- const state=org?await createAdminSupabase().rpc("onboarding_state",{p_org:org,p_actor:session.user.id,p_user:session.user.id}).then(r=>r.error?null:((r.data??[])[0] as OnboardingState|undefined)??null):null;
+ const state=org?await createAdminSupabase().rpc("onboarding_state_v2",{p_org:org,p_actor:session.user.id,p_user:session.user.id}).then(r=>r.error?null:((r.data??[])[0] as OnboardingState|undefined)??null):null;
  const onboarding=state?evaluateOnboarding(state,position):null;
  const masteredAll=progress.filter(r=>r.mastered).map(r=>r.activity_key);
  const labKeys=new Set(TOOL_LAB_ENTRIES.map(e=>e.lab.key));
