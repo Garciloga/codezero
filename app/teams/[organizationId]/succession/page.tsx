@@ -1,0 +1,83 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import LocalizedContent from '../../../components/localization/server';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {ROLE_WORKFLOWS} from '../../../../lib/career-role-workflows';
+import {competencyProfile,type CompetencyEvidence,type JobProfile} from '../../../../lib/competency-matrix';
+import {READINESS,bench,candidateState,type Candidate,type Readiness} from '../../../../lib/succession';
+export const dynamic='force-dynamic';
+const ERRORS:Record<string,string>={INVALID_ROLE:'Revisa el puesto: nombre (3+), por qué es crítico (10+) y un puesto de referencia válido.',INVALID_NOMINATION:'Elige la preparación estimada y explica el motivo (10 a 2000 caracteres).',
+ SELF_NOMINATION:'Nadie puede nominarse a sí mismo.',HOLDER:'Quien ocupa el puesto no puede ser candidato.',INVALID_TARGET:'Solo se nomina a personas empleadas activas.',INVALID_HOLDER:'Quien ocupa el puesto debe ser una persona empleada activa.',INVALID_PLAN:'Ese plan de formación no es de esta empresa.',
+ NOT_NOMINATED:'No tienes nominación para ese puesto.',NOT_FOUND:'No encontramos el puesto.',FORBIDDEN:'Solo owner o admin gestionan la sucesión.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
+const STATE={accepted:'Aceptó',pending:'Pendiente de su respuesta',declined:'Rechazó'} as const;
+
+/** B3.7 · Sucesión: puestos críticos y candidatos con consentimiento; sin decisiones automáticas. */
+export default async function Succession({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<Record<string,string|undefined>>}){
+ if(!workspaceEnabled())notFound();
+ const {organizationId:org}=await params;if(!isUuid(org))notFound();
+ const session=await workspaceUser();if(!session)redirect('/login');
+ const q=await searchParams,me=session.user.id,admin=createAdminSupabase();
+ const own=await admin.from('organization_memberships').select('role,member_kind,active').eq('organization_id',org).eq('user_id',me).maybeSingle();
+ if(own.error||!own.data?.active||own.data.member_kind!=='employee')notFound();
+ const manage=['owner','admin'].includes(own.data.role);
+ const [roles,cands]=await Promise.all([
+  admin.from('succession_roles').select('id,name,position_key,why_critical,holder_id,archived_at').eq('organization_id',org).is('archived_at',null).order('name'),
+  manage?admin.from('succession_candidates').select('role_id,user_id,readiness,readiness_note,accepted_at,declined_at,training_plan_id').eq('organization_id',org)
+   :admin.from('succession_candidates').select('role_id,user_id,readiness,readiness_note,accepted_at,declined_at,training_plan_id').eq('organization_id',org).eq('user_id',me),
+ ]);
+ if(roles.error||cands.error)throw Error('SUCCESSION_UNAVAILABLE');
+ const roleName=new Map((roles.data??[]).map(r=>[r.id,r.name]));
+ const mineOnly=(cands.data??[]).filter(c=>c.user_id===me&&roleName.has(c.role_id));
+ let members:{user_id:string;display_name:string;learning_position_key:string|null}[]=[],plans:{id:string;name:string}[]=[];
+ let gaps=new Map<string,string[]>();
+ if(manage){
+  const [m,p]=await Promise.all([
+   admin.from('organization_memberships').select('user_id,display_name,learning_position_key').eq('organization_id',org).eq('active',true).eq('member_kind','employee').order('display_name'),
+   admin.from('training_plans').select('id,name').eq('organization_id',org).neq('state','closed').order('name'),
+  ]);
+  if(m.error||p.error)throw Error('SUCCESSION_UNAVAILABLE');members=m.data??[];plans=p.data??[];
+  // Informational gap: human-validated competency level vs. the reference role profile.
+  const ids=[...new Set((cands.data??[]).map(c=>c.user_id))];
+  if(ids.length){
+   const [h,jp]=await Promise.all([admin.from('learning_evidence_history').select('*').eq('organization_id',org).in('user_id',ids).limit(5000),admin.from('learning_job_profiles').select('*').order('version',{ascending:false})]);
+   if(!h.error&&!jp.error)for(const c of cands.data??[]){
+    const role=(roles.data??[]).find(r=>r.id===c.role_id);if(!role?.position_key)continue;
+    const profile=((jp.data??[]) as JobProfile[]).find(x=>x.position_key===role.position_key)??null;if(!profile)continue;
+    const g=competencyProfile(((h.data??[]) as CompetencyEvidence[]).filter(e=>e.user_id===c.user_id),profile).gaps.map(x=>x.name);
+    gaps.set(c.role_id+'|'+c.user_id,g);
+   }
+  }
+ }
+ const name=(id:string|null)=>id?members.find(m=>m.user_id===id)?.display_name??'Persona':'—';
+ const hidden=(n:string,v:string)=><input type="hidden" name={n} value={v}/>;
+ return <LocalizedContent><main className="wrap"><span className="pill">Desarrollo</span><h1>Sucesión de puestos clave</h1>
+  <p>Planes de desarrollo para puestos críticos. La preparación la estima una persona, la persona candidata decide si acepta y el sistema no toma decisiones de contratación, ascenso ni sueldo. La brecha de competencias es solo una referencia formativa.</p>
+  {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
+  {mineOnly.length>0&&<section className="card"><h2>Mis nominaciones</h2>{mineOnly.map(c=><article key={c.role_id} style={{marginBottom:16}}><h3>{roleName.get(c.role_id)}</h3>
+   <p>Preparación estimada: {READINESS[c.readiness as Readiness]} · {STATE[candidateState(c as Candidate)]}</p><p className="muted">{c.readiness_note}</p>
+   {c.training_plan_id&&<p><Link prefetch={false} href={`/teams/${org}/plans/${c.training_plan_id}`}>Ver plan de formación</Link></p>}
+   <form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',c.role_id)}{!c.accepted_at&&<button className="btn" name="action" value="accept">Aceptar participar</button>} {!c.declined_at&&<button className="btn secondary" name="action" value="decline">{c.accepted_at?'Dejar de participar':'No me interesa'}</button>}</form></article>)}</section>}
+  {manage&&<>{(roles.data??[]).map(r=>{const list=(cands.data??[]).filter(c=>c.role_id===r.id) as (Candidate&{readiness_note:string;role_id:string})[],b=bench(list);return <section className="card" key={r.id} style={{marginTop:20}}>
+   <h2>{r.name}</h2><p>{r.why_critical}</p><p className="muted">Ocupa el puesto: <span translate="no">{name(r.holder_id)}</span>{r.position_key?` · referencia: ${ROLE_WORKFLOWS[r.position_key as keyof typeof ROLE_WORKFLOWS]?.title??r.position_key}`:''}</p>
+   <p>Banca (solo quienes aceptaron): listas ahora {b.ready_now} · en 1 a 2 años {b.one_two_years} · en desarrollo {b.developing} · pendientes {b.pending}</p>
+   {list.length?<ul>{list.map(c=>{const g=gaps.get(r.id+'|'+c.user_id);return <li key={c.user_id} style={{marginBottom:10}}><span translate="no">{name(c.user_id)}</span> · {READINESS[c.readiness]} · {STATE[candidateState(c)]}<p className="muted">{c.readiness_note}{g?(g.length?` · Brecha de referencia: ${g.join(', ')}`:' · Sin brecha frente al perfil de referencia'):''}</p>
+    <form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}{hidden('user_id',c.user_id)}<button className="btn secondary" name="action" value="remove">Retirar nominación</button></form></li>;})}</ul>:<p>Sin candidatos todavía.</p>}
+   <details><summary>Nominar o actualizar</summary><form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}{hidden('action','nominate')}
+    <label>Persona<select name="user_id" required>{members.filter(m=>m.user_id!==me&&m.user_id!==r.holder_id).map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
+    <label>Preparación estimada<select name="readiness">{Object.entries(READINESS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <label>Por qué (lo verá la persona)<textarea name="readiness_note" rows={2} required minLength={10} maxLength={2000}/></label>
+    <label>Plan de formación (opcional)<select name="training_plan_id"><option value="">Sin plan</option>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+    <p className="muted">La persona recibirá un aviso y deberá aceptar. Hasta entonces no cuenta en la banca.</p><button className="btn">Guardar nominación</button></form></details>
+   <form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}<button className="btn secondary" name="action" value="archive">Archivar puesto</button></form>
+  </section>;})}
+  <form className="card" method="post" action="/api/teams/succession" style={{marginTop:20}}><h2>Nuevo puesto clave</h2>{hidden('organization_id',org)}{hidden('action','role')}
+   <label>Nombre<input name="name" required minLength={3} maxLength={120}/></label><label>Por qué es crítico<textarea name="why_critical" rows={2} required minLength={10} maxLength={1500}/></label>
+   <label>Puesto de referencia (para la brecha de competencias)<select name="position_key"><option value="">Sin referencia</option>{Object.entries(ROLE_WORKFLOWS).map(([k,v])=><option key={k} value={k}>{v.title}</option>)}</select></label>
+   <label>Quién lo ocupa hoy (opcional)<select name="holder_id"><option value="">Nadie o vacante</option>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
+   <button className="btn">Crear puesto</button></form></>}
+  {!manage&&!mineOnly.length&&<p>No tienes nominaciones. Owner y admin de tu empresa gestionan los planes de sucesión.</p>}
+  <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+ </main></LocalizedContent>;
+}

@@ -73,3 +73,10 @@
 - Sin puntajes: fortalezas, mejoras y ejemplo. No se usa para desempeño, sueldo ni ascensos.
 - Mentorías internas: cualquiera propone a un colega, la otra parte acepta, cualquiera termina. Avisos en la app al invitar y al proponer.
 - `/teams/[org]/feedback`, enlazada desde Habilidades del equipo; los avisos llevan ahí a cualquier persona.
+
+## B3.7 · Sucesión y academia de partners (código, sin aplicar)
+
+- Migración `20261024170000_succession_and_partners.sql`.
+- Sucesión: owner/admin definen puestos clave (por qué son críticos, quién los ocupa, puesto de referencia) y nominan candidatos con preparación estimada por una persona y motivo visible para la persona. La persona candidata acepta, rechaza o deja de participar; la banca solo cuenta a quienes aceptaron. Nadie se nomina a sí mismo y quien ocupa el puesto no es candidato. Puede enlazarse un plan de formación (B3.2). La brecha frente al perfil de referencia es informativa. Sin decisiones automáticas.
+- Partners: `organization_memberships.member_kind` (`employee`/`partner`), lo cambian owner/admin (no a sí mismos ni a otros owner/admin). La academia admite `[para: partners]` y `[para: empleados]`; los partners ven su contenido y quedan fuera de colegas para feedback/mentoría y de la sucesión.
+- `/teams/[org]/succession` y sección «Partners externos» en el editor de la academia.

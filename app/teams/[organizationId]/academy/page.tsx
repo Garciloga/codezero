@@ -13,21 +13,21 @@ export default async function CompanyAcademy({params}:{params:Promise<{organizat
  const {organizationId:org}=await params;if(!isUuid(org))notFound();
  const session=await workspaceUser();if(!session)redirect('/login');
  const [membership,company,academy,items,editor]=await Promise.all([
-  session.supabase.from('organization_memberships').select('learning_position_key').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle(),
+  session.supabase.from('organization_memberships').select('learning_position_key,member_kind').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle(),
   session.supabase.from('organizations').select('name,logo_version,cover_version').eq('id',org).eq('active',true).maybeSingle(),
   session.supabase.from('organization_academies').select('title,welcome,accent').eq('organization_id',org).maybeSingle(),
-  session.supabase.from('organization_academy_items').select('id,section,kind,activity_id,title,body,url,positions,position').eq('organization_id',org).order('position'),
+  session.supabase.from('organization_academy_items').select('id,section,kind,activity_id,title,body,url,positions,audience,position').eq('organization_id',org).order('position'),
   academyEditor(org),
  ]);
  if(membership.error||!membership.data||company.error||!company.data)notFound();
- const visible=itemsForMember((items.data??[]) as {id:string;section:string;kind:string;activity_id:number|null;title:string;body:string|null;url:string|null;positions:string[]}[],membership.data.learning_position_key);
+ const visible=itemsForMember((items.data??[]) as {id:string;section:string;kind:string;activity_id:number|null;title:string;body:string|null;url:string|null;positions:string[];audience:string}[],membership.data.learning_position_key,membership.data.member_kind==='partner'?'partner':'employee');
  const ids=visible.filter(i=>i.activity_id).map(i=>i.activity_id!);
  const catalog=ids.length?(await session.supabase.from('learning_activity_catalog').select('id,title,content_key').in('id',ids)).data??[]:[];
  const byId=new Map(catalog.map(c=>[c.id,c]));
  const style=academy.data?.accent?{['--company-accent' as string]:academy.data.accent}:undefined;
  return <LocalizedContent><main className="wrap company-academy" style={style}>
   {company.data.cover_version&&<img src={`/api/company/${org}/brand?kind=cover&v=${company.data.cover_version}`} alt="" decoding="async" style={{width:'100%',maxHeight:220,objectFit:'cover',borderRadius:16}}/>}
-  <p><span className="pill">{company.data.name} · con Garciloga</span></p>
+  <p><span className="pill">{company.data.name} · con Garciloga</span>{membership.data.member_kind==='partner'&&<> <span className="pill">Academia de partners</span></>}</p>
   {company.data.logo_version&&<img src={`/api/company/${org}/brand?kind=logo&v=${company.data.logo_version}`} alt={company.data.name} width={64} height={64} decoding="async" style={{objectFit:'contain'}}/>}
   {academy.data?<><h1>{academy.data.title}</h1><p style={{whiteSpace:'pre-wrap'}}>{academy.data.welcome}</p>
    {groupBySection(visible).map(([section,list])=><section className="card" key={section} style={{marginTop:20}}><h2>{section}</h2><ul>{list.map(i=><li key={i.id} style={{marginBottom:12}}>

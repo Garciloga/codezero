@@ -17,13 +17,15 @@ export default async function EditAcademy({params,searchParams}:{params:Promise<
  const {organizationId:org}=await params;if(!isUuid(org))notFound();
  const e=await academyEditor(org);if(!e)redirect(`/teams/${org}/academy`);
  const q=await searchParams;
- const [academy,items,catalog]=await Promise.all([
+ const [academy,items,catalog,members]=await Promise.all([
   e.admin.from('organization_academies').select('title,welcome,accent,published').eq('organization_id',org).maybeSingle(),
-  e.admin.from('organization_academy_items').select('section,kind,activity_id,title,body,url,positions').eq('organization_id',org).order('position'),
+  e.admin.from('organization_academy_items').select('section,kind,activity_id,title,body,url,positions,audience').eq('organization_id',org).order('position'),
   e.admin.from('learning_activity_catalog').select('id,title').eq('active',true).order('id').limit(500),
+  e.admin.from('organization_memberships').select('user_id,display_name,role,member_kind').eq('organization_id',org).eq('active',true).order('display_name').limit(2000),
  ]);
- if(academy.error||items.error||catalog.error)throw Error('ACADEMY_UNAVAILABLE');
- const text=academyToText(((items.data??[]) as AcademyItem[]).map(i=>({...i,activity_id:i.activity_id??undefined,body:i.body??undefined,url:i.url??undefined})));
+ if(academy.error||items.error||catalog.error||members.error)throw Error('ACADEMY_UNAVAILABLE');
+ const canKind=e.role==='owner'||e.role==='admin';
+ const text=academyToText(((items.data??[]) as AcademyItem[]).map(i=>({...i,activity_id:i.activity_id??undefined,body:i.body??undefined,url:i.url??undefined,audience:(i.audience??'all') as AcademyItem['audience']})));
  return <LocalizedContent><main className="wrap"><span className="pill">Academia privada</span><h1>Editar academia</h1>
   <p>Solo las personas activas de tu empresa ven la academia publicada. Tu logo y portada salen de la configuración de marca; Garciloga siempre permanece visible.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}{q.line?` (línea ${q.line})`:''}</p>}{q.saved&&<p role="status">Academia guardada.</p>}
@@ -35,10 +37,16 @@ export default async function EditAcademy({params,searchParams}:{params:Promise<
    <details><summary>Cómo escribir el contenido</summary><ul>
     <li>«# Nombre» abre una sección.</li><li>«- actividad: número» agrega una actividad del catálogo de Garciloga.</li>
     <li>«- recurso: Título | https://… | descripción» agrega un enlace de tu empresa.</li><li>«- nota: Título | texto» agrega un aviso.</li>
+    <li>Agrega «[para: partners]» o «[para: empleados]» al final para mostrarlo solo a partners externos o solo a personas empleadas.</li>
     <li>Agrega «[puestos: clave, clave]» al final para mostrarlo solo a esos puestos. Claves: {Object.keys(ROLE_WORKFLOWS).join(', ')}.</li></ul></details>
    <details><summary>Actividades del catálogo ({(catalog.data??[]).length})</summary><ul style={{maxHeight:280,overflowY:'auto'}}>{(catalog.data??[]).map(a=><li key={a.id}>{a.id} · {a.title}</li>)}</ul></details>
    <label style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}><input type="checkbox" name="published" value="1" defaultChecked={academy.data?.published??false}/>Publicar para las personas de la empresa</label>
    <button className="btn">Guardar academia</button></form>
+  {canKind&&<section className="card"><h2>Partners externos</h2><p>Las personas marcadas como partners ven el contenido «para partners» y no participan en feedback interno ni sucesión. Owner y admin no pueden ser partners.</p>
+   <details><summary>Personas ({(members.data??[]).length})</summary><ul style={{maxHeight:320,overflowY:'auto'}}>{(members.data??[]).filter(m=>!['owner','admin'].includes(m.role)&&m.user_id!==e.session.user.id).map(m=><li key={m.user_id} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}>
+    <span translate="no">{m.display_name}</span> · {m.member_kind==='partner'?'Partner':'Persona empleada'}
+    <form method="post" action="/api/teams/academy"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="member_kind"/><input type="hidden" name="user_id" value={m.user_id}/><input type="hidden" name="kind" value={m.member_kind==='partner'?'employee':'partner'}/>
+     <button className="btn secondary">{m.member_kind==='partner'?'Marcar como persona empleada':'Marcar como partner'}</button></form></li>)}</ul></details></section>}
   <p><Link className="btn secondary" href={`/teams/${org}/academy`}>Ver academia</Link> <Link className="btn secondary" href={`/teams/${org}/settings`}>Logo y portada</Link></p>
  </main></LocalizedContent>;
 }

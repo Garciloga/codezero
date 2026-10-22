@@ -8,7 +8,7 @@ export async function academyEditor(org:string){
  const admin=createAdminSupabase();
  const m=await admin.from('organization_memberships').select('role,active,can_brand').eq('organization_id',org).eq('user_id',session.user.id).maybeSingle();
  if(m.error||!m.data?.active||!(['owner','admin'].includes(m.data.role)||m.data.can_brand))return null;
- return {session,admin};
+ return {session,admin,role:m.data.role as string};
 }
 /** Same deep link the "next step" card uses for catalog activities. */
 export function activityHref(org:string,contentKey:string){

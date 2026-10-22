@@ -14,6 +14,11 @@ export async function POST(req:Request){
  const e=await academyEditor(org);if(!e)return new Response(null,{status:403});
  const rate=await consumeRateLimit('academy:'+e.session.user.id,30,600);if(!rate.allowed)return new Response(null,{status:429});
  const back=(p:Record<string,string>)=>{const u=new URL(`/teams/${org}/academy/edit`,req.url);for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);return Response.redirect(u,303);};
+ if(String(form.get('action')??'')==='member_kind'){
+  const user=String(form.get('user_id')??''),kind=String(form.get('kind')??'');if(!isUuid(user))return new Response(null,{status:400});
+  const {error}=await e.admin.rpc('set_member_kind',{p_org:org,p_actor:e.session.user.id,p_user:user,p_kind:kind});
+  return error?back({error:error.message?.includes('FORBIDDEN')?'FORBIDDEN':'SAVE_FAILED'}):back({saved:'1'});
+ }
  const title=String(form.get('title')??'').trim(),welcome=String(form.get('welcome')??'').trim(),accent=validAccent(form.get('accent'));
  if(title.length<3||title.length>120||welcome.length<20||welcome.length>3000)return back({error:'INVALID_TEXT'});
  if(accent===false)return back({error:'LOW_CONTRAST'});
