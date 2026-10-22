@@ -73,6 +73,12 @@ html[data-design="vivo"] .profile-photo-settings .btn {
   html[data-design="vivo"] .profile-page > .grid { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:767px) {
+  /* Legacy -16px bleed exceeds the newer 10px phone page gutter. */
+  html[data-design="vivo"] .public-home .public-hero {
+    margin-inline:0;
+    min-width:0;
+    max-width:100%;
+  }
   /* Enough room for the selected language and native arrow, including Français. */
   html[data-design="vivo"] .public-site .public-header-inner .language-selector select {
     width:112px;
