@@ -22,7 +22,7 @@ test("the welcome tour supports all four user locales",()=>{
 test("dismissal is durable and scoped to account without server writes",()=>{
   assert.match(guide,/document\.documentElement\.dataset\.appearanceKey/);
   assert.match(guide,/garciloga\.first-visit\.v1:/);
-  assert.match(guide,/localStorage\.getItem\(key\)/);
+  assert.doesNotMatch(guide,/setOpen\(key/);
   assert.match(guide,/localStorage\.setItem\(key,"done"\)/);
   assert.match(guide,/if\(key\)localStorage/);
 });

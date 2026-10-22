@@ -115,10 +115,8 @@ export default function FirstVisitGuide({audience="learner",organizationId=""}:{
   const heading=useRef<HTMLHeadingElement>(null);
   const launch=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
-    try{
-      const key=storageKey(audience,organizationId);
-      setOpen(key ? localStorage.getItem(key)!=="done" : true);
-    }catch{setOpen(true);}
+    // Guidance is opened explicitly, so the primary action stays visible on arrival.
+    setOpen(false);
     setReady(true);
   },[audience,organizationId]);
   useEffect(()=>{
