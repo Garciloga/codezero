@@ -398,25 +398,33 @@ class MainActivity : Activity() {
      */
     private fun syncChromeWithPage(view: WebView, url: String) {
         if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
-        view.evaluateJavascript("document.documentElement.getAttribute('data-appearance')") { value ->
-            applyPageTheme(
-                when (value?.trim('"')) {
-                    "dark" -> true
-                    "light" -> false
-                    else -> systemNight
-                }
-            )
+        // In light mode the authenticated mobile header is still dark green:
+        // keep white STATUS icons there, but dark navigation icons on light tabs.
+        val chromeQuery = "(document.documentElement.getAttribute('data-appearance') || '')" +
+            " + '|' + (document.querySelector('.vivo-sidebar') ? 'private' : 'public')"
+        view.evaluateJavascript(chromeQuery) { value ->
+            val fields = value?.trim('"')?.split('|').orEmpty()
+            val dark = when (fields.firstOrNull()) {
+                "dark" -> true
+                "light" -> false
+                else -> systemNight
+            }
+            applyPageTheme(dark, onDarkHeader = fields.getOrNull(1) == "private")
         }
     }
 
-    private fun applyPageTheme(dark: Boolean) {
+    private fun applyPageTheme(dark: Boolean, onDarkHeader: Boolean = false) {
         if (Build.VERSION.SDK_INT < 35) return
         bottomScrim?.setBackgroundColor(
             if (webViewSupportsSafeArea) Color.TRANSPARENT
             else if (dark) palette.surfaceNight else palette.surfaceDay
         )
+        val statusIcons = if (!dark && !onDarkHeader)
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS else 0
+        val navigationIcons = if (!dark)
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
         window.insetsController?.setSystemBarsAppearance(
-            if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            statusIcons or navigationIcons,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         )
