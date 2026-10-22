@@ -64,3 +64,12 @@
 - Renovar reemplaza al otorgamiento vigente (índice único de «uno vigente») y conserva el historial.
 - Tarea diaria `credentials.reminders` en el ejecutor existente: aviso en la app 30 días antes, una vez por otorgamiento, y asignación de las actividades de renovación con fecha igual al vencimiento.
 - `/teams/[org]/credentials`: cada persona ve las suyas; gestores ven su equipo ordenado por vencimiento. No son certificados de Garciloga ni cambian puesto, sueldo o permisos.
+
+## B3.6 · Mentorías internas y feedback 180°/360° con consentimiento (código, sin aplicar)
+
+- Migración `20261024160000_feedback_and_mentoring.sql`: `feedback_requests`, `feedback_reviewers` y `mentoring_pairs`. Sin acceso directo del cliente: todo pasa por funciones con la identidad verificada en el servidor.
+- Consentimiento: solo la persona evaluada inicia su feedback y elige a quién invita. 180°: ella y su manager directo. 360°: además 3 a 12 colegas reales (mismo manager, reportes o mismo equipo), validados en SQL; no se abre el directorio completo.
+- Anonimato en SQL (`feedback_results`): colegas y reportes solo se muestran con 3+ respuestas del grupo, sin nombre y en orden aleatorio. Su manager solo ve resultados si ella los comparte (y puede dejar de compartir).
+- Sin puntajes: fortalezas, mejoras y ejemplo. No se usa para desempeño, sueldo ni ascensos.
+- Mentorías internas: cualquiera propone a un colega, la otra parte acepta, cualquiera termina. Avisos en la app al invitar y al proponer.
+- `/teams/[org]/feedback`, enlazada desde Habilidades del equipo; los avisos llevan ahí a cualquier persona.
