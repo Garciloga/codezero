@@ -1,32 +1,32 @@
 {
   "en": {
-    "before": 402544,
-    "common": 6560,
-    "public": 161826,
-    "focus": 95869,
-    "learning": 151769,
-    "teams": 124279,
-    "admin": 198057,
-    "help": 185142
+    "before": 449039,
+    "common": 6645,
+    "public": 163712,
+    "focus": 142299,
+    "learning": 153870,
+    "teams": 151762,
+    "admin": 198301,
+    "help": 185393
   },
   "pt": {
-    "before": 418975,
-    "common": 6927,
-    "public": 167658,
-    "focus": 99171,
-    "learning": 157518,
-    "teams": 128935,
-    "admin": 205321,
-    "help": 191732
+    "before": 467357,
+    "common": 7013,
+    "public": 169622,
+    "focus": 147034,
+    "learning": 159652,
+    "teams": 157642,
+    "admin": 205574,
+    "help": 191996
   },
   "fr": {
-    "before": 437849,
-    "common": 7175,
-    "public": 174148,
-    "focus": 102335,
-    "learning": 163719,
-    "teams": 134078,
-    "admin": 214084,
-    "help": 199831
+    "before": 488541,
+    "common": 7282,
+    "public": 176156,
+    "focus": 152278,
+    "learning": 165949,
+    "teams": 164381,
+    "admin": 214357,
+    "help": 200115
   }
 }

@@ -19,10 +19,10 @@ export default async function Mobility(){
  if(!org)return <LocalizedContent><main className="wrap"><h1>Movilidad interna</h1><p>La movilidad interna aparece cuando perteneces a una empresa en Garciloga. Puedes comparar puestos en <Link href="/diferenciadores">Career GPS</Link>.</p></main></LocalizedContent>;
  const training=await trainingPerson(account.user.id,org).catch(()=>null);
  // Counts only, from active employees; never names. Read server-side after membership is confirmed by trainingPerson.
- const members=training?await createAdminSupabase().from('organization_memberships').select('learning_position_key').eq('organization_id',org).eq('active',true).limit(5000):null;
+ const members=training?await createAdminSupabase().from('organization_memberships').select('learning_position_key,member_kind').eq('organization_id',org).eq('active',true).limit(5000):null;
  if(!training||!members||members.error)return <LocalizedContent><main className="wrap"><h1>Movilidad interna</h1><p role="status">No pudimos cargar los puestos de tu empresa. Inténtalo de nuevo.</p></main></LocalizedContent>;
- // After merging B3.7 (PR #195), also select member_kind and leave partners out of these counts.
- const keys=(members.data??[]).map(m=>m.learning_position_key as string|null);
+ // Partners (B3.7) are not part of internal mobility counts.
+ const keys=(members.data??[]).filter(m=>m.member_kind!=='partner').map(m=>m.learning_position_key as string|null);
  const roles=positionCounts(keys).filter(r=>r.key!==training.position&&Object.hasOwn(ROLE_WORKFLOWS,r.key));
  const rows=roles.map(r=>{const profile=training.profiles.find(p=>p.position_key===r.key)??null;const s=profile?competencyProfile(training.evidence,profile):null;
   const targets=s?s.competencies.filter(c=>c.expected!==null):[];const covered=targets.filter(c=>c.level>=(c.expected??0)&&c.count>=3).length;
