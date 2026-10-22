@@ -10,14 +10,14 @@
 ## Página pública Contacto
 
 - **Correo:** `codescerooficial@gmail.com`.
-- **WhatsApp Business:** `https://wa.me/525533881002`, reutilizando el número ya público en `/contact`. La **existencia, titularidad y configuración Business** de esa cuenta **deben comprobarse antes del release**.
+- **WhatsApp Business:** `https://wa.me/525533881002`, reutilizando el número ya público en `/contact`. **El propietario confirmó el 22/oct/2026 que WhatsApp Business está activo en ese número.** Queda pendiente comprobar la apertura del enlace y atención desde un dispositivo real durante QA.
 - **Tickets:** botón `Crear ticket` a `/help/tickets`; exige sesión y respeta los controles de autorización y RLS existentes.
 - No presentar nombre completo, alias personal, razón fiscal, domicilio operativo ni enlace `tel:` en la página Contacto.
 - No modifica la identificación del responsable exigida en avisos legales, políticas de privacidad, facturación u otros documentos reglamentarios.
 
 ## Alcance y criterios para el siguiente despliegue
 
-1. Confirmar número oficial de WhatsApp Business y validar clic real en dispositivo.
+1. [Confirmado por el propietario el 22/oct/2026] número oficial de WhatsApp Business +52 55 3388 1002. Falta validar clic real en dispositivo.
 2. Ejecutar `node --test tests/brand-positioning-contact.test.mjs` y suite correspondiente, typecheck y build en SHA final.
 3. Revisar copia y navegación de `/`, `/about`, `/companies`, `/contact` en ES; QA de traducciones EN/PT/FR según alcance habilitado.
 4. Probar Contacto responsive a 320/360/390/412 px; accesibilidad y enlaces sin exposición de identidad.
