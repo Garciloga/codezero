@@ -28,6 +28,7 @@ html[data-design="vivo"] .gx-executive-links>a{display:flex;align-items:center;g
 @media(prefers-reduced-motion:reduce){.gx-executive-links *{transition:none!important}}
 
 /* Job discovery: responsive shared app surface. */
+.opp-discovery .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .opp-discovery{padding:24px;margin-bottom:24px;border:1px solid var(--vivo-border,#dce5de);border-radius:16px;background:var(--vivo-surface,#fff);min-width:0}
 .opp-discovery>header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}.opp-discovery h2{font-family:var(--exec-serif,Georgia,serif);font-size:1.6rem;font-weight:400;margin:6px 0}.opp-discovery p{line-height:1.5}.opp-discovery header p{color:var(--vivo-muted)}
 .opp-discovery-eyebrow{font-size:.67rem;letter-spacing:.12em;font-weight:700;color:var(--vivo-primary)}.opp-discovery-source{font-size:.76rem;color:var(--vivo-muted)}
