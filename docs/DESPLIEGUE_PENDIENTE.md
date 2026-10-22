@@ -10,6 +10,7 @@ Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha
 4. PR #195 (`feat/b3-enterprise-training-coverage-20261022`): B3.1, B3.2 (planes de formación), B3.3 (academias privadas), B3.4 (competencias validadas), B3.5 (credenciales internas), B3.6 (feedback y mentorías), B3.7 (sucesión y partners) y B3.8 (impacto y retorno).
 
 5. PR #196 (`feat/roadmap-b4-differentiators-20261022`): Bloque 4 (SkillProof, Career GPS, Mission Control, Team Radar y Scenario Studio). Sin migraciones.
+6. PR #197 (`feat/expansion-resource-hub-20261022`): Bloque 5 (5.1 a 5.8). Porta la misma división del catálogo `learning` que #194.
 
 Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`, `lib/localization/section.ts` y `scripts/localization-sections.mjs` (#194 y #196 agregan rutas al catálogo `focus`), y la línea de enlaces de `app/teams/[organizationId]/skills/page.tsx` (#195 y #196). Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
 
@@ -27,6 +28,7 @@ Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-sug
 | `20261024160000_feedback_and_mentoring.sql` | #195 | B3.6 feedback 180°/360° y mentorías internas |
 | `20261024170000_succession_and_partners.sql` | #195 | B3.7 sucesión y miembros partner (redefine `save_company_academy` y `colleagues`) |
 | `20261024180000_impact_studies.sql` | #195 | B3.8 estudios de impacto |
+| `20261024190000_enterprise_api_keys.sql` | #197 | 5.4 llaves de la API de empresa |
 
 Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
 
@@ -40,6 +42,7 @@ Encender al desplegar:
 |---|---|---|
 | `GARCILOGA_COURSE_EDITOR` | `1` | AC-07 editor de cursos (`/internal/academic/courses`) |
 | `GARCILOGA_WORKSHOPS` | `1` | AC-08 talleres (`/workshops` y `/internal/academic/workshops`) |
+| `GARCILOGA_PUBLIC_API` | `1` | 5.4 API de empresa (`/teams/[org]/api`, `/api/v1/assignments`). Encender solo si alguna empresa la va a usar. |
 
 Verificar al desplegar (hoy solo aparecen en preview):
 
@@ -66,6 +69,7 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - `/teams/[org]/feedback`: 360° con 3 colegas (ver que con 2 respuestas no se muestran), compartir con el manager y verlo desde su cuenta; proponer y aceptar una mentoría.
 - `/teams/[org]/succession`: crear puesto, nominar, aceptar desde la cuenta candidata y ver la banca; marcar un partner y comprobar qué ve en la academia.
 - `/diferenciadores`: misiones, desglose de SkillProof, comparación de puesto; `/diferenciadores/escenarios`; `/teams/[org]/radar` con menos y con más de 5 personas.
+- `/resources` desde el menú; `/growth/mobility`; importar un Excel con una fila vacía y un nombre con caracteres invisibles; crear una llave en `/teams/[org]/api` y llamar `GET /api/v1/assignments` con y sin la llave.
 - `/teams/[org]/impact`: crear un estudio, capturar los cuatro valores y revisar que el método y el retorno coincidan con un cálculo a mano.
 - Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
 
@@ -74,3 +78,5 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - Prueba de traducciones: falla desde `main` por textos sin traducir en `app/components/appearance-settings.tsx` y `app/components/vivo-shell.tsx`.
 - Publicar un curso en el editor aún no lo muestra a alumnos (decisión pendiente sobre el catálogo en código).
 - Falta un acceso a «Talleres» en el menú.
+- 5.3: tras integrar B3.7, excluir partners de los conteos de movilidad (comentario en `app/growth/mobility/page.tsx`).
+- 5.6: las reglas de derechos aún no se conectan a `/modules`; hoy funcionan como regla y candado de precios.
