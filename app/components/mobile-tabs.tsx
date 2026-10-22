@@ -10,6 +10,8 @@ export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null
   const {locale}=useLanguage();
   const words=focusTabLabels[locale]??focusTabLabels.es;
   const paths=["/inicio?vista=alumno","/practicar","/pasaporte","/profile"];
+  // Preserve the full translated accessible label; the visible dock label must fit 320px.
+  const shortPassport={es:"Ruta",en:"Path",pt:"Rota",fr:"Parcours"}[locale]??"Ruta";
   const active=(index:number)=>{
     if(index===0)return pathname==="/inicio"||pathname==="/dashboard";
     if(index===1)return ["/practicar","/simulator","/weekly-cases","/decisions","/tool-labs"].some(p=>pathname===p||pathname.startsWith(p+"/"));
@@ -17,9 +19,9 @@ export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null
     return pathname==="/profile"||pathname.startsWith("/profile/");
   };
   return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
-    {paths.map((href,i)=><Link prefetch={false} key={i} href={href} aria-current={active(i)?"page":undefined}>
+    {paths.map((href,i)=><Link prefetch={false} key={i} href={href} aria-label={words[i]} title={words[i]} aria-current={active(i)?"page":undefined}>
       <LineIcon kind={["home","task","certificate","settings"][i]}/>
-      <span>{words[i]}</span>
+      <span>{i===2?shortPassport:words[i]}</span>
     </Link>)}
   </nav>;
 }
