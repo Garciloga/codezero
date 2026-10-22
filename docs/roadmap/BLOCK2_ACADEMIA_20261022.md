@@ -95,3 +95,12 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 - Nuevo `lib/role-practice-map.ts`: asigna los 11 laboratorios de herramientas y los 4 escenarios del simulador a los 16 puestos; cada puesto recibe al menos una práctica, sin contenido nuevo.
 - `/role-skills` muestra «Laboratorios y simulaciones de tu puesto» con avance propio (RLS) y enlace a la evaluación con revisión humana. Se presenta como práctica: no califica el puesto ni decide contrataciones.
 - Pendiente: validar con una persona experta las asignaciones puesto↔práctica, QA autenticado y móvil.
+
+## AC-07 · Editor y aprobaciones de cursos (código, sin aplicar)
+
+- Migración `20261024110000_course_editorial.sql`: `course_drafts`, `course_draft_versions` (inmutables al enviarse, una abierta y una publicada por curso) y `course_editorial_events` (auditoría). Sin acceso de cliente: todo pasa por el servidor.
+- Estados: borrador → en revisión → aprobado → publicado, con «cambios solicitados» y «reabrir». Publicar marca la anterior como reemplazada.
+- Regla de cuatro ojos en SQL y en la interfaz: nadie que haya escrito en una versión puede aprobarla, devolverla ni publicarla. Estado y huella esperados evitan pisar cambios ajenos.
+- Permisos nuevos `academic.edit` y `academic.approve`, concedidos por persona desde el equipo interno; los roles aprobados no cambian (el dueño los tiene todos).
+- Pantallas `/internal/academic/courses` (cola editorial y listado) y `/internal/academic/courses/[id]` (editor, acciones e historial). Apagado salvo `GARCILOGA_COURSE_EDITOR=1`.
+- Publicar aún no muestra el curso a alumnos: falta decidir cómo convive con el catálogo actual, que vive en código.

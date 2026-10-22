@@ -103,5 +103,6 @@
   "extraRoles": "Roles adicionales",
   "addRole": "Asignar rol adicional",
   "removeRole": "Retirar rol adicional",
-  "roleExplain": "Un colaborador puede combinar responsabilidades sin adquirir privilegios de propietario. La denegación explícita de permisos prevalece."
+  "roleExplain": "Un colaborador puede combinar responsabilidades sin adquirir privilegios de propietario. La denegación explícita de permisos prevalece.",
+  "academicDesc": "Cursos en borrador, revisión con regla de cuatro ojos, aprobación y versiones publicadas."
 }
