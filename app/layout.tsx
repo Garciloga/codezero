@@ -13,6 +13,7 @@ import "./f6-mobile-shell-20261022.css";
 import "./theme-schedule-android-20261022.css";
 import "./navigation-search.css";
 import "./home-personalizer.css";
+import "./first-visit-guide.css";
 import "./enterprise-home-personalizer.css";
 import "./ux-accessibility-mobile.css";
 import PlatformUsage from './components/platform-usage';

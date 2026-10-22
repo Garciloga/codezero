@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState,type ReactNode} from "react";
+import FirstVisitGuide from "./first-visit-guide";
 import {useLanguage} from "./localization/provider";
 
 type Audience="manager"|"company";
@@ -47,6 +48,7 @@ export default function EnterpriseHomePersonalizer({
     data-ux-impact={prefs.impact}
     data-ux-compact={prefs.compact}>
     <div className="gx-enterprise-layout-toolbar">
+      <FirstVisitGuide audience={view} organizationId={organizationId}/>
       <details className="gx-enterprise-layout-settings">
         <summary>{w.title}</summary>
         <div className="gx-enterprise-layout-menu">
