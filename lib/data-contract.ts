@@ -8,6 +8,7 @@ const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fisca
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ {match:/^public\.internal_work_items$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(profiles|user_preferences|notice_preferences|notice_read_states|user_inbox_notifications)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.(platform_staff|platform_staff_role_grants|platform_permission_overrides|owner_support_sessions)$|^codezero_private\.(platform_owner|organization_access)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.(admin_audit_log|organization_audit_log|client_core_audit|social_workflow_audit|activation_events)$/,c:{domain:'identity',pii:'personal',role:'log',retention:R.audit}},

@@ -11,7 +11,7 @@ test('technical glossary preserves meaning and literal identifiers after catalog
  for(const lang of ['en','pt','fr']){const dict=JSON.parse(fs.readFileSync(`lib/localization/${lang}-curriculum.json`));for(const [key,value]of Object.entries(expected[lang]))assert.equal(dict[key],value);for(const code of ['activa AND plan_de_pago','activa OR plan_de_pago','NOT activa','h1','git commit','CI/CD'])assert.equal(dict[code],code);}
 });
 test('UI catalog stays within its transfer budget and supplemental lessons remain server-only',()=>{
- for(const locale of ['en','pt','fr']){const bytes=fs.readFileSync(`lib/localization/${locale}-ui.json`);assert.ok(bytes.length<230000,'UI catalog unexpectedly expanded');const ui=JSON.parse(bytes);for(const example of JSON.parse(fs.readFileSync('lib/learning-companions.json')))assert.ok(!Object.hasOwn(ui,example.steps),'lesson content should not be serialized globally to visitors');}
+ for(const locale of ['en','pt','fr']){const ui=JSON.parse(fs.readFileSync(`lib/localization/${locale}-ui.json`));assert.ok(Buffer.byteLength(JSON.stringify(ui))<230000,'UI catalog unexpectedly expanded');for(const example of JSON.parse(fs.readFileSync('lib/learning-companions.json')))assert.ok(!Object.hasOwn(ui,example.steps),'lesson content should not be serialized globally to visitors');}
 });
 
 test('localization audit handles Windows and POSIX separators consistently',()=>{

@@ -27,7 +27,7 @@ test("partner audience parses, round-trips and filters by member kind", () => {
 test("SQL: consent, no self-nomination, holder excluded, partners outside internal processes", () => {
   assert.match(sql, /raise exception 'SELF_NOMINATION'/);
   assert.match(sql, /r\.holder_id=p_user then raise exception 'HOLDER'/);
-  assert.match(sql, /user_id=p_actor;\n if not found then raise exception 'NOT_NOMINATED'/);
+  assert.match(sql, /user_id=p_actor;\r?\n if not found then raise exception 'NOT_NOMINATED'/);
   assert.match(sql, /m\.member_kind='employee' and m\.user_id<>p_user/);
   assert.match(sql, /role not in\('owner','admin'\)/);
   assert.match(sql, /revoke all on public\.succession_roles,public\.succession_candidates from public,anon,authenticated/);
