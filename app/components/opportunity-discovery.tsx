@@ -14,11 +14,11 @@ export default function OpportunityDiscovery({targets=[],savedUrls,onImported}:{
     if(busy)return;setBusy(true);setMessage('');controller.current?.abort();const abort=new AbortController();controller.current=abort;
     try{
       const search=action==='import'?result?.query:{...(previous??{query,country}),page};if(!search)throw Error('Realiza una búsqueda primero.');
-      const response=await fetch('/api/opportunities/discover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...search,action,...(action==='import'?{ids:selected}:{})}),signal:abort.signal});
+      const response=await fetch('/api/opportunities/discover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...search,action,...(action==='import'?{ids:selected}:{})}),signal:AbortSignal.any([abort.signal,AbortSignal.timeout(25000)])});
       const body=await response.json();if(!response.ok)throw Error(body.error??'No se pudo completar la búsqueda.');
       if(action==='search'){setResult(body);setSelected([]);setMessage(body.jobs.length?'Selecciona las vacantes que quieras guardar.':'No hay resultados para esta búsqueda. Prueba otro puesto o cambia el país.');}
       else{onImported(body.records??[]);setSelected([]);setMessage(`${body.records?.length??0} vacantes guardadas${body.skipped?` · ${body.skipped} ya estaban en tu módulo`:''}.`);}
-    }catch(e){if(!abort.signal.aborted)setMessage(e instanceof Error?e.message:'No se pudo completar la solicitud.');}
+    }catch(e){if(!abort.signal.aborted)setMessage(e instanceof Error&&e.name==='TimeoutError'?'La consulta tardó demasiado. Puedes volver a buscar; si estabas guardando, revisa tu tablero antes de reintentar.':e instanceof Error?e.message:'No se pudo completar la solicitud.');}
     finally{if(!abort.signal.aborted)setBusy(false);}
   }
   const available=result?.jobs.filter(j=>!saved.has(j.url))??[];
