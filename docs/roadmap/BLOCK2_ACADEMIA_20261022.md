@@ -1,0 +1,63 @@
+# Garciloga 360° · Bloque 2: Academia · corte 22/10/2026
+
+**Estado:** desarrollo iniciado en rama aislada; NO liberado ni certificado E2E.
+**Base:** main d2e580628ec5f942e81e5b9b1d3c2c900d24c45b.
+**Rama:** feat/academic-microlearning-review-20261022.
+**No modificar:** producción, Stripe Live, RLS, migraciones, APK ni Zona de abordaje #76.
+
+## Inventario verificado para no duplicar funcionalidades
+
+- Prácticas y muestras: lib/practice-learning.ts, lib/role-practice-cases.ts y /practice.
+- Avance privado opcional por usuario: lib/practice-progress.ts y API de práctica.
+- Simulaciones y replay: lib/simulation-replay.ts y simulador actual.
+- Laboratorios: lib/tool-labs.ts, lib/tool-labs-advanced.ts, /tool-labs.
+- Casos por puesto y revisión: /role-training/review, matriz y rúbricas existentes.
+- Revisión editorial y borradores: /admin/curriculum/reviews, docs/curriculum-drafts.
+- Ya existe persistencia de intentos de laboratorio; no equivale a historial de repetición
+  espaciada de cada actividad. No crear segundas tablas sin reconciliación.
+
+## Incremento 2.1 · Código incluido en esta rama
+
+- Microlecciones de tres minutos para proceso/lógica, Python, SQL, APIs, seguridad
+  y comunicación, cada una con ejemplo y pregunta de reflexión.
+- Selección transparente por puesto y brechas de las muestras ya resueltas,
+  con un enlace a la práctica existente.
+- Se recomienda una muestra pendiente antes de un refuerzo, sin inferir aptitud.
+- Los datos permanecen en el estado privado de práctica existente. Cero APIs,
+  migraciones, correos, cuotas o costes nuevos.
+- Pruebas unitarias de pertenencia al puesto, priorización, deduplicación, casos
+  límite y ausencia de resultados de certificación.
+
+**Limitaciones expresas:** las muestras actuales no tienen fecha/historial de
+intentos individuales. Por eso este incremento es repaso orientativo, NO motor de
+repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe decirlo.
+
+## Entregas siguientes, en orden de dependencia
+
+| Paquete | Reutilizar | Resultado verificable / aceptación | Dependencia |
+| --- | --- | --- | --- |
+| AC-02 Historial de repaso | activity_attempts y progreso privado | Eventos con actividad/version/fecha, idempotencia, RLS por usuario/empresa, retención, deduplicación; test QA con 2 empresas | Diseño de datos y privacidad |
+| AC-03 Repetición espaciada | AC-02 | Calendario estable y explicable 1/3/7/14 días configurable; fechas derivadas SOLO de revisiones registradas; sin saltear bloqueos ni calificar exámenes | AC-02 |
+| AC-04 Simulaciones conectadas | Motor existente de escenarios y replay | Versionado de escenario y decisiones; rewind sin puntos fantasma, autorización por rol, sin duplicar efectos | QA de sandbox |
+| AC-05 Plantillas y evaluación integral por puesto | Rúbricas y capstones existentes | Plantillas copiables y versionadas por puesto, evidencia privada; evaluación supervisada, nunca aprobado por clicar terminar | Revisión curricular |
+| AC-06 Laboratorios por puesto | tool-labs existentes | Ruta por competencia, resultados servidor, errores explicados, traducción beta; no duplicar 11 laboratorios existentes | AC-04/05 |
+| AC-07 Editor de cursos | Revisión editorial y drafts | Crear borrador, versionar, previsualizar, aprobar con roles y auditoría; nunca autopublicar ni exponer respuestas | Permisos y diseño editorial |
+| AC-08 Talleres guiados | AC-07 + asignación equipos | Agenda, recursos, ejercicios, asistencia y evaluación diferenciadas; accesibilidad móvil y permisos multiempresa | AC-07 |
+
+## Puertas para pasar a Zona y desplegar
+
+1. Unit + typecheck + build en **SHA exacto**, no heredar resultados de otro PR.
+2. QA funcional autenticado en ES/EN/PT/FR beta; foco visible, contraste,
+   320/360/390/412 px; Android físico para aprobar experiencia móvil.
+3. E2E roles persona/manager/empresa, aislamiento entre organizaciones, escritura
+   y reintento idempotente cuando se agregue persistencia.
+4. Validación de privacidad y autoría académica. Sin empleabilidad ni score de
+   contratación generado por estas prácticas.
+5. Integración en Zona #76 únicamente tras validación y aprobación de release.
+
+## Estado de cada paquete
+
+- AC-01 Microlecciones y recomendación por brechas: **código en rama, QA pendiente**.
+- AC-02–08: **planeados, NO implementados por este incremento**.
+- Porcentajes de avance de este bloque: **sin denominador verificado de esfuerzo;
+  no se publica porcentaje inventado**.
