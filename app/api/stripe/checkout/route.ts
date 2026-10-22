@@ -6,7 +6,7 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 import { NextResponse } from "next/server";
 import { isTrustedBrowserRequest } from "../../../../lib/security";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
-import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
+import { basePriceId, parseBillingInterval, parseBillingCurrency, usdPriceOffer, type PaidPlan } from "../../../../lib/billing-interval";
 
 export async function POST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     );
   }
 
-  let payload: { plan?: string; paymentAuthorization?: boolean; interval?: unknown };
+  let payload: { plan?: string; paymentAuthorization?: boolean; interval?: unknown; currency?: unknown };
 
   try {
     const parsed=await boundedJson(req,8192);
@@ -70,7 +70,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "INVALID_INTERVAL" }, { status: 400 });
   }
 
-  const price = basePriceId(plan as PaidPlan, interval, process.env);
+  const currency = parseBillingCurrency(payload.currency);
+  if (!currency) return NextResponse.json({error:"INVALID_CURRENCY"},{status:400});
+  const usdOffer = currency === "usd" ? usdPriceOffer(plan as PaidPlan, interval, process.env) : null;
+  if (currency === "usd" && !usdOffer) return NextResponse.json({error:"USD_CHECKOUT_UNAVAILABLE"},{status:503});
+  const price = basePriceId(plan as PaidPlan, interval, process.env, currency);
 
   if (!price) {
     return NextResponse.json({ error: "PRICE_NOT_CONFIGURED" }, { status: 400 });
@@ -102,7 +106,7 @@ export async function POST(req: Request) {
 
   const approvedPrice=await stripe.prices.retrieve(price);
   const expected=plan==='starter'?24900:69900;
-  if(!approvedPrice.active||approvedPrice.currency!=='mxn'||!approvedPrice.recurring||approvedPrice.recurring.interval!==interval||approvedPrice.recurring.interval_count!==1||(interval==='month'&&approvedPrice.unit_amount!==expected))return NextResponse.json({error:'PRICE_CONFIGURATION_MISMATCH'},{status:409});
+  if(!approvedPrice.active||approvedPrice.currency!==currency||!approvedPrice.recurring||approvedPrice.recurring.interval!==interval||approvedPrice.recurring.interval_count!==1||(currency==='usd'?approvedPrice.unit_amount!==usdOffer?.amountCents:interval==='month'&&approvedPrice.unit_amount!==expected))return NextResponse.json({error:'PRICE_CONFIGURATION_MISMATCH'},{status:409});
   const session = await stripe.checkout.sessions.create({
     integration_identifier: "codezero-base-" + Array.from({length:8},()=>String.fromCharCode(97+randomInt(26))).join(""),
     mode: "subscription",
@@ -115,6 +119,7 @@ export async function POST(req: Request) {
       user_id: user.id,
       plan_name: plan,
       billing_interval: interval,
+      billing_currency: currency,
       terms_version: "2026-10-06",
       payment_authorization_confirmed: "true",
       payment_authorization_confirmed_at: new Date().toISOString(),
@@ -124,6 +129,7 @@ export async function POST(req: Request) {
         user_id: user.id,
         plan_name: plan,
         billing_interval: interval,
+        billing_currency: currency,
         terms_version: "2026-10-06",
         payment_authorization_confirmed: "true",
       },
