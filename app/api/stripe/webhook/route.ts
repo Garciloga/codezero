@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { createAdminSupabase } from "../../../../lib/admin";
 import { basePriceToPlan } from "../../../../lib/billing-interval";
 import {recordSeatInvoicePayment} from '../../../../lib/business-intelligence/finance-ledger.mjs';
+import {syncOpportunitySubscription} from '../../../../lib/opportunity-billing';
 
 // Monthly and, when configured, annual prices resolve to the same plan.
 const priceToPlan: Record<string, "starter" | "pro" | "enterprise" | undefined> = basePriceToPlan(process.env);
@@ -62,6 +63,29 @@ async function handlePOST(req: Request) {
   if(lease.state==='busy')return new Response('Webhook busy',{status:503,headers:{'Retry-After':'30'}});
 
   try {
+    // Dedicated add-on events must never overwrite or cancel the customer's base plan.
+    let opportunitySub:Stripe.Subscription|null=null;
+    if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded'){
+      const checkout=event.data.object as Stripe.Checkout.Session;
+      if(checkout.metadata?.addon_key==='opportunities'){
+        const id=typeof checkout.subscription==='string'?checkout.subscription:checkout.subscription?.id;
+        if(!id)throw Error('OPPORTUNITY_SUBSCRIPTION_REQUIRED');
+        opportunitySub=await stripe.subscriptions.retrieve(id);
+      }
+    }else if(['customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'].includes(event.type)){
+      const notified=event.data.object as Stripe.Subscription;
+      if(notified.metadata?.addon_key==='opportunities')opportunitySub=event.type==='customer.subscription.deleted'?notified:await stripe.subscriptions.retrieve(notified.id);
+    }else if(event.type==='invoice.paid'||event.type==='invoice.payment_failed'){
+      const invoice=event.data.object as Stripe.Invoice;
+      const ref=invoice.parent?.subscription_details?.subscription??(invoice as unknown as {subscription?:string|Stripe.Subscription}).subscription;
+      const id=typeof ref==='string'?ref:ref?.id;
+      if(id){const subscription=await stripe.subscriptions.retrieve(id);if(subscription.metadata?.addon_key==='opportunities')opportunitySub=subscription;}
+    }
+    if(opportunitySub){
+      if(!await syncOpportunitySubscription(stripe,admin,opportunitySub,event.type==='customer.subscription.deleted'))throw Error('INVALID_OPPORTUNITY_SUBSCRIPTION');
+      await finishStripeEvent(admin,event.id,lease.token,true);
+      return Response.json({received:true});
+    }
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as Stripe.Checkout.Session;
       const userId = session.metadata?.user_id;

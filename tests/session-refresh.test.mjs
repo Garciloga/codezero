@@ -20,12 +20,18 @@ const cookie=(value)=>({name:'sb-qa-auth-token',value});
 function setup(run) {
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://qa.example.test';process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY='public-test-key';
  let calls=0;
- const {refreshSession}=load('lib/session-proxy.ts',{'next/server':{NextResponse},'@supabase/ssr':{createServerClient:(_u,_k,options)=>{calls++;return {auth:{getUser:()=>run(options.cookies)}};}}});
+ const {refreshSession}=load('lib/session-proxy.ts',{'next/server':{NextResponse},'@supabase/ssr':{createServerClient:(_u,_k,options)=>{calls++;return {auth:{getClaims:()=>run(options.cookies)}};}}});
  return {refreshSession,calls:()=>calls};
 }
 test('anonymous public requests avoid Auth and retain routing headers',async()=>{
  const s=setup(()=>{throw Error('must not call');});const headers=new Headers({'x-garciloga-path':'/'});
  const r=await s.refreshSession({cookies:jar()},headers);assert.equal(s.calls(),0);assert.equal(r.forwarded.get('x-garciloga-path'),'/');assert.equal(r.headers.has('cache-control'),false);
+});
+
+test('public images avoid Auth but an API image still verifies the session',async()=>{
+ const s=setup(async()=>({error:null}));
+ await s.refreshSession({cookies:jar([cookie('valid')])},new Headers({'x-garciloga-path':'/executive-horizon.svg'}));assert.equal(s.calls(),0);
+ await s.refreshSession({cookies:jar([cookie('valid')])},new Headers({'x-garciloga-path':'/api/private/image.png'}));assert.equal(s.calls(),1);
 });
 test('renewed tokens reach both Server Components and browser with options and no cache',async()=>{
  const s=setup(async cookies=>{cookies.setAll([{...cookie('rotated'),options:{secure:true,sameSite:'lax',path:'/'}}]);return {data:{user:{id:'a'}},error:null};});
@@ -45,6 +51,13 @@ test('invalid session cookie removal is returned to browser',async()=>{
 });
 test('transient Auth exception fails closed without deleting cookies',async()=>{
  const s=setup(async()=>{throw Error('offline');});const req={cookies:jar([cookie('keep')])};const r=await s.refreshSession(req,new Headers());assert.equal(r.status,503);assert.equal(req.cookies.getAll()[0].value,'keep');assert.equal(r.cookies.getAll().length,0);
+});
+
+test('a hanging signature check returns 503 at the deadline and preserves the session',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const s=setup(()=>new Promise(()=>{}));const req={cookies:jar([cookie('keep')])};
+ const pending=s.refreshSession(req,new Headers());t.mock.timers.tick(8001);
+ const response=await pending;assert.equal(response.status,503);assert.equal(req.cookies.getAll()[0].value,'keep');assert.match(await response.text(),/verificación/);
 });
 test('signout rejects untrusted requests and exposes failure rather than a success redirect',async()=>{
  let trusted=false,calls=0,fail=true;
