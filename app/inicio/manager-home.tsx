@@ -81,7 +81,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
           </div>
         </div>
         {people.length ? (
-          <div className="inicio-table">
+          <div className="inicio-table" role="region" aria-label="Tabla de personas y avance, desplazable horizontalmente" tabIndex={0}>
             <table>
               <thead><tr><th scope="col">Persona</th><th scope="col">Puesto</th><th scope="col">Avance</th><th scope="col">Estado</th><th scope="col">Pendiente</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>
