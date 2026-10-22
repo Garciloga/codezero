@@ -27,6 +27,7 @@ const RULES:Rule[]=[
  {match:/^public\.(exam_attempts|exam_sittings|exercise_attempts|cs_course_attempts|cs_course_projects|project_submissions)$|^codezero_private\.position_assessments$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.(certificates|certificate_publications|issued_block_diplomas|public_portfolios)$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.activity_progress_v1$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.account}},
+ {match:/^public\.(impact_studies|impact_measurements)$/,c:{domain:'analytics',pii:'none',role:'truth',retention:R.company}},
  {match:/^public\.(succession_roles|succession_candidates)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.(feedback_requests|feedback_reviewers|mentoring_pairs)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
  {match:/^public\.organization_credentials$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},

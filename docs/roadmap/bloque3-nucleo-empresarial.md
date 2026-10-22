@@ -80,3 +80,14 @@
 - Sucesión: owner/admin definen puestos clave (por qué son críticos, quién los ocupa, puesto de referencia) y nominan candidatos con preparación estimada por una persona y motivo visible para la persona. La persona candidata acepta, rechaza o deja de participar; la banca solo cuenta a quienes aceptaron. Nadie se nomina a sí mismo y quien ocupa el puesto no es candidato. Puede enlazarse un plan de formación (B3.2). La brecha frente al perfil de referencia es informativa. Sin decisiones automáticas.
 - Partners: `organization_memberships.member_kind` (`employee`/`partner`), lo cambian owner/admin (no a sí mismos ni a otros owner/admin). La academia admite `[para: partners]` y `[para: empleados]`; los partners ven su contenido y quedan fuera de colegas para feedback/mentoría y de la sucesión.
 - `/teams/[org]/succession` y sección «Partners externos» en el editor de la academia.
+
+## B3.8 · Impacto y retorno con línea base (código, sin aplicar)
+
+- Migración `20261024180000_impact_studies.sql`: `impact_studies` (métrica, unidad, dirección, plan evaluado, periodos, costo, valor por unidad, notas de método) e `impact_measurements` (promedio, tamaño de muestra y fuente por grupo y periodo). Sin datos por persona; solo owner/admin.
+- Cálculo (`lib/impact-study.ts`): con grupo de comparación, diferencia en diferencias; sin él, antes y después. Beneficio = mejora × valor por unidad × casos medidos; retorno = (beneficio − costo) ÷ costo, solo si ambos existen.
+- El resultado muestra el método con los números usados y sus límites: sin comparación, muestras < 10, y «correlación no es causalidad».
+- `/teams/[org]/impact`, enlazado desde Habilidades del equipo.
+
+## Estado del Bloque 3
+
+B3.1 a B3.8 con código, pruebas y build en esta rama. Nada aplicado en Supabase ni desplegado.
