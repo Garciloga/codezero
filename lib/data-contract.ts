@@ -27,6 +27,8 @@ const RULES:Rule[]=[
  {match:/^public\.(exam_attempts|exam_sittings|exercise_attempts|cs_course_attempts|cs_course_projects|project_submissions)$|^codezero_private\.position_assessments$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.(certificates|certificate_publications|issued_block_diplomas|public_portfolios)$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.activity_progress_v1$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.account}},
+ {match:/^public\.organization_credentials$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.organization_credential_awards$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(organization_academies|organization_academy_items)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
  {match:/^public\.(training_plans|training_plan_items|training_plan_targets)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(activity_attempts|lesson_progress|progress|private_practice_progress|academic_lesson_checkpoints|learning_.*|owner_lesson_editorial_reviews|tutor_requests)$|^codezero_private\.(learning_resets|owner_self_learning_resets|position_programs)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},

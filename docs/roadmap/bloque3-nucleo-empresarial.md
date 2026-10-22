@@ -56,3 +56,11 @@
 - Nueva vista `/teams/[org]/evidence`: personas por nivel oficial en cada competencia, cuántas tienen nivel provisional por encima (candidatas a revisión humana) y, por competencia, la evidencia validada con actividad, puntaje, quién revisó y fecha.
 - Exportación CSV `/teams/[org]/evidence/export` para auditoría, con celdas tipo fórmula neutralizadas y sin caché.
 - Lectura con el cliente RLS del propio manager (`organizationView`), así solo aparecen personas que puede ver. No requiere migración.
+
+## B3.5 · Credenciales internas con vencimiento y renovación (código, sin aplicar)
+
+- Migración `20261024150000_internal_credentials.sql`: `organization_credentials` (nombre, qué acredita, vigencia en meses, actividades de renovación) y `organization_credential_awards` (historial completo: otorgada, renovada, revocada).
+- Definen owner/admin. Otorgan o renuevan owner/admin/manager/supervisor que puedan gestionar a la persona; nadie se otorga a sí mismo y siempre con evidencia escrita. Revocar exige motivo. Todo en la bitácora.
+- Renovar reemplaza al otorgamiento vigente (índice único de «uno vigente») y conserva el historial.
+- Tarea diaria `credentials.reminders` en el ejecutor existente: aviso en la app 30 días antes, una vez por otorgamiento, y asignación de las actividades de renovación con fecha igual al vencimiento.
+- `/teams/[org]/credentials`: cada persona ve las suyas; gestores ven su equipo ordenado por vencimiento. No son certificados de Garciloga ni cambian puesto, sueldo o permisos.
