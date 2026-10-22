@@ -148,8 +148,8 @@ class MainActivity : Activity() {
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            // Coral sobre pizarrón o papel: el mismo acento que marca el avance en la web.
-            progressTintList = ColorStateList.valueOf(palette.coral)
+            // Executive: el progreso utiliza verde institucional en claro y oscuro.
+            progressTintList = ColorStateList.valueOf(palette.action)
             progressBackgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
             visibility = View.GONE
             contentDescription = getString(R.string.app_name)

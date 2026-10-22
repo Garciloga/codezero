@@ -8,6 +8,25 @@ final class BrowserState: ObservableObject {
     @Published var failed = false
 
     weak var webView: WKWebView?
+    @Published var pageIsDark: Bool? = nil
+
+    /// Read-only presentation probe. This is NOT a JavaScript message bridge.
+    /// Server authorization remains authoritative, never this appearance value.
+    func refreshExecutiveAppearance() {
+        guard let view = webView,
+              let url = view.url,
+              WebOrigin.isTrusted(url) else { return }
+        view.evaluateJavaScript("document.documentElement.getAttribute('data-appearance')") { [weak self] value, error in
+            guard error == nil, let appearance = value as? String else { return }
+            DispatchQueue.main.async {
+                switch appearance {
+                case "dark": self?.pageIsDark = true
+                case "light": self?.pageIsDark = false
+                default: self?.pageIsDark = nil
+                }
+            }
+        }
+    }
 
     func retry() {
         failed = false
@@ -32,7 +51,7 @@ struct BrowserContainer: UIViewRepresentable {
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.isOpaque = false
-        view.backgroundColor = UIColor(red: 241 / 255, green: 246 / 255, blue: 243 / 255, alpha: 1)
+        view.backgroundColor = ExecutiveTheme.uiColor(dark: false)
         view.scrollView.contentInsetAdjustmentBehavior = .automatic
         state.webView = view
         view.load(URLRequest(url: WebOrigin.home))
@@ -40,7 +59,11 @@ struct BrowserContainer: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        // Content updates come from the existing authorized web session.
+        // The web renders its own theme. Match native safe-area/background to it.
+        let dark = state.pageIsDark ?? (uiView.traitCollection.userInterfaceStyle == .dark)
+        let canvas = ExecutiveTheme.uiColor(dark: dark)
+        uiView.backgroundColor = canvas
+        uiView.scrollView.backgroundColor = canvas
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
@@ -98,6 +121,7 @@ struct BrowserContainer: UIViewRepresentable {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             state.loading = false
             state.failed = false
+            state.refreshExecutiveAppearance()
         }
 
         func webView(

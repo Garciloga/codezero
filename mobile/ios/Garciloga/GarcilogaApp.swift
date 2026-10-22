@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct GarcilogaApp: App {
@@ -10,45 +11,71 @@ struct GarcilogaApp: App {
 }
 
 struct MobileLearningView: View {
+    @Environment(\.colorScheme) private var systemScheme
     @StateObject private var browser = BrowserState()
 
-    private let background = Color(red: 241 / 255, green: 246 / 255, blue: 243 / 255)
-    private let foreground = Color(red: 14 / 255, green: 42 / 255, blue: 34 / 255)
+    private var dark: Bool {
+        browser.pageIsDark ?? (systemScheme == .dark)
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
-            background.ignoresSafeArea()
+            ExecutiveTheme.color(dark: dark, surface: .canvas)
+                .ignoresSafeArea()
+
+            // Executive uses the same authorized web application as Android.
+            // The iPhone shell must not reimplement entitlements or progress.
             BrowserContainer(state: browser)
                 .accessibilityLabel(BrowserCopy.text("webview"))
 
             if browser.failed {
-                VStack(spacing: 16) {
+                VStack(spacing: 18) {
                     Image(systemName: "wifi.slash")
-                        .font(.system(size: 36))
+                        .font(.system(size: 38, weight: .light))
                         .accessibilityHidden(true)
+                        .foregroundStyle(ExecutiveTheme.color(dark: dark, surface: .accent))
                     Text(BrowserCopy.text("offlineTitle"))
-                        .font(.title2.bold())
+                        .font(.system(.title2, design: .rounded, weight: .semibold))
                     Text(BrowserCopy.text("offlineDetail"))
                         .font(.body)
                         .multilineTextAlignment(.center)
+                        .foregroundStyle(ExecutiveTheme.color(dark: dark, surface: .muted))
                     Button(BrowserCopy.text("retry")) {
                         browser.retry()
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Color(red: 9 / 255, green: 99 / 255, blue: 77 / 255))
+                    .tint(ExecutiveTheme.color(dark: dark, surface: .action))
                     .accessibilityIdentifier("retryConnection")
+                    .controlSize(.large)
                 }
-                .foregroundStyle(foreground)
-                .padding(32)
+                .foregroundStyle(ExecutiveTheme.color(dark: dark, surface: .text))
+                .padding(28)
+                .frame(maxWidth: 440)
+                .background(
+                    ExecutiveTheme.color(dark: dark, surface: .card),
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(
+                            ExecutiveTheme.color(dark: dark, surface: .border),
+                            lineWidth: 1
+                        )
+                )
+                .padding(22)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(background)
+                .background(ExecutiveTheme.color(dark: dark, surface: .canvas))
             } else if browser.loading {
                 ProgressView()
                     .progressViewStyle(.linear)
-                    .tint(Color(red: 9 / 255, green: 99 / 255, blue: 77 / 255))
+                    .tint(ExecutiveTheme.color(dark: dark, surface: .action))
                     .accessibilityLabel(BrowserCopy.text("loading"))
                     .accessibilityIdentifier("webLoading")
             }
+        }
+        // Foreground refresh also handles SPA theme changes without a JS-native bridge.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            browser.refreshExecutiveAppearance()
         }
     }
 }
