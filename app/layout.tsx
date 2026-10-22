@@ -11,6 +11,7 @@ import "./enfoque-experience.css";
 import "./mobile-nav-breathing-20261022.css";
 import "./f6-mobile-shell-20261022.css";
 import "./navigation-search.css";
+import "./home-personalizer.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
