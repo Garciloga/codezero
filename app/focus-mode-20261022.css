@@ -7,3 +7,6 @@
 .vivo-shell[data-focus-mode="on"] .vivo-toolbar>:not(.focus-mode-toggle){display:none!important}
 .vivo-shell[data-focus-mode="on"]{grid-template-columns:minmax(0,1fr)!important}
 .vivo-shell[data-focus-mode="on"] .vivo-content{margin-left:0!important;max-width:960px;margin-inline:auto!important;width:100%}
+/* UX-05 · Centro de tareas y avisos: filtros táctiles que se acomodan en móvil. */
+.action-center-views{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.action-center-views .btn{min-height:44px}
