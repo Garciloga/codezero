@@ -49,3 +49,10 @@
 - Reutiliza el logo y la portada existentes; Garciloga siempre visible («con Garciloga»). El acento se rechaza si no deja leer texto blanco (contraste < 4.5:1).
 - Editor en texto (`# Sección`, `- actividad:`, `- recurso:`, `- nota:`, `[puestos: …]`) para que funcione en el celular; los errores señalan la línea.
 - Cursos propios de la empresa: se conectarán con el editor de cursos de AC-07 (PR #194) cuando ambas ramas estén integradas.
+
+## B3.4 · Matriz por competencia con evidencia validada (código, sin migración)
+
+- Ya existía la matriz por persona (`CompetencyMap`) con niveles que exigen revisión humana para pasar de 2. No se duplicó.
+- Nueva vista `/teams/[org]/evidence`: personas por nivel oficial en cada competencia, cuántas tienen nivel provisional por encima (candidatas a revisión humana) y, por competencia, la evidencia validada con actividad, puntaje, quién revisó y fecha.
+- Exportación CSV `/teams/[org]/evidence/export` para auditoría, con celdas tipo fórmula neutralizadas y sin caché.
+- Lectura con el cliente RLS del propio manager (`organizationView`), así solo aparecen personas que puede ver. No requiere migración.

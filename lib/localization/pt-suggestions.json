@@ -748,5 +748,17 @@
   "«- actividad: número» agrega una actividad del catálogo de Garciloga.": "«- actividad: número» adiciona uma atividade do catálogo da Garciloga.",
   "«- nota: Título | texto» agrega un aviso.": "«- nota: Título | texto» adiciona um aviso.",
   "«- recurso: Título | https://… | descripción» agrega un enlace de tu empresa.": "«- recurso: Título | https://… | descrição» adiciona um link da sua empresa.",
-  "· con Garciloga": "· com Garciloga"
+  "· con Garciloga": "· com Garciloga",
+  "/4 · revisó": "/4 · revisou",
+  "revisó": "revisou",
+  "Competencias con evidencia validada": "Competências com evidência validada",
+  "Competencias validadas": "Competências validadas",
+  "Descargar CSV para auditoría": "Baixar CSV para auditoria",
+  "El nivel oficial solo pasa de «Aplica con apoyo» cuando una persona revisora valida la evidencia. El nivel provisional, basado en práctica propia, se muestra aparte. Es un mapa formativo: no ordena personas ni decide contrataciones o ascensos.": "O nível oficial só passa de «Aplica com apoio» quando uma pessoa revisora valida a evidência. O nível provisório, baseado em prática própria, aparece separado. É um mapa formativo: não ordena pessoas nem decide contratações ou promoções.",
+  "No hay personas visibles para tu rol.": "Não há pessoas visíveis para sua função.",
+  "Personas por nivel oficial": "Pessoas por nível oficial",
+  "Personas por nivel oficial en cada competencia": "Pessoas por nível oficial em cada competência",
+  "Provisional por encima": "Provisório acima",
+  "Sin evidencia validada todavía.": "Ainda sem evidência validada.",
+  "«Provisional por encima» cuenta a quienes su práctica propia sugiere un nivel mayor que el validado: candidatos a una revisión humana, no un ascenso.": "«Provisório acima» conta quem tem prática própria que sugere um nível maior que o validado: candidatos a uma revisão humana, não a uma promoção."
 }

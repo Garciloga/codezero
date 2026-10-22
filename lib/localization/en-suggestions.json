@@ -748,5 +748,17 @@
   "«- actividad: número» agrega una actividad del catálogo de Garciloga.": "“- actividad: number” adds an activity from the Garciloga catalog.",
   "«- nota: Título | texto» agrega un aviso.": "“- nota: Title | text” adds a notice.",
   "«- recurso: Título | https://… | descripción» agrega un enlace de tu empresa.": "“- recurso: Title | https://… | description” adds a link from your company.",
-  "· con Garciloga": "· with Garciloga"
+  "· con Garciloga": "· with Garciloga",
+  "/4 · revisó": "/4 · reviewed by",
+  "revisó": "reviewed by",
+  "Competencias con evidencia validada": "Competencies with validated evidence",
+  "Competencias validadas": "Validated competencies",
+  "Descargar CSV para auditoría": "Download CSV for audit",
+  "El nivel oficial solo pasa de «Aplica con apoyo» cuando una persona revisora valida la evidencia. El nivel provisional, basado en práctica propia, se muestra aparte. Es un mapa formativo: no ordena personas ni decide contrataciones o ascensos.": "The official level only goes beyond “Applies with support” when a reviewer validates the evidence. The provisional level, based on self practice, is shown separately. It is a learning map: it does not rank people or decide hiring or promotions.",
+  "No hay personas visibles para tu rol.": "No people are visible for your role.",
+  "Personas por nivel oficial": "People by official level",
+  "Personas por nivel oficial en cada competencia": "People by official level in each competency",
+  "Provisional por encima": "Provisional above",
+  "Sin evidencia validada todavía.": "No validated evidence yet.",
+  "«Provisional por encima» cuenta a quienes su práctica propia sugiere un nivel mayor que el validado: candidatos a una revisión humana, no un ascenso.": "“Provisional above” counts people whose own practice suggests a higher level than the validated one: candidates for a human review, not a promotion."
 }
