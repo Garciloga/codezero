@@ -1,0 +1,29 @@
+{
+  "packageId": "com.garciloga.app",
+  "host": "codezero-nine.vercel.app",
+  "name": "Garciloga",
+  "launcherName": "Garciloga",
+  "display": "standalone",
+  "themeColor": "#0E2A22",
+  "navigationColor": "#0E2A22",
+  "backgroundColor": "#F1F6F3",
+  "enableNotifications": false,
+  "startUrl": "/dashboard",
+  "iconUrl": "https://codezero-nine.vercel.app/icon-512.png",
+  "maskableIconUrl": "https://codezero-nine.vercel.app/icon-maskable-512.png",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {"name": "Formación por puesto", "shortName": "Puesto", "url": "/role-skills", "chosenIconUrl": "https://codezero-nine.vercel.app/icon-192.png"},
+    {"name": "Desarrollo profesional", "shortName": "Desarrollo", "url": "/growth", "chosenIconUrl": "https://codezero-nine.vercel.app/icon-192.png"}
+  ],
+  "webManifestUrl": "https://codezero-nine.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {"enabled": false},
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "orientation": "default",
+  "fingerprints": [],
+  "minSdkVersion": 21
+}
