@@ -29,6 +29,8 @@ const RULES:Rule[]=[
  {match:/^public\.activity_progress_v1$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.account}},
  {match:/^public\.(course_drafts|course_draft_versions)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.course_editorial_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
+ {match:/^public\.workshops$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.workshop_participants$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.practice_review_events$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.review}},
  {match:/^public\.(activity_attempts|lesson_progress|progress|private_practice_progress|academic_lesson_checkpoints|learning_.*|owner_lesson_editorial_reviews|tutor_requests)$|^codezero_private\.(learning_resets|owner_self_learning_resets|position_programs)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.(support_tickets|support_ticket_messages|private_ticket_evidence_registry)$/,c:{domain:'support',pii:'sensitive',role:'truth',retention:R.account}},

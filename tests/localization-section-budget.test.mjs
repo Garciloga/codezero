@@ -11,7 +11,7 @@ test("learning catalog follows its routes' imports, not every component", () => 
 });
 
 test("every route sent to the learning catalog is scanned for it", () => {
-  for (const route of ["inicio", "dashboard", "positions", "learn", "role-training", "competencies", "certificates", "community", "mentoring", "employment-kit"]) {
+  for (const route of ["inicio", "dashboard", "positions", "learn", "role-training", "competencies", "certificates", "community", "mentoring", "employment-kit", "workshops"]) {
     assert.equal(messageSection("/" + route), "learning", route);
     assert.match(learning, new RegExp("'app/" + route + "'"), route);
   }

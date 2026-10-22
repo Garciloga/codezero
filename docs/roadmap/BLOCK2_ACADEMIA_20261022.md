@@ -104,3 +104,15 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 - Permisos nuevos `academic.edit` y `academic.approve`, concedidos por persona desde el equipo interno; los roles aprobados no cambian (el dueño los tiene todos).
 - Pantallas `/internal/academic/courses` (cola editorial y listado) y `/internal/academic/courses/[id]` (editor, acciones e historial). Apagado salvo `GARCILOGA_COURSE_EDITOR=1`.
 - Publicar aún no muestra el curso a alumnos: falta decidir cómo convive con el catálogo actual, que vive en código.
+
+## AC-08 · Talleres guiados (código, sin aplicar)
+
+- Migración `20261024120000_guided_workshops.sql`: `workshops` y `workshop_participants`. Cupo bajo bloqueo, inscripción idempotente, ejercicio desde el inicio hasta 7 días después y asistencia confirmada solo por la persona facilitadora o el dueño (nunca por uno mismo).
+- El enlace de la sesión no se concede al cliente: el servidor lo entrega solo a personas inscritas desde 15 minutos antes hasta el final.
+- Evidencia de participación = asistencia confirmada + ejercicio entregado. No acredita competencias, no emite certificados, no se comparte con empresas.
+- `/workshops` (alumnos, catálogo `learning`) y `/internal/academic/workshops` (equipo con `academic.edit`). Apagado salvo `GARCILOGA_WORKSHOPS=1`.
+- Pendiente: aplicar las migraciones AC-02, AC-04, AC-07 y AC-08 en QA, QA autenticado por rol, recordatorios por correo (Lote 2 de avisos) y un acceso a talleres desde el menú.
+
+## Estado del Bloque 2
+
+AC-01 a AC-08 con código, pruebas y build en esta rama. Nada aplicado en Supabase ni desplegado.
