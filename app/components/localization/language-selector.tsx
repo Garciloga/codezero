@@ -9,15 +9,15 @@ const copy = {
   pt: { label: 'Idioma', saving: 'Salvando idioma…', error: 'Não foi possível salvar o idioma. Tente novamente.', beta: 'Tradução beta' },
   fr: { label: 'Langue', saving: 'Enregistrement de la langue…', error: 'Impossible d’enregistrer la langue. Réessayez.', beta: 'Traduction bêta' },
 };
-export default function LanguageSelector() {
+export default function LanguageSelector({id="codezero-language"}:{id?:string}={}) {
   const { locale } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   return <div className="language-selector" translate="no">
-    <label htmlFor="codezero-language">{copy[locale].label}</label>
-    <select id="codezero-language" value={locale} disabled={busy || pending} onChange={async event => {
+    <label htmlFor={id}>{copy[locale].label}</label>
+    <select id={id} value={locale} disabled={busy || pending} onChange={async event => {
       const next = event.target.value;
       setBusy(true); setError(false);
       try {

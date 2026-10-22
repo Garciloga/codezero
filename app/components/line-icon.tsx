@@ -4,6 +4,7 @@ export default function LineIcon({ kind = "learning" }: { kind?: string }) {
     people:
       "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87",
     home: "m3 10 9-7 9 7v11h-6v-7H9v7H3V10Z",
+    bell: "M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20h4",
     help: "M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17v1",
     settings:
       "M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2",
