@@ -74,8 +74,10 @@ begin
   update public.training_plans set name=p_name,objective=p_objective,owner_id=p_owner,due_date=p_due,updated_at=now()
   where id=plan_id and organization_id=p_org and state='draft';
   if not found then raise exception 'NOT_EDITABLE'; end if;
-  delete from public.training_plan_items where training_plan_items.plan_id=p_plan;
-  delete from public.training_plan_targets where training_plan_targets.plan_id=p_plan;
+  with gone as (delete from public.training_plan_items it where it.plan_id=p_plan returning 1)
+  select count(*) into i from gone;
+  with gone as (delete from public.training_plan_targets tt where tt.plan_id=p_plan returning 1)
+  select count(*) into i from gone;
  end if;
  for i in 1..cardinality(p_activities) loop
   insert into public.training_plan_items(plan_id,activity_id,position) values(plan_id,p_activities[i],i);

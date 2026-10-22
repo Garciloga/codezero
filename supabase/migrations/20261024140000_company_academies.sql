@@ -63,7 +63,9 @@ begin
  insert into public.organization_academies(organization_id,title,welcome,accent,published,updated_by)
  values(p_org,p_title,p_welcome,p_accent,p_published,p_actor)
  on conflict(organization_id) do update set title=excluded.title,welcome=excluded.welcome,accent=excluded.accent,published=excluded.published,updated_by=excluded.updated_by,updated_at=now();
- delete from public.organization_academy_items where organization_id=p_org;
+ with gone as (delete from public.organization_academy_items ai where ai.organization_id=p_org returning 1)
+ select count(*) into i from gone;
+ i:=0;
  for item in select * from jsonb_array_elements(p_items) loop
   i:=i+1;
   if item->>'kind'='activity' and not exists(select 1 from public.learning_activity_catalog where id=(item->>'activity_id')::bigint and active) then raise exception 'INVALID_ACTIVITY'; end if;
