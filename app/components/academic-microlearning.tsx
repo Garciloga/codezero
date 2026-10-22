@@ -18,7 +18,7 @@ export default function AcademicMicrolearning({ role, passed, onOpenSample }: Pr
       <p>
         Tres minutos por tema, con una práctica sugerida según las muestras que has explorado.
         Esto es orientación para estudiar; no califica exámenes, no acredita competencias y
-        no es repetición espaciada, porque todavía no se guardan fechas de intentos.
+        el calendario de repaso con fechas está en «Repaso programado».
       </p>
       <div className="grid grid2">
         {items.map(item => (

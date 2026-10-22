@@ -70,3 +70,12 @@ repetición espaciada ni aprendizaje adaptativo calibrado. La interfaz debe deci
 - API `POST /api/practice-review` y registro best-effort al superar una muestra en `/practice`; nunca bloquea la práctica.
 - Los eventos son autodeclarados (calificación en navegador): base para AC-03, no evidencia de competencia.
 - Pendiente: aplicar la migración en QA con rollback, prueba multiusuario de RLS y QA autenticado.
+
+## AC-03 · Repetición espaciada explicada (código, sin desplegar)
+
+- `lib/spaced-review.ts`: calendario 1/3/7/14 días derivado solo de eventos AC-02; repasar antes de la fecha no adelanta la etapa; después, mantenimiento cada 14 días. Días en zona `America/Mexico_City`.
+- Sección «Repaso programado» en `/practice`: pendientes de hoy, próximos y botón «Marcar como repasado» (evento `reviewed`, idempotente).
+- La página lee solo eventos propios con RLS; si la lectura falla, oculta el calendario en lugar de inventarlo.
+- Traducciones EN/PT/FR de AC-01 y AC-03. `/practice` usa ahora el catálogo `focus`; las cadenas de práctica ya no inflan `learning`.
+- Riesgo: el catálogo `learning` en francés está a ~240 bytes de su límite de 230 000 (ya estaba a ~700 antes). Conviene repartirlo antes de añadir más texto en `app/components`.
+- Pendiente: migración AC-02 aplicada en QA, QA autenticado con fechas reales y revisión móvil.

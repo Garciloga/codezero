@@ -1,6 +1,8 @@
 "use client";
 import LocalizedContent from "./localization/client";
 import AcademicMicrolearning from "./academic-microlearning";
+import SpacedReview from "./spaced-review";
+import type { ReviewEvent } from "../../lib/spaced-review";
 
 
 
@@ -57,7 +59,7 @@ function ApiActivity({ lab, onSuccess }: { lab: ApiLab; onSuccess: (id: string) 
   </article></LocalizedContent>;
 }
 
-export default function PracticeLearningPreview({ initialLevel, persistence = false, saved = null }: { initialLevel: number | null; persistence?: boolean; saved?: { progress: PracticeProgress; revision: number } | null }) {
+export default function PracticeLearningPreview({ initialLevel, persistence = false, saved = null, reviewEvents = null }: { initialLevel: number | null; persistence?: boolean; saved?: { progress: PracticeProgress; revision: number } | null; reviewEvents?: ReviewEvent[] | null }) {
   const initial = saved?.progress ?? EMPTY_PRACTICE_PROGRESS;
   const [revision, setRevision] = useState(saved?.revision ?? 0);
   const [saving, setSaving] = useState(false);
@@ -102,6 +104,7 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
       {suggestions.length ? <ul>{suggestions.map(item=><li key={item.id}><a href={`#sample-${item.id}`} onClick={()=>setLevel(null)}>{item.title}</a><p className="muted">{item.reason}</p></li>)}</ul> : <p>Ya exploraste las muestras de este objetivo. Revisa tu evidencia con la rúbrica o elige otro puesto; esto no acredita dominio.</p>}
     </section>
     <AcademicMicrolearning role={role} passed={passed} onOpenSample={() => setLevel(null)} />
+    {reviewEvents && <SpacedReview events={reviewEvents} titles={Object.fromEntries([...PRACTICE_ACTIVITIES, ...API_LABS].map(item => [item.id, item.title]))} onOpenSample={() => setLevel(null)} />}
     <section style={{ marginTop: 24 }}><h2>Práctica de lógica, código y comunicación</h2>
       <div className="grid grid2">{activities.map(activity => <Activity key={activity.id} activity={activity} onSuccess={record} />)}</div>
       {!activities.length && <p>No hay muestra de este formato para el nivel seleccionado.</p>}
