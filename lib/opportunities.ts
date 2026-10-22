@@ -7,7 +7,7 @@ export type FieldSpec = { type: FieldType; max?: number; values?: readonly strin
 
 export const VACANCY_STATUSES = ["pending", "applied", "discarded"] as const;
 export const DEFAULT_STAGES = ["Postulé", "Me respondieron", "Entrevista", "Oferta", "Cerrado"] as const;
-export const SOURCES = ["Indeed", "LinkedIn", "Glassdoor", "OCC", "Computrabajo", "Sitio de la empresa", "Referido", "Otro"] as const;
+export const SOURCES = ["Indeed", "LinkedIn", "Glassdoor", "OCC", "Computrabajo", "Sitio de la empresa", "Referido", "Himalayas", "Otro"] as const;
 export const MODALITIES = ["remoto", "hibrido", "presencial"] as const;
 export const PAY_SCHEMES = ["nomina", "honorarios", "resico"] as const;
 export const DATA_SOURCES = ["vacante", "entrevista", "contrato", "estimado"] as const;

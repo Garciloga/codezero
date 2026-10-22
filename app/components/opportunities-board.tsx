@@ -1,4 +1,5 @@
 "use client";
+import OpportunityDiscovery from "./opportunity-discovery";
 import { useEffect, useMemo, useState } from "react";
 import { DATA_SOURCES, MODALITIES, SOURCES, appliedPace, followupMessage, funnel, isNewVacancy, needsMove, stagesOf, type RecordKind } from "../../lib/opportunities";
 import { grossToNet, monthlyTakeHome, netToGross, type PayScheme } from "../../lib/opportunities-tax";
@@ -64,7 +65,7 @@ export default function OpportunitiesBoard({ taxYear, taxNotes }: { taxYear: num
       {undo && <p className="opp-undo">{undo.label}. <button type="button" onClick={act(async () => { const u = undo; setUndo(null); await u.run(); })}>Deshacer</button></p>}
     </div>
     {tab === "perfil" && <ProfileView profile={profile} save={async p => { const j = await api({ action: "saveProfile", data: p }); setProfile(j.profile); setNotice("Perfil guardado."); }} />}
-    {tab === "vacantes" && <Vacancies records={byKind("vacancy")} profile={profile} stages={stages} create={create} update={update} remove={remove} act={act} />}
+    {tab === "vacantes" && <><OpportunityDiscovery targets={profile?.targets} savedUrls={byKind("vacancy").map(r => String(r.data.url ?? ""))} onImported={items => setRecords(previous => [...items.filter(item => !previous.some(r => r.id === item.id)), ...previous])}/><Vacancies records={byKind("vacancy")} profile={profile} stages={stages} create={create} update={update} remove={remove} act={act} /></>}
     {tab === "seguimiento" && <Followups records={byKind("followup")} vacancies={byKind("vacancy")} stages={stages} remindDays={remindDays} language={language} create={create} update={update} remove={remove} act={act} />}
     {tab === "resultados" && <Results records={records} stages={stages} profile={profile} />}
     {tab === "procesos" && <Processes records={byKind("vacancy").filter(v => v.data.status === "applied")} stages={stages} update={update} act={act} />}
