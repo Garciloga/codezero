@@ -74,6 +74,8 @@ class MainActivity : Activity() {
     private var bottomScrim: View? = null
     private var firstPageShown = false
     private var systemNight = false
+    private var webViewMajorVersion = 0
+    private var webViewSupportsSafeArea = false
     private lateinit var palette: Palette
     private lateinit var nativeTools: NativeTools
     private lateinit var nativeToolbar: View
@@ -151,6 +153,12 @@ class MainActivity : Activity() {
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1).apply { topMargin = toolbarHeight })
         setContentView(root)
 
+        // WebView M136+ forwards system bars to CSS safe-area-inset-*.
+        // M139+ also adjusts the visual viewport for the soft keyboard.
+        webViewMajorVersion = WebView.getCurrentWebViewPackage()?.versionName
+            ?.substringBefore('.')?.toIntOrNull() ?: 0
+        webViewSupportsSafeArea = webViewMajorVersion >= 136
+
         // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
@@ -170,12 +178,23 @@ class MainActivity : Activity() {
                 // Con edge-to-edge el sistema ya no encoge la ventana: sin sumar el teclado,
                 // los campos de texto quedaban tapados al escribir.
                 val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
-                val lower = maxOf(bars.bottom, keyboard)
-                for (content in listOf<View>(browser, errorPanel)) {
-                    (content.layoutParams as FrameLayout.LayoutParams).apply {
-                            setMargins(bars.left, bars.top + toolbarHeight, bars.right, lower)
-                    }.also { content.layoutParams = it }
+                // The native 48dp toolbar remains beneath the status bar. On capable
+                // WebViews CSS handles the bottom/side safe areas, so do not reserve
+                // them again with layout margins.
+                val webSide = if (webViewSupportsSafeArea) 0 else bars.left
+                val webRight = if (webViewSupportsSafeArea) 0 else bars.right
+                val webBottom = when {
+                    !webViewSupportsSafeArea -> maxOf(bars.bottom, keyboard)
+                    webViewMajorVersion < 139 -> (keyboard - bars.bottom).coerceAtLeast(0)
+                    else -> 0 // M139+ resizes the visual viewport for the IME.
                 }
+                (browser.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(webSide, bars.top + toolbarHeight, webRight, webBottom)
+                }.also { browser.layoutParams = it }
+                // Unlike the browser, the native offline panel does not read CSS insets.
+                (errorPanel.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top + toolbarHeight, bars.right, maxOf(bars.bottom, keyboard))
+                }.also { errorPanel.layoutParams = it }
                 (progress.layoutParams as FrameLayout.LayoutParams).apply {
                     setMargins(bars.left, bars.top + toolbarHeight, bars.right, 0)
                 }.also { progress.layoutParams = it }
@@ -441,7 +460,12 @@ class MainActivity : Activity() {
             @Suppress("DEPRECATION")
             window.navigationBarColor = if (dark) palette.surfaceNight else palette.surfaceDay
         }
-        bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
+        // Let M136+ WebView paint beneath the navigation bar; older WebViews
+        // retain an opaque scrim and conservative physical margins.
+        bottomScrim?.setBackgroundColor(
+            if (webViewSupportsSafeArea) Color.TRANSPARENT
+            else if (dark) palette.surfaceNight else palette.surfaceDay
+        )
         if (Build.VERSION.SDK_INT >= 30) window.insetsController?.setSystemBarsAppearance(
             if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
