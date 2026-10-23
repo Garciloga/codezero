@@ -30,7 +30,7 @@ export default function PrivateMobileNotes({accountId}:{accountId:string}){
       const next=await encryptMobileNote(accountId,note,passphrase);
       await saveEncryptedMobileNote(next);
       setRecord(next);setNote("");setPassphrase("");
-      setStatus("Apunte cifrado y guardado solo en este equipo durante siete días.");
+      setStatus("Apunte cifrado guardado en este dispositivo por siete días. No se ha enviado al servidor.");
     }catch(e){
       setStatus(e instanceof Error&&e.message==="WEAK_PASSPHRASE"
         ?"Utiliza una frase de acceso de al menos 12 caracteres."
@@ -59,9 +59,9 @@ export default function PrivateMobileNotes({accountId}:{accountId:string}){
     finally{setBusy(false);}
   }
   return <section className="mobile-lab-card" aria-labelledby="offline-vault-title">
-    <div className="mobile-lab-head"><h2 id="offline-vault-title">Mis apuntes sin conexión</h2><span>Cifrados</span></div>
-    <p>Guarda una nota de estudio privada en este teléfono durante siete días, protegida con una frase de acceso.</p>
-    <small>No se sincroniza, no acredita actividades ni se envía al servidor. Si pierdes la frase, no podrás recuperar el apunte. Borrar los datos de la app también lo elimina.</small>
+    <div className="mobile-lab-head"><h2 id="offline-vault-title">Mis apuntes cifrados</h2><span>Cifrados</span></div>
+    <p>Guarda una nota de estudio privada en este dispositivo durante siete días, protegida con una frase de acceso.</p>
+    <small>No se sincroniza ni acredita actividades. Requiere haber abierto este Centro móvil: si cierras la app sin red y no puede cargar la página, no podrás abrir el apunte hasta recuperar la conexión. Si pierdes la frase o borras los datos de la app, no podrás recuperarlo.</small>
     {!loaded ? <p role="status">Consultando almacenamiento…</p> : <>
       <label className="mobile-lab-field">Apunte personal
         <textarea rows={4} maxLength={5000} value={note} onChange={event=>setNote(event.target.value)}
