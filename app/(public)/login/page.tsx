@@ -8,6 +8,7 @@ import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { createBrowserSupabase } from "../../../lib/supabase";
 import { registrationDetails, validRegistrationAge } from "../../../lib/registration-details";
+import { accountEmailFailureMessage, accountRecoveryNeutralConfirmation } from "../../../lib/account-email-feedback";
 import { useLanguage } from "../../components/localization/provider";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -83,7 +84,7 @@ function LoginForm() {
           age_or_guardian_authorization_confirmed: true,
         } },
       });
-      if (result.error) return setMsg("No pudimos crear tu cuenta. Revisa tus datos e intenta de nuevo. Si ya tienes cuenta, entra o restablece tu contraseña.");
+      if (result.error) return setMsg(accountEmailFailureMessage(result.error, "signup"));
       if (!result.data.session) {
         setPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
       }
@@ -96,11 +97,11 @@ function LoginForm() {
   }
 
   async function resetPassword() {
-    if (!email) { setErrors({ email: "Escribe primero tu correo para enviar el enlace." }); document.getElementById("email")?.focus(); return; }
+    if (!email.trim() || !(document.getElementById("email") as HTMLInputElement | null)?.validity.valid) { setErrors({ email: "Escribe un correo válido para solicitar la recuperación." }); document.getElementById("email")?.focus(); return; }
     setBusy(true); setMsg("");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-      setMsg(error ? "No pudimos enviar el correo de recuperación." : "Te enviamos un enlace para restablecer tu contraseña.");
+      setMsg(error ? accountEmailFailureMessage(error, "recovery") : accountRecoveryNeutralConfirmation);
     } catch { setMsg("No pudimos conectar. Intenta de nuevo en unos momentos."); }
     finally { setBusy(false); }
   }
