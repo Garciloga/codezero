@@ -105,6 +105,7 @@ struct BrowserContainer: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
+        configuration.applicationNameForUserAgent = "GarcilogaiOS/0.1"
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         // No native JS message handler, no app-side credentials and no injected tokens.
         let view = WKWebView(frame: .zero, configuration: configuration)
