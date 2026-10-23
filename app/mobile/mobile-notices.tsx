@@ -3,28 +3,7 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 
-type MobileNotice = {id:string;title:string;href:string;at:string;read:boolean};
-
-function internalHref(value: unknown): string | null {
-  if(typeof value!=="string" || value.length>512 || !value.startsWith("/") ||
-    value.startsWith("//") || /[\u0000-\u001f\\]/.test(value)) return null;
-  try {
-    const url=new URL(value, "https://garciloga.invalid");
-    if(url.origin!=="https://garciloga.invalid") return null;
-    return url.pathname+url.search;
-  } catch {return null;}
-}
-
-function safeNotice(value: unknown): MobileNotice | null {
-  if(!value || typeof value!=="object") return null;
-  const item=value as Record<string,unknown>;
-  const href=internalHref(item.href);
-  if(!href || typeof item.id!=="string" || item.id.length>160 ||
-    typeof item.title!=="string" || item.title.length>200 ||
-    typeof item.at!=="string" || item.at.length>80 ||
-    typeof item.read!=="boolean") return null;
-  return {id:item.id,title:item.title,href,at:item.at,read:item.read};
-}
+import {safeMobileNotice,type MobileNotice} from "../../lib/mobile-notice-links";
 
 export default function MobileNotices(){
   const [items,setItems]=useState<MobileNotice[]>([]);
@@ -43,7 +22,7 @@ export default function MobileNotices(){
       if(!response.ok) throw new Error("NOTICES_UNAVAILABLE");
       const json=await response.json() as {notices?:unknown;incomplete?:unknown};
       if(!Array.isArray(json.notices)) throw new Error("INVALID_NOTICES");
-      const selected=json.notices.slice(0,150).map(safeNotice).filter((n):n is MobileNotice=>n!==null);
+      const selected=json.notices.slice(0,150).map(safeMobileNotice).filter((n):n is MobileNotice=>n!==null);
       if(c.signal.aborted)return;
       setItems(selected.filter(n=>!n.read).slice(0,5));
       setState("ready");
