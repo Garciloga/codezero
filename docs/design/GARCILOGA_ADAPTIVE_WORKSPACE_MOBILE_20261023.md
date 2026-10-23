@@ -189,3 +189,38 @@ Referencia oficial para permisos WKWebView: https://developer.apple.com/document
 - Queda cerrado en código el acceso offline a **material público básico**, no el trabajo completo M10. Siguen pendientes M2, evidencias formales, widgets de progreso con privacidad y sincronización de datos evaluables.
 
 **No fusionado con main ni Zona de abordaje #76; no desplegado a Vercel ni distribuido como APK.**
+
+
+## Decisión operativa · 23 oct 2026 · Lanzamiento gradual, sin E2E exhaustivo obligatorio
+
+El propietario autoriza **reducir las pruebas E2E previas** y corregir defectos no críticos en versiones incrementales tras el despliegue. No equivale a aprobar una fusión/despliegue inmediato ni a declarar funciones incompletas como disponibles. Mantener #220 como borrador hasta decisión explícita de lanzamiento.
+
+### Cambio de metodología
+- **Se posponen** las matrices E2E amplias y el recorrido exhaustivo de todas las combinaciones de módulos, idiomas, pantallas y dispositivos. Se documentan hallazgos posteriores y se corrigen mediante hotfixes, evitando bloquear funcionalidades independientes.
+- **No se posponen**: compilación/TypeScript y configuración válidas, autenticación de /mobile, aislamiento de organización y datos de usuario, permiso/denegación de cámara y audio, ausencia de exposición de datos personales, protección de pagos y prohibición de acreditar progreso sin validación del servidor. Las pruebas mínimas pueden ser manuales y enfocadas, no una suite E2E completa.
+- **Android:** antes de distribuir APK, comprobar instalación/apertura en al menos un teléfono físico, acceso e inicio de sesión, retorno a segundo plano/biometría, uso y rechazo de permisos, ausencia de desbordamiento y franjas de safe-area. La compilación/lint ya ejecutada no sustituye estas comprobaciones.
+- **iOS:** publicar solo tras Xcode, instalación en iPhone, firma y permisos; se puede lanzar primero la web y Android si iOS aún no está lista. No prometer paridad antes de compilar.
+- **Backend/Stripe:** no modificar Stripe Live, facturación ni políticas RLS como parte de esta relajación. Cambios sensibles mantienen revisión propia y autorización explícita.
+
+### Interruptor de emergencia implementado
+- \`lib/mobile-release.ts\`: \`mobileToolboxPaused()\`.
+- \`GARCILOGA_MOBILE_PAUSED=1\` (valor del entorno **en servidor**) oculta la entrada al Centro móvil en \`/inicio\` y redirige \`/mobile\` a \`/inicio\`.
+- El valor por defecto conserva el Centro móvil visible; no se habilita ni cambia configuración de producción en este PR.
+- Aplicar o revertir requiere un **nuevo despliegue web**. No desinstala APK/IPA previas ni desactiva funcionalidades nativas instaladas. No suspende el resto de los módulos académicos.
+- Se recomienda probar el interruptor en preview antes de la primera publicación.
+
+### Nuevo avance funcional M5: recomendaciones Pocket Coach
+- \`app/mobile/page.tsx\` lee opcionalmente \`private_practice_progress\` con cliente Supabase del propio usuario \`getServerUser()/createServerSupabase()\`, \`eq("user_id",user.id)\`, RLS y validación \`validPracticeProgress\`. Sin service role ni identificadores aportados por el cliente.
+- \`microlearningPlan(role,passed,3)\` del motor académico existente elige hasta 3 prácticas relevantes y enlace \`/practice#sample-...\` a la muestra real; las recomendaciones no equivalen a competencia profesional certificada.
+- Falla sin bloquear la ruta si el backend o RLS no devuelven prácticas; mantiene las 5 tarjetas orientativas estáticas.
+- No añade escrituras, cambios de cuota, aprobación académica o carga de evidencias.
+- Pruebas enfocadas: dos contratos de código **PASS** (personalización y feature flag), y ejecución real Node 22 con \`--experimental-strip-types\` de \`microlearningPlan\` con roles distintos + \`mobileToolboxPaused\` **PASS**. El typecheck integral, visual/UX de móvil y QA físico permanecen pendientes.
+
+### Criterio de presentación comercial
+La primera versión que salga a producción debe mostrar con claridad qué funciones son locales y cuáles siguen en desarrollo. M2 push remoto, M3/M12 carga formal de evidencias, M7 widget privado dinámico y M10 sincronización de progreso offline **no pueden anunciarse como terminados** por el solo hecho de reducir E2E. Habilitarlas progresivamente con infraestructura, control de acceso y verificación específica.
+
+### Flujo recomendado
+1. **Incremento web:** recuperar compilación + checks breves de login/selección de ruta/permisos y confirmar \`GARCILOGA_MOBILE_PAUSED\`; desplegar solo con aprobación.
+2. **Incremento Android:** instalación/debug/release, smoke físico y distribución gradual; cambios incrementales correctivos.
+3. **Incremento iOS:** generar con Xcode, firmar y probar en iPhone antes de distribuir.
+4. **Incrementos nativos/back-end posteriores:** push, entrega de evidencias, widgets con progreso y aprendizaje cifrado sin conexión, con sus pruebas de seguridad respectivas.
