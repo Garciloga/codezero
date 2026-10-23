@@ -143,3 +143,15 @@ test("iOS WidgetKit launcher is bundled and opens only the app without private p
  assert.match(app,/url\.host == "open"/);
  assert.match(app,/browser\.retry\(\)/);
 });
+
+test("iOS WebKit camera and microphone are consented only on trusted main-frame mobile route",()=>{
+ const ios=read("mobile/ios/Garciloga/BrowserContainer.swift");
+ assert.match(ios,/requestMediaCapturePermissionFor origin/);
+ assert.match(ios,/frame\.isMainFrame/);
+ assert.match(ios,/visible\.path == "\/mobile"/);
+ assert.match(ios,/origin\.protocol == "https"/);
+ assert.match(ios,/origin\.host == WebOrigin\.home\.host/);
+ assert.match(ios,/case \.camera, \.microphone:/);
+ assert.match(ios,/decisionHandler\(\.prompt\)/);
+ assert.match(ios,/decisionHandler\(\.deny\)/);
+});
