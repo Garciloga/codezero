@@ -1,3 +1,4 @@
+import ProductOverview from "../../components/product-overview";
 import Link from 'next/link';
 import {translatedMetadata} from '../../../lib/localization/metadata';
 import LocalizedContent from '../../components/localization/server';
@@ -11,4 +12,4 @@ export default function Companies(){return <LocalizedContent><main className="wr
 <article className="card"><span className="public-step-number">03</span><h3>Da seguimiento con evidencia</h3><p>Revisa avances y entregables dentro de tu alcance. La actividad de formación no constituye automáticamente una evaluación de desempeño laboral.</p></article></div></section>
 <section className="public-section"><h2>Un ejemplo del seguimiento</h2><p>Esta demostración emplea datos ficticios; no expone información de clientes.</p><CompanyDemo/></section>
 <section className="card company-public-contact"><h2>Planes y conversación comercial</h2><p>Para equipos se contemplan planes Starter o Pro por integrante, con un mínimo de cinco personas. Consulta las condiciones, precio e IVA antes de contratar. Una propuesta Enterprise se evalúa de forma individual.</p><div className="public-actions"><Link className="btn" href="/pricing">Comparar planes</Link><Link className="btn secondary" href="/contact">Solicitar propuesta Enterprise</Link></div><p className="muted">Las herramientas futuras indicadas en <Link href="/roadmap">Próximamente</Link> no se ofrecen como prestaciones activas ni tienen una fecha comprometida.</p></section>
-</main></LocalizedContent>;}
+<ProductOverview/></main></LocalizedContent>;}

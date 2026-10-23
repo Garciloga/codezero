@@ -18,7 +18,7 @@ import PageMotion from './page-motion';
 import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
 import NavigationSearch from "./navigation-search";
-const publicHeaderPaths = ["/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
+const publicHeaderPaths = ["/buscar-trabajo", "/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
 type Organization = {
   organization_id: string;
   name: string;
@@ -27,6 +27,7 @@ type Organization = {
   can_invite?: boolean;can_view_teams?:boolean;logo_version?:string|null;cover_version?:string|null;
 };
 const publicPaths = [
+  "/buscar-trabajo",
   "/como-funciona",
   "/programas",
   "/ruta",

@@ -1,3 +1,4 @@
+import ProductOverview from "../../components/product-overview";
 import Link from "next/link";
 import {localeContext} from "../../../lib/localization/server";
 import curriculumCopy from "../../../lib/position-curricula/ui.json";
@@ -25,5 +26,5 @@ export default async function ProgramsIndex(){
  <section className="editorial-section editorial-scenario"><div><span className="pill">Aprendizaje por puesto</span><h2>Programación no es un prerrequisito</h2><p>Puedes elegir una ruta profesional sin contratar formación técnica. Si te interesa comprender Python, SQL, APIs e integraciones, revisa el complemento separado y su estado comercial.</p><div className="public-actions"><Link className="btn secondary" href="/ruta">Comparar caminos</Link><Link className="btn secondary" href="/technical-addon">Complemento técnico</Link></div></div>
  <aside className="card editorial-scenario-result"><h3>Antes de registrarte</h3><ul><li>Revisa el temario completo de tu puesto.</li><li>Comprueba qué actividades permite tu plan.</li><li>Distingue los contenidos publicados de los próximos.</li></ul><Link href="/pricing">Planes, precios y límites →</Link></aside></section>
  <section className="card editorial-callout"><h2>¿Listo para comenzar a explorar?</h2><p>La cuenta Free permite conocer Garciloga con los límites vigentes. Una inscripción no garantiza la disponibilidad inmediata de todas las actividades de todos los temarios.</p><div className="public-actions"><Link className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link className="btn secondary" href="/roadmap">Ver próximas rutas</Link></div></section>
- </main></LocalizedContent>;
+ <ProductOverview/></main></LocalizedContent>;
 }

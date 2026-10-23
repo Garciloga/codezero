@@ -20,3 +20,6 @@ lib/localization/.extension-cache-*.json
 
 # Generated dictionaries; rebuilt from audited source catalogs
 lib/localization/sections/
+
+# Local evidence for the prepared public-content release (not deployment input).
+reports/content-release/

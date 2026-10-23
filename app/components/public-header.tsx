@@ -13,6 +13,7 @@ const links = [
   { label: "Programas", href: "/programas" },
   { label: "La ruta", href: "/ruta" },
   { label: "Para empresas", href: "/companies" },
+  { label: "Buscar trabajo", href: "/buscar-trabajo" },
   { label: "Precios", href: "/pricing" },
   { label: "Próximamente", href: "/roadmap" },
   { label: "Novedades", href: "/news" },
