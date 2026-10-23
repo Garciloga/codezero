@@ -35,6 +35,8 @@ export function basePriceToPlan(env: Env): Record<string, "starter" | "pro" | "e
   const map: Record<string, "starter" | "pro" | "enterprise"> = {};
   const add = (id: string | null | undefined, plan: "starter" | "pro" | "enterprise") => { if (id?.trim()) map[id.trim()] = plan; };
   for (const plan of ["starter", "pro"] as const) for (const interval of BILLING_INTERVALS) add(basePriceId(plan, interval, env), plan);
+  add(env.STRIPE_STARTER_USD_PRICE_ID, 'starter');
+  add(env.STRIPE_PRO_USD_PRICE_ID, 'pro');
   add(env.STRIPE_ENTERPRISE_PRICE_ID, "enterprise");
   return map;
 }

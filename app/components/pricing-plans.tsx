@@ -7,6 +7,7 @@ import Link from "next/link";
 import { planLimit, planPrice } from "../../lib/public-plans";
 import type { PublicPlan } from "../../lib/public-plans";
 import type { AnnualPrices } from "../../lib/annual-plans-server";
+import {monthlyAmount,usdBillingConfigured} from '../../lib/billing-currency';
 
 const labels = { free: "Free", starter: "Starter", pro: "Pro" };
 const notes = { free: "Para probar si esto es para ti", starter: "Para avanzar con estructura", pro: "Para formación intensiva" };
@@ -20,6 +21,7 @@ export default async function PricingPlans({ plans, currentPlan, annual = null }
         {plan.name === "starter" && <span className="pill recommended">Recomendado</span>}
         <h2>{labels[plan.name]}</h2><p className="muted">{notes[plan.name]}</p>
         <p className="public-price"><strong>{planPrice(plan.price_monthly_cents, LANGUAGE_TAGS[locale])}</strong><span>MXN al mes</span></p>
+        {plan.name!=='free'&&<p>También en USD: <strong>${(monthlyAmount(plan.name,'usd')/100).toFixed(2)} USD / mes</strong>. {usdBillingConfigured()&&currentPlan!==plan.name?<Link prefetch={false} href={'/checkout?plan='+plan.name+'&currency=usd'}>Elegir USD</Link>:<span>Disponibilidad de pagos USD sujeta a activación.</span>}</p>}
         {currentPlan === plan.name && plan.name !== "free" ? <button className="btn" disabled>Tu plan actual</button> :
           <Link prefetch={false} className={"btn " + (plan.name === "starter" ? "" : "secondary")} href={plan.name === "free" ? "/login?modo=registro" : "/checkout?plan=" + plan.name}>
             {plan.name === "free" ? "Empezar gratis" : "Elegir " + labels[plan.name]}

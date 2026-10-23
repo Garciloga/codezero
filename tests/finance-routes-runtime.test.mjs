@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {loadTs} from './helpers/load-typescript.mjs';
 const checkoutFile='app/api/stripe/checkout/route.ts';
 function checkout({price={},support=false,profile={},authError=false}={}){
- let created=0;class Stripe{prices={retrieve:async()=>({active:true,currency:'mxn',unit_amount:24900,recurring:{interval:'month',interval_count:1},...price})};checkout={sessions:{create:async()=>{created++;return {url:'https://checkout.stripe.com/test'}}}};billingPortal={sessions:{create:async()=>({url:'https://billing.stripe.com/test'})}};}
+ let created=0;class Stripe{prices={retrieve:async()=>({active:true,currency:'mxn',unit_amount:24900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'},...price})};checkout={sessions:{create:async()=>{created++;return {url:'https://checkout.stripe.com/test'}}}};billingPortal={sessions:{create:async()=>({url:'https://billing.stripe.com/test'})}};}
  const {POST}=loadTs(checkoutFile,{'stripe':Stripe,'next/server':{NextResponse:{json:Response.json}},'../../../../lib/support-session':{supportSession:async()=>support?{}:null},'../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{getUser:async()=>({data:{user:{id:'user',email:'qa@example.invalid'}},error:authError?{}:null})},from:()=>({select:()=>({eq:()=>({single:async()=>({data:{status:'active',plan_name:'free',...profile},error:null})})})})})},'../../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});
  return {POST,created:()=>created};
 }
@@ -9,6 +9,20 @@ const request=(data)=>new Request('https://garciloga.example/api/stripe/checkout
 const saved={...process.env};process.env.STRIPE_SECRET_KEY='sk_test_local_fixture';process.env.NEXT_PUBLIC_APP_URL='https://garciloga.example';process.env.STRIPE_STARTER_PRICE_ID='price_starter';
 test.after(()=>{for(const k of ['STRIPE_SECRET_KEY','NEXT_PUBLIC_APP_URL','STRIPE_STARTER_PRICE_ID'])if(saved[k]===undefined)delete process.env[k];else process.env[k]=saved[k];});
 test('checkout checks server price before creating session',async()=>{const c=checkout();assert.equal((await c.POST(request({plan:'starter',paymentAuthorization:true}))).status,200);assert.equal(c.created(),1);});
+test('USD checkout requires activation and validates its fixed server price',async()=>{
+ const keys=['GARCILOGA_USD_BILLING_ENABLED','STRIPE_STARTER_USD_PRICE_ID','STRIPE_PRO_USD_PRICE_ID'];
+ const previous=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ try{
+  process.env.STRIPE_STARTER_USD_PRICE_ID='price_usd_starter';process.env.STRIPE_PRO_USD_PRICE_ID='price_usd_pro';delete process.env.GARCILOGA_USD_BILLING_ENABLED;
+  const payload={plan:'starter',currency:'usd',paymentAuthorization:true};
+  let c=checkout({price:{currency:'usd',unit_amount:1270}});assert.equal((await c.POST(request(payload))).status,409);assert.equal(c.created(),0);
+  process.env.GARCILOGA_USD_BILLING_ENABLED='1';
+  c=checkout({price:{currency:'usd',unit_amount:1270}});assert.equal((await c.POST(request(payload))).status,200);assert.equal(c.created(),1);
+  c=checkout({price:{currency:'usd',unit_amount:24900}});assert.equal((await c.POST(request(payload))).status,409);assert.equal(c.created(),0);
+  c=checkout();assert.equal((await c.POST(request({...payload,interval:'year'}))).status,409);assert.equal(c.created(),0);
+  c=checkout();assert.equal((await c.POST(request({...payload,currency:'eur'}))).status,400);assert.equal(c.created(),0);
+ }finally{for(const k of keys)if(previous[k]===undefined)delete process.env[k];else process.env[k]=previous[k];}
+});
 for(const [name,price] of [['currency',{currency:'usd'}],['amount',{unit_amount:1}],['inactive',{active:false}],['interval',{recurring:{interval:'year',interval_count:1}}]])test('checkout rejects price '+name,async()=>{const c=checkout({price});assert.equal((await c.POST(request({plan:'starter',paymentAuthorization:true}))).status,409);assert.equal(c.created(),0);});
 test('support context cannot create checkout',async()=>{const c=checkout({support:true});assert.equal((await c.POST(request({plan:'starter',paymentAuthorization:true}))).status,403);assert.equal(c.created(),0);});
 test('deleted account cannot create checkout',async()=>{const c=checkout({profile:{deleted_at:'2026-10-20'}});assert.equal((await c.POST(request({plan:'starter',paymentAuthorization:true}))).status,403);});
