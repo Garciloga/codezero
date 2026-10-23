@@ -20,6 +20,21 @@ test("Android native security is opt-in, trusted-origin-only and never replaces 
  assert.doesNotMatch(gate,/SUPABASE_SECRET|service_role|auth_token|passwordHash/);
 });
 
+test("Biometric lock hides private accessibility content, guards background callbacks and localizes copy",()=>{
+ const gate=read("mobile/android/app/src/main/java/com/garciloga/android/NativeBiometricGate.kt");
+ const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ assert.match(gate,/IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS/);
+ assert.match(gate,/if \(foreground\) onSuccess\(\)/);
+ assert.match(gate,/authorizedForeground = false/);
+ assert.match(gate,/lock\(autoPrompt = false\)/);
+ assert.match(main,/NativeBiometricGate\(this, root, browser\)/);
+ const resources=["values","values-en","values-pt","values-fr"].map(folder=>
+  read("mobile/android/app/src/main/res/"+folder+"/strings.xml"));
+ const keys=["mobile_bio_requires_android","mobile_bio_locked","mobile_bio_unlock","mobile_bio_failed"];
+ for(const resource of resources)for(const key of keys)
+  assert.match(resource,new RegExp('name="'+key+'"'));
+});
+
 test("Android microphone only grants audio capture inside the trusted mobile route",()=>{
  const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
  const manifest=read("mobile/android/app/src/main/AndroidManifest.xml");
