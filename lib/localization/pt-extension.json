@@ -2648,5 +2648,13 @@
   "Hay un mensaje nuevo en tu compañía": "Há uma nova mensagem na sua empresa",
   "Tu mentoría tiene novedades": "Sua mentoria tem novidades",
   "Hay un aviso operativo": "Há um aviso operacional",
-  "Tienes un aviso nuevo": "Você tem um novo aviso"
+  "Tienes un aviso nuevo": "Você tem um novo aviso",
+  "No hay conexión a internet. Los avances confirmados por el servidor permanecen en tu cuenta; los formularios que no se hayan enviado deben revisarse al recuperar la conexión.": "Não há conexão com a internet. O progresso confirmado pelo servidor permanece na sua conta; os formulários não enviados devem ser revisados quando a conexão voltar.",
+  "Para protegerte, Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones. Esta pantalla contiene únicamente ejercicios públicos.": "Para proteger você, a Garciloga não guarda cópias das suas páginas privadas nem das suas notas. Esta tela contém apenas exercícios públicos.",
+  "Practica 3 minutos mientras vuelve la red": "Pratique 3 minutos enquanto a rede volta",
+  "Estas actividades son orientativas y no cuentan como evaluaciones ni progreso académico.": "Estas atividades são orientativas e não contam como avaliações nem progresso acadêmico.",
+  "Un cliente informa que no puede completar su tarea. Describe el impacto, quién dará seguimiento y cuándo recibirá una actualización. Nunca pidas contraseñas.": "Um cliente informa que não consegue concluir sua tarefa. Descreva o impacto, quem fará o acompanhamento e quando receberá uma atualização. Nunca peça senhas.",
+  "Onboarding": "Onboarding",
+  "Define una meta observable para la primera semana del cliente y explica qué evidencia confirmaría que puede usar el producto por su cuenta.": "Defina uma meta observável para a primeira semana do cliente e explique que evidência confirmaria que ele consegue usar o produto sozinho.",
+  "Una tarea espera una aprobación. Identifica la dependencia, el responsable y una alternativa de bajo riesgo sin prometer fechas aún no confirmadas.": "Uma tarefa aguarda uma aprovação. Identifique a dependência, o responsável e uma alternativa de baixo risco sem prometer datas ainda não confirmadas."
 }

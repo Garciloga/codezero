@@ -1,8 +1,8 @@
 # Garciloga Android · Código fuente
 
-## Integración móvil 1.1.1 · PR #220 · 23 octubre 2026
+## Integración móvil 1.2.0 · PR #220 · 23 octubre 2026
 
-**Este código está integrado en un PR de borrador, no publicado.** Mantiene Android 1.1.1 (`versionCode=8`) e integra sin fusionar a `main` los cambios compatibles de los PR #153 y #185.
+**Este código está integrado en un PR de borrador, no publicado.** Android 1.2.0 (`versionCode=9`, push FCM opcional y widget privado; antes 1.1.1) e integra sin fusionar a `main` los cambios compatibles de los PR #153 y #185.
 
 - **Marca oficial:** recursos vectoriales para icono y splash, y logotipo vectorial adicional conservado en `res/drawable/brand_wordmark.xml`.
 - **Herramientas nativas bajo demanda:** desde la ruta autenticada `/mobile`, el usuario puede abrir Buscar en la página, Imprimir/Guardar PDF, Compartir, Abrir Descargas y Mantener encendido. La implementación reutiliza `NativeTools.kt` del PR #153, pero **no muestra una barra fija de 48dp**, para conservar espacio visible en teléfonos pequeños.

@@ -2648,5 +2648,13 @@
   "Hay un mensaje nuevo en tu compañía": "Il y a un nouveau message dans votre entreprise",
   "Tu mentoría tiene novedades": "Votre mentorat a du nouveau",
   "Hay un aviso operativo": "Il y a un avis opérationnel",
-  "Tienes un aviso nuevo": "Vous avez un nouvel avis"
+  "Tienes un aviso nuevo": "Vous avez un nouvel avis",
+  "No hay conexión a internet. Los avances confirmados por el servidor permanecen en tu cuenta; los formularios que no se hayan enviado deben revisarse al recuperar la conexión.": "Pas de connexion Internet. La progression confirmée par le serveur reste dans votre compte ; les formulaires non envoyés doivent être vérifiés au retour de la connexion.",
+  "Para protegerte, Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones. Esta pantalla contiene únicamente ejercicios públicos.": "Pour vous protéger, Garciloga ne conserve aucune copie de vos pages privées ni de vos notes. Cet écran ne contient que des exercices publics.",
+  "Practica 3 minutos mientras vuelve la red": "Entraînez-vous 3 minutes en attendant le réseau",
+  "Estas actividades son orientativas y no cuentan como evaluaciones ni progreso académico.": "Ces activités sont indicatives et ne comptent ni comme évaluations ni comme progression académique.",
+  "Un cliente informa que no puede completar su tarea. Describe el impacto, quién dará seguimiento y cuándo recibirá una actualización. Nunca pidas contraseñas.": "Un client signale qu'il ne peut pas terminer sa tâche. Décrivez l'impact, qui assurera le suivi et quand il recevra une mise à jour. Ne demandez jamais de mot de passe.",
+  "Onboarding": "Intégration",
+  "Define una meta observable para la primera semana del cliente y explica qué evidencia confirmaría que puede usar el producto por su cuenta.": "Définissez un objectif observable pour la première semaine du client et expliquez quelle preuve confirmerait qu'il peut utiliser le produit seul.",
+  "Una tarea espera una aprobación. Identifica la dependencia, el responsable y una alternativa de bajo riesgo sin prometer fechas aún no confirmadas.": "Une tâche attend une validation. Identifiez la dépendance, le responsable et une alternative à faible risque sans promettre de dates non confirmées."
 }

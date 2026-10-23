@@ -2648,5 +2648,13 @@
   "Hay un mensaje nuevo en tu compañía": "There's a new message in your company",
   "Tu mentoría tiene novedades": "Your mentoring has updates",
   "Hay un aviso operativo": "There's an operational notice",
-  "Tienes un aviso nuevo": "You have a new notice"
+  "Tienes un aviso nuevo": "You have a new notice",
+  "No hay conexión a internet. Los avances confirmados por el servidor permanecen en tu cuenta; los formularios que no se hayan enviado deben revisarse al recuperar la conexión.": "There's no internet connection. Progress confirmed by the server stays in your account; forms that weren't sent should be checked when the connection returns.",
+  "Para protegerte, Garciloga no guarda copias de tus páginas privadas ni de tus calificaciones. Esta pantalla contiene únicamente ejercicios públicos.": "To protect you, Garciloga doesn't keep copies of your private pages or grades. This screen only contains public exercises.",
+  "Practica 3 minutos mientras vuelve la red": "Practice for 3 minutes while the network comes back",
+  "Estas actividades son orientativas y no cuentan como evaluaciones ni progreso académico.": "These activities are guidance only and don't count as assessments or academic progress.",
+  "Un cliente informa que no puede completar su tarea. Describe el impacto, quién dará seguimiento y cuándo recibirá una actualización. Nunca pidas contraseñas.": "A customer reports they can't complete their task. Describe the impact, who will follow up and when they'll get an update. Never ask for passwords.",
+  "Onboarding": "Onboarding",
+  "Define una meta observable para la primera semana del cliente y explica qué evidencia confirmaría que puede usar el producto por su cuenta.": "Define an observable goal for the customer's first week and explain what evidence would confirm they can use the product on their own.",
+  "Una tarea espera una aprobación. Identifica la dependencia, el responsable y una alternativa de bajo riesgo sin prometer fechas aún no confirmadas.": "A task is waiting for an approval. Identify the dependency, the owner and a low-risk alternative without promising unconfirmed dates."
 }
