@@ -47,6 +47,21 @@ html[data-design="vivo"] :is(input,select,textarea)[aria-invalid="true"]{border-
 html[data-design="vivo"] :is(input,select,textarea):disabled{cursor:not-allowed;opacity:.65}
 html[data-design="vivo"] :is(input,select,textarea):focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
 html[data-design="vivo"] :is(input,textarea)::placeholder{color:var(--ds-muted);opacity:1}
+/* Keep native inputs and labels for form submission, keyboard and screen readers. */
+html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"]){appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;box-sizing:border-box;inline-size:22px;block-size:22px;min-block-size:22px;padding:0;flex:0 0 22px;border:2px solid var(--vivo-muted);border-radius:6px;background:var(--vivo-surface);color:var(--vivo-surface);vertical-align:middle;cursor:pointer;box-shadow:none;transition:border-color var(--ds-fast) var(--ds-ease),background-color var(--ds-fast) var(--ds-ease)}
+html[data-design="vivo"] input[type="radio"]{border-radius:50%}
+html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"])::before{content:"";display:block;inline-size:12px;block-size:12px;background:currentColor;transform:scale(0);transition:transform var(--ds-fast) var(--ds-ease)}
+html[data-design="vivo"] input[type="checkbox"]::before{clip-path:polygon(10% 40%,38% 68%,90% 12%,100% 24%,38% 90%,0 53%)}
+html[data-design="vivo"] input[type="radio"]::before{inline-size:10px;block-size:10px;border-radius:50%}
+html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"]):checked{background:var(--vivo-text);border-color:var(--vivo-text)}
+html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"]):checked::before{transform:scale(1)}
+html[data-design="vivo"] input[type="checkbox"]:indeterminate{background:var(--vivo-text);border-color:var(--vivo-text)}
+html[data-design="vivo"] input[type="checkbox"]:indeterminate::before{clip-path:none;block-size:2px;transform:scale(1)}
+html[data-design="vivo"] label:has(>input:is([type="checkbox"],[type="radio"])){min-block-size:44px;cursor:pointer;gap:12px}
+html[data-design="vivo"] input[type="checkbox"][role="switch"]{inline-size:44px;block-size:26px;flex-basis:44px;border-radius:999px;justify-content:start;padding:2px}
+html[data-design="vivo"] input[type="checkbox"][role="switch"]::before{inline-size:18px;block-size:18px;border-radius:50%;clip-path:none;background:var(--vivo-muted);transform:translateX(0)}
+html[data-design="vivo"] input[type="checkbox"][role="switch"]:checked::before{background:var(--vivo-surface);transform:translateX(18px)}
+@media(forced-colors:active){html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"]){appearance:auto;-webkit-appearance:auto}html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"])::before{display:none}}
 
 /* Estados compartidos: carga, vacío y error. */
 .ds-state{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ds-space-3);padding:var(--ds-space-6);border:1px dashed var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--ds-surface)}
