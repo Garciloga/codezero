@@ -90,3 +90,39 @@ Notificaciones push, biometría, offline, QR, widgets, audio, publicación de AP
 9. Reconcilación Android PR #153/#185 y release gate único #76 **solo con autorización y QA físico**.
 
 **Fase de publicación**: nada del PR #220 debe fusionarse automáticamente ni usarse como prueba de que estas funciones ya están disponibles. El menú muestra estados precisos, no botones falsos de biometría/push/widget privado.
+
+
+## Corte verificado del 23 oct 2026 · Integración nativa de PR #220
+
+Se añadieron las siguientes piezas nuevas, siempre **en PR de borrador y sin despliegue**:
+
+- Android: `NativeBiometricGate.kt` y conexión en `MainActivity`: protección local opt-in mediante API de biometría/credencial del sistema (Android 11+), únicamente invocable por navegación de usuario desde origen confiable; bloquea visualmente el regreso y nunca reemplaza la sesión Auth o políticas RLS. Se unificaron dos métodos duplicados `onResume/onPause` que bloqueaban la compilación de la rama base.
+- Android: permiso `RECORD_AUDIO` solicitado **solo cuando** la web bajo `/mobile` requiere `RESOURCE_AUDIO_CAPTURE`, con origen HTTPS validado, rechazo de cámara y otros recursos, revocación por el SO.
+- Android: `StudyReminderReceiver.kt` con aviso local opcional mediante alarma no exacta y `POST_NOTIFICATIONS` opt-in en Android 13+; notificación sin nombres ni progreso privado en pantalla de bloqueo, `receiver exported=false`, rango 1 min–30 días.
+- Android: widget estático para abrir Garciloga; sigue sin presentar datos privados.
+- iOS: `BrowserState` utiliza `LocalAuthentication` con credencial del dispositivo para bloqueo de regreso opt-in, `UserNotifications` para recordatorio local opt-in y marcador de agente de usuario para mostrar controles nativos únicamente en la app. `project.yml` describe Face ID/cámara/micrófono. **Sin compilación en Xcode ni test de iPhone, no certificar**.
+- Centro móvil: enlaces nativos de activación/desactivación del bloqueo, enlace para programar aviso cuando existe fecha válida (manteniendo descarga ICS), grabación de voz con permiso explícito donde esté soportado, y funciones locales previas. Los esquemas `garciloga://...` solo son atendidos por las aplicaciones con origen web validado, no son acciones de permisos en el backend.
+- Android: `versionCode=8`, `versionName=1.1.1` para evitar instalar una revisión antigua encima del PR Android 1.1.0 de `versionCode=7`. Requiere build del HEAD actualizado.
+- Contratos de regresión: `tests/mobile-native-security.test.mjs` añadido.
+
+### Evidencia de ejecución aislada (no producción)
+
+En Vercel Sandbox con acceso a red denegado, copia del código de la rama sobre entorno Android de compilación y recursos residuales ajenos eliminados para aproximarlo a la rama, JDK y Android SDK ya disponibles:
+
+- Las pruebas `node --test tests/mobile-adaptive-workspace.test.mjs tests/mobile-toolkit-contract.test.mjs` terminaron **8/8 PASS** después de corregir una aserción errónea del propio test.
+- Antes de los cambios de biometría/recordatorio, `:app:assembleDebug :app:lintDebug` completó BUILD SUCCESSFUL.
+- Tras añadir biometría y audio, el mismo build/lint volvió a completar BUILD SUCCESSFUL; la compilación de Android con recordatorios también terminó **exitCode=0**.
+- Las advertencias Android Lint de localización y APIs antiguas no se contabilizan como pruebas de QA física superadas.
+- El sandbox de validación se detuvo antes de ejecutar la nueva batería completa del HEAD. **No declarar validado el cambio de versión 1.1.1 ni el test nativo nuevo hasta repetir la comprobación.**
+- No se realizó `npm run typecheck` completo de Next.js, ni pruebas E2E, ni compilación de iOS porque el entorno de pruebas de GitHub no ejecutó sus jobs y el sandbox aislado no contenía el proyecto web/paquetes completo.
+
+### Bloqueos que impiden llamar al PR «completo»
+
+1. M2 **Push remoto**: registrar propiedad de Firebase/APNs, claves en secretos protegidos, dispositivo+usuario, preferencias, revocación y servicio servidor; no activar por sí solo.
+2. M7 **Widget dinámico**: hoy solo hay widget privado estático Android; WidgetKit iOS y widget de progreso requieren identidad validada, permisos y QA.
+3. M10 **Learning Continuity privado**: faltan cifrado por cuenta, revocación de acceso de empresas, contenido offline elegible y reconciliación idempotente en servidor. TXT público no es sincronización.
+4. M3/M12 **entrega formal de evidencia y video**: selección/previsualización no acredita competencias. Requiere vincularse con APIs de entrega existentes, consentimiento, retención, permisos y QA.
+5. QR cámara en vivo, audio/video según contenedor y activación segura quedan pendientes de pruebas de compatibilidad.
+6. Reconciliación de PR nativos #153 y #185, accesibilidad del orden de lectura en Adaptive Workspace, QA físico Android 17 y iPhone, CI y aprobación antes de Zona #76.
+
+No se han modificado Stripe Live, pagos ni permisos de Supabase productivo.
