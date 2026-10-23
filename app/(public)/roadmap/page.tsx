@@ -8,11 +8,12 @@ import {roleTrainingEnabled} from '../../../lib/role-training-policy';
 import {workspaceProductionEnabled} from '../../../lib/workspace-sandbox';
 import {codeRuntimeConfiguration} from '../../../lib/code-runtime-policy';
 import {getAnnualPrices} from '../../../lib/annual-plans-server';
+import {courseAssignmentsEnabled} from '../../../lib/course-assignments';
 export async function generateMetadata() { return translatedMetadata(publicMetadata('Próximamente', 'Conoce los próximos cursos, mentorías y herramientas de Garciloga.', '/roadmap')); }
 export default async function RoadmapPage() {
   const training=roleTrainingEnabled(),messaging=workspaceProductionEnabled(),code=Boolean(codeRuntimeConfiguration(process.env));
   const annual=await getAnnualPrices();
-  const pending=pendingProductRoadmap({companyMessaging:messaging,codePractice:code,roleTraining:training,community:messaging,annualPlans:Boolean(annual)});
+  const pending=pendingProductRoadmap({companyMessaging:messaging,codePractice:code,roleTraining:training,community:messaging,annualPlans:Boolean(annual),courseAssignments:courseAssignmentsEnabled()});
   return <LocalizedContent><main className="wrap public-roadmap">
     <section className="public-section"><p className="public-eyebrow">El siguiente paso de Garciloga</p><h1>Lo que viene</h1><p>Construimos habilidades para puestos y procesos: desde cero hasta colaboradores, supervisores, gerentes y directivos.</p><p>Aquí distinguimos lo que ya está publicado de lo que sigue en preparación. Los elementos etiquetados como próximos no admiten contratación ni tienen fecha confirmada.</p></section>
     <section className="card"><h2>Primero: lo que puedes consultar hoy</h2><p>Empieza por tu puesto y su diagnóstico. Practica procesos, herramientas y decisiones para crecer hacia supervisión, gerencia y dirección. Programación e integraciones son una ruta técnica opcional.</p><div className="public-actions"><Link prefetch={false} className="btn" href="/programas">Explorar programas</Link><Link prefetch={false} className="btn secondary" href="/ruta">Ver las rutas por puesto</Link><Link prefetch={false} className="btn secondary" href="/news">Ver novedades publicadas</Link></div></section>

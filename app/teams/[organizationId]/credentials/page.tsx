@@ -37,7 +37,7 @@ export default async function Credentials({params,searchParams}:{params:Promise<
  const counts=summarize(all.filter(a=>a.user_id!==session.user.id));
  const people=(view?.people??[]).filter(p=>p.user_id!==session.user.id).sort((a,b)=>a.display_name.localeCompare(b.display_name));
  const row=(a:Award)=>{const s=awardStatus(a);return `${STATUS_LABELS[s]}${s==='active'||s==='expiring'?` · vence ${a.expires_at.slice(0,10)} (${daysLeft(a)} días)`:s==='expired'?` · venció ${a.expires_at.slice(0,10)}`:''}`;};
- return <LocalizedContent><main className="wrap"><span className="pill">Credenciales internas</span><h1>Credenciales de la empresa</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Credenciales internas</span><h1>Credenciales de la empresa</h1>
   <p>Credenciales que define tu empresa, con vigencia y renovación. Las otorga una persona gestora distinta de quien la recibe, con evidencia escrita. No son certificados de Garciloga y no cambian puesto, sueldo, permisos ni acceso.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
   <section className="card"><h2>Mis credenciales</h2>{currentAwards(mine).length?<ul>{currentAwards(mine).map(({current,history})=><li key={current.id}><strong>{credName.get(current.credential_id)??'Credencial'}</strong> · {row(current)}{history>1?` · ${history-1} renovaciones`:''}</li>)}</ul>:<p>Aún no tienes credenciales internas.</p>}

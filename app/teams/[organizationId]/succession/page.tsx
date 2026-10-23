@@ -52,7 +52,7 @@ export default async function Succession({params,searchParams}:{params:Promise<{
  }
  const name=(id:string|null)=>id?members.find(m=>m.user_id===id)?.display_name??'Persona':'—';
  const hidden=(n:string,v:string)=><input type="hidden" name={n} value={v}/>;
- return <LocalizedContent><main className="wrap"><span className="pill">Desarrollo</span><h1>Sucesión de puestos clave</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Desarrollo</span><h1>Sucesión de puestos clave</h1>
   <p>Planes de desarrollo para puestos críticos. La preparación la estima una persona, la persona candidata decide si acepta y el sistema no toma decisiones de contratación, ascenso ni sueldo. La brecha de competencias es solo una referencia formativa.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   {mineOnly.length>0&&<section className="card"><h2>Mis nominaciones</h2>{mineOnly.map(c=><article key={c.role_id} style={{marginBottom:16}}><h3>{roleName.get(c.role_id)}</h3>

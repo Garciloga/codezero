@@ -1,3 +1,4 @@
+import LocalizedContent from '../../../components/localization/server';
 import {financeEnabled,financeSession} from '../../../../lib/finance-access';
 import {notFound} from 'next/navigation';
 import {randomUUID} from 'node:crypto';
@@ -27,7 +28,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  const money=(x:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(x);
  const recommendation=summary.recommendation.type==='collection'?[t.collection,t.collectionWhy]
   :summary.recommendation.type==='liquidity'?[t.liquidity,t.liquidityWhy]:[t.monitor,t.monitorWhy];
- return <main className="wrap">
+ return <LocalizedContent><main className="wrap">
  <div className="nav"><div><span className="pill">{t.heading}</span><h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div><a href="/internal/finance" className="btn secondary">{t.back}</a></div>
  {(await searchParams).updated&&<p role="status">{t.updated}</p>}
  {limited&&<p role="alert">{t.limit}</p>}
@@ -49,7 +50,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
   const remaining=outstanding(e),late=daysUntil(e.due_date,today)<0&&remaining>0;
   const state=e.state==='cancelled'?t.cancelled:remaining<=0?t.completed:late?t.overdue:e.amount_paid>0?t.partial:t.pending;
   return <article className="card" key={e.id} style={{marginBlock:12}}>
-    <h3>{e.description}</h3><p className="muted">{e.counterparty} · {e.direction==='receivable'?t.client:t.supplier}</p>
+    <h3><span translate="no">{e.description}</span></h3><p className="muted"><span translate="no">{e.counterparty}</span> · {e.direction==='receivable'?t.client:t.supplier}</p>
     <p>{t.due}: <time dateTime={e.due_date}>{e.due_date}</time> · {t.state}: <strong>{state}</strong></p>
     <p>{t.total}: <b>{money(e.amount_total)}</b> · {t.applied}: <b>{money(e.amount_paid)}</b> · {t.remaining}: <b>{money(remaining)}</b></p>
     {access.permissions.has('finance.write')&&e.state==='open'&&remaining>0&&<details><summary>{t.payment}</summary>
@@ -63,5 +64,5 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
       </form></details>}
    </article>;
  })}
- <p className="muted">{t.manual}</p></section></main>;
+ <p className="muted">{t.manual}</p></section></main></LocalizedContent>;
 }

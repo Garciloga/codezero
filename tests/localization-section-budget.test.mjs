@@ -11,7 +11,7 @@ test("learning catalog follows its routes' imports, not every component", () => 
 });
 
 test("every route sent to the learning catalog is scanned for it", () => {
-  for (const route of ["inicio", "dashboard", "positions", "learn", "role-training", "competencies", "certificates", "community", "mentoring", "employment-kit", "workshops"]) {
+  for (const route of ["inicio", "dashboard", "positions", "learn", "role-training", "competencies", "certificates", "community", "mentoring", "employment-kit", "workshops", "courses", "resources", "growth"]) {
     assert.equal(messageSection("/" + route), "learning", route);
     assert.match(learning, new RegExp("'app/" + route + "'"), route);
   }
@@ -20,4 +20,18 @@ test("every route sent to the learning catalog is scanned for it", () => {
 test("practice pages use the focus catalog", () => {
   assert.equal(messageSection("/practice"), "focus");
   assert.match(script, /focus:\[[^\]]*'app\/practice'/);
+});
+
+
+test("internal routes load their own scanned catalog, not the public catalog", () => {
+  for (const path of ["/internal/academic/courses", "/internal/academic/workshops", "/internal/command-center", "/internal/finance/alerts", "/internal/operations"]) {
+    assert.equal(messageSection(path), "internal", path);
+  }
+  assert.match(script, /internal:\['app\/internal'\]/);
+});
+
+test("catalog and detail routes share the learning dictionary", () => {
+  assert.equal(messageSection("/courses"), "learning");
+  assert.equal(messageSection("/courses/customer-success"), "learning");
+  assert.equal(messageSection("/growth/mobility"), "learning");
 });

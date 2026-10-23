@@ -16,7 +16,7 @@ export default async function TrainingPlans({params,searchParams}:{params:Promis
  const plans=await c.admin.from('training_plans').select('id,name,due_date,state,owner_id').eq('organization_id',org).order('due_date',{ascending:true}).limit(200);
  if(plans.error)throw Error('TRAINING_PLANS_UNAVAILABLE');
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
- return <LocalizedContent><main className="wrap"><span className="pill">{c.organization.name}</span><h1>Planes de formación</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">{c.organization.name}</span><h1>Planes de formación</h1>
   <p>Agrupa actividades del catálogo, asigna una persona responsable y una fecha límite, y sigue el avance de cada persona. Es seguimiento formativo: no evalúa desempeño ni decide ascensos.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   <section className="card"><h2>Planes · {(plans.data??[]).length}</h2>
