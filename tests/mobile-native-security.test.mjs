@@ -112,3 +112,17 @@ test("User-facing mobile controls are explicit and retain downloadable calendar 
  assert.match(web,/garciloga:\/\/reminder\/schedule/);
  assert.match(web,/Añadir al calendario \(\.ics\)/);
 });
+
+test("Native share is a deliberate tap from /mobile and only publishes the public app URL",()=>{
+ const android=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const ios=read("mobile/ios/Garciloga/BrowserContainer.swift");
+ const web=read("app/mobile/mobile-toolkit.tsx");
+ assert.match(android,/request\.url\.host == "share"/);
+ assert.match(android,/shareGarciloga\(\)/);
+ assert.match(android,/getString\(R\.string\.share_app_message, homeUrl\)/);
+ assert.match(ios,/url\.host == "share"/);
+ assert.match(ios,/UIActivityViewController/);
+ assert.match(ios,/activityItems: \[WebOrigin\.home\]/);
+ assert.match(web,/garciloga:\/\/share\/public/);
+ assert.doesNotMatch(android,/Intent\.EXTRA_TEXT.*browser\.url/);
+});
