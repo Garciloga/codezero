@@ -2809,5 +2809,12 @@
   "Firma Android Debug: no es una versión comercial.": "Assinatura Android Debug: não é uma versão comercial.",
   "Firma de distribución.": "Assinatura de distribuição.",
   "Descarga el archivo, compara su SHA-256 y abre el instalador desde tus descargas. Autoriza esta fuente únicamente si confías en ella y vuelve a desactivar ese permiso al terminar.": "Baixe o arquivo, compare seu SHA-256 e abra o instalador nos seus downloads. Autorize essa fonte somente se confiar nela e desative essa permissão ao terminar.",
-  "Hay columnas repetidas para el mismo dato; conserva una sola columna por campo.": "Há colunas repetidas para o mesmo dado; mantenha apenas uma coluna por campo."
+  "Hay columnas repetidas para el mismo dato; conserva una sola columna por campo.": "Há colunas repetidas para o mesmo dado; mantenha apenas uma coluna por campo.",
+  "Buscar programas": "Buscar programas",
+  "Buscar por nombre, puesto o contenido": "Buscar por nome, cargo ou conteúdo",
+  "Buscar": "Buscar",
+  "Limpiar búsqueda": "Limpar busca",
+  "No encontramos programas con ese término.": "Nenhum programa corresponde a esse termo.",
+  "Resultados de programas": "Resultados de programas",
+  "Ir directamente a un nivel": "Ir diretamente para um nível"
 }
