@@ -72,10 +72,39 @@ struct MobileLearningView: View {
                     .accessibilityLabel(BrowserCopy.text("loading"))
                     .accessibilityIdentifier("webLoading")
             }
+
+            if browser.locked {
+                VStack(spacing: 16) {
+                    Image(systemName: "lock.shield")
+                        .font(.system(size: 38, weight: .medium))
+                    Text(BrowserCopy.text("securityTitle"))
+                        .font(.system(.title2, design: .rounded, weight: .semibold))
+                    Text(BrowserCopy.text("securityDescription"))
+                        .font(.body)
+                        .multilineTextAlignment(.center)
+                    Button(BrowserCopy.text("unlock")) { browser.unlock() }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    if let message = browser.securityMessage {
+                        Text(message).font(.footnote).multilineTextAlignment(.center)
+                    }
+                }
+                .foregroundStyle(Color.white)
+                .padding(28)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 7/255, green: 58/255, blue: 45/255))
+                .ignoresSafeArea()
+                .accessibilityIdentifier("privacyLock")
+            }
+        }
+        .onAppear { browser.lockWhenReturning() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            browser.lockWhenReturning()
         }
         // Foreground refresh also handles SPA theme changes without a JS-native bridge.
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             browser.refreshExecutiveAppearance()
+            browser.lockWhenReturning()
         }
     }
 }
@@ -96,6 +125,9 @@ enum BrowserCopy {
                 "pt": "Não foi possível abrir a Garciloga. Verifique a conexão e tente novamente.",
                 "fr": "Impossible d’ouvrir Garciloga. Vérifiez votre connexion et réessayez."
             ],
+            "securityTitle": ["es": "Garciloga protegida", "en": "Garciloga locked", "pt": "Garciloga protegida", "fr": "Garciloga protégé"],
+            "securityDescription": ["es": "Confirma tu identidad para continuar.", "en": "Verify your identity to continue.", "pt": "Confirme sua identidade para continuar.", "fr": "Confirmez votre identité pour continuer."],
+            "unlock": ["es": "Desbloquear", "en": "Unlock", "pt": "Desbloquear", "fr": "Déverrouiller"],
             "retry": ["es": "Reintentar", "en": "Retry", "pt": "Tentar novamente", "fr": "Réessayer"]
         ]
         return text[key]?[language] ?? text[key]?["es"] ?? key
