@@ -35,3 +35,6 @@
 .mobile-lab-note{margin:0;padding:12px;border:1px solid var(--vivo-border,#dce4dd);border-radius:11px}
 @media(min-width:901px){.mobile-lab-page{padding:24px}.mobile-lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.mobile-lab *, .mobile-lab *::before,.mobile-lab *::after{animation:none!important;transition:none!important}}
+
+/* Keep the camera stream truly hidden before explicit opt-in or after stopping. */
+.mobile-lab-preview[hidden]{display:none!important}
