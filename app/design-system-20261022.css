@@ -32,6 +32,21 @@ html[data-design="vivo"] :is(h1,h2,h3){line-height:1.2;letter-spacing:-.02em}
 .vivo-content .btn,.vivo-content .gx-button{border-radius:var(--ds-radius-pill);transition:background-color var(--ds-fast) var(--ds-ease),border-color var(--ds-fast) var(--ds-ease),color var(--ds-fast) var(--ds-ease),transform var(--ds-fast) var(--ds-ease)}
 .vivo-content .btn:active,.vivo-content .gx-button:active{transform:translateY(1px)}
 .vivo-content p,.vivo-content li{line-height:var(--ds-line)}
+/* Existing .btn API: no new component or event handlers. */
+html[data-design="vivo"] :is(.btn,.gx-button){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 20px;font-weight:600;line-height:1.3;vertical-align:middle;white-space:normal;text-align:center}
+html[data-design="vivo"] .btn[data-size="sm"]{padding:8px 12px;font-size:var(--ds-font-14)}
+html[data-design="vivo"] .btn[data-size="lg"]{min-height:52px;padding:14px 24px;font-size:var(--ds-font-18)}
+html[data-design="vivo"] .btn.icon-button{min-width:44px;padding:10px;aspect-ratio:1}
+html[data-design="vivo"] .btn.ghost{background:transparent;color:var(--vivo-text);border:1px solid transparent;box-shadow:none}
+html[data-design="vivo"] .btn.destructive{background:var(--ds-error);color:var(--vivo-surface);border:1px solid transparent}
+html[data-design="vivo"] .btn:disabled{cursor:not-allowed;transform:none;box-shadow:none}
+html[data-design="vivo"] .btn:is([aria-busy="true"],form[aria-busy="true"] button[type="submit"])::before{content:"";width:16px;height:16px;flex:none;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:ds-spin .8s linear infinite}
+@keyframes ds-spin{to{transform:rotate(1turn)}}
+html[data-design="vivo"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="hidden"],[type="file"],[type="submit"],[type="button"]),select,textarea){min-height:44px;padding:10px 14px;border:1px solid var(--vivo-muted);font:inherit;line-height:1.5;scroll-margin-block:96px}
+html[data-design="vivo"] :is(input,select,textarea)[aria-invalid="true"]{border-color:var(--ds-error);box-shadow:0 0 0 1px var(--ds-error)}
+html[data-design="vivo"] :is(input,select,textarea):disabled{cursor:not-allowed;opacity:.65}
+html[data-design="vivo"] :is(input,select,textarea):focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
+html[data-design="vivo"] :is(input,textarea)::placeholder{color:var(--ds-muted);opacity:1}
 
 /* Estados compartidos: carga, vacío y error. */
 .ds-state{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ds-space-3);padding:var(--ds-space-6);border:1px dashed var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--ds-surface)}

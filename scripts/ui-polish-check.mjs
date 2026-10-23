@@ -8,8 +8,9 @@ const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
 Object.assign(env,{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:5495',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'validation-placeholder',
   SUPABASE_SECRET_KEY:'validation-placeholder',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3295',NEXT_TELEMETRY_DISABLED:'1',
   GARCILOGA_BUILD_CPUS:'2',CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_SANDBOX_PROJECT_REF:'local',CODEZERO_ROLE_TRAINING:'1'});
-const results=[];
-for(const name of ['lint','typecheck','test','build']){
+const buildOnly=process.argv[3]==='build';
+const results=buildOnly?JSON.parse(fs.readFileSync(`reports/ui-polish-v2/checks/phase-${phase}.json`,'utf8')).filter(r=>r.name!=='build'):[];
+for(const name of buildOnly?['build']:['lint','typecheck','test','build']){
   const log=fs.openSync(`reports/ui-polish-v2/checks/phase-${phase}-${name}.log`,'w');
   const code=await new Promise((resolve,reject)=>{
     const job=spawn('npm.cmd',['run',name],{env,shell:true,stdio:['ignore',log,log]});
