@@ -236,3 +236,39 @@ La primera versión que salga a producción debe mostrar con claridad qué funci
 - M2 **push remoto** continúa pendiente hasta FCM/APNs, consentimiento, baja y endpoint servidor; esta implementación es exclusivamente **avisos dentro de la app con actualización manual**.
 
 Se mantiene la decisión de lanzar por incrementos con E2E exhaustivos diferidos, pero autenticación, permisos y seguridad de datos no se consideran opcionales.
+
+
+## Checkpoint PR #220 · Continuación «hasta lista» · 23 oct 2026
+
+### Entregas adicionales guardadas en la misma rama
+
+**M10: apuntes opt-in cifrados por cuenta, alcance deliberadamente acotado.**
+- Archivos: \`lib/mobile-offline-crypto.ts\`, \`lib/mobile-offline-store.ts\`, \`app/mobile/private-mobile-notes.tsx\`; la página \`/mobile\` pasa el UUID de la sesión a través de \`MobileToolkit\`.
+- AES-GCM 256 con IV aleatorio de 96 bits, sal aleatoria de 128 bits y derivación PBKDF2 SHA-256 de 250.000 iteraciones con frase de acceso aportada por el usuario (12 a 256 caracteres). AAD vinculado al UUID de cuenta, versión y caducidad.
+- IndexedDB guarda **solo texto cifrado**, sal, IV y fecha. La clave y frase de acceso no se guardan. Guardado opcional, nota de hasta 5.000 caracteres, caduca a los siete días; el usuario puede borrarla.
+- Importante: para acceder sin red, la ruta web \`/mobile\` debe permanecer abierta o haber podido cargar; **no funciona todavía al relanzar completamente sin red**. No es almacenamiento de evaluaciones, progreso acreditado ni sincronización entre equipos.
+- Pruebas de criptografía: **3/3 PASS** en Node 22. Probadas frases erróneas, manipulación del objeto, otras cuentas, expiración y aleatoriedad. Verificación estricta TypeScript de librerías + componente React **PASS** en entorno aislado.
+- No se ha solicitado migración ni escrito a Supabase. El borrado por política de expiración sucede cuando el dispositivo vuelve a leer el registro.
+
+**M12: grabación directa de video para simulaciones.**
+- Archivo: \`app/mobile/mobile-video-recorder.tsx\`, insertado en \`/mobile\`. Arranca a petición con video solamente y cámara frontal preferida (sin micrófono), limita a 60 segundos y 25 MB, detiene pistas de la cámara al terminar/ocultarse/desmontarse; muestra vista previa y descarga local.
+- No se envía, califica, examina ni comparte sin acción adicional; selector de archivo previo queda disponible como alternativa. Si MediaRecorder/permiso no existe, se comunica la limitación.
+- **2/2 verificaciones de contrato PASS** y \`tsc --noEmit --strict\` del componente **PASS** en entorno aislado. No se probó la cámara física.
+
+**Corrección visual Android: integración cuidadosa de PR #185, sin fusionarlo.**
+- Archivo: \`mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt\`. Adapta márgenes nativos a WebView >=M136 (safe-area CSS), trata IME en versiones >=M139 y conserva márgenes antiguos de respaldo. El panel offline sigue con sus propios insets; color de iconos de estado/navegación se adapta a encabezado privado.
+- Conserva biometría, captura restringida, recordatorios, webview y widget del PR #220. No se mezclan los archivos ajenos de PR #153.
+- Test incorporado \`tests/android-edge-to-edge.test.mjs\`: **3/3 PASS**.
+- Android **Gradle :app:assembleDebug :app:lintDebug → BUILD SUCCESSFUL**, 10 advertencias Lint sin fallo bloqueante en el sandbox. APK Debug en esta compilación, SHA256 \`7bf82e6f78e6f85e8a41ebffab0ffedc5fdc00ffbd9f3c6edafc999e09730249\`. Se trata de build de laboratorio, no APK comercial firmado ni prueba visual en teléfono.
+- La compilación de Android tiene el código Android HEAD de este corte, pero no certifica los cambios recientes de interfaz web que se cargan desde el servidor.
+
+### Puertas mínimas antes de publicar un primer incremento (E2E exhaustivos diferidos)
+
+1. Compilación web completa de Next.js y TypeScript del **checkout completo**, no únicamente pruebas de componentes aislados. Confirmar contrato de variables de entorno sin revelar secretos.
+2. Login, cambio de cuenta, acceso \`/mobile\`, rechazo de acceso no autorizado, origen y permisos de cámara/micrófono, datos de otros usuarios y empresas; prueba negativa breve para cada ruta sensible.
+3. Permisos y privacidad en Android real, arranque, logout, safe-area en 320/360/390/412 px, claro/oscuro, teclado y retorno con biometría; prueba visual del corte de texto.
+4. Xcode + iPhone real para construir, instalar y verificar los módulos iOS (incluido WidgetKit). Sin ello, iOS puede permanecer aparte del lanzamiento web/Android.
+5. Antes de dar por completa M2, conectar proveedor push (FCM/APNs), consentimiento y tokens rotables/revocables. Antes de acreditar M3/M12, habilitar entrega de evidencia autorizada y evaluación en servidor. Antes de dar por completo M10, cifrado de materiales académicos privados, revocación y sync idempotente; no usar el ejercicio local para simularlo. M7 widget dinámico privado sigue pendiente de identidad.
+6. Aprobación de despliegue, conciliación de ramas nativas y método de rollback, sin tocar cobros Live ni producción de Supabase sin orden expresa.
+
+**Estado del PR: DRAFT, listo para continuar iteración, no certificado para lanzamiento.** Se respetó la decisión del propietario de diferir matrices E2E amplias; los controles de acceso y privacidad esenciales permanecen obligatorios.
