@@ -172,3 +172,20 @@ No se han modificado Stripe Live, pagos ni permisos de Supabase productivo.
 - **Lanzamiento:** conciliación con PR Android #153/#185, CI completa y Zona #76. Sin autorización de merge ni despliegue productivo.
 
 Referencia oficial para permisos WKWebView: https://developer.apple.com/documentation/webkit/wkuidelegate/webview%28_%3Arequestmediacapturepermissionfor%3Ainitiatedbyframe%3Atype%3Adecisionhandler%3A%29
+
+
+## Checkpoint de desarrollo posterior · Microlecciones nativas offline
+
+### Función nueva M10 parcial, real y limitada
+- **Android:** la pantalla de falla de conexión ahora contiene `Practicar sin conexión`. Abre un selector nativo con 3 prácticas públicas incluidas directamente en los recursos del APK: atención al cliente, onboarding y gestión de proyectos; cada una explica claramente que no acredita competencias. Textos en ES/EN/PT/FR.
+- **iOS:** el estado de error de red ofrece una acción equivalente en SwiftUI. Presenta las 3 prácticas integradas en una hoja con navegación y cierre, traducciones ES/EN/PT/FR. **No ejecutada en Xcode/iPhone.**
+- Ambos mecanismos son independientes de cachés de usuarios, tokens, cuentas, exámenes y calificaciones. No son un sustituto de Learning Continuity cifrado ni de sincronización idempotente.
+
+### Evidencia de este último corte
+- `node --test tests/mobile-adaptive-workspace.test.mjs tests/mobile-toolkit-contract.test.mjs tests/mobile-native-security.test.mjs`: **20/20 PASS, 0 fallos**. Se actualizó una aserción de texto después de renombrar el requisito de cifrado; el requisito de datos privados cifrados permanece obligatorio.
+- `gradle :app:assembleDebug :app:lintDebug --offline --no-daemon`: **BUILD SUCCESSFUL**, 48 tareas (27 ejecutadas, 21 sin cambios); 10 advertencias Lint sin fallo de tarea.
+- APK **Debug** Android 1.1.1 (código 8), ~886 KB; SHA-256 `eff90466f148a5f34ec94af95048c4298660e60762e7c6e203442a2763671590`. Borrador **sin** pruebas físicas, firma comercial ni publicación.
+- Los verificadores YAML y TypeScript citados en el checkpoint anterior permanecen válidos para los archivos allí examinados; este corte añade SwiftUI y recursos Kotlin, por lo que **todavía exige Xcode y QA físico**.
+- Queda cerrado en código el acceso offline a **material público básico**, no el trabajo completo M10. Siguen pendientes M2, evidencias formales, widgets de progreso con privacidad y sincronización de datos evaluables.
+
+**No fusionado con main ni Zona de abordaje #76; no desplegado a Vercel ni distribuido como APK.**
