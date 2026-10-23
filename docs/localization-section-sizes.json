@@ -1,32 +1,32 @@
 {
   "en": {
-    "before": 512987,
+    "before": 517598,
     "common": 8553,
-    "public": 179971,
+    "public": 186288,
     "focus": 144207,
     "learning": 177933,
     "teams": 171861,
     "admin": 212345,
-    "help": 200725
+    "help": 206706
   },
   "pt": {
-    "before": 533762,
+    "before": 538512,
     "common": 9004,
-    "public": 186480,
+    "public": 193009,
     "focus": 149025,
     "learning": 184462,
     "teams": 178599,
     "admin": 219944,
-    "help": 207698
+    "help": 213911
   },
   "fr": {
-    "before": 557323,
+    "before": 562326,
     "common": 9363,
-    "public": 193721,
+    "public": 200593,
     "focus": 154359,
     "learning": 191498,
     "teams": 186218,
     "admin": 229062,
-    "help": 216214
+    "help": 222755
   }
 }
