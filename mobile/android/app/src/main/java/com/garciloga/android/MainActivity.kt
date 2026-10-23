@@ -273,6 +273,10 @@ class MainActivity : Activity() {
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
                         val at = request.url.getQueryParameter("at")?.toLongOrNull()
                         if (at != null) requestStudyReminder(at)
+                    } else if (trustedTap && request.url.host == "share" &&
+                        request.url.path == "/public" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        shareGarciloga() // Fixed public app URL, never the authenticated page.
                     }
                     return true
                 }
