@@ -1,0 +1,28 @@
+/**
+ * Garciloga Mobile: capability contract for PR #220.
+ * Planned capabilities are intentionally not represented as functioning integrations.
+ */
+export type MobileCapabilityState = "local" | "existing" | "blocked";
+export type MobileCapability = {
+  id: string;
+  title: string;
+  area: "aprendizaje" | "evidencias" | "dispositivo" | "seguridad";
+  state: MobileCapabilityState;
+  detail: string;
+  gate?: string;
+};
+
+export const MOBILE_CAPABILITIES: readonly MobileCapability[] = [
+  {id:"m1",title:"Acceso biométrico",area:"seguridad",state:"blocked",detail:"Bloqueo local opcional sobre una sesión ya autenticada.",gate:"Android BiometricPrompt, iOS LocalAuthentication, opt-in, ciclo de vida y QA"},
+  {id:"m2",title:"Notificaciones push",area:"dispositivo",state:"blocked",detail:"Recordatorios de cursos, revisiones y certificados según permisos del usuario.",gate:"FCM/APNs, consentimiento, gestión de tokens y envío autorizado en servidor"},
+  {id:"m3",title:"Cámara de evidencias",area:"evidencias",state:"local",detail:"Captura o selección y vista previa local; no se entrega ni acredita automáticamente.",gate:"Integrar en los flujos existentes de evidencias con carga segura"},
+  {id:"m4",title:"Escáner QR",area:"evidencias",state:"local",detail:"Lectura local desde foto si BarcodeDetector está disponible; nunca ejecuta enlaces.",gate:"Cámara en vivo y validador de QR firmado requieren desarrollo nativo/servidor"},
+  {id:"m5",title:"Microlecciones Pocket Coach",area:"aprendizaje",state:"local",detail:"Tarjetas de estudio de 3 minutos y repaso por objetivo, sin notas ni certificación."},
+  {id:"m6",title:"Compartir nativo",area:"dispositivo",state:"existing",detail:"Compartir enlace público usando Web Share cuando esté disponible; Android tiene función en PR #153 pendiente de QA."},
+  {id:"m7",title:"Widget de inicio",area:"dispositivo",state:"blocked",detail:"Siguiente lección y resumen sin exponer datos privados en pantalla bloqueada.",gate:"Android AppWidget/Glance e iOS WidgetKit con autenticación y privacidad"},
+  {id:"m8",title:"Recordatorios de estudio",area:"dispositivo",state:"local",detail:"Exportar evento .ics al calendario, sin alarmas ni push instalados.",gate:"Notificaciones locales automáticas requieren programación nativa opt-in"},
+  {id:"m9",title:"Notas de voz",area:"evidencias",state:"local",detail:"Grabación local cuando el navegador lo permita o selección de audio; no se sube al servidor.",gate:"Permisos micrófono WebView y almacenamiento autorizado para entrega"},
+  {id:"m10",title:"Learning Continuity offline",area:"aprendizaje",state:"local",detail:"Exportación de tarjetas públicas para lectura sin conexión, sin guardar datos académicos privados.",gate:"Caché cifrada, validación de vigencia y sincronización idempotente del progreso"},
+  {id:"m11",title:"Respuesta háptica",area:"dispositivo",state:"existing",detail:"Vibración breve opcional en dispositivos compatibles; el dock ya dispone de feedback parcial."},
+  {id:"m12",title:"Simulación con cámara",area:"evidencias",state:"local",detail:"Captura local de video con revisión manual del usuario; sin análisis biométrico ni cargas automáticas.",gate:"Permisos de cámara y flujo de revisión empresarial opcional"}
+] as const;
