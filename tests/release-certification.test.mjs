@@ -16,5 +16,5 @@ test('local checks never authorize deployment or accept external providers', () 
   const result = certification(RELEASE_CHECKS.map(({ id }) => ({ id, status: 'passed' })));
   assert.equal(result.deploymentAuthorized, false);
   assert.equal(result.productionStatus, 'pending-external-acceptance');
-  assert.deepEqual(result.externalAcceptance.map(row => row.id), ['usd', 'fiscal', 'stripe', 'ios']);
+  assert.deepEqual(result.externalAcceptance.map(row => row.id), ['usd', 'fiscal', 'stripe', 'ios', 'android-physical', 'production-auth']);
 });

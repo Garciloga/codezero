@@ -31,7 +31,7 @@ Nueva página `/buscar-trabajo` con enlace al módulo privado `/oportunidades`, 
 | RV-1 | Navegación, personalización, avisos, concentración | Recorridos por perfil y dispositivos reales |
 | RV-2 | Formación, práctica, evaluación y proyectos | Revisión editorial, idiomas y validación académica |
 | RV-3 | Equipos, competencias y evidencias | Matrículas, rutas completas y E2E multiempresa |
-| RV-4 | Regresión y compilación de entregas previas | Certificación E2E integral y Android físico |
+| RV-4 | E2E con sesión sintética, regresión móvil 320–412 px y protocolo Android físico (código integrado) | Ejecutar certificación del candidato, registro Android físico y sesión real en producción |
 | RV-5 | Planes y controles financieros | USD, fiscal, conciliación, renovaciones y QA financiero |
 | RV-6 | Oportunidades, recursos y bases de diferenciadores | SkillProof/Career GPS/BI integrados, API condicionada, iOS pendiente |
 

@@ -41,7 +41,8 @@ jobs:
           if [ "${{ steps.certify.outcome }}" = "failure" ]; then
             echo "::warning::Release certification incomplete; inspect certification.json and logs."
           fi
-          echo 'Local certification evidence only. USD, fiscal provider, Stripe acceptance and native iOS remain external acceptance items.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Local certification evidence only. USD, fiscal provider, Stripe acceptance, native iOS, physical Android and a real production session remain external acceptance items.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'RV-4: authenticated journeys use synthetic Auth/PostgREST personas; see docs/qa/RV4_CALIDAD_CERTIFICACION_20261023.md.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
