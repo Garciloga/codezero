@@ -26,4 +26,12 @@
     <string name="mobile_bio_title">Proteção Garciloga</string>
     <string name="mobile_bio_subtitle">Confirme sua identidade</string>
     <string name="mobile_bio_failed">Não foi possível confirmar sua identidade.</string>
+    <string name="mobile_offline_button">Praticar sem conexão</string>
+    <string name="mobile_offline_title">Microaulas sem internet</string>
+    <string name="mobile_offline_case1_title">Atendimento ao cliente</string>
+    <string name="mobile_offline_case2_title">Onboarding</string>
+    <string name="mobile_offline_case3_title">Gestão de projetos</string>
+    <string name="mobile_offline_case1">Um cliente relata um problema. Descreva o impacto, o próximo passo e a evidência necessária. Nunca peça senhas. Esta prática não certifica competências.</string>
+    <string name="mobile_offline_case2">Defina um resultado verificável, o responsável e um teste de aceitação para o primeiro uso. Esta prática não certifica competências.</string>
+    <string name="mobile_offline_case3">Uma aprovação bloqueia duas tarefas. Identifique o responsável, a dependência e a data provisória sem prometer uma entrega não confirmada. Esta prática não certifica competências.</string>
 </resources>
