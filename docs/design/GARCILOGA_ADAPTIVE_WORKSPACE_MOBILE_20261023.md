@@ -272,3 +272,12 @@ Se mantiene la decisión de lanzar por incrementos con E2E exhaustivos diferidos
 6. Aprobación de despliegue, conciliación de ramas nativas y método de rollback, sin tocar cobros Live ni producción de Supabase sin orden expresa.
 
 **Estado del PR: DRAFT, listo para continuar iteración, no certificado para lanzamiento.** Se respetó la decisión del propietario de diferir matrices E2E amplias; los controles de acceso y privacidad esenciales permanecen obligatorios.
+
+
+## Validación conjunta del corte actual · 23 octubre 2026
+- Sandbox Vercel aislado, snapshot de herramientas Android y **archivos del PR #220 sincronizados expresamente**.
+- Comando: `node --experimental-strip-types --test tests/mobile-adaptive-workspace.test.mjs tests/mobile-toolkit-contract.test.mjs tests/mobile-native-security.test.mjs tests/mobile-notice-links.test.mjs tests/mobile-offline-crypto.test.mjs tests/mobile-capture-contract.test.mjs tests/android-edge-to-edge.test.mjs` → **33/33 PASS, 0 FAIL**. Mayoritariamente pruebas unitarias/contratos; **no E2E**.
+- En el mismo corte, Android compiló antes con `:app:assembleDebug :app:lintDebug --offline --no-daemon`: **BUILD SUCCESSFUL** para el MainActivity actual con safe-area PR #185, widget, biometría y permisos; 10 advertencias Lint no bloqueantes.
+- TypeScript estrictamente verificado en módulos de cifrado, IndexedDB, notas y video React; **no equivalente** a `npm run typecheck` de toda la plataforma.
+- Pendientes confirmados para lanzamiento completo: web Next build completo, acceso/autorización de almacenamiento de evidencias formales, push FCM/APNs y token management, sincronización offline evaluable, widget dinámico privado, compilación Xcode, smoke en Android/iPhone físico y autorización de despliegue. Ninguna cuenta, pago ni servidor productivo fue modificado.
+- La tarea recurrente diaria de continuación del PR #220 fue restablecida de forma explícita. No fusionará ni desplegará automáticamente.
