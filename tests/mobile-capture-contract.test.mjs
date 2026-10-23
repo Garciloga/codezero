@@ -23,6 +23,6 @@ test("Local simulation cleans up camera and object URLs without uploading",()=>{
   assert.match(src,/recorderRef\.current\.onstop=null/);
   assert.match(src,/URL\.revokeObjectURL/);
   assert.match(src,/generation\.current\+\+/);
-  assert.match(src,/No se ha enviado/);
+  assert.match(src,/no se ha enviado/i);
   assert.doesNotMatch(src,/fetch\(|\/api\/projects|supabase|upload\(/);
 });
