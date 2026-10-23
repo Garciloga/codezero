@@ -97,19 +97,6 @@ class MainActivity : Activity() {
         private const val FILE_PICKER_REQUEST = 4102
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (Build.VERSION.SDK_INT >= 35) {
-            chromeHandler.removeCallbacks(chromeSync)
-            chromeHandler.post(chromeSync)
-        }
-    }
-
-    override fun onPause() {
-        chromeHandler.removeCallbacks(chromeSync)
-        super.onPause()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -629,6 +616,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        chromeHandler.removeCallbacks(chromeSync)
         browser.onPause()
         CookieManager.getInstance().flush()
         super.onPause()
@@ -637,6 +625,10 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        if (Build.VERSION.SDK_INT >= 35) {
+            chromeHandler.removeCallbacks(chromeSync)
+            chromeHandler.post(chromeSync)
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -645,6 +637,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        chromeHandler.removeCallbacks(chromeSync)
         fileResult?.onReceiveValue(null)
         fileResult = null
         if (Build.VERSION.SDK_INT >= 33) {
