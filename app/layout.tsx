@@ -34,6 +34,7 @@ import "@fontsource/bricolage-grotesque/latin-800.css";
 import localFont from "next/font/local";
 import "@fontsource/libre-caslon-text/latin-400.css";
 import "@fontsource/libre-caslon-text/latin-ext-400.css";
+import {PWA_STARTUP_IMAGES} from "../lib/pwa-startup";
 import {roleTrainingEnabled} from '../lib/role-training-policy';
 const inter = localFont({
   src: [
@@ -79,6 +80,7 @@ export async function generateMetadata() { return translatedMetadata({
   },
   description: "Garciloga 360° · Workforce Development & Skills Intelligence Suite. Suite SaaS modular de desarrollo y evaluación de competencias profesionales por puesto.",
   applicationName: "Garciloga",
+  appleWebApp: {capable:true,title:"Garciloga",statusBarStyle:"default",startupImage:PWA_STARTUP_IMAGES},
   openGraph: {
     title: "Garciloga",
     description: "Garciloga 360°: formación profesional por puesto, práctica y seguimiento de competencias para personas y equipos.",

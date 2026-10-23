@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: VIVO_COLORS.bg,
+    background_color: VIVO_COLORS.sidebar,
     theme_color: VIVO_COLORS.sidebar,
     lang: "es-MX",
     shortcuts: [
