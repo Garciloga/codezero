@@ -8,7 +8,8 @@ const read = path => readFileSync(fileURLToPath(new URL(path, root)), "utf8");
 
 test("Mobile layout preferences are account-scoped and preserve old preferences", () => {
   const source = read("app/components/home-personalizer.tsx");
-  assert.match(source, /data-appearance-key/);
+  assert.match(source, /dataset\.appearanceKey/);
+  assert.match(read("app/layout.tsx"), /data-appearance-key/);
   assert.match(source, /garciloga\.home\.layout\.v1:/);
   assert.match(source, /mobileDensity:record\.mobileDensity==="comfortable"\?"comfortable":"compact"/);
   assert.match(source, /mobilePriority:record\.mobilePriority==="summary"\?"summary":"action"/);
