@@ -18,8 +18,11 @@ export default function DownloadsPage() {
           <span className="pill">Android</span><h2>APK oficial</h2>
           {apk ? <>
             <p>Versión {apk.version}. Instalación manual desde una fuente oficial verificada.</p>
+            <p>{apk.channel === 'beta' ? 'Versión de prueba (beta)' : 'Versión de distribución'}. {apk.signing === 'debug' ? 'Firma Android Debug: no es una versión comercial.' : 'Firma de distribución.'}</p>
+            <p className="muted">{apk.sizeBytes.toLocaleString('es-MX')} bytes · <time dateTime={apk.releasedAt}>{apk.releasedAt}</time></p>
             <a className="btn accent" href="/descargas/android.apk">Descargar APK para Android</a>
             <p className="muted" style={{fontSize:12,overflowWrap:"anywhere"}}>SHA-256: <code>{apk.sha256}</code></p>
+            <p>Descarga el archivo, compara su SHA-256 y abre el instalador desde tus descargas. Autoriza esta fuente únicamente si confías en ella y vuelve a desactivar ese permiso al terminar.</p>
           </> : <>
             <p>La descarga directa se habilitará cuando el archivo haya superado las verificaciones de seguridad, firma e instalación.</p>
             <p className="muted" role="status">Descarga temporalmente no disponible.</p>

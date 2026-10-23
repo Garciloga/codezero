@@ -2803,5 +2803,10 @@
   "Desactivar liga": "Désactiver la ligue",
   "Liga desactivada.": "Ligue désactivée.",
   "Reto semanal y liga": "Défi hebdomadaire et ligue",
-  "Pasos (opcional)": "Étapes (facultatif)"
+  "Pasos (opcional)": "Étapes (facultatif)",
+  "Versión de prueba (beta)": "Version de test (bêta)",
+  "Versión de distribución": "Version de distribution",
+  "Firma Android Debug: no es una versión comercial.": "Signature Android Debug : cette version ne constitue pas une version commerciale.",
+  "Firma de distribución.": "Signature de distribution.",
+  "Descarga el archivo, compara su SHA-256 y abre el instalador desde tus descargas. Autoriza esta fuente únicamente si confías en ella y vuelve a desactivar ese permiso al terminar.": "Téléchargez le fichier, comparez son SHA-256 et ouvrez le programme depuis vos téléchargements. Autorisez cette source uniquement si vous lui faites confiance, puis désactivez cette autorisation après installation."
 }

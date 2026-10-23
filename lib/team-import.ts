@@ -35,6 +35,10 @@ export function previewTeamImport(sheet:SheetRows,context:ImportContext):ImportP
  const issues:ImportIssue[]=[],rows:ImportRow[]=[],skipped:ImportPreview['skipped']=[];
  const [header=[],...data]=sheet;
  const columns=header.map(h=>HEADERS[fold(h)]??null);
+ // Aliases must resolve to exactly one column: silently choosing the first can
+ // preview a different role or recipient from the one the operator intended.
+ const recognized=columns.filter((column):column is keyof Omit<ImportRow,'row'>=>column!==null);
+ if(new Set(recognized).size!==recognized.length)return {rows,issues:[{row:1,field:'file',code:'DUPLICATE_COLUMN'}],skipped,capacity:{available:context.available,required:0,ok:true}};
  if(!columns.includes('email'))return {rows,issues:[{row:1,field:'file',code:'MISSING_EMAIL_COLUMN'}],skipped,capacity:{available:context.available,required:0,ok:true}};
  if(data.length>IMPORT_MAX_ROWS)return {rows,issues:[{row:1,field:'file',code:'TOO_MANY_ROWS'}],skipped,capacity:{available:context.available,required:0,ok:true}};
  const members=new Set([...context.memberEmails].map(importEmail)),pending=new Set([...context.pendingEmails].map(importEmail));
@@ -64,6 +68,7 @@ export const importReady=(preview:ImportPreview)=>preview.issues.length===0&&pre
 
 export const IMPORT_ISSUE_LABELS:Record<string,string>={
  MISSING_EMAIL_COLUMN:'El archivo necesita una columna «correo».',TOO_MANY_ROWS:`Máximo ${IMPORT_MAX_ROWS} personas por archivo.`,
+ DUPLICATE_COLUMN:'Hay columnas repetidas para el mismo dato; conserva una sola columna por campo.',
  INVALID_EMAIL:'Correo inválido.',INVALID_ROLE:'Rol no reconocido: usa colaborador, supervisor, gerente o administrador.',
  INVALID_NAME:'Nombre demasiado largo, con fórmula o con caracteres invisibles.',INVALID_JOB_TITLE:'Puesto demasiado largo, con fórmula o con caracteres invisibles.',
  UNKNOWN_TEAM:'El equipo no existe en tu compañía; créalo antes de importar.',UNKNOWN_MANAGER:'El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.',

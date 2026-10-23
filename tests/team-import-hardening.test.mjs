@@ -1,10 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { previewTeamImport } from '../lib/team-import.ts';
+import { previewTeamImport, importReady } from '../lib/team-import.ts';
 
 const ctx = { memberEmails: [], pendingEmails: [], teams: ['Soporte'], managerEmails: [], available: 10 };
 const sheet = rows => [['correo', 'nombre', 'rol', 'puesto'], ...rows];
+
+test('ambiguous recipient and role columns fail before any rows are staged', () => {
+  for (const header of [['correo', 'email'], ['correo', 'rol', 'role'], ['correo', 'Nombre completo', 'full_name']]) {
+    const preview = previewTeamImport([header, ['a@x.com', 'learner', 'admin']], ctx);
+    assert.deepEqual(preview.rows, []);
+    assert.deepEqual(preview.issues, [{row:1,field:'file',code:'DUPLICATE_COLUMN'}]);
+    assert.equal(importReady(preview), false);
+  }
+});
+
+test('distinct supported columns and ignored spreadsheet notes remain supported', () => {
+  const preview=previewTeamImport([['correo','rol','notas','comentarios'],['a@x.com','learner','nota','otra']],ctx);
+  assert.equal(importReady(preview),true);
+  assert.equal(preview.rows[0].role,'learner');
+});
 
 test('5.5 invisible and control characters in names or titles are refused', () => {
   const r = previewTeamImport(sheet([['a@x.com', 'Ana‮López', '', ''], ['b@x.com', 'Bea', '', 'Analista\u0007'], ['c@x.com', 'Caro', '', 'Analista']]), ctx);

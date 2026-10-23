@@ -1,1 +1,1 @@
-export declare function getAndroidApkRelease(env?: NodeJS.ProcessEnv): { url: string; version: string; sha256: string } | null;
+export declare function getAndroidApkRelease(env?: NodeJS.ProcessEnv): { url: string; version: string; sha256: string; sizeBytes: number; releasedAt: string; channel: 'beta' | 'release'; signing: 'debug' | 'release' } | null;
