@@ -34,8 +34,10 @@ async function prepare(args) {
   if (code !== 0) throw Error('Release fixture build failed');
 }
 try {
+  if(process.env.CODEZERO_UI_REUSE_BUILD!=='1'){
   await prepare(['scripts/localization-sections.mjs']);
   await prepare(['node_modules/next/dist/bin/next', 'build']);
+  }
 } catch (error) {
   db.close();
   throw error;

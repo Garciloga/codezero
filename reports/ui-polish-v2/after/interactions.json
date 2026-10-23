@@ -1,0 +1,82 @@
+[
+  {
+    "engine": "chromium",
+    "mode": "light",
+    "styles": {
+      "appearance": "none",
+      "focus": "none",
+      "size": 22,
+      "labelHeight": 49.5
+    },
+    "keyboardFocus": "solid",
+    "colors": {
+      "background": "rgb(255, 138, 91)",
+      "color": "rgb(53, 23, 14)",
+      "height": 49.796875
+    },
+    "contrast": 7.059770093629289,
+    "validationAuthRequests": 0,
+    "interceptedAuthRequests": 1,
+    "loadingForm": "login"
+  },
+  {
+    "engine": "chromium",
+    "mode": "dark",
+    "styles": {
+      "appearance": "none",
+      "focus": "none",
+      "size": 22,
+      "labelHeight": 49.5
+    },
+    "keyboardFocus": "solid",
+    "colors": {
+      "background": "rgb(255, 138, 91)",
+      "color": "rgb(53, 23, 14)",
+      "height": 49.796875
+    },
+    "contrast": 7.059770093629289,
+    "validationAuthRequests": 0,
+    "interceptedAuthRequests": 1,
+    "loadingForm": "login"
+  },
+  {
+    "engine": "webkit",
+    "mode": "light",
+    "styles": {
+      "appearance": "none",
+      "focus": "none",
+      "size": 22,
+      "labelHeight": 49.5
+    },
+    "keyboardFocus": "solid",
+    "colors": {
+      "background": "rgb(255, 138, 91)",
+      "color": "rgb(53, 23, 14)",
+      "height": 49.796875
+    },
+    "contrast": 7.059770093629289,
+    "validationAuthRequests": 0,
+    "interceptedAuthRequests": 1,
+    "loadingForm": "login"
+  },
+  {
+    "engine": "webkit",
+    "mode": "dark",
+    "styles": {
+      "appearance": "none",
+      "focus": "none",
+      "size": 22,
+      "labelHeight": 49.5
+    },
+    "keyboardFocus": "solid",
+    "colors": {
+      "background": "rgb(255, 138, 91)",
+      "color": "rgb(53, 23, 14)",
+      "height": 49.796875
+    },
+    "contrast": 7.059770093629289,
+    "validationAuthRequests": 0,
+    "interceptedAuthRequests": 1,
+    "loadingForm": "login"
+  }
+]

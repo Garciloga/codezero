@@ -1,0 +1,366 @@
+[
+  {
+    "engine": "chromium",
+    "width": 360,
+    "height": 800,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "height": 800,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 360,
+    "height": 800,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "height": 844,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "height": 844,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "height": 844,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "height": 932,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "height": 932,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "height": 932,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 768,
+    "height": 1024,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 768,
+    "height": 1024,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 768,
+    "height": 1024,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 1024,
+    "height": 768,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 1024,
+    "height": 768,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 1024,
+    "height": 768,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "height": 1000,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "height": 1000,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "chromium",
+    "width": 1440,
+    "height": 1000,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 360,
+    "height": 800,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 360,
+    "height": 800,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 360,
+    "height": 800,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "height": 844,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "height": 844,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "height": 844,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "height": 932,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "height": 932,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "height": 932,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 768,
+    "height": 1024,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 768,
+    "height": 1024,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 768,
+    "height": 1024,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [
+      "/127.0.0.1:3295/sw.js due to access control checks."
+    ],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "height": 768,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "height": 768,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "height": 768,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [
+      "/127.0.0.1:3295/sw.js due to access control checks."
+    ],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "height": 1000,
+    "path": "/",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "height": 1000,
+    "path": "/login?modo=registro",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "height": 1000,
+    "path": "/pricing",
+    "status": 200,
+    "errors": [],
+    "overflow": false,
+    "font": "Söhne, Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  }
+]

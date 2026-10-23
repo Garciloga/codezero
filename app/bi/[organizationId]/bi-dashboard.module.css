@@ -4,7 +4,7 @@
 .filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:18px;border:1px solid #85858566;border-radius:12px;margin-block:20px}
 .root label{display:grid;gap:6px;font-weight:600}
 .root input,.root select{background:transparent;border:1px solid #888;border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
-.root option{color:#111;background:white}
+.root option{color:var(--vivo-text);background:var(--vivo-surface)}
 .action{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:10px 14px;text-decoration:none;color:inherit;background:transparent;cursor:pointer;font:inherit}
 .action:hover,.action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
@@ -14,9 +14,14 @@
 .source{font-size:.7rem;font-weight:800;letter-spacing:.06em}
 .panel{border:1px solid #8886;border-radius:12px;padding:18px;margin-block:20px}
 .chart{width:100%;max-height:260px;height:auto}
-.scroller{overflow-x:auto}
+.scroller{overflow:auto;max-block-size:65dvh;overscroll-behavior-inline:contain;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface);scrollbar-color:var(--vivo-muted) var(--vivo-soft)}
 .scroller table{width:100%;border-collapse:collapse}
-.scroller th,.scroller td{padding:9px;border-bottom:1px solid #8886;text-align:left}
+.scroller th,.scroller td{padding:12px 16px;border-bottom:1px solid var(--ds-line-color);text-align:left;font-variant-numeric:tabular-nums;line-height:1.5}
+.scroller thead th{position:sticky;top:0;z-index:1;background:var(--vivo-soft);font-size:var(--ds-font-14);font-weight:600}
+.scroller td{text-align:right}
+.scroller tbody tr:nth-child(even){background:color-mix(in srgb,var(--vivo-soft) 25%,var(--vivo-surface))}
+.scroller tbody tr:is(:hover,:focus-within){background:var(--vivo-soft)}
+.scroller:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
 .root section{margin-block:18px}
 .root summary{cursor:pointer;font-weight:700}
 @media(max-width:500px){.filters label{width:100%}.root input,.root select{max-width:100%;width:100%}.tile{min-height:unset}}
@@ -25,3 +30,32 @@
 .scroller td,.scroller th{white-space:nowrap}
 .scroller tr:focus-within{outline:2px solid currentColor}
 @media(prefers-reduced-motion:reduce){.root *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.tile,.panel{background:var(--vivo-surface);border-color:var(--ds-line-color);border-radius:var(--ds-radius-md);box-shadow:var(--ds-elevation-1)}
+.value{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.chart{color:var(--vivo-positive)}
+.chart text{fill:var(--vivo-muted)}
+
+.cellLabel,.mobileFilters{display:none}
+.filterSheet{width:min(600px,100%);max-height:90dvh;overflow:auto;color:var(--vivo-text);background:var(--vivo-surface);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg);padding:20px}
+.filterSheet::backdrop{background:#001d17a8}
+.filterSheet header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:600px){
+ .desktopFilters{display:none}.mobileFilters{display:inline-flex;min-height:44px;align-items:center}
+ .filterSheet{inset:auto 0 0;margin:0;max-width:none;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+ .filterSheet .filters{margin:12px 0;padding:0;border:0}.filterSheet label,.filterSheet input,.filterSheet select{width:100%;max-width:none;min-height:44px}
+ .filterSheet button[type=submit]{position:sticky;bottom:0;background:var(--ds-coral-400);color:var(--ds-green-950);min-height:48px;width:100%}
+ .scroller{max-block-size:none;overflow:visible;border:0;background:transparent}
+ .scroller table,.scroller tbody{display:block;width:100%}.scroller thead{display:none}
+ .scroller tbody tr{display:grid;margin-block:12px;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface)}
+ .scroller tbody th,.scroller tbody td{display:flex;gap:16px;justify-content:space-between;white-space:normal;text-align:right;overflow-wrap:anywhere;padding:8px 0;position:static}
+ .scroller tbody th{font-weight:700;text-align:left;border-bottom:2px solid var(--ds-line-color)}
+ .cellLabel{display:block;text-align:left;font-weight:600}.scroller caption{display:block}
+}
+
+.chartScroll{max-width:100%;overflow:auto;padding:6px}
+.chartScroll .chart{min-width:760px;max-height:none}
+.chart [role=button]{cursor:pointer}.chart [role=button]:focus-visible{outline:3px solid var(--ds-focus)}
+.chartDialog{width:min(1000px,calc(100% - 32px));max-height:95dvh;overflow:auto;padding:20px;background:var(--vivo-surface);color:var(--vivo-text);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg)}
+.chartDialog::backdrop{background:#001d17a8}.chartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.chartDialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}}

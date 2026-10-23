@@ -1,11 +1,16 @@
 'use client';
 
-import {useState} from 'react';
+import {useId,useRef,useState} from 'react';
+import {progressChartLabels} from '../../lib/localization/mobile-experience';
 import type {HomeInsights} from '../../lib/home-insights';
 
 type Props={data:HomeInsights;self:boolean;locale:string};
 export default function ProgressVisuals({data,self,locale}:Props){
   const [selected,setSelected]=useState<string|null>(null);
+  const [selectedPoint,setSelectedPoint]=useState<number|null>(null);
+  const chartDialog=useRef<HTMLDialogElement>(null);
+  const chartTitleId=useId();
+  const chartWords=progressChartLabels[locale as keyof typeof progressChartLabels]??progressChartLabels.es;
   const progressError=data.errors.some(e=>['assignments','results'].includes(e));
   const evidenceError=data.errors.some(e=>['history','profiles'].includes(e));
   const percent=progressError?null:data.percent;
@@ -14,6 +19,15 @@ export default function ProgressVisuals({data,self,locale}:Props){
   const keys=data.competencyKeys;
   const selectedCell=data.rows.flatMap(p=>p.competencies.map(c=>({id:p.user_id+':'+c.key,person:p.display_name,...c}))).find(c=>c.id===selected);
   const description=selectedCell?`${selectedCell.person} · ${selectedCell.name}: ${evidenceError?'No disponible':selectedCell.count<3?'Evidencia insuficiente':`nivel ${selectedCell.level} de 4; esperado ${selectedCell.expected??'sin definir'}; ${selectedCell.count} evidencias`}.`:'Selecciona una celda para consultar el nivel y la evidencia.';
+  const chosenPoint=points[selectedPoint??-1];
+  const trendChart=<svg className="inicio-trend" viewBox="0 0 480 190" role="group" aria-label={chartWords.title}>
+    {[0,1,2,3,4].map(level=><g key={level}><line x1="36" x2="450" y1={155-level*32} y2={155-level*32} className="inicio-chart-grid"/><text x="12" y={160-level*32}>{level}</text></g>)}
+    {points.map((p,i)=>{const x=points.length===1?243:48+i*390/(points.length-1);const prev=points[i-1];return p.level===null?null:<g key={p.at}>
+      {prev?.level!==null&&prev&&<line x1={48+(i-1)*390/(points.length-1)} y1={155-prev.level*32} x2={x} y2={155-p.level*32} className="inicio-chart-line" pointerEvents="none"/>}
+      <circle className="inicio-chart-hit" cx={x} cy={155-p.level*32} r="22" fill="transparent" stroke="none" role="button" tabIndex={0} aria-label={date(p.at)+": "+p.level+"/4"} aria-pressed={selectedPoint===i} onClick={()=>setSelectedPoint(i)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setSelectedPoint(i);}}}/>
+      <circle cx={x} cy={155-p.level*32} r={selectedPoint===i?8:6} className="inicio-chart-point" aria-hidden="true" pointerEvents="none"/>
+    </g>;})}
+  </svg>;
   return <section className="inicio-visuals" aria-label="Tu avance en gráficas">
     <div className="inicio-card inicio-progress-card">
       <div className="inicio-card-head"><h2>{self?'Tu avance, de un vistazo':'Pulso del equipo'}</h2><span className="inicio-pill none">{data.period}</span></div>
@@ -27,10 +41,14 @@ export default function ProgressVisuals({data,self,locale}:Props){
     </div>
     {self&&<div className="inicio-card inicio-trend-card"><div className="inicio-card-head"><h2>Evolución validada</h2><span className="inicio-pill none">Nivel / 4</span></div>
       {evidenceError?<p className="inicio-empty">La evolución no está disponible. Vuelve a cargar para reintentar.</p>:points.some(p=>p.level!==null)?<>
-        <svg className="inicio-trend" viewBox="0 0 480 190" role="img" aria-label="Evolución del nivel validado. Consulta los valores debajo de la gráfica.">
-          {[0,1,2,3,4].map(level=><g key={level}><line x1="36" x2="450" y1={155-level*32} y2={155-level*32} className="inicio-chart-grid"/><text x="12" y={160-level*32}>{level}</text></g>)}
-          {points.map((p,i)=>{const x=points.length===1?243:48+i*390/(points.length-1);const prev=points[i-1];return p.level===null?null:<g key={p.at}>{prev?.level!==null&&prev&&<line x1={48+(i-1)*390/(points.length-1)} y1={155-prev.level*32} x2={x} y2={155-p.level*32} className="inicio-chart-line"/>}<circle cx={x} cy={155-p.level*32} r="6" className="inicio-chart-point"><title>{date(p.at) + ": " + p.level + "/4"}</title></circle></g>;})}
-        </svg>
+        <div className="inicio-chart-scroll" role="region" aria-label={chartWords.title} tabIndex={0}>{trendChart}</div>
+        <p className="inicio-chart-tooltip" role="status">{chosenPoint?date(chosenPoint.at)+": "+chosenPoint.level+"/4":chartWords.hint}</p>
+        <button type="button" className="btn secondary" aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
+        <dialog ref={chartDialog} className="inicio-chart-dialog" aria-labelledby={chartTitleId}>
+          <header><h2 id={chartTitleId}>{chartWords.title}</h2><button type="button" className="btn secondary" onClick={()=>chartDialog.current?.close()}>{chartWords.close}</button></header>
+          <div className="inicio-chart-scroll" role="region" aria-label={chartWords.title} tabIndex={0}>{trendChart}</div>
+          <p role="status">{chosenPoint?date(chosenPoint.at)+": "+chosenPoint.level+"/4":chartWords.hint}</p>
+        </dialog>
         <div className="inicio-chart-values">{points.map(p=><div key={p.at}><time dateTime={p.at}>{date(p.at)}</time><strong>{p.level===null?'Sin evidencia':`${p.level}/4`}</strong><small>{p.count} competencias medidas</small></div>)}</div>
       </>:<p className="inicio-empty">Aún no hay evidencia suficiente para dibujar tu evolución. Cada competencia requiere al menos tres evidencias válidas.</p>}
       <p className="inicio-muted">Media de competencias validadas en cada corte. Los cortes sin evidencia se mantienen vacíos.</p>

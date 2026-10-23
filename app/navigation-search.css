@@ -24,7 +24,7 @@ html[data-design="vivo"] .gx-search-modal{
   display:flex;flex-direction:column;gap:14px;
   background:var(--vivo-surface);color:var(--vivo-text);
   border:1px solid var(--vivo-border,color-mix(in srgb,var(--vivo-text) 20%,transparent));
-  border-radius:22px;box-shadow:0 24px 80px rgba(0,0,0,.25);
+  border-radius:var(--ds-radius-lg);box-shadow:var(--ds-elevation-4);
   padding:clamp(16px,3vw,24px);font-family:var(--fuente-cuerpo);
 }
 .gx-search-modal header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -55,12 +55,12 @@ html[data-design="vivo"] .gx-search-result:hover,html[data-design="vivo"] .gx-se
 }
 .gx-search-empty{padding:18px 12px;color:var(--vivo-muted)}
 html[data-design="vivo"] .gx-search-modal :focus-visible,
-html[data-design="vivo"] .gx-search-trigger:focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
+html[data-design="vivo"] .gx-search-trigger:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
 @media(max-width:500px){
   html[data-design="vivo"] .gx-search-trigger{padding:8px 10px}
   .gx-search-trigger kbd{display:none}
-  .gx-search-overlay{padding-top:calc(4vh + env(safe-area-inset-top,0px))}
-  html[data-design="vivo"] .gx-search-modal{max-height:82dvh;border-radius:18px}
+  .gx-search-overlay{padding:env(safe-area-inset-top,0px) 0 0;align-items:stretch}
+  html[data-design="vivo"] .gx-search-modal{width:100%;max-height:none;min-height:0;border-radius:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){.gx-search-overlay{backdrop-filter:none}}
 
