@@ -14,4 +14,16 @@
     <string name="share_app_message">Découvrez Garciloga : %1$s</string>
     <string name="mobile_widget_title">Ouvrir Garciloga</string>
     <string name="mobile_widget_subtitle">Votre formation en un geste</string>
+    <string name="mobile_bio_requires_android">Android 11 ou version ultérieure est requis.</string>
+    <string name="mobile_bio_already_enabled">La protection est déjà activée.</string>
+    <string name="mobile_bio_enabled">Protection activée pour votre prochain retour.</string>
+    <string name="mobile_bio_already_disabled">La protection est déjà désactivée.</string>
+    <string name="mobile_bio_disabled">Protection au retour désactivée.</string>
+    <string name="mobile_bio_locked">Garciloga verrouillé</string>
+    <string name="mobile_bio_explanation">Confirmez votre identité pour reprendre les activités.</string>
+    <string name="mobile_bio_unlock">Déverrouiller</string>
+    <string name="mobile_bio_configure">Configurez la biométrie ou le verrouillage de votre téléphone.</string>
+    <string name="mobile_bio_title">Protection Garciloga</string>
+    <string name="mobile_bio_subtitle">Confirmez votre identité</string>
+    <string name="mobile_bio_failed">Impossible de confirmer votre identité.</string>
 </resources>
