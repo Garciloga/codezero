@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import {paidCycleSeatInvoice} from './company-lifecycle-policy.mjs';
 import {recordOperationEvent} from './operation-observability';
 import {createAdminSupabase} from './admin';
-import {BASE_PRICES} from './modular-offers';
+import {monthlyPriceBinding} from './billing-currency';
 import {validSeatPrice,validSeatQuantity} from './seat-policy';
 export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Subscription,deleted=false){
  const admin=createAdminSupabase();
@@ -16,9 +16,10 @@ export async function syncSeatSubscription(stripe:Stripe,subscription:Stripe.Sub
  if(order.stripe_subscription_id&&order.stripe_subscription_id!==subscription.id||order.stripe_customer_id&&order.stripe_customer_id!==customer)throw Error('SEAT_OWNER_MISMATCH');
  // Preserve already paid capacity while Stripe awaits a quantity-change payment.
  if(subscription.pending_update)return true;
- const base=subscription.items.data.find(item=>[process.env.STRIPE_STARTER_PRICE_ID,process.env.STRIPE_PRO_PRICE_ID].includes(item.price.id));
- const plan=base?.price.id===process.env.STRIPE_STARTER_PRICE_ID?'starter':'pro';
- if(!base||!validSeatQuantity(base.quantity)||!validSeatPrice(base.price,BASE_PRICES[plan])){
+ const base=subscription.items.data.find(item=>monthlyPriceBinding(item.price.id));
+ const binding=base&&monthlyPriceBinding(base.price.id);
+ const plan=binding?.plan??'pro';
+ if(!base||!binding||!validSeatQuantity(base.quantity)||!validSeatPrice(base.price,binding.cents,binding.currency)){
   // A metadata-only event during first migration still has the personal quantity.
   // An existing company with invalid billing must lose access instead of retaining old capacity.
   if(order.organization_id){const revoked=await admin.from('organization_contracts').update({active:false,updated_at:new Date().toISOString()}).eq('organization_id',order.organization_id);if(revoked.error)throw revoked.error;}

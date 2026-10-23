@@ -6,7 +6,7 @@ import {renewalProjection} from '../../../lib/company-lifecycle-policy.mjs';
 type Member={user_id:string;display_name:string;role:string;active:boolean};
 type Departure={id:string;target_id:string;effective_at:string;time_zone:string;disposition:string;state:string;version:number};
 type Reservation={id:string;target_id:string;state:string;version:number};
-export type DepartureData={members:Member[];departures:Departure[];reservations:Reservation[];contract:{seat_limit:number;plan_name:string;updated_at:string;valid_until:string};renewal:{desired_seats:number;state:string}|null;financialExecutionEnabled:boolean;taxBasisPoints:number|null;manager:boolean;teams:{id:string;name:string}[];grants:{user_id:string;team_id:string;can_offboard:boolean}[]};
+export type DepartureData={members:Member[];departures:Departure[];reservations:Reservation[];contract:{seat_limit:number;plan_name:string;updated_at:string;valid_until:string};renewal:{desired_seats:number;state:string}|null;financialExecutionEnabled:boolean;billingCurrency?:'mxn'|'usd'|null;taxBasisPoints:number|null;manager:boolean;teams:{id:string;name:string}[];grants:{user_id:string;team_id:string;can_offboard:boolean}[]};
 export default function CompanyDepartures({org,initial}:{org:string;initial:DepartureData}){
  const {locale}=useLanguage(),t=companyLifecycleCopy(locale),[data,setData]=useState(initial),[review,setReview]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[disposition,setDisposition]=useState('release_at_renewal'),[date,setDate]=useState(''),[target,setTarget]=useState(''),[successor,setSuccessor]=useState('');
  const request=useRef(''),url=`/api/teams/${org}/departures`;
@@ -14,8 +14,8 @@ export default function CompanyDepartures({org,initial}:{org:string;initial:Depa
  const member=(id:string)=>data.members.find(m=>m.user_id===id)?.display_name??id;
  const status=(s:string)=>(t as Record<string,string>)[s]??s;
  const pending=Math.max(0,data.contract.seat_limit-(data.renewal?.desired_seats??data.contract.seat_limit))+(disposition==='release_at_renewal'&&date&&Date.parse(date)<=Date.parse(data.contract.valid_until)?1:0);
- const projection=renewalProjection({current:data.contract.seat_limit,pending,plan:data.contract.plan_name,taxBasisPoints:data.taxBasisPoints});
- const money=(value:number|null)=>value===null?t.unknown:new Intl.NumberFormat(locale,{style:'currency',currency:'MXN'}).format(value/100);
+ const projection=renewalProjection({current:data.contract.seat_limit,pending,plan:data.contract.plan_name,taxBasisPoints:data.taxBasisPoints,currency:data.billingCurrency??null});
+ const money=(value:number|null)=>value===null||!data.billingCurrency?t.unknown:new Intl.NumberFormat(locale,{style:'currency',currency:data.billingCurrency.toUpperCase()}).format(value/100);
  async function refresh(){const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('LOAD');setData(await response.json());}
  async function send(form:FormData){setBusy(true);setMessage('');try{const response=await fetch(url,{method:'POST',body:form});if(!response.ok){setMessage(t.error);return;}setMessage(t.saved);request.current='';setReview(false);await refresh()}catch{setMessage(t.error)}finally{setBusy(false)}}
  return <><p>{t.intro}</p>{message&&<p role="status">{message}</p>}<button className="btn secondary" type="button" disabled={busy} onClick={()=>refresh().catch(()=>setMessage(t.error))}>{t.refresh}</button>

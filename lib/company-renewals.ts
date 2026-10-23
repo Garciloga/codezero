@@ -3,12 +3,12 @@ import Stripe from 'stripe';
 import {operationsEnabled} from './operations-feature';
 import {createAdminSupabase} from './admin';
 import {validSeatPrice,validSeatQuantity} from './seat-policy';
-import {BASE_PRICES} from './modular-offers';
+import {monthlyPriceBinding} from './billing-currency';
 /** Changes only the next phase; never prorates, refunds, changes a Price or touches another schedule. */
 export async function scheduleSeatRenewal(stripe:Stripe,job:{organization_id:string;subscription_id:string;desired_seats:number;contracted_seats:number;target_period_end:string;revision:number}){
  const sub=await stripe.subscriptions.retrieve(job.subscription_id,{expand:['latest_invoice']});
- const base=sub.items.data[0],plan=base?.price.id===process.env.STRIPE_STARTER_PRICE_ID?'starter':base?.price.id===process.env.STRIPE_PRO_PRICE_ID?'pro':null;
- if(sub.items.data.length!==1||!plan||!validSeatPrice(base.price,BASE_PRICES[plan])||!validSeatQuantity(job.desired_seats)||base.quantity!==job.contracted_seats||sub.pending_update||sub.cancel_at_period_end||sub.discounts.length||sub.trial_end)throw Error('BILLING_CONFIGURATION_CHANGED');
+ const base=sub.items.data[0],binding=base&&monthlyPriceBinding(base.price.id);
+ if(sub.items.data.length!==1||!binding||!validSeatPrice(base.price,binding.cents,binding.currency)||!validSeatQuantity(job.desired_seats)||base.quantity!==job.contracted_seats||sub.pending_update||sub.cancel_at_period_end||sub.discounts.length||sub.trial_end)throw Error('BILLING_CONFIGURATION_CHANGED');
  const boundary=Math.floor(Date.parse(job.target_period_end)/1000);
  if(base.current_period_end!==boundary||boundary<=Date.now()/1000+300)throw Error('RENEWAL_LOCKED');
  const invoices=await stripe.invoices.list({subscription:sub.id,limit:10});
