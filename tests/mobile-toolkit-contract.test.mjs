@@ -93,3 +93,16 @@ test("Lean release can pause new mobile screens without disabling core app",()=>
   assert.match(home,/href="\/mobile"/);
   assert.doesNotMatch(feature,/Stripe|payment|service_role/);
 });
+
+test("Mobile notice inbox is explicit refresh, same-origin and without background polling",()=>{
+  const inbox=file("app/mobile/mobile-notices.tsx");
+  const toolkit=file("app/mobile/mobile-toolkit.tsx");
+  assert.match(inbox,/fetch\("\/api\/notifications"/);
+  assert.match(inbox,/credentials:"same-origin"/);
+  assert.match(inbox,/cache:"no-store"/);
+  assert.match(inbox,/safeMobileNotice/);
+  assert.match(inbox,/json\.incomplete===true/);
+  assert.match(inbox,/controller\.current\?\.abort\(\)/);
+  assert.match(toolkit,/<MobileNotices\/>/);
+  assert.doesNotMatch(inbox,/setInterval\(|localStorage|PushManager/);
+});
