@@ -64,3 +64,21 @@ test("Authenticated Inicio links to new mobile toolkit without introducing fifth
   assert.match(css,/\.gx-mobile-hub-entry/);
   assert.match(tabs,/const paths=\["\/inicio\?vista=alumno","\/practicar","\/pasaporte","\/profile"\]/);
 });
+
+test("Pocket Coach uses current account-scoped self-practice with honest fallback",()=>{
+  const page=file("app/mobile/page.tsx");
+  const mobile=file("app/mobile/mobile-toolkit.tsx");
+  const engine=file("lib/academic-microlearning.ts");
+  assert.match(page,/getServerUser\(\)/);
+  assert.match(page,/from\("private_practice_progress"\)/);
+  assert.match(page,/\.eq\("user_id",user\.id\)/);
+  assert.match(page,/validPracticeProgress\(data\.progress\)/);
+  assert.match(page,/microlearningPlan\(data\.progress\.role,data\.progress\.passed,3\)/);
+  assert.doesNotMatch(page,/createAdminSupabase|service_role|serviceRole/);
+  assert.match(mobile,/PocketCoachSuggestion/);
+  assert.match(mobile,/recommendations\.length>0/);
+  assert.match(mobile,/POCKET\[lesson%POCKET\.length\]/);
+  assert.match(mobile,/href=\{"\/practice#sample-"/);
+  assert.match(mobile,/No representan una evaluación ni una calificación/);
+  assert.match(engine,/Ya exploraste estas muestras/);
+});
