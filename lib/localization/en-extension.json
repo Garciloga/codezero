@@ -2808,5 +2808,6 @@
   "Versión de distribución": "Distribution version",
   "Firma Android Debug: no es una versión comercial.": "Android Debug signature: this is not a commercial release.",
   "Firma de distribución.": "Distribution signature.",
-  "Descarga el archivo, compara su SHA-256 y abre el instalador desde tus descargas. Autoriza esta fuente únicamente si confías en ella y vuelve a desactivar ese permiso al terminar.": "Download the file, compare its SHA-256 and open the installer from your downloads. Allow this source only if you trust it, then disable that permission when finished."
+  "Descarga el archivo, compara su SHA-256 y abre el instalador desde tus descargas. Autoriza esta fuente únicamente si confías en ella y vuelve a desactivar ese permiso al terminar.": "Download the file, compare its SHA-256 and open the installer from your downloads. Allow this source only if you trust it, then disable that permission when finished.",
+  "Hay columnas repetidas para el mismo dato; conserva una sola columna por campo.": "There are duplicate columns for the same field; keep only one column per field."
 }
