@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import SwiftUI
 import UIKit
 import WebKit
@@ -9,6 +10,65 @@ final class BrowserState: ObservableObject {
 
     weak var webView: WKWebView?
     @Published var pageIsDark: Bool? = nil
+    // Optional privacy barrier, not a substitute for the web's authenticated session.
+    @Published var locked = false
+    @Published var securityMessage: String? = nil
+    private var authenticating = false
+    private let biometricSetting = "garciloga.ios.device-owner-lock.v1"
+
+    func lockWhenReturning() {
+        if UserDefaults.standard.bool(forKey: biometricSetting) && !authenticating {
+            locked = true
+        }
+    }
+
+    func unlock() {
+        authenticate { [weak self] in self?.locked = false }
+    }
+
+    func mobileSecurityAction(_ url: URL, from webView: WKWebView, userTap: Bool) -> Bool {
+        guard url.scheme == "garciloga", url.host == "security" else { return false }
+        guard userTap, let source = webView.url, WebOrigin.isTrusted(source) else { return true }
+        switch url.path {
+        case "/enable":
+            authenticate { [weak self] in
+                self?.locked = false
+                UserDefaults.standard.set(true, forKey: self?.biometricSetting ?? "garciloga.ios.device-owner-lock.v1")
+                self?.securityMessage = "Protección del dispositivo activada."
+            }
+        case "/disable":
+            authenticate { [weak self] in
+                self?.locked = false
+                UserDefaults.standard.set(false, forKey: self?.biometricSetting ?? "garciloga.ios.device-owner-lock.v1")
+                self?.securityMessage = "Protección desactivada."
+            }
+        default: break
+        }
+        return true
+    }
+
+    private func authenticate(success: @escaping () -> Void) {
+        guard !authenticating else { return }
+        let context = LAContext()
+        var policyError: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &policyError) else {
+            securityMessage = "Configura una contraseña o biometría en el teléfono."
+            return
+        }
+        authenticating = true
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Proteger el acceso a Garciloga") { [weak self] allowed, _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.authenticating = false
+                if allowed {
+                    success()
+                } else {
+                    self.securityMessage = "No se confirmó la identidad; el bloqueo permanece activo."
+                }
+            }
+        }
+    }
+
 
     /// Read-only presentation probe. This is NOT a JavaScript message bridge.
     /// Server authorization remains authoritative, never this appearance value.
@@ -79,6 +139,10 @@ struct BrowserContainer: UIViewRepresentable {
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
             guard let url = navigationAction.request.url else {
+                decisionHandler(.cancel)
+                return
+            }
+            if state.mobileSecurityAction(url, from: webView, userTap: navigationAction.navigationType == .linkActivated) {
                 decisionHandler(.cancel)
                 return
             }
