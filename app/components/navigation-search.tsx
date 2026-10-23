@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LineIcon from "./line-icon";
 import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
 import {useEffect, useMemo, useRef, useState, type KeyboardEvent} from "react";
@@ -85,13 +86,13 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
   return <>
     <button ref={trigger} className="gx-search-trigger" type="button" onClick={()=>setOpen(true)}
       aria-label={words.open} aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="Control+K Meta+K">
-      <span className="gx-search-icon" aria-hidden="true">⌕</span>
+      <span className="gx-search-icon" aria-hidden="true"><LineIcon kind="search"/></span>
       <span>{words.open}</span><kbd aria-hidden="true">⌘ K</kbd>
     </button>
     {open&&createPortal(<div className="gx-search-overlay" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
       <section ref={modal} className="gx-search-modal" role="dialog" aria-modal="true" aria-labelledby="gx-search-heading" onKeyDown={onDialogKey}>
         <header><div><h2 id="gx-search-heading">{words.title}</h2><p>{words.shortcuts}</p></div>
-          <button type="button" className="gx-search-close" onClick={close} aria-label={words.close}>×</button>
+          <button type="button" className="gx-search-close" onClick={close} aria-label={words.close}><LineIcon kind="close"/></button>
         </header>
         <input ref={input} type="search" autoComplete="off" spellCheck={false} value={query}
           onChange={event=>{setQuery(event.target.value);setSelected(0);}}
@@ -101,7 +102,7 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
             className={index===active?"gx-search-result gx-search-active":"gx-search-result"}
             key={item.category+"|"+item.href+"|"+item.label}
             onMouseEnter={()=>setSelected(index)} onClick={close}>
-            <span><strong>{item.label}</strong><small>{item.category}</small></span><span aria-hidden="true">↗</span>
+            <span><strong>{item.label}</strong><small>{item.category}</small></span><span aria-hidden="true"><LineIcon kind="external" size={16}/></span>
           </Link>):<p className="gx-search-empty" role="status">{words.empty}</p>}
         </nav>
       </section>
