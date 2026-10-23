@@ -3,6 +3,7 @@
 import {useEffect,useRef,useState,type ChangeEvent} from "react";
 import Link from "next/link";
 import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
+import MobileNotices from "./mobile-notices";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -253,6 +254,7 @@ export default function MobileToolkit({recommendations=[]}:{recommendations?:rea
       <Link href="/inicio">← Volver a Inicio</Link>
     </header>
     {!supported && <p className="mobile-lab-note">Esta experiencia está optimizada para pantallas móviles. Cambia a un teléfono para utilizar los controles táctiles.</p>}
+    <MobileNotices/>
     <div className="mobile-lab-grid">
       <section className="mobile-lab-card" aria-labelledby="pocket-title">
         <div className="mobile-lab-head"><h2 id="pocket-title">Pocket Coach</h2><span>3 min</span></div>
