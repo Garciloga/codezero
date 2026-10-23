@@ -36,6 +36,7 @@ function isMobile(){
 export default function MobileToolkit() {
   const [supported,setSupported]=useState(false);
   const [nativeAndroid,setNativeAndroid]=useState(false);
+  const [nativeIOS,setNativeIOS]=useState(false);
   const [haptics,setHaptics]=useState(false);
   const [lesson,setLesson]=useState(0);
   const [calendarAt,setCalendarAt]=useState("");
@@ -51,6 +52,7 @@ export default function MobileToolkit() {
   useEffect(()=>{
     setSupported(isMobile());
     setNativeAndroid(/GarcilogaAndroid\/1\./.test(navigator.userAgent));
+    setNativeIOS(/GarcilogaiOS\/0\./.test(navigator.userAgent));
     const listener=()=>setSupported(isMobile());
     window.addEventListener("resize",listener);
     return ()=>{
@@ -224,9 +226,9 @@ export default function MobileToolkit() {
         <small>Sin reconocimiento facial, carga de videos ni calificación automática.</small>
       </section>
       <section className="mobile-lab-card" aria-labelledby="biometric-title">
-        <div className="mobile-lab-head"><h2 id="biometric-title">Acceso protegido</h2><span>Android</span></div>
+        <div className="mobile-lab-head"><h2 id="biometric-title">Acceso protegido</h2><span>Android · iOS</span></div>
         <p>Confirma tu identidad al regresar a Garciloga. Este bloqueo local no reemplaza tu sesión ni los permisos del servidor.</p>
-        {nativeAndroid ? <><a href="garciloga://security/enable">Activar protección con biometría o bloqueo del teléfono</a><a href="garciloga://security/disable">Desactivar protección (requiere confirmación)</a></> : <small>Disponible únicamente desde la aplicación nativa Android compatible.</small>}
+        {nativeAndroid || nativeIOS ? <><a href="garciloga://security/enable">Activar protección con biometría o bloqueo del teléfono</a><a href="garciloga://security/disable">Desactivar protección (requiere confirmación)</a></> : <small>Disponible desde las aplicaciones nativas Android e iOS compatibles.</small>}
       </section>
       <section className="mobile-lab-card" aria-labelledby="native-title">
         <div className="mobile-lab-head"><h2 id="native-title">Herramientas del dispositivo</h2><span>Opcional</span></div>
