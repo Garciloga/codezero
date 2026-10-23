@@ -1,0 +1,70 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+
+const root=new URL("../",import.meta.url);
+const read=path=>readFileSync(fileURLToPath(new URL(path,root)),"utf8");
+
+test("Android native security is opt-in, trusted-origin-only and never replaces server Auth",()=>{
+ const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const gate=read("mobile/android/app/src/main/java/com/garciloga/android/NativeBiometricGate.kt");
+ const manifest=read("mobile/android/app/src/main/AndroidManifest.xml");
+ assert.match(main,/request\.hasGesture\(\)/);
+ assert.match(main,/isTrustedOrigin\(Uri\.parse\(it\)\)/);
+ assert.match(main,/request\.url\.host == "security"/);
+ assert.match(gate,/BIOMETRIC_STRONG/);
+ assert.match(gate,/DEVICE_CREDENTIAL/);
+ assert.match(gate,/reentry-biometric/);
+ assert.match(manifest,/android\.permission\.USE_BIOMETRIC/);
+ assert.doesNotMatch(gate,/SUPABASE_SECRET|service_role|auth_token|passwordHash/);
+});
+
+test("Android microphone only grants audio capture inside the trusted mobile route",()=>{
+ const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const manifest=read("mobile/android/app/src/main/AndroidManifest.xml");
+ assert.match(main,/request\.resources\.size != 1/);
+ assert.match(main,/PermissionRequest\.RESOURCE_AUDIO_CAPTURE/);
+ assert.match(main,/visible\.path == "\/mobile"/);
+ assert.match(main,/Manifest\.permission\.RECORD_AUDIO/);
+ assert.match(main,/requestPermissions\(arrayOf\(Manifest\.permission\.RECORD_AUDIO\)/);
+ assert.match(manifest,/android\.permission\.RECORD_AUDIO/);
+});
+
+test("Android reminders require a direct trusted tap, bounded time and system permission",()=>{
+ const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const reminder=read("mobile/android/app/src/main/java/com/garciloga/android/StudyReminderReceiver.kt");
+ const manifest=read("mobile/android/app/src/main/AndroidManifest.xml");
+ assert.match(main,/request\.url\.host == "reminder"/);
+ assert.match(main,/trustedTap/);
+ assert.match(main,/request\.url\.path == "\/schedule"/);
+ assert.match(main,/NOTIFICATION_PERMISSION_REQUEST/);
+ assert.match(reminder,/setAndAllowWhileIdle/);
+ assert.match(reminder,/FLAG_IMMUTABLE/);
+ assert.match(reminder,/Notification\.VISIBILITY_PRIVATE/);
+ assert.match(manifest,/android\.permission\.POST_NOTIFICATIONS/);
+ assert.match(manifest,/StudyReminderReceiver" android:exported="false"/);
+});
+
+test("iOS biometric and local notifications stay behind trusted foreground interactions",()=>{
+ const state=read("mobile/ios/Garciloga/BrowserContainer.swift");
+ const app=read("mobile/ios/Garciloga/GarcilogaApp.swift");
+ const project=read("mobile/ios/project.yml");
+ assert.match(state,/WebOrigin\.isTrusted\(source\)/);
+ assert.match(state,/navigationAction\.navigationType == \.linkActivated/);
+ assert.match(state,/LAContext\(\)/);
+ assert.match(state,/\.deviceOwnerAuthentication/);
+ assert.match(state,/UNUserNotificationCenter\.current\(\)/);
+ assert.match(state,/UNTimeIntervalNotificationTrigger/);
+ assert.match(app,/browser\.locked/);
+ assert.match(project,/NSFaceIDUsageDescription/);
+});
+
+test("User-facing mobile controls are explicit and retain downloadable calendar fallback",()=>{
+ const web=read("app/mobile/mobile-toolkit.tsx");
+ assert.match(web,/GarcilogaAndroid/);
+ assert.match(web,/GarcilogaiOS/);
+ assert.match(web,/garciloga:\/\/security\/enable/);
+ assert.match(web,/garciloga:\/\/reminder\/schedule/);
+ assert.match(web,/Añadir al calendario \(\.ics\)/);
+});
