@@ -19,15 +19,15 @@ La opción **2 · Adaptive Workspace** es la base aprobada. Se aprovecha `HomePe
 | --- | --- | --- |
 | M1 | Acceso biométrico para reabrir sesión | Requiere integración nativa con credenciales protegidas; nunca suplanta Auth/RLS |
 | M2 | Push de asignaciones, revisiones y certificados | Consentimiento explícito, tokens por dispositivo, preferencias y permisos por rol |
-| M3 | Cámara de evidencia | Selector temporal de medios; subida autorizada, moderación y borrado |
+| M3 | Cámara de evidencia | Android ya admite seleccionar archivos y fotos; falta captura integrada y flujo de evidencia autorizado |
 | M4 | Escáner QR | Lectura local y resolución en servidor; firma/verificación, límites contra abuso |
 | M5 | Microlecciones y navegación con una mano | Sin modificar notas o criterios de evaluación; diseño móvil dedicado |
-| M6 | Compartir nativo de diplomas y portafolio | Solo enlaces públicos aprobados por usuario, nunca material privado |
+| M6 | Compartir nativo de diplomas y portafolio | Android tiene base de compartir en PR #153 (borrador, sin QA física); restringir a enlaces públicos aprobados |
 | M7 | Widget de ruta y siguiente actividad | Mínimo de datos públicos en pantalla bloqueada; refresco seguro |
 | M8 | Recordatorios locales de estudio | Opt-in y opciones de frecuencia/horario, sin spam |
 | M9 | Evidencias de voz | Grabación con consentimiento, tamaño/cuotas/retención y permisos temporales |
 | M10 | Offline de lecciones autorizadas | Caché cifrada por usuario, caducidad, invalidación y sincronización idempotente |
-| M11 | Respuesta háptica configurable | Desactivable y respetuosa del modo de accesibilidad |
+| M11 | Respuesta háptica configurable | El dock web ya usa vibración suave cuando está disponible; falta preferencia de usuario y pruebas nativas |
 | M12 | Simulaciones con cámara | Opt-in, sin análisis biométrico ni grabación por defecto |
 
 ## Gates
@@ -41,4 +41,4 @@ La opción **2 · Adaptive Workspace** es la base aprobada. Se aprovecha `HomePe
 
 ## Fuera de alcance
 
-Notificaciones push, biometría, offline, QR, widgets, audio, publicación de APK y App Store/Play Store son **backlog**, no funcionalidades añadidas por este cambio.
+Notificaciones push, biometría, offline, QR, widgets, audio, publicación de APK y App Store/Play Store son **backlog**, no funcionalidades añadidas por este cambio. Compartir Android está en PR #153 sin integración certificada; vibración táctil en navegación web es parcial, no una función nativa nueva.
