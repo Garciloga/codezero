@@ -101,6 +101,12 @@ struct MobileLearningView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             browser.lockWhenReturning()
         }
+        // WidgetKit may open only the fixed launcher URL, never auth/security commands.
+        .onOpenURL { url in
+            guard url.scheme == "garciloga" && url.host == "open" &&
+                (url.path.isEmpty || url.path == "/") else { return }
+            browser.retry()
+        }
         // Foreground refresh also handles SPA theme changes without a JS-native bridge.
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             browser.refreshExecutiveAppearance()
