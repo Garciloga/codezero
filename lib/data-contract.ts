@@ -40,6 +40,8 @@ const RULES:Rule[]=[
  {match:/^public\.organization_credentials$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
  {match:/^public\.organization_credential_awards$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(organization_academies|organization_academy_items)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.(compliance_requirements|training_sessions|internal_projects)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.(training_session_enrollments|training_unavailability|internal_project_participants)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(training_plans|training_plan_items|training_plan_targets)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.organization_api_keys$/,c:{domain:'identity',pii:'none',role:'truth',retention:R.company}},
  {match:/^public\.organization_api_requests$/,c:{domain:'identity',pii:'none',role:'log',retention:R.log}},

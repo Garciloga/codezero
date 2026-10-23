@@ -29,6 +29,7 @@ Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-sug
 | `20261024170000_succession_and_partners.sql` | #195 | B3.7 sucesión y miembros partner (redefine `save_company_academy` y `colleagues`) |
 | `20261024180000_impact_studies.sql` | #195 | B3.8 estudios de impacto |
 | `20261024190000_enterprise_api_keys.sql` | #197 | 5.4 llaves de la API de empresa |
+| `20261026090000_rv3_talent_core.sql` | RV-3 (`ccr-72b1c6b9-92b151`) | EXP-ENT-03/04/05: agenda, formación obligatoria y proyectos internos; recordatorio `compliance.reminders` creado apagado |
 
 Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
 
@@ -42,6 +43,7 @@ Encender al desplegar:
 |---|---|---|
 | `GARCILOGA_COURSE_EDITOR` | `1` | AC-07 editor de cursos (`/internal/academic/courses`) |
 | `GARCILOGA_WORKSHOPS` | `1` | AC-08 talleres (`/workshops` y `/internal/academic/workshops`) |
+| `GARCILOGA_TALENT_CORE_ENABLED` | `1` | RV-3: formación obligatoria, agenda de formación y proyectos internos (`/teams/[org]/compliance`, `/schedule`, `/projects`). Requiere la migración `20261026090000_rv3_talent_core.sql`; después, `update ops_schedules set enabled=true where kind='compliance.reminders'`. |
 | `GARCILOGA_PUBLIC_API` | `1` | 5.4 API de empresa (`/teams/[org]/api`, `/api/v1/assignments`). Encender solo si alguna empresa la va a usar. |
 
 Verificar al desplegar (hoy solo aparecen en preview):

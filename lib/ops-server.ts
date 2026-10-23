@@ -30,6 +30,8 @@ const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
  'notify.dispatch':async admin=>{const r=await dispatchNotifications(admin);return {ok:true,result:r};},
  // B3.5: in-app reminders 30 days before an internal credential expires; idempotent per award.
  'credentials.reminders':async admin=>{const r=await admin.rpc('credential_expiry_reminders');return r.error?{ok:false,error:'CREDENTIAL_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
+ // RV-3 EXP-ENT-04: monthly in-app reminder per overdue compliance requirement; schedule ships disabled.
+ 'compliance.reminders':async admin=>{const r=await admin.rpc('compliance_overdue_reminders');return r.error?{ok:false,error:'COMPLIANCE_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
  'finance.daily':async admin=>{const r=await runFinanceDaily(admin);return r.failed?{ok:false,error:'STEP_FAILED:'+r.failedSteps.join(','),retryable:true}:{ok:true,result:r.out};}
 };
 /** One runner pass: enqueue due schedules, then run claimed jobs within a time budget. */
