@@ -1,0 +1,37 @@
+.mobile-lab-page{width:100%;max-width:1080px;margin-inline:auto;min-width:0;padding:14px 12px 110px}
+.mobile-lab{color:var(--vivo-text,#142b24);display:grid;gap:14px;max-width:100%;min-width:0}
+.mobile-lab-hero{padding:20px;border-radius:18px;background:#0c382f;color:#fff}
+.mobile-lab-hero :is(h1,p){margin:0;color:inherit}
+.mobile-lab-hero h1{font-size:clamp(1.5rem,5vw,2rem);line-height:1.2;margin:5px 0}
+.mobile-lab-hero p:not(.mobile-lab-overline){font-size:.88rem;line-height:1.5;max-width:64ch}
+.mobile-lab-overline{font-size:.68rem;font-weight:700;letter-spacing:.09em}
+.mobile-lab-hero a{display:inline-block;margin-top:12px;color:#b6f6d4;min-height:44px;align-content:center}
+.mobile-lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.mobile-lab-card,.mobile-lab-status{display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--vivo-border,#dce4dd);border-radius:16px;background:var(--vivo-surface,#fff);padding:16px}
+.mobile-lab-card :is(h2,p),.mobile-lab-status :is(h2,p){margin:0}
+.mobile-lab-card h2,.mobile-lab-status h2{font-size:1.08rem;line-height:1.25}
+.mobile-lab-card p,.mobile-lab-status p{font-size:.85rem;line-height:1.52;color:var(--vivo-muted,#52665d)}
+.mobile-lab-card small,.mobile-lab-status small{color:var(--vivo-muted,#52665d);font-size:.76rem;line-height:1.45}
+.mobile-lab-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mobile-lab-head>span{flex-shrink:0;font-size:.72rem;padding:5px 8px;border-radius:99px;background:var(--vivo-soft,#dcebe4);color:var(--vivo-primary,#09634d);font-weight:700}
+.mobile-lab-field{display:grid;gap:7px;font-size:.86rem;font-weight:700;min-width:0}
+.mobile-lab-field :is(input,select){box-sizing:border-box;max-width:100%;width:100%;min-height:44px;border:1px solid var(--vivo-border,#dce4dd);border-radius:10px;background:var(--vivo-surface,#fff);color:var(--vivo-text,#142b24);padding:8px;font:inherit;font-weight:500}
+.mobile-lab-card button{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:11px;background:var(--vivo-primary,#09634d);color:var(--user-accent-foreground,#fff);font:700 .85rem/1.3 inherit;cursor:pointer}
+.mobile-lab-card a{font-weight:700;color:var(--vivo-primary,#09634d);min-height:44px;display:inline-flex;align-items:center}
+.mobile-lab-card summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+.mobile-lab-card :is(button,input,select,a,summary):focus-visible{outline:3px solid var(--vivo-primary,#09634d);outline-offset:3px}
+.mobile-lab-preview{display:block;max-width:100%;width:100%;max-height:300px;object-fit:contain;border-radius:10px}
+.mobile-lab-output{overflow-wrap:anywhere;white-space:pre-wrap;background:var(--vivo-soft,#dcebe4);padding:10px;border-radius:10px;font-size:.78rem}
+.mobile-lab-switch{display:flex;gap:10px;align-items:center;min-height:44px;font-size:.85rem}
+.mobile-lab-switch input{width:22px;height:22px;accent-color:var(--vivo-primary,#09634d)}
+.mobile-lab-status ul{padding:0;margin:0;list-style:none}
+.mobile-lab-status li{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--vivo-border,#dce4dd)}
+.mobile-lab-status li>div{min-width:0;flex:1 1 190px}
+.mobile-lab-status li strong{font-size:.87rem}
+.mobile-lab-status li p{margin-top:4px}
+.mobile-lab-state{font-size:.72rem;color:var(--vivo-muted,#52665d);font-weight:750;white-space:nowrap}
+.mobile-lab-toast{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:2;max-width:100%;background:var(--vivo-surface,#fff);padding:10px;border-radius:9px;font-size:.84rem;box-shadow:0 2px 14px #0002}
+.mobile-lab-toast:empty{display:none}
+.mobile-lab-note{margin:0;padding:12px;border:1px solid var(--vivo-border,#dce4dd);border-radius:11px}
+@media(min-width:901px){.mobile-lab-page{padding:24px}.mobile-lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.mobile-lab *, .mobile-lab *::before,.mobile-lab *::after{animation:none!important;transition:none!important}}
