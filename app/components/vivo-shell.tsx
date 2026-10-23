@@ -35,6 +35,7 @@ const publicPaths = [
   "/",
   "/pricing",
   "/roadmap",
+  "/descargas",
   "/login",
   "/terms",
   "/privacy",

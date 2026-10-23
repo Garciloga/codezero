@@ -972,5 +972,20 @@
   "Planes e información para empresas": "Planos e informações para empresas",
   "Consultar por correo, WhatsApp o ticket": "Entre em contato por e-mail, WhatsApp ou chamado",
   "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Microlições públicas sem conexão, anotações cifradas por conta e, com GARCILOGA_MOBILE_SYNC, prática pendente armazenada de forma cifrada (AES-GCM, chave não exportável, expira em 7 dias), sincronizada quando a conexão retorna, com idempotência e prioridade do servidor. Nunca exames ou evidências oficiais.",
-  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA de cifragem e limpeza entre sessões, cache autorizado de cursos e abertura totalmente sem conexão após reiniciar o aplicativo"
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA de cifragem e limpeza entre sessões, cache autorizado de cursos e abertura totalmente sem conexão após reiniciar o aplicativo",
+  "Android, Google Play y App Store: canales oficiales y estado de disponibilidad.": "Android, Google Play e App Store: canais oficiais e disponibilidade.",
+  "GARCILOGA EN TU TELÉFONO": "GARCILOGA NO SEU TELEFONE",
+  "Descarga Garciloga": "Baixe o Garciloga",
+  "Estamos preparando nuestros canales de distribución. Consulta aquí la disponibilidad real antes de instalar.": "Estamos preparando nossos canais de distribuição. Consulte aqui a disponibilidade real antes de instalar.",
+  "APK oficial": "APK oficial",
+  ". Instalación manual desde una fuente oficial verificada.": ". Instalação manual a partir de uma fonte oficial verificada.",
+  "Descargar APK para Android": "Baixar APK para Android",
+  "SHA-256:": "SHA-256:",
+  "La descarga directa se habilitará cuando el archivo haya superado las verificaciones de seguridad, firma e instalación.": "O download direto será habilitado quando o arquivo passar pelas verificações de segurança, assinatura e instalação.",
+  "Descarga temporalmente no disponible.": "Download temporariamente indisponível.",
+  "Google Play": "Google Play",
+  "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.": "Publicaremos aqui o link oficial assim que o aplicativo for aprovado no Google Play.",
+  "App Store (iPhone)": "App Store (iPhone)",
+  "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.": "A versão para iOS ainda não foi publicada. O link oficial aparecerá aqui quando estiver disponível.",
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "O cliente Android requer Internet para acessar as funções habilitadas da plataforma. Não desative as proteções do dispositivo para instalá-lo."
 }

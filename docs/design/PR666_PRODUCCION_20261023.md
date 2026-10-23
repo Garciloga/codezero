@@ -1,6 +1,6 @@
 # PR 666 · Publicación en producción · 23 octubre 2026
 
-El propietario pidió «Despliega todo» después de la entrega de diseño y traducciones. Se integró `main` (8c6bc6e, PR móvil #220) conservando estilos, límites de proveedores, trabajos de push/retención y recordatorios de talleres. Los catálogos de traducción conservan las entradas de ambas ramas; se añadieron siete traducciones EN/PT/FR para textos nuevos de marketing y capacidades móviles. La dependencia de pruebas `fake-indexeddb` faltaba en main y se agregó con versión fija 6.2.6. También se explicitó la extensión `.ts` de un import de la cola móvil para ejecutar sus cinco pruebas directamente en Node, sin cambiar su lógica.
+El propietario pidió «Despliega todo» después de la entrega de diseño y traducciones. Se integró `main` (8c6bc6e, PR móvil #220) conservando estilos, límites de proveedores, trabajos de push/retención y recordatorios de talleres. Los catálogos de traducción conservan las entradas de ambas ramas; se añadieron 22 traducciones EN/PT/FR para textos nuevos de marketing, capacidades móviles y descargas. La dependencia de pruebas `fake-indexeddb` faltaba en main y se agregó con versión fija 6.2.6. También se explicitó la extensión `.ts` de un import de la cola móvil para ejecutar sus cinco pruebas directamente en Node, sin cambiar su lógica.
 
 ## Base de datos
 
@@ -14,10 +14,10 @@ Verificación posterior: cinco tablas nuevas con RLS, sin lectura anónima ni in
 
 Proyecto Vercel `codezero`, `prj_98HENNhh3gpkmSIHoultulZIz2Hq`, equipo `team_PKeGpyEciQp8ytan7ib1AMtJ`. Se habilitaron en producción `GARCILOGA_PUBLISHED_COURSES`, `GARCILOGA_COURSE_ASSIGNMENTS`, `GARCILOGA_PLAYBOOKS` y `GARCILOGA_WEEKLY_LEAGUE`. Se conserva la configuración existente de talleres y editor; la liga sigue requiriendo opt-in de cada organización y las escrituras mantienen sus controles de autorización. Los borradores de contenido conservan su estado editorial.
 
-La publicación anterior es `dpl_EPJyK4z7Km7uvqEPBCnHet8MKe3u` (main 8c6bc6e). En caso de regresión, volver a esa publicación y desactivar las cuatro banderas nuevas; conservar las tablas y el historial, sin ejecutar borrados como rollback.
+La publicación previa a la corrección final es `dpl_CqhekLarwDmmf2AHK3qfmVrbeiYV` (main ce53f37, incluye academia y descargas). En caso de regresión, volver a esa publicación y desactivar las cuatro banderas nuevas; conservar las tablas y el historial, sin ejecutar borrados como rollback.
 
 ## Validación
 
-`npm test`: **1129/1129 PASS** tras instalación limpia desde lockfile. `npm run build`: **PASS**, incluido TypeScript.
+`npm test`: **1132/1132 PASS** tras instalación limpia desde lockfile. `npm run build`: **PASS**, incluido TypeScript.
 
-La auditoría de localización revisa 9787 apariciones, con cero faltantes y cero advertencias. Los presupuestos por sección pasan. Las suites locales de base de datos pasan, incluidos siete controles de cursos/playbooks/liga y cinco controles móviles. El login autenticado y los flujos de clientes se siguen validando mediante tickets, según la decisión vigente del propietario.
+La auditoría de localización revisa 9806 apariciones, con cero faltantes y cero advertencias. Los presupuestos por sección pasan. Las suites locales de base de datos pasan, incluidos siete controles de cursos/playbooks/liga y cinco controles móviles. El login autenticado y los flujos de clientes se siguen validando mediante tickets, según la decisión vigente del propietario.

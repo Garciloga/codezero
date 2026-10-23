@@ -972,5 +972,20 @@
   "Planes e información para empresas",
   "Consultar por correo, WhatsApp o ticket",
   "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.",
-  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app"
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app",
+  "Android, Google Play y App Store: canales oficiales y estado de disponibilidad.",
+  "GARCILOGA EN TU TELÉFONO",
+  "Descarga Garciloga",
+  "Estamos preparando nuestros canales de distribución. Consulta aquí la disponibilidad real antes de instalar.",
+  "APK oficial",
+  ". Instalación manual desde una fuente oficial verificada.",
+  "Descargar APK para Android",
+  "SHA-256:",
+  "La descarga directa se habilitará cuando el archivo haya superado las verificaciones de seguridad, firma e instalación.",
+  "Descarga temporalmente no disponible.",
+  "Google Play",
+  "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.",
+  "App Store (iPhone)",
+  "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.",
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo."
 ]

@@ -972,5 +972,20 @@
   "Planes e información para empresas": "Plans and information for companies",
   "Consultar por correo, WhatsApp o ticket": "Contact us by email, WhatsApp or support ticket",
   "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Public micro-lessons offline, notes encrypted per account and, behind GARCILOGA_MOBILE_SYNC, pending practice stored encrypted (AES-GCM, non-exportable key, expires in 7 days), synchronized when connectivity returns with idempotency and server priority. Never exams or official evidence.",
-  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA for encryption and cleanup between sessions, authorized course caching and fully offline launch after restarting the app"
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA for encryption and cleanup between sessions, authorized course caching and fully offline launch after restarting the app",
+  "Android, Google Play y App Store: canales oficiales y estado de disponibilidad.": "Android, Google Play and App Store: official channels and availability.",
+  "GARCILOGA EN TU TELÉFONO": "GARCILOGA ON YOUR PHONE",
+  "Descarga Garciloga": "Download Garciloga",
+  "Estamos preparando nuestros canales de distribución. Consulta aquí la disponibilidad real antes de instalar.": "We are preparing our distribution channels. Check actual availability here before installing.",
+  "APK oficial": "Official APK",
+  ". Instalación manual desde una fuente oficial verificada.": ". Manual installation from a verified official source.",
+  "Descargar APK para Android": "Download APK for Android",
+  "SHA-256:": "SHA-256:",
+  "La descarga directa se habilitará cuando el archivo haya superado las verificaciones de seguridad, firma e instalación.": "Direct download will be enabled once the file has passed security, signature and installation checks.",
+  "Descarga temporalmente no disponible.": "Download temporarily unavailable.",
+  "Google Play": "Google Play",
+  "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.": "We will publish the official link here once the app is approved on Google Play.",
+  "App Store (iPhone)": "App Store (iPhone)",
+  "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.": "The iOS version has not been published yet. The official link will appear here when it is available.",
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "The Android client requires Internet access to use the enabled platform features. Do not disable your device’s protections to install it."
 }
