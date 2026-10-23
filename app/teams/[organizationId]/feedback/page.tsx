@@ -54,7 +54,7 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
   <label>Qué podría mejorar y cómo<textarea name="improve" rows={3} required minLength={10} maxLength={3000}/></label>
   <label>Un ejemplo concreto (opcional)<textarea name="example" rows={2} maxLength={3000}/></label>
   <button className="btn" name="action" value="answer">{label}</button></form>;
- return <LocalizedContent><main className="wrap"><span className="pill">Desarrollo</span><h1>Feedback y mentorías</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Desarrollo</span><h1>Feedback y mentorías</h1>
   <p>Feedback cualitativo para tu desarrollo, siempre iniciado por ti. Las respuestas de colegas y de quienes te reportan son anónimas y solo se muestran si hay al menos 3. Tu manager solo ve los resultados si tú los compartes. No hay puntajes y no se usa para evaluar desempeño, sueldo ni ascensos.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
   {pending.length>0&&<section className="card"><h2>Te pidieron feedback · {pending.length}</h2>{pending.map(i=><article key={i.request_id} style={{marginBottom:20}}>

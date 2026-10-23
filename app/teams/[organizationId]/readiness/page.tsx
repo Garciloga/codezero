@@ -41,7 +41,7 @@ export default async function TeamReadiness({params}:{params:Promise<{organizati
   const completed=progress.filter(row=>row.user_id===person.user_id&&row.mastered).map(row=>row.activity_key);
   return {...person,position,coverage:trainingCoverage(position,completed)};
  });
- return <LocalizedContent><main className="wrap"><h1>Preparación formativa por puesto</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><h1>Preparación formativa por puesto</h1>
   <p>Solo práctica de esta compañía. Cobertura de habilidades prioritarias, no evaluación de desempeño, aptitud laboral, promoción ni certificación.</p>
   <section className="card"><h2>Cobertura de formación</h2>
    <p>Personas con práctica visible: {view.length}. Solo aparecen personas e intentos consultables por tu rol.</p>

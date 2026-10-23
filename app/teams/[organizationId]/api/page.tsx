@@ -22,7 +22,7 @@ export default async function ApiKeys({params,searchParams}:{params:Promise<{org
  ]);
  if(keys.error||usage.error)throw Error('API_KEYS_UNAVAILABLE');
  const now=Date.now();
- return <LocalizedContent><main className="wrap"><span className="pill">Integraciones</span><h1>API de la empresa</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Integraciones</span><h1>API de la empresa</h1>
   <p>Acceso de solo lectura para tus sistemas, con alcances, vencimiento y registro de cada uso. Las llaves se guardan solo como huella (hash), nunca en claro, y se muestran una sola vez.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Llave revocada.</p>}
   <section className="card"><h2>Llaves</h2>{(keys.data??[]).length?<ul>{(keys.data??[]).map(k=>{const state=k.revoked_at?'Revocada':Date.parse(k.expires_at)<=now?'Vencida':'Vigente';return <li key={k.id} style={{marginBottom:10}}>

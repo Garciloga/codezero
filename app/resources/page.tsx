@@ -23,7 +23,7 @@ export default async function ResourcesPage({searchParams}:{searchParams:Promise
   const q=typeof params.q==='string'?params.q.trim().slice(0,120):'';
   const group=typeof params.group==='string'&&RESOURCE_GROUPS.includes(params.group as typeof RESOURCE_GROUPS[number])?params.group:'all';
   const items=searchResources({q,group,locale:language});
-  return <main className="wrap workplace-route" style={{maxWidth:1100}}>
+  return <main className="wrap resources-page workplace-route" style={{maxWidth:1100}}>
     <header><span className="pill">GARCILOGA · BLOQUE 5</span><h1>{c.title}</h1><p>{c.intro}</p></header>
     <section className="card">
       <form method="get" action="/resources" style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'end'}}>
