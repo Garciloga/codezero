@@ -8,15 +8,17 @@ const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
 Object.assign(env,{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:5495',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'validation-placeholder',
   SUPABASE_SECRET_KEY:'validation-placeholder',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3295',NEXT_TELEMETRY_DISABLED:'1',
   GARCILOGA_BUILD_CPUS:'2',CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_SANDBOX_PROJECT_REF:'local',CODEZERO_ROLE_TRAINING:'1'});
-const buildOnly=process.argv[3]==='build';
-const results=buildOnly?JSON.parse(fs.readFileSync(`reports/ui-polish-v2/checks/phase-${phase}.json`,'utf8')).filter(r=>r.name!=='build'):[];
-for(const name of buildOnly?['build']:['lint','typecheck','test','build']){
+const names=['lint','typecheck','test','build'];
+const start=process.argv[3]?names.indexOf(process.argv[3]):0;
+if(start<0)throw Error('Unknown check');
+const results=start?JSON.parse(fs.readFileSync(`reports/ui-polish-v2/checks/phase-${phase}.json`,'utf8')).filter(r=>names.indexOf(r.name)<start):[];
+for(const name of names.slice(start)){
   const log=fs.openSync(`reports/ui-polish-v2/checks/phase-${phase}-${name}.log`,'w');
   const code=await new Promise((resolve,reject)=>{
     // Same complete suite as npm test, with bounded workers on Windows.
     const testFiles=fs.readdirSync('tests').filter(f=>f.endsWith('.test.mjs')).map(f=>`tests/${f}`);
     const job=name==='test'
-      ?spawn(process.execPath,['--test','--test-concurrency=4',...testFiles],{env,stdio:['ignore',log,log]})
+      ?spawn(process.execPath,['--test','--test-concurrency=2',...testFiles],{env,stdio:['ignore',log,log]})
       :spawn('npm.cmd',['run',name],{env,shell:true,stdio:['ignore',log,log]});
     job.once('error',reject);job.once('exit',resolve);
   });

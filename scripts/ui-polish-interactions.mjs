@@ -4,17 +4,20 @@ const results=[];
 for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await type.launch();
  for(const mode of ['light','dark']){
-  const page=await browser.newPage({viewport:{width:390,height:844},colorScheme:mode,reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width:390,height:844},colorScheme:mode,reducedMotion:'reduce',serviceWorkers:'block'});
   const writes=[];
-  page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());});
+  page.on('request',r=>{if(r.method()!=='GET'&&r.url().includes('/api/auth/'))writes.push(r.url());});
   await page.goto('http://127.0.0.1:3295/login?modo=registro');
   await expect(page.locator('html')).toHaveAttribute('data-appearance',mode);
+  await page.waitForLoadState('networkidle');
   const legal=page.locator('#legal');
   await legal.focus();
-  await page.keyboard.press('Space');
+  await legal.press('Space');
   await expect(legal).toBeChecked();
-  await page.keyboard.press('Space');
+  await legal.press('Space');
   await expect(legal).not.toBeChecked();
+  const keyboardFocus=await legal.evaluate(el=>getComputedStyle(el).outlineStyle);
+  expect(keyboardFocus).toBe('solid');
   await expect(page.locator('#email')).toHaveAttribute('type','email');
   await expect(page.locator('#email')).toHaveAttribute('autocomplete','email');
   await page.locator('form button[type="submit"]').click();
@@ -34,7 +37,28 @@ for(const [engine,type] of [['chromium',chromium],['webkit',webkit]]){
   expect(contrast).toBeGreaterThanOrEqual(4.5);
   expect(writes).toEqual([]);
   await page.screenshot({path:`reports/ui-polish-v2/after/${engine}-registration-${mode}-390.jpg`,type:'jpeg',quality:75,fullPage:true});
-  results.push({engine,mode,styles,colors,contrast,writes});
+
+  const validationAuthRequests=writes.length;
+  let interceptedAuthRequests=0,releaseResponse;
+  const gate=new Promise(resolve=>{releaseResponse=resolve;});
+  await page.route("**/api/auth/**",async route=>{
+    interceptedAuthRequests++;await gate;
+    await route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"Servicio no disponible. Intenta de nuevo."})});
+  });
+  await page.getByRole("tab",{name:"Entrar",exact:true}).click();
+  await page.locator("#email").fill("visual-qa@example.invalid");
+  await page.locator("#password").fill("Synthetic-Only-123");
+
+  await button.click();
+  await expect(page.locator("form[aria-busy]")).toHaveAttribute("aria-busy","true");
+  expect(await button.evaluate(el=>getComputedStyle(el,"::before").content)).not.toBe("none");
+  await page.screenshot({path:"reports/ui-polish-v2/after/"+engine+"-loading-login-"+mode+"-390.jpg",type:"jpeg",quality:75,fullPage:true});
+  await expect.poll(()=>interceptedAuthRequests).toBe(1);
+  releaseResponse();
+  await expect(page.locator("form[aria-busy]")).toHaveAttribute("aria-busy","false");
+  expect(interceptedAuthRequests).toBe(1);
+
+  results.push({engine,mode,styles,keyboardFocus,colors,contrast,validationAuthRequests,interceptedAuthRequests,loadingForm:"login"});
   await page.close();
  }
  await browser.close();

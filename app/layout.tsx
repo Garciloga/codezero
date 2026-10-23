@@ -27,13 +27,7 @@ import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
 import SiteVisit from './components/site-visit';
 import ServiceWorkerRegister from './components/service-worker-register';
-import "@fontsource/bricolage-grotesque/latin-ext-700.css";
-import "@fontsource/bricolage-grotesque/latin-ext-800.css";
-import "@fontsource/bricolage-grotesque/latin-700.css";
-import "@fontsource/bricolage-grotesque/latin-800.css";
 import localFont from "next/font/local";
-import "@fontsource/libre-caslon-text/latin-400.css";
-import "@fontsource/libre-caslon-text/latin-ext-400.css";
 import {PWA_STARTUP_IMAGES} from "../lib/pwa-startup";
 import {roleTrainingEnabled} from '../lib/role-training-policy';
 const inter = localFont({
@@ -45,6 +39,7 @@ const inter = localFont({
   ],
   variable: "--font-ui", display: "swap", adjustFontFallback: "Arial",
 });
+const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",adjustFontFallback:"Times New Roman"});
 import VivoShell from "./components/vivo-shell";
 import {accountNavigation} from "../lib/organization-server";
 import {VIVO_CSS_VARIABLES, VIVO_THEME_CSS} from "../lib/vivo-design";
@@ -102,7 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const serverMode: "system"|"light"|"dark"|"schedule" =
     preference?.mode==="dark"||preference?.mode==="light"||preference?.mode==="schedule" ? preference.mode : "system";
   return (
-    <html className={inter.variable} lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
+    <html className={inter.variable+" "+editorial.variable} lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
       <head><style>{VIVO_THEME_CSS}</style>
       {/* Sets the theme before first paint so dark mode never flashes light; colours follow in AppearanceProvider. */}
       <script src="/theme-init.js"/>

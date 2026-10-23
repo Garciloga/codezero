@@ -7,7 +7,8 @@ import StateMessage from "./components/state-message";
 export default function ErrorPage({error,reset}:{error:Error&{digest?:string};reset:()=>void}){
   useEffect(()=>{console.error("Garciloga page error",error);},[error]);
   return <LocalizedContent><main className="wrap"><div className="ds-error-wrap">
-    <StateMessage kind="error" headingLevel={1} title="Algo no salió como esperábamos" detail="Puedes volver a intentarlo. Si el problema continúa, regresa a tu panel.">
+    <StateMessage kind="error" headingLevel={1} title="Algo no salió como esperábamos">
+      <p>Puedes volver a intentarlo. Si el problema continúa, regresa a tu panel.</p>
       <div className="ds-state-actions">
         <button className="btn" type="button" onClick={()=>reset()}>Reintentar</button>
         <Link className="btn secondary" href="/dashboard">Mi Garciloga</Link>

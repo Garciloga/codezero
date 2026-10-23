@@ -105,3 +105,9 @@ html[data-design="vivo"] :is(.stat,.gx-kpi strong,.inicio-kpi strong){font-varia
 .ds-error-wrap{max-width:720px;margin:48px auto}
 .ds-offline{max-width:760px;padding-block:48px}
 @media(max-width:600px){.ds-error-wrap{margin:24px auto}.ds-offline{padding-block:24px}}
+
+html[data-design="vivo"] .public-login .public-field-error{color:var(--ds-error)}
+html[data-design="vivo"] .public-login .public-field-help{color:var(--vivo-muted)}
+html[data-design="vivo"] :is(.vivo-sidebar nav,.garciloga-mobile-tabs,.public-footer) a{min-height:44px}
+@media(hover:hover){html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"]):hover:not(:disabled){border-color:var(--vivo-text)}}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] input::before{transition:none;animation:none}}

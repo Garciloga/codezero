@@ -10,14 +10,14 @@ const results = [];
 for (const [engine, browserType] of [['chromium', chromium], ['webkit', webkit]]) {
   const browser = await browserType.launch();
   for (const [width, height] of [[360,800],[390,844],[430,932],[768,1024],[1024,768],[1440,1000]]) {
-    const page = await browser.newPage({ viewport: {width, height}, reducedMotion: 'reduce' });
-    for (const [name, path] of [['home','/'], ['login','/login?modo=registro'], ['pricing','/pricing']]) {
+    const page = await browser.newPage({ viewport: {width, height}, reducedMotion: 'reduce',colorScheme:'light',hasTouch:stage==='after'&&width<=1024,isMobile:stage==='after'&&width<=430 });
+    for (const [name, path] of [['home','/'], ['login','/login?modo=registro'], ['pricing','/pricing'],...(stage==='after'?[['offline','/offline']]:[])]) {
       const errors = [];
       const onError = e => errors.push(e.message);
       page.on('pageerror', onError);
       const response = await page.goto(`http://127.0.0.1:3295${path}`);
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({path:`${dir}/${engine}-${name}-${width}.png`,fullPage:true});
+      await page.screenshot({path:`${dir}/${engine}-${name}-${width}.jpg`,type:'jpeg',quality:75,fullPage:name==='login'});
       results.push({engine,width,height,path,status:response.status(),errors,
         ...await page.evaluate(() => ({overflow:document.documentElement.scrollWidth>innerWidth+1,
           font:getComputedStyle(document.body).fontFamily}))});

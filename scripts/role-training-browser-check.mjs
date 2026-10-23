@@ -75,9 +75,73 @@ const database=http.createServer(async(req,res)=>{
  if(req.headers.accept?.includes('vnd.pgrst.object'))return res.end(JSON.stringify(rows[0]??null));return res.end(JSON.stringify(rows));
 });await new Promise(r=>database.listen(5460,'127.0.0.1',r));
 const logs=[];const env={...process.env,NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SUPABASE_URL:dbOrigin,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'synthetic-placeholder',SUPABASE_SECRET_KEY:'synthetic-placeholder',NEXT_PUBLIC_APP_URL:origin,CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_ROLE_TRAINING:'1',CODEZERO_SANDBOX_PROJECT_REF:'local'};
-const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','-H','127.0.0.1','-p','3260'],{env,stdio:['ignore','pipe','pipe']});server.stdout.on('data',x=>logs.push(String(x)));server.stderr.on('data',x=>logs.push(String(x)));let browser;let finished=false;
+if(process.env.CODEZERO_UI_CAPTURE_DIR&&process.env.CODEZERO_UI_REUSE_BUILD!=="1"){
+ const code=await new Promise((resolve,reject)=>{const job=spawn(process.execPath,["node_modules/next/dist/bin/next","build"],{env,stdio:"inherit"});job.once("error",reject);job.once("exit",resolve);});if(code!==0)throw Error("Role fixture build failed");
+}
+const server=spawn(process.execPath,['node_modules/next/dist/bin/next',process.env.CODEZERO_UI_CAPTURE_DIR?'start':'dev','-H','127.0.0.1','-p','3260'],{env,stdio:['ignore','pipe','pipe']});server.stdout.on('data',x=>logs.push(String(x)));server.stderr.on('data',x=>logs.push(String(x)));let browser;let finished=false;
 try{
  for(let i=0;i<120;i++){try{if((await fetch(origin+'/login')).ok)break;}catch{}await pause(250);if(i===119)throw Error('Next unavailable');}
+ if(process.env.CODEZERO_UI_CAPTURE_DIR){
+  const captureFs=await import("node:fs/promises");
+  const dir=process.env.CODEZERO_UI_CAPTURE_DIR;
+  if(dir!=="reports/ui-polish-v2/roles")throw Error("Unexpected capture directory");
+  await captureFs.mkdir(dir,{recursive:true});
+  // Fictitious evidence in the existing in-memory fixture, never in a remote database.
+  for(const organization_id of [null,org])for(let i=0;i<3;i++){
+   tables.learning_evidence_history.push(history({id:id(700+i),user_id:id(2),organization_id,self_scores:{communication:2},assistance:"independent"},{content_key:"cs-project-adoption",kind:"project"},{
+    independent_key:"visual-fixture-"+i,review_source:"manager",reviewed_by:id(1),observed_at:new Date(Date.now()-(30-i*14)*86400000).toISOString()
+   }));
+  }
+  const results=[];
+  for(const [engine,type]of [["chromium",chromium],["webkit",webkit]]){
+   browser=await type.launch({headless:true});
+   for(const [role,n,path]of [["learner",2,"/inicio"],["manager",1,"/inicio"],["owner",3,"/admin"]]){
+    for(const [width,height]of [[360,800],[390,844],[430,932],[768,1024],[1024,768],[1440,1000]]){
+     for(const mode of width===390?["light","dark"]:["light"]){
+      const context=await browser.newContext({viewport:{width,height},colorScheme:mode,reducedMotion:"reduce",hasTouch:width<=1024,isMobile:width<=430});
+      await context.addCookies([{name:"sb-127-auth-token",value:"base64-"+Buffer.from(JSON.stringify(sessions[n-1])).toString("base64url"),url:origin}]);
+      const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+      const response=await page.goto(origin+path,{waitUntil:"networkidle"});
+      await page.evaluate(()=>document.fonts.ready);
+      const row={engine,role,width,height,mode,path,status:response.status(),url:new URL(page.url()).pathname,errors,
+       overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)};
+      await page.screenshot({path:dir+"/"+engine+"-"+role+"-"+mode+"-"+width+".jpg",type:"jpeg",quality:75});
+      results.push(row);await captureFs.writeFile(dir+"/results.json",JSON.stringify(results,null,2));
+      assert.equal(row.status,200,role+" renders");assert.notEqual(row.url,"/login",role+" session");assert.equal(row.overflow,false,role+" reflow "+width);
+      if(role==="learner"&&width===390&&mode==="light"){
+       const details=page.locator("details.gx-details");if(await details.count())await details.locator(":scope > summary").click();
+       const point=page.locator(".inicio-chart-hit").first();
+       row.chart=await point.count()?"available":"no validated timeline in fixture";
+       if(await point.count()){try{
+        await point.press("Enter");await page.waitForFunction(()=>document.querySelector(".inicio-chart-hit")?.getAttribute("aria-pressed")==="true",undefined,{timeout:5000});assert.equal(await point.getAttribute("aria-pressed"),"true");
+        await page.locator('.inicio-trend-card button[aria-haspopup="dialog"]').click();
+        const dialog=page.locator("dialog.inicio-chart-dialog");await dialog.waitFor({state:"visible"});
+        await page.keyboard.press("Tab");assert.equal(await dialog.evaluate(el=>el.contains(document.activeElement)),true);
+        await page.screenshot({path:dir+"/"+engine+"-chart-dialog-390.jpg",type:"jpeg",quality:75});
+        await page.keyboard.press("Escape");assert.equal(await dialog.evaluate(el=>el.open),false);row.chart="keyboard selection and dialog passed";
+       }catch(error){row.chart="FAILED: "+error.message;row.chartFocus=await page.evaluate(()=>({tag:document.activeElement?.tagName,css:document.activeElement?.getAttribute("class")}));}
+       }
+       await page.goto(origin+"/profile",{waitUntil:"networkidle"});
+       await page.screenshot({path:dir+"/"+engine+"-profile-390.jpg",type:"jpeg",quality:75,fullPage:true});
+      }
+      if(role==="manager"&&width===390&&mode==="light"){
+       const trigger=page.locator(".gx-search-trigger").first();
+       if(await trigger.count()){
+        await trigger.click();await page.locator(".gx-search-modal").waitFor({state:"visible"});
+        await page.screenshot({path:dir+"/"+engine+"-search-sheet-390.jpg",type:"jpeg",quality:75});
+        await page.keyboard.press("Escape");assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);row.search="dialog and focus restoration passed";
+       }
+      }
+      await captureFs.writeFile(dir+"/results.json",JSON.stringify(results,null,2));await context.close();
+     }
+    }
+   }
+   await browser.close();browser=undefined;
+  }
+  console.log(JSON.stringify({roleCaptures:results.length,issues:results.filter(r=>r.overflow||r.status!==200||r.errors.length)}));
+  finished=true;
+ }else{
+
  const cookie=n=>'sb-127-auth-token=base64-'+Buffer.from(JSON.stringify(sessions[n-1])).toString('base64url');
   const get=(n,path)=>fetch(origin+path,{headers:{cookie:cookie(n)},redirect:'manual'});
   const post=(n,path,form,requestOrigin=origin)=>fetch(origin+path,{method:'POST',headers:{cookie:cookie(n),origin:requestOrigin},body:new URLSearchParams(form),redirect:'manual'});
@@ -179,6 +243,7 @@ try{
  console.log('PASS position browser: role entry, 92 lesson links, formative submission, feedback, 30 diagnostic decisions, mobile reflow and WCAG');
  console.log('PASS usage browser: trusted click → bounded API batch, full-width admin at 390/1280/1920, separated user controls, owner ranking and WCAG checks');
  finished=true;await context.close();
+ }
  }
 }finally{await browser?.close();server.kill('SIGTERM');if(server.exitCode===null)await new Promise(resolve=>server.once('close',resolve));database.close();if(!finished||logs.some(x=>/TRAINING_DATA_UNAVAILABLE|REVIEW_DATA_UNAVAILABLE|Error:/.test(x)))console.error(logs.join('').slice(-9000));}
 

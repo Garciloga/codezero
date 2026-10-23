@@ -1,6 +1,6 @@
 /* Roadmap block 2: presentation only. Respect theme and custom palette tokens. */
 :root[data-design="vivo"] {
-  --fuente-cuerpo: "Söhne", "Sohne", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-cuerpo: var(--font-ui,Inter),system-ui,-apple-system,"Segoe UI",sans-serif;
   --fuente-titulo: var(--fuente-cuerpo);
   --radio-tarjeta: 20px;
   --radio-bloque: 24px;

@@ -1,7 +1,7 @@
 /* Garciloga Executive · structure layer (typography, density, width, sidebar, KPI cards).
  * Loaded after executive-design-20261022.css, which owns color. Mobile WebView apps inherit it. */
 html[data-design="vivo"] {
-  --exec-serif: "Libre Caslon Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --exec-serif: var(--font-editorial,"Libre Caslon Text"), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --radio-tarjeta: 14px;
   --radio-bloque: 16px;
 }

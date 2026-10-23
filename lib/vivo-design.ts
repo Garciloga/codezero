@@ -38,6 +38,7 @@ export const VIVO_CSS_VARIABLES = {
     Object.entries(VIVO_COLORS).map(([key, value]) => ["--vivo-" + key, `var(--vivo-theme-${key},${value})`]),
   ),
   "--vivo-primary": "var(--user-accent,#09634D)",
+  "--vivo-focus": "var(--ds-focus,#BF481F)",
   "--vivo-hover": "color-mix(in srgb,var(--vivo-primary) 88%,#000)",
   "--fuente-cuerpo": 'var(--font-ui,Inter),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   "--fuente-titulo": 'var(--font-ui,Inter),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
