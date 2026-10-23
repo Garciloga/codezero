@@ -42,7 +42,8 @@ test("Native Android widget has no private state and navigates only to the app",
   assert.match(manifest,/android\.appwidget\.provider/);
   assert.match(provider,/MainActivity::class\.java/);
   assert.match(provider,/FLAG_IMMUTABLE/);
-  assert.match(info,/updatePeriodMillis="0"/);
+  // Daily public prompt refresh; private counts (opt-in, PR #220 · M7) live in GarcilogaWidgetData.
+  assert.match(info,/updatePeriodMillis="(0|86400000)"/);
   assert.match(layout,/mobile_widget_title/);
   assert.doesNotMatch(provider,/cookies|Supabase|access_token|SharedPreferences|userId|profile/);
 });

@@ -1,9 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-// Public launcher only: no account identifiers, credentials or private progress.
+// Public launcher by default. Private mode (PR #220 · M7, opt-in from /mobile) adds only counts fetched
+// with the widget's own scoped token: no names, organization, titles or grades.
 private struct GarcilogaLauncherEntry: TimelineEntry {
     let date: Date
+    var summary: WidgetShared.Summary? = nil
 }
 
 private struct GarcilogaLauncherProvider: TimelineProvider {
@@ -16,6 +18,13 @@ private struct GarcilogaLauncherProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<GarcilogaLauncherEntry>) -> Void) {
+        if WidgetShared.token != nil {
+            WidgetShared.fetch { summary in
+                let next = Date().addingTimeInterval(30 * 60)
+                completion(Timeline(entries: [GarcilogaLauncherEntry(date: Date(), summary: summary)], policy: .after(next)))
+            }
+            return
+        }
         // Scheduled public prompts: no network, login cookie or private widget cache.
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -46,6 +55,24 @@ private struct GarcilogaLauncherView: View {
         return tips[day % tips.count]
     }
 
+    private func privateTitle(_ pending: Int) -> String {
+        switch Locale.current.languageCode ?? "es" {
+        case "en": return "\(pending) pending"
+        case "pt": return "\(pending) pendentes"
+        case "fr": return "\(pending) en attente"
+        default: return "\(pending) pendientes"
+        }
+    }
+
+    private func privateDetail(_ s: WidgetShared.Summary) -> String {
+        switch Locale.current.languageCode ?? "es" {
+        case "en": return "\(s.dueSoon) due this week · \(s.unreadNotices) unread"
+        case "pt": return "\(s.dueSoon) vencem nesta semana · \(s.unreadNotices) não lidos"
+        case "fr": return "\(s.dueSoon) cette semaine · \(s.unreadNotices) non lus"
+        default: return "\(s.dueSoon) vencen esta semana · \(s.unreadNotices) sin leer"
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("GARCILOGA")
@@ -53,6 +80,15 @@ private struct GarcilogaLauncherView: View {
                 .tracking(1.5)
                 .foregroundColor(Color(red: 0.73, green: 0.94, blue: 0.82))
             Spacer(minLength: 0)
+            if let summary = entry.summary {
+                Text(privateTitle(summary.pendingAssignments))
+                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .foregroundColor(.white)
+                Text(privateDetail(summary))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(Color(red: 0.78, green: 0.89, blue: 0.83))
+                    .minimumScaleFactor(0.8)
+            } else {
             Text(dailyPrompt)
                 .font(.system(size: 20, weight: .semibold, design: .rounded))
                 .foregroundColor(.white)
@@ -60,13 +96,14 @@ private struct GarcilogaLauncherView: View {
             Text("Abrir aplicación →")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundColor(Color(red: 0.78, green: 0.89, blue: 0.83))
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Color(red: 7.0 / 255, green: 58.0 / 255, blue: 45.0 / 255))
         .widgetURL(URL(string: "garciloga://open"))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Garciloga, abrir aplicación")
+        .accessibilityLabel(entry.summary.map { "Garciloga, \(privateTitle($0.pendingAssignments)), \(privateDetail($0))" } ?? "Garciloga, abrir aplicación")
     }
 }
 
@@ -77,7 +114,7 @@ struct GarcilogaLauncherWidget: Widget {
             GarcilogaLauncherView(entry: entry)
         }
         .configurationDisplayName("Garciloga")
-        .description("Reto diario de aprendizaje público. Abre Garciloga sin mostrar datos privados.")
+        .description("Reto diario público o, si lo activas en el Centro móvil, solo tus conteos de pendientes.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

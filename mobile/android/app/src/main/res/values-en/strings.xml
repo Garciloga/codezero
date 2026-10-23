@@ -55,4 +55,8 @@
     <string name="mobile_widget_tip1">Daily challenge: explain the next step.</string>
     <string name="mobile_widget_tip2">Daily challenge: set a measurable goal.</string>
     <string name="mobile_widget_tip3">Daily challenge: clarify a dependency.</string>
+    <string name="push_generic_body">You have a new notice in Garciloga.</string>
+    <string name="push_channel_name">Garciloga notices</string>
+    <string name="widget_private_title">%1$d pending</string>
+    <string name="widget_private_detail">%1$d due this week · %2$d unread notices</string>
 </resources>

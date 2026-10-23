@@ -31,7 +31,7 @@ test("Launch shortcuts accept only whitelisted, HTTPS-local destinations",()=>{
  assert.match(manifest,/android:launchMode="singleTop"/);
  assert.match(main,/"dashboard" -> homeUrl \+ "inicio"/);
  assert.match(main,/"help" -> homeUrl \+ "help\/tickets"/);
- assert.match(main,/browser\.loadUrl\(shortcutUrl\(intent\) \?: homeUrl\)/);
+ assert.match(main,/browser\.loadUrl\(shortcutUrl\(intent\) \?: hrefUrl\(intent\) \?: homeUrl\)/);
  assert.match(main,/setPositiveButton\(R\.string\.shortcut_open\)/);
 });
 test("Official vector logos and localized tools are part of the unified PR",()=>{

@@ -55,4 +55,8 @@
     <string name="mobile_widget_tip1">Défi du jour : expliquez la suite.</string>
     <string name="mobile_widget_tip2">Défi du jour : fixez un objectif mesurable.</string>
     <string name="mobile_widget_tip3">Défi du jour : clarifiez une dépendance.</string>
+    <string name="push_generic_body">Vous avez un nouvel avis dans Garciloga.</string>
+    <string name="push_channel_name">Avis de Garciloga</string>
+    <string name="widget_private_title">%1$d en attente</string>
+    <string name="widget_private_detail">%1$d à rendre cette semaine · %2$d avis non lus</string>
 </resources>

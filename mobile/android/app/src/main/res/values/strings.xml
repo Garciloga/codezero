@@ -56,4 +56,8 @@
     <string name="mobile_widget_tip1">Reto del día: explica el siguiente paso.</string>
     <string name="mobile_widget_tip2">Reto del día: define una meta medible.</string>
     <string name="mobile_widget_tip3">Reto del día: aclara una dependencia.</string>
+    <string name="push_generic_body">Tienes un aviso nuevo en Garciloga.</string>
+    <string name="push_channel_name">Avisos de Garciloga</string>
+    <string name="widget_private_title">%1$d pendientes</string>
+    <string name="widget_private_detail">%1$d vencen esta semana · %2$d avisos sin leer</string>
 </resources>

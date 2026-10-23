@@ -13,6 +13,17 @@ require(garcilogaUrl.removePrefix("https://").substringBefore('/').isNotBlank())
     "garcilogaUrl requiere un nombre de host"
 }
 
+// PR #220 · M2: Firebase Cloud Messaging se configura por propiedades de Gradle (no secretas):
+// -PfcmProjectId=… -PfcmAppId=… -PfcmApiKey=… -PfcmSenderId=…  Sin ellas el push queda apagado.
+fun optionalProperty(name: String) = providers.gradleProperty(name).orElse("").get()
+val fcmProjectId = optionalProperty("fcmProjectId")
+val fcmAppId = optionalProperty("fcmAppId")
+val fcmApiKey = optionalProperty("fcmApiKey")
+val fcmSenderId = optionalProperty("fcmSenderId")
+listOf(fcmProjectId, fcmAppId, fcmApiKey, fcmSenderId).forEach {
+    require(it.all { c -> c.isLetterOrDigit() || c in ":-_." }) { "Valor FCM inválido" }
+}
+
 android {
     namespace = "com.garciloga.android"
     compileSdk = 36
@@ -21,9 +32,13 @@ android {
         applicationId = "com.garciloga.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.1.1"
+        versionCode = 9
+        versionName = "1.2.0"
         buildConfigField("String", "APP_URL", "\"$garcilogaUrl\"")
+        buildConfigField("String", "FCM_PROJECT_ID", "\"$fcmProjectId\"")
+        buildConfigField("String", "FCM_APP_ID", "\"$fcmAppId\"")
+        buildConfigField("String", "FCM_API_KEY", "\"$fcmApiKey\"")
+        buildConfigField("String", "FCM_SENDER_ID", "\"$fcmSenderId\"")
         resourceConfigurations += listOf("es", "en", "fr", "pt")
     }
 
@@ -52,5 +67,9 @@ android {
     }
 }
 
-// Deliberadamente sin Firebase, tokens de Supabase ni SDK de Stripe en el APK.
-// La plataforma publicada aplica sesiones, planes, permisos, progreso y pagos.
+// Sin tokens de Supabase ni SDK de Stripe en el APK: la plataforma publicada aplica sesiones,
+// planes, permisos, progreso y pagos. Firebase Messaging solo transporta avisos genéricos (PR #220 · M2)
+// y se inicializa únicamente si la compilación incluye la configuración FCM.
+dependencies {
+    implementation("com.google.firebase:firebase-messaging:24.1.0")
+}

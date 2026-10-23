@@ -3,6 +3,8 @@ import UIKit
 
 @main
 struct GarcilogaApp: App {
+    // PR #220 · M2: APNs registration callbacks and notification taps.
+    @UIApplicationDelegateAdaptor(PushRegistrar.self) private var pushRegistrar
     var body: some Scene {
         WindowGroup {
             MobileLearningView()

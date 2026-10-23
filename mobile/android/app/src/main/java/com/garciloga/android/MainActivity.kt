@@ -51,6 +51,7 @@ import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Garciloga Android: cliente oficial de la plataforma web.
@@ -109,6 +110,8 @@ class MainActivity : Activity() {
         private const val AUDIO_PERMISSION_REQUEST = 4217
         private const val CAMERA_PERMISSION_REQUEST = 4219
         private const val NOTIFICATION_PERMISSION_REQUEST = 4218
+        private const val PUSH_PERMISSION_REQUEST = 4220
+        const val EXTRA_HREF = "garciloga_href"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -241,7 +244,7 @@ class MainActivity : Activity() {
             // sin el destello en blanco. Si algo tarda, se muestra igual tras 2.5 s.
             browser.alpha = 0f
             browser.postDelayed({ revealBrowser() }, 2500)
-            browser.loadUrl(shortcutUrl(intent) ?: homeUrl)
+            browser.loadUrl(shortcutUrl(intent) ?: hrefUrl(intent) ?: homeUrl)
         } else {
             firstPageShown = true
         }
@@ -256,7 +259,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.1.1"
+            userAgentString = userAgentString + " GarcilogaAndroid/1.2.0"
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
@@ -305,6 +308,21 @@ class MainActivity : Activity() {
                         request.url.path == "/tap" &&
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
                         browser.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    } else if (trustedTap && onMobilePage() && request.url.host == "device" &&
+                        request.url.path == "/identify") {
+                        dispatchNative(JSONObject().put("type", "device").put("platform", "android")
+                            .put("installationId", GarcilogaPush.installationId(this@MainActivity)))
+                    } else if (trustedTap && onMobilePage() && request.url.host == "push" &&
+                        request.url.path == "/register") {
+                        requestPushToken()
+                    } else if (trustedTap && onMobilePage() && request.url.host == "widget" &&
+                        request.url.path == "/token") {
+                        val saved = GarcilogaWidgetData.save(this@MainActivity, request.url.getQueryParameter("value").orEmpty())
+                        dispatchNative(JSONObject().put("type", if (saved) "widget-saved" else "widget-cleared"))
+                    } else if (trustedTap && onMobilePage() && request.url.host == "widget" &&
+                        request.url.path == "/clear") {
+                        GarcilogaWidgetData.clear(this@MainActivity)
+                        dispatchNative(JSONObject().put("type", "widget-cleared"))
                     } else if (trustedTap && request.url.host == "share" &&
                         request.url.path == "/public" &&
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
@@ -520,6 +538,15 @@ class MainActivity : Activity() {
             }
             return
         }
+        if (requestCode == PUSH_PERMISSION_REQUEST) {
+            if (permissions.contains(Manifest.permission.POST_NOTIFICATIONS) &&
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                requestPushToken()
+            } else {
+                dispatchNative(JSONObject().put("type", "push-error").put("reason", "PERMISSION_DENIED"))
+            }
+            return
+        }
         if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
             val at=pendingReminderAt
             pendingReminderAt=null
@@ -630,6 +657,43 @@ class MainActivity : Activity() {
             toast(if (scheme == "http") R.string.blocked_http else R.string.blocked_insecure)
         }
         return true
+    }
+
+    private fun onMobilePage(): Boolean =
+        browser.url?.let { Uri.parse(it).let { u -> isTrustedOrigin(u) && u.path == "/mobile" } } == true
+
+    /** Native → web answers, delivered only to the trusted origin as a CustomEvent with fixed fields. */
+    private fun dispatchNative(detail: JSONObject) {
+        if (!onMobilePage()) return
+        browser.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('garciloga-native',{detail:" + detail.toString() + "}))", null)
+    }
+
+    /** PR #220 · M2: asks for notification permission (Android 13+) and then for the FCM token. */
+    private fun requestPushToken() {
+        if (!GarcilogaPush.configured()) {
+            dispatchNative(JSONObject().put("type", "push-error").put("reason", "NOT_CONFIGURED"))
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), PUSH_PERMISSION_REQUEST)
+            return
+        }
+        GarcilogaPush.requestToken(this) { token ->
+            runOnUiThread {
+                dispatchNative(if (token == null) JSONObject().put("type", "push-error").put("reason", "UNAVAILABLE")
+                    else JSONObject().put("type", "push-token").put("platform", "android")
+                        .put("installationId", GarcilogaPush.installationId(this)).put("token", token))
+            }
+        }
+    }
+
+    /** Route carried by our own push notification; API paths are never opened from an intent. */
+    private fun hrefUrl(source: Intent?): String? {
+        val raw = source?.getStringExtra(EXTRA_HREF) ?: return null
+        val href = GarcilogaMessagingService.safeHref(raw)
+        return if (href.startsWith("/api/")) null else homeUrl.trimEnd('/') + href
     }
 
     private fun shareGarciloga() {
@@ -809,6 +873,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        hrefUrl(intent)?.let { browser.loadUrl(it); return }
         val destination = shortcutUrl(intent) ?: return
         AlertDialog.Builder(this)
             .setMessage(R.string.shortcut_confirm)

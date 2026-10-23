@@ -12,9 +12,9 @@ export function connectorStatus(env:Record<string,string|undefined>=process.env)
  return CONNECTORS.map(c=>{const missing=c.env.filter(k=>!env[k]);return {...c,configured:missing.length===0,missing};});
 }
 /** Per-provider request budget per minute; the runner stops a provider's jobs once it is spent. */
-export const PROVIDER_LIMITS:Record<string,number>={resend:20,stripe:30,sat:20};
-export type JobKind='notify.dispatch'|'finance.daily'|'credentials.reminders';
-export const JOB_PROVIDERS:Record<JobKind,string[]>={'notify.dispatch':['resend'],'finance.daily':['stripe','sat'],'credentials.reminders':[]};
+export const PROVIDER_LIMITS:Record<string,number>={resend:20,stripe:30,sat:20,fcm:600,apns:600};
+export type JobKind='notify.dispatch'|'finance.daily'|'credentials.reminders'|'push.dispatch'|'evidence.retention';
+export const JOB_PROVIDERS:Record<JobKind,string[]>={'notify.dispatch':['resend'],'finance.daily':['stripe','sat'],'credentials.reminders':[],'push.dispatch':['fcm','apns'],'evidence.retention':[]};
 export const jobKindOk=(s:string):s is JobKind=>Object.hasOwn(JOB_PROVIDERS,s);
 
 /** Resend signs webhooks with Svix: HMAC-SHA256 over «id.timestamp.body» using the base64 secret after «whsec_». */

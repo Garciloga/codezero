@@ -12,6 +12,17 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Garciloga
+      - path: Shared
+    scheme:
+      testTargets:
+        - GarcilogaTests
+    entitlements:
+      path: Garciloga/Garciloga.entitlements
+      properties:
+        # PR #220 · M2/M7. APNs y App Group requieren el Apple Developer Program para firmar en un iPhone.
+        aps-environment: development
+        com.apple.security.application-groups:
+          - group.com.garciloga.ios
     dependencies:
       - target: GarcilogaWidget
         embed: true
@@ -43,6 +54,12 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: GarcilogaWidget
+      - path: Shared
+    entitlements:
+      path: GarcilogaWidget/GarcilogaWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.garciloga.ios
     info:
       path: GarcilogaWidget/Info.plist
       properties:

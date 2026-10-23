@@ -1,0 +1,61 @@
+"use client";
+import {useState} from "react";
+type Evidence={id:string;kind:string;created_at:string};
+export type EvidenceSubmission={id:string;title:string;created_at:string;reviewed:boolean;evidence:Evidence[]};
+const KINDS:[string,string,string][]=[["photo","Foto","image/*"],["audio","Nota de voz","audio/*"],["video","Video corto","video/*"]];
+const ERRORS:Record<string,string>={FILE_TOO_LARGE:"El archivo es demasiado grande (fotos hasta 8 MB, audio y video hasta 25 MB).",UNSUPPORTED_FILE:"Ese tipo de archivo no se admite. Usa JPG, PNG, WebP, WebM, MP4 u OGG.",EMPTY_FILE:"El archivo está vacío.",ALREADY_REVIEWED:"Esta entrega ya tiene revisión; ya no admite evidencias nuevas.",EVIDENCE_LIMIT:"Cada entrega admite hasta 5 evidencias.",SUBMISSION_NOT_FOUND:"No encontramos esa entrega.",CONSENT_REQUIRED:"Confirma el consentimiento para enviar.",UPLOAD_NOT_FOUND:"La subida no terminó. Inténtalo de nuevo."};
+const fmt=(iso:string)=>new Intl.DateTimeFormat("es-MX",{dateStyle:"medium",timeZone:"America/Mexico_City"}).format(new Date(iso));
+
+/**
+ * M3/M12: adjunta foto, audio o video a una entrega propia de práctica que aún no tiene revisión.
+ * El archivo sube directo al almacenamiento privado; el servidor lo verifica antes de adjuntarlo.
+ * Adjuntar no aprueba la actividad: la revisión humana decide.
+ */
+export default function MobileFormalEvidence({submissions}:{submissions:EvidenceSubmission[]}){
+ const open=submissions.filter(s=>!s.reviewed);
+ const [submission,setSubmission]=useState(open[0]?.id??"");
+ const [kind,setKind]=useState("photo");
+ const [file,setFile]=useState<File|null>(null);
+ const [note,setNote]=useState("");
+ const [consent,setConsent]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [status,setStatus]=useState("");
+ const [list,setList]=useState(submissions);
+ const post=(body:object,method="POST")=>fetch("/api/mobile/evidence",{method,credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ async function send(){
+  if(!file||!submission||!consent||busy)return;
+  setBusy(true);setStatus("Subiendo…");
+  try{
+   const prep=await post({action:"prepare",submissionId:submission,kind});const p=await prep.json();
+   if(!prep.ok)throw Error(p.error);
+   const up=await fetch(p.signedUrl,{method:"PUT",headers:{"Content-Type":file.type||"application/octet-stream","x-upsert":"false"},body:file});
+   if(!up.ok)throw Error("UPLOAD_NOT_FOUND");
+   const fin=await post({action:"finalize",submissionId:submission,kind,path:p.path,note:note.trim()||null,consent:true});const f=await fin.json();
+   if(!fin.ok)throw Error(f.error);
+   setList(l=>l.map(s=>s.id===submission?{...s,evidence:[...s.evidence,{id:f.id,kind,created_at:new Date().toISOString()}]}:s));
+   setFile(null);setNote("");setConsent(false);setStatus("Evidencia adjuntada. La persona revisora la verá junto con tu entrega.");
+  }catch(e){setStatus(ERRORS[e instanceof Error?e.message:""]??"No pudimos enviar la evidencia. Inténtalo de nuevo.");}
+  finally{setBusy(false);}
+ }
+ async function withdraw(id:string){
+  const res=await post({evidenceId:id},"DELETE").catch(()=>null);
+  const b=res?await res.json().catch(()=>({})):{};
+  if(res?.ok){setList(l=>l.map(s=>({...s,evidence:s.evidence.filter(e=>e.id!==id)})));setStatus("Evidencia retirada y borrada del servidor.");}
+  else setStatus(ERRORS[(b as {error?:string}).error??""]??"No pudimos retirarla.");
+ }
+ return <section className="card mobile-formal-evidence" aria-labelledby="evidence-title"><h2 id="evidence-title">Entregar evidencia de una práctica</h2>
+  <p>Adjunta una foto, nota de voz o video corto a una entrega que hiciste y que aún no tiene revisión. Se guarda en privado: solo la ves tú y quien puede revisar tu trabajo en tu organización. Se borra a los 12 meses o cuando la retires.</p>
+  {!open.length?<p className="muted">No tienes entregas pendientes de revisión. Envía primero tu práctica desde Formación por puesto.</p>:<form className="mobile-evidence-form" onSubmit={e=>{e.preventDefault();send();}}>
+   <label>Entrega<select value={submission} onChange={e=>setSubmission(e.target.value)}>{open.map(s=><option key={s.id} value={s.id}>{s.title} · {fmt(s.created_at)}</option>)}</select></label>
+   <fieldset className="mobile-evidence-kind"><legend>Tipo</legend>{KINDS.map(([k,l])=><label key={k}><input type="radio" name="evidence-kind" value={k} checked={kind===k} onChange={()=>{setKind(k);setFile(null);}}/> {l}</label>)}</fieldset>
+   <label>Archivo<input key={kind} type="file" accept={KINDS.find(x=>x[0]===kind)![2]} capture="environment" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
+   <label>Nota para quien revisa (opcional)<textarea value={note} maxLength={500} rows={3} onChange={e=>setNote(e.target.value)}/></label>
+   <label className="mobile-evidence-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Confirmo que el archivo es mío, no muestra datos de terceros sin su permiso y acepto que se guarde 12 meses para revisión.</label>
+   <button className="btn" disabled={!file||!consent||busy}>{busy?"Enviando…":"Enviar evidencia"}</button>
+  </form>}
+  <p role="status" aria-live="polite">{status}</p>
+  {list.some(s=>s.evidence.length)&&<div className="mobile-evidence-list"><h3>Evidencias enviadas</h3><ul>{list.flatMap(s=>s.evidence.map(e=><li key={e.id}>
+   <a href={"/api/mobile/evidence/"+e.id} target="_blank" rel="noopener">{KINDS.find(k=>k[0]===e.kind)?.[1]??e.kind}</a> · {s.title} · {fmt(e.created_at)}
+   {!s.reviewed&&<> <button type="button" className="btn secondary" onClick={()=>withdraw(e.id)}>Retirar</button></>}</li>))}</ul></div>}
+ </section>;
+}

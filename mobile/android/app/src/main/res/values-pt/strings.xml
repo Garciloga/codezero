@@ -55,4 +55,8 @@
     <string name="mobile_widget_tip1">Desafio diário: explique o próximo passo.</string>
     <string name="mobile_widget_tip2">Desafio diário: defina uma meta mensurável.</string>
     <string name="mobile_widget_tip3">Desafio diário: esclareça uma dependência.</string>
+    <string name="push_generic_body">Você tem um novo aviso no Garciloga.</string>
+    <string name="push_channel_name">Avisos do Garciloga</string>
+    <string name="widget_private_title">%1$d pendentes</string>
+    <string name="widget_private_detail">%1$d vencem nesta semana · %2$d avisos não lidos</string>
 </resources>

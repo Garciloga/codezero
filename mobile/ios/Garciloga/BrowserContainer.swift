@@ -4,6 +4,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 import WebKit
+import WidgetKit
 
 final class BrowserState: ObservableObject {
     @Published var loading = true
@@ -16,6 +17,43 @@ final class BrowserState: ObservableObject {
     @Published var securityMessage: String? = nil
     private var authenticating = false
     private let biometricSetting = "garciloga.ios.device-owner-lock.v1"
+    private var observers: [NSObjectProtocol] = []
+
+    init() {
+        // PR #220 · M2: APNs answers arrive through PushRegistrar and are relayed to the /mobile page.
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: .garcilogaPushToken, object: nil, queue: .main) { [weak self] note in
+            guard let token = note.object as? String else { return }
+            self?.dispatchNative(["type": "push-token", "platform": "ios", "installationId": DeviceIdentity.installationId(), "token": token])
+        })
+        observers.append(center.addObserver(forName: .garcilogaPushError, object: nil, queue: .main) { [weak self] note in
+            self?.dispatchNative(["type": "push-error", "reason": (note.object as? String) ?? "UNAVAILABLE"])
+        })
+        observers.append(center.addObserver(forName: .garcilogaOpenHref, object: nil, queue: .main) { [weak self] note in
+            guard let href = note.object as? String, let target = URL(string: href, relativeTo: WebOrigin.home)?.absoluteURL,
+                  WebOrigin.isTrusted(target) else { return }
+            self?.webView?.load(URLRequest(url: target))
+        })
+    }
+
+    deinit { observers.forEach(NotificationCenter.default.removeObserver) }
+
+    /// Native → web answers, delivered only to the trusted /mobile page as a CustomEvent with fixed fields.
+    func dispatchNative(_ detail: [String: String]) {
+        guard let view = webView, let url = view.url, WebOrigin.isTrusted(url), url.path == "/mobile",
+              let data = try? JSONSerialization.data(withJSONObject: detail),
+              let json = String(data: data, encoding: .utf8) else { return }
+        view.evaluateJavaScript("window.dispatchEvent(new CustomEvent('garciloga-native',{detail:\(json)}))")
+    }
+
+    private func requestRemotePush() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
+            DispatchQueue.main.async {
+                guard granted else { self?.dispatchNative(["type": "push-error", "reason": "PERMISSION_DENIED"]); return }
+                UIApplication.shared.registerForRemoteNotifications()
+            }
+        }
+    }
 
     func lockWhenReturning() {
         if UserDefaults.standard.bool(forKey: biometricSetting) && !authenticating {
@@ -44,6 +82,27 @@ final class BrowserState: ObservableObject {
         }
         if url.host == "haptic" && url.path == "/tap" && source.path == "/mobile" {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            return true
+        }
+        if source.path == "/mobile" && url.host == "device" && url.path == "/identify" {
+            dispatchNative(["type": "device", "platform": "ios", "installationId": DeviceIdentity.installationId()])
+            return true
+        }
+        if source.path == "/mobile" && url.host == "push" && url.path == "/register" {
+            requestRemotePush()
+            return true
+        }
+        if source.path == "/mobile" && url.host == "widget" && url.path == "/token" {
+            let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "value" })?.value ?? ""
+            let saved = WidgetShared.save(value)
+            WidgetCenter.shared.reloadAllTimelines()
+            dispatchNative(["type": saved ? "widget-saved" : "widget-cleared"])
+            return true
+        }
+        if source.path == "/mobile" && url.host == "widget" && url.path == "/clear" {
+            WidgetShared.clear()
+            WidgetCenter.shared.reloadAllTimelines()
+            dispatchNative(["type": "widget-cleared"])
             return true
         }
         guard url.host == "security" else { return true }
