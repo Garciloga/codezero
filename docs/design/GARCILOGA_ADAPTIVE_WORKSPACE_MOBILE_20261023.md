@@ -312,3 +312,35 @@ Se mantiene la decisión de lanzar por incrementos con E2E exhaustivos diferidos
 
 ### Puertas abiertas
 M2 notificaciones push remotas con proveedor/credenciales, M3 entrega de evidencia académica en servidor, M7 widgets privados dinámicos, M10 sincronización académica idempotente/offline, Xcode y QA mínimo físico siguen pendientes. La reducción acordada de E2E **no exime** controles básicos de autenticación/RLS, privacidad, permiso de cámara/micrófono, pagos y apertura de app. \`PR #220\` continúa DRAFT sin fusión, producción o distribución.
+
+
+## Integración consolidada · 23 de octubre de 2026 · PR #153 + PR #185 + PR #220
+
+**Resultado:** los componentes compatibles de calidad Android del PR #153 y la adaptación de áreas seguras del PR #185 están integrados en la rama de desarrollo del PR #220. No se fusionaron estos PR individuales con `main`, ni con la Zona de abordaje #76, ni se alteró producción.
+
+### Cambios de Android del PR #153 incorporados
+- `NativeTools.kt`: búsqueda contextual en WebView, contador de resultados y siguiente/anterior, diálogo Android de imprimir/guardar PDF, compartir el enlace público, abrir Descargas y mantener la pantalla activa bajo elección del usuario.
+- Para cumplir el objetivo de **máxima visibilidad en móvil**, el menú se invoca desde `/mobile` mediante un toque expreso y un origen confiable (`garciloga://tools/menu`), sin añadir la cabecera permanente de 48dp propuesta en #153.
+- `AndroidManifest.xml` y `res/xml/shortcuts.xml`: accesos del launcher `Continuar` y `Ayuda`; destinos limitados a `/inicio` y `/help/tickets` sobre la URL HTTPS configurada. Si la app ya está activa se pide confirmación antes de cambiar de página.
+- Recursos oficiales importados: `brand_wordmark.xml`, `ic_launcher_foreground.xml`, `splash_icon.xml`; se incorporaron 18 cadenas adicionales por idioma (es/en/fr/pt), sin eliminar las traducciones nativas creadas en #220.
+- `MainActivity.kt` conserva manejo de permisos temporales, biometría, recordatorios, respuesta háptica, widget y edge-to-edge de #220. Se actualizó la marca de User-Agent a `GarcilogaAndroid/1.1.1`, utilizada **solo** para elementos visuales, nunca autenticación.
+- `mobile/android/README.md` actualizado con alcance integrado y restricciones de QA.
+
+### Contrato real de evidencias
+- El Centro móvil agrega la acción **Reportar fallo con captura** enlazada a `POST /api/support/tickets`, sin crear endpoints sensibles nuevos.
+- Usa la sesión web, rate-limit existente, `request_id` idempotente y procesamiento de imágenes en el backend (JPG/PNG/WebP, máximo 2 MB, normalización por Sharp, almacenamiento privado y journal). No crea ni aprueba evaluaciones, proyectos o portafolios.
+- `tests/mobile-support-evidence.test.mjs` → **2/2 PASS**, más `tests/mobile-evidence-support.test.mjs` para el contrato del otro incremento.
+- **M3 académica** sigue parcialmente pendiente: una captura de soporte no debe anunciarse como evidencia académica certificada.
+
+### Evidencia de compilación y regresión del ensamblaje
+- En Vercel Sandbox Android aislado: `gradle :app:assembleDebug :app:lintDebug --offline --no-daemon` → **BUILD SUCCESSFUL**, 48 tareas (27 ejecutadas y 21 al día); 10 avisos de Lint no bloqueantes.
+- APK **debug** ensamblado en este corte, SHA256 `c673358bb5ba90064b6d68de158a817b48a614a737eb210f7d16ee77e4042324`. El APK no se distribuyó ni tiene certificación física.
+- `node --test tests/android-pr153-integration.test.mjs` → **3/3 PASS**, cobertura estructural de herramientas bajo demanda, shortcuts con destinos fijos, vectores oficiales y cuatro locales. `tests/mobile-support-evidence.test.mjs` → **2/2 PASS** en el mismo sandbox.
+- El código Android compilado es la rama integrada a la hora de la prueba. Los cambios posteriores en el frontend web o el README no implican nueva instalación o build de Android.
+- La prueba integral de Next.js, instalación Android/iOS física, compilación Xcode, los proveedores push FCM/APNs y la sincronización académica cifrada siguen fuera del alcance verificado.
+
+### Política de integración y despliegue
+- El PR #220 **permanece DRAFT** para preparar el siguiente lanzamiento; no mezclar cambios de la Zona #76 a ciegas, porque #76 acumula muchas áreas distintas y está marcado con conflictos propios.
+- Se mantiene el acuerdo de **diferir los E2E exhaustivos**, sin reducir el smoke de acceso y aislamiento, permisos, privacidad, inicio real, compilación y operación de cobros.
+- Para un primer lanzamiento gradual: construir el proyecto web completo, confirmar un teléfono Android real, un flujo de login y un ticket seguro, validar franja superior/inferior, y decidir con aprobación explícita la integración a Zona de abordaje.
+- Todo módulo que no haya superado su activación real permanece marcado como parcial/no disponible en la interfaz. No hacer promesas de push, evaluaciones offline o widgets privados.
