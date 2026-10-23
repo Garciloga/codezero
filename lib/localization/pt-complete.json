@@ -965,5 +965,12 @@
   "El equipo no existe en tu compañía; créalo antes de importar.": "A equipa não existe na sua empresa.; cria-o antes de importar.",
   "El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.": "O gerente direto deve ser um membro ativo da empresa com o papel de supervisor, gerente ou administrador. Primeiro os gerentes de importação.",
   "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;": "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;",
-  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;"
+  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;",
+  "Explora las opciones para tu equipo": "Explore as opções para sua equipe",
+  "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.": "Consulte os programas por cargo, a metodologia de formação e as funcionalidades públicas antes de escolher um plano. Cada função depende das permissões, do contrato e da disponibilidade efetiva.",
+  "Conocer cómo funciona": "Conheça o funcionamento",
+  "Planes e información para empresas": "Planos e informações para empresas",
+  "Consultar por correo, WhatsApp o ticket": "Entre em contato por e-mail, WhatsApp ou chamado",
+  "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Microlições públicas sem conexão, anotações cifradas por conta e, com GARCILOGA_MOBILE_SYNC, prática pendente armazenada de forma cifrada (AES-GCM, chave não exportável, expira em 7 dias), sincronizada quando a conexão retorna, com idempotência e prioridade do servidor. Nunca exames ou evidências oficiais.",
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA de cifragem e limpeza entre sessões, cache autorizado de cursos e abertura totalmente sem conexão após reiniciar o aplicativo"
 }

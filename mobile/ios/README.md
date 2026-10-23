@@ -41,3 +41,11 @@ El origen autorizado se comprueba exactamente (HTTPS, host correcto, puerto est�
 Se conserva el cliente SwiftUI/WKWebView ya existente, sin crear otro proyecto ni enviar una aplicación a TestFlight/App Store. El shell, panel sin conexión, progreso y safe areas comparten los tokens Executive con Android mediante `mobile/shared/executive-tokens.json`; `ExecutiveTokens.swift` contiene los valores tipados y la regla horaria de referencia, `ExecutiveTheme.swift` expone colores nativos. El tema de la página se **lee** del atributo `data-appearance` al cargar y al regresar al primer plano, sin un bridge nativo JS y sin usar ese valor para autorizar nada. Cambios de apariencia realizados dentro de una SPA sin navegación pueden reflejarse en la zona segura solo al volver al primer plano: QA real obligatorio. El modo horario se aplica desde preferencias web, no se fuerza desde iOS. `ExecutiveTokensTests.swift` incorpora los límites 08:00/19:00.
 
 **Pendiente:** ejecutar `xcodegen generate`, `xcodebuild`/XCTest y pruebas reales en iPhone con una Mac, además de VoiceOver, Type Large, descarga/subida, login/SSO/MFA, offline, dark/light/scheduled, 4 idiomas y revisión de políticas App Store. Ninguna prueba iOS se declara aprobada en esta rama. No se crean cuentas, certificados, IPA, notificaciones push, cobros ni cambios productivos.
+
+## Compilación automática con script (PR #220)
+En una Mac con Xcode y XcodeGen: `cd mobile/ios && ./build-ios.sh`. Genera el proyecto, compila app + widget sin firma para el simulador y corre las pruebas; deja el detalle en `build-ios.log`. Con `--device` intenta además compilar para iPhone (requiere tu equipo de firma).
+
+## Push remoto y widget privado (PR #220 · M2/M7)
+- `aps-environment` y el App Group `group.com.garciloga.ios` están declarados en los entitlements. Para firmar en un iPhone hace falta el **Apple Developer Program**; sin él, el registro de push falla y la web lo informa.
+- El servidor envía con APNs solo si existen `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID` y `APNS_BUNDLE_ID` (y `GARCILOGA_MOBILE_PUSH=1`). El aviso solo dice el tipo de novedad y abre la bandeja.
+- El widget usa un token propio de alcance mínimo guardado en el App Group; muestra solo conteos.

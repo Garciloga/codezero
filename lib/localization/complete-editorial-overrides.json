@@ -721,7 +721,14 @@
     "El equipo no existe en tu compañía; créalo antes de importar.": "The team does not exist in your company; create it before importing.",
     "El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.": "The direct manager must be an active company member with the supervisor, manager or administrator role. Import managers first.",
     "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;": "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;",
-    "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;"
+    "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;",
+    "Explora las opciones para tu equipo": "Explore the options for your team",
+    "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.": "Review role-based programs, the training methodology and public features before choosing a plan. Each feature depends on permissions, the contract and its actual availability.",
+    "Conocer cómo funciona": "See how it works",
+    "Planes e información para empresas": "Plans and information for companies",
+    "Consultar por correo, WhatsApp o ticket": "Contact us by email, WhatsApp or support ticket",
+    "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Public micro-lessons offline, notes encrypted per account and, behind GARCILOGA_MOBILE_SYNC, pending practice stored encrypted (AES-GCM, non-exportable key, expires in 7 days), synchronized when connectivity returns with idempotency and server priority. Never exams or official evidence.",
+    "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA for encryption and cleanup between sessions, authorized course caching and fully offline launch after restarting the app"
   },
   "pt": {
     "No se pudo guardar.": "Não foi possível salvar.",
@@ -977,7 +984,14 @@
     "No. Ofrece ejercicios y material propios sobre gobierno, control y riesgo, sin acreditación ISO.": "Não. Fornece seus próprios exercícios e materiais de governança, controle e risco, sem a acreditação ISO.",
     "No. Red flags es un curso sobre señales, incertidumbre, falsas alertas y revisión humana.": "Não. Bandeiras vermelhas são um curso sobre sinais, incerteza, alertas falsos e revisão humana.",
     "No. El módulo de selección es un borrador no decisorio y requerirá consentimiento, revisión humana y evaluación de equidad.": "Não. O módulo de seleção é um rascunho que não toma decisões; exigirá o consentimento, a revisão humana e a avaliação da equidade.",
-    "No. Garciloga proporciona formación aplicada y proyectos sintéticos. La certificación ISO oficial requiere evaluaciones de conformidad según las reglas del organismo pertinente. La ruta GRC avanzada todavía está en elaboración.": "Não. Garciloga fornece treinamento aplicado e projetos sintéticos. A certificação oficial ISO requer avaliações de conformidade ao abrigo das regras do organismo relevante. O caminho avançado GRC ainda está em desenvolvimento."
+    "No. Garciloga proporciona formación aplicada y proyectos sintéticos. La certificación ISO oficial requiere evaluaciones de conformidad según las reglas del organismo pertinente. La ruta GRC avanzada todavía está en elaboración.": "Não. Garciloga fornece treinamento aplicado e projetos sintéticos. A certificação oficial ISO requer avaliações de conformidade ao abrigo das regras do organismo relevante. O caminho avançado GRC ainda está em desenvolvimento.",
+    "Explora las opciones para tu equipo": "Explore as opções para sua equipe",
+    "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.": "Consulte os programas por cargo, a metodologia de formação e as funcionalidades públicas antes de escolher um plano. Cada função depende das permissões, do contrato e da disponibilidade efetiva.",
+    "Conocer cómo funciona": "Conheça o funcionamento",
+    "Planes e información para empresas": "Planos e informações para empresas",
+    "Consultar por correo, WhatsApp o ticket": "Entre em contato por e-mail, WhatsApp ou chamado",
+    "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Microlições públicas sem conexão, anotações cifradas por conta e, com GARCILOGA_MOBILE_SYNC, prática pendente armazenada de forma cifrada (AES-GCM, chave não exportável, expira em 7 dias), sincronizada quando a conexão retorna, com idempotência e prioridade do servidor. Nunca exames ou evidências oficiais.",
+    "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA de cifragem e limpeza entre sessões, cache autorizado de cursos e abertura totalmente sem conexão após reiniciar o aplicativo"
   },
   "fr": {
     "No se pudo guardar.": "Impossible d’enregistrer.",
@@ -1233,6 +1247,13 @@
     "No. Ofrece ejercicios y material propios sobre gobierno, control y riesgo, sin acreditación ISO.": "Non. Il fournit ses propres exercices de gouvernance, de contrôle et de risque et du matériel, sans accréditation ISO.",
     "No. Red flags es un curso sobre señales, incertidumbre, falsas alertas y revisión humana.": "Non. Les drapeaux rouges sont un cours sur les signaux, l'incertitude, les fausses alertes et l'examen humain.",
     "No. El módulo de selección es un borrador no decisorio y requerirá consentimiento, revisión humana y evaluación de equidad.": "Non. Le module de sélection est un projet qui ne prend aucune décision; il exigera le consentement, l'examen humain et l'évaluation de l'équité.",
-    "No. Garciloga proporciona formación aplicada y proyectos sintéticos. La certificación ISO oficial requiere evaluaciones de conformidad según las reglas del organismo pertinente. La ruta GRC avanzada todavía está en elaboración.": "Non. Garciloga fournit des formations appliquées et des projets synthétiques. La certification officielle ISO exige des évaluations de la conformité conformément aux règles de l'organisme concerné. Le chemin avancé GRC est toujours en développement."
+    "No. Garciloga proporciona formación aplicada y proyectos sintéticos. La certificación ISO oficial requiere evaluaciones de conformidad según las reglas del organismo pertinente. La ruta GRC avanzada todavía está en elaboración.": "Non. Garciloga fournit des formations appliquées et des projets synthétiques. La certification officielle ISO exige des évaluations de la conformité conformément aux règles de l'organisme concerné. Le chemin avancé GRC est toujours en développement.",
+    "Explora las opciones para tu equipo": "Explorez les options pour votre équipe",
+    "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.": "Consultez les programmes par poste, la méthode de formation et les fonctionnalités publiques avant de choisir une offre. Chaque fonction dépend des autorisations, du contrat et de sa disponibilité effective.",
+    "Conocer cómo funciona": "Découvrez le fonctionnement",
+    "Planes e información para empresas": "Offres et informations pour les entreprises",
+    "Consultar por correo, WhatsApp o ticket": "Contactez-nous par courriel, WhatsApp ou ticket",
+    "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Micro-leçons publiques hors ligne, notes chiffrées par compte et, avec GARCILOGA_MOBILE_SYNC, exercices en attente stockés sous forme chiffrée (AES-GCM, clé non exportable, expiration après 7 jours), synchronisés au retour du réseau avec idempotence et priorité au serveur. Jamais d’examens ni de preuves officielles.",
+    "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA du chiffrement et du nettoyage entre sessions, mise en cache autorisée des cours et ouverture entièrement hors ligne après redémarrage de l’application"
   }
 }

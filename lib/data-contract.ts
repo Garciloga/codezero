@@ -22,6 +22,8 @@ const RULES:Rule[]=[
  {match:/^public\.(finance_.*|finops_.*)$/,c:{domain:'finance',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.(account_addons|account_cancellation_history|addon_billing_operations|stripe_webhook_events|usage_monthly)$|^public\.account_entitlements$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.(addons|plans)$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(mobile_devices|mobile_push_outbox|mobile_sync_mutations)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.learning_mobile_evidence$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^public\.addon_waitlist$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.(courses|lessons|levels|level_exams|level_projects|exercises|exam_questions|learning_activity_catalog|learning_job_profiles|learning_mixed_release|learning_mixed_steps|cs_course_units|support_faqs)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.(exercise_solutions|exam_solutions)$/,c:{domain:'assessment',pii:'none',role:'catalog',retention:R.catalog}},

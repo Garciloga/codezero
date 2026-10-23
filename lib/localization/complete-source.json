@@ -965,5 +965,12 @@
   "El equipo no existe en tu compañía; créalo antes de importar.",
   "El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.",
   "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;",
-  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;"
+  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;",
+  "Explora las opciones para tu equipo",
+  "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.",
+  "Conocer cómo funciona",
+  "Planes e información para empresas",
+  "Consultar por correo, WhatsApp o ticket",
+  "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.",
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app"
 ]

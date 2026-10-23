@@ -7,7 +7,7 @@
 2. Cómo funciona (/#como-funciona): lectura, práctica, evaluación, decisiones y proyectos según ruta y plan.
 3. Programas (/programas): nueve temarios públicos y sus conteos desde datos del currículo; el acceso a actividades depende de permisos.
 4. La ruta (/#ruta): Python, SQL, APIs e integraciones opcionales.
-5. Para empresas (/companies): equipos, evidencias, permisos, demo con datos ficticios y propuesta sin atribuirse funciones no activas.
+5. Para empresas (/companies): equipos, evidencias, permisos, programas y metodología consultables; enlaces a planes y contacto institucional por escrito, sin ofrecer demos ni citas comerciales.
 6. Precios (/pricing): precios dinámicos oficiales, impuestos y condiciones antes de pagar, cancelaciones según política.
 7. Próximamente (/roadmap): solo desarrollo futuro, sin vender, fechas ni listas de espera.
 8. Preguntas (/faq): FAQ completa, beta de idiomas, Android privado, planes, privacidad y soporte.
@@ -25,7 +25,7 @@ Garciloga ofrece formación por puesto a través de temarios, situaciones de pr�
 Aprende para el trabajo real. Explora programas de Customer Success, Onboarding, Soporte, Account Management, Project Management y otras áreas en Garciloga. Revisa temarios, cómo se aprende y planes. Empieza por el puesto que te interesa: https://codezero-nine.vercel.app/programas.
 
 ## B2B · BORRADOR
-Tu equipo necesita practicar procesos y revisar evidencias, no solo completar cursos. Descubre Garciloga para empresas: desarrollo por puesto, seguimiento dentro de permisos por organización y una demostración con datos ficticios. https://codezero-nine.vercel.app/companies. Las prestaciones avanzadas en desarrollo no forman parte de la oferta actual.
+Tu equipo necesita practicar procesos y revisar evidencias, no solo completar cursos. Descubre Garciloga para empresas: desarrollo por puesto, seguimiento dentro de permisos por organización y rutas que puedes explorar por tu cuenta. https://codezero-nine.vercel.app/companies. Consulta planes y condiciones en /pricing o escríbenos mediante los canales institucionales en /contact. No se ofrecen demos, llamadas ni reuniones comerciales. Las prestaciones avanzadas en desarrollo no forman parte de la oferta actual.
 
 ## FAQ comercial breve
 - ¿Debo saber programar? No.

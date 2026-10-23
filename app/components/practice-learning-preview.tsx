@@ -6,7 +6,8 @@ import type { ReviewEvent } from "../../lib/spaced-review";
 
 
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { flushPending, queueOffline } from "../../lib/mobile-sync-queue";
 import { API_LABS, ONBOARDING_TASKS, PRACTICE_ACTIVITIES, SKILL_LABELS, TARGET_ROLES, gradePractice, simulateApi, skillPracticeCoverage, weeklyPracticePlan } from "../../lib/practice-learning";
 import type { ApiLab, PracticeActivity } from "../../lib/practice-learning";
 
@@ -59,7 +60,7 @@ function ApiActivity({ lab, onSuccess }: { lab: ApiLab; onSuccess: (id: string) 
   </article></LocalizedContent>;
 }
 
-export default function PracticeLearningPreview({ initialLevel, persistence = false, saved = null, reviewEvents = null }: { initialLevel: number | null; persistence?: boolean; saved?: { progress: PracticeProgress; revision: number } | null; reviewEvents?: ReviewEvent[] | null }) {
+export default function PracticeLearningPreview({ initialLevel, persistence = false, saved = null, reviewEvents = null, offlineAccountId = null }: { initialLevel: number | null; persistence?: boolean; saved?: { progress: PracticeProgress; revision: number } | null; offlineAccountId?: string | null; reviewEvents?: ReviewEvent[] | null }) {
   const initial = saved?.progress ?? EMPTY_PRACTICE_PROGRESS;
   const [revision, setRevision] = useState(saved?.revision ?? 0);
   const [saving, setSaving] = useState(false);
@@ -81,9 +82,32 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
       const result = await response.json();
       if (!response.ok || !Number.isSafeInteger(result.revision)) throw new Error(result.error || "No se pudo guardar");
       setRevision(result.revision); setSavedSnapshot(snapshot); setSaveMessage("Progreso privado guardado en tu cuenta de pruebas.");
-    } catch (error) { setSaveMessage(error instanceof Error ? error.message : "No se pudo guardar. Conserva la página abierta."); }
+    } catch (error) {
+      // PR #220 · M10: without network the snapshot is queued and synced (server-first) when it returns.
+      if (offlineAccountId && (error instanceof TypeError || (typeof navigator !== "undefined" && !navigator.onLine))) {
+        try { await queueOffline(offlineAccountId, revision, progress); setSavedSnapshot(snapshot); setSaveMessage("Sin conexión: guardado en este dispositivo. Se sincronizará al volver la red."); return; }
+        catch { /* fall through to the normal message */ }
+      }
+      setSaveMessage(error instanceof Error ? error.message : "No se pudo guardar. Conserva la página abierta.");
+    }
     finally { setSaving(false); }
   }
+  useEffect(() => {
+    if (!offlineAccountId) return;
+    let active = true;
+    const sync = async () => {
+      const result = await flushPending(offlineAccountId).catch(() => null);
+      if (!active || !result || result.status === "none" || result.status === "offline") return;
+      if (result.status === "applied" || result.status === "merged") {
+        setRevision(result.revision);
+        if (result.progress) { setPassed(result.progress.passed); setOnboarding(result.progress.onboarding); setRole(result.progress.role); setStartDay(result.progress.startDay); setPulse(result.progress.pulse); setSavedSnapshot(JSON.stringify(result.progress)); }
+        setSaveMessage(result.status === "merged" ? "Sincronizado: otro dispositivo había guardado antes; conservamos sus datos y sumamos lo que marcaste sin conexión." : "Cambios guardados sin conexión sincronizados con tu cuenta.");
+      } else if (result.status === "rejected") setSaveMessage("No pudimos sincronizar lo guardado sin conexión. Revisa tu progreso y vuelve a guardar.");
+    };
+    sync();
+    window.addEventListener("online", sync);
+    return () => { active = false; window.removeEventListener("online", sync); };
+  }, [offlineAccountId]);
   const activities = PRACTICE_ACTIVITIES.filter(item => level === null || item.level === level);
   const labs = API_LABS.filter(item => level === null || item.level === level);
   const coverage = skillPracticeCoverage(passed, role); const plan = weeklyPracticePlan(passed, role, startDay);

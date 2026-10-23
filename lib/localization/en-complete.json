@@ -965,5 +965,12 @@
   "El equipo no existe en tu compañía; créalo antes de importar.": "The team does not exist in your company; create it before importing.",
   "El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.": "The direct manager must be an active company member with the supervisor, manager or administrator role. Import managers first.",
   "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;": "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;",
-  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;"
+  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;",
+  "Explora las opciones para tu equipo": "Explore the options for your team",
+  "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.": "Review role-based programs, the training methodology and public features before choosing a plan. Each feature depends on permissions, the contract and its actual availability.",
+  "Conocer cómo funciona": "See how it works",
+  "Planes e información para empresas": "Plans and information for companies",
+  "Consultar por correo, WhatsApp o ticket": "Contact us by email, WhatsApp or support ticket",
+  "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Public micro-lessons offline, notes encrypted per account and, behind GARCILOGA_MOBILE_SYNC, pending practice stored encrypted (AES-GCM, non-exportable key, expires in 7 days), synchronized when connectivity returns with idempotency and server priority. Never exams or official evidence.",
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA for encryption and cleanup between sessions, authorized course caching and fully offline launch after restarting the app"
 }

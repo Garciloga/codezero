@@ -965,5 +965,12 @@
   "El equipo no existe en tu compañía; créalo antes de importar.": "L'équipe n'existe pas dans votre entreprise; créer avant d'importer.",
   "El jefe directo debe ser un miembro activo de la compañía con rol de supervisor, gerente o administrador. Importa primero a los jefes.": "Le gestionnaire direct doit être un membre actif de l'entreprise et avoir le rôle de superviseur, de gestionnaire ou d'administrateur. Les gestionnaires d'importation d'abord.",
   "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;": "laura.perez@empresa.com;Laura Pérez;supervisor;Supervisora de soporte;Soporte;",
-  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;"
+  "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;": "ana.lopez@empresa.com;Ana López;colaborador;Analista de soporte;Soporte;",
+  "Explora las opciones para tu equipo": "Explorez les options pour votre équipe",
+  "Consulta los programas por puesto, la metodología de formación y las funcionalidades públicas antes de elegir un plan. Cada función depende de los permisos, el contrato y su disponibilidad efectiva.": "Consultez les programmes par poste, la méthode de formation et les fonctionnalités publiques avant de choisir une offre. Chaque fonction dépend des autorisations, du contrat et de sa disponibilité effective.",
+  "Conocer cómo funciona": "Découvrez le fonctionnement",
+  "Planes e información para empresas": "Offres et informations pour les entreprises",
+  "Consultar por correo, WhatsApp o ticket": "Contactez-nous par courriel, WhatsApp ou ticket",
+  "Microlecciones públicas sin conexión, apuntes cifrados por cuenta y, detrás de GARCILOGA_MOBILE_SYNC, práctica pendiente guardada cifrada (AES-GCM, clave no exportable, caduca en 7 días), que se sincroniza al volver la red con idempotencia y prioridad del servidor. Nunca exámenes ni evidencias oficiales.": "Micro-leçons publiques hors ligne, notes chiffrées par compte et, avec GARCILOGA_MOBILE_SYNC, exercices en attente stockés sous forme chiffrée (AES-GCM, clé non exportable, expiration après 7 jours), synchronisés au retour du réseau avec idempotence et priorité au serveur. Jamais d’examens ni de preuves officielles.",
+  "QA de cifrado/limpieza entre sesiones, caché autorizada de cursos y apertura completamente offline tras reiniciar la app": "QA du chiffrement et du nettoyage entre sessions, mise en cache autorisée des cours et ouverture entièrement hors ligne après redémarrage de l’application"
 }

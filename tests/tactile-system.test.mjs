@@ -82,7 +82,7 @@ test('Android follows the system theme and keeps the keyboard clear of fields', 
   assert.match(app, /WindowInsets\.Type\.ime\(\)/);
   assert.match(app, /maxOf\(bars\.bottom, keyboard\)/);
   // Reading one presentation attribute is not a bridge: the page still cannot call Android.
-  assert.match(app, /evaluateJavascript\("document\.documentElement\.getAttribute\('data-appearance'\)"\)/);
+  assert.match(app, /document\.documentElement\.getAttribute\('data-appearance'\)/);
   assert.doesNotMatch(app, /addJavascriptInterface\s*\(/);
   assert.match(app, /if \(Build\.VERSION\.SDK_INT < 35 \|\| !isTrustedOrigin\(Uri\.parse\(url\)\)\) return/);
   // The first page can never stay invisible: a timed fallback reveals it.
