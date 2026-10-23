@@ -22,6 +22,7 @@ import android.os.Looper
 import android.os.Environment
 import android.os.Message
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -293,6 +294,10 @@ class MainActivity : Activity() {
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
                         val at = request.url.getQueryParameter("at")?.toLongOrNull()
                         if (at != null) requestStudyReminder(at)
+                    } else if (trustedTap && request.url.host == "haptic" &&
+                        request.url.path == "/tap" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        browser.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     } else if (trustedTap && request.url.host == "share" &&
                         request.url.path == "/public" &&
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
