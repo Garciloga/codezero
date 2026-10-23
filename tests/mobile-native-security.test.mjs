@@ -126,3 +126,20 @@ test("Native share is a deliberate tap from /mobile and only publishes the publi
  assert.match(web,/garciloga:\/\/share\/public/);
  assert.doesNotMatch(android,/Intent\.EXTRA_TEXT.*browser\.url/);
 });
+
+test("iOS WidgetKit launcher is bundled and opens only the app without private profile data",()=>{
+ const source=read("mobile/ios/GarcilogaWidget/GarcilogaLauncherWidget.swift");
+ const config=read("mobile/ios/project.yml");
+ const app=read("mobile/ios/Garciloga/GarcilogaApp.swift");
+ assert.match(source,/import WidgetKit/);
+ assert.match(source,/@main/);
+ assert.match(source,/StaticConfiguration/);
+ assert.match(source,/widgetURL\(URL\(string: "garciloga:\/\/open"\)\)/);
+ assert.doesNotMatch(source,/userId|session|refreshToken|authToken|supabase|score|calificaciones/);
+ assert.match(config,/GarcilogaWidget:\n    type: app-extension/);
+ assert.match(config,/NSExtensionPointIdentifier: com\.apple\.widgetkit-extension/);
+ assert.match(config,/target: GarcilogaWidget/);
+ assert.match(config,/CFBundleURLSchemes:/);
+ assert.match(app,/url\.host == "open"/);
+ assert.match(app,/browser\.retry\(\)/);
+});
