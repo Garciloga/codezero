@@ -8,6 +8,7 @@ import {safeMobileNotice,type MobileNotice} from "../../lib/mobile-notice-links"
 export default function MobileNotices(){
   const [items,setItems]=useState<MobileNotice[]>([]);
   const [state,setState]=useState<"idle"|"loading"|"ready"|"error">("idle");
+  const [incomplete,setIncomplete]=useState(false);
   const controller=useRef<AbortController|null>(null);
   useEffect(()=>()=>controller.current?.abort(),[]);
   async function refresh(){
@@ -25,9 +26,10 @@ export default function MobileNotices(){
       const selected=json.notices.slice(0,150).map(safeMobileNotice).filter((n):n is MobileNotice=>n!==null);
       if(c.signal.aborted)return;
       setItems(selected.filter(n=>!n.read).slice(0,5));
+      setIncomplete(json.incomplete===true);
       setState("ready");
     }catch{
-      if(!c.signal.aborted){setItems([]);setState("error");}
+      if(!c.signal.aborted){setItems([]);setIncomplete(false);setState("error");}
     }
   }
   return <section className="mobile-lab-card mobile-lab-notices" aria-labelledby="mobile-notices-title">
@@ -43,6 +45,7 @@ export default function MobileNotices(){
           <Link href={n.href}>{n.title}</Link>
         </li>)}</ul>
       : <p role="status">No hay avisos pendientes en los resultados disponibles.</p>)}
+    {state==="ready" && incomplete && <p role="status">Algunas fuentes de avisos no respondieron; consulta también la bandeja completa.</p>}
     {state==="error" && <p role="status">No pudimos consultar los avisos. Puedes intentar de nuevo.</p>}
     <Link href="/notifications">Abrir bandeja completa →</Link>
   </section>;
