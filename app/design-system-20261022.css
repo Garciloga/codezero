@@ -111,3 +111,27 @@ html[data-design="vivo"] .public-login .public-field-help{color:var(--vivo-muted
 html[data-design="vivo"] :is(.vivo-sidebar nav,.garciloga-mobile-tabs,.public-footer) a{min-height:44px}
 @media(hover:hover){html[data-design="vivo"] :is(input[type="checkbox"],input[type="radio"]):hover:not(:disabled){border-color:var(--vivo-text)}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] input::before{transition:none;animation:none}}
+
+/* Keep mobile navigation reachable while reducing the header after scrolling. */
+@media(max-width:600px){
+ html[data-design="vivo"] .vivo-shell > .vivo-sidebar{position:sticky;top:0;z-index:35;transition:padding .16s ease}
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] .vivo-sidebar{padding-block:6px}
+ html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] .vivo-logo{max-width:120px}
+ html[data-design="vivo"] .public-login input{scroll-margin-block:100px}
+ html[data-design="vivo"] .public-login button[type="submit"]{scroll-margin-bottom:100px}
+}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-sidebar{transition:none}}
+
+.ds-cell-label{display:none}
+@media(max-width:600px){
+ html[data-design="vivo"] .ds-mobile-cards,html[data-design="vivo"] .ds-mobile-cards tbody{display:block;width:100%;min-width:0}
+ html[data-design="vivo"] .ds-mobile-cards thead{display:none}
+ html[data-design="vivo"] .ds-mobile-cards caption{display:block;width:100%;text-align:left;white-space:normal;padding:12px 0}
+ html[data-design="vivo"] .ds-mobile-cards tr{display:grid;margin-block:12px;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md)}
+ html[data-design="vivo"] .ds-mobile-cards :is(th,td){display:flex;justify-content:space-between;gap:16px;white-space:normal;overflow-wrap:anywhere;text-align:right;padding:10px 0;position:static}
+ html[data-design="vivo"] .ds-mobile-cards th{text-align:left;font-weight:700}
+ html[data-design="vivo"] .ds-mobile-cards .ds-cell-label{display:block;text-align:left;font-weight:600}
+}
+
+html[data-design="vivo"] .gx-kpi > div{grid-template-columns:minmax(0,1fr)}
+html[data-design="vivo"] .gx-kpi :is(h2,p,strong){min-width:0;overflow-wrap:anywhere}

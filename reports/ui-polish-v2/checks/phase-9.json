@@ -9,10 +9,12 @@
   },
   {
     "name": "test",
-    "code": 0
+    "code": 0,
+    "evidence": "mobile-final.json"
   },
   {
     "name": "build",
-    "code": 0
+    "code": 0,
+    "evidence": "mobile-final.json"
   }
 ]

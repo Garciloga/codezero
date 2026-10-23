@@ -1,6 +1,8 @@
 'use client';
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import Link from 'next/link';
+import {useLanguage} from '../../components/localization/provider';
+import {biMobileLabels,progressChartLabels} from '../../../lib/localization/mobile-experience';
 import type {BIReport,MeasureKey} from '../../../lib/business-intelligence/engine.mjs';
 import styles from './bi-dashboard.module.css';
 import {formatBIValue as display} from '../../../lib/business-intelligence/format.mjs';
@@ -12,6 +14,13 @@ const COMPARISON_REASONS={
  zero_baseline:'Base anterior igual a cero',unsafe_ratio:'Variación fuera del rango de precisión seguro'
 } as const;
 export default function BIDashboard({report,organizationName}:{report:Omit<BIReport,'observations'>;organizationName:string}){
+ const {locale}=useLanguage();
+ const words=biMobileLabels[locale];
+ const chartWords=progressChartLabels[locale];
+ const chartDialog=useRef<HTMLDialogElement>(null);
+ const chartTrigger=useRef<HTMLButtonElement>(null);
+ const filtersDialog=useRef<HTMLDialogElement>(null);
+ const filtersTrigger=useRef<HTMLButtonElement>(null);
  const measureLabel=(key:MeasureKey)=>biLabel(report.measures.find(m=>m.key===key)??{key,label:key});
  const [metric,setMetric]=useState<MeasureKey>('activity_events');
  const [index,setIndex]=useState(Math.max(0,report.trend.length-1));
@@ -29,6 +38,26 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
  const params=new URLSearchParams({from:report.bounds.from,to:report.bounds.to,segment:report.selectedSegment,mode:report.source});
  const exportUrl='/api/bi/'+encodeURIComponent(report.organizationId)+'/export?'+params.toString();
  const domains=[['usage','Uso y adopción'],['customers','Clientes'],['workforce','Plantilla'],['support','Soporte'],['billing','Monetización']];
+ const trendChart=(<svg role="group" aria-label={'Serie temporal de '+measureLabel(metric)} className={styles.chart} viewBox="0 0 760 240">
+      <path d="M32 30 V202 H728" fill="none" stroke="currentColor" strokeOpacity=".6"/>
+      <path d="M32 116 H728" stroke="currentColor" strokeOpacity=".2" strokeDasharray="4 4"/>
+      {path&&<path d={path} stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
+      {coords.map((p,i)=>p?<g key={i}><circle cx={p.x} cy={p.y} r="22" fill="transparent" role="button" tabIndex={0} aria-label={report.trend[i].day+": "+display(series[i],metric)} aria-pressed={i===index} onClick={()=>setIndex(i)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setIndex(i);}}}/><circle cx={p.x} cy={p.y} r={i===index?5:2.5} fill="currentColor" pointerEvents="none"/></g>:null)}
+      <text x="34" y="23" fontSize="12" fill="currentColor">{display(max,metric)}</text>
+      <text x="32" y="225" fontSize="12" fill="currentColor">{report.bounds.from}</text>
+      <text x="728" y="225" textAnchor="end" fontSize="12" fill="currentColor">{report.bounds.to}</text>
+    </svg>);
+ const filtersForm=(<form method="get" className={styles.filters}>
+    <label>Desde (UTC)<input type="date" name="from" defaultValue={report.bounds.from} required/></label>
+    <label>Hasta (UTC)<input type="date" name="to" defaultValue={report.bounds.to} required/></label>
+    <label>Segmento<select name="segment" defaultValue={report.selectedSegment}>
+      <option value="all">Todos</option>{report.segments.map(s=><option key={s} value={s}>{s}</option>)}
+    </select></label>
+    <label>Origen<select name="mode" defaultValue={report.source}>
+      <option value="simulated">Demostración simulada</option><option value="live">Datos reales autorizados</option>
+    </select></label>
+    <button type="submit" className={styles.action}>Aplicar filtros</button>
+   </form>);
  return <main className={'wrap '+styles.root}>
    <header className={styles.top}>
     <div><span className={styles.eyebrow}>Garciloga · Business Intelligence</span><h1>Tablero ejecutivo</h1>
@@ -40,17 +69,12 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <p>{simulated?'Estas cifras son ficticias y no representan clientes, empleados, pagos ni actividad real.':
        'Cada métrica procede del contrato de lectura autorizado. Las ausencias de datos no se sustituyen por ceros.'}</p>
    </aside>
-   <form method="get" className={styles.filters}>
-    <label>Desde (UTC)<input type="date" name="from" defaultValue={report.bounds.from} required/></label>
-    <label>Hasta (UTC)<input type="date" name="to" defaultValue={report.bounds.to} required/></label>
-    <label>Segmento<select name="segment" defaultValue={report.selectedSegment}>
-      <option value="all">Todos</option>{report.segments.map(s=><option key={s} value={s}>{s}</option>)}
-    </select></label>
-    <label>Origen<select name="mode" defaultValue={report.source}>
-      <option value="simulated">Demostración simulada</option><option value="live">Datos reales autorizados</option>
-    </select></label>
-    <button type="submit" className={styles.action}>Aplicar filtros</button>
-   </form>
+   <div className={styles.desktopFilters}>{filtersForm}</div>
+   <button ref={filtersTrigger} type="button" className={styles.mobileFilters+' '+styles.action} aria-haspopup="dialog" onClick={()=>filtersDialog.current?.showModal()}>{words.filters}</button>
+   <dialog ref={filtersDialog} className={styles.filterSheet} aria-labelledby="bi-filter-title" onClose={()=>filtersTrigger.current?.focus()}>
+    <header><h2 id="bi-filter-title">{words.filters}</h2><button type="button" className={styles.action} onClick={()=>filtersDialog.current?.close()}>{words.close}</button></header>
+    {filtersForm}
+   </dialog>
    <p>Período: {report.bounds.from} a {report.bounds.to}; comparación: {report.bounds.previousFrom} a {report.bounds.previousTo} (UTC). Ambos de {report.bounds.days} días.</p>
    <nav aria-label="Descargar reportes" className={styles.actions}>
     <a className={styles.action} href={exportUrl+'&format=csv&scope=summary'}>Resumen CSV</a>
@@ -101,15 +125,13 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     <label>Indicador<select value={metric} onChange={e=>{setMetric(e.target.value as MeasureKey);setIndex(report.trend.length-1);}}>
      {report.measures.map(m=><option key={m.key} value={m.key}>{biLabel(m)}</option>)}
     </select></label>
-    <svg role="img" aria-label={'Serie temporal de '+measureLabel(metric)} className={styles.chart} viewBox="0 0 760 240">
-      <path d="M32 30 V202 H728" fill="none" stroke="currentColor" strokeOpacity=".6"/>
-      <path d="M32 116 H728" stroke="currentColor" strokeOpacity=".2" strokeDasharray="4 4"/>
-      {path&&<path d={path} stroke="currentColor" fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
-      {coords.map((p,i)=>p?<circle key={i} cx={p.x} cy={p.y} r={i===index?5:2.5} fill="currentColor"/>:null)}
-      <text x="34" y="23" fontSize="12" fill="currentColor">{display(max,metric)}</text>
-      <text x="32" y="225" fontSize="12" fill="currentColor">{report.bounds.from}</text>
-      <text x="728" y="225" textAnchor="end" fontSize="12" fill="currentColor">{report.bounds.to}</text>
-    </svg>
+    <div className={styles.chartScroll}>{trendChart}</div>
+    <button ref={chartTrigger} type="button" className={styles.action} aria-haspopup="dialog" onClick={()=>chartDialog.current?.showModal()}>{chartWords.expand}</button>
+    <dialog ref={chartDialog} className={styles.chartDialog} aria-labelledby="bi-chart-title" onClose={()=>chartTrigger.current?.focus()}>
+     <header><h2 id="bi-chart-title">Tendencia interactiva</h2><button type="button" className={styles.action} onClick={()=>chartDialog.current?.close()}>{chartWords.close}</button></header>
+     <div className={styles.chartScroll}>{trendChart}</div>
+     <p role="status">{point?.day}: {display(point?.values[metric]??null,metric)}</p>
+    </dialog>
     <label>Explorar día <input type="range" min="0" max={report.trend.length-1} value={index} onChange={e=>setIndex(Number(e.target.value))} aria-label="Seleccionar día de la tendencia"/></label>
     <p aria-live="polite"><strong>{point?.day}:</strong> {display(point?.values[metric]??null,metric)} {simulated?'(simulado)':''}</p>
     {!actual.length&&<p>No existen observaciones para este indicador.</p>}
@@ -121,8 +143,8 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
        <thead><tr><th scope="col">Día (UTC)</th><th scope="col">Valor</th><th scope="col">Adopción diaria</th></tr></thead>
        <tbody>{report.trend.map(row=><tr key={row.day}>
         <th scope="row">{row.day}</th>
-        <td>{display(row.values[metric],metric)}</td>
-        <td>{row.adoptionRatePct===null?'Sin datos':row.adoptionRatePct+'%'}</td>
+        <td><span className={styles.cellLabel}>Valor</span>{display(row.values[metric],metric)}</td>
+        <td><span className={styles.cellLabel}>Adopción diaria</span>{row.adoptionRatePct===null?'Sin datos':row.adoptionRatePct+'%'}</td>
        </tr>)}</tbody>
       </table>
      </div>
@@ -131,7 +153,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
    {(simulated||report.segments.length>0)&&<details className={styles.panel}><summary>Comparación por segmento</summary><div className={styles.scroller}>
     <table><caption>Indicadores por segmento de la organización para el período seleccionado</caption><thead><tr><th scope="col">Segmento</th>{report.measures.map(m=><th scope="col" key={m.key}>{biLabel(m)}</th>)}</tr></thead>
       <tbody>{report.breakdown.map(s=><tr key={s.segment}><th scope="row">{s.segment}</th>
-       {report.measures.map(m=><td key={m.key}>{display(s.values[m.key],m.key)}</td>)}</tr>)}</tbody>
+       {report.measures.map(m=><td key={m.key}><span className={styles.cellLabel}>{biLabel(m)}</span>{display(s.values[m.key],m.key)}</td>)}</tr>)}</tbody>
     </table>
    </div></details>}
    <p><small>Los importes de ingresos del tablero y la tendencia se muestran en pesos MXN; las exportaciones numéricas conservan los valores originales en centavos. «Sin datos» nunca significa cero. Ingresos expresados en MXN a partir de centavos confirmados por la fuente. El cálculo del cobro pertenece a Billing. Generado: {report.generatedAt}.</small></p>

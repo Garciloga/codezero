@@ -9,6 +9,7 @@ import {setTimeout as pause} from 'node:timers/promises';
 const {chromium,firefox,webkit}=await import(process.env.CODEZERO_PLAYWRIGHT_MODULE??'../sandbox-runtime/node_modules/playwright/index.mjs');
 const browserEngine={chromium,firefox,webkit}[process.env.CODEZERO_BROWSER_ENGINE??'chromium'];
 import {TRAINING_ACTIVITIES,findTrainingActivity} from '../lib/role-training-content.ts';
+import {ROLE_SKILLS} from '../lib/role-skills.ts';
 import {DEFAULT_JOB_PROFILES} from '../lib/competency-matrix.ts';
 const origin='http://localhost:3260',dbOrigin='http://127.0.0.1:5460';
 const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');const org=id(100);
@@ -31,6 +32,7 @@ const database=http.createServer(async(req,res)=>{
   if(table==='consume_api_rate_limit')return res.end(JSON.stringify({allowed:true,count:1,retry_after_seconds:0}));
   if(table==='record_platform_usage')return res.end('null');
   if(table==='platform_usage_report')return res.end(JSON.stringify(tables.profiles.filter(u=>u.role!=='owner'&&u.status==='active').map((u,i)=>({user_id:u.id,email:u.email,full_name:u.full_name,clicks:i*3,visits:i,active_days:i,last_seen:i?new Date().toISOString():null,total_users:3}))));
+  if(table==='organization_activity_progress')return res.end(JSON.stringify([{user_id:id(2),display_name:'Colaborador ficticio',activity_key:ROLE_SKILLS[0].lab.key,attempts:2,best_correct:4,total:4,mastered:true,last_at:new Date().toISOString()}]));
   if(table==='workspace_directory')return res.end(JSON.stringify(members));
   if(table==='workspace_current_levels')return res.end(JSON.stringify(members.map(m=>({user_id:m.user_id,current_level:1}))));
   if(table==='submit_position_practice'){
@@ -68,13 +70,13 @@ const database=http.createServer(async(req,res)=>{
  if(['public_portfolios','organization_setup_drafts','user_preferences'].includes(table)&&['POST','PATCH'].includes(req.method)){let raw='';for await(const chunk of req)raw+=chunk;const input=JSON.parse(raw||'{}');tables[table]??=[];const key=table==='organization_setup_drafts'?'organization_id':'user_id';const value=input[key]??url.searchParams.get(key)?.slice(3);const old=tables[table].find(r=>r[key]===value);if(old)Object.assign(old,input);else tables[table].push(input);return res.end(JSON.stringify([input]));}
  let rows=[...(tables[table]??[])];
  if(actor&&['organization_memberships','learning_assignments','learning_evidence','learning_errors','learning_evidence_history','learning_practice_submissions'].includes(table))rows=rows.filter(r=>actor.id===id(1)?[id(1),id(2)].includes(r.user_id):r.user_id===actor.id);
- if(actor&&table==='organizations'&&![id(1),id(2)].includes(actor.id))rows=[];
+ if(actor&&table==='organizations'&&![id(1),id(2),...(process.env.CODEZERO_UI_CAPTURE_DIR?[id(5)]:[])].includes(actor.id))rows=[];
  for(const [key,value]of url.searchParams){if(value.startsWith('eq.'))rows=rows.filter(r=>String(r[key])===value.slice(3));if(value==='is.null')rows=rows.filter(r=>r[key]===null);if(value.startsWith('in.'))rows=rows.filter(r=>value.slice(3).slice(1,-1).split(',').includes(String(r[key])));}
  const order=url.searchParams.get('order');if(order){const specs=order.split(',').map(x=>x.split('.'));rows.sort((a,b)=>{for(const [k,d]of specs){const v=String(a[k]??'').localeCompare(String(b[k]??''),undefined,{numeric:true});if(v)return d==='desc'?-v:v;}return 0;});}
  const start=Number(url.searchParams.get('offset')??0),limit=Number(url.searchParams.get('limit')??500);rows=rows.slice(start,start+limit);
  if(req.headers.accept?.includes('vnd.pgrst.object'))return res.end(JSON.stringify(rows[0]??null));return res.end(JSON.stringify(rows));
 });await new Promise(r=>database.listen(5460,'127.0.0.1',r));
-const logs=[];const env={...process.env,NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SUPABASE_URL:dbOrigin,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'synthetic-placeholder',SUPABASE_SECRET_KEY:'synthetic-placeholder',NEXT_PUBLIC_APP_URL:origin,CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_ROLE_TRAINING:'1',CODEZERO_SANDBOX_PROJECT_REF:'local'};
+const logs=[];const env={...process.env,NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SUPABASE_URL:dbOrigin,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'synthetic-placeholder',SUPABASE_SECRET_KEY:'synthetic-placeholder',NEXT_PUBLIC_APP_URL:origin,CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_ROLE_TRAINING:'1',GARCILOGA_TOOL_LABS:process.env.CODEZERO_UI_CAPTURE_DIR?'1':process.env.GARCILOGA_TOOL_LABS,CODEZERO_SANDBOX_PROJECT_REF:'local'};
 if(process.env.CODEZERO_UI_CAPTURE_DIR&&process.env.CODEZERO_UI_REUSE_BUILD!=="1"){
  const code=await new Promise((resolve,reject)=>{const job=spawn(process.execPath,["node_modules/next/dist/bin/next","build"],{env,stdio:"inherit"});job.once("error",reject);job.once("exit",resolve);});if(code!==0)throw Error("Role fixture build failed");
 }
@@ -92,10 +94,17 @@ try{
     independent_key:"visual-fixture-"+i,review_source:"manager",reviewed_by:id(1),observed_at:new Date(Date.now()-(30-i*14)*86400000).toISOString()
    }));
   }
+  users.push({...users[0],id:id(5),email:"bi-fixture@example.invalid"});
+  sessions.push({...sessions[0],user:users[4],access_token:sessions[0].access_token.replace(".synthetic-fixture-signature",".bi-fixture-signature")});
+  tables.profiles.push({...tables.profiles[0],id:id(5)});
+  members.push({...members[0],user_id:id(5),role:"admin"});
+  if(process.env.CODEZERO_UI_DEVICE_HOST){
+   const {serveDevices}=await import("./ui-polish-device-gateway.mjs");await serveDevices({host:process.env.CODEZERO_UI_DEVICE_HOST,origin,org,sessions});
+  }else{
   const results=[];
   for(const [engine,type]of [["chromium",chromium],["webkit",webkit]]){
    browser=await type.launch({headless:true});
-   for(const [role,n,path]of [["learner",2,"/inicio"],["manager",1,"/inicio"],["owner",3,"/admin"]]){
+   for(const [role,n,path]of [["learner",2,"/inicio"],["manager",1,"/teams/"+org+"/evidence"],["skills",1,"/teams/"+org+"/skills"],["owner",3,"/admin"],["bi",5,"/bi/"+org+"?mode=simulated"]]){
     for(const [width,height]of [[360,800],[390,844],[430,932],[768,1024],[1024,768],[1440,1000]]){
      for(const mode of width===390?["light","dark"]:["light"]){
       const context=await browser.newContext({viewport:{width,height},colorScheme:mode,reducedMotion:"reduce",hasTouch:width<=1024,isMobile:width<=430});
@@ -132,6 +141,20 @@ try{
         await page.keyboard.press("Escape");assert.equal(await trigger.evaluate(el=>el===document.activeElement),true);row.search="dialog and focus restoration passed";
        }
       }
+      if(role==="bi"&&width===390&&mode==="light"){
+       const filters=page.getByRole("button",{name:"Filtros",exact:true});await filters.click();
+       const sheet=page.locator("dialog[aria-labelledby=bi-filter-title]");await sheet.waitFor({state:"visible"});
+       await page.screenshot({path:dir+"/"+engine+"-bi-filters-390.jpg",type:"jpeg",quality:75});
+       await page.keyboard.press("Escape");assert.equal(await filters.evaluate(el=>el===document.activeElement),true);
+       await page.getByRole("button",{name:"Ampliar gráfica",exact:true}).click();
+       const chart=page.locator("dialog[aria-labelledby=bi-chart-title]");await chart.waitFor({state:"visible"});
+       const first=chart.locator("circle[role=button]").first();await first.press("Enter");
+       await page.waitForFunction(()=>document.querySelector("dialog[open] circle[role=button]")?.getAttribute("aria-pressed")==="true");
+       await page.keyboard.press("Escape");row.bi="bottom sheet, chart selection and focus restoration passed";
+       await page.getByText("Consultar datos de la tendencia en tabla",{exact:true}).first().click();
+       await page.screenshot({path:dir+"/"+engine+"-bi-cards-390.jpg",type:"jpeg",quality:75});
+      }
+      assert.deepEqual(errors,[],role+" JS errors");
       await captureFs.writeFile(dir+"/results.json",JSON.stringify(results,null,2));await context.close();
      }
     }
@@ -139,6 +162,7 @@ try{
    await browser.close();browser=undefined;
   }
   console.log(JSON.stringify({roleCaptures:results.length,issues:results.filter(r=>r.overflow||r.status!==200||r.errors.length)}));
+  }
   finished=true;
  }else{
 

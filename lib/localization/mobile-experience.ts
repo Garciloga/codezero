@@ -30,3 +30,7 @@ export const progressChartLabels = {
  pt:{title:"Evolução validada",expand:"Ampliar gráfico",close:"Fechar gráfico",hint:"Toque em um ponto ou use o teclado para consultar o valor."},
  fr:{title:"Progression validée",expand:"Agrandir le graphique",close:"Fermer le graphique",hint:"Touchez un point ou utilisez le clavier pour lire sa valeur."}
 } as const;
+
+export const biMobileLabels={
+ es:{filters:"Filtros",close:"Cerrar"},en:{filters:"Filters",close:"Close"},pt:{filters:"Filtros",close:"Fechar"},fr:{filters:"Filtres",close:"Fermer"}
+} as const;

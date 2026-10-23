@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "name": "typecheck",
+      "code": 0
+    },
+    {
+      "name": "test",
+      "code": 0,
+      "tests": 1027,
+      "pass": 1027,
+      "log": "mobile-final-test.log"
+    },
+    {
+      "name": "focused-tests",
+      "code": 0,
+      "tests": 18
+    },
+    {
+      "name": "production-build",
+      "code": 0,
+      "fixture": "role-training-browser-check.mjs; GARCILOGA_TOOL_LABS=1"
+    }
+  ],
+  "roleScreens": 70,
+  "text200Screens": 8,
+  "deviceChecks": "Manual results reported by user; PWA HTTPS pending"
+}

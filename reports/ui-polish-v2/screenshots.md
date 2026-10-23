@@ -1,6 +1,6 @@
 # Capturas de verificación
 
-Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iOS/Android físicos. 768 y 1024 son tablet vertical y horizontal. PNG originales y logs quedan locales.
+Datos sintéticos. Motores de escritorio con emulación. Las pruebas físicas se registran aparte en device-checks.md. 768 y 1024 son tablet vertical y horizontal.
 
 ## before
 
@@ -103,6 +103,16 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 
 ## roles
 
+- [chromium-bi-cards-390.jpg](roles/chromium-bi-cards-390.jpg)
+- [chromium-bi-dark-390.jpg](roles/chromium-bi-dark-390.jpg)
+- [chromium-bi-filters-390.jpg](roles/chromium-bi-filters-390.jpg)
+- [chromium-bi-light-1024.jpg](roles/chromium-bi-light-1024.jpg)
+- [chromium-bi-light-1440.jpg](roles/chromium-bi-light-1440.jpg)
+- [chromium-bi-light-360.jpg](roles/chromium-bi-light-360.jpg)
+- [chromium-bi-light-390.jpg](roles/chromium-bi-light-390.jpg)
+- [chromium-bi-light-430.jpg](roles/chromium-bi-light-430.jpg)
+- [chromium-bi-light-768.jpg](roles/chromium-bi-light-768.jpg)
+- [chromium-bi-text200-390.jpg](roles/chromium-bi-text200-390.jpg)
 - [chromium-chart-dialog-390.jpg](roles/chromium-chart-dialog-390.jpg)
 - [chromium-learner-dark-390.jpg](roles/chromium-learner-dark-390.jpg)
 - [chromium-learner-light-1024.jpg](roles/chromium-learner-light-1024.jpg)
@@ -111,6 +121,7 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 - [chromium-learner-light-390.jpg](roles/chromium-learner-light-390.jpg)
 - [chromium-learner-light-430.jpg](roles/chromium-learner-light-430.jpg)
 - [chromium-learner-light-768.jpg](roles/chromium-learner-light-768.jpg)
+- [chromium-learner-text200-390.jpg](roles/chromium-learner-text200-390.jpg)
 - [chromium-manager-dark-390.jpg](roles/chromium-manager-dark-390.jpg)
 - [chromium-manager-light-1024.jpg](roles/chromium-manager-light-1024.jpg)
 - [chromium-manager-light-1440.jpg](roles/chromium-manager-light-1440.jpg)
@@ -118,6 +129,7 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 - [chromium-manager-light-390.jpg](roles/chromium-manager-light-390.jpg)
 - [chromium-manager-light-430.jpg](roles/chromium-manager-light-430.jpg)
 - [chromium-manager-light-768.jpg](roles/chromium-manager-light-768.jpg)
+- [chromium-manager-text200-390.jpg](roles/chromium-manager-text200-390.jpg)
 - [chromium-owner-dark-390.jpg](roles/chromium-owner-dark-390.jpg)
 - [chromium-owner-light-1024.jpg](roles/chromium-owner-light-1024.jpg)
 - [chromium-owner-light-1440.jpg](roles/chromium-owner-light-1440.jpg)
@@ -127,6 +139,24 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 - [chromium-owner-light-768.jpg](roles/chromium-owner-light-768.jpg)
 - [chromium-profile-390.jpg](roles/chromium-profile-390.jpg)
 - [chromium-search-sheet-390.jpg](roles/chromium-search-sheet-390.jpg)
+- [chromium-skills-dark-390.jpg](roles/chromium-skills-dark-390.jpg)
+- [chromium-skills-light-1024.jpg](roles/chromium-skills-light-1024.jpg)
+- [chromium-skills-light-1440.jpg](roles/chromium-skills-light-1440.jpg)
+- [chromium-skills-light-360.jpg](roles/chromium-skills-light-360.jpg)
+- [chromium-skills-light-390.jpg](roles/chromium-skills-light-390.jpg)
+- [chromium-skills-light-430.jpg](roles/chromium-skills-light-430.jpg)
+- [chromium-skills-light-768.jpg](roles/chromium-skills-light-768.jpg)
+- [chromium-skills-text200-390.jpg](roles/chromium-skills-text200-390.jpg)
+- [webkit-bi-cards-390.jpg](roles/webkit-bi-cards-390.jpg)
+- [webkit-bi-dark-390.jpg](roles/webkit-bi-dark-390.jpg)
+- [webkit-bi-filters-390.jpg](roles/webkit-bi-filters-390.jpg)
+- [webkit-bi-light-1024.jpg](roles/webkit-bi-light-1024.jpg)
+- [webkit-bi-light-1440.jpg](roles/webkit-bi-light-1440.jpg)
+- [webkit-bi-light-360.jpg](roles/webkit-bi-light-360.jpg)
+- [webkit-bi-light-390.jpg](roles/webkit-bi-light-390.jpg)
+- [webkit-bi-light-430.jpg](roles/webkit-bi-light-430.jpg)
+- [webkit-bi-light-768.jpg](roles/webkit-bi-light-768.jpg)
+- [webkit-bi-text200-390.jpg](roles/webkit-bi-text200-390.jpg)
 - [webkit-chart-dialog-390.jpg](roles/webkit-chart-dialog-390.jpg)
 - [webkit-learner-dark-390.jpg](roles/webkit-learner-dark-390.jpg)
 - [webkit-learner-light-1024.jpg](roles/webkit-learner-light-1024.jpg)
@@ -135,6 +165,7 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 - [webkit-learner-light-390.jpg](roles/webkit-learner-light-390.jpg)
 - [webkit-learner-light-430.jpg](roles/webkit-learner-light-430.jpg)
 - [webkit-learner-light-768.jpg](roles/webkit-learner-light-768.jpg)
+- [webkit-learner-text200-390.jpg](roles/webkit-learner-text200-390.jpg)
 - [webkit-manager-dark-390.jpg](roles/webkit-manager-dark-390.jpg)
 - [webkit-manager-light-1024.jpg](roles/webkit-manager-light-1024.jpg)
 - [webkit-manager-light-1440.jpg](roles/webkit-manager-light-1440.jpg)
@@ -142,6 +173,7 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 - [webkit-manager-light-390.jpg](roles/webkit-manager-light-390.jpg)
 - [webkit-manager-light-430.jpg](roles/webkit-manager-light-430.jpg)
 - [webkit-manager-light-768.jpg](roles/webkit-manager-light-768.jpg)
+- [webkit-manager-text200-390.jpg](roles/webkit-manager-text200-390.jpg)
 - [webkit-owner-dark-390.jpg](roles/webkit-owner-dark-390.jpg)
 - [webkit-owner-light-1024.jpg](roles/webkit-owner-light-1024.jpg)
 - [webkit-owner-light-1440.jpg](roles/webkit-owner-light-1440.jpg)
@@ -151,3 +183,11 @@ Datos sintéticos. Chromium/WebKit de escritorio con emulación; no acreditan iO
 - [webkit-owner-light-768.jpg](roles/webkit-owner-light-768.jpg)
 - [webkit-profile-390.jpg](roles/webkit-profile-390.jpg)
 - [webkit-search-sheet-390.jpg](roles/webkit-search-sheet-390.jpg)
+- [webkit-skills-dark-390.jpg](roles/webkit-skills-dark-390.jpg)
+- [webkit-skills-light-1024.jpg](roles/webkit-skills-light-1024.jpg)
+- [webkit-skills-light-1440.jpg](roles/webkit-skills-light-1440.jpg)
+- [webkit-skills-light-360.jpg](roles/webkit-skills-light-360.jpg)
+- [webkit-skills-light-390.jpg](roles/webkit-skills-light-390.jpg)
+- [webkit-skills-light-430.jpg](roles/webkit-skills-light-430.jpg)
+- [webkit-skills-light-768.jpg](roles/webkit-skills-light-768.jpg)
+- [webkit-skills-text200-390.jpg](roles/webkit-skills-text200-390.jpg)

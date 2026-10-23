@@ -49,7 +49,7 @@ Se unificaron tokens, Inter y serif editorial local, estados de botones y campos
 
 ### Límites para despliegue
 
-Este PR es borrador para revisión, no certificación completa de despliegue. No se implementaron encabezados colapsables universales, pull-to-refresh ni conversión universal de tablas/filtros a tarjetas y bottom sheets: requieren revisión por pantalla y pruebas táctiles. No se acreditan 60 fps, lectores físicos, zoom del sistema, navegación nativa ni dispositivos reales. No se propone crear una app nativa. Cualquier nuevo frente Android F12 requiere decisión del propietario.
+Este PR sigue en borrador hasta cerrar instalación/splash/offline PWA en HTTPS. Se añadieron encabezado móvil compacto, tarjetas en BI, habilidades y evidencia, filtros BI en hoja inferior y gráfica BI ampliable. Se conserva el gesto de recarga del navegador; no se intercepta el gesto de volver ni se añade un gesto global que interfiera con lectores. No se acreditan 60 fps ni compilaciones nativas. Cualquier nuevo frente Android F12 requiere decisión del propietario.
 
 La rama tiene despliegues automáticos deshabilitados en vercel.json. No se ha desplegado ni fusionado. Las capturas usan datos sintéticos y los motores de escritorio no equivalen a navegadores móviles reales. Véase [índice de capturas](screenshots.md).
 
@@ -57,4 +57,18 @@ La rama tiene despliegues automáticos deshabilitados en vercel.json. No se ha d
 
 42 capturas finales (alumno y responsable en /inicio, propietario en /admin), ambos motores y seis tamaños, con modo oscuro adicional a 390 px: HTTP 200, sin errores JS registrados ni desbordamiento horizontal. Se verificaron selección por teclado y diálogo de gráfica, Escape y foco contenido; búsqueda con restauración de foco, y perfil móvil. El fallo inicial de teclado era del ensayo: el panel detallado estaba cerrado.
 
-La ruta /teams/[organizationId]/skills devolvió 404 en la fixture de producción y no queda acreditada por estas capturas. No se cambió autorización para forzar acceso; se requiere completar esa comprobación antes de aprobar despliegue. Las capturas de responsable corresponden a /inicio, no al mapa de competencias.
+El 404 inicial quedó explicado: /skills es Avance por puesto y requiere GARCILOGA_TOOL_LABS=1, apagado en aquella fixture. El mapa de competencias corresponde a /evidence. Con la configuración correcta ambas rutas devuelven 200; no se cambió autorización de producción. La matriz ampliada sustituye las capturas iniciales de responsable por la ruta de evidencia real.
+
+## Cierre adicional solicitado
+
+- 70 capturas finales por rol/ruta en Chromium y WebKit: alumno, evidencia del responsable, habilidades por puesto, propietario y BI autorizado simulado; seis tamaños y oscuro adicional a 390 px. Sin errores JS ni desbordamiento horizontal registrados.
+- Filtros BI en diálogo nativo como hoja inferior móvil; Escape y restauración de foco. Selección BI por teclado y ampliación. Tablas BI/evidencia/habilidades convertidas en tarjetas etiquetadas, sin inventar operaciones por fila donde no existen.
+- El encabezado móvil se mantiene accesible y se compacta tras el desplazamiento; respeta movimiento reducido. Se conserva el gesto de recarga del navegador y el gesto nativo de volver.
+- Se corrigió un desbordamiento detectado en WebKit con texto CSS al 200 %, mediante ajuste de las columnas internas de las tarjetas de progreso. La emulación de tamaño CSS se registra separada del ajuste de texto del sistema.
+- Suite completa final: 1027/1027 pruebas aprobadas; 18 pruebas focalizadas de localización, UI BI y móvil aprobadas; tipos y compilación aprobados.
+
+### Pruebas físicas aportadas por el propietario
+
+El usuario confirmó en esta conversación que la vista local carga en su iPhone y Android y que pudo recorrer navegación, panel/gráfica y filtros BI sin controles tapados ni texto cortado. También confirmó VoiceOver y TalkBack, orden/nombres, entrada/salida del diálogo y texto del sistema ampliado en ambos. Modelos, versiones de SO y navegador no fueron proporcionados. Son resultados manuales informados por el usuario, no pruebas físicas ejecutadas por el agente.
+
+Pendiente: instalación, splash, service worker/offline y recuperación en dispositivos sobre una URL HTTPS. La vista LAN HTTP no acredita estos puntos. No se ha desplegado producción ni iniciado F12. Guía y registro: [device-checks.md](device-checks.md).

@@ -109,6 +109,13 @@ export default function VivoShell({
     document.addEventListener("keydown", exit);
     return () => document.removeEventListener("keydown", exit);
   });
+  const [compactHeader,setCompactHeader]=useState(false);
+  useEffect(()=>{
+    let frame=0;
+    const onScroll=()=>{if(!frame)frame=requestAnimationFrame(()=>{setCompactHeader(window.scrollY>64);frame=0;});};
+    onScroll();window.addEventListener("scroll",onScroll,{passive:true});
+    return ()=>{window.removeEventListener("scroll",onScroll);cancelAnimationFrame(frame);};
+  },[]);
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width:900px)");
@@ -220,7 +227,7 @@ export default function VivoShell({
     learner: "Ves solo tu propio avance y tus competencias.",
   };
   return (
-    <div className="vivo-shell" data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
+    <div className="vivo-shell" data-mobile-compact={compactHeader?"true":undefined} data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/></Link>

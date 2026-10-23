@@ -35,3 +35,27 @@
 .value{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.2;letter-spacing:-.025em}
 .chart{color:var(--vivo-positive)}
 .chart text{fill:var(--vivo-muted)}
+
+.cellLabel,.mobileFilters{display:none}
+.filterSheet{width:min(600px,100%);max-height:90dvh;overflow:auto;color:var(--vivo-text);background:var(--vivo-surface);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg);padding:20px}
+.filterSheet::backdrop{background:#001d17a8}
+.filterSheet header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+@media(max-width:600px){
+ .desktopFilters{display:none}.mobileFilters{display:inline-flex;min-height:44px;align-items:center}
+ .filterSheet{inset:auto 0 0;margin:0;max-width:none;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+ .filterSheet .filters{margin:12px 0;padding:0;border:0}.filterSheet label,.filterSheet input,.filterSheet select{width:100%;max-width:none;min-height:44px}
+ .filterSheet button[type=submit]{position:sticky;bottom:0;background:var(--ds-coral-400);color:var(--ds-green-950);min-height:48px;width:100%}
+ .scroller{max-block-size:none;overflow:visible;border:0;background:transparent}
+ .scroller table,.scroller tbody{display:block;width:100%}.scroller thead{display:none}
+ .scroller tbody tr{display:grid;margin-block:12px;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface)}
+ .scroller tbody th,.scroller tbody td{display:flex;gap:16px;justify-content:space-between;white-space:normal;text-align:right;overflow-wrap:anywhere;padding:8px 0;position:static}
+ .scroller tbody th{font-weight:700;text-align:left;border-bottom:2px solid var(--ds-line-color)}
+ .cellLabel{display:block;text-align:left;font-weight:600}.scroller caption{display:block}
+}
+
+.chartScroll{max-width:100%;overflow:auto;padding:6px}
+.chartScroll .chart{min-width:760px;max-height:none}
+.chart [role=button]{cursor:pointer}.chart [role=button]:focus-visible{outline:3px solid var(--ds-focus)}
+.chartDialog{width:min(1000px,calc(100% - 32px));max-height:95dvh;overflow:auto;padding:20px;background:var(--vivo-surface);color:var(--vivo-text);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg)}
+.chartDialog::backdrop{background:#001d17a8}.chartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.chartDialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}}
