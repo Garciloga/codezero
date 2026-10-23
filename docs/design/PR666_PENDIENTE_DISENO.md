@@ -42,6 +42,23 @@ Archivo estático `public/experience-center/index.html` (4 demos con datos ficti
 
 Bug de la cabecera pública en móvil/WebView: muestra «Españc». Reglas actuales: `app/brand-responsive.css:49-50` fija `select` a `110px`. Criterio de cierre (Notion): etiqueta completa en 4 idiomas y temas, sin desbordamiento ni scroll lateral, 320/360/390/412 px.
 
+## 8. Bloque 4 · Diferenciadores (ya en main, sin CSS propio)
+
+Rutas: `/diferenciadores` (SkillProof, Career GPS, Mission Control) y `/diferenciadores/escenarios` (Scenario Studio). Clases sin ninguna regla CSS: `d4-page`, `d4-products`, `d4-grid`, `d4-card`, `d4-metrics`, `d4-gaps`.
+
+## 9. Pantallas de los bloques 2–5 que solo usan clases base (ya en main)
+
+Funcionan con `card`/`btn`/tablas genéricas, sin diseño específico. Revisar jerarquía, tablas en móvil y estados vacíos:
+- Equipo: `/teams/[org]/plans`, `/plans/[id]`, `/radar`, `/readiness`, `/impact`, `/succession`, `/credentials`, `/feedback`, `/academy`, `/academy/edit`, `/api`.
+- Alumno: `/workshops`, `/resources`, `/growth/mobility`, `/oportunidades` (envoltura `opp-page` sin CSS).
+- Interno: `/internal/academic/courses`, `/internal/academic/courses/[id]`, `/internal/academic/workshops`; Finanzas y operación usan la envoltura `finops-page` (+ `wide`) sin CSS: `/internal/command-center`, `/internal/finance/{alerts,cfdi,finops,stripe}`, `/internal/operations`.
+
+## 10. Ganchos sueltos sin CSS (menor)
+
+`company-public-steps`, `public-companies` (`/companies`), `company-marketing-path` (portada), `program-catalog`, `program-diagnostic-link`, `program-detail` (`/programas`, `/diagnostico`), `editorial-meta` (`/ruta`), `diploma-page`, `diploma-controls` (`/diplomas/[level]`), `inicio-empty` (`/inicio`), `technical-addon-spotlight` (`/modules`), `gx-passport-hero` (`/pasaporte`), `gx-practice-hero` (`/practicar`), `usage-page` (`/admin/usage`), `academic-draft-deep` (`/admin/curriculum/drafts`).
+
+Método: se listaron las clases de cada `page.tsx` sin ninguna regla en `app/*.css`. Puede haber pantallas con clases base que ya se ven bien; la lista es para revisión, no un veredicto.
+
 ## Fuera de este PR
 
 - Android/iOS, descargas y diseño táctil nativo: PR #220.
