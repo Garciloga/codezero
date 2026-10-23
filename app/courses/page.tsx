@@ -6,6 +6,8 @@ import {workspaceUser} from '../../lib/workspace-server';
 import {totalMinutes} from '../../lib/course-editorial';
 import {courseProgress,publishedCoursesEnabled} from '../../lib/published-courses';
 import {listPublishedCourses} from '../../lib/published-courses-server';
+import {courseAssignmentsEnabled} from '../../lib/course-assignments';
+const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Cursos publicados',robots:{index:false,follow:false}});}
 
@@ -15,14 +17,20 @@ export default async function PublishedCourses(){
  const session=await workspaceUser();if(!session)redirect('/login');
  const courses=await listPublishedCourses();
  const reads=courses?.length?await session.supabase.from('course_lesson_reads').select('version_id,module_index,lesson_index').eq('user_id',session.user.id).in('version_id',courses.map(c=>c.versionId)):null;
+ // Own assignments only (RLS); a failed read hides the badge instead of inventing one.
+ const assigned=courses?.length&&courseAssignmentsEnabled()?await session.supabase.from('organization_course_assignments').select('course_id,due_at').eq('user_id',session.user.id).is('revoked_at',null):null;
+ const dueByCourse=new Map<string,string>();for(const a of assigned?.error?[]:assigned?.data??[]){const prev=dueByCourse.get(a.course_id);if(!prev||a.due_at<prev)dueByCourse.set(a.course_id,a.due_at);}
+ const ordered=courses?[...courses].sort((a,b)=>Number(dueByCourse.has(b.courseId))-Number(dueByCourse.has(a.courseId))):null;
  return <LocalizedContent><main className="wrap published-courses">
   <span className="pill">ACADEMIA</span><h1>Cursos publicados</h1>
   <p>Cursos revisados y aprobados por el equipo académico. Tu avance de lectura es privado. Leer no acredita competencias ni emite certificados.</p>
   {(!courses||reads?.error)&&<p role="alert">No pudimos cargar los cursos. Inténtalo de nuevo.</p>}
   {courses&&!courses.length&&<p className="published-courses-empty">Todavía no hay cursos publicados.</p>}
-  {courses&&!reads?.error&&<div className="grid grid2 published-courses-list">{courses.map(c=>{
+  {ordered&&!reads?.error&&<div className="grid grid2 published-courses-list">{ordered.map(c=>{
    const p=courseProgress(c.content,(reads?.data??[]).filter(r=>r.version_id===c.versionId).map(r=>({module:r.module_index,lesson:r.lesson_index})));
-   return <article className="card published-course-card" key={c.slug}>
+   const due=dueByCourse.get(c.courseId);
+   return <article className="card published-course-card" key={c.slug} data-assigned={due?'true':undefined}>
+    {due&&<span className="pill published-course-assigned">Asignado por tu organización · fecha objetivo {fmt(due)}</span>}
     <h2>{c.content.title}</h2><p className="muted">{c.content.audience}</p><p>{c.content.summary}</p>
     <p className="published-course-meta">{c.content.modules.length} módulos · {p.total} lecciones · {totalMinutes(c.content)} min</p>
     <p className="published-course-progress" data-percent={p.percent}><progress max={100} value={p.percent} aria-label={'Avance de lectura de '+c.content.title}/> {p.read} de {p.total} lecciones leídas</p>

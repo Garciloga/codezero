@@ -27,8 +27,9 @@ begin
   where w.state='published' and w.starts_at between now() and now()+interval '24 hours'
   limit 2000 loop
   v_when:=to_char(r.starts_at at time zone 'America/Mexico_City','DD/MM/YYYY HH24:MI')||' (hora del centro de México)';
+  -- El aviso en la app no admite «#» (restricción de href); el correo sí lleva el ancla del taller.
   v_href:='/workshops#w-'||r.id::text;
-  if public.notify_in_app(r.user_id,'workshop:'||r.id::text||':24h','workshop','Tu taller «'||left(r.title,100)||'» empieza pronto',v_href) is not null then n:=n+1; end if;
+  if public.notify_in_app(r.user_id,'workshop:'||r.id::text||':24h','workshop','Tu taller «'||left(r.title,100)||'» empieza pronto','/workshops') is not null then n:=n+1; end if;
   if p_sender is not null and length(p_sender)>3 and p_app_url ~ '^https://' and r.email is not null and r.email_confirmed_at is not null then
    perform public.notify_email('workshop-mail:'||r.id::text||':'||r.user_id::text||':24h','workshop.reminder','workshop',r.user_id,r.email,p_sender,
     'Recordatorio: '||left(regexp_replace(r.title,'[\r\n]+',' ','g'),100),

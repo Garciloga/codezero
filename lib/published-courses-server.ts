@@ -1,14 +1,14 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
 import {parseCourseContent,type CourseContent} from './course-editorial';
-export type PublishedCourse={slug:string;versionId:string;version:number;publishedAt:string;content:CourseContent};
-type Row={id:string;version:number;content:unknown;updated_at:string;course_drafts:{slug:string;archived_at:string|null}|{slug:string;archived_at:string|null}[]|null};
-const SELECT='id,version,content,updated_at,course_drafts!inner(slug,archived_at)';
+export type PublishedCourse={courseId:string;slug:string;versionId:string;version:number;publishedAt:string;content:CourseContent};
+type Row={id:string;course_id:string;version:number;content:unknown;updated_at:string;course_drafts:{slug:string;archived_at:string|null}|{slug:string;archived_at:string|null}[]|null};
+const SELECT='id,course_id,version,content,updated_at,course_drafts!inner(slug,archived_at)';
 function toCourse(r:Row):PublishedCourse|null{
  const course=Array.isArray(r.course_drafts)?r.course_drafts[0]:r.course_drafts;
  const content=parseCourseContent(r.content);
  // Content is re-validated on read: an invalid stored version is hidden instead of rendered.
- return course&&!course.archived_at&&content?{slug:course.slug,versionId:r.id,version:r.version,publishedAt:r.updated_at,content}:null;
+ return course&&!course.archived_at&&content?{courseId:r.course_id,slug:course.slug,versionId:r.id,version:r.version,publishedAt:r.updated_at,content}:null;
 }
 /** Only the published version of each non-archived course; drafts and reviews never leave the server. */
 export async function listPublishedCourses(){
