@@ -2,6 +2,7 @@ import Foundation
 import LocalAuthentication
 import SwiftUI
 import UIKit
+import UserNotifications
 import WebKit
 
 final class BrowserState: ObservableObject {
@@ -27,8 +28,17 @@ final class BrowserState: ObservableObject {
     }
 
     func mobileSecurityAction(_ url: URL, from webView: WKWebView, userTap: Bool) -> Bool {
-        guard url.scheme == "garciloga", url.host == "security" else { return false }
+        guard url.scheme == "garciloga" else { return false }
         guard userTap, let source = webView.url, WebOrigin.isTrusted(source) else { return true }
+        if url.host == "reminder" && url.path == "/schedule" && source.path == "/mobile" {
+            let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let raw = parts?.queryItems?.first(where: { $0.name == "at" })?.value ?? ""
+            if let milliseconds = Double(raw) {
+                scheduleStudyReminder(milliseconds: milliseconds)
+            }
+            return true
+        }
+        guard url.host == "security" else { return true }
         switch url.path {
         case "/enable":
             authenticate { [weak self] in
@@ -45,6 +55,35 @@ final class BrowserState: ObservableObject {
         default: break
         }
         return true
+    }
+
+    private func scheduleStudyReminder(milliseconds: Double) {
+        let interval = milliseconds / 1000 - Date().timeIntervalSince1970
+        guard interval >= 60, interval <= 30 * 24 * 60 * 60 else {
+            securityMessage = "Elige una fecha entre 1 minuto y 30 días."
+            return
+        }
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
+            guard granted else {
+                DispatchQueue.main.async { self?.securityMessage = "Avisos no autorizados en este dispositivo." }
+                return
+            }
+            let content = UNMutableNotificationContent()
+            content.title = "Garciloga"
+            content.body = "Es momento de continuar tu aprendizaje."
+            content.sound = .default
+            let request = UNNotificationRequest(
+                identifier: "garciloga-study", content: content,
+                trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false))
+            center.add(request) { [weak self] error in
+                DispatchQueue.main.async {
+                    self?.securityMessage = error == nil
+                        ? "Recordatorio local programado."
+                        : "No se pudo programar el recordatorio."
+                }
+            }
+        }
     }
 
     private func authenticate(success: @escaping () -> Void) {
