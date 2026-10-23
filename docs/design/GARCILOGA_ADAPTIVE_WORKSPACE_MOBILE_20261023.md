@@ -224,3 +224,15 @@ La primera versión que salga a producción debe mostrar con claridad qué funci
 2. **Incremento Android:** instalación/debug/release, smoke físico y distribución gradual; cambios incrementales correctivos.
 3. **Incremento iOS:** generar con Xcode, firmar y probar en iPhone antes de distribuir.
 4. **Incrementos nativos/back-end posteriores:** push, entrega de evidencias, widgets con progreso y aprendizaje cifrado sin conexión, con sus pruebas de seguridad respectivas.
+
+
+## Incremento lean M2 · Bandeja de avisos móviles (no push)
+
+- \`app/mobile/mobile-notices.tsx\` añade botón **Consultar avisos** y actualización manual, con \`fetch('/api/notifications', {credentials:'same-origin',cache:'no-store'})\`, aborta peticiones anteriores al refrescar o desmontar, muestra hasta cinco avisos no leídos y enlaza a la bandeja oficial.
+- Reutiliza el endpoint \`GET /api/notifications\` ya protegido por \`workspaceUser\` y RLS. No crea tablas, tokens, permisos nuevos, timers de sondeo ni notificaciones intrusivas; evita gastos de consultas automáticas. No mantiene avisos en \`localStorage\` ni cachés offline.
+- \`lib/mobile-notice-links.ts\` valida de manera independiente cada entrada y admite exclusivamente rutas internas relativas, rechazando esquemas externos, \`//\`, barras invertidas, controles y secuencias de escape problemáticas. Recorta y valida los campos que se muestran; los atributos extra recibidos de la API se descartan.
+- Si \`incomplete\` llega en la API, presenta aviso de fuente no disponible; el usuario puede consultar \`/notifications\`. Sin conexión ofrece error recuperable.
+- \`tests/mobile-notice-links.test.mjs\`: **2/2 pruebas unitarias ejecutadas y aprobadas** con Node 22 (strip types), incluyendo rechazo de vínculos maliciosos y datos no autorizados. Sin E2E.
+- M2 **push remoto** continúa pendiente hasta FCM/APNs, consentimiento, baja y endpoint servidor; esta implementación es exclusivamente **avisos dentro de la app con actualización manual**.
+
+Se mantiene la decisión de lanzar por incrementos con E2E exhaustivos diferidos, pero autenticación, permisos y seguridad de datos no se consideran opcionales.
