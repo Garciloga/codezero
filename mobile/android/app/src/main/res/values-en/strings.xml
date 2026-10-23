@@ -14,4 +14,16 @@
     <string name="share_app_message">Discover Garciloga: %1$s</string>
     <string name="mobile_widget_title">Open Garciloga</string>
     <string name="mobile_widget_subtitle">Your learning in one tap</string>
+    <string name="mobile_bio_requires_android">Android 11 or later is required for device lock.</string>
+    <string name="mobile_bio_already_enabled">Device protection is already enabled.</string>
+    <string name="mobile_bio_enabled">Protection enabled for your next return to Garciloga.</string>
+    <string name="mobile_bio_already_disabled">Device protection is already disabled.</string>
+    <string name="mobile_bio_disabled">Return protection disabled.</string>
+    <string name="mobile_bio_locked">Garciloga locked</string>
+    <string name="mobile_bio_explanation">Verify your identity to return to your activities.</string>
+    <string name="mobile_bio_unlock">Unlock</string>
+    <string name="mobile_bio_configure">Set up biometrics or a device screen lock in settings.</string>
+    <string name="mobile_bio_title">Garciloga protection</string>
+    <string name="mobile_bio_subtitle">Verify your identity</string>
+    <string name="mobile_bio_failed">Could not verify your identity.</string>
 </resources>
