@@ -26,6 +26,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
+        android:id="@+id/widget_subtitle"
         android:text="@string/mobile_widget_subtitle"
         android:textColor="#D8EEE4"
         android:textSize="12sp"/>
