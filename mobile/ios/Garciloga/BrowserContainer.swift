@@ -38,6 +38,10 @@ final class BrowserState: ObservableObject {
             }
             return true
         }
+        if url.host == "share" && url.path == "/public" && source.path == "/mobile" {
+            sharePublicAppLink(from: webView)
+            return true
+        }
         guard url.host == "security" else { return true }
         switch url.path {
         case "/enable":
@@ -55,6 +59,20 @@ final class BrowserState: ObservableObject {
         default: break
         }
         return true
+    }
+
+    private func sharePublicAppLink(from webView: WKWebView) {
+        // Fixed public homepage. Never share cookies, authenticated routes or user details.
+        let sheet = UIActivityViewController(activityItems: [WebOrigin.home], applicationActivities: nil)
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = webView
+            popover.sourceRect = CGRect(x: webView.bounds.midX, y: webView.bounds.midY, width: 1, height: 1)
+        }
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+        var presenter = windows.first(where: { $0.isKeyWindow })?.rootViewController
+        while let presented = presenter?.presentedViewController { presenter = presented }
+        presenter?.present(sheet, animated: true)
     }
 
     private func scheduleStudyReminder(milliseconds: Double) {
