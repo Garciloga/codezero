@@ -18,6 +18,7 @@ targets:
         CFBundleDisplayName: Garciloga
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
+        NSFaceIDUsageDescription: "Garciloga solicita Face ID si eliges proteger el regreso a la aplicación."
         NSCameraUsageDescription: "Garciloga solicita la cámara solo cuando eliges capturar una evidencia o practicar una simulación."
         NSMicrophoneUsageDescription: "Garciloga solicita el micrófono solo si eliges grabar una nota de voz o un video."
         NSAppTransportSecurity:
