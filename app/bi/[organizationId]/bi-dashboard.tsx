@@ -115,7 +115,7 @@ export default function BIDashboard({report,organizationName}:{report:Omit<BIRep
     {!actual.length&&<p>No existen observaciones para este indicador.</p>}
     <details className={styles.seriesDetail}>
      <summary>Consultar datos de la tendencia en tabla</summary>
-     <div className={styles.scroller}>
+     <div className={styles.scroller} role="region" aria-label="Consultar datos de la tendencia en tabla" tabIndex={0}>
       <table>
        <caption>Serie diaria del indicador seleccionado: {measureLabel(metric)}. Fechas UTC; «Sin datos» indica valor desconocido.</caption>
        <thead><tr><th scope="col">Día (UTC)</th><th scope="col">Valor</th><th scope="col">Adopción diaria</th></tr></thead>
