@@ -42,6 +42,10 @@ final class BrowserState: ObservableObject {
             sharePublicAppLink(from: webView)
             return true
         }
+        if url.host == "haptic" && url.path == "/tap" && source.path == "/mobile" {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            return true
+        }
         guard url.host == "security" else { return true }
         switch url.path {
         case "/enable":
