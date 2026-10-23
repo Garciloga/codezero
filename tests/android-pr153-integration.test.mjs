@@ -15,7 +15,7 @@ test("Native PR153 tools are integrated without reintroducing a 48px fixed toolb
  assert.match(main,/Uri\.parse\(it\)\.path == "\/mobile"/);
  assert.match(native,/fun showContextMenu\(anchor: View\) = showMenu\(anchor\)/);
  for(const x of ["find_page","print_page","open_downloads","keep_awake","share_app_title"]){
-  assert.match(native,new RegExp("R\\\\.string\\\\."+x));
+  assert.ok(native.includes("R.string."+x),x);
  }
  assert.match(web,/garciloga:\/\/tools\/menu/);
  assert.doesNotMatch(main,/nativeToolbar\s*=\s*nativeTools\.toolbar\(\)/);
@@ -44,7 +44,7 @@ test("Official vector logos and localized tools are part of the unified PR",()=>
  for(const locale of ["values","values-en","values-fr","values-pt"]){
   const xml=read("mobile/android/app/src/main/res/"+locale+"/strings.xml");
   for(const key of ["android_tools","find_page","print_page","shortcut_continue","shortcut_help"]){
-   assert.match(xml,new RegExp("name=\\""+key+"\\""));
+   assert.ok(xml.includes('name="'+key+'"'),key);
   }
  }
 });
