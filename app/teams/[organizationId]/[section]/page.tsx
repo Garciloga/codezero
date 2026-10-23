@@ -15,6 +15,7 @@ import DraftCourseAssignment from '../../../components/enterprise/draft-course-a
 import {draftCourseAssignmentsEnabled} from '../../../../lib/draft-course-assignment-policy';
 import {workspaceSandboxEnabled} from '../../../../lib/workspace-sandbox';
 import {toolLabsEnabled} from '../../../../lib/tool-labs';
+import {talentCoreEnabled} from '../../../../lib/talent-core';
 const actions: Record<string, string> = {
   organization_created: "Organización creada",
   membership_updated: "Puesto y jerarquía actualizados",
@@ -363,6 +364,15 @@ export default async function TeamSection({
                 </form>
               </section>
             ))}
+        {section === "tasks" && talentCoreEnabled() && (
+          <nav className="card" aria-label="Mi desarrollo">
+            <Link className="btn secondary" href={`/teams/${org}/schedule`}>Mis sesiones</Link>{" "}
+            <Link className="btn secondary" href={`/teams/${org}/compliance`}>Formación obligatoria</Link>{" "}
+            <Link className="btn secondary" href={`/teams/${org}/projects`}>Proyectos internos</Link>{" "}
+            <Link className="btn secondary" href={`/teams/${org}/credentials`}>Mis credenciales</Link>{" "}
+            <Link className="btn secondary" href={`/teams/${org}/passport`}>Skill Passport</Link>
+          </nav>
+        )}
         {section === "tasks" && (
           <section className="card">
             {!own?.tasks.length ? (

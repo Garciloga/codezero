@@ -1,6 +1,6 @@
 # RV-3 · Núcleo empresarial y desarrollo del talento interno
 
-**Corte:** 2026-10-23. **Rama:** `ccr-72b1c6b9-92b151`. **Estado:** código en rama, **sin desplegar** y sin migración aplicada. Despliegue solo cuando el propietario diga «despliega todo».
+**Corte:** 2026-10-23. **Rama:** `ccr-72b1c6b9-92b151`. **Estado:** las 10 iniciativas EXP-ENT con código (5 previas + 5 en esta rama), en rama, **sin desplegar** y sin migración aplicada. Despliegue solo cuando el propietario diga «despliega todo».
 **Fuente:** Notion, «Roadmap visual RV-1 a RV-6 · avance real y guía Codex» (bloque RV-3, EXP-ENT-01…10).
 
 ## Matriz de reconciliación
@@ -14,8 +14,8 @@
 | ENT-05 | Internal Projects | **No existía** | **Nuevo**: `/teams/[org]/projects` |
 | ENT-06 | Partner Academy | Miembros partner y academias B3.3/B3.7 | Sin cambio; partners excluidos de requisitos y proyectos |
 | ENT-07 | Learning Impact | Estudios de impacto B3.8 | Sin cambio |
-| ENT-08 | Garciloga Connect | API de empresa 5.4 (flag) | Pendiente (RV-6 / EXP-GRW-01) |
-| ENT-09 | Skill Passport | Pasaporte profesional / portafolio | Pendiente de credenciales verificables exportables |
+| ENT-08 | Garciloga Connect | API de empresa 5.4 (flag) e importación de personas | **Nuevo**: `/teams/[org]/connect` (Slack/Teams) y feed ICS en la agenda |
+| ENT-09 | Skill Passport | Pasaporte profesional / portafolio | **Nuevo**: `/teams/[org]/passport` y vista pública `/passport/[token]` con QR |
 | ENT-10 | Diferenciación por perfil | Roles y RLS existentes | Aplicado en las tres vistas nuevas |
 
 ## Qué hace el código nuevo
@@ -24,6 +24,15 @@
 - **Compliance Center (ENT-04):** requisitos por rol y/o puesto ligados a una credencial interna de la misma empresa, con días de plazo. Estado: Cumple, Por vencer, En plazo, Vencido. Aviso mensual idempotente a quien está vencido (tarea `compliance.reminders`, creada **apagada**). Texto explícito: no equivale a cumplimiento legal.
 - **Internal Projects (ENT-05):** proyectos voluntarios con lugares, horas y habilidades. Solo empleados se postulan a sí mismos; decide y evalúa una persona distinta (responsable, gestor o owner/admin); evaluación exige evidencia previa. Separado de vacantes externas; no cambia puesto ni sueldo.
 - Todo detrás de `GARCILOGA_TALENT_CORE_ENABLED=1` (fail-closed: 404 sin el flag). `authenticated` solo lee por RLS; escrituras solo vía funciones `service_role` con auditoría.
+
+- **Skill Passport (ENT-09):** la persona titular elige credenciales vigentes y proyectos evaluados «Cumple», con vigencia de 7 a 365 días, revocación y contador de consultas. Solo se guarda el hash SHA-256 del enlace. La vista pública calcula el estado en vivo (vigente, vencida, revocada, renovada), muestra QR y nunca expone notas de evidencia ni evaluaciones textuales.
+- **Garciloga Connect (ENT-08):** owner/admin autoriza un webhook entrante de Slack o Teams con consentimiento explícito, eligiendo eventos (nuevas sesiones, nuevos proyectos, resumen semanal agregado de cumplimiento). Lista blanca de dominios en SQL y en el runner (sin redirecciones), mensajes sin nombres, bitácora de cada entrega, límite de 5 conectores y revocación inmediata. La URL del webhook no es legible por clientes.
+- **Calendario:** feed ICS privado de solo lectura por persona (Google/Outlook/Apple), rotable y revocable; Garciloga no lee calendarios.
+
+## Fuera del alcance de código (dependencias externas)
+
+- Conectores bidireccionales con CRM/HRIS específicos (Salesforce, HubSpot, Workday, BambooHR), SSO y SCIM: requieren aplicaciones OAuth y credenciales de cada proveedor contratadas por la organización; quedan en RV-6 (EXP-GRW-01). La carga masiva de personas existente (`/teams/[org]/import`) cubre el alta desde exportaciones de RR. HH.
+- Certificación con sesiones reales (E2E autenticado en preview, Android físico) y aplicación de migraciones: requieren desplegar, en espera de la orden «despliega todo».
 
 ## Pruebas
 

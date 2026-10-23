@@ -3,9 +3,10 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {isUuid,trustedWorkspaceMutation,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
+import {newToken,parseConnectorForm,passportDays,tokenHash} from '../../../../lib/passport-connect';
 import {parseLocal,parseProjectForm,parseRequirementForm,parseSessionForm,talentCoreEnabled,talentError} from '../../../../lib/talent-core';
 
-const SECTIONS:Record<string,string>={compliance:'compliance',schedule:'schedule',projects:'projects'};
+const SECTIONS:Record<string,string>={compliance:'compliance',schedule:'schedule',projects:'projects',passport:'passport',connect:'connect',calendar:'schedule'};
 const opt=(v:FormDataEntryValue|null)=>{const s=String(v??'');return isUuid(s)?s:null;};
 /** RV-3 (EXP-ENT-03/04/05): compliance, training schedule and internal projects. Rules are enforced again in SQL. */
 export async function POST(req:Request){
@@ -70,6 +71,26 @@ export async function POST(req:Request){
    if(!p||!u||!['accept','decline','withdraw','evidence','evaluate'].includes(step))return new Response(null,{status:400});
    const text=String(form.get('text')??'').trim().slice(0,2000),ev=String(form.get('evaluation')??'');
    return run('update_internal_participation',{p_project:p,p_user:u,p_action:step,p_text:text||null,p_evaluation:ev||null});
+  }
+  case 'passport.create':{
+   const title=String(form.get('title')??'').trim(),days=passportDays(form.get('days'));
+   const awards=form.getAll('award_id').map(String).filter(isUuid),projects=form.getAll('project_id').map(String).filter(isUuid);
+   if(title.length<3||title.length>120||!days||!awards.length&&!projects.length||awards.length>50||projects.length>50)return back({error:'INVALID_INPUT'});
+   const token=newToken();
+   const {error}=await admin.rpc('create_skill_passport',{p_org:org,p_user:actor,p_hash:tokenHash(token),p_title:title,p_awards:awards,p_projects:projects,p_days:days});
+   return error?back({error:talentError(error)}):back({done:action,link:token});
+  }
+  case 'passport.revoke':{const id2=id('passport_id');if(!id2)return new Response(null,{status:400});const {error}=await admin.rpc('revoke_skill_passport',{p_org:org,p_user:actor,p_passport:id2});return error?back({error:talentError(error)}):back({done:action});}
+  case 'connect.define':{
+   const x=parseConnectorForm({provider:form.get('provider'),label:form.get('label'),url:form.get('webhook_url'),events:form.getAll('event')});
+   if(!x||form.get('consent')!=='1')return back({error:'INVALID_INPUT'});
+   return run('define_connector',{p_provider:x.provider,p_label:x.label,p_url:x.url,p_events:x.events});
+  }
+  case 'connect.revoke':{const c=id('connector_id');if(!c)return new Response(null,{status:400});return run('revoke_connector',{p_connector:c});}
+  case 'calendar.rotate':case 'calendar.revoke':{
+   const token=action==='calendar.rotate'?newToken():null;
+   const {error}=await admin.rpc('rotate_calendar_feed',{p_org:org,p_user:actor,p_hash:token?tokenHash(token):null});
+   return error?back({error:talentError(error)}):back(token?{done:action,feed:token}:{done:action});
   }
  }
  return new Response(null,{status:400});

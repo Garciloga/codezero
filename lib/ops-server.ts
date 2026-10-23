@@ -3,6 +3,7 @@ import {createAdminSupabase} from './admin';
 import {consumeRateLimit} from './rate-limit';
 import {JOB_PROVIDERS,PROVIDER_LIMITS,retryableStatus,render,type JobKind} from './ops';
 import {runFinanceDaily} from './finance-daily';
+import {allowedWebhook,webhookBody,type Provider} from './passport-connect';
 type Admin=ReturnType<typeof createAdminSupabase>;
 type Job={id:string;kind:JobKind;lease:string;attempts:number;max_attempts:number;payload:Record<string,unknown>};
 export type JobResult={ok:true;result?:Record<string,unknown>}|{ok:false;error:string;retryable:boolean};
@@ -26,12 +27,30 @@ export async function dispatchNotifications(admin:Admin,fetcher:typeof fetch=fet
  }
  return {sent,failed};
 }
+export async function deliverConnector(admin:Admin,payload:Record<string,unknown>,fetcher:typeof fetch=fetch):Promise<JobResult>{
+ const id=String(payload.connector??''),event=String(payload.event??''),text=String(payload.text??'').slice(0,500),href=String(payload.href??'/');
+ const c=await admin.from('organization_connectors').select('id,provider,webhook_url,revoked_at').eq('id',id).maybeSingle();
+ if(c.error)return {ok:false,error:'CONNECTOR_UNAVAILABLE',retryable:true};
+ const log=(status:string,http:number|null,detail:string|null)=>admin.rpc('record_connector_delivery',{p_connector:id,p_event:event,p_status:status,p_http:http,p_detail:detail});
+ if(!c.data)return {ok:true,result:{skipped:'MISSING'}};
+ if(c.data.revoked_at||!allowedWebhook(c.data.provider,c.data.webhook_url)){await log('skipped',null,c.data.revoked_at?'REVOKED':'HOST_NOT_ALLOWED');return {ok:true,result:{skipped:true}};}
+ const link=new URL(href.startsWith('/')?href:'/',process.env.NEXT_PUBLIC_APP_URL??'https://codezero-nine.vercel.app').toString();
+ let status=0;
+ try{await spend('connect');const res=await fetcher(c.data.webhook_url,{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},body:JSON.stringify(webhookBody(c.data.provider as Provider,text,link)),signal:AbortSignal.timeout(10000)});status=res.status;}
+ catch(e){if(e instanceof ProviderBusy)throw e;await log('failed',null,'TIMEOUT');return {ok:false,error:'CONNECT_TIMEOUT',retryable:true};}
+ if(status>=200&&status<300){await log('sent',status,null);return {ok:true,result:{status}};}
+ await log('failed',status,'HTTP_'+status);
+ return {ok:false,error:'CONNECT_HTTP_'+status,retryable:retryableStatus(status)};
+}
 const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
  'notify.dispatch':async admin=>{const r=await dispatchNotifications(admin);return {ok:true,result:r};},
  // B3.5: in-app reminders 30 days before an internal credential expires; idempotent per award.
  'credentials.reminders':async admin=>{const r=await admin.rpc('credential_expiry_reminders');return r.error?{ok:false,error:'CREDENTIAL_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
  // RV-3 EXP-ENT-04: monthly in-app reminder per overdue compliance requirement; schedule ships disabled.
  'compliance.reminders':async admin=>{const r=await admin.rpc('compliance_overdue_reminders');return r.error?{ok:false,error:'COMPLIANCE_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
+ // RV-3 EXP-ENT-08: one webhook post per queued event; revoked or non-allowlisted connectors are skipped and logged.
+ 'connect.deliver':async(admin,job)=>deliverConnector(admin,job.payload),
+ 'connect.digest':async admin=>{const r=await admin.rpc('compliance_connect_digest');return r.error?{ok:false,error:'CONNECT_DIGEST_FAILED',retryable:true}:{ok:true,result:{queued:r.data as number}};},
  'finance.daily':async admin=>{const r=await runFinanceDaily(admin);return r.failed?{ok:false,error:'STEP_FAILED:'+r.failedSteps.join(','),retryable:true}:{ok:true,result:r.out};}
 };
 /** One runner pass: enqueue due schedules, then run claimed jobs within a time budget. */

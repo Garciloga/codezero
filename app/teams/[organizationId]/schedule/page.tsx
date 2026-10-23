@@ -5,10 +5,11 @@ import TzField from '../../../components/enterprise/tz-field';
 import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {organizationView} from '../../../../lib/organization-server';
+import {validToken} from '../../../../lib/passport-connect';
 import {MANAGER_ROLES,TALENT_ERRORS,conflicts,talentCoreEnabled} from '../../../../lib/talent-core';
 export const dynamic='force-dynamic';
 const DONE:Record<string,string>={'schedule.create':'Sesión programada.','schedule.move':'Sesión reprogramada; avisamos a las personas inscritas.','schedule.cancel':'Sesión cancelada; avisamos a las personas inscritas.',
- 'schedule.enroll':'Persona inscrita y avisada.','schedule.status':'Estado actualizado.','schedule.unavailable':'Disponibilidad actualizada.'};
+ 'schedule.enroll':'Persona inscrita y avisada.','schedule.status':'Estado actualizado.','schedule.unavailable':'Disponibilidad actualizada.','calendar.rotate':'Nuevo enlace de calendario creado; el anterior dejó de funcionar.','calendar.revoke':'Enlace de calendario desactivado.'};
 const ENROLL:Record<string,string>={enrolled:'Inscrita',attended:'Asistió',absent:'No asistió',withdrawn:'Retirada'};
 const fmt=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
 type Session={id:string;title:string;starts_at:string;ends_at:string;location:string|null;capacity:number;status:string;created_by:string;facilitator_id:string|null};
@@ -45,6 +46,9 @@ export default async function Schedule({params,searchParams}:{params:Promise<{or
   {q.error&&<p role="alert">{TALENT_ERRORS[q.error]??TALENT_ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
   <section className="card"><h2>Mis sesiones</h2>{mine.length?<ul>{mine.map(({e,s})=><li key={e.session_id}><strong>{s!.title}</strong> · {fmt(s!.starts_at)}{s!.location?` · ${s!.location}`:''} · {s!.status==='cancelled'?'Cancelada':ENROLL[e.status]}
    {e.status==='enrolled'&&s!.status==='scheduled'&&Date.parse(s!.starts_at)>now&&<form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'schedule.status',session_id:s!.id,user_id:uid,status:'withdrawn'})} <button className="btn secondary">Retirarme</button></form>}</li>)}</ul>:<p>No tienes sesiones programadas.</p>}</section>
+  <section className="card"><h2>Mi calendario</h2><p className="muted">Suscribe tu calendario (Google, Outlook, Apple) a tus sesiones de formación con un enlace privado de solo lectura. Garciloga no accede a tu calendario.</p>
+   {validToken(q.feed)&&<p role="status">Copia este enlace ahora; no se mostrará otra vez: <code style={{wordBreak:'break-all'}}>{new URL(`/api/calendar/${q.feed}.ics`,process.env.NEXT_PUBLIC_APP_URL??'https://codezero-nine.vercel.app').toString()}</code></p>}
+   <form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'calendar.rotate'})}<button className="btn secondary">Crear o renovar enlace</button></form> <form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'calendar.revoke'})}<button className="btn secondary">Desactivar enlace</button></form></section>
   <section className="card"><h2>Mi disponibilidad</h2><p className="muted">Declara vacaciones, guardias o periodos en los que no puedes asistir. Tu gestor solo ve el periodo y la nota.</p>
    {(unavail.data??[]).filter(u=>u.user_id===uid).map(u=><p key={u.id}>{fmt(u.starts_at)} → {fmt(u.ends_at)}{u.note?` · ${u.note}`:''} <form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'schedule.unavailable',remove_id:u.id})}<button className="btn secondary">Quitar</button></form></p>)}
    <form method="post" action="/api/teams/talent">{hidden({action:'schedule.unavailable'})}<TzField/>
