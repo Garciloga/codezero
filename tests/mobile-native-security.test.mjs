@@ -34,29 +34,29 @@ test("Android microphone only grants audio capture inside the trusted mobile rou
 test("Android camera is restricted to trusted /mobile and single video resource",()=>{
  const main=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
  const manifest=read("mobile/android/app/src/main/AndroidManifest.xml");
- assert.match(main,/PermissionRequest\\.RESOURCE_VIDEO_CAPTURE/);
- assert.match(main,/trustedCameraRequest\\(request\\)/);
- assert.match(main,/isTrustedMobileCaptureOrigin\\(request\\)/);
- assert.match(main,/visible\\.path == "\\/mobile"/);
- assert.match(main,/requestPermissions\\(arrayOf\\(Manifest\\.permission\\.CAMERA\\)/);
+ assert.match(main,/PermissionRequest\.RESOURCE_VIDEO_CAPTURE/);
+ assert.match(main,/trustedCameraRequest\(request\)/);
+ assert.match(main,/isTrustedMobileCaptureOrigin\(request\)/);
+ assert.match(main,/visible\.path == "\/mobile"/);
+ assert.match(main,/requestPermissions\(arrayOf\(Manifest\.permission\.CAMERA\)/);
  assert.match(main,/CAMERA_PERMISSION_REQUEST/);
- assert.match(manifest,/android\\.permission\\.CAMERA/);
- assert.match(manifest,/android\\.hardware\\.camera\\.any" android:required="false"/);
- assert.doesNotMatch(main,/request\\.grant\\(request\\.resources\\)/);
+ assert.match(manifest,/android\.permission\.CAMERA/);
+ assert.match(manifest,/android\.hardware\.camera\.any" android:required="false"/);
+ assert.doesNotMatch(main,/request\.grant\(request\.resources\)/);
 });
 
 test("Live QR capture is opt-in, bounded, local, and cleaned up",()=>{
  const web=read("app/mobile/mobile-toolkit.tsx");
  assert.match(web,/async function scanQRLive/);
- assert.match(web,/getUserMedia\\(\\{video:/);
+ assert.match(web,/getUserMedia\(\{video:/);
  assert.match(web,/audio:false/);
- assert.match(web,/function stopQR\\(\\)/);
- assert.match(web,/qrStreamRef\\.current\\?\\.getTracks\\(\\)/);
+ assert.match(web,/function stopQR\(\)/);
+ assert.match(web,/qrStreamRef\.current\?\.getTracks\(\)/);
  assert.match(web,/visibilitychange/);
- assert.match(web,/clearTimeout\\(qrTimerRef\\.current\\)/);
- assert.match(web,/stopQR\\(\\);/);
- assert.match(web,/code\\.rawValue\\.slice\\(0,2000\\)/);
- assert.doesNotMatch(web,/location\\.href\\s*=\\s*code/);
+ assert.match(web,/clearTimeout\(qrTimerRef\.current\)/);
+ assert.match(web,/stopQR\(\);/);
+ assert.match(web,/code\.rawValue\.slice\(0,2000\)/);
+ assert.doesNotMatch(web,/location\.href\s*=\s*code/);
  assert.match(web,/Seleccionar fotografía/);
 });
 
