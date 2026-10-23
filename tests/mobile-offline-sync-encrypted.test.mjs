@@ -2,6 +2,8 @@ import {test,beforeEach} from "node:test";
 import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
 import {EMPTY_PRACTICE_PROGRESS} from "../lib/practice-progress.ts";
+import {PRACTICE_ACTIVITIES} from "../lib/practice-learning.ts";
+const firstId=PRACTICE_ACTIVITIES[0].id,secondId=PRACTICE_ACTIVITIES[1].id;
 import {queueOffline,readPending,clearPending,discardOfflineSync,flushPending} from "../lib/mobile-sync-queue.ts";
 import {IDBFactory} from "fake-indexeddb";
 const A="00000000-0000-4000-8000-000000000001";
@@ -13,7 +15,7 @@ const raw=async(accountId)=>{
  finally{db.close()}
 };
 test("queued private self-practice is AES-GCM ciphertext, not readable JSON",async()=>{
- const progress={...EMPTY_PRACTICE_PROGRESS,passed:["support-case-1"]};
+ const progress={...EMPTY_PRACTICE_PROGRESS,passed:[firstId]};
  const item=await queueOffline(A,4,progress);
  assert.match(item.mutationId,/^[A-Za-z0-9_-]{16,64}$/);
  const saved=await raw(A);
@@ -21,7 +23,7 @@ test("queued private self-practice is AES-GCM ciphertext, not readable JSON",asy
  assert.equal(saved.progress,undefined);
  assert.equal(saved.mutationId,undefined);
  assert.equal(saved.baseRevision,undefined);
- assert.equal(JSON.stringify(saved).includes("support-case-1"),false);
+ assert.equal(JSON.stringify(saved).includes(firstId),false);
  assert.ok(saved.ciphertext.length>50);
  assert.deepEqual((await readPending(A)).progress,progress);
  assert.equal(await readPending(B),null);
@@ -29,7 +31,7 @@ test("queued private self-practice is AES-GCM ciphertext, not readable JSON",asy
 test("new offline edits rotate ciphertext, preserve original revision, and only clear matching id",async()=>{
  const p={...EMPTY_PRACTICE_PROGRESS};
  const first=await queueOffline(A,5,p),raw1=await raw(A);
- const second=await queueOffline(A,8,{...p,passed:["case-b"]}),raw2=await raw(A);
+ const second=await queueOffline(A,8,{...p,passed:[secondId]}),raw2=await raw(A);
  assert.equal(second.baseRevision,5);
  assert.notEqual(first.mutationId,second.mutationId);
  assert.notEqual(raw1.iv,raw2.iv);
@@ -47,7 +49,7 @@ test("tampering with encrypted payload fails closed and discard purges the key",
  assert.equal(await readPending(A),null);
 });
 test("sync repeats safely after network failure and only removes ciphertext on confirmed success",async()=>{
- const p={...EMPTY_PRACTICE_PROGRESS,passed:["case-x"]};
+ const p={...EMPTY_PRACTICE_PROGRESS,passed:[firstId]};
  const item=await queueOffline(A,3,p);
  const original=globalThis.fetch;
  try{
