@@ -296,3 +296,19 @@ Se mantiene la decisión de lanzar por incrementos con E2E exhaustivos diferidos
 **Evidencia de este incremento**: \`node --test tests/mobile-adaptive-workspace.test.mjs\` → **4/4 PASS** en Vercel Sandbox aislado, sin E2E. Esta es validación estructural; falta comprobación real con TalkBack, VoiceOver y anchuras 320/360/390/412 px. No se ejecutó \`npm run typecheck\` del checkout completo en esta ejecución.
 
 **Estado general sin cambios**: PR #220 Draft, sin fusionar/desplegar; siguen faltando push remotas FCM/APNs, entrega formal y protegida de evidencias, widgets privados dinámicos, sincronización académica offline y compilación iOS con Xcode. Se mantienen gates mínimos críticos, con E2E amplios diferidos por decisión del propietario.
+
+
+## Segundo checkpoint 23 octubre · Accesibilidad y háptica (PR #220)
+
+**Accesibilidad de Adaptive Workspace:** se retiró el reordenamiento CSS visual que no coincidía con el DOM y se sustituyó por atajos destacados accesibles y verdaderamente enfocables a \`#mission-title\` o \`#gx-home-overview\`. Los destinos reservan margen para cabecera flotante/safe-area. Configuración disponible en ES/EN/PT/FR. \`tests/mobile-adaptive-workspace.test.mjs\` **4/4 PASS** en ejecución aislada, todavía sin lector de pantalla físico.
+
+**M11, equivalencia nativa básica añadida:** \`garciloga://haptic/tap\` se muestra únicamente tras activar la casilla de respuesta táctil en \`/mobile\`. Android \`MainActivity\` requiere \`request.hasGesture()\` y origen actual HTTPS propio en \`/mobile\` antes de llamar a \`performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)\`. iOS \`BrowserContainer\` requiere enlace explícito del usuario desde origen de confianza y \`/mobile\`, y utiliza \`UIImpactFeedbackGenerator(style:.light)\`. Los navegadores compatibles mantienen \`navigator.vibrate\` como alternativa al interactuar. No es una capa háptica universal en todos los controles; depende del soporte y configuración del teléfono.
+
+**Verificación de este corte**:
+- \`node --test tests/mobile-haptics.test.mjs\` → **3/3 PASS**, validación estructural de permisos, origen y opt-in.
+- \`gradle :app:assembleDebug :app:lintDebug --offline --no-daemon\` → **BUILD SUCCESSFUL** (53 segundos en sandbox con dependencias Android preinstaladas), **10 advertencias** de Lint; SHA-256 del APK debug de esta compilación: \`170c89e50218b07d21554292b7b5f0dec608583ec3302bb274037cb57e26883c\`.
+- iOS quedó con Swift actualizado **sin xcodebuild ni prueba real**; no se publicó ninguna versión ni APK.
+- La batería integral de Next.js/TypeScript y la prueba de instalación física **no se ejecutaron en este corte**. No atribuir resultados generales previos a los cambios recién añadidos.
+
+### Puertas abiertas
+M2 notificaciones push remotas con proveedor/credenciales, M3 entrega de evidencia académica en servidor, M7 widgets privados dinámicos, M10 sincronización académica idempotente/offline, Xcode y QA mínimo físico siguen pendientes. La reducción acordada de E2E **no exime** controles básicos de autenticación/RLS, privacidad, permiso de cámara/micrófono, pagos y apertura de app. \`PR #220\` continúa DRAFT sin fusión, producción o distribución.
