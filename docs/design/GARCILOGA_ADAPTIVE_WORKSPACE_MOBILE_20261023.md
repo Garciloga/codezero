@@ -126,3 +126,17 @@ En Vercel Sandbox con acceso a red denegado, copia del código de la rama sobre 
 6. Reconciliación de PR nativos #153 y #185, accesibilidad del orden de lectura en Adaptive Workspace, QA físico Android 17 y iPhone, CI y aprobación antes de Zona #76.
 
 No se han modificado Stripe Live, pagos ni permisos de Supabase productivo.
+
+
+## Certificación reproducida tras recuperación del sandbox · HEAD Android 1.1.1
+
+**Entorno:** sandbox aislado con red denegada, sin secretos de producción, JDK 17 y Android SDK 36 con dependencias de Gradle en caché. Copia del código `mobile/android` de PR #220 sobre el workspace de compilación preexistente; se eliminaron los dos archivos adicionales `NativeTools.kt` y `shortcuts.xml` de otro borrador que no pertenecen a la rama. No se modificó el repositorio remoto fuera del PR.
+
+- `node --test tests/mobile-adaptive-workspace.test.mjs tests/mobile-toolkit-contract.test.mjs tests/mobile-native-security.test.mjs`: **13 pruebas aprobadas, 0 fallidas**.
+- `gradle :app:assembleDebug :app:lintDebug --offline --no-daemon`: **BUILD SUCCESSFUL**, 48 tareas (27 ejecutadas, 21 ya actualizadas).
+- APK generado solo para QA local: **Android 1.1.1 / versionCode 8**, aproximadamente 877 KB; SHA-256 `4b4ac8b505b04a7d54b3aca2b80a43b20d3a589ecc849d01f810b39d60e74b5f`. La firma es de depuración; **no está certificado ni publicado**.
+- Lint: sin errores bloqueantes en la tarea, se observaron **13 advertencias** en el informe (incluidas cadenas sin traducir de la puerta biométrica y compatibilidad de APIs antiguas); deben revisarse antes de distribución comercial.
+- CI de GitHub y su cobertura integral **no sustituidos** por esta ejecución. `npm run typecheck`, pruebas E2E web, compilación iOS con Xcode y pruebas en teléfonos reales todavía no ejecutadas en este corte.
+- El SHA del APK de arriba pertenece únicamente a la última compilación reproducida de esta sesión, no a una futura fusión de PR #153/#185.
+
+**Prioridad próxima:** corregir advertencias de localización Android; completar M2 push remoto y M10 offline privado seguro mediante servicios autorizados; hacer QA móvil real en Android/iOS y confirmar que todos los controles de densidad respeten accesibilidad. No activar cobros ni lanzar.
