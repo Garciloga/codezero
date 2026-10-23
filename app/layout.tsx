@@ -30,6 +30,8 @@ import ServiceWorkerRegister from './components/service-worker-register';
 import localFont from "next/font/local";
 import {PWA_STARTUP_IMAGES} from "../lib/pwa-startup";
 import {roleTrainingEnabled} from '../lib/role-training-policy';
+import {workshopsEnabled} from '../lib/workshops';
+import {publishedCoursesEnabled} from '../lib/published-courses';
 const inter = localFont({
   src: [
     {path: "../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2", weight: "400", style: "normal"},
@@ -110,7 +112,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
-        <VivoShell operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
+        <VivoShell operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
       </LanguageProvider>
       </body>
     </html>

@@ -59,6 +59,7 @@ export default function VivoShell({
   selected,
   authenticated,
   roleTrainingActive=false,
+  academyLinks={workshops:false,courses:false},
   avatarVersion,
   userId,
   operatorRole,
@@ -71,6 +72,7 @@ export default function VivoShell({
   selected: string | null;
   authenticated: boolean;
   roleTrainingActive?:boolean;
+  academyLinks?:{workshops:boolean;courses:boolean};
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -170,6 +172,8 @@ export default function VivoShell({
         ...(org ? [["Mis tareas", base + "/tasks", "task"]] : []),
         ["Mis competencias", "/competencies", "learning"],
         ...(roleTrainingActive?[["Mapa de carrera", "/role-training/career-map"+(org?"?organization_id="+org.organization_id:""), "learning"],["Formación por puesto", "/role-training"+(org?"?organization_id="+org.organization_id:""), "learning"],...(org?[["Revisar proyectos", "/role-training/review?organization_id="+org.organization_id, "task"]]:[])]:[]),
+        ...(academyLinks.courses?[["Cursos publicados", "/courses", "learning"]]:[]),
+        ...(academyLinks.workshops?[["Talleres guiados", "/workshops", "people"]]:[]),
         ["Mis certificados", "/certificates", "certificate"],
         ["Comunidad", "/community", "people"],
         ["Mentorías", "/mentoring", "people"],

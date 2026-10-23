@@ -1,0 +1,33 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import LocalizedContent from '../components/localization/server';
+import {translatedMetadata} from '../../lib/localization/metadata';
+import {workspaceUser} from '../../lib/workspace-server';
+import {totalMinutes} from '../../lib/course-editorial';
+import {courseProgress,publishedCoursesEnabled} from '../../lib/published-courses';
+import {listPublishedCourses} from '../../lib/published-courses-server';
+export const dynamic='force-dynamic';
+export async function generateMetadata(){return translatedMetadata({title:'Cursos publicados',robots:{index:false,follow:false}});}
+
+/** AC-07 · Catálogo de cursos aprobados y publicados por el equipo académico (versión vigente). */
+export default async function PublishedCourses(){
+ if(!publishedCoursesEnabled())notFound();
+ const session=await workspaceUser();if(!session)redirect('/login');
+ const courses=await listPublishedCourses();
+ const reads=courses?.length?await session.supabase.from('course_lesson_reads').select('version_id,module_index,lesson_index').eq('user_id',session.user.id).in('version_id',courses.map(c=>c.versionId)):null;
+ return <LocalizedContent><main className="wrap published-courses">
+  <span className="pill">ACADEMIA</span><h1>Cursos publicados</h1>
+  <p>Cursos revisados y aprobados por el equipo académico. Tu avance de lectura es privado. Leer no acredita competencias ni emite certificados.</p>
+  {(!courses||reads?.error)&&<p role="alert">No pudimos cargar los cursos. Inténtalo de nuevo.</p>}
+  {courses&&!courses.length&&<p className="published-courses-empty">Todavía no hay cursos publicados.</p>}
+  {courses&&!reads?.error&&<div className="grid grid2 published-courses-list">{courses.map(c=>{
+   const p=courseProgress(c.content,(reads?.data??[]).filter(r=>r.version_id===c.versionId).map(r=>({module:r.module_index,lesson:r.lesson_index})));
+   return <article className="card published-course-card" key={c.slug}>
+    <h2>{c.content.title}</h2><p className="muted">{c.content.audience}</p><p>{c.content.summary}</p>
+    <p className="published-course-meta">{c.content.modules.length} módulos · {p.total} lecciones · {totalMinutes(c.content)} min</p>
+    <p className="published-course-progress" data-percent={p.percent}><progress max={100} value={p.percent} aria-label={'Avance de lectura de '+c.content.title}/> {p.read} de {p.total} lecciones leídas</p>
+    <Link prefetch={false} className="btn" href={'/courses/'+c.slug+(p.next&&p.read?'?m='+p.next.module+'&l='+p.next.lesson:'')}>{p.read===0?'Empezar':p.next?'Continuar':'Repasar'}</Link>
+   </article>;})}</div>}
+  <p><Link className="btn secondary" href="/inicio">Volver a Mi Garciloga</Link></p>
+ </main></LocalizedContent>;
+}
