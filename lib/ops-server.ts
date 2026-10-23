@@ -3,6 +3,7 @@ import {createAdminSupabase} from './admin';
 import {consumeRateLimit} from './rate-limit';
 import {JOB_PROVIDERS,PROVIDER_LIMITS,retryableStatus,render,type JobKind} from './ops';
 import {runFinanceDaily} from './finance-daily';
+import {workshopsEnabled} from './workshops';
 import {dispatchMobilePush} from './mobile-push-server';
 import {purgeExpiredEvidence} from './mobile-evidence-server';
 type Admin=ReturnType<typeof createAdminSupabase>;
@@ -36,6 +37,11 @@ const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
  'push.dispatch':async admin=>{const r=await dispatchMobilePush(admin);return {ok:true,result:r};},
  // PR #220 · M3/M12: expired or withdrawn mobile evidence leaves private storage.
  'evidence.retention':async admin=>{const r=await purgeExpiredEvidence(admin);return {ok:true,result:r};},
+ // AC-08: 24 h workshop reminders (in-app + email queue); idempotent per person.
+ 'workshops.reminders':async admin=>{if(!workshopsEnabled())return {ok:true,result:{skipped:'WORKSHOPS_DISABLED'}};
+  const sender=process.env.CODEZERO_NOTIFY_FROM??process.env.CODEZERO_INVITATION_FROM??null,app=process.env.NEXT_PUBLIC_APP_URL??null;
+  const r=await admin.rpc('workshop_reminders',{p_sender:sender&&!/[\r\n]/.test(sender)?sender:null,p_app_url:app});
+  return r.error?{ok:false,error:'WORKSHOP_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
  'finance.daily':async admin=>{const r=await runFinanceDaily(admin);return r.failed?{ok:false,error:'STEP_FAILED:'+r.failedSteps.join(','),retryable:true}:{ok:true,result:r.out};}
 };
 /** One runner pass: enqueue due schedules, then run claimed jobs within a time budget. */
