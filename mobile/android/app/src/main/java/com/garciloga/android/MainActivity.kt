@@ -71,6 +71,7 @@ class MainActivity : Activity() {
     private var isMainFrameUnavailable = false
     private var fileResult: ValueCallback<Array<Uri>>? = null
     private var pendingAudioPermission: PermissionRequest? = null
+    private var pendingReminderAt: Long? = null
     private var systemBack: OnBackInvokedCallback? = null
     private var topScrim: View? = null
     private var bottomScrim: View? = null
@@ -100,6 +101,7 @@ class MainActivity : Activity() {
     companion object {
         private const val FILE_PICKER_REQUEST = 4102
         private const val AUDIO_PERMISSION_REQUEST = 4217
+        private const val NOTIFICATION_PERMISSION_REQUEST = 4218
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -257,12 +259,18 @@ class MainActivity : Activity() {
                 if (!request.isForMainFrame) return false
                 // Only direct taps inside the trusted web surface may alter native privacy.
                 if (request.url.scheme == "garciloga") {
-                    if (request.hasGesture() && browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true &&
-                        request.url.host == "security") {
+                    val trustedTap = request.hasGesture() &&
+                        browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true
+                    if (trustedTap && request.url.host == "security") {
                         when (request.url.path) {
                             "/enable" -> biometricGate.enable()
                             "/disable" -> biometricGate.disable()
                         }
+                    } else if (trustedTap && request.url.host == "reminder" &&
+                        request.url.path == "/schedule" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        val at = request.url.getQueryParameter("at")?.toLongOrNull()
+                        if (at != null) requestStudyReminder(at)
                     }
                     return true
                 }
@@ -407,12 +415,45 @@ class MainActivity : Activity() {
         return isTrustedOrigin(visible) && visible.path == "/mobile"
     }
 
+    private fun requestStudyReminder(at: Long) {
+        val delta=at-System.currentTimeMillis()
+        if (delta < 60_000L || delta > 30L*24*60*60*1000) {
+            Toast.makeText(this,"Elige un momento entre 1 minuto y 30 días.",Toast.LENGTH_LONG).show()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) {
+            pendingReminderAt=at
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),NOTIFICATION_PERMISSION_REQUEST)
+        } else {
+            scheduleReminder(at)
+        }
+    }
+
+    private fun scheduleReminder(at: Long) {
+        val accepted=try { StudyReminderScheduler.schedule(this,at) }
+            catch (_: SecurityException) { false }
+        Toast.makeText(this,if (accepted)
+            "Recordatorio local programado en este dispositivo."
+            else "No fue posible programar el recordatorio.",Toast.LENGTH_LONG).show()
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
+            val at=pendingReminderAt
+            pendingReminderAt=null
+            if (at != null && permissions.contains(Manifest.permission.POST_NOTIFICATIONS) &&
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                scheduleReminder(at)
+            }
+            return
+        }
         if (requestCode != AUDIO_PERMISSION_REQUEST) return
         val request = pendingAudioPermission ?: return
         pendingAudioPermission = null
@@ -707,6 +748,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         pendingAudioPermission?.deny()
         pendingAudioPermission = null
+        pendingReminderAt = null
         chromeHandler.removeCallbacks(chromeSync)
         if (::biometricGate.isInitialized) biometricGate.onDestroy()
         fileResult?.onReceiveValue(null)
