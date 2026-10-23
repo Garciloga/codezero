@@ -6,7 +6,7 @@ import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
-  detect(source:ImageBitmap):Promise<Array<{rawValue:string}>>;
+  detect(source:ImageBitmap|HTMLVideoElement):Promise<Array<{rawValue:string}>>;
 };
 
 const MINUTE = 60000;
@@ -42,21 +42,30 @@ export default function MobileToolkit() {
   const [calendarAt,setCalendarAt]=useState("");
   const [notice,setNotice]=useState("");
   const [qrResult,setQrResult]=useState("");
+  const [qrScanning,setQrScanning]=useState(false);
   const [photo,setPhoto]=useState<Preview>(null);
   const [video,setVideo]=useState<Preview>(null);
   const [voice,setVoice]=useState<Preview>(null);
   const [recording,setRecording]=useState(false);
   const recorderRef=useRef<MediaRecorder|null>(null);
   const streamRef=useRef<MediaStream|null>(null);
+  const qrVideoRef=useRef<HTMLVideoElement|null>(null);
+  const qrStreamRef=useRef<MediaStream|null>(null);
+  const qrTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const qrGenerationRef=useRef(0);
   const assetsRef=useRef<string[]>([]);
   useEffect(()=>{
     setSupported(isMobile());
     setNativeAndroid(/GarcilogaAndroid\/1\./.test(navigator.userAgent));
     setNativeIOS(/GarcilogaiOS\/0\./.test(navigator.userAgent));
+    const visibility=()=>{if(document.hidden) stopQR();};
+    document.addEventListener("visibilitychange",visibility);
     const listener=()=>setSupported(isMobile());
     window.addEventListener("resize",listener);
     return ()=>{
       window.removeEventListener("resize",listener);
+      document.removeEventListener("visibilitychange",visibility);
+      stopQR();
       recorderRef.current?.stop();
       streamRef.current?.getTracks().forEach(track=>track.stop());
       assetsRef.current.forEach(url=>URL.revokeObjectURL(url));
@@ -85,6 +94,63 @@ export default function MobileToolkit() {
     preview(event.target.files?.[0],setter,kind);
     event.target.value="";
   }
+  function stopQR(){
+    qrGenerationRef.current++;
+    if(qrTimerRef.current!==null){clearTimeout(qrTimerRef.current);qrTimerRef.current=null;}
+    qrStreamRef.current?.getTracks().forEach(track=>track.stop());
+    qrStreamRef.current=null;
+    const video=qrVideoRef.current;
+    if(video){video.pause();video.srcObject=null;}
+    setQrScanning(false);
+  }
+  async function scanQRLive(){
+    if(qrScanning){stopQR();return;}
+    const Detector=(window as Window & {BarcodeDetector?:QRDetector}).BarcodeDetector;
+    if(!Detector || !navigator.mediaDevices?.getUserMedia){
+      setNotice("La cámara QR en vivo no está disponible en este dispositivo. Puedes seleccionar una imagen.");
+      return;
+    }
+    const generation=++qrGenerationRef.current;
+    setQrResult("");
+    setQrScanning(true);
+    try {
+      const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+      if(generation!==qrGenerationRef.current){stream.getTracks().forEach(track=>track.stop());return;}
+      qrStreamRef.current=stream;
+      const video=qrVideoRef.current;
+      if(!video){stopQR();return;}
+      video.srcObject=stream;
+      await video.play();
+      const detector=new Detector({formats:["qr_code"]});
+      const inspect=async()=>{
+        if(generation!==qrGenerationRef.current || !qrStreamRef.current) return;
+        try{
+          const results=await detector.detect(video);
+          const code=results.find(item=>typeof item.rawValue==="string" && item.rawValue.length>0);
+          if(code){
+            setQrResult(code.rawValue.slice(0,2000));
+            setNotice("Código leído localmente. No se abrió ningún enlace ni se registró asistencia.");
+            stopQR();
+            feedback();
+            return;
+          }
+        }catch{
+          setNotice("La lectura en vivo falló. Puedes seleccionar una imagen con QR.");
+          stopQR();
+          return;
+        }
+        if(generation===qrGenerationRef.current) qrTimerRef.current=setTimeout(inspect,500);
+      };
+      qrTimerRef.current=setTimeout(inspect,500);
+      setNotice("Cámara activa. Apunta a un QR; la lectura se realiza solo en este dispositivo.");
+    }catch{
+      if(generation===qrGenerationRef.current){
+        stopQR();
+        setNotice("Sin acceso a la cámara. Revisa el permiso o selecciona una imagen.");
+      }
+    }
+  }
+
   async function readQR(event:ChangeEvent<HTMLInputElement>){
     const file=event.target.files?.[0];
     event.target.value="";
@@ -199,9 +265,11 @@ export default function MobileToolkit() {
       </section>
       <section className="mobile-lab-card" aria-labelledby="qr-title">
         <div className="mobile-lab-head"><h2 id="qr-title">Escanear QR</h2><span>Imagen</span></div>
-        <label className="mobile-lab-field">Elegir imagen con QR<input type="file" accept="image/*" capture="environment" onChange={readQR}/></label>
+        <button type="button" onClick={scanQRLive} aria-pressed={qrScanning}>{qrScanning?"Detener escáner":"Escanear con la cámara"}</button>
+        <video ref={qrVideoRef} playsInline muted autoPlay hidden={!qrScanning} className="mobile-lab-preview" aria-label="Vista de la cámara para escanear QR"/>
+        <label className="mobile-lab-field">O elegir imagen con QR<input type="file" accept="image/*" capture="environment" onChange={readQR}/></label>
         {qrResult&&<output className="mobile-lab-output">{qrResult}</output>}
-        <small>Sin abrir enlaces automáticamente ni otorgar acceso por el código.</small>
+        <small>La cámara se detiene al salir de la pantalla. No abrimos enlaces automáticamente ni otorgamos acceso por QR.</small>
       </section>
       <section className="mobile-lab-card" aria-labelledby="voice-title">
         <div className="mobile-lab-head"><h2 id="voice-title">Notas de voz</h2><span>Privado</span></div>
