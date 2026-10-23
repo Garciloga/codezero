@@ -79,6 +79,8 @@ class MainActivity : Activity() {
     private var bottomScrim: View? = null
     private var firstPageShown = false
     private var systemNight = false
+    private var webViewMajorVersion = 0
+    private var webViewSupportsSafeArea = false
     private lateinit var palette: Palette
     private lateinit var biometricGate: NativeBiometricGate
     // The WebView changes themes without a page navigation. Refresh native gesture-bar
@@ -158,15 +160,26 @@ class MainActivity : Activity() {
         setContentView(root)
         biometricGate = NativeBiometricGate(this, root, browser)
 
-        // Android 15 y superior fuerza interfaz edge-to-edge.
+        // M136+ WebView exposes system bars / cutout as CSS safe-area-inset-*.
+        // Older WebViews retain native margins; M139+ also resizes visual viewport for IME.
+        webViewMajorVersion = WebView.getCurrentWebViewPackage()?.versionName
+            ?.substringBefore('.')?.toIntOrNull() ?: 0
+        webViewSupportsSafeArea = webViewMajorVersion >= 136
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
             // Prevent Android's system contrast scrim from painting a white gesture strip.
             window.isNavigationBarContrastEnforced = false
             // Franja superior en verde pizarrón (iconos claros), igual que la cabecera de la web;
             // franja inferior del color de la barra de pestañas de la página visible.
-            val top = View(this).apply { setBackgroundColor(palette.ink) }
-            val bottom = View(this)
+            val top = View(this).apply {
+                setBackgroundColor(if (webViewSupportsSafeArea) Color.TRANSPARENT else palette.ink)
+                isClickable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val bottom = View(this).apply {
+                isClickable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
             root.addView(top, FrameLayout.LayoutParams(-1, 0, Gravity.TOP))
             root.addView(bottom, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM))
             topScrim = top
@@ -176,15 +189,21 @@ class MainActivity : Activity() {
                 val bars = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
                 )
-                // Con edge-to-edge el sistema ya no encoge la ventana: sin sumar el teclado,
-                // los campos de texto quedaban tapados al escribir.
                 val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
-                val lower = maxOf(bars.bottom, keyboard)
-                for (content in listOf<View>(browser, errorPanel)) {
-                    (content.layoutParams as FrameLayout.LayoutParams).apply {
-                        setMargins(bars.left, bars.top, bars.right, lower)
-                    }.also { content.layoutParams = it }
+                // Avoid reserving the system bars twice when a modern WebView uses
+                // CSS safe areas. Native offline error panel always requires margins.
+                val webTop = if (webViewSupportsSafeArea) 0 else bars.top
+                val webBottom = when {
+                    !webViewSupportsSafeArea -> maxOf(bars.bottom, keyboard)
+                    webViewMajorVersion < 139 -> (keyboard - bars.bottom).coerceAtLeast(0)
+                    else -> 0
                 }
+                (browser.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, webTop, bars.right, webBottom)
+                }.also { browser.layoutParams = it }
+                (errorPanel.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard))
+                }.also { errorPanel.layoutParams = it }
                 (progress.layoutParams as FrameLayout.LayoutParams).apply {
                     setMargins(bars.left, bars.top, bars.right, 0)
                 }.also { progress.layoutParams = it }
@@ -537,22 +556,31 @@ class MainActivity : Activity() {
      */
     private fun syncChromeWithPage(view: WebView, url: String) {
         if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
-        view.evaluateJavascript("document.documentElement.getAttribute('data-appearance')") { value ->
-            applyPageTheme(
-                when (value?.trim('"')) {
-                    "dark" -> true
-                    "light" -> false
-                    else -> systemNight
-                }
-            )
+        val chromeQuery = "(document.documentElement.getAttribute('data-appearance') || '')" +
+            " + '|' + (document.querySelector('.vivo-sidebar') ? 'private' : 'public')"
+        view.evaluateJavascript(chromeQuery) { value ->
+            val fields = value?.trim('"')?.split('|').orEmpty()
+            val dark = when (fields.firstOrNull()) {
+                "dark" -> true
+                "light" -> false
+                else -> systemNight
+            }
+            applyPageTheme(dark, onDarkHeader = fields.getOrNull(1) == "private")
         }
     }
 
-    private fun applyPageTheme(dark: Boolean) {
+    private fun applyPageTheme(dark: Boolean, onDarkHeader: Boolean = false) {
         if (Build.VERSION.SDK_INT < 35) return
-        bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
+        bottomScrim?.setBackgroundColor(
+            if (webViewSupportsSafeArea) Color.TRANSPARENT
+            else if (dark) palette.surfaceNight else palette.surfaceDay
+        )
+        val statusIcons = if (!dark && !onDarkHeader)
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS else 0
+        val navigationIcons = if (!dark)
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
         window.insetsController?.setSystemBarsAppearance(
-            if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            statusIcons or navigationIcons,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         )
