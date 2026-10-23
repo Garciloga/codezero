@@ -1,4 +1,5 @@
 import {redirect} from "next/navigation";
+import {mobileToolboxPaused} from "../../lib/mobile-release";
 import {createServerSupabase,getServerUser} from "../../lib/supabase-server";
 import {microlearningPlan} from "../../lib/academic-microlearning";
 import {validPracticeProgress} from "../../lib/practice-progress";
@@ -9,6 +10,7 @@ export const metadata = {title:"Centro móvil",robots:{index:false,follow:false}
 export const dynamic = "force-dynamic";
 
 export default async function MobilePage() {
+  if(mobileToolboxPaused()) redirect("/inicio");
   const {data:{user}} = await getServerUser();
   if(!user) redirect("/login");
 
