@@ -26,4 +26,12 @@
     <string name="mobile_bio_title">Protection Garciloga</string>
     <string name="mobile_bio_subtitle">Confirmez votre identité</string>
     <string name="mobile_bio_failed">Impossible de confirmer votre identité.</string>
+    <string name="mobile_offline_button">Pratiquer hors connexion</string>
+    <string name="mobile_offline_title">Microleçons sans internet</string>
+    <string name="mobile_offline_case1_title">Assistance client</string>
+    <string name="mobile_offline_case2_title">Intégration client</string>
+    <string name="mobile_offline_case3_title">Gestion de projet</string>
+    <string name="mobile_offline_case1">Un client signale un problème. Décrivez les conséquences, la prochaine action et les preuves nécessaires. Ne demandez jamais de mot de passe. Cet exercice ne certifie rien.</string>
+    <string name="mobile_offline_case2">Définissez un résultat vérifiable, un responsable et un test de validation pour le premier usage. Cet exercice ne certifie rien.</string>
+    <string name="mobile_offline_case3">Une approbation bloque deux tâches. Identifiez le responsable, la dépendance et la date provisoire sans promettre une livraison non confirmée. Cet exercice ne certifie rien.</string>
 </resources>
