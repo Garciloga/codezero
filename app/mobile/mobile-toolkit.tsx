@@ -188,10 +188,10 @@ export default function MobileToolkit() {
       <section className="mobile-lab-card" aria-labelledby="camera-title">
         <div className="mobile-lab-head"><h2 id="camera-title">Evidence Capture</h2><span>Local</span></div>
         <p>Prepara una fotografía como evidencia; revísala antes de entregarla en tu actividad oficial.</p>
-        <label className="mobile-lab-field">Tomar o elegir fotografía<input type="file" accept="image/*" capture="environment" onChange={event=>fileChange(event,setPhoto,"photo")}/></label>
+        <label className="mobile-lab-field">Seleccionar fotografía (cámara si el sistema lo admite)<input type="file" accept="image/*" capture="environment" onChange={event=>fileChange(event,setPhoto,"photo")}/></label>
         {photo&&<><img src={photo.url} alt="Vista previa de evidencia seleccionada" className="mobile-lab-preview"/><small>Archivo: {photo.name}</small></>}
         <Link href="/practicar">Ir a actividades autorizadas →</Link>
-        <small>La foto permanece local. No se sube ni califica desde esta vista.</small>
+        <small>La foto permanece local. La WebView Android actual puede ofrecer solo elegir archivos. No se sube ni califica desde esta vista.</small>
       </section>
       <section className="mobile-lab-card" aria-labelledby="qr-title">
         <div className="mobile-lab-head"><h2 id="qr-title">Escanear QR</h2><span>Imagen</span></div>
@@ -216,7 +216,7 @@ export default function MobileToolkit() {
       <section className="mobile-lab-card" aria-labelledby="simulation-title">
         <div className="mobile-lab-head"><h2 id="simulation-title">Simulación en cámara</h2><span>Autoevaluación</span></div>
         <p>Practica una presentación: explica una incidencia, su impacto y el siguiente paso en 60 segundos.</p>
-        <label className="mobile-lab-field">Grabar o elegir video<input type="file" accept="video/*" capture="user" onChange={event=>fileChange(event,setVideo,"video")}/></label>
+        <label className="mobile-lab-field">Seleccionar video (cámara si el sistema lo admite)<input type="file" accept="video/*" capture="user" onChange={event=>fileChange(event,setVideo,"video")}/></label>
         {video&&<video controls playsInline src={video.url} className="mobile-lab-preview" aria-label="Video de autoevaluación"/>}
         <details><summary>Lista de autoevaluación</summary><p>¿Expliqué contexto, decisión, responsable y siguiente actualización sin compartir datos sensibles?</p></details>
         <small>Sin reconocimiento facial, carga de videos ni calificación automática.</small>
