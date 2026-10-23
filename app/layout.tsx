@@ -24,6 +24,7 @@ import "./executive-refinement.css";
 import "./visual-regressions-20261022.css";
 import "./adaptive-workspace-mobile-20261023.css";
 import "./pr666-design.css";
+import "./mobile-layout-finance.css";
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
