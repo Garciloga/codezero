@@ -1,4 +1,5 @@
 import {redirect} from "next/navigation";
+import {randomUUID} from "node:crypto";
 import {mobileToolboxPaused} from "../../lib/mobile-release";
 import {createServerSupabase,getServerUser} from "../../lib/supabase-server";
 import {microlearningPlan} from "../../lib/academic-microlearning";
@@ -38,6 +39,6 @@ export default async function MobilePage() {
   }
 
   return <main className="wrap mobile-lab-page">
-    <MobileToolkit accountId={user.id} recommendations={recommendations}/>
+    <MobileToolkit accountId={user.id} supportRequestId={randomUUID()} recommendations={recommendations}/>
   </main>;
 }
