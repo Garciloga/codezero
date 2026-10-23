@@ -42,10 +42,12 @@ test("Mobile priority navigation preserves actual reading and focus order",()=>{
  const personalizer=read("app/components/home-personalizer.tsx");
  const css=read("app/adaptive-workspace-mobile-20261023.css");
  assert.match(home,/id="gx-home-overview" className="gx-kpis"/);
- assert.match(home,/id="mission-title"/);
+ assert.match(home,/id="mission-title" tabIndex=\{-1\}/);
+ assert.match(home,/id="gx-home-overview" tabIndex=\{-1\}/);
  assert.match(personalizer,/className="gx-mobile-priority-shortcut"/);
  assert.match(personalizer,/#gx-home-overview/);
  assert.match(personalizer,/#mission-title/);
  assert.match(css,/\.gx-mobile-priority-shortcut:focus-visible/);
+ assert.match(css,/scroll-margin-top:/);
  assert.doesNotMatch(css,/\.gx-home > \.gx-(?:kpis|home-layout)\s*\{\s*order/);
 });
