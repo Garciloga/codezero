@@ -327,6 +327,7 @@ export default function MobileToolkit({accountId,recommendations=[]}:{accountId:
         <div className="mobile-lab-head"><h2 id="native-title">Herramientas del dispositivo</h2><span>Opcional</span></div>
         {nativeAndroid || nativeIOS ? <a href="garciloga://share/public">Compartir con las aplicaciones del teléfono</a> : <button type="button" onClick={share}>Compartir Garciloga</button>}
         <label className="mobile-lab-switch"><input type="checkbox" checked={haptics} onChange={event=>setHaptics(event.target.checked)}/> Respuesta táctil al interactuar</label>
+        {haptics && (nativeAndroid || nativeIOS) && <a href="garciloga://haptic/tap">Probar respuesta táctil nativa</a>}
         <p>La vibración puede no estar disponible en algunos teléfonos o navegadores.</p>
       </section>
     </div>
