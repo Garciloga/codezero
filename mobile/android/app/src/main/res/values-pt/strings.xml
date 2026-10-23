@@ -52,4 +52,7 @@
     <string name="shortcut_help">Ajuda</string>
     <string name="shortcut_confirm">Abrir este atalho? Alterações não salvas podem ser perdidas.</string>
     <string name="shortcut_open">Abrir</string>
+    <string name="mobile_widget_tip1">Desafio diário: explique o próximo passo.</string>
+    <string name="mobile_widget_tip2">Desafio diário: defina uma meta mensurável.</string>
+    <string name="mobile_widget_tip3">Desafio diário: esclareça uma dependência.</string>
 </resources>
