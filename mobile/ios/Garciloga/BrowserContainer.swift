@@ -191,6 +191,33 @@ struct BrowserContainer: UIViewRepresentable {
             self.state = state
         }
 
+        // Deliberate WebKit consent only for the main-frame learning toolkit.
+        // Other origins/routes and combined camera+microphone requests are rejected.
+        func webView(
+            _ webView: WKWebView,
+            requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+            initiatedByFrame frame: WKFrameInfo,
+            type: WKMediaCaptureType,
+            decisionHandler: @escaping (WKPermissionDecision) -> Void
+        ) {
+            guard frame.isMainFrame,
+                  let visible = webView.url,
+                  WebOrigin.isTrusted(visible),
+                  visible.path == "/mobile",
+                  origin.protocol == "https",
+                  origin.host == WebOrigin.home.host else {
+                decisionHandler(.deny)
+                return
+            }
+            switch type {
+            case .camera, .microphone:
+                decisionHandler(.prompt)
+            default:
+                decisionHandler(.deny)
+            }
+        }
+
+
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
