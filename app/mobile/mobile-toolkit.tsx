@@ -215,7 +215,11 @@ export default function MobileToolkit() {
         <div className="mobile-lab-head"><h2 id="calendar-title">Recordatorio de estudio</h2><span>Calendario</span></div>
         <label className="mobile-lab-field">Cuándo estudiar<input type="datetime-local" value={calendarAt} onChange={event=>setCalendarAt(event.target.value)}/></label>
         <button type="button" onClick={calendar}>Añadir al calendario (.ics)</button>
-        <small>Importa el evento y activa su aviso desde tu calendario; Garciloga no programa push.</small>
+        {(nativeAndroid || nativeIOS) && calendarAt && Number.isFinite(new Date(calendarAt).getTime()) &&
+          new Date(calendarAt).getTime()-Date.now() >= 60000 &&
+          new Date(calendarAt).getTime()-Date.now() <= 30*86400000 &&
+          <a href={"garciloga://reminder/schedule?at="+new Date(calendarAt).getTime()}>Programar aviso local en esta app</a>}
+        <small>En Android/iOS puedes programar un aviso local con permiso, o importar .ics a tu calendario. Los avisos push remotos aún no están activos.</small>
       </section>
       <section className="mobile-lab-card" aria-labelledby="simulation-title">
         <div className="mobile-lab-head"><h2 id="simulation-title">Simulación en cámara</h2><span>Autoevaluación</span></div>
