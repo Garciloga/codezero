@@ -19,7 +19,7 @@ try{
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  create table public.profiles(id uuid primary key references auth.users,status text not null default 'active',deleted_at timestamptz);
  create table public.organizations(id uuid primary key,active boolean not null default true);
- create table public.organization_memberships(organization_id uuid references public.organizations,user_id uuid references public.profiles,role text,active boolean not null default true,primary key(organization_id,user_id));
+ create table public.organization_memberships(organization_id uuid references public.organizations,user_id uuid references public.profiles,role text,active boolean not null default true,can_brand boolean not null default false,member_kind text not null default 'employee',primary key(organization_id,user_id));
  create table codezero_private.organization_access(organization_id uuid,viewer_id uuid,target_id uuid,can_manage boolean,primary key(organization_id,viewer_id,target_id));
  create table public.organization_teams(id uuid primary key,organization_id uuid not null,name text,unique(organization_id,id));
  create table public.organization_team_members(organization_id uuid,team_id uuid,user_id uuid,primary key(team_id,user_id));
@@ -39,13 +39,18 @@ try{
  create function public.notify_in_app(p_user uuid,p_dedupe text,p_category text,p_title text,p_href text) returns uuid language plpgsql set search_path='' as $f$
  declare n uuid; begin if exists(select 1 from public.notice_preferences x where x.user_id=p_user and p_category=any(x.disabled_types)) then return null; end if;
   insert into public.user_inbox_notifications(user_id,dedupe_key,category,title,href) values(p_user,p_dedupe,p_category,p_title,p_href) on conflict(user_id,dedupe_key) do nothing returning id into n; return n; end $f$;
+ create function codezero_private.can_edit_academy(p_org uuid,p_actor uuid) returns boolean language sql stable set search_path='' as $f$
+  select exists(select 1 from public.organization_memberships m join public.profiles p on p.id=m.user_id join public.organizations o on o.id=m.organization_id
+  where m.organization_id=p_org and m.user_id=p_actor and m.active and o.active and p.status='active' and (m.role in('owner','admin') or m.can_brand)) $f$;
+ create table public.learning_activity_catalog(id bigint primary key,content_key text unique);
+ create table public.learning_evidence_history(id uuid primary key default gen_random_uuid(),user_id uuid,organization_id uuid,activity_key text,review_source text,observed_at timestamptz default now(),reevaluation_of uuid,critical_errors text[] not null default '{}');
  create function codezero_private.can_manage_training(p_org uuid,p_actor uuid) returns boolean language sql stable set search_path='' as $f$
   select exists(select 1 from public.organization_memberships m join public.profiles p on p.id=m.user_id join public.organizations o on o.id=m.organization_id
   where m.organization_id=p_org and m.user_id=p_actor and m.active and o.active and p.status='active' and m.role in('owner','admin','manager','supervisor')) $f$;
  grant select on all tables in schema public,codezero_private to service_role;
  grant select on public.organization_memberships to authenticated;
  grant insert,update,delete on all tables in schema public to service_role;`);
- for(const f of ['20261025100000_workshop_reminders.sql','20261025110000_published_course_reads.sql','20261025120000_course_assignments.sql'])await db.exec(migration(f));
+ for(const f of ['20261025100000_workshop_reminders.sql','20261025110000_published_course_reads.sql','20261025120000_course_assignments.sql','20261025130000_company_playbooks.sql','20261025140000_weekly_league.sql'])await db.exec(migration(f));
  const content=JSON.stringify({title:'Curso de prueba',summary:'x'.repeat(20),audience:'Todos',modules:[{title:'M1',lessons:[{title:'L1',body:'b'.repeat(20),minutes:5},{title:'L2',body:'b'.repeat(20),minutes:5}]}]});
  await db.exec(`insert into auth.users values('${OWNER}','owner@x.mx',now()),('${MANAGER}','m@x.mx',now()),('${LEARNER}','l@x.mx',now()),('${OTHER}','o@x.mx',null),('${OUTSIDER}','z@x.mx',now());
  insert into public.profiles(id) values('${OWNER}'),('${MANAGER}'),('${LEARNER}'),('${OTHER}'),('${OUTSIDER}');
@@ -104,6 +109,46 @@ try{
   await as('service_role',OWNER,()=>db.query(`select public.revoke_course_assignment('${ORG}','${MANAGER}','${a}')`));
   await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.revoke_course_assignment('${ORG}','${MANAGER}','${a}')`)),'NOT_FOUND');
   assert.equal((await db.query(`select count(*)::int n from public.organization_course_assignments`)).rows[0].n,1);
+ });
+ await check('playbooks: only editors write; members read published only; reads follow the current version',async()=>{
+  const pb=JSON.parse(content);
+  const pid=(await as('service_role',OWNER,()=>db.query(`select public.save_company_playbook('${ORG}','${OWNER}',null,$1::jsonb) id`,[JSON.stringify(pb)]))).rows[0].id;
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.save_company_playbook('${ORG}','${MANAGER}',null,$1::jsonb)`,[JSON.stringify(pb)])),'FORBIDDEN');
+  assert.equal((await as('authenticated',LEARNER,()=>db.query(`select * from public.organization_playbooks`))).rows.length,0);
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.mark_playbook_step_read('${ORG}','${LEARNER}','${pid}',0,0)`)),'NOT_FOUND');
+  await as('service_role',OWNER,()=>db.query(`select public.transition_company_playbook('${ORG}','${OWNER}','${pid}','publish')`));
+  assert.equal((await as('authenticated',LEARNER,()=>db.query(`select version from public.organization_playbooks`))).rows[0].version,1);
+  assert.equal((await as('authenticated',OUTSIDER,()=>db.query(`select * from public.organization_playbooks`))).rows.length,0);
+  await as('service_role',OWNER,()=>db.query(`select public.mark_playbook_step_read('${ORG}','${LEARNER}','${pid}',0,0)`));
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.mark_playbook_step_read('${ORG}','${LEARNER}','${pid}',3,0)`)),'STEP_NOT_FOUND');
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.mark_playbook_step_read('${ORG}','${OUTSIDER}','${pid}',0,0)`)),'FORBIDDEN');
+  await as('service_role',OWNER,()=>db.query(`select public.save_company_playbook('${ORG}','${OWNER}','${pid}',$1::jsonb)`,[JSON.stringify(pb)]));
+  assert.equal((await as('authenticated',LEARNER,()=>db.query(`select * from public.organization_playbooks`))).rows.length,0,'edited playbook returns to draft');
+  await as('service_role',OWNER,()=>db.query(`select public.transition_company_playbook('${ORG}','${OWNER}','${pid}','publish')`));
+  assert.equal((await db.query(`select version from public.organization_playbooks where id='${pid}'`)).rows[0].version,2);
+  assert.equal((await as('authenticated',LEARNER,()=>db.query(`select * from public.organization_playbook_reads where version=2`))).rows.length,0);
+  assert.equal((await as('authenticated',OTHER,()=>db.query(`select * from public.organization_playbook_reads`))).rows.length,0);
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.transition_company_playbook('${ORG}','${OWNER}','${pid}','publish')`)),'INVALID_TRANSITION');
+ });
+ await check('weekly league: opt-in by owner/admin, team totals only for teams of five or more, partners and unreviewed work excluded',async()=>{
+  const week=new Date(Date.now()-86400000).toISOString();
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select * from public.weekly_league('${ORG}','${LEARNER}','${week}')`)),'LEAGUE_DISABLED');
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select public.set_weekly_league('${ORG}','${MANAGER}',true)`)),'FORBIDDEN');
+  await as('service_role',OWNER,()=>db.query(`select public.set_weekly_league('${ORG}','${OWNER}',true)`));
+  const extra=[50,51,52,53,54].map(id);
+  for(const u of extra)await db.exec(`insert into auth.users values('${u}',null,null);insert into public.profiles(id) values('${u}');insert into public.organization_memberships(organization_id,user_id,role) values('${ORG}','${u}','learner');insert into public.organization_team_members values('${ORG}','${TEAM}','${u}');`);
+  await db.exec(`update public.organization_memberships set member_kind='partner' where user_id='${extra[4]}';
+   insert into public.learning_activity_catalog values(900,'weekly-faro-1'),(901,'grc-1');
+   insert into public.learning_evidence_history(user_id,organization_id,activity_key,review_source) values
+    ('${extra[0]}','${ORG}','weekly-faro-1','manager'),('${extra[1]}','${ORG}','route_unit:900','admin'),('${extra[2]}','${ORG}','weekly-faro-1','self'),
+    ('${extra[3]}','${ORG}','grc-1','manager'),('${extra[4]}','${ORG}','weekly-faro-1','manager');`);
+  let rows=(await as('service_role',OWNER,()=>db.query(`select * from public.weekly_league('${ORG}','${LEARNER}','${week}')`))).rows;
+  assert.equal(rows.length,1);assert.equal(rows[0].members,5);assert.equal(rows[0].week_participants,2);assert.equal(rows[0].season_completions,2);
+  await db.exec(`update public.organization_memberships set active=false where user_id='${extra[3]}'`);
+  rows=(await as('service_role',OWNER,()=>db.query(`select * from public.weekly_league('${ORG}','${LEARNER}','${week}')`))).rows;
+  assert.equal(rows.length,0,'teams under five are hidden');
+  await rejected(()=>as('service_role',OWNER,()=>db.query(`select * from public.weekly_league('${ORG}','${OUTSIDER}','${week}')`)),'FORBIDDEN');
+  assert.equal((await as('authenticated',OUTSIDER,()=>db.query(`select * from public.organization_weekly_league`))).rows.length,0);
  });
  console.log(`academy assignments DB check: ${checks} checks passed`);
 }finally{await db.close();}
