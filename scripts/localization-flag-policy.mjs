@@ -4,6 +4,9 @@ export function translationGate(file,env=process.env){
  // Explicit unpublished editor and Spanish-only guide source: report as pending beta,
  // never as a released multilingual course. Public marketing still must be translated.
  const authoredSpanishOnly=[
+  // Not activated: Faro cross-course academic bank remains a Spanish-only synthetic draft.
+  // A warning is NOT permission to publish before native ES/EN/PT/FR editorial review.
+  'lib/garciloga4-simulation.ts',
   'lib/draft-expanded-curriculum.ts',
   'lib/company-help-content.ts',
   'lib/draft-course-assignment-policy.ts',
