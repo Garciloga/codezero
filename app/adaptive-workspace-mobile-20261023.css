@@ -69,6 +69,14 @@
     outline-offset: 2px;
   }
 
+  html[data-design="vivo"] .gx-personalized-home :is(#mission-title,#gx-home-overview) {
+    scroll-margin-top: calc(78px + env(safe-area-inset-top,0px));
+  }
+  html[data-design="vivo"] .gx-personalized-home :is(#mission-title,#gx-home-overview):focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 3px;
+  }
+
   /* Dense is the default for new installations; every real control remains >=44px. */
   html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-home {
     gap: 12px;
