@@ -82,3 +82,14 @@ test("Pocket Coach uses current account-scoped self-practice with honest fallbac
   assert.match(mobile,/No representan una evaluación ni una calificación/);
   assert.match(engine,/Ya exploraste estas muestras/);
 });
+
+test("Lean release can pause new mobile screens without disabling core app",()=>{
+  const feature=file("lib/mobile-release.ts");
+  const page=file("app/mobile/page.tsx");
+  const home=file("app/inicio/focus-home.tsx");
+  assert.match(feature,/GARCILOGA_MOBILE_PAUSED === "1"/);
+  assert.match(page,/if\(mobileToolboxPaused\(\)\) redirect\("\/inicio"\)/);
+  assert.match(home,/!mobileToolboxPaused\(\)/);
+  assert.match(home,/href="\/mobile"/);
+  assert.doesNotMatch(feature,/Stripe|payment|service_role/);
+});
