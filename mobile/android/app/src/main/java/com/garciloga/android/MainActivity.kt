@@ -146,9 +146,6 @@ class MainActivity : Activity() {
         }
         browser = createBrowser()
         root.addView(browser, FrameLayout.LayoutParams(-1, -1))
-        // Launcher shortcut only selects one of two fixed HTTPS destinations.
-        shortcutUrl(intent)?.let { browser.loadUrl(it) }
-
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             // Executive: el progreso utiliza verde institucional en claro y oscuro.
@@ -244,7 +241,7 @@ class MainActivity : Activity() {
             // sin el destello en blanco. Si algo tarda, se muestra igual tras 2.5 s.
             browser.alpha = 0f
             browser.postDelayed({ revealBrowser() }, 2500)
-            browser.loadUrl(homeUrl)
+            browser.loadUrl(shortcutUrl(intent) ?: homeUrl)
         } else {
             firstPageShown = true
         }
@@ -259,7 +256,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.0.3"
+            userAgentString = userAgentString + " GarcilogaAndroid/1.1.1"
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
