@@ -325,6 +325,12 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         <p>Confirma tu identidad al regresar a Garciloga. Este bloqueo local no reemplaza tu sesión ni los permisos del servidor.</p>
         {nativeAndroid || nativeIOS ? <><a href="garciloga://security/enable">Activar protección con biometría o bloqueo del teléfono</a><a href="garciloga://security/disable">Desactivar protección (requiere confirmación)</a></> : <small>Disponible desde las aplicaciones nativas Android e iOS compatibles.</small>}
       </section>
+      <section className="mobile-lab-card" aria-labelledby="native-tools-title">
+        <div className="mobile-lab-head"><h2 id="native-tools-title">Herramientas Android</h2><span>Sin barra fija</span></div>
+        <p>Busca dentro de la página, imprime o guarda PDF, abre Descargas y comparte la URL pública sin ocupar espacio permanente de la pantalla.</p>
+        {nativeAndroid ? <a href="garciloga://tools/menu">Abrir herramientas nativas</a> :
+          <small>El menú adicional se habilita al abrir Garciloga desde la aplicación Android compatible.</small>}
+      </section>
       <section className="mobile-lab-card" aria-labelledby="native-title">
         <div className="mobile-lab-head"><h2 id="native-title">Herramientas del dispositivo</h2><span>Opcional</span></div>
         {nativeAndroid || nativeIOS ? <a href="garciloga://share/public">Compartir con las aplicaciones del teléfono</a> : <button type="button" onClick={share}>Compartir Garciloga</button>}
