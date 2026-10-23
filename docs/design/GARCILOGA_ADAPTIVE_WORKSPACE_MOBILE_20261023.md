@@ -344,3 +344,23 @@ M2 notificaciones push remotas con proveedor/credenciales, M3 entrega de evidenc
 - Se mantiene el acuerdo de **diferir los E2E exhaustivos**, sin reducir el smoke de acceso y aislamiento, permisos, privacidad, inicio real, compilación y operación de cobros.
 - Para un primer lanzamiento gradual: construir el proyecto web completo, confirmar un teléfono Android real, un flujo de login y un ticket seguro, validar franja superior/inferior, y decidir con aprobación explícita la integración a Zona de abordaje.
 - Todo módulo que no haya superado su activación real permanece marcado como parcial/no disponible en la interfaz. No hacer promesas de push, evaluaciones offline o widgets privados.
+
+
+## Checkpoint integrado · Evidencia soporte, avisos opt-in y widgets diarios
+
+**Novedades reales incluidas en la misma rama del PR #220:**
+
+- **M3 · captura de soporte con entrega formal:** `app/mobile/mobile-support-evidence.tsx` crea un ticket desde la app con captura JPG/PNG/WebP opcional (máx. 2 MB), asunto y descripción, reutilizando `POST /api/support/tickets` que ya autentica al usuario, verifica origen, aplica rate limit, normaliza la foto y utiliza almacenamiento privado con journal de recuperación. El UUID idempotente lo crea el servidor en `app/mobile/page.tsx`. **No son evidencias académicas ni se otorgan créditos/certificados**.
+- **M2 · avisos opcionales en primer plano:** `app/mobile/mobile-notices.tsx` permite activar «Revisar avisos al volver a la aplicación». Solo consulta `/api/notifications` tras consentimiento, al abrir o al regresar si han pasado al menos dos minutos. Usa sesión actual y descarta peticiones abortadas. **No son push FCM/APNs**, no consulta en segundo plano y no envía datos a servicios externos.
+- **M7 · widgets de reto diario público:** `GarcilogaWidgetProvider.kt` actualiza un texto público al día usando `RemoteViews` y `Calendar.DAY_OF_YEAR`, con `appwidget-provider updatePeriodMillis=86400000`; `GarcilogaLauncherWidget.swift` ofrece siete entradas de calendario y `.atEnd` para refrescar cada día. ES/EN/PT/FR; sin identidad, progreso, tokens o calificaciones. **Widget personalizado de progreso continúa pendiente**, sujeto a privacidad y QA.
+- Copia visual compatible con los cuatro idiomas donde la función lo exige; controles de apoyo y tamaño táctil añadidos en `mobile.css`.
+
+**Evidencia verificable de este incremento:**
+
+- Vercel **Preview, no producción** de commit `33617770c3a83d925060df15ca405a1cd12d06ae`: deployment `dpl_2V7Ji2ZE3DJd9pJkPZm4aFHiCki1`, estado **READY** y `next build` reportó «Compiled successfully», seguido de la fase TypeScript. Este despliegue no contiene necesariamente todos los commits posteriores de avisos/widget.
+- `node --test tests/mobile-evidence-support.test.mjs tests/mobile-foreground-notices.test.mjs tests/mobile-widget-daily.test.mjs`: **5/5 PASS, 0 FAIL** en sandbox independiente. Son contratos/guardias; **no E2E**.
+- Android compilado desde archivos actualizados del PR, incluyendo `NativeTools.kt`, `shortcuts.xml`, widget y permisos: `:app:assembleDebug :app:lintDebug --offline --no-daemon` → **BUILD SUCCESSFUL**, 10 advertencias Lint no bloqueantes. SHA256 APK depuración del entorno aislado: `8c9586f5742f64c3450a6fbe3f00cacaa6b8f6af73f0e4969c1666d23a1ca5ae`. **No se instala, publica ni firma como release**.
+- WidgetKit iOS validado solo por código y pruebas de contrato, **sin Xcode ni simulador/iPhone**.
+- Los intentos iniciales de Gradle fallaron por archivos del proyecto omitidos en la copia aislada (`shortcuts.xml` y `widget_background.xml`); tras sincronizarlos desde la rama, la compilación final tuvo éxito. No confundir fallos del sandbox parcial con fallos de compilación del repositorio.
+
+**Gates que siguen abiertos:** push remotas FCM/APNs con tokens, consentimiento y backend; evidencia académica con rúbricas autorizadas; widgets privados dinámicos; sincronización acreditable offline; Xcode e instalación física de Android/iPhone; revisión de permisos, privacidad, autenticación/RLS y facturación antes del lanzamiento. El usuario acordó diferir E2E extensos, no pruebas críticas. **PR #220 permanece Draft y no fusionado, sin producción modificada**.
