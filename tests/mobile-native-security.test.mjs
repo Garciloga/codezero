@@ -155,3 +155,20 @@ test("iOS WebKit camera and microphone are consented only on trusted main-frame 
  assert.match(ios,/decisionHandler\(\.prompt\)/);
  assert.match(ios,/decisionHandler\(\.deny\)/);
 });
+
+test("Public offline micro-lessons are bundled with Android and iOS; neither stores grades",()=>{
+ const android=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const ios=read("mobile/ios/Garciloga/GarcilogaApp.swift");
+ assert.match(android,/private fun showOfflineMicrolearning\(\)/);
+ assert.match(android,/setItems\(titles\)/);
+ assert.match(android,/R\.string\.mobile_offline_case1/);
+ assert.match(ios,/showOfflineLessons/);
+ assert.match(ios,/Section\(BrowserCopy\.text\("offlineCase1Title"\)\)/);
+ assert.match(ios,/offlineDisclaimer/);
+ for(const folder of ["values","values-en","values-pt","values-fr"]){
+  const xml=read("mobile/android/app/src/main/res/"+folder+"/strings.xml");
+  for(const name of ["mobile_offline_button","mobile_offline_title","mobile_offline_case1","mobile_offline_case2","mobile_offline_case3"])
+   assert.match(xml,new RegExp('name="'+name+'"'));
+ }
+ assert.doesNotMatch(android,/offlineMicrolearning.*?supabase/s);
+});
