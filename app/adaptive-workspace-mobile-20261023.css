@@ -1,3 +1,4 @@
+.gx-mobile-priority-shortcut { display: none; }
 /*
  * Adaptive Workspace · mobile only · 2026-10-23.
  * Preserves Next.js content, account boundaries, and server-authoritative progress.
@@ -46,12 +47,27 @@
     outline-offset: 2px;
   }
 
-  /* Reorder visual groups without unmounting content, changing data or permissions. */
-  html[data-design="vivo"] .gx-personalized-home .gx-home > .gx-heading { order: -20; }
-  html[data-design="vivo"] .gx-personalized-home[data-mobile-priority="action"] .gx-home > .gx-home-layout { order: -11; }
-  html[data-design="vivo"] .gx-personalized-home[data-mobile-priority="action"] .gx-home > .gx-kpis { order: -10; }
-  html[data-design="vivo"] .gx-personalized-home[data-mobile-priority="summary"] .gx-home > .gx-kpis { order: -11; }
-  html[data-design="vivo"] .gx-personalized-home[data-mobile-priority="summary"] .gx-home > .gx-home-layout { order: -10; }
+  /* Keep visual and assistive-technology order consistent.
+     A keyboard-accessible featured shortcut changes destination, not visual DOM order. */
+  html[data-design="vivo"] .gx-personalize-toolbar .gx-mobile-priority-shortcut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: var(--vivo-surface);
+    color: var(--vivo-primary);
+    border: 1px solid var(--vivo-border, color-mix(in srgb, currentColor 16%, transparent));
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  html[data-design="vivo"] .gx-personalize-toolbar .gx-mobile-priority-shortcut:focus-visible {
+    outline: 3px solid var(--vivo-primary);
+    outline-offset: 2px;
+  }
 
   /* Dense is the default for new installations; every real control remains >=44px. */
   html[data-design="vivo"] .gx-personalized-home[data-mobile-density="compact"] .gx-home {
