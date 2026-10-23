@@ -1,0 +1,95 @@
+{
+  "project": "garciloga-qa",
+  "project_ref": "lfbviwinvgcydgcpfezp",
+  "scope": "QA only; not production migration history",
+  "source_migrations": 15,
+  "tables_verified": 28,
+  "all_tables_rls": true,
+  "synthetic_fixture_residue": 0,
+  "batches": [
+    {
+      "qa_version": "20261023192650",
+      "qa_name": "pr666_academy_prerequisites_qa",
+      "sql_sha256": "941554e0a132741856cd3defc760ad51157a22d03d4de0a76c610adc979f1285",
+      "sources": [
+        {
+          "file": "20261024110000_course_editorial.sql",
+          "sha256": "769c52b5e48e75312a771cacdeb9ad0a55b38f88f08444133d52ff1d01094243"
+        },
+        {
+          "file": "20261024120000_guided_workshops.sql",
+          "sha256": "85d1a5afddf12055d6d7f9c5939200af71804f185be3e1b75a420e98b5d6ae17"
+        },
+        {
+          "file": "20261024130000_training_plans.sql",
+          "sha256": "66ca7af34ec06df069eb4854d1f544b2628d6b1110295654ddcedb549d3e38fb"
+        },
+        {
+          "file": "20261024140000_company_academies.sql",
+          "sha256": "aa389cc47dc613f58ac498ce9da7214dd85611534e3c03918b9f595d8f817983"
+        },
+        {
+          "file": "20261024170000_succession_and_partners.sql",
+          "sha256": "599e4ba50b18fedb2bb920edf63a0593904a4a7c5bb5d9294cf2780c70645f9d"
+        }
+      ],
+      "adaptation": null
+    },
+    {
+      "qa_version": "20261023192659",
+      "qa_name": "pr666_courses_playbooks_league_qa",
+      "sql_sha256": "36a7f7da79d115b00564cdbb21282105117856c649fbf7fbcd95f6ccfa4b743e",
+      "sources": [
+        {
+          "file": "20261025100000_workshop_reminders.sql",
+          "sha256": "af47703db98f3abde7c887b6f3d604fa7b954c1e94410d4f5454199f98b3b988"
+        },
+        {
+          "file": "20261025110000_published_course_reads.sql",
+          "sha256": "3a68c133fa9b806e336dd785151fd5b0839019be82f441d78a11829e26c29fea"
+        },
+        {
+          "file": "20261025120000_course_assignments.sql",
+          "sha256": "ae1b96ecd02ac0eee02b5bab26345a1260ab67a6ba93d5ae986771eb4880ff3c"
+        },
+        {
+          "file": "20261025130000_company_playbooks.sql",
+          "sha256": "967cada1d5f726306af3e5aa9a91ff838107e4529f518df33e297c35b44d6f91"
+        },
+        {
+          "file": "20261025140000_weekly_league.sql",
+          "sha256": "cd2d85b27b4ba68aa064494566452e058b005064b122d4fc8316945d9353b987"
+        }
+      ],
+      "adaptation": null
+    },
+    {
+      "qa_version": "20261023193223",
+      "qa_name": "pr666_workspace_screens_dependencies_qa",
+      "sql_sha256": "d477f033d9b57b7b324a26872bdcf3eb57819c8a8b2f29bcc18667df59b3d3e5",
+      "sources": [
+        {
+          "file": "20261024150000_internal_credentials.sql",
+          "sha256": "d01154049effa7549410825c009a9d9b2932479c6b6da725c826dfac5c92366d"
+        },
+        {
+          "file": "20261024160000_feedback_and_mentoring.sql",
+          "sha256": "2549bfce49a6701e21b0cdb164e41781bd790cac0813c293b42a028abf2e5260"
+        },
+        {
+          "file": "20261024180000_impact_studies.sql",
+          "sha256": "be736b8a85fca4f81e74747b7a265a07409a014cede34f32ee38d3b07eb72deb"
+        },
+        {
+          "file": "20261024190000_enterprise_api_keys.sql",
+          "sha256": "b5ce64fbbc24b983fa92984afc066ad069382b7e46df8a217bda737575a4c63a"
+        },
+        {
+          "file": "20261025090000_opportunities.sql",
+          "sha256": "3c2e550245af1e5f9cb7d6274f42eef87a086930c981a019d2e3989f7cfd850b"
+        }
+      ],
+      "adaptation": "Omit creation of codezero_private.colleagues from the feedback migration: the later succession definition was already installed and excludes partners. All other source statements preserved."
+    }
+  ]
+}

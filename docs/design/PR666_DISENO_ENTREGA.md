@@ -54,3 +54,8 @@ node scripts/pr666-contract-check.mjs
 **Esto no acredita** las páginas traducidas completas, recorridos autenticados, permisos reales, formularios contra QA, revisión comercial de la demo, navegadores distintos de Chromium ni dispositivos físicos. El entorno no tiene credenciales ni cuentas de QA. Las migraciones y sus verificaciones quedan pendientes. Conservar el PR como borrador y sus compuertas; no marcar el criterio de cierre completo.
 
 La primera ejecución restringida falló en la prueba RV-4 que abre un servidor local y en un subproceso de build. Con red habilitada, la prueba RV-4 pasó 7/7 y la compilación pasó. No se cambió código para ocultar esas restricciones del entorno.
+
+
+## Continuación autorizada · 23 octubre 2026
+
+[Migraciones y QA posterior](PR666_QA_20261023.md): 15 archivos fuente aplicados exclusivamente a garciloga-qa en tres paquetes, 28 tablas con RLS y 23 controles SQL/RPC reales aprobados con rollback. Se corrigió la carga de catálogos y se completaron 68 textos del editor académico en EN/PT/FR. El propietario indicó continuar la validación de navegador sobre la marcha mediante tickets; no se declara E2E autenticado ni despliegue productivo. Este apartado actualiza los pendientes de migraciones del corte inicial, sin borrar su evidencia histórica.
