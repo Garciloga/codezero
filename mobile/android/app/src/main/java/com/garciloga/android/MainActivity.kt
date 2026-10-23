@@ -84,6 +84,7 @@ class MainActivity : Activity() {
     private var webViewSupportsSafeArea = false
     private lateinit var palette: Palette
     private lateinit var biometricGate: NativeBiometricGate
+    private lateinit var nativeTools: NativeTools
     // The WebView changes themes without a page navigation. Refresh native gesture-bar
     // colors while foregrounded; never expose a JavaScript-to-native bridge.
     private val chromeHandler = Handler(Looper.getMainLooper())
@@ -145,6 +146,8 @@ class MainActivity : Activity() {
         }
         browser = createBrowser()
         root.addView(browser, FrameLayout.LayoutParams(-1, -1))
+        // Launcher shortcut only selects one of two fixed HTTPS destinations.
+        shortcutUrl(intent)?.let { browser.loadUrl(it) }
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
@@ -160,6 +163,9 @@ class MainActivity : Activity() {
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         biometricGate = NativeBiometricGate(this, root, browser)
+        nativeTools = NativeTools(this, browser, { shareGarciloga() },
+            { browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true },
+            { isMainFrameUnavailable || browser.progress < 15 })
 
         // M136+ WebView exposes system bars / cutout as CSS safe-area-inset-*.
         // Older WebViews retain native margins; M139+ also resizes visual viewport for IME.
@@ -294,6 +300,10 @@ class MainActivity : Activity() {
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
                         val at = request.url.getQueryParameter("at")?.toLongOrNull()
                         if (at != null) requestStudyReminder(at)
+                    } else if (trustedTap && request.url.host == "tools" &&
+                        request.url.path == "/menu" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        nativeTools.showContextMenu(browser)
                     } else if (trustedTap && request.url.host == "haptic" &&
                         request.url.path == "/tap" &&
                         browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
@@ -792,6 +802,24 @@ class MainActivity : Activity() {
         }
     }
 
+    /** The two fixed launcher destinations never accept URLs from external intents. */
+    private fun shortcutUrl(source: Intent?): String? = when (source?.getStringExtra("destination")) {
+        "dashboard" -> homeUrl + "inicio"
+        "help" -> homeUrl + "help/tickets"
+        else -> null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val destination = shortcutUrl(intent) ?: return
+        AlertDialog.Builder(this)
+            .setMessage(R.string.shortcut_confirm)
+            .setPositiveButton(R.string.shortcut_open) { _, _ -> browser.loadUrl(destination) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun navigateBack() {
         if (browser.canGoBack()) browser.goBack() else finish()
     }
@@ -863,6 +891,7 @@ class MainActivity : Activity() {
         pendingReminderAt = null
         chromeHandler.removeCallbacks(chromeSync)
         if (::biometricGate.isInitialized) biometricGate.onDestroy()
+        if (::nativeTools.isInitialized) nativeTools.destroy()
         fileResult?.onReceiveValue(null)
         fileResult = null
         if (Build.VERSION.SDK_INT >= 33) {
