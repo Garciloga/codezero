@@ -19,8 +19,9 @@ try:
 except (ValueError, KeyError):
     print("Invalid secret scanner report.", file=sys.stderr)
     sys.exit(2)
-# Reviewed literal password labels, curriculum headings and one synthetic fixture
-# credential placeholder only. Exact hashes,
+# Reviewed literal password labels, curriculum headings, synthetic test fixtures
+# (sk_test_*, re_test_*, whsec_ test key, disposable release:release@127.0.0.1)
+# and validation guards only. Exact hashes,
 # file and detector type; changed text or any other finding remains a failure.
 allowlist = json.loads((Path(__file__).parent / "localization-secret-allowlist.json").read_text())
 count = 0

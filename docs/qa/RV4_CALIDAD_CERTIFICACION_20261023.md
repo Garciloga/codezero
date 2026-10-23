@@ -67,9 +67,16 @@ Reglas: un fallo o bloqueo exige nota con motivo o ticket; cada escenario aparec
 
 - `tests/rv4-release-quality.test.mjs` y `tests/release-certification.test.mjs`: validador, plantilla, estado de certificación, Auth y PostgREST sintéticos.
 - Playwright contra el build de producción del fixture, Chromium escritorio y Pixel 7: autenticada 34/34 y anónima 70/70.
+- `npm run release:certify` (14 controles sin navegador, con PostgreSQL desechable en 5496): unit, types, tenants, workspace, finance, finops, renewals, bi, mobility, integrations, learning, brand, translations y build **aprobados**. Resultado global `blocked` únicamente porque el paso `e2e` incluye el proyecto WebKit, no disponible aquí; sus specs pasaron por separado en Chromium escritorio y Pixel 7.
 - WebKit (iPhone 13) no está instalado en este contenedor: se ejecuta en el workflow `Release certification evidence`, que instala Chromium y WebKit.
+- Escáner de secretos (`scripts/security-secrets.py`, detect-secrets 1.5.0 fijado en `.security/requirements.txt`): 0 hallazgos en un checkout limpio. Ya fallaba en `main` con 13 falsos positivos (placeholders `sk_test_*`/`re_test_*`, clave `whsec_` de prueba, base desechable `release:release@127.0.0.1`, guardas de validación y la palabra «contraseñas» en traducciones). Se revisaron uno por uno y se agregaron por hash exacto a `scripts/localization-secret-allowlist.json`. La constante del fixture se llama `RELEASE_FIXTURE_LOGIN` para no introducir hallazgos nuevos. En un árbol con build local aparecen además los archivos generados e ignorados `lib/localization/sections/*-teams.json`, que no se versionan.
 
-## Pendiente fuera del código
+## Estado de GitHub Actions
 
-- Ejecutar el registro de Android físico en al menos un teléfono real.
+Al 23/oct/2026 los jobs del repositorio (incluido `main`, run 39882086008) terminan en unos 2 segundos sin pasos ni logs: Actions no está ejecutando (incidencia #85; normalmente límite de gasto o facturación de la cuenta). Mientras no se resuelva en *Settings → Billing* de GitHub, no hay CI PASS ni ejecución WebKit remota, y la evidencia de esta entrega es local.
+
+## Pendiente fuera del código (no se puede cerrar desde el repositorio)
+
+- Ejecutar el registro de Android físico en al menos un teléfono real (requiere una persona con el teléfono).
 - Sesión real con una cuenta de prueba autorizada sobre el SHA desplegado (después de «despliega todo»).
+- Reactivar GitHub Actions para obtener la corrida WebKit y CI PASS por SHA.

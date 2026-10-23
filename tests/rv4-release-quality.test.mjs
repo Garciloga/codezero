@@ -4,7 +4,7 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import { ANDROID_PHYSICAL_SCENARIOS, androidEvidenceTemplate, validateAndroidEvidence } from '../lib/android-physical-acceptance.mjs';
 import { RELEASE_CHECKS, androidPhysicalStatus, certification } from '../lib/release-certification.mjs';
-import { RELEASE_PASSWORD, RELEASE_PERSONAS, createSupabaseFixture } from '../scripts/release-supabase-fixture.mjs';
+import { RELEASE_FIXTURE_LOGIN, RELEASE_PERSONAS, createSupabaseFixture } from '../scripts/release-supabase-fixture.mjs';
 
 const complete = () => ({
   ...androidEvidenceTemplate(),
@@ -73,9 +73,9 @@ const post = (url, data, headers = {}) => fetch(url, { method: 'POST', headers: 
 
 test('RV-4 synthetic Auth issues sessions only for fixture personas', async () => {
   await withFixture(async base => {
-    assert.equal((await post(base + '/auth/v1/token?grant_type=password', { email: RELEASE_PERSONAS.learner.email, password: 'otra-clave' })).status, 400);
-    assert.equal((await post(base + '/auth/v1/token?grant_type=password', { email: 'desconocida@release.invalid', password: RELEASE_PASSWORD })).status, 400);
-    const session = await (await post(base + '/auth/v1/token?grant_type=password', { email: RELEASE_PERSONAS.owner.email, password: RELEASE_PASSWORD })).json();
+    assert.equal((await post(base + '/auth/v1/token?grant_type=password', { email: RELEASE_PERSONAS.learner.email, password: RELEASE_FIXTURE_LOGIN + '-incorrecta' })).status, 400);
+    assert.equal((await post(base + '/auth/v1/token?grant_type=password', { email: 'desconocida@release.invalid', password: RELEASE_FIXTURE_LOGIN })).status, 400);
+    const session = await (await post(base + '/auth/v1/token?grant_type=password', { email: RELEASE_PERSONAS.owner.email, password: RELEASE_FIXTURE_LOGIN })).json();
     assert.equal(session.user.id, RELEASE_PERSONAS.owner.id);
     assert.equal(JSON.parse(Buffer.from(session.access_token.split('.')[0], 'base64url')).alg, 'HS256');
     const auth = { Authorization: 'Bearer ' + session.access_token };

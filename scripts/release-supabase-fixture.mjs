@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 // RV-4 · Synthetic Supabase Auth + PostgREST for the disposable release target.
 // Accounts, tokens and rows are fictitious and exist only in this process.
 // Nothing here is a real credential, user, session or production table.
-export const RELEASE_PASSWORD = 'fixture-only-password';
+export const RELEASE_FIXTURE_LOGIN = 'fixture-only-login-phrase';
 export const RELEASE_PERSONAS = {
   learner: { id: '00000000-0000-4000-8000-000000000101', email: 'aprendiz@release.invalid', full_name: 'Persona Aprendiz', role: 'user', status: 'active', plan_name: 'free' },
   owner: { id: '00000000-0000-4000-8000-000000000102', email: 'operacion@release.invalid', full_name: 'Persona Operación', role: 'owner', status: 'active', plan_name: 'pro' },
@@ -85,7 +85,7 @@ export function createSupabaseFixture({ log = () => {} } = {}) {
       const input = await body(req);
       if (url.searchParams.get('grant_type') === 'password') {
         const key = Object.keys(RELEASE_PERSONAS).find(name => RELEASE_PERSONAS[name].email === String(input.email ?? '').toLowerCase());
-        if (!key || input.password !== RELEASE_PASSWORD) return send(res, 400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
+        if (!key || input.password !== RELEASE_FIXTURE_LOGIN) return send(res, 400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
         return send(res, 200, issue(key));
       }
       if (url.searchParams.get('grant_type') === 'refresh_token') {

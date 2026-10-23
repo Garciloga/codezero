@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { RELEASE_PASSWORD, RELEASE_PERSONAS } from '../../scripts/release-supabase-fixture.mjs';
+import { RELEASE_FIXTURE_LOGIN, RELEASE_PERSONAS } from '../../scripts/release-supabase-fixture.mjs';
 
 // RV-4 · Authenticated release journeys against the synthetic Auth/PostgREST of
 // release-fixture-server. Personas sign in through the real login form and API.
@@ -10,7 +10,7 @@ test.describe.configure({ mode: 'serial' });
 async function signIn(page, persona) {
   await page.goto('/login');
   await page.locator('input[name="email"]').fill(RELEASE_PERSONAS[persona].email);
-  await page.locator('input[name="password"]').fill(RELEASE_PASSWORD);
+  await page.locator('input[name="password"]').fill(RELEASE_FIXTURE_LOGIN);
   const response = page.waitForResponse(r => r.url().endsWith('/api/auth/login'));
   await page.locator('form button[type="submit"]').click();
   return (await response).status();
