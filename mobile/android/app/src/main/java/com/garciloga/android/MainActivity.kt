@@ -74,6 +74,7 @@ class MainActivity : Activity() {
     private var firstPageShown = false
     private var systemNight = false
     private lateinit var palette: Palette
+    private lateinit var biometricGate: NativeBiometricGate
     // The WebView changes themes without a page navigation. Refresh native gesture-bar
     // colors while foregrounded; never expose a JavaScript-to-native bridge.
     private val chromeHandler = Handler(Looper.getMainLooper())
@@ -146,6 +147,7 @@ class MainActivity : Activity() {
         errorPanel = buildOfflinePanel()
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        biometricGate = NativeBiometricGate(this, root)
 
         // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
@@ -249,6 +251,17 @@ class MainActivity : Activity() {
                 view: WebView, request: WebResourceRequest
             ): Boolean {
                 if (!request.isForMainFrame) return false
+                // Only direct taps inside the trusted web surface may alter native privacy.
+                if (request.url.scheme == "garciloga") {
+                    if (request.hasGesture() && browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true &&
+                        request.url.host == "security") {
+                        when (request.url.path) {
+                            "/enable" -> biometricGate.enable()
+                            "/disable" -> biometricGate.disable()
+                        }
+                    }
+                    return true
+                }
                 return routeNavigation(request.url)
             }
 
@@ -625,10 +638,16 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        if (::biometricGate.isInitialized) biometricGate.onResume()
         if (Build.VERSION.SDK_INT >= 35) {
             chromeHandler.removeCallbacks(chromeSync)
             chromeHandler.post(chromeSync)
         }
+    }
+
+    override fun onStop() {
+        if (::biometricGate.isInitialized) biometricGate.onStop()
+        super.onStop()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -638,6 +657,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         chromeHandler.removeCallbacks(chromeSync)
+        if (::biometricGate.isInitialized) biometricGate.onDestroy()
         fileResult?.onReceiveValue(null)
         fileResult = null
         if (Build.VERSION.SDK_INT >= 33) {
