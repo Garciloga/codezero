@@ -71,6 +71,7 @@ class MainActivity : Activity() {
     private var isMainFrameUnavailable = false
     private var fileResult: ValueCallback<Array<Uri>>? = null
     private var pendingAudioPermission: PermissionRequest? = null
+    private var pendingCameraPermission: PermissionRequest? = null
     private var pendingReminderAt: Long? = null
     private var systemBack: OnBackInvokedCallback? = null
     private var topScrim: View? = null
@@ -101,6 +102,7 @@ class MainActivity : Activity() {
     companion object {
         private const val FILE_PICKER_REQUEST = 4102
         private const val AUDIO_PERMISSION_REQUEST = 4217
+        private const val CAMERA_PERMISSION_REQUEST = 4219
         private const val NOTIFICATION_PERMISSION_REQUEST = 4218
     }
 
@@ -320,15 +322,31 @@ class MainActivity : Activity() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
                     // Grant only temporary microphone capture from our authenticated toolkit.
-                    if (!trustedAudioRequest(request)) {
-                        request.deny()
-                    } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
-                        PackageManager.PERMISSION_GRANTED) {
-                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
-                    } else {
-                        pendingAudioPermission?.deny()
-                        pendingAudioPermission = request
-                        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), AUDIO_PERMISSION_REQUEST)
+                    val resource = request.resources.singleOrNull()
+                    when {
+                        resource == PermissionRequest.RESOURCE_AUDIO_CAPTURE &&
+                            trustedAudioRequest(request) -> {
+                            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                                PackageManager.PERMISSION_GRANTED) {
+                                request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                            } else {
+                                pendingAudioPermission?.deny()
+                                pendingAudioPermission = request
+                                requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), AUDIO_PERMISSION_REQUEST)
+                            }
+                        }
+                        resource == PermissionRequest.RESOURCE_VIDEO_CAPTURE &&
+                            trustedCameraRequest(request) -> {
+                            if (checkSelfPermission(Manifest.permission.CAMERA) ==
+                                PackageManager.PERMISSION_GRANTED) {
+                                request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                            } else {
+                                pendingCameraPermission?.deny()
+                                pendingCameraPermission = request
+                                requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_PERMISSION_REQUEST)
+                            }
+                        }
+                        else -> request.deny()
                     }
                 }
             }
@@ -336,6 +354,7 @@ class MainActivity : Activity() {
             override fun onPermissionRequestCanceled(request: PermissionRequest) {
                 runOnUiThread {
                     if (pendingAudioPermission === request) pendingAudioPermission = null
+                    if (pendingCameraPermission === request) pendingCameraPermission = null
                 }
             }
 
@@ -405,9 +424,17 @@ class MainActivity : Activity() {
         })
     }
 
-    private fun trustedAudioRequest(request: PermissionRequest): Boolean {
-        if (request.resources.size != 1 ||
-            request.resources[0] != PermissionRequest.RESOURCE_AUDIO_CAPTURE) return false
+    private fun trustedAudioRequest(request: PermissionRequest): Boolean =
+        request.resources.size == 1 &&
+            request.resources[0] == PermissionRequest.RESOURCE_AUDIO_CAPTURE &&
+            isTrustedMobileCaptureOrigin(request)
+
+    private fun trustedCameraRequest(request: PermissionRequest): Boolean =
+        request.resources.size == 1 &&
+            request.resources[0] == PermissionRequest.RESOURCE_VIDEO_CAPTURE &&
+            isTrustedMobileCaptureOrigin(request)
+
+    private fun isTrustedMobileCaptureOrigin(request: PermissionRequest): Boolean {
         val origin = request.origin
         if (origin.scheme != "https" || origin.host != homeUri.host ||
             origin.port != homeUri.port) return false
@@ -445,6 +472,18 @@ class MainActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            val request = pendingCameraPermission ?: return
+            pendingCameraPermission = null
+            if (permissions.contains(Manifest.permission.CAMERA) &&
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED &&
+                trustedCameraRequest(request)) {
+                request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+            } else {
+                request.deny()
+            }
+            return
+        }
         if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
             val at=pendingReminderAt
             pendingReminderAt=null
@@ -748,6 +787,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         pendingAudioPermission?.deny()
         pendingAudioPermission = null
+        pendingCameraPermission?.deny()
+        pendingCameraPermission = null
         pendingReminderAt = null
         chromeHandler.removeCallbacks(chromeSync)
         if (::biometricGate.isInitialized) biometricGate.onDestroy()
