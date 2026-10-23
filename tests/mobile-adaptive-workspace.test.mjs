@@ -41,7 +41,7 @@ test("Mobile priority navigation preserves actual reading and focus order",()=>{
  const home=read("app/inicio/focus-home.tsx");
  const personalizer=read("app/components/home-personalizer.tsx");
  const css=read("app/adaptive-workspace-mobile-20261023.css");
- assert.match(home,/id="gx-home-overview" className="gx-kpis"/);
+ assert.match(home,/id="gx-home-overview" tabIndex=\{-1\} className="gx-kpis"/);
  assert.match(home,/id="mission-title" tabIndex=\{-1\}/);
  assert.match(home,/id="gx-home-overview" tabIndex=\{-1\}/);
  assert.match(personalizer,/className="gx-mobile-priority-shortcut"/);
