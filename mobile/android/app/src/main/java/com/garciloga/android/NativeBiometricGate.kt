@@ -20,23 +20,30 @@ import android.widget.Toast
  * WebView retains its server session; this never stores tokens, credentials or biometrics.
  * Fail closed for local UI if user opted in. Device security must remain configured.
  */
-internal class NativeBiometricGate(private val activity: Activity, private val root: FrameLayout) {
+internal class NativeBiometricGate(private val activity: Activity, private val root: FrameLayout,
+    private val sensitiveContent: View) {
     private val preferences = activity.getSharedPreferences("garciloga-mobile-privacy", Context.MODE_PRIVATE)
     private var authorizedForeground = false
     private var promptActive = false
+    private var foreground = false
     private var overlay: FrameLayout? = null
 
     private fun supported(): Boolean = Build.VERSION.SDK_INT >= 30
 
     fun onResume() {
+        foreground = true
         if (enabled() && !authorizedForeground) lock()
     }
 
     fun onStop() {
-        if (!promptActive) authorizedForeground = false
+        // The protected UI must cover the task preview even when Auth stays valid.
+        foreground = false
+        authorizedForeground = false
+        if (enabled()) lock(autoPrompt = false)
     }
 
     fun onDestroy() {
+        sensitiveContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         overlay?.let { root.removeView(it) }
         overlay = null
     }
@@ -45,41 +52,42 @@ internal class NativeBiometricGate(private val activity: Activity, private val r
 
     fun enable() {
         if (!supported()) {
-            message("La protección biométrica requiere Android 11 o posterior.")
+            message(activity.getString(R.string.mobile_bio_requires_android))
             return
         }
         if (enabled()) {
-            message("La protección biométrica ya está activa.")
+            message(activity.getString(R.string.mobile_bio_already_enabled))
             return
         }
         authenticate {
             preferences.edit().putBoolean("reentry-biometric", true).apply()
             authorizedForeground = true
             unlock()
-            message("La protección al regresar a Garciloga está activada.")
+            message(activity.getString(R.string.mobile_bio_enabled))
         }
     }
 
     fun disable() {
         if (!enabled()) {
-            message("La protección biométrica ya está desactivada.")
+            message(activity.getString(R.string.mobile_bio_already_disabled))
             return
         }
         authenticate {
             preferences.edit().putBoolean("reentry-biometric", false).apply()
             authorizedForeground = true
             unlock()
-            message("La protección al regresar está desactivada.")
+            message(activity.getString(R.string.mobile_bio_disabled))
         }
     }
 
-    private fun lock() {
+    private fun lock(autoPrompt: Boolean = true) {
+        sensitiveContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         if (overlay == null) {
             val shield = FrameLayout(activity).apply {
                 setBackgroundColor(Color.rgb(7, 58, 45))
                 isClickable = true
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                contentDescription = "Garciloga protegida"
+                contentDescription = activity.getString(R.string.mobile_bio_locked)
             }
             val column = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -87,20 +95,20 @@ internal class NativeBiometricGate(private val activity: Activity, private val r
                 setPadding(28, 28, 28, 28)
             }
             val heading = TextView(activity).apply {
-                text = "Garciloga protegida"
+                text = activity.getString(R.string.mobile_bio_locked)
                 textSize = 23f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
             }
             val explanation = TextView(activity).apply {
-                text = "Confirma la identidad del dispositivo para volver a tu espacio de aprendizaje."
+                text = activity.getString(R.string.mobile_bio_explanation)
                 textSize = 15f
                 setTextColor(Color.rgb(220, 240, 229))
                 gravity = Gravity.CENTER
                 setPadding(0, 16, 0, 18)
             }
             val button = Button(activity).apply {
-                text = "Desbloquear"
+                text = activity.getString(R.string.mobile_bio_unlock)
                 setOnClickListener { authenticate { authorizedForeground = true; unlock() } }
             }
             column.addView(heading)
@@ -110,10 +118,11 @@ internal class NativeBiometricGate(private val activity: Activity, private val r
             root.addView(shield, FrameLayout.LayoutParams(-1, -1))
             overlay = shield
         }
-        if (!promptActive) authenticate { authorizedForeground = true; unlock() }
+        if (autoPrompt && !promptActive) authenticate { authorizedForeground = true; unlock() }
     }
 
     private fun unlock() {
+        sensitiveContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         overlay?.let { root.removeView(it) }
         overlay = null
     }
@@ -125,25 +134,26 @@ internal class NativeBiometricGate(private val activity: Activity, private val r
         val methods = BiometricManager.Authenticators.BIOMETRIC_STRONG or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL
         if (manager == null || manager.canAuthenticate(methods) != BiometricManager.BIOMETRIC_SUCCESS) {
-            message("Configura huella, rostro o bloqueo seguro en los ajustes de tu teléfono.")
+            message(activity.getString(R.string.mobile_bio_configure))
             return
         }
         promptActive = true
         val signal = CancellationSignal()
         val prompt = BiometricPrompt.Builder(activity)
-            .setTitle("Protección de Garciloga")
-            .setSubtitle("Confirma tu identidad")
+            .setTitle(activity.getString(R.string.mobile_bio_title))
+            .setSubtitle(activity.getString(R.string.mobile_bio_subtitle))
             .setAllowedAuthenticators(methods)
             .build()
         prompt.authenticate(signal, activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 promptActive = false
-                onSuccess()
+                // An authentication callback after backgrounding must not unlock the next visit.
+                if (foreground) onSuccess()
             }
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 promptActive = false
                 // Local gate remains visible after cancel/error; no silent bypass.
-                if (overlay == null) message("No se pudo confirmar tu identidad.")
+                if (overlay == null) message(activity.getString(R.string.mobile_bio_failed))
             }
             override fun onAuthenticationFailed() {
                 // Keep the OS prompt active; user may retry.
