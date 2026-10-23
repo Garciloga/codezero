@@ -21,8 +21,8 @@ android {
         applicationId = "com.garciloga.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 8
+        versionName = "1.1.1"
         buildConfigField("String", "APP_URL", "\"$garcilogaUrl\"")
         resourceConfigurations += listOf("es", "en", "fr", "pt")
     }
