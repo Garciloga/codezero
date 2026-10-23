@@ -86,7 +86,7 @@ export async function readPending(accountId:string,now=Date.now()):Promise<Pendi
  const value=await run<unknown>(STORE,"readonly",s=>s.get(accountId));
  if(value===undefined)return null;
  if(!validEnvelope(value,accountId))throw Error("OFFLINE_RECORD_INVALID");
- if(now>=value.expiresAt){await run<IDBValidKey>(STORE,"readwrite",s=>s.delete(accountId));return null;}
+ if(now>=value.expiresAt){await run<undefined>(STORE,"readwrite",s=>s.delete(accountId));return null;}
  const key=await keyFor(accountId,false);
  if(!key)throw Error("ENCRYPTION_KEY_UNAVAILABLE");
  let item:PendingSync;
@@ -118,12 +118,12 @@ export async function queueOffline(accountId:string,baseRevision:number,progress
 }
 export async function clearPending(accountId:string,id:string){
  const current=await readPending(accountId);
- if(current?.mutationId===id)await run<IDBValidKey>(STORE,"readwrite",s=>s.delete(accountId));
+ if(current?.mutationId===id)await run<undefined>(STORE,"readwrite",s=>s.delete(accountId));
 }
 export async function discardOfflineSync(accountId:string){
  identity(accountId);
- await run<IDBValidKey>(STORE,"readwrite",s=>s.delete(accountId));
- await run<IDBValidKey>(KEYS,"readwrite",s=>s.delete(accountId));
+ await run<undefined>(STORE,"readwrite",s=>s.delete(accountId));
+ await run<undefined>(KEYS,"readwrite",s=>s.delete(accountId));
 }
 export type FlushResult={status:"none"}|{status:"applied"|"merged";revision:number;progress?:PracticeProgress}|{status:"offline"|"retry"|"rejected";error:string};
 export async function flushPending(accountId:string):Promise<FlushResult>{
