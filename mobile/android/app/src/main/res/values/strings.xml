@@ -13,4 +13,6 @@
     <string name="blocked_http">Solo se permiten conexiones seguras HTTPS</string>
     <string name="share_app_title">Compartir Garciloga</string>
     <string name="share_app_message">Conoce Garciloga: %1$s</string>
+    <string name="mobile_widget_title">Abrir Garciloga</string>
+    <string name="mobile_widget_subtitle">Tu aprendizaje a un toque</string>
 </resources>
