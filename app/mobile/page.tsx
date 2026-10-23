@@ -38,6 +38,6 @@ export default async function MobilePage() {
   }
 
   return <main className="wrap mobile-lab-page">
-    <MobileToolkit recommendations={recommendations}/>
+    <MobileToolkit accountId={user.id} recommendations={recommendations}/>
   </main>;
 }
