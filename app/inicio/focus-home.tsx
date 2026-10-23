@@ -15,7 +15,7 @@ export default function FocusHome({data,details}:{data:StudentHomeData;details:R
   const title=unavailable?'Retoma tu ruta':position?.nextTitle??(position&&position.done===position.total?'Tu ruta está completa':'Elige tu próximo puesto');
   return <LocalizedContent><HomePersonalizer><div className="gx-home" data-experience="enfoque">
     <header className="gx-heading gx-executive-hero"><p className="gx-eyebrow">HOY · {data.dateLabel}</p><h1>Hola, <span translate="no">{data.name}</span>.</h1><p className="gx-hero-lead">Tu aprendizaje de hoy construye las oportunidades de mañana.</p><span className="gx-role"><LineIcon kind="learning"/>{position?.title??'Tu desarrollo profesional'}</span></header>
-    <section className="gx-kpis" aria-label="Resumen de tu avance">
+    <section id="gx-home-overview" className="gx-kpis" aria-label="Resumen de tu avance">
       <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="learning"/></span><div><h2>Progreso de tu ruta</h2><strong>{typeof position?.percent==='number'?`${position.percent}%`:'—'}</strong>{typeof position?.percent==='number'?<progress max={100} value={position.percent} aria-label="Avance de tu ruta"/>:<p>Sin avance todavía</p>}</div></article>
       <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="task"/></span><div><h2>Lecciones</h2><strong>{position?.done!=null?`${position.done}/${position.total}`:'—'}</strong><p>completadas</p></div></article>
       <article className="gx-kpi"><span className="gx-kpi-icon"><LineIcon kind="certificate"/></span><div><h2>Certificados</h2><strong>{data.certificates??'—'}</strong><p>obtenidos</p></div></article>
