@@ -6,6 +6,7 @@ out/
 .env.local
 .env.*.local
 *.log
+reports/ui-polish-v2/**/*.png
 .DS_Store
 reports/release/
 test-results/

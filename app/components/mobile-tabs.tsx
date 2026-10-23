@@ -5,6 +5,12 @@ import {useLanguage} from "./localization/provider";
 import LineIcon from "./line-icon";
 import {focusTabLabels,mobileNavigationLabels} from "../../lib/localization/mobile-experience";
 
+// Progressive tactile feedback: never blocks navigation or requests native permissions.
+function softTap(){
+  if(!matchMedia("(pointer: coarse)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  try{if(typeof navigator.vibrate==="function")navigator.vibrate(8);}catch{}
+}
+
 export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null;roleTrainingActive:boolean}) {
   const pathname=usePathname();
   const {locale}=useLanguage();
@@ -19,7 +25,7 @@ export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null
     return pathname==="/profile"||pathname.startsWith("/profile/");
   };
   return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
-    {paths.map((href,i)=><Link prefetch={false} key={i} href={href} aria-label={words[i]} title={words[i]} aria-current={active(i)?"page":undefined}>
+    {paths.map((href,i)=><Link prefetch={false} key={i} href={href} onClick={event=>{if(event.detail>0)softTap();}} aria-label={words[i]} title={words[i]} aria-current={active(i)?"page":undefined}>
       <LineIcon kind={["home","task","certificate","settings"][i]}/>
       <span>{i===2?shortPassport:words[i]}</span>
     </Link>)}

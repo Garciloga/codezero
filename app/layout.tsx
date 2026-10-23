@@ -27,21 +27,19 @@ import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
 import SiteVisit from './components/site-visit';
 import ServiceWorkerRegister from './components/service-worker-register';
-import "@fontsource/bricolage-grotesque/latin-ext-700.css";
-import "@fontsource/bricolage-grotesque/latin-ext-800.css";
-import "@fontsource/bricolage-grotesque/latin-700.css";
-import "@fontsource/bricolage-grotesque/latin-800.css";
-import "@fontsource/inter/latin-ext-400.css";
-import "@fontsource/inter/latin-ext-500.css";
-import "@fontsource/inter/latin-ext-600.css";
-import "@fontsource/inter/latin-ext-700.css";
-import "@fontsource/inter/latin-400.css";
-import "@fontsource/inter/latin-500.css";
-import "@fontsource/inter/latin-600.css";
-import "@fontsource/inter/latin-700.css";
-import "@fontsource/libre-caslon-text/latin-400.css";
-import "@fontsource/libre-caslon-text/latin-ext-400.css";
+import localFont from "next/font/local";
+import {PWA_STARTUP_IMAGES} from "../lib/pwa-startup";
 import {roleTrainingEnabled} from '../lib/role-training-policy';
+const inter = localFont({
+  src: [
+    {path: "../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2", weight: "400", style: "normal"},
+    {path: "../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2", weight: "500", style: "normal"},
+    {path: "../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2", weight: "600", style: "normal"},
+    {path: "../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2", weight: "700", style: "normal"},
+  ],
+  variable: "--font-ui", display: "swap", adjustFontFallback: "Arial",
+});
+const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",adjustFontFallback:"Times New Roman"});
 import VivoShell from "./components/vivo-shell";
 import {accountNavigation} from "../lib/organization-server";
 import {VIVO_CSS_VARIABLES, VIVO_THEME_CSS} from "../lib/vivo-design";
@@ -77,6 +75,7 @@ export async function generateMetadata() { return translatedMetadata({
   },
   description: "Garciloga 360° · Workforce Development & Skills Intelligence Suite. Suite SaaS modular de desarrollo y evaluación de competencias profesionales por puesto.",
   applicationName: "Garciloga",
+  appleWebApp: {capable:true,title:"Garciloga",statusBarStyle:"default",startupImage:PWA_STARTUP_IMAGES},
   openGraph: {
     title: "Garciloga",
     description: "Garciloga 360°: formación profesional por puesto, práctica y seguimiento de competencias para personas y equipos.",
@@ -98,7 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const serverMode: "system"|"light"|"dark"|"schedule" =
     preference?.mode==="dark"||preference?.mode==="light"||preference?.mode==="schedule" ? preference.mode : "system";
   return (
-    <html lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
+    <html className={inter.variable+" "+editorial.variable} lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
       <head><style>{VIVO_THEME_CSS}</style>
       {/* Sets the theme before first paint so dark mode never flashes light; colours follow in AppearanceProvider. */}
       <script src="/theme-init.js"/>

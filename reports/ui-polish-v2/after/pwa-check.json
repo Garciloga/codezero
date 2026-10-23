@@ -1,0 +1,42 @@
+{
+  "icons": 3,
+  "startupImages": 5,
+  "cachePaths": [
+    "/offline",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/icon-maskable-512.png",
+    "/_next/static/media/inter_latin_400_normal-s.p.2qdljeg3s-lsl.woff2",
+    "/_next/static/media/inter_latin_500_normal-s.p.1d14jwmkqqa0f.woff2",
+    "/_next/static/media/inter_latin_600_normal-s.p.2dov6rjg62vru.woff2",
+    "/_next/static/media/inter_latin_700_normal-s.p.4421omqeymgmp.woff2",
+    "/_next/static/media/libre_caslon_text_latin_400_normal-s.p.1gujeysgkw7el.woff2",
+    "/_next/static/chunks/3blwypobavyvz.css",
+    "/_next/static/chunks/1kf-b01xwjnr4.css",
+    "/_next/static/chunks/1mtk_uy6fatjm.css",
+    "/_next/static/chunks/1x6obpmlu1_c2.js",
+    "/_next/static/chunks/0yv4ve2_1v6wk.js",
+    "/_next/static/chunks/turbopack-2c3mg3r-05n1w.js",
+    "/_next/static/chunks/3beeocu51auv7.js",
+    "/_next/static/chunks/2tgfazu4xszwg.js",
+    "/_next/static/chunks/222zfbe0_v4nq.js",
+    "/_next/static/chunks/1hwtyjix_9mz0.js",
+    "/_next/static/chunks/42j3ao7z_d_89.js"
+  ],
+  "offlineFallback": true,
+  "retryToLogin": true,
+  "locales": [
+    {
+      "locale": "en",
+      "heading": "Offline"
+    },
+    {
+      "locale": "pt",
+      "heading": "Sem conexão"
+    },
+    {
+      "locale": "fr",
+      "heading": "Hors ligne"
+    }
+  ]
+}

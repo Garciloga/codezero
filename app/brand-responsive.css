@@ -1,8 +1,4 @@
-/* Söhne is used when installed. Licensed webfont files can be added through
-   next/font/local once supplied; no unlicensed remote copy is requested. */
-@font-face { font-family: "Söhne"; src: local("Söhne Buch"), local("Soehne Buch"), local("Söhne"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Söhne"; src: local("Söhne Kraftig"), local("Soehne Kraftig"); font-weight: 500 600; font-display: swap; }
-@font-face { font-family: "Söhne"; src: local("Söhne Halbfett"), local("Soehne Halbfett"); font-weight: 700; font-display: swap; }
+/* UI typography is self-hosted with next/font/local in the root layout. */
 html[data-design="vivo"] :where(.public-brand, .btn, .vivo-position strong, .public-eyebrow) { font-family: var(--fuente-titulo); }
 body { line-height: 1.55; }
 .vivo-content, .vivo-sidebar, .public-header-inner, .public-section, .public-hero > *, .grid > * { min-width: 0; }

@@ -23,6 +23,7 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content",chromeColor));
       const colors = preference.colors?.[dark ? "dark" : "light"] ?? {};
       root.dataset.customPalette = Object.keys(colors).length ? "true" : "false";
+      root.dataset.accent = preference.accent;
       for (const key of Object.keys(PALETTE_FIELDS)) {
         const token = "--vivo-" + key;
         const color = colors[key as keyof typeof colors];

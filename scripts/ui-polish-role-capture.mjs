@@ -1,0 +1,10 @@
+import {spawn} from "node:child_process";
+import fs from "node:fs";
+const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>["PATH","SYSTEMROOT","WINDIR","TEMP","TMP","HOME","USERPROFILE","COMSPEC","CI"].includes(key.toUpperCase())));
+Object.assign(env,{CODEZERO_PLAYWRIGHT_MODULE:"../node_modules/@playwright/test/index.mjs",CODEZERO_UI_CAPTURE_DIR:"reports/ui-polish-v2/roles",...(process.env.CODEZERO_UI_DEVICE_HOST?{CODEZERO_UI_DEVICE_HOST:process.env.CODEZERO_UI_DEVICE_HOST}:{}),...(process.env.CODEZERO_UI_REUSE_BUILD==="1"?{CODEZERO_UI_REUSE_BUILD:"1"}:{}),GARCILOGA_BUILD_CPUS:"2",NEXT_TELEMETRY_DISABLED:"1"});
+fs.mkdirSync("reports/ui-polish-v2/roles",{recursive:true});
+const log=fs.openSync("reports/ui-polish-v2/roles/capture.log","w");
+const code=await new Promise((resolve,reject)=>{const child=spawn(process.execPath,["scripts/role-training-browser-check.mjs"],{env,stdio:["ignore",log,log]});child.once("error",reject);child.once("exit",resolve);});
+fs.closeSync(log);console.log(JSON.stringify({roleCaptureExit:code}));
+if(code)console.log(fs.readFileSync("reports/ui-polish-v2/roles/capture.log","utf8").slice(-5000));
+process.exitCode=code??1;
