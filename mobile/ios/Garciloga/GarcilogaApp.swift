@@ -13,6 +13,7 @@ struct GarcilogaApp: App {
 struct MobileLearningView: View {
     @Environment(\.colorScheme) private var systemScheme
     @StateObject private var browser = BrowserState()
+    @State private var showOfflineLessons = false
 
     private var dark: Bool {
         browser.pageIsDark ?? (systemScheme == .dark)
@@ -47,6 +48,9 @@ struct MobileLearningView: View {
                     .tint(ExecutiveTheme.color(dark: dark, surface: .action))
                     .accessibilityIdentifier("retryConnection")
                     .controlSize(.large)
+                    Button(BrowserCopy.text("offlinePractice")) { showOfflineLessons = true }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
                 }
                 .foregroundStyle(ExecutiveTheme.color(dark: dark, surface: .text))
                 .padding(28)
@@ -97,6 +101,29 @@ struct MobileLearningView: View {
                 .accessibilityIdentifier("privacyLock")
             }
         }
+        .sheet(isPresented: $showOfflineLessons) {
+            NavigationStack {
+                List {
+                    Section(BrowserCopy.text("offlineCase1Title")) {
+                        Text(BrowserCopy.text("offlineCase1"))
+                    }
+                    Section(BrowserCopy.text("offlineCase2Title")) {
+                        Text(BrowserCopy.text("offlineCase2"))
+                    }
+                    Section(BrowserCopy.text("offlineCase3Title")) {
+                        Text(BrowserCopy.text("offlineCase3"))
+                    }
+                    Text(BrowserCopy.text("offlineDisclaimer"))
+                        .font(.footnote)
+                }
+                .navigationTitle(BrowserCopy.text("offlineLessonsTitle"))
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(BrowserCopy.text("close")) { showOfflineLessons = false }
+                    }
+                }
+            }
+        }
         .onAppear { browser.lockWhenReturning() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             browser.lockWhenReturning()
@@ -134,6 +161,16 @@ enum BrowserCopy {
             "securityTitle": ["es": "Garciloga protegida", "en": "Garciloga locked", "pt": "Garciloga protegida", "fr": "Garciloga protégé"],
             "securityDescription": ["es": "Confirma tu identidad para continuar.", "en": "Verify your identity to continue.", "pt": "Confirme sua identidade para continuar.", "fr": "Confirmez votre identité pour continuer."],
             "unlock": ["es": "Desbloquear", "en": "Unlock", "pt": "Desbloquear", "fr": "Déverrouiller"],
+            "offlinePractice": ["es": "Practicar sin conexión", "en": "Practice offline", "pt": "Praticar sem conexão", "fr": "Pratiquer hors connexion"],
+            "offlineLessonsTitle": ["es": "Microlecciones sin internet", "en": "Micro-lessons without internet", "pt": "Microaulas sem internet", "fr": "Microleçons sans internet"],
+            "offlineCase1Title": ["es": "Atención al cliente", "en": "Customer support", "pt": "Atendimento ao cliente", "fr": "Assistance client"],
+            "offlineCase2Title": ["es": "Onboarding", "en": "Onboarding", "pt": "Onboarding", "fr": "Intégration client"],
+            "offlineCase3Title": ["es": "Gestión de proyectos", "en": "Project management", "pt": "Gestão de projetos", "fr": "Gestion de projet"],
+            "offlineCase1": ["es": "Describe el impacto y el siguiente paso del incidente. Nunca solicites contraseñas.", "en": "Describe the impact and next action for an incident. Never request passwords.", "pt": "Descreva o impacto e o próximo passo do incidente. Nunca peça senhas.", "fr": "Décrivez les conséquences et la prochaine action. Ne demandez jamais de mot de passe."],
+            "offlineCase2": ["es": "Define un resultado verificable, un responsable y un criterio de aceptación.", "en": "Define a measurable outcome, owner and acceptance check.", "pt": "Defina um resultado verificável, um responsável e um teste de aceitação.", "fr": "Définissez un résultat vérifiable, un responsable et un test de validation."],
+            "offlineCase3": ["es": "Identifica la dependencia bloqueante, el responsable y una fecha tentativa.", "en": "Identify the blocking dependency, owner and tentative date.", "pt": "Identifique a dependência bloqueante, o responsável e a data provisória.", "fr": "Identifiez la dépendance bloquante, le responsable et la date provisoire."],
+            "offlineDisclaimer": ["es": "Material público orientativo. No acredita cursos ni guarda progreso.", "en": "Public practice only. It does not certify skills or save progress.", "pt": "Material público. Não certifica competências nem salva progresso.", "fr": "Contenu public. Aucune certification ni progression enregistrée."],
+            "close": ["es": "Cerrar", "en": "Close", "pt": "Fechar", "fr": "Fermer"],
             "retry": ["es": "Reintentar", "en": "Retry", "pt": "Tentar novamente", "fr": "Réessayer"]
         ]
         return text[key]?[language] ?? text[key]?["es"] ?? key
