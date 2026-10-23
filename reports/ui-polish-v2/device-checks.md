@@ -1,6 +1,6 @@
 # Comprobación en dispositivos reales
 
-Estado: el usuario informó resultados satisfactorios de navegación, gráfica, filtros, lectores de pantalla y texto ampliado en iPhone y Android; modelos y versiones no indicados. Pruebas PWA HTTPS pendientes.
+Estado: el usuario informó resultados satisfactorios de navegación, gráfica, filtros, lectores de pantalla y texto ampliado en iPhone y Android; modelos y versiones no indicados. El usuario también confirmó instalación, arranque con identidad, modo avión y recuperación en ambos sobre la vista previa HTTPS del commit 3e20115e.
 
 ## Acceso local
 
@@ -26,4 +26,6 @@ La vista local HTTP no acredita instalación PWA, splash, service worker en disp
 |---|---|---|
 | iPhone / por indicar / Safari | Navegación, gráfica, filtros, VoiceOver y texto ampliado | Aprobado según confirmación del usuario; exterior/orientaciones no acreditados |
 | Android / por indicar / Chrome | Navegación, gráfica, filtros, TalkBack y texto ampliado | Aprobado según confirmación del usuario; exterior/orientaciones no acreditados |
-| Ambos / HTTPS | Instalación y offline PWA | Pendiente |
+| Ambos / HTTPS | Instalación, arranque con identidad, modo avión y recuperación | Aprobado según confirmación del usuario en la vista previa 3e20115e |
+
+Vista previa verificada: https://codezero-byu1jy06g-codezerov1.vercel.app/offline (Vercel READY; HTTP 200 comprobado por el conector). Modelos y versiones no proporcionados. No se ejecutaron mediciones de 60 fps ni pruebas de contraste físico en exteriores. Producción no desplegada.

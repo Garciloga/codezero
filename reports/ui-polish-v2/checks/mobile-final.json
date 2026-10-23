@@ -24,5 +24,13 @@
   ],
   "roleScreens": 70,
   "text200Screens": 8,
-  "deviceChecks": "Manual results reported by user; PWA HTTPS pending"
+  "deviceChecks": "User reported navigation, filters, screen readers, system text and HTTPS PWA installation/startup/offline/recovery passed on iPhone and Android; versions unspecified",
+  "preview": {
+    "url": "https://codezero-byu1jy06g-codezerov1.vercel.app",
+    "id": "dpl_EnnuZNKGNqhUf9FbcR6ayuVW9Lhi",
+    "sourceCommit": "3e20115e757a22699f1100859ab2ee4ec4d9ba8c",
+    "state": "READY",
+    "offlineHttp": 200,
+    "productionDeployed": false
+  }
 }

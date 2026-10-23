@@ -49,7 +49,7 @@ Se unificaron tokens, Inter y serif editorial local, estados de botones y campos
 
 ### Límites para despliegue
 
-Este PR sigue en borrador hasta cerrar instalación/splash/offline PWA en HTTPS. Se añadieron encabezado móvil compacto, tarjetas en BI, habilidades y evidencia, filtros BI en hoja inferior y gráfica BI ampliable. Se conserva el gesto de recarga del navegador; no se intercepta el gesto de volver ni se añade un gesto global que interfiera con lectores. No se acreditan 60 fps ni compilaciones nativas. Cualquier nuevo frente Android F12 requiere decisión del propietario.
+Los bloqueos de implementación y la comprobación PWA HTTPS identificados en este informe quedaron cerrados. El PR está preparado para revisión y una orden posterior de despliegue. Se añadieron encabezado móvil compacto, tarjetas en BI, habilidades y evidencia, filtros BI en hoja inferior y gráfica BI ampliable. Se conserva el gesto de recarga del navegador; no se intercepta el gesto de volver ni se añade un gesto global que interfiera con lectores. No se acreditan 60 fps ni compilaciones nativas. Cualquier nuevo frente Android F12 requiere decisión del propietario.
 
 La rama tiene despliegues automáticos deshabilitados en vercel.json. No se ha desplegado ni fusionado. Las capturas usan datos sintéticos y los motores de escritorio no equivalen a navegadores móviles reales. Véase [índice de capturas](screenshots.md).
 
@@ -71,4 +71,10 @@ El 404 inicial quedó explicado: /skills es Avance por puesto y requiere GARCILO
 
 El usuario confirmó en esta conversación que la vista local carga en su iPhone y Android y que pudo recorrer navegación, panel/gráfica y filtros BI sin controles tapados ni texto cortado. También confirmó VoiceOver y TalkBack, orden/nombres, entrada/salida del diálogo y texto del sistema ampliado en ambos. Modelos, versiones de SO y navegador no fueron proporcionados. Son resultados manuales informados por el usuario, no pruebas físicas ejecutadas por el agente.
 
-Pendiente: instalación, splash, service worker/offline y recuperación en dispositivos sobre una URL HTTPS. La vista LAN HTTP no acredita estos puntos. No se ha desplegado producción ni iniciado F12. Guía y registro: [device-checks.md](device-checks.md).
+Cerrado posteriormente: el usuario confirmó instalación, arranque con identidad, recarga en modo avión y recuperación de red en iPhone y Android sobre la vista previa HTTPS del commit 3e20115e. La vista LAN HTTP no se usó para acreditar estos puntos. No se ha desplegado producción ni iniciado F12. Guía y registro: [device-checks.md](device-checks.md).
+
+## Preparación para despliegue
+
+Vista previa Vercel dpl_EnnuZNKGNqhUf9FbcR6ayuVW9Lhi, commit 3e20115e757a22699f1100859ab2ee4ec4d9ba8c, proyecto codezero / CodeZero: READY. /offline devuelve HTTP 200 mediante acceso autenticado del conector. El propietario confirmó el ciclo PWA completo en ambos teléfonos. La actualización posterior solo documenta resultados; no cambia el código de la vista previa.
+
+Preparado para una orden posterior de despliegue de la web/PWA, sujeto a los controles de rama vigentes. No incluye publicar o compilar shells nativos ni F12. Permanecen como límites no medidos: 60 fps, contraste físico exterior y sensación háptica. No se han desplegado dominios de producción ni fusionado el PR.
