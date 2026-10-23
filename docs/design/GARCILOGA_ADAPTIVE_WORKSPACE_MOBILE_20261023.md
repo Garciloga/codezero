@@ -281,3 +281,18 @@ Se mantiene la decisión de lanzar por incrementos con E2E exhaustivos diferidos
 - TypeScript estrictamente verificado en módulos de cifrado, IndexedDB, notas y video React; **no equivalente** a `npm run typecheck` de toda la plataforma.
 - Pendientes confirmados para lanzamiento completo: web Next build completo, acceso/autorización de almacenamiento de evidencias formales, push FCM/APNs y token management, sincronización offline evaluable, widget dinámico privado, compilación Xcode, smoke en Android/iPhone físico y autorización de despliegue. Ninguna cuenta, pago ni servidor productivo fue modificado.
 - La tarea recurrente diaria de continuación del PR #220 fue restablecida de forma explícita. No fusionará ni desplegará automáticamente.
+
+
+## Checkpoint adicional de accesibilidad · 23 oct 2026
+
+**Problema detectado y corregido en esta ejecución:** la preferencia de prioridad móvil cambiaba el orden **visual** de bloques de Inicio con CSS \`order\`, sin cambiar el orden del DOM. Para lectores de pantalla y navegación con teclado eso podía presentar el resumen y la siguiente actividad en distinto orden al visible.
+
+**Cambios reales en el PR #220:**
+- \`app/adaptive-workspace-mobile-20261023.css\`: eliminado el reordenamiento visual \`order\` de KPI y misión. Añadido enlace de acceso destacado únicamente en móvil, con objetivo de 44px o más y anillo de foco visible.
+- \`app/components/home-personalizer.tsx\`: la configuración móvil ahora se denomina **Acceso destacado** (ES/EN/PT/FR), alternando entre un enlace a Continuar mi ruta o Mi resumen. Se conservan la densidad Compacta/Cómoda y preferencias locales por cuenta.
+- \`app/inicio/focus-home.tsx\`: los objetivos \`#mission-title\` y \`#gx-home-overview\` son enfocables programáticamente (\`tabIndex=-1\`); CSS reserva margen para que la cabecera flotante y safe-area no cubran el objetivo.
+- \`tests/mobile-adaptive-workspace.test.mjs\`: se agregó una prueba para impedir que reaparezca CSS \`order\` y asegurar enlaces/objetivos accesibles. El test se volvió a ejecutar tras adaptar la aserción al nuevo marcador \`tabIndex\`.
+
+**Evidencia de este incremento**: \`node --test tests/mobile-adaptive-workspace.test.mjs\` → **4/4 PASS** en Vercel Sandbox aislado, sin E2E. Esta es validación estructural; falta comprobación real con TalkBack, VoiceOver y anchuras 320/360/390/412 px. No se ejecutó \`npm run typecheck\` del checkout completo en esta ejecución.
+
+**Estado general sin cambios**: PR #220 Draft, sin fusionar/desplegar; siguen faltando push remotas FCM/APNs, entrega formal y protegida de evidencias, widgets privados dinámicos, sincronización académica offline y compilación iOS con Xcode. Se mantienen gates mínimos críticos, con E2E amplios diferidos por decisión del propietario.
