@@ -9,6 +9,10 @@ type QRDetector = new (options?:{formats?:string[]}) => {
   detect(source:ImageBitmap|HTMLVideoElement):Promise<Array<{rawValue:string}>>;
 };
 
+export type PocketCoachSuggestion = {
+  label:string;objective:string;example:string;reflection:string;
+  sampleId:string;reason:string;
+};
 const MINUTE = 60000;
 const POCKET = [
   {title:"Atención al cliente",objective:"Comunicar un siguiente paso claro",practice:"Una persona reporta un bloqueo sin evidencia. Pide solo los datos necesarios, indica responsable y fecha para la próxima actualización.",question:"¿Qué información nunca deberías pedir en un ticket?"},
@@ -33,7 +37,7 @@ function calendarDate(value:Date) {
 function isMobile(){
   return typeof window!=="undefined" && window.matchMedia("(max-width: 900px)").matches;
 }
-export default function MobileToolkit() {
+export default function MobileToolkit({recommendations=[]}:{recommendations?:readonly PocketCoachSuggestion[]}) {
   const [supported,setSupported]=useState(false);
   const [nativeAndroid,setNativeAndroid]=useState(false);
   const [nativeIOS,setNativeIOS]=useState(false);
@@ -200,7 +204,8 @@ export default function MobileToolkit() {
     feedback();
   }
   function exportLesson(){
-    const p=POCKET[lesson];
+    const chosen=recommendations.length?recommendations[lesson%recommendations.length]:null;
+    const p=chosen ? {title:chosen.label,objective:chosen.objective,practice:chosen.example,question:chosen.reflection} : POCKET[lesson%POCKET.length];
     const note=["GARCILOGA POCKET COACH · 3 MINUTOS",p.title,p.objective,"PRÁCTICA:",p.practice,"PARA REFLEXIONAR:",p.question,"","Material orientativo. Sin progreso, calificaciones ni acreditación."].join("\n\n");
     saveFile(new Blob([note],{type:"text/plain;charset=utf-8"}),"garciloga-microleccion.txt");
     setNotice("Microlección descargada para leer sin conexión. No contiene datos privados.");
@@ -235,7 +240,13 @@ export default function MobileToolkit() {
       setNotice("Sin permiso o soporte para micrófono. No se grabó audio; puedes seleccionar un archivo local.");
     }
   }
-  const p=POCKET[lesson];
+  // These self-practice suggestions do not certify professional competence.
+  const hasRecommendations=recommendations.length>0;
+  const activeRecommendation=hasRecommendations?recommendations[lesson%recommendations.length]:null;
+  const p=activeRecommendation
+    ? {title:activeRecommendation.label,objective:activeRecommendation.objective,
+       practice:activeRecommendation.example,question:activeRecommendation.reflection}
+    : POCKET[lesson%POCKET.length];
   return <div className="mobile-lab">
     <header className="mobile-lab-hero"><p className="mobile-lab-overline">GARCILOGA · ADAPTIVE WORKSPACE</p><h1>Tu centro móvil</h1>
       <p>Herramientas de bolsillo para aprender y preparar evidencias. El progreso y la autorización siguen en los módulos oficiales.</p>
@@ -245,13 +256,17 @@ export default function MobileToolkit() {
     <div className="mobile-lab-grid">
       <section className="mobile-lab-card" aria-labelledby="pocket-title">
         <div className="mobile-lab-head"><h2 id="pocket-title">Pocket Coach</h2><span>3 min</span></div>
+        {hasRecommendations && <p className="mobile-lab-note">Sugerencias según tu práctica privada guardada. No representan una evaluación ni una calificación.</p>}
         <label className="mobile-lab-field">Objetivo de hoy
-          <select value={lesson} onChange={event=>{setLesson(Number(event.target.value));feedback();}}>
-            {POCKET.map((item,index)=><option key={item.title} value={index}>{item.title}</option>)}
+          <select value={lesson%(hasRecommendations?recommendations.length:POCKET.length)} onChange={event=>{setLesson(Number(event.target.value));feedback();}}>
+            {hasRecommendations
+              ? recommendations.map((item,index)=><option key={item.sampleId} value={index}>{item.label}</option>)
+              : POCKET.map((item,index)=><option key={item.title} value={index}>{item.title}</option>)}
           </select>
         </label>
         <strong>{p.objective}</strong><p>{p.practice}</p>
         <details><summary>Pregunta de reflexión</summary><p>{p.question}</p></details>
+        {activeRecommendation && <><p>{activeRecommendation.reason}</p><Link href={"/practice#sample-"+encodeURIComponent(activeRecommendation.sampleId)}>Practicar esta muestra →</Link></>}
         <button type="button" onClick={exportLesson}>Guardar para leer sin conexión</button>
         <small>Guía sin acreditación; no reemplaza una lección asignada.</small>
       </section>
