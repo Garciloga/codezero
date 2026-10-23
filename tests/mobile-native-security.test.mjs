@@ -172,3 +172,18 @@ test("Public offline micro-lessons are bundled with Android and iOS; neither sto
  }
  assert.doesNotMatch(android,/offlineMicrolearning.*?supabase/s);
 });
+
+test("Native haptics require an explicit trusted click from /mobile and an opt-in UI",()=>{
+ const android=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const ios=read("mobile/ios/Garciloga/BrowserContainer.swift");
+ const mobile=read("app/mobile/mobile-toolkit.tsx");
+ assert.match(android,/request\.hasGesture\(\)/);
+ assert.match(android,/request\.url\.host == "haptic"/);
+ assert.match(android,/HapticFeedbackConstants\.VIRTUAL_KEY/);
+ assert.match(android,/browser\.url\?\.let \{ Uri\.parse\(it\)\.path == "\/mobile" \}/);
+ assert.match(ios,/userTap, let source = webView\.url, WebOrigin\.isTrusted\(source\)/);
+ assert.match(ios,/url\.host == "haptic"/);
+ assert.match(ios,/UIImpactFeedbackGenerator\(style: \.light\)\.impactOccurred\(\)/);
+ assert.match(mobile,/haptics && \(nativeAndroid \|\| nativeIOS\)/);
+ assert.match(mobile,/garciloga:\/\/haptic\/tap/);
+});
