@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import java.util.Calendar
 
 /**
  * Minimal privacy-safe launcher widget.
@@ -29,6 +30,10 @@ class GarcilogaWidgetProvider : AppWidgetProvider() {
         )
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_garciloga)
+            // Public rotating prompt only. Never read WebView cookies or private learner data.
+            val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+            val prompts = intArrayOf(R.string.mobile_widget_tip1, R.string.mobile_widget_tip2, R.string.mobile_widget_tip3)
+            views.setTextViewText(R.id.widget_subtitle, context.getString(prompts[day % prompts.size]))
             views.setOnClickPendingIntent(R.id.widget_root, pending)
             appWidgetManager.updateAppWidget(id, views)
         }
