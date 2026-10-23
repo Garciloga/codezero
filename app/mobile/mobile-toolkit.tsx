@@ -4,6 +4,7 @@ import {useEffect,useRef,useState,type ChangeEvent} from "react";
 import Link from "next/link";
 import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
 import MobileNotices from "./mobile-notices";
+import PrivateMobileNotes from "./private-mobile-notes";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -38,7 +39,7 @@ function calendarDate(value:Date) {
 function isMobile(){
   return typeof window!=="undefined" && window.matchMedia("(max-width: 900px)").matches;
 }
-export default function MobileToolkit({recommendations=[]}:{recommendations?:readonly PocketCoachSuggestion[]}) {
+export default function MobileToolkit({accountId,recommendations=[]}:{accountId:string;recommendations?:readonly PocketCoachSuggestion[]}) {
   const [supported,setSupported]=useState(false);
   const [nativeAndroid,setNativeAndroid]=useState(false);
   const [nativeIOS,setNativeIOS]=useState(false);
@@ -255,6 +256,7 @@ export default function MobileToolkit({recommendations=[]}:{recommendations?:rea
     </header>
     {!supported && <p className="mobile-lab-note">Esta experiencia está optimizada para pantallas móviles. Cambia a un teléfono para utilizar los controles táctiles.</p>}
     <MobileNotices/>
+    <PrivateMobileNotes accountId={accountId}/>
     <div className="mobile-lab-grid">
       <section className="mobile-lab-card" aria-labelledby="pocket-title">
         <div className="mobile-lab-head"><h2 id="pocket-title">Pocket Coach</h2><span>3 min</span></div>
