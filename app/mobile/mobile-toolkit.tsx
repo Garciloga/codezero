@@ -1,0 +1,238 @@
+"use client";
+
+import {useEffect,useRef,useState,type ChangeEvent} from "react";
+import Link from "next/link";
+import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
+
+type Preview = {url:string;name:string;type:string} | null;
+type QRDetector = new (options?:{formats?:string[]}) => {
+  detect(source:ImageBitmap):Promise<Array<{rawValue:string}>>;
+};
+
+const MINUTE = 60000;
+const POCKET = [
+  {title:"Atención al cliente",objective:"Comunicar un siguiente paso claro",practice:"Una persona reporta un bloqueo sin evidencia. Pide solo los datos necesarios, indica responsable y fecha para la próxima actualización.",question:"¿Qué información nunca deberías pedir en un ticket?"},
+  {title:"Onboarding",objective:"Validar la activación por resultados",practice:"Propón una prueba concreta para verificar que el cliente puede completar su primera tarea sin acompañamiento.",question:"¿Cómo distinguirías 'se instaló' de 'ya genera valor'?"},
+  {title:"Gestión de cuentas",objective:"Distinguir riesgo y oportunidad",practice:"Un cliente redujo su actividad durante dos semanas. Redacta tres preguntas diagnósticas antes de sugerir una venta.",question:"¿Qué señal verificarías antes de escalar una alerta?"},
+  {title:"Gestión de proyectos",objective:"Proteger dependencias críticas",practice:"Dos tareas dependen de una aprobación que sigue pendiente. Define impacto, responsable y alternativa de bajo riesgo.",question:"¿Qué fecha comunicarías como confirmada y cuál como tentativa?"},
+  {title:"Calidad y seguridad",objective:"Conservar evidencia verificable",practice:"Una entrega presenta un fallo. Describe cómo reproducirlo sin copiar información personal ni credenciales.",question:"¿Qué prueba confirmaría que la corrección funcionó?"}
+] as const;
+
+function saveFile(content:Blob,name:string){
+  const url=URL.createObjectURL(content);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;a.rel="noopener";document.body.append(a);a.click();a.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function safeCalendarText(value:string) {
+  return value.replace(/\\/g,"\\\\").replace(/\r?\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+}
+function calendarDate(value:Date) {
+  return value.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+}
+function isMobile(){
+  return typeof window!=="undefined" && window.matchMedia("(max-width: 900px)").matches;
+}
+export default function MobileToolkit() {
+  const [supported,setSupported]=useState(false);
+  const [haptics,setHaptics]=useState(false);
+  const [lesson,setLesson]=useState(0);
+  const [calendarAt,setCalendarAt]=useState("");
+  const [notice,setNotice]=useState("");
+  const [qrResult,setQrResult]=useState("");
+  const [photo,setPhoto]=useState<Preview>(null);
+  const [video,setVideo]=useState<Preview>(null);
+  const [voice,setVoice]=useState<Preview>(null);
+  const [recording,setRecording]=useState(false);
+  const recorderRef=useRef<MediaRecorder|null>(null);
+  const streamRef=useRef<MediaStream|null>(null);
+  const assetsRef=useRef<string[]>([]);
+  useEffect(()=>{
+    setSupported(isMobile());
+    const listener=()=>setSupported(isMobile());
+    window.addEventListener("resize",listener);
+    return ()=>{
+      window.removeEventListener("resize",listener);
+      recorderRef.current?.stop();
+      streamRef.current?.getTracks().forEach(track=>track.stop());
+      assetsRef.current.forEach(url=>URL.revokeObjectURL(url));
+    };
+  },[]);
+  function feedback(){
+    if(haptics && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      try{navigator.vibrate?.(12);}catch{/* optional */ }
+    }
+  }
+  function preview(file:File|undefined,setter:(value:Preview)=>void,kind:"photo"|"video"|"audio") {
+    if(!file)return;
+    const accepted=kind==="photo"?"image/":kind==="video"?"video/":"audio/";
+    const limit=kind==="photo"?10*1024*1024:kind==="video"?100*1024*1024:30*1024*1024;
+    if(!file.type.startsWith(accepted) || file.size>limit){
+      setNotice("Formato o tamaño no admitido para vista previa: foto 10 MB, audio 30 MB, video 100 MB.");
+      return;
+    }
+    const url=URL.createObjectURL(file);
+    assetsRef.current.push(url);
+    setter({url,name:file.name,type:file.type});
+    setNotice("Vista previa local. No se ha subido ningún archivo ni generado una calificación.");
+    feedback();
+  }
+  function fileChange(event:ChangeEvent<HTMLInputElement>,setter:(value:Preview)=>void,kind:"photo"|"video"|"audio") {
+    preview(event.target.files?.[0],setter,kind);
+    event.target.value="";
+  }
+  async function readQR(event:ChangeEvent<HTMLInputElement>){
+    const file=event.target.files?.[0];
+    event.target.value="";
+    setQrResult("");
+    if(!file)return;
+    if(!file.type.startsWith("image/") || file.size>10*1024*1024){setNotice("Selecciona una imagen de hasta 10 MB.");return;}
+    const Detector=(window as Window & {BarcodeDetector?:QRDetector}).BarcodeDetector;
+    if(!Detector){setNotice("Este dispositivo no admite lectura QR desde imágenes. Puedes abrir la cámara del teléfono para escanearlo externamente.");return;}
+    let bitmap:ImageBitmap|undefined;
+    try {
+      bitmap=await createImageBitmap(file);
+      const codes=await new Detector({formats:["qr_code"]}).detect(bitmap);
+      setQrResult(codes[0]?.rawValue?.slice(0,2000)??"No se encontró un QR reconocible.");
+      setNotice("Lectura local terminada: no se abrió ningún enlace.");
+      feedback();
+    }catch{setNotice("No pudimos leer el QR de esta imagen.");}
+    finally{bitmap?.close();}
+  }
+  async function share(){
+    feedback();
+    const data={title:"Garciloga",text:"Conoce Garciloga · desarrollo de competencias profesionales",url:window.location.origin};
+    try{
+      if(navigator.share){await navigator.share(data);setNotice("Se abrió el panel para compartir.");}
+      else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.url);setNotice("Enlace público copiado.");}
+      else setNotice("Usa la opción Compartir de tu navegador.");
+    }catch(error){
+      if(error instanceof Error && error.name==="AbortError")return;
+      setNotice("No se pudo abrir el menú para compartir.");
+    }
+  }
+  function calendar(){
+    if(!calendarAt){setNotice("Elige una fecha y hora para el recordatorio.");return;}
+    const start=new Date(calendarAt);
+    if(Number.isNaN(start.getTime()) || start.getTime()<Date.now()){setNotice("Elige una fecha futura válida.");return;}
+    const end=new Date(start.getTime()+20*MINUTE);
+    const uid=(typeof crypto.randomUUID==="function"?crypto.randomUUID():String(start.getTime()))+"@garciloga.local";
+    const body=[
+      "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Garciloga//Mobile Study Reminder//ES",
+      "BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+calendarDate(new Date()),
+      "DTSTART:"+calendarDate(start),"DTEND:"+calendarDate(end),
+      "SUMMARY:"+safeCalendarText("Garciloga: tiempo de estudio"),
+      "DESCRIPTION:"+safeCalendarText("Abre Garciloga para continuar tu ruta. Puedes activar una alerta en tu calendario."),
+      "END:VEVENT","END:VCALENDAR",""
+    ].join("\r\n");
+    saveFile(new Blob([body],{type:"text/calendar;charset=utf-8"}),"garciloga-estudio.ics");
+    setNotice("Evento creado para importar al calendario. Confirma el recordatorio en la aplicación de calendario.");
+    feedback();
+  }
+  function exportLesson(){
+    const p=POCKET[lesson];
+    const note=["GARCILOGA POCKET COACH · 3 MINUTOS",p.title,p.objective,"PRÁCTICA:",p.practice,"PARA REFLEXIONAR:",p.question,"","Material orientativo. Sin progreso, calificaciones ni acreditación."].join("\n\n");
+    saveFile(new Blob([note],{type:"text/plain;charset=utf-8"}),"garciloga-microleccion.txt");
+    setNotice("Microlección descargada para leer sin conexión. No contiene datos privados.");
+    feedback();
+  }
+  async function recordVoice(){
+    if(recording){recorderRef.current?.stop();setRecording(false);return;}
+    if(!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder==="undefined"){
+      setNotice("La grabación no está disponible en esta versión del dispositivo. Selecciona un archivo de audio existente.");
+      return;
+    }
+    try {
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+      streamRef.current=stream;
+      const chunks:BlobPart[]=[];
+      const recorder=new MediaRecorder(stream);
+      recorderRef.current=recorder;
+      recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+      recorder.onstop=()=>{
+        stream.getTracks().forEach(track=>track.stop());
+        streamRef.current=null;
+        setRecording(false);
+        const result=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+        if(result.size){const url=URL.createObjectURL(result);assetsRef.current.push(url);setVoice({url,name:"reflexion-grabada",type:result.type});}
+        setNotice("Grabación guardada temporalmente en esta pantalla; no fue enviada.");
+      };
+      recorder.start();
+      setRecording(true);
+      setNotice("Grabando solo en tu dispositivo. Pulsa Terminar para detener el micrófono.");
+    }catch{
+      streamRef.current?.getTracks().forEach(track=>track.stop());streamRef.current=null;
+      setNotice("Sin permiso o soporte para micrófono. No se grabó audio; puedes seleccionar un archivo local.");
+    }
+  }
+  const p=POCKET[lesson];
+  return <div className="mobile-lab">
+    <header className="mobile-lab-hero"><p className="mobile-lab-overline">GARCILOGA · ADAPTIVE WORKSPACE</p><h1>Tu centro móvil</h1>
+      <p>Herramientas de bolsillo para aprender y preparar evidencias. El progreso y la autorización siguen en los módulos oficiales.</p>
+      <Link href="/inicio">← Volver a Inicio</Link>
+    </header>
+    {!supported && <p className="mobile-lab-note">Esta experiencia está optimizada para pantallas móviles. Cambia a un teléfono para utilizar los controles táctiles.</p>}
+    <div className="mobile-lab-grid">
+      <section className="mobile-lab-card" aria-labelledby="pocket-title">
+        <div className="mobile-lab-head"><h2 id="pocket-title">Pocket Coach</h2><span>3 min</span></div>
+        <label className="mobile-lab-field">Objetivo de hoy
+          <select value={lesson} onChange={event=>{setLesson(Number(event.target.value));feedback();}}>
+            {POCKET.map((item,index)=><option key={item.title} value={index}>{item.title}</option>)}
+          </select>
+        </label>
+        <strong>{p.objective}</strong><p>{p.practice}</p>
+        <details><summary>Pregunta de reflexión</summary><p>{p.question}</p></details>
+        <button type="button" onClick={exportLesson}>Guardar para leer sin conexión</button>
+        <small>Guía sin acreditación; no reemplaza una lección asignada.</small>
+      </section>
+      <section className="mobile-lab-card" aria-labelledby="camera-title">
+        <div className="mobile-lab-head"><h2 id="camera-title">Evidence Capture</h2><span>Local</span></div>
+        <p>Prepara una fotografía como evidencia; revísala antes de entregarla en tu actividad oficial.</p>
+        <label className="mobile-lab-field">Tomar o elegir fotografía<input type="file" accept="image/*" capture="environment" onChange={event=>fileChange(event,setPhoto,"photo")}/></label>
+        {photo&&<><img src={photo.url} alt="Vista previa de evidencia seleccionada" className="mobile-lab-preview"/><small>Archivo: {photo.name}</small></>}
+        <Link href="/practicar">Ir a actividades autorizadas →</Link>
+        <small>La foto permanece local. No se sube ni califica desde esta vista.</small>
+      </section>
+      <section className="mobile-lab-card" aria-labelledby="qr-title">
+        <div className="mobile-lab-head"><h2 id="qr-title">Escanear QR</h2><span>Imagen</span></div>
+        <label className="mobile-lab-field">Elegir imagen con QR<input type="file" accept="image/*" capture="environment" onChange={readQR}/></label>
+        {qrResult&&<output className="mobile-lab-output">{qrResult}</output>}
+        <small>Sin abrir enlaces automáticamente ni otorgar acceso por el código.</small>
+      </section>
+      <section className="mobile-lab-card" aria-labelledby="voice-title">
+        <div className="mobile-lab-head"><h2 id="voice-title">Notas de voz</h2><span>Privado</span></div>
+        <p>Graba una reflexión personal cuando el dispositivo permita usar el micrófono.</p>
+        <button type="button" onClick={recordVoice} aria-pressed={recording}>{recording?"Detener grabación":"Grabar reflexión"}</button>
+        <label className="mobile-lab-field">O seleccionar archivo de audio<input type="file" accept="audio/*" onChange={event=>fileChange(event,setVoice,"audio")}/></label>
+        {voice&&<><audio controls src={voice.url} aria-label="Reproducir audio local"/><a download="reflexion-garciloga" href={voice.url}>Guardar audio</a></>}
+        <small>Sin transcripción ni envío; el navegador puede denegar el micrófono.</small>
+      </section>
+      <section className="mobile-lab-card" aria-labelledby="calendar-title">
+        <div className="mobile-lab-head"><h2 id="calendar-title">Recordatorio de estudio</h2><span>Calendario</span></div>
+        <label className="mobile-lab-field">Cuándo estudiar<input type="datetime-local" value={calendarAt} onChange={event=>setCalendarAt(event.target.value)}/></label>
+        <button type="button" onClick={calendar}>Añadir al calendario (.ics)</button>
+        <small>Importa el evento y activa su aviso desde tu calendario; Garciloga no programa push.</small>
+      </section>
+      <section className="mobile-lab-card" aria-labelledby="simulation-title">
+        <div className="mobile-lab-head"><h2 id="simulation-title">Simulación en cámara</h2><span>Autoevaluación</span></div>
+        <p>Practica una presentación: explica una incidencia, su impacto y el siguiente paso en 60 segundos.</p>
+        <label className="mobile-lab-field">Grabar o elegir video<input type="file" accept="video/*" capture="user" onChange={event=>fileChange(event,setVideo,"video")}/></label>
+        {video&&<video controls playsInline src={video.url} className="mobile-lab-preview" aria-label="Video de autoevaluación"/>}
+        <details><summary>Lista de autoevaluación</summary><p>¿Expliqué contexto, decisión, responsable y siguiente actualización sin compartir datos sensibles?</p></details>
+        <small>Sin reconocimiento facial, carga de videos ni calificación automática.</small>
+      </section>
+      <section className="mobile-lab-card" aria-labelledby="native-title">
+        <div className="mobile-lab-head"><h2 id="native-title">Herramientas del dispositivo</h2><span>Opcional</span></div>
+        <button type="button" onClick={share}>Compartir Garciloga</button>
+        <label className="mobile-lab-switch"><input type="checkbox" checked={haptics} onChange={event=>setHaptics(event.target.checked)}/> Respuesta táctil al interactuar</label>
+        <p>La vibración puede no estar disponible en algunos teléfonos o navegadores.</p>
+      </section>
+    </div>
+    <section className="mobile-lab-status" aria-labelledby="status-title">
+      <h2 id="status-title">Funciones móviles y estado de desarrollo</h2>
+      <p>El diseño completo incorpora doce capacidades. Las integraciones nativas y del servidor permanecen bloqueadas hasta superar sus controles.</p>
+      <ul>{MOBILE_CAPABILITIES.map(c=><li key={c.id}><div><strong>{c.title}</strong><p>{c.detail}</p>{c.gate&&<small>Pendiente: {c.gate}</small>}</div><span className="mobile-lab-state">{c.state==="blocked"?"Por integrar":c.state==="existing"?"Parcial":"Herramienta local"}</span></li>)}</ul>
+    </section>
+    <p role="status" aria-live="polite" className="mobile-lab-toast">{notice}</p>
+  </div>;
+}
