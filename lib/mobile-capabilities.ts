@@ -14,7 +14,7 @@ export type MobileCapability = {
 
 export const MOBILE_CAPABILITIES: readonly MobileCapability[] = [
   {id:"m1",title:"Acceso biométrico",area:"seguridad",state:"local",detail:"Bloqueo opcional al regresar, mediante BiometricPrompt Android y LocalAuthentication iOS; no sustituye Auth.",gate:"Compilación y QA de iPhone, prueba física de Android y ciclo de bloqueo/cancelación"},
-  {id:"m2",title:"Notificaciones push",area:"dispositivo",state:"blocked",detail:"Recordatorios de cursos, revisiones y certificados según permisos del usuario.",gate:"FCM/APNs, consentimiento, gestión de tokens y envío autorizado en servidor"},
+  {id:"m2",title:"Notificaciones push",area:"dispositivo",state:"blocked",detail:"Bandeja rápida de avisos autenticados con actualización manual lista en Centro móvil; todavía no existe entrega push remota.",gate:"FCM/APNs, consentimiento, gestión de tokens y envío autorizado en servidor"},
   {id:"m3",title:"Cámara de evidencias",area:"evidencias",state:"local",detail:"Captura o selección y vista previa local; no se entrega ni acredita automáticamente.",gate:"Integrar en los flujos existentes de evidencias con carga segura"},
   {id:"m4",title:"Escáner QR",area:"evidencias",state:"local",detail:"Lectura desde imágenes y cámara en vivo cuando BarcodeDetector y permisos están disponibles; los enlaces no se abren.",gate:"QA en Android/iOS y verificación de QR firmado en servidor todavía pendientes"},
   {id:"m5",title:"Microlecciones Pocket Coach",area:"aprendizaje",state:"local",detail:"Tarjetas de estudio de 3 minutos y repaso por objetivo, sin notas ni certificación."},
