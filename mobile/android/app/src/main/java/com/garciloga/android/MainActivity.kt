@@ -1,6 +1,8 @@
 package com.garciloga.android
 
+import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -68,6 +70,7 @@ class MainActivity : Activity() {
     private lateinit var errorPanel: LinearLayout
     private var isMainFrameUnavailable = false
     private var fileResult: ValueCallback<Array<Uri>>? = null
+    private var pendingAudioPermission: PermissionRequest? = null
     private var systemBack: OnBackInvokedCallback? = null
     private var topScrim: View? = null
     private var bottomScrim: View? = null
@@ -96,6 +99,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FILE_PICKER_REQUEST = 4102
+        private const val AUDIO_PERMISSION_REQUEST = 4217
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -306,8 +310,25 @@ class MainActivity : Activity() {
             }
 
             override fun onPermissionRequest(request: PermissionRequest) {
-                // Cámara/micrófono no están integrados en esta primera versión.
-                request.deny()
+                runOnUiThread {
+                    // Grant only temporary microphone capture from our authenticated toolkit.
+                    if (!trustedAudioRequest(request)) {
+                        request.deny()
+                    } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        pendingAudioPermission?.deny()
+                        pendingAudioPermission = request
+                        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), AUDIO_PERMISSION_REQUEST)
+                    }
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                runOnUiThread {
+                    if (pendingAudioPermission === request) pendingAudioPermission = null
+                }
             }
 
             override fun onShowFileChooser(
@@ -374,6 +395,34 @@ class MainActivity : Activity() {
         setDownloadListener(DownloadListener { url, userAgent, disposition, mimeType, _ ->
             downloadFile(url, userAgent, disposition, mimeType)
         })
+    }
+
+    private fun trustedAudioRequest(request: PermissionRequest): Boolean {
+        if (request.resources.size != 1 ||
+            request.resources[0] != PermissionRequest.RESOURCE_AUDIO_CAPTURE) return false
+        val origin = request.origin
+        if (origin.scheme != "https" || origin.host != homeUri.host ||
+            origin.port != homeUri.port) return false
+        val visible = browser.url?.let { Uri.parse(it) } ?: return false
+        return isTrustedOrigin(visible) && visible.path == "/mobile"
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != AUDIO_PERMISSION_REQUEST) return
+        val request = pendingAudioPermission ?: return
+        pendingAudioPermission = null
+        if (permissions.contains(Manifest.permission.RECORD_AUDIO) &&
+            grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED &&
+            trustedAudioRequest(request)) {
+            request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+        } else {
+            request.deny()
+        }
     }
 
     private fun showProgress(value: Int) {
@@ -656,6 +705,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingAudioPermission?.deny()
+        pendingAudioPermission = null
         chromeHandler.removeCallbacks(chromeSync)
         if (::biometricGate.isInitialized) biometricGate.onDestroy()
         fileResult?.onReceiveValue(null)
