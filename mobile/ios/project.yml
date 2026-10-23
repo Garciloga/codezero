@@ -18,6 +18,8 @@ targets:
         CFBundleDisplayName: Garciloga
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
+        NSCameraUsageDescription: "Garciloga solicita la cámara solo cuando eliges capturar una evidencia o practicar una simulación."
+        NSMicrophoneUsageDescription: "Garciloga solicita el micrófono solo si eliges grabar una nota de voz o un video."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false
     settings:
