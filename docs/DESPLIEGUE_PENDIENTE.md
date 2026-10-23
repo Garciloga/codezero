@@ -31,6 +31,7 @@ Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-sug
 | `20261024190000_enterprise_api_keys.sql` | #197 | 5.4 llaves de la API de empresa |
 | `20261026090000_rv3_talent_core.sql` | RV-3 (`ccr-72b1c6b9-92b151`) | EXP-ENT-03/04/05: agenda, formación obligatoria y proyectos internos; recordatorio `compliance.reminders` creado apagado |
 | `20261026100000_rv3_passport_connect.sql` | RV-3 (`ccr-72b1c6b9-92b151`) | EXP-ENT-09 Skill Passport, EXP-ENT-08 Connect (Slack/Teams, ICS); resumen `connect.digest` creado apagado |
+| `20261026110000_rv3_integrations.sql` | RV-3 (`ccr-72b1c6b9-92b151`) | SCIM 2.0, webhooks firmados, BambooHR, HubSpot, importación ICS de ocupado/libre y dominios SSO; tareas `integrations.sync` y `calendar.import` creadas apagadas |
 
 Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
 
@@ -45,6 +46,8 @@ Encender al desplegar:
 | `GARCILOGA_COURSE_EDITOR` | `1` | AC-07 editor de cursos (`/internal/academic/courses`) |
 | `GARCILOGA_WORKSHOPS` | `1` | AC-08 talleres (`/workshops` y `/internal/academic/workshops`) |
 | `GARCILOGA_TALENT_CORE_ENABLED` | `1` | RV-3: formación obligatoria, agenda de formación y proyectos internos (`/teams/[org]/compliance`, `/schedule`, `/projects`). Requiere la migración `20261026090000_rv3_talent_core.sql`; y `20261026100000_rv3_passport_connect.sql`; también enciende `/teams/[org]/passport`, `/connect`, `/passport/[token]` y `/api/calendar/[token]`. Después: `update ops_schedules set enabled=true where kind in('compliance.reminders','connect.digest')`. |
+| `GARCILOGA_INTEGRATIONS_ENABLED` | `1` | RV-3 Connect avanzado (`/teams/[org]/integrations`, `/api/scim/v2`). Requiere también `GARCILOGA_INTEGRATIONS_KEY` (secreto aleatorio de 32+ caracteres; si se pierde, hay que volver a conectar las integraciones) y la migración `20261026110000`. Después: `update ops_schedules set enabled=true where kind in('integrations.sync','calendar.import')`. |
+| `GARCILOGA_SSO_ENABLED` | `1` | **Solo tras contratar SAML en Supabase** (decisión de plan/costo pendiente). Por cada cliente: `supabase sso add --type saml ...` y luego `select link_sso_provider('<dominio>','<provider_id>',true)`. |
 | `GARCILOGA_PUBLIC_API` | `1` | 5.4 API de empresa (`/teams/[org]/api`, `/api/v1/assignments`). Encender solo si alguna empresa la va a usar. |
 
 Verificar al desplegar (hoy solo aparecen en preview):

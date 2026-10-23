@@ -6,10 +6,11 @@ import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {organizationView} from '../../../../lib/organization-server';
 import {validToken} from '../../../../lib/passport-connect';
+import {integrationsEnabled} from '../../../../lib/integrations-core';
 import {MANAGER_ROLES,TALENT_ERRORS,conflicts,talentCoreEnabled} from '../../../../lib/talent-core';
 export const dynamic='force-dynamic';
 const DONE:Record<string,string>={'schedule.create':'Sesión programada.','schedule.move':'Sesión reprogramada; avisamos a las personas inscritas.','schedule.cancel':'Sesión cancelada; avisamos a las personas inscritas.',
- 'schedule.enroll':'Persona inscrita y avisada.','schedule.status':'Estado actualizado.','schedule.unavailable':'Disponibilidad actualizada.','calendar.rotate':'Nuevo enlace de calendario creado; el anterior dejó de funcionar.','calendar.revoke':'Enlace de calendario desactivado.'};
+ 'schedule.enroll':'Persona inscrita y avisada.','schedule.status':'Estado actualizado.','schedule.unavailable':'Disponibilidad actualizada.','calendar.rotate':'Nuevo enlace de calendario creado; el anterior dejó de funcionar.','calendar.revoke':'Enlace de calendario desactivado.','calendar.import':'Calendario conectado; importamos tus horas ocupadas.','calendar.import_remove':'Importación de calendario desactivada y horas importadas borradas.'};
 const ENROLL:Record<string,string>={enrolled:'Inscrita',attended:'Asistió',absent:'No asistió',withdrawn:'Retirada'};
 const fmt=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC';
 type Session={id:string;title:string;starts_at:string;ends_at:string;location:string|null;capacity:number;status:string;created_by:string;facilitator_id:string|null};
@@ -49,6 +50,9 @@ export default async function Schedule({params,searchParams}:{params:Promise<{or
   <section className="card"><h2>Mi calendario</h2><p className="muted">Suscribe tu calendario (Google, Outlook, Apple) a tus sesiones de formación con un enlace privado de solo lectura. Garciloga no accede a tu calendario.</p>
    {validToken(q.feed)&&<p role="status">Copia este enlace ahora; no se mostrará otra vez: <code style={{wordBreak:'break-all'}}>{new URL(`/api/calendar/${q.feed}.ics`,process.env.NEXT_PUBLIC_APP_URL??'https://codezero-nine.vercel.app').toString()}</code></p>}
    <form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'calendar.rotate'})}<button className="btn secondary">Crear o renovar enlace</button></form> <form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'calendar.revoke'})}<button className="btn secondary">Desactivar enlace</button></form></section>
+  {integrationsEnabled()&&<section className="card"><h2>Importar mis horas ocupadas</h2><p className="muted">Opcional. Pega la dirección privada ICS de tu calendario (Google: «Dirección secreta en formato iCal»; Outlook: «Publicar calendario»). Solo guardamos bloques ocupado/libre, sin títulos ni asistentes, y se actualiza cada hora. Puedes desconectarlo y borrar lo importado cuando quieras.</p>
+   <form method="post" action="/api/teams/integrations"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="calendar.import"/><label>Dirección ICS privada<input type="url" name="ics_url" required maxLength={1500} autoComplete="off"/></label><button className="btn secondary">Conectar calendario</button></form>
+   <form method="post" action="/api/teams/integrations"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="calendar.import_remove"/><button className="btn secondary">Desconectar y borrar</button></form></section>}
   <section className="card"><h2>Mi disponibilidad</h2><p className="muted">Declara vacaciones, guardias o periodos en los que no puedes asistir. Tu gestor solo ve el periodo y la nota.</p>
    {(unavail.data??[]).filter(u=>u.user_id===uid).map(u=><p key={u.id}>{fmt(u.starts_at)} → {fmt(u.ends_at)}{u.note?` · ${u.note}`:''} <form method="post" action="/api/teams/talent" style={{display:'inline'}}>{hidden({action:'schedule.unavailable',remove_id:u.id})}<button className="btn secondary">Quitar</button></form></p>)}
    <form method="post" action="/api/teams/talent">{hidden({action:'schedule.unavailable'})}<TzField/>

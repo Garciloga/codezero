@@ -3,6 +3,7 @@ import {createAdminSupabase} from './admin';
 import {consumeRateLimit} from './rate-limit';
 import {JOB_PROVIDERS,PROVIDER_LIMITS,retryableStatus,render,type JobKind} from './ops';
 import {runFinanceDaily} from './finance-daily';
+import {deliverWebhook,runIntegrations,syncCalendars} from './integrations-server';
 import {allowedWebhook,webhookBody,type Provider} from './passport-connect';
 type Admin=ReturnType<typeof createAdminSupabase>;
 type Job={id:string;kind:JobKind;lease:string;attempts:number;max_attempts:number;payload:Record<string,unknown>};
@@ -51,6 +52,10 @@ const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
  // RV-3 EXP-ENT-08: one webhook post per queued event; revoked or non-allowlisted connectors are skipped and logged.
  'connect.deliver':async(admin,job)=>deliverConnector(admin,job.payload),
  'connect.digest':async admin=>{const r=await admin.rpc('compliance_connect_digest');return r.error?{ok:false,error:'CONNECT_DIGEST_FAILED',retryable:true}:{ok:true,result:{queued:r.data as number}};},
+ // RV-3 Connect avanzado: signed webhooks, BambooHR/HubSpot sync and personal busy-time import (schedules ship disabled).
+ 'webhook.deliver':async(admin,job)=>deliverWebhook(admin,job.payload),
+ 'integrations.sync':async(admin,job)=>runIntegrations(admin,typeof job.payload.integration==='string'?job.payload.integration:undefined),
+ 'calendar.import':async admin=>syncCalendars(admin),
  'finance.daily':async admin=>{const r=await runFinanceDaily(admin);return r.failed?{ok:false,error:'STEP_FAILED:'+r.failedSteps.join(','),retryable:true}:{ok:true,result:r.out};}
 };
 /** One runner pass: enqueue due schedules, then run claimed jobs within a time budget. */

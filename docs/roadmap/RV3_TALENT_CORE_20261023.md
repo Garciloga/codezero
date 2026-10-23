@@ -29,9 +29,20 @@
 - **Garciloga Connect (ENT-08):** owner/admin autoriza un webhook entrante de Slack o Teams con consentimiento explícito, eligiendo eventos (nuevas sesiones, nuevos proyectos, resumen semanal agregado de cumplimiento). Lista blanca de dominios en SQL y en el runner (sin redirecciones), mensajes sin nombres, bitácora de cada entrega, límite de 5 conectores y revocación inmediata. La URL del webhook no es legible por clientes.
 - **Calendario:** feed ICS privado de solo lectura por persona (Google/Outlook/Apple), rotable y revocable; Garciloga no lee calendarios.
 
+## Connect avanzado (adelanta EXP-GRW-01 de RV-6) · `/teams/[org]/integrations`
+
+- **SCIM 2.0** (`/api/scim/v2`): Users con GET/filtro, POST, PUT, PATCH (formatos Okta y Entra ID) y DELETE; ServiceProviderConfig, ResourceTypes y Schemas. Altas = invitación con límite de asientos; bajas = mismo offboarding que una baja manual. Token por organización (solo hash), deja de funcionar si quien lo creó pierde owner/admin.
+- **Webhooks firmados**: alta/baja de personas, credenciales, asistencia, proyectos evaluados y requisitos vencidos. Firma HMAC-SHA256 `t=…,v1=…`, solo HTTPS público (DNS resuelto y redes privadas bloqueadas), sin redirecciones, bitácora y reintentos.
+- **BambooHR** (HRIS): directorio → altas por la lógica SCIM; bajas automáticas solo si se elige y nunca con lista vacía.
+- **HubSpot** (CRM): solo socios de Partner Academy y sus credenciales vigentes; nunca empleados. Token de aplicación privada del cliente.
+- **Calendario**: importación opcional por persona de ocupado/libre desde su ICS privado (sin títulos), usada en los choques de horario.
+- **SSO**: verificación de dominio por TXT y flujo SAML (`signInWithSSO`) listos, **apagados** hasta contratar SAML en Supabase.
+- Secretos de terceros cifrados con AES-256-GCM (`GARCILOGA_INTEGRATIONS_KEY`), nunca legibles por clientes; revocar borra la credencial.
+
 ## Fuera del alcance de código (dependencias externas)
 
-- Conectores bidireccionales con CRM/HRIS específicos (Salesforce, HubSpot, Workday, BambooHR), SSO y SCIM: requieren aplicaciones OAuth y credenciales de cada proveedor contratadas por la organización; quedan en RV-6 (EXP-GRW-01). La carga masiva de personas existente (`/teams/[org]/import`) cubre el alta desde exportaciones de RR. HH.
+- SSO: activarlo requiere SAML en el plan de Supabase (costo pendiente de autorizar) y dar de alta cada proveedor SAML del cliente.
+- Conectores OAuth de marketplace (Workday, Salesforce) y lectura de mensajes de Slack/Teams: requieren registrar aplicaciones con cuentas de Garciloga en cada proveedor. Lectura de mensajes excluida por privacidad.
 - Certificación con sesiones reales (E2E autenticado en preview, Android físico) y aplicación de migraciones: requieren desplegar, en espera de la orden «despliega todo».
 
 ## Pruebas

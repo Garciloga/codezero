@@ -76,7 +76,7 @@ export const TALENT_ERRORS:Record<string,string>={INVALID_INPUT:'Revisa los dato
  NOT_FOUND:'No encontramos el registro.',NOT_CURRENT:'Ese registro ya no admite este cambio.',INVALID_CREDENTIAL:'Elige una credencial activa de tu empresa.',DUPLICATE_NAME:'Ya existe un registro con ese nombre.',
  PAST_DATE:'La fecha debe ser futura.',FULL:'No quedan lugares disponibles.',SCHEDULE_CONFLICT:'La persona ya tiene otra sesión o declaró indisponibilidad en ese horario.',ALREADY_ENROLLED:'Ya está inscrita o postulada.',
  SELF_REVIEW:'Nadie puede decidir ni evaluar su propia participación.',EVIDENCE_REQUIRED:'Primero la persona debe registrar su evidencia.',NOTE_REQUIRED:'Agrega una nota suficiente (mínimo indicado).',
- LIMIT_REACHED:'Alcanzaste el máximo de periodos declarados.',INVALID_ACTIVITIES:'La actividad ya no está disponible.',INVALID_STATUS:'Acción no válida.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
+ LIMIT_REACHED:'Alcanzaste el máximo de periodos declarados.',INVALID_ACTIVITIES:'La actividad ya no está disponible.',INVALID_STATUS:'Acción no válida.',DNS_PENDING:'Aún no encontramos el registro TXT en el DNS; puede tardar en propagarse.',SEAT_LIMIT:'No quedan asientos disponibles en el contrato.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 const KNOWN=Object.keys(TALENT_ERRORS).filter(k=>k!=='INVALID_INPUT'&&k!=='SAVE_FAILED'&&k!=='DUPLICATE_NAME')
  .sort((a,b)=>b.length-a.length);
 /** Maps a Postgres error to a known code; longest match first so FORBIDDEN_TARGET wins over FORBIDDEN. */

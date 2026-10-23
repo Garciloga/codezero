@@ -5,6 +5,7 @@ import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {TALENT_ERRORS,talentCoreEnabled} from '../../../../lib/talent-core';
 import {CONNECT_EVENTS,PROVIDERS} from '../../../../lib/passport-connect';
+import {integrationsEnabled} from '../../../../lib/integrations-core';
 export const dynamic='force-dynamic';
 const DONE:Record<string,string>={'connect.define':'Conector autorizado.','connect.revoke':'Conector revocado. No se enviará nada más.'};
 const DELIVERY:Record<string,string>={sent:'Enviado',failed:'Falló',skipped:'Omitido'};
@@ -38,7 +39,7 @@ export default async function Connect({params,searchParams}:{params:Promise<{org
    <button className="btn">Autorizar conector</button></form>
   <section className="card"><h2>Bitácora de entregas</h2>{(log.data??[]).length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Fecha</th><th scope="col">Conector</th><th scope="col">Evento</th><th scope="col">Resultado</th></tr></thead><tbody>
    {(log.data??[]).map(d=><tr key={d.id}><td>{d.created_at.slice(0,16).replace('T',' ')}</td><td>{label.get(d.connector_id)??'—'}</td><td>{CONNECT_EVENTS[d.event as keyof typeof CONNECT_EVENTS]??d.event}</td><td>{DELIVERY[d.status]??d.status}{d.http_status?` · HTTP ${d.http_status}`:''}{d.detail?` · ${d.detail}`:''}</td></tr>)}</tbody></table></div>:<p>Sin entregas todavía.</p>}</section>
-  <p className="muted">Sistemas de RR. HH.: la carga masiva de personas sigue disponible en <Link href={`/teams/${org}/import`}>Importar</Link>.</p>
+  <p className="muted">Sistemas de RR. HH.: la carga masiva de personas sigue disponible en <Link href={`/teams/${org}/import`}>Importar</Link>.{integrationsEnabled()&&<> SCIM, webhooks firmados, BambooHR, HubSpot y SSO en <Link href={`/teams/${org}/integrations`}>Integraciones</Link>.</>}</p>
   <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
  </main></LocalizedContent>;
 }
