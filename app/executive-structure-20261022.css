@@ -46,7 +46,7 @@ html[data-design="vivo"] .gx-kpi h2 { font-family: var(--fuente-cuerpo); font-si
 .gx-kpi-icon svg { width: 20px; height: 20px; }
 
 /* Sidebar: denser items, clear active state as in the Executive mockup. */
-html[data-design="vivo"] .vivo-sidebar nav a { min-height: 40px; padding-block: 8px; border-radius: 10px; }
+html[data-design="vivo"] .vivo-sidebar nav a { min-height: 44px; padding-block: 8px; border-radius: var(--ds-radius-sm); }
 html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"] { background: var(--vivo-sidebar-card); box-shadow: inset 3px 0 0 #73d5bf; color: #fff; }
 
 @media (max-width: 1100px) { .gx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

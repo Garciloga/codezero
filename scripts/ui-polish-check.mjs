@@ -13,7 +13,11 @@ const results=buildOnly?JSON.parse(fs.readFileSync(`reports/ui-polish-v2/checks/
 for(const name of buildOnly?['build']:['lint','typecheck','test','build']){
   const log=fs.openSync(`reports/ui-polish-v2/checks/phase-${phase}-${name}.log`,'w');
   const code=await new Promise((resolve,reject)=>{
-    const job=spawn('npm.cmd',['run',name],{env,shell:true,stdio:['ignore',log,log]});
+    // Same complete suite as npm test, with bounded workers on Windows.
+    const testFiles=fs.readdirSync('tests').filter(f=>f.endsWith('.test.mjs')).map(f=>`tests/${f}`);
+    const job=name==='test'
+      ?spawn(process.execPath,['--test','--test-concurrency=4',...testFiles],{env,stdio:['ignore',log,log]})
+      :spawn('npm.cmd',['run',name],{env,shell:true,stdio:['ignore',log,log]});
     job.once('error',reject);job.once('exit',resolve);
   });
   fs.closeSync(log);results.push({name,code});console.log(JSON.stringify({phase,name,code}));
