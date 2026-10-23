@@ -34,4 +34,22 @@
     <string name="mobile_offline_case1">Um cliente relata um problema. Descreva o impacto, o próximo passo e a evidência necessária. Nunca peça senhas. Esta prática não certifica competências.</string>
     <string name="mobile_offline_case2">Defina um resultado verificável, o responsável e um teste de aceitação para o primeiro uso. Esta prática não certifica competências.</string>
     <string name="mobile_offline_case3">Uma aprovação bloqueia duas tarefas. Identifique o responsável, a dependência e a data provisória sem prometer uma entrega não confirmada. Esta prática não certifica competências.</string>
+    <string name="android_tools">Ferramentas Android</string>
+    <string name="find_page">Buscar nesta página</string>
+    <string name="print_page">Salvar PDF / Imprimir</string>
+    <string name="open_downloads">Downloads do dispositivo</string>
+    <string name="keep_awake">Manter tela ligada</string>
+    <string name="keep_awake_on">Tela ligada enquanto você usa Garciloga</string>
+    <string name="keep_awake_off">Tempo de desligamento do sistema restaurado</string>
+    <string name="print_unavailable">Não foi possível abrir a impressão</string>
+    <string name="find_hint">Texto para buscar</string>
+    <string name="find_previous">Anterior</string>
+    <string name="find_next">Próximo</string>
+    <string name="find_count">%1$d / %2$d</string>
+    <string name="close">Fechar</string>
+    <string name="launch_tagline">Aprender · aplicar · crescer</string>
+    <string name="shortcut_continue">Continuar</string>
+    <string name="shortcut_help">Ajuda</string>
+    <string name="shortcut_confirm">Abrir este atalho? Alterações não salvas podem ser perdidas.</string>
+    <string name="shortcut_open">Abrir</string>
 </resources>
