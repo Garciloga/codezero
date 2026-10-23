@@ -4,7 +4,7 @@
 .filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:18px;border:1px solid #85858566;border-radius:12px;margin-block:20px}
 .root label{display:grid;gap:6px;font-weight:600}
 .root input,.root select{background:transparent;border:1px solid #888;border-radius:8px;color:inherit;min-height:42px;padding:8px;max-width:240px}
-.root option{color:#111;background:white}
+.root option{color:var(--vivo-text);background:var(--vivo-surface)}
 .action{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:10px 14px;text-decoration:none;color:inherit;background:transparent;cursor:pointer;font:inherit}
 .action:hover,.action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
@@ -30,3 +30,8 @@
 .scroller td,.scroller th{white-space:nowrap}
 .scroller tr:focus-within{outline:2px solid currentColor}
 @media(prefers-reduced-motion:reduce){.root *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.tile,.panel{background:var(--vivo-surface);border-color:var(--ds-line-color);border-radius:var(--ds-radius-md);box-shadow:var(--ds-elevation-1)}
+.value{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.chart{color:var(--vivo-positive)}
+.chart text{fill:var(--vivo-muted)}
