@@ -344,3 +344,42 @@ M2 notificaciones push remotas con proveedor/credenciales, M3 entrega de evidenc
 - Se mantiene el acuerdo de **diferir los E2E exhaustivos**, sin reducir el smoke de acceso y aislamiento, permisos, privacidad, inicio real, compilación y operación de cobros.
 - Para un primer lanzamiento gradual: construir el proyecto web completo, confirmar un teléfono Android real, un flujo de login y un ticket seguro, validar franja superior/inferior, y decidir con aprobación explícita la integración a Zona de abordaje.
 - Todo módulo que no haya superado su activación real permanece marcado como parcial/no disponible en la interfaz. No hacer promesas de push, evaluaciones offline o widgets privados.
+
+
+## Checkpoint integrado · Evidencia soporte, avisos opt-in y widgets diarios
+
+**Novedades reales incluidas en la misma rama del PR #220:**
+
+- **M3 · captura de soporte con entrega formal:** `app/mobile/mobile-support-evidence.tsx` crea un ticket desde la app con captura JPG/PNG/WebP opcional (máx. 2 MB), asunto y descripción, reutilizando `POST /api/support/tickets` que ya autentica al usuario, verifica origen, aplica rate limit, normaliza la foto y utiliza almacenamiento privado con journal de recuperación. El UUID idempotente lo crea el servidor en `app/mobile/page.tsx`. **No son evidencias académicas ni se otorgan créditos/certificados**.
+- **M2 · avisos opcionales en primer plano:** `app/mobile/mobile-notices.tsx` permite activar «Revisar avisos al volver a la aplicación». Solo consulta `/api/notifications` tras consentimiento, al abrir o al regresar si han pasado al menos dos minutos. Usa sesión actual y descarta peticiones abortadas. **No son push FCM/APNs**, no consulta en segundo plano y no envía datos a servicios externos.
+- **M7 · widgets de reto diario público:** `GarcilogaWidgetProvider.kt` actualiza un texto público al día usando `RemoteViews` y `Calendar.DAY_OF_YEAR`, con `appwidget-provider updatePeriodMillis=86400000`; `GarcilogaLauncherWidget.swift` ofrece siete entradas de calendario y `.atEnd` para refrescar cada día. ES/EN/PT/FR; sin identidad, progreso, tokens o calificaciones. **Widget personalizado de progreso continúa pendiente**, sujeto a privacidad y QA.
+- Copia visual compatible con los cuatro idiomas donde la función lo exige; controles de apoyo y tamaño táctil añadidos en `mobile.css`.
+
+**Evidencia verificable de este incremento:**
+
+- Vercel **Preview, no producción** de commit `33617770c3a83d925060df15ca405a1cd12d06ae`: deployment `dpl_2V7Ji2ZE3DJd9pJkPZm4aFHiCki1`, estado **READY** y `next build` reportó «Compiled successfully», seguido de la fase TypeScript. Este despliegue no contiene necesariamente todos los commits posteriores de avisos/widget.
+- `node --test tests/mobile-evidence-support.test.mjs tests/mobile-foreground-notices.test.mjs tests/mobile-widget-daily.test.mjs`: **5/5 PASS, 0 FAIL** en sandbox independiente. Son contratos/guardias; **no E2E**.
+- Android compilado desde archivos actualizados del PR, incluyendo `NativeTools.kt`, `shortcuts.xml`, widget y permisos: `:app:assembleDebug :app:lintDebug --offline --no-daemon` → **BUILD SUCCESSFUL**, 10 advertencias Lint no bloqueantes. SHA256 APK depuración del entorno aislado: `8c9586f5742f64c3450a6fbe3f00cacaa6b8f6af73f0e4969c1666d23a1ca5ae`. **No se instala, publica ni firma como release**.
+- WidgetKit iOS validado solo por código y pruebas de contrato, **sin Xcode ni simulador/iPhone**.
+- Los intentos iniciales de Gradle fallaron por archivos del proyecto omitidos en la copia aislada (`shortcuts.xml` y `widget_background.xml`); tras sincronizarlos desde la rama, la compilación final tuvo éxito. No confundir fallos del sandbox parcial con fallos de compilación del repositorio.
+
+**Gates que siguen abiertos:** push remotas FCM/APNs con tokens, consentimiento y backend; evidencia académica con rúbricas autorizadas; widgets privados dinámicos; sincronización acreditable offline; Xcode e instalación física de Android/iPhone; revisión de permisos, privacidad, autenticación/RLS y facturación antes del lanzamiento. El usuario acordó diferir E2E extensos, no pruebas críticas. **PR #220 permanece Draft y no fusionado, sin producción modificada**.
+
+
+## Integración reforzada PR #220 · último corte del 23 octubre
+
+**Se integraron directamente en el mismo PR, sin fusionar con main ni distribuir APK/IPA:**
+
+- Capturas para **soporte privado**: `app/mobile/mobile-support-evidence.tsx` y `/mobile` usan el endpoint existente `POST /api/support/tickets`; JPG/PNG/WebP opcional <=2 MB, datos de incidencia requeridos, UUID de solicitud generado en servidor; el endpoint existente verifica origen/sesión, límites, normalización y journal privado. Es evidencia de soporte; **no evalúa ni acredita aprendizaje**.
+- Avisos móviles **opt-in en primer plano**: `app/mobile/mobile-notices.tsx` puede consultar el inbox al volver al Centro móvil, a lo sumo una vez cada dos minutos, sin sondeo en segundo plano. Hay señal accesible de nuevos avisos respecto de la consulta anterior y se informa que **push remoto todavía no está disponible**.
+- Widget con reto público diario en ambos sistemas: Android `GarcilogaWidgetProvider` y `widget_garciloga.xml` giran texto de práctica no privada con actualización diaria; iOS `GarcilogaLauncherWidget` usa timeline de siete días y cambio diario. ES/EN/PT/FR. **No se muestran calificaciones, cursos privados ni identidad**. El widget de progreso privado seguirá condicionado a autorización y QA.
+- Recuperación PWA offline segura: `app/offline/page.tsx` ahora ofrece tres prácticas públicas de 3 minutos para cuando no hay red; el Service Worker existente solo guarda la página pública de offline sin cookies, iconos y archivos estáticos, nunca HTML de sesión ni respuestas de `/api`. No se concede avance por esas prácticas.
+
+**Verificaciones observadas en esta ejecución:**
+
+- `tests/mobile-evidence-support.test.mjs`, `tests/mobile-foreground-notices.test.mjs`, `tests/mobile-widget-daily.test.mjs`: **5/5 PASS**, pruebas de contrato/seguridad específicas; no E2E.
+- `tests/mobile-offline-shell.test.mjs`: **2/2 PASS** en sandbox aislado.
+- Android `gradle :app:assembleDebug :app:lintDebug --offline --no-daemon`: **BUILD SUCCESSFUL**, 10 advertencias Lint no bloqueantes, verificado tras sincronizar los archivos reales de la rama incluidos `NativeTools.kt`, `shortcuts.xml` y `widget_background.xml`. SHA-256 del APK **debug** `8c9586f5742f64c3450a6fbe3f00cacaa6b8f6af73f0e4969c1666d23a1ca5ae` (no firmado para release ni testeado en hardware).
+- Dos despliegues **Preview, nunca producción**: `dpl_2V7Ji2ZE3DJd9pJkPZm4aFHiCki1` (SHA `33617770`) y `dpl_5yEJGNqK3oWPQan4m3vf3zVky6KF` (SHA `b2f7e039`), ambos con estado **READY** después del build Next.js. El último preview incluye capturas, avisos y widgets en la rama hasta ese SHA; **no incluye necesariamente cambios posteriores como la página offline**.
+
+**Pendiente real antes de considerar 12/12 listas:** push FCM/APNs con proveedores/credenciales, entrega de evidencia **académica** autorizada, widget dinámico privado por cuenta, sincronización offline de progreso/idempotencia y revocación, Xcode/QA físico Android e iOS, autorización de lanzamiento. Los E2E exhaustivos permanecen diferidos a petición del propietario; **los controles mínimos de seguridad no**. El PR sigue **DRAFT / NOT MERGED**.
