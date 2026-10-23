@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-12",
+  "name": "Garciloga — paquete único próximo despliegue",
+  "state": "DRAFT_DOCUMENTATION_ONLY",
+  "base_branch": "main",
+  "base_sha_at_review": "c3c1f8fb7f55daf794e589efd75ec00feeb9ae98",
+  "production_deployed": false,
+  "code_integrated_into_release_branch": false,
+  "owner_release_authorization": "not_given",
+  "policy": {
+    "do_not_merge": true,
+    "do_not_deploy": true,
+    "do_not_enable_unverified_flags": true,
+    "no_stripe_live": true,
+    "no_prod_sql": true,
+    "no_paid_services": true,
+    "no_sending_marketing_or_emails": true,
+    "november_marketing": "draft_until_qa_and_approval",
+    "november_pilot": "private_only_if_qa"
+  },
+  "pr_inventory": [
+    {
+      "pr": 49,
+      "sha": "55017f196310755ceb92b9d5ad6724aaa574b777",
+      "draft": true,
+      "ci": "success",
+      "status": "BLOCKED_HOLD",
+      "summary": "Controles RLS, administración y finanzas; PR mezcla cambios Stripe Live en webhook y SQL de alto riesgo",
+      "dependencies": [
+        "Auth multiempresa pruebas reales",
+        "RLS postgres aislado",
+        "Stripe Test",
+        "fiscal editorial"
+      ],
+      "overlaps": [
+        51,
+        59
+      ]
+    },
+    {
+      "pr": 51,
+      "sha": "f494e3ed591f63cd264f639a5349c7205a47fe88",
+      "draft": true,
+      "ci": "success",
+      "status": "STAGE_ONLY_AFTER_INTEGRATED_QA",
+      "summary": "7 grupos de QA/UX de bajo riesgo + prototipo Tutor IA interno OFF + reporte evaluativo protegido",
+      "dependencies": [
+        "Revisar no-duplicados respecto a main y #56",
+        "Flags OFF",
+        "CI integrada"
+      ],
+      "overlaps": [
+        49,
+        56
+      ]
+    },
+    {
+      "pr": 55,
+      "sha": "371caf68910f073dfcf5e43d014ac1df3011480f",
+      "draft": true,
+      "ci": "success",
+      "status": "STAGE_WEB_AFTER_INTEGRATED_QA",
+      "summary": "Relieve, contrastes, botones, suavidad y mejoras visuales, Android source 1.0.3 sin distribución APK",
+      "dependencies": [
+        "Deduplicar source Android ya en main",
+        "QA Android real para APK",
+        "Accesibilidad y contraste integrados"
+      ],
+      "overlaps": []
+    },
+    {
+      "pr": 56,
+      "sha": "6c064488b580191aad280ceacb40277a9e980e63",
+      "draft": true,
+      "ci": "success",
+      "status": "QA_EDITORIAL_REQUIRED",
+      "summary": "Informes de cierre Faro, nueve programas por puesto, exámenes técnicos y recomendaciones 7/30/90",
+      "dependencies": [
+        "Resolver conflictos con #51",
+        "Rubricas y validación humana editorial ES EN PT FR",
+        "Experiencias reales por perfil y Android"
+      ],
+      "overlaps": [
+        51
+      ]
+    },
+    {
+      "pr": 58,
+      "sha": "665fc6ad0bfd0612b66e03f59a68d4e2522b058a",
+      "draft": true,
+      "ci": "success",
+      "status": "STAGE_AFTER_ROLE_PERMISSION_QA",
+      "summary": "Nueva /inicio por rol, paneles alumno/manager/empresa/admin, datos únicamente dentro del ámbito autorizado",
+      "dependencies": [
+        "Autorización cross-role RLS",
+        "E2E cuatro roles en navegador/Android",
+        "Revisar redirects login y SEO"
+      ],
+      "overlaps": []
+    },
+    {
+      "pr": 59,
+      "sha": "eea645655ee9673a4b0a92d99e82f5e9dd844a82",
+      "draft": true,
+      "ci": "success",
+      "status": "BLOCKED_UNTIL_STRIPE_TEST_AND_SUPABASE_ISOLATED",
+      "summary": "Suscripciones y vencimientos, reactivación, cuota por ciclo, avisos in-app sin emisión, sandbox; Faro prototipo compartido",
+      "dependencies": [
+        "Stripe Test real",
+        "DB separada Auth/RLS y RPC de quotas reales",
+        "Revisión financiera y anual",
+        "No activar flag hasta gates"
+      ],
+      "overlaps": [
+        49,
+        60
+      ]
+    },
+    {
+      "pr": 60,
+      "sha": "abe782e81feba689e9a462b73d652adbdb9b8de3",
+      "draft": true,
+      "ci": "success",
+      "status": "PROTOTYPE_ONLY",
+      "summary": "Simulación causal entre cursos, WFM, dificultad adaptativa, reflexión y repetición espaciada; 24 decisiones registradas, no 24 módulos completos",
+      "dependencies": [
+        "Persistencia real por empresa",
+        "Auth/RLS",
+        "UI alumnos y roles",
+        "Rúbricas, traducciones, QA académica"
+      ],
+      "overlaps": [
+        59
+      ]
+    },
+    {
+      "pr": 62,
+      "draft": true,
+      "ci": "targeted 23 unit tests and TypeScript succeeded on previous standalone SHA",
+      "status": "DRAFT_NOT_MERGED",
+      "summary": "General Q01-Q18 synthetic policies",
+      "dependencies": [
+        "PR60",
+        "real Supabase Auth/RLS",
+        "UI integration"
+      ],
+      "overlaps": []
+    },
+    {
+      "pr": 63,
+      "draft": true,
+      "ci": "47 focused tests, 467 full-suite tests, TypeScript, Next production-style build and GitGuardian success; no integrated browsers or real Supabase QA",
+      "status": "CODE_DRAFT_QA_PASSED_PROTECTED_ONLY",
+      "summary": "45 P/O/D/R/A decisions ledger, sandbox offline labs, private preview, governance and nine review packs",
+      "dependencies": [
+        "PR62",
+        "PR60",
+        "real Auth/RLS",
+        "human editorial",
+        "external QA"
+      ],
+      "overlaps": [],
+      "sha": "4ac717aff61ef831fb5d1df13d5561081f4a07a2"
+    }
+  ],
+  "confirmed_ci_note": "Individual historic PR checks were green at prior cut; newer PR63 dedicated typecheck + 37 synthetic tests green but NO combined main-targeting QA. Do not treat this as production readiness.",
+  "release_group_one": {
+    "name": "Candidate for single integrated QA, not approved for prod",
+    "prs": [
+      51,
+      55,
+      56,
+      58
+    ],
+    "capabilities": [
+      "Inicio personalizado por rol y radar (PR58)",
+      "Diseño responsivo, relieve, transiciones y accesibilidad (PR55)",
+      "Mejoras de interacción de decisiones y controles de seguridad básicos (PR51)",
+      "Informe post-evaluación protegido + avance comparativo 7/30/90 (PR51/56, no publicar hasta revisión)",
+      "Centro interno / invitaciones 429 y correcciones visuales de Finanzas con feature flags OFF (PR51)",
+      "Tutor QA interno OFF, sin costos ni exposición pública (PR51)",
+      "Código Android 1.0.3, no prometer APK ni instalación hasta verificación física (PR55)",
+      "Documentación, FAQ y novedades como borradores no publicados"
+    ]
+  },
+  "release_group_two": {
+    "name": "Held or inert until separately verified",
+    "prs": [
+      49,
+      59,
+      60,
+      62,
+      63
+    ],
+    "capabilities": [
+      "Stripe: periodos, cobros fallidos, recuperación y cuotas por periodo (PR59: NO Live)",
+      "Contrato corporativo, límites y cobros anuales (PR59: faltan Stripe Test, RLS e importes comerciales)",
+      "Gemelo empresarial, consecuencias entre cursos, War Room/WFM avanzado (PR60 prototipos)",
+      "RLS en evaluaciones y permisos administrativos multiempresa (PR49 sin migraciones)",
+      "24 nuevas decisiones E/N completas y sus 16 capacidades N: no todas implementadas",
+      "45 new P/O/D/R/A decision registry and offline synthetic workbench behind owner-only flag; PR63 is NOT a public release"
+    ]
+  },
+  "not_included": [
+    "Activar Tutor IA proveedor externo",
+    "Stripe Live, cambiar precios o cuotas reales",
+    "Migraciones RLS/fiscal/cuotas prod",
+    "Desplegar o firmar APK Android",
+    "Publicar Marketing, novedades o cursos Coming soon",
+    "Certificaciones o matching ATS públicos",
+    "Cualquier ítem P/O no seleccionado dentro del tablero de Garciloga 4.0"
+  ],
+  "release_gate": [
+    "Congelar contenido y resolver archivos superpuestos",
+    "Crear HEAD integrada nueva sin cambios Live ni migraciones prod",
+    "CI build + Security + 3 browsers verdes sobre la SHA INTEGRADA",
+    "Pruebas QA de 4 roles, RLS, Android físico, accesibilidad y traducciones",
+    "Rubricas y revisión editorial de feedback",
+    "Stripe Test y Supabase aislado SOLO si se busca liberar facturación",
+    "Revisión de regresión y reversión, bandera OFF",
+    "Autorización explícita posterior del propietario para publicar",
+    "No confundir manifiesto con cherry-pick, merge o release desplegado"
+  ],
+  "reviewUpdate": "2026-10-12",
+  "optionalNextReleasePilot": {
+    "ownerRequest": "Explore adding three fronts to the next release, not authorization to publish",
+    "scope": "Six-stage synthetic Faro pilot code and gated internal demonstration only unless full QA completed",
+    "codePr": 60,
+    "academicPr": 56,
+    "rlsReviewPr": 49,
+    "userActionNeeded": [
+      "Provide or configure isolated Supabase Auth test environment without sending secrets in chat",
+      "Review nine individual capstone rubrics and evidence criteria in existing Notion academic QA center; briefs already approved",
+      "Validate fictitious accounts for two tenant groups and learner/manager/admin/reviewer roles; no live customer data",
+      "Arrange subject-matter editorial review of ES, EN, PT, FR",
+      "Give separate go-live approval after QA and rollback evidence"
+    ],
+    "requiredValidation": [
+      "PGlite suite for prototype event RLS & append-only plus six-stage cross-course/WFM",
+      "Actual multiuser Supabase local Auth/RLS cross-org tests; update/delete/privilege negatives",
+      "Authenticated server API, persist/replay/idempotency, error/concurrency scenarios",
+      "Web and Android UI, resilient resume and all role views, WCAG/browser",
+      "Nine capstone rubric-by-rubric reviewer signoff, progress gated server-side",
+      "Badge signature/revocation/consent QA separately before public certificate issuance",
+      "Integrated SHA full CI including 3 browsers, security and release flags OFF"
+    ],
+    "doNotReleaseWhenUnverified": [
+      "cross-course results in client UI",
+      "new server writes / simulation event store prod migration",
+      "advanced manager-wide personal RLS access",
+      "new Coming soon enrollment or real certificates"
+    ],
+    "evidenceDocument": "docs/roadmap/garciloga4-next-release-three-fronts-readiness.md",
+    "status": "STAGED_AS_CONDITIONAL_PILOT_NOT_RELEASE_READY",
+    "noPublicLaunchWithoutExplicitApproval": true
+  },
+  "generalDecisionUpdate": {
+    "date": "2026-10-12",
+    "approvedCount": 18,
+    "approvalRef": "docs/roadmap/garciloga4-approved-general-Q01-Q18.json",
+    "draftPrNumber": 62,
+    "draftPrBase": 60,
+    "mergedToMain": false,
+    "selections": "Q01 A; Q02 A; Q03 B; Q04 A; Q05 C; Q06 B; Q07 C; Q08 B; Q09 A; Q10 A; Q11 B; Q12 A; Q13 C; Q14 C; Q15 A; Q16 A; Q17 A; Q18 A",
+    "proposedSingleReleaseScope": [
+      "Optional private single-learner six-stage Faro pilot, no team collaboration until separately secured",
+      "Explicit manager-read grants and manager-authorized audited resets, pending real Auth/RLS transactional QA",
+      "WFM comparative synthetic backlog, costs and explanation, no real SLA claims",
+      "Prioritize existing CS/Onboarding/Support, nine individual rubric reviews and human-written/critical review",
+      "Private completion without certificates, ES/EN first after human review, PT/FR hidden until approved",
+      "Short/comprehensive diagnostic drafts without job-fit claims",
+      "Five synthetic enterprise templates and private ticket/help workflow",
+      "Internal financial projection without personalized SAT calculations",
+      "Mobile beta APK only after physical device QA and secure signing, not included in current production update",
+      "Unpublished LinkedIn/Facebook written teasers for November, no automated posting"
+    ],
+    "nonReleaseGates": [
+      "Actual database tenant grants",
+      "atomic reset RPC",
+      "UI and user acceptance",
+      "9 signed-off capstone rubrics",
+      "real language/editorial reviews",
+      "Android physical QA and signed APK",
+      "integrated CI on release SHA",
+      "owner final launch approval",
+      "No Stripe Live/migrations/paid services"
+    ],
+    "stagingStatus": "DRAFT_ONLY_RFC_AND_PURE_CODE_IN_PR62_NOT_RELEASE_READY"
+  },
+  "master45": {
+    "date": "2026-10-12",
+    "approvedCount": 45,
+    "releaseAuthorized": false,
+    "pr": 63,
+    "dependsOnPr": 62,
+    "dependsOnSimulationPr": 60,
+    "lastCheckedQa": {
+      "sha": "c38b8a93dc71a364b04a749796d1a57430f76471",
+      "run": "https://github.com/Garciloga/codezero/actions/runs/38219615531",
+      "typecheck": "success",
+      "syntheticTestsPassed": 37,
+      "syntheticTestsFailed": 0,
+      "supabaseRealAuthRlsTested": false,
+      "browserIntegratedQa": false
+    },
+    "deliveredDraft": [
+      "P01 Service Desk/KB synthetic fixture",
+      "P02 GRC bounded synthetic risk",
+      "P03 CRM/KAM fictional renewal and stakeholder scenarios",
+      "P04 private portfolio descriptor",
+      "P05 moderated peer review gate",
+      "P06 offline scripts",
+      "P07 simulated Git flow",
+      "P09 fictional CRM",
+      "P11 three fictional postmortems",
+      "R01 seven detailed synthetic draft lesson cases",
+      "R04 private challenge team aggregate",
+      "O07 staff least privilege as pure policy",
+      "nine A01-A09 individual rubric proposals, no human sign-offs",
+      "owner-only synthetic workbench Next.js route hidden by default"
+    ],
+    "remainingForRelease": [
+      "auth endpoints and database persistence with real isolated Supabase RLS and per-manager grants",
+      "authoritative atomic learner-reset approval and audit",
+      "full 15-level academic lessons and nine human rubric approvals",
+      "privacy and legal review; data retention",
+      "ES EN native reviewers, PT FR hidden before review",
+      "login/owner visibility tests + combined browser/Security QA",
+      "Android physical validation and sign/release only with approval",
+      "Stripe Test only for billing in separate gated PR59",
+      "no public candidate assessments (R10 C)",
+      "explicit final production authorization"
+    ],
+    "inertOrSpecOnly": [
+      "P10 mentoring integration",
+      "P08 learner analytics integration",
+      "O01 O02 O04 O05 O06 O08 O10 O12",
+      "D01 D02 D03",
+      "R02 R03 R05 R07 R09 R10"
+    ],
+    "noDeploy": true,
+    "noMerge": true,
+    "releasePhase": "DRAFT_STAGED_CODE_NOT_FUNCTIONAL_INTEGRATED_RELEASE"
+  },
+  "enrichedCurriculum20261012": {
+    "state": "CODE_READY_FOR_PROTECTED_RELEASE_INTEGRATION_NOT_PUBLICLY_READY",
+    "sourcePr": 63,
+    "sourceHeadSha": "4ac717aff61ef831fb5d1df13d5561081f4a07a2",
+    "ci": {
+      "runUrl": "https://github.com/Garciloga/codezero/actions/runs/38223045241",
+      "fullRegressionTestsPassed": 467,
+      "fullRegressionTestsFailed": 0,
+      "focusedSyntheticTestsPassed": 47,
+      "focusedSyntheticTestsFailed": 0,
+      "typescript": "passed",
+      "nextProductionStyleBuild": "passed",
+      "gitGuardian": "passed",
+      "integratedBrowserQa": "not_run",
+      "supabaseAuthRlsReal": "not_run",
+      "humanAcademicApproval": "0/9"
+    },
+    "includeOnlyAsCodeWithFlagsOff": [
+      "35 unpublished Faro lesson stages in seven five-stage tracks; 105 decision alternatives",
+      "seven complex integrative capstones with 21 defensible multi-criteria strategies",
+      "pure gate requiring server-verified distinct evidence and independent human review; no course completion integration",
+      "nine human calibration probes, all approval verdicts still pending",
+      "owner-only internal preview, OFF unless sandbox flag configured, no production public access",
+      "synthetic desk CRM GRC scripts Git and postmortems with verified draft fixtures"
+    ],
+    "notEligibleForPublicRelease": [
+      "public enrollment of any of seven new tracks",
+      "server progression, credentials, nine human capstones and public certificates",
+      "cross-organization manager data access, real tenant simulation persistence",
+      "Stripe Test/payment seats live activation",
+      "Android APK or iOS PWA distribution",
+      "unfinished translations of new curriculum and external marketing"
+    ],
+    "remainingReleaseGate": [
+      "create a single integrated SHA including safe PR51 PR55 PR58 and desired PR56 resolutions, without Stripe Live/production SQL",
+      "run CI build, Security and Chromium/Firefox/WebKit on the integrated SHA",
+      "manually verify owner-only flag OFF in Vercel production environment, plus real Auth/RLS isolated",
+      "review ES and EN academic material with PT/FR disabled until native review",
+      "new explicit merge and production deployment authorization"
+    ],
+    "documentation": "docs/operations/drafts/garciloga4-enhanced-content-readiness-20261012.md"
+  }
+}
