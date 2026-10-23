@@ -168,3 +168,16 @@
 @media print {
   .gx-mobile-preferences { display: none !important; }
 }
+
+
+/* The native-inspired toolkit is discoverable only in the mobile workspace. */
+.gx-mobile-hub-entry { display: none; }
+@media (max-width:900px) {
+  html[data-design="vivo"] .gx-mobile-hub-entry { display:block; }
+  html[data-design="vivo"] .gx-mobile-hub-entry > a {
+    display:flex;align-items:center;min-height:48px;min-width:0;
+    padding:12px 14px;border:1px solid var(--vivo-border,color-mix(in srgb,currentColor 16%,transparent));
+    border-radius:12px;background:var(--vivo-surface);color:var(--vivo-primary);
+    font-weight:700;text-decoration:none;overflow-wrap:anywhere;
+  }
+}
