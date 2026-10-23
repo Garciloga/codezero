@@ -5,7 +5,7 @@
  * This protects stored bytes, NOT against scripts executing in an unlocked session.
  * Legacy plaintext v1 pending data is purged on schema upgrade (feature is opt-in).
  */
-import {validPracticeProgress,type PracticeProgress} from "./practice-progress";
+import {validPracticeProgress,type PracticeProgress} from "./practice-progress.ts";
 const DB="garciloga-offline-sync-v1",STORE="pending",KEYS="device_keys";
 const VERSION=2,TTL=7*24*60*60*1000,MAX_PAYLOAD=20_000;
 const utf8=new TextEncoder(),decode=new TextDecoder("utf-8",{fatal:true});
