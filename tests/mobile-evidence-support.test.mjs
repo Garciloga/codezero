@@ -12,7 +12,7 @@ test("Mobile evidence uses existing private authenticated support pipeline, not 
  for(const name of ["request_id","subject","description","evidence","category","affected_module"])
   assert.match(form,new RegExp('name="'+name+'"'));
  assert.match(form,/capture="environment"/);
- assert.match(form,/file\.size>2\*1024\*1024/);
+ assert.match(form,/f\.size>2\*1024\*1024/);
  assert.match(form,/No se enviará este archivo/);
  assert.match(form,/evidencia de <strong>soporte<\/strong>/);
  assert.match(route,/isTrustedBrowserRequest\(req\)/);
