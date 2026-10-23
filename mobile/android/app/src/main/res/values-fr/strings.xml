@@ -52,4 +52,7 @@
     <string name="shortcut_help">Aide</string>
     <string name="shortcut_confirm">Ouvrir ce raccourci ? Les modifications non enregistrées peuvent être perdues.</string>
     <string name="shortcut_open">Ouvrir</string>
+    <string name="mobile_widget_tip1">Défi du jour : expliquez la suite.</string>
+    <string name="mobile_widget_tip2">Défi du jour : fixez un objectif mesurable.</string>
+    <string name="mobile_widget_tip3">Défi du jour : clarifiez une dépendance.</string>
 </resources>
