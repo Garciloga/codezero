@@ -29,6 +29,8 @@ test('content search handles accents, empty results and untrusted input',async({
 test('catalogue detail preserves fifteen keyboard-accessible level destinations',async({page})=>{
  await page.goto('/programas');
  await page.locator('.editorial-program a').first().click();
+ const languageIds=await page.locator('.language-selector select').evaluateAll(nodes=>nodes.map(node=>node.id));
+ expect(new Set(languageIds).size).toBe(languageIds.length);
  const navigation=page.getByRole('navigation',{name:'Ir directamente a un nivel'});
  await expect(navigation.getByRole('link')).toHaveCount(15);
  await navigation.getByRole('link',{name:'Nivel 15',exact:true}).focus();

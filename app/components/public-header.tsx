@@ -50,7 +50,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
           if ((event.target as HTMLElement).closest("a")) closeMenu();
         }}>{navigation}</nav>
       </details>
-      <LanguageSelector />
+      <LanguageSelector id="codezero-language-public" />
     </div>
   </header></LocalizedContent>;
 }
