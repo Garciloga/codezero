@@ -140,3 +140,35 @@ No se han modificado Stripe Live, pagos ni permisos de Supabase productivo.
 - El SHA del APK de arriba pertenece únicamente a la última compilación reproducida de esta sesión, no a una futura fusión de PR #153/#185.
 
 **Prioridad próxima:** corregir advertencias de localización Android; completar M2 push remoto y M10 offline privado seguro mediante servicios autorizados; hacer QA móvil real en Android/iOS y confirmar que todos los controles de densidad respeten accesibilidad. No activar cobros ni lanzar.
+
+
+## Nuevo checkpoint autónomo · PR #220 · 23 oct 2026
+
+### Código implementado y revisable
+
+1. **QR de cámara en vivo M4:** `app/mobile/mobile-toolkit.tsx` usa `getUserMedia({video, audio:false})` y `BarcodeDetector` cuando está disponible. La cámara se cierra al detener, reconocer código, fallar, ocultar la app o desmontar el componente. Los valores QR se presentan truncados a 2.000 caracteres y nunca abren un enlace automáticamente. Continúa el selector de imagen como fallback.
+2. **Permisos Android M4:** `MainActivity` solicita `CAMERA` en tiempo de uso y solo concede el recurso de WebView `RESOURCE_VIDEO_CAPTURE` para la ruta propia `/mobile`, con origen HTTPS validado. Rechaza peticiones mixtas o recursos adicionales; cámara no es requisito del dispositivo para instalar.
+3. **Seguridad M1:** `NativeBiometricGate` bloquea el contenido antes de la vista de aplicaciones recientes, revoca el acceso anterior al pasar a segundo plano, mantiene oculto el contenido de la WebView para lectores de pantalla y descarta autenticaciones completadas después de pasar a segundo plano. Copia traducida ES/EN/PT/FR.
+4. **Compartir nativo M6:** un toque desde `/mobile` abre `ACTION_SEND` en Android o `UIActivityViewController` en iOS con **URL pública fija**. No comparte rutas autenticadas, cookies ni datos de cursos. Navegador convencional conserva `navigator.share`.
+5. **Widget estático iOS M7:** nueva extensión `GarcilogaWidget` con `WidgetKit` y `StaticConfiguration`. La app maneja únicamente `garciloga://open` como enlace externo permitido desde el widget; las acciones de seguridad no se atienden desde enlaces externos. No usa sesiones ni guarda datos privados. Falta compilación con Xcode y dispositivo real.
+6. **Permisos WKWebView iOS M4/M9:** `WKUIDelegate` responde con `.prompt` únicamente a cámara o micrófono de marco principal y origen HTTPS confiable dentro de `/mobile`. Deniega permisos de orígenes, rutas, marcos y recursos mixtos no autorizados.
+
+### Evidencia aislada reproducida
+
+- **Pruebas específicas:** `node --test tests/mobile-adaptive-workspace.test.mjs tests/mobile-toolkit-contract.test.mjs tests/mobile-native-security.test.mjs` → **19/19 PASS, 0 fallos**, incluidos QR, seguridad de cámara/audio, widgets iOS y compartir.
+- **Android 1.1.1 código 8:** `:app:assembleDebug :app:lintDebug --offline --no-daemon` → **BUILD SUCCESSFUL** en Vercel Sandbox aislado. APK Debug **aprox. 882 KB**, SHA-256 `af1531395dd6bdd661e03b2d77a5f95a42f5c99a20818521bea4f2a768e3784a`; sin firma para distribución, instalación física ni producción.
+- **Lint Android:** **10 advertencias** en el informe, menos que 13 del corte anterior. La tarea Lint terminó correctamente. No confundir advertencias con errores fatales o QA superada.
+- **Sintaxis web:** 5 archivos TS/TSX parseados con TypeScript 5.9.3 sin errores de sintaxis, **no** es `tsc --noEmit` con toda la plataforma.
+- **Configuración iOS:** `project.yml` interpretado correctamente con YAML 2.8.1, widget definido e incorporado a la app y esquema `garciloga` registrado; **no** es un `xcodebuild` ni certificación de App Store.
+- Sandbox sin producción: acceso únicamente a registro npm para verificadores aislados, dependencias de Android en caché y compilación offline.
+
+### Pendientes que siguen bloqueando la terminación
+
+- **M2 push remoto:** FCM/APNs, registro/rotación de tokens por dispositivo, permisos del usuario, proveedor y backend autorizado, eliminación tras logout y pruebas de entrega/revocación.
+- **M3 y M12 evidencia oficial:** flujo de carga y entrega con permisos/retención, moderación y vínculo a proyectos sin dar por aprobada una actividad local.
+- **M7 dinámico:** contexto privado solo con sesión/consentimiento y bloqueo de pantalla; Android/iOS widget actual es acceso seguro, no gráfico de progreso.
+- **M10 offline privado:** cifrado por cuenta, clasificación de material, vigencia, revocación, revalidación y sincronización idempotente. TXT público no cuenta como avance formal.
+- **QA real:** Xcode/iPhone, Android físico, tamaños 320/360/390/412 px, permisos denegados, accesibilidad de orden visual vs DOM, idioma, estado de sesión, batería, offline/online y firma.
+- **Lanzamiento:** conciliación con PR Android #153/#185, CI completa y Zona #76. Sin autorización de merge ni despliegue productivo.
+
+Referencia oficial para permisos WKWebView: https://developer.apple.com/documentation/webkit/wkuidelegate/webview%28_%3Arequestmediacapturepermissionfor%3Ainitiatedbyframe%3Atype%3Adecisionhandler%3A%29
