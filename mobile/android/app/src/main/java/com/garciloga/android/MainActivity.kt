@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         errorPanel = buildOfflinePanel()
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
-        biometricGate = NativeBiometricGate(this, root)
+        biometricGate = NativeBiometricGate(this, root, browser)
 
         // Android 15 y superior fuerza interfaz edge-to-edge.
         if (Build.VERSION.SDK_INT >= 35) {
