@@ -34,8 +34,9 @@ export default async function Playbook({params,searchParams}:{params:Promise<{or
   {reads?.error&&<p role="alert">No pudimos cargar tu avance.</p>}
   {c.editor&&<div className="playbook-actions"><Link prefetch={false} className="btn secondary" href={`/teams/${org}/playbooks/${id}/edit`}>Editar</Link>{p.state==='draft'&&action('publish','Publicar')}{action('archive','Archivar',true)}</div>}
   <div className="playbook-layout">
+   <details className="learning-outline" open><summary>Pasos del playbook</summary>
    <nav className="playbook-index" aria-label="Pasos del playbook"><ol>{content.modules.map((m,mi)=><li key={mi}><h2>{m.title}</h2><ol>{m.lessons.map((l,li)=>{const r={module:mi,lesson:li},active=lessonKey(r)===lessonKey(current);
-    return <li key={li} data-read={done.has(lessonKey(r))?'true':undefined}><Link prefetch={false} href={href(r)} aria-current={active?'page':undefined}>{l.title}</Link> <span className="muted">· {l.minutes} min{done.has(lessonKey(r))?' · leído':''}</span></li>;})}</ol></li>)}</ol></nav>
+    return <li key={li} data-read={done.has(lessonKey(r))?'true':undefined}><Link prefetch={false} href={href(r)} aria-current={active?'page':undefined}>{l.title}</Link> <span className="muted">· {l.minutes} min{done.has(lessonKey(r))?' · leído':''}</span></li>;})}</ol></li>)}</ol></nav></details>
    <article className="card playbook-step" aria-labelledby="step-title">
     <p className="muted">Módulo {current.module+1} · {content.modules[current.module].title}</p><h2 id="step-title">{step.title}</h2><p className="muted">{step.minutes} min</p>
     <div className="playbook-body">{step.body.split(/\n{2,}/).map((para,i)=><p key={i}>{para}</p>)}</div>

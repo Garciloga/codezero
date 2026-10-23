@@ -28,7 +28,7 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
  const result=study?impact(study,measures.map(m=>({...m,mean:Number(m.mean)})) as Measure[]):null;
  const v=current??{name:'',metric:'',unit:'',better:'lower',training_plan_id:'',baseline_label:'',after_label:'',training_cost:'',value_per_unit:'',currency:'MXN',method_notes:''};
  const hidden=(n:string,val:string)=><input type="hidden" name={n} value={val}/>;
- return <LocalizedContent><main className="wrap"><span className="pill">Impacto</span><h1>Impacto y retorno de la formación</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Impacto</span><h1>Impacto y retorno de la formación</h1>
   <p>Compara una métrica de negocio antes y después de la formación, con un grupo de comparación si lo tienes. Solo se capturan promedios y tamaños de muestra con su fuente, nunca datos por persona. El resultado muestra su método y sus límites para que cualquiera pueda recalcularlo.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p>Aún no hay estudios.</p>}

@@ -33,8 +33,9 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
   {reads.error&&<p role="alert">No pudimos cargar tu avance. Lo que ves puede no incluir tus lecturas.</p>}
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{q.done==='read'?'Lección marcada como leída.':'Lección marcada como pendiente.'}</p>}
   <div className="published-course-layout">
+   <details className="learning-outline" open><summary>Índice del curso</summary>
    <nav className="published-course-index" aria-label="Índice del curso"><ol>{course.content.modules.map((m,mi)=><li key={mi}><h2>{m.title}</h2><ol>{m.lessons.map((l,li)=>{const r={module:mi,lesson:li},active=lessonKey(r)===lessonKey(current);
-    return <li key={li} data-read={done.has(lessonKey(r))?'true':undefined}><Link prefetch={false} href={href(r)} aria-current={active?'page':undefined}>{l.title}</Link> <span className="muted">· {l.minutes} min{done.has(lessonKey(r))?' · leída':''}</span></li>;})}</ol></li>)}</ol></nav>
+    return <li key={li} data-read={done.has(lessonKey(r))?'true':undefined}><Link prefetch={false} href={href(r)} aria-current={active?'page':undefined}>{l.title}</Link> <span className="muted">· {l.minutes} min{done.has(lessonKey(r))?' · leída':''}</span></li>;})}</ol></li>)}</ol></nav></details>
    <article className="card published-course-lesson" aria-labelledby="lesson-title">
     <p className="muted">Módulo {current.module+1} · {course.content.modules[current.module].title}</p>
     <h2 id="lesson-title">{lesson.title}</h2><p className="muted">{lesson.minutes} min</p>

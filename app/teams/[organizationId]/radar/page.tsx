@@ -31,7 +31,7 @@ export default async function TeamRadar({params,searchParams}:{params:Promise<{o
   return [{gaps}];
  });
  const radar=teamRadar(people);
- return <LocalizedContent><main className="wrap"><span className="pill">{d.organization.name} · Team Radar</span><h1>Necesidades formativas del equipo</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><span className="pill">{d.organization.name} · Team Radar</span><h1>Necesidades formativas del equipo</h1>
   <p>Cuántas personas con puesto configurado aún no alcanzan el nivel validado esperado en cada competencia. Solo se muestran totales de grupos de {RADAR_MIN_GROUP} o más personas, sin nombres ni ranking, y no se usan resultados de simulaciones.</p>
   <form method="get"><label>Equipo<select name="team" defaultValue={teamId??''}><option value="">Todas las personas que puedes ver</option>{(teams.data??[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label> <button className="btn secondary">Ver</button></form>
   {radar.visible?<section className="card"><h2>{radar.size} personas consideradas</h2>{radar.needs.length?<div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Necesidades por competencia"><table><thead><tr><th scope="col">Competencia</th><th scope="col">Personas con brecha</th><th scope="col">Porcentaje</th></tr></thead><tbody>
