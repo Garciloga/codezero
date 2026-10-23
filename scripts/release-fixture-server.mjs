@@ -1,23 +1,12 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 
-// Anonymous browser target only. Authenticated role and RLS suites run separately.
-const db = http.createServer((req, res) => {
-  res.setHeader('Content-Type', 'application/json');
-  const url = new URL(req.url, 'http://127.0.0.1:5495');
-  if (url.pathname.startsWith('/auth/')) {
-    res.writeHead(401);
-    return res.end(JSON.stringify({ message: 'Synthetic anonymous session' }));
-  }
-  if (url.pathname === '/rest/v1/plans') {
-    return res.end(JSON.stringify([
-      { name: 'free', price_monthly_cents: 0, exercise_limit: 20, exam_limit: 1, project_limit: 0 },
-      { name: 'starter', price_monthly_cents: 24900, exercise_limit: 200, exam_limit: 10, project_limit: 5 },
-      { name: 'pro', price_monthly_cents: 69900, exercise_limit: 1000, exam_limit: 50, project_limit: 20 },
-    ]));
-  }
-  return res.end('[]');
-});
+import { createSupabaseFixture } from './release-supabase-fixture.mjs';
+
+// Anonymous visitors receive 401 from Auth. RV-4 personas sign in through the real
+// login form against this synthetic Auth/PostgREST; no live project is contacted.
+const fixture = createSupabaseFixture({ log: process.env.RELEASE_FIXTURE_TRACE ? line => console.log('[supabase-fixture] ' + line) : undefined });
+const db = http.createServer(fixture.handle);
 await new Promise((resolve, reject) => { db.once('error', reject); db.listen(5495, '127.0.0.1', resolve); });
 // Allowlist instead of inheriting live Stripe, Supabase, worker keys or feature flags.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
@@ -64,4 +53,5 @@ function stop() {
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);
 child.on('error', error => { console.error(error.message); stop(); process.exitCode = 1; });
-child.on('exit', code => { db.close(); process.exitCode = stopping ? 0 : code ?? 1; });
+child.on('exit', code => { if (fixture.unknown.size) console.log('[supabase-fixture] unseeded: ' + [...fixture.unknown].sort().join(', '));
+  db.close(); process.exitCode = stopping ? 0 : code ?? 1; });

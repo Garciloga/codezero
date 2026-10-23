@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Self-contained, disposable target. Never reads deployment credentials.
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: 'release.spec.mjs',
+  // release: anonymous boundaries · authenticated: RV-4 synthetic sessions and mobile regression.
+  testMatch: ['release.spec.mjs', 'authenticated.spec.mjs'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "tester": "",
+  "testedOn": "",
+  "webOrigin": "https://codezero-nine.vercel.app",
+  "webCommit": "",
+  "device": {
+    "manufacturer": "",
+    "model": "",
+    "androidVersion": "",
+    "webViewVersion": "",
+    "emulator": false
+  },
+  "apk": {
+    "versionCode": 0,
+    "versionName": ""
+  },
+  "results": [
+    {
+      "id": "A01",
+      "title": "Instalar el APK indicado y confirmar versionCode/versionName en Ajustes > Apps",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A02",
+      "title": "Primer arranque: indicador de carga y llegada a la web HTTPS oficial",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A03",
+      "title": "Iniciar sesión con correo y contraseña de una cuenta de prueba autorizada",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A04",
+      "title": "Cerrar la app desde recientes, reabrir y conservar la sesión",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A05",
+      "title": "Cerrar sesión y comprobar que Atrás no muestra páginas privadas",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A06",
+      "title": "Barra inferior, menú y botón Atrás del sistema entre Inicio, Aprendizaje y Perfil",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A07",
+      "title": "Vertical y horizontal sin desbordamiento horizontal ni texto cortado",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A08",
+      "title": "Tamaño de fuente del sistema al máximo y zoom de pantalla: contenido legible y operable",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A09",
+      "title": "TalkBack: lectura y activación de login, Inicio y menú con nombres comprensibles",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A10",
+      "title": "Subir un archivo o foto con el selector nativo en un formulario que lo permita",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A11",
+      "title": "Descargar el PDF de un diploma guardado y abrirlo con nombre legible",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A12",
+      "title": "Modo avión: aparece «Sin conexión» sin datos personales en caché",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A13",
+      "title": "Enlaces externos (pago, redes, documentos) abren el navegador del sistema",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A14",
+      "title": "Un dominio no permitido no se carga dentro de la app",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    },
+    {
+      "id": "A15",
+      "title": "Tema oscuro del sistema y área segura: barras y contenido sin solaparse",
+      "status": "blocked",
+      "note": "Pendiente de ejecutar"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync }
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { RELEASE_CHECKS, certification } from '../lib/release-certification.mjs';
+import { readAndroidEvidence } from './android-physical-evidence.mjs';
 
 const args = process.argv.slice(2);
 const selection = args.find(arg => arg.startsWith('--only='))?.slice(7).split(',');
@@ -25,9 +26,11 @@ function revision() {
   return { commit: git('rev-parse', 'HEAD'), sourceDigest: hash.digest('hex'), dirty: Boolean(git('status', '--porcelain', '--untracked-files=normal')) };
 }
 const source = revision();
-const report = { schemaVersion: 1, startedAt: new Date().toISOString(), source, results: [], ...certification([]) };
+// RV-4: physical Android records are reported, never inferred from emulated runs.
+const androidRows = readAndroidEvidence([]);
+const report = { schemaVersion: 1, startedAt: new Date().toISOString(), source, results: [], androidEvidence: androidRows.map(row => ({ file: row.path.slice(root.length + 1), valid: row.valid, accepted: row.accepted, errors: row.errors })), ...certification([], androidRows) };
 function save() {
-  Object.assign(report, certification(report.results));
+  Object.assign(report, certification(report.results, androidRows));
   writeFileSync(resolve(output, 'certification.json'), JSON.stringify(report, null, 2) + '\n');
 }
 save(); // Immediately invalidate any prior certificate, even if interrupted.
@@ -63,5 +66,5 @@ if (finalSource.commit !== source.commit || finalSource.sourceDigest !== source.
   report.results = report.results.map(row => row.status === 'passed' ? { ...row, status: 'stale' } : row);
 }
 save();
-console.log(`Local: ${report.localStatus}; production: ${report.productionStatus}. Report: reports/release/certification.json`);
+console.log(`Local: ${report.localStatus}; Android físico: ${report.androidPhysical}; production: ${report.productionStatus}. Report: reports/release/certification.json`);
 process.exitCode = report.localStatus === 'passed' ? 0 : 1;

@@ -12,6 +12,8 @@ Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha
 5. PR #196 (`feat/roadmap-b4-differentiators-20261022`): Bloque 4 (SkillProof, Career GPS, Mission Control, Team Radar y Scenario Studio). Sin migraciones.
 6. PR #197 (`feat/expansion-resource-hub-20261022`): Bloque 5 (5.1 a 5.8). Porta la misma división del catálogo `learning` que #194.
 
+7. `ccr-404b1519-jv02v3` (RV-4 · calidad y certificación del release): E2E con sesión sintética, regresión móvil 320–412 px, protocolo de Android físico y escáner de secretos limpio. Sin migraciones ni interruptores; solo cambia en producción el texto público de RV-4 en `/roadmap`. Detalle: `docs/qa/RV4_CALIDAD_CERTIFICACION_20261023.md`.
+
 Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`, `lib/localization/section.ts` y `scripts/localization-sections.mjs` (#194 y #196 agregan rutas al catálogo `focus`), y la línea de enlaces de `app/teams/[organizationId]/skills/page.tsx` (#195 y #196). Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
 
 ## 2. Migraciones de Supabase (en este orden; primero QA con rollback)
@@ -72,8 +74,12 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - `/resources` desde el menú; `/growth/mobility`; importar un Excel con una fila vacía y un nombre con caracteres invisibles; crear una llave en `/teams/[org]/api` y llamar `GET /api/v1/assignments` con y sin la llave.
 - `/teams/[org]/impact`: crear un estudio, capturar los cuatro valores y revisar que el método y el retorno coincidan con un cálculo a mano.
 - Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
+- RV-4: `/roadmap` muestra el nuevo estado de RV-4 en ES/EN/PT/FR. Con una cuenta de prueba autorizada, repetir sobre el SHA desplegado los recorridos A01–A09 de `tests/e2e/authenticated.spec.mjs` (entrar, contraseña errónea, recargar, perfil propio, `/admin` denegado/permitido, cerrar sesión y Atrás) y cerrar la aceptación `production-auth`.
+- RV-4: con el APK vigente en un teléfono Android real, llenar `docs/qa/android-physical/AAAA-MM-DD-modelo.json` desde la plantilla y validar con `node scripts/android-physical-evidence.mjs --check`.
 
 ## 6. Pendientes conocidos
+
+- GitHub Actions no ejecuta jobs (incidencia #85; revisar Settings → Billing). Sin eso no hay CI PASS por SHA ni corrida WebKit de la certificación.
 
 - Prueba de traducciones: falla desde `main` por textos sin traducir en `app/components/appearance-settings.tsx` y `app/components/vivo-shell.tsx`.
 - Publicar un curso en el editor aún no lo muestra a alumnos (decisión pendiente sobre el catálogo en código).
