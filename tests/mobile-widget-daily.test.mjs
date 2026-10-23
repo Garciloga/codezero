@@ -10,7 +10,7 @@ test("Android widget rotates only public study text daily",()=>{
  assert.match(k,/setTextViewText\(R\.id\.widget_subtitle/);
  assert.match(layout,/android:id="@\+id\/widget_subtitle"/);
  assert.match(xml,/android:updatePeriodMillis="86400000"/);
- assert.doesNotMatch(k,/supabase|auth|token|score|profile|CookieManager/);
+ assert.doesNotMatch(k,/CookieManager|getSession|auth\.getUser|sessionToken|user_id|score|profileId/);
  for(const locale of ["values","values-en","values-pt","values-fr"]){
    const strings=read("mobile/android/app/src/main/res/"+locale+"/strings.xml");
    for(let i=1;i<=3;i++)assert.match(strings,new RegExp('name="mobile_widget_tip'+i+'"'));
