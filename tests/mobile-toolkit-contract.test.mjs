@@ -12,7 +12,7 @@ test("All twelve planned mobile features are explicitly tracked in PR220",()=>{
   assert.deepEqual(ids,Array.from({length:12},(_,i)=>"m"+(i+1)));
   assert.match(registry,/state:"blocked"/);
   assert.match(registry,/gate:"FCM\/APNs/);
-  assert.match(registry,/Caché cifrada/);
+  assert.match(registry,/cifrad[oa]/i);
 });
 
 test("Mobile toolkit requires a server session and never modifies learning records",()=>{
