@@ -5,6 +5,7 @@ import Link from "next/link";
 import {MOBILE_CAPABILITIES} from "../../lib/mobile-capabilities";
 import MobileNotices from "./mobile-notices";
 import PrivateMobileNotes from "./private-mobile-notes";
+import MobileVideoRecorder from "./mobile-video-recorder";
 
 type Preview = {url:string;name:string;type:string} | null;
 type QRDetector = new (options?:{formats?:string[]}) => {
@@ -311,6 +312,7 @@ export default function MobileToolkit({accountId,recommendations=[]}:{accountId:
       <section className="mobile-lab-card" aria-labelledby="simulation-title">
         <div className="mobile-lab-head"><h2 id="simulation-title">Simulación en cámara</h2><span>Autoevaluación</span></div>
         <p>Practica una presentación: explica una incidencia, su impacto y el siguiente paso en 60 segundos.</p>
+        <MobileVideoRecorder/>
         <label className="mobile-lab-field">Seleccionar video (cámara si el sistema lo admite)<input type="file" accept="video/*" capture="user" onChange={event=>fileChange(event,setVideo,"video")}/></label>
         {video&&<video controls playsInline src={video.url} className="mobile-lab-preview" aria-label="Video de autoevaluación"/>}
         <details><summary>Lista de autoevaluación</summary><p>¿Expliqué contexto, decisión, responsable y siguiente actualización sin compartir datos sensibles?</p></details>
