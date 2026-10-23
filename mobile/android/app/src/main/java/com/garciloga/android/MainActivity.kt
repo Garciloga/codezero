@@ -2,6 +2,7 @@ package com.garciloga.android
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
@@ -710,7 +711,40 @@ class MainActivity : Activity() {
         surface.addView(header, LinearLayout.LayoutParams(-1, -2))
         surface.addView(message, LinearLayout.LayoutParams(-1, -2))
         surface.addView(retry, LinearLayout.LayoutParams(-2, -2))
+        val offlineStudy = Button(this).apply {
+            text = getString(R.string.mobile_offline_button)
+            isAllCaps = false
+            minimumHeight = dp(48)
+            setTextColor(palette.action)
+            setOnClickListener { showOfflineMicrolearning() }
+        }
+        surface.addView(offlineStudy, LinearLayout.LayoutParams(-2, -2))
         return surface
+    }
+
+    private fun showOfflineMicrolearning() {
+        // Prepackaged public examples only; nothing is cached from a signed-in session.
+        val titles = arrayOf(
+            getString(R.string.mobile_offline_case1_title),
+            getString(R.string.mobile_offline_case2_title),
+            getString(R.string.mobile_offline_case3_title)
+        )
+        val content = arrayOf(
+            getString(R.string.mobile_offline_case1),
+            getString(R.string.mobile_offline_case2),
+            getString(R.string.mobile_offline_case3)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mobile_offline_title)
+            .setItems(titles) { _, index ->
+                AlertDialog.Builder(this)
+                    .setTitle(titles[index])
+                    .setMessage(content[index])
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showConnectionProblem() {
