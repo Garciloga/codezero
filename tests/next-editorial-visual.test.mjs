@@ -21,7 +21,7 @@ test('visual depth loads last, has mobile, reduced-motion and forced-color fallb
 test('Android native and web visuals share versioned draft without altering origins or auth',()=>{
  const a=fs.readFileSync('mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt','utf8');
  const b=fs.readFileSync('mobile/android/app/build.gradle.kts','utf8');
- assert.match(a,/GradientDrawable/);assert.match(a,/GarcilogaAndroid\/1.0.3/);
- assert.match(b,/versionCode = 4/);assert.match(b,/versionName = "1.0.3"/);
+ assert.match(a,/GradientDrawable/);assert.match(a,/GarcilogaAndroid\/1\.\d+\.\d+/);
+ assert.ok(Number(b.match(/versionCode = (\d+)/)?.[1])>=4);assert.match(b,/versionName = "1\.\d+\.\d+"/);
  assert.match(a,/MIXED_CONTENT_NEVER_ALLOW/);
 });

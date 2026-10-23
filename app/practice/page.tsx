@@ -3,6 +3,7 @@ import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import PracticeLearningPreview from "../components/practice-learning-preview";
+import { mobileSyncEnabled } from "../../lib/mobile-sync";
 import RoleCasePractice from "../components/role-case-practice";
 import PracticeEvidenceReview from "../components/practice-evidence-review";
 import BrowserCodePractice from "../components/browser-code-practice";
@@ -23,7 +24,7 @@ export default async function PracticePage() {
  const runtime=codeRuntimeConfiguration(process.env);
  return <LocalizedContent><main className="wrap"><span className="pill">PRÁCTICA GUIADA</span><h1>Elige tu camino y practica decisiones</h1>
  <p>Trabaja con casos ficticios de Customer Success, soporte e integraciones. Este progreso es privado y no sustituye las evaluaciones del curso.</p>
- <PracticeLearningPreview key={session.user.id} initialLevel={null} persistence={persistence} saved={saved} reviewEvents={reviewEvents}/><RoleCasePractice/><PracticeEvidenceReview/>
+ <PracticeLearningPreview key={session.user.id} initialLevel={null} persistence={persistence} saved={saved} reviewEvents={reviewEvents} offlineAccountId={persistence&&mobileSyncEnabled()?session.user.id:null}/><RoleCasePractice/><PracticeEvidenceReview/>
  {runtime && <BrowserCodePractice {...runtime}/>}
  <p><Link href="/dashboard" className="btn secondary">Volver a Mi Garciloga</Link></p></main></LocalizedContent>;
 }
