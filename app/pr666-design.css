@@ -139,13 +139,5 @@ html[data-design="vivo"] .finops-page :is(div[style*="overflow"],section)>table{
 html[data-design="vivo"] .finops-page :is(td,th){padding:12px 16px;border-block-end:1px solid var(--ds-line-color);line-height:1.5;}
 html[data-design="vivo"] .finops-page th{background:var(--vivo-soft);text-align:start;}
 @media(max-width:760px){html[data-design="vivo"] .finops-page div[style*="overflow"]>table{min-width:640px;}}
-@media(max-width:639px){
- /* The real labels include “(beta)”. Give the selector its own row at phone widths. */
- html[data-design="vivo"] .public-site .public-header-inner{grid-template-columns:minmax(0,1fr);}
- html[data-design="vivo"] .public-site .public-header-inner .public-brand{grid-column:1;grid-row:1;}
- html[data-design="vivo"] .public-site .public-header-inner .language-selector{grid-column:1;grid-row:2;justify-content:flex-start;width:100%;}
- html[data-design="vivo"] .public-site .public-header-inner .language-selector select{min-width:190px;}
- html[data-design="vivo"] .public-site .public-header-inner .public-auth{grid-column:1;grid-row:3;}
- html[data-design="vivo"] .public-site .public-header-inner .public-mobile-menu{grid-column:1;grid-row:4;}
-}
+
 html[data-design="vivo"] :is(.published-courses,.published-course,.team-courses,.playbooks,.playbook,.playbook-edit,.weekly-league,.workshops-page,.team-development-page,.academic-editor-page,.finops-page,.mobility-page,.d4-page) .pill{background:var(--vivo-soft);color:var(--vivo-text);border:1px solid var(--ds-line-color);white-space:normal;}
