@@ -1,0 +1,50 @@
+{
+  "deployed_commit": "ea0bee6479bd68006f4ddc5bd507e4c6d6674b2a",
+  "project": "prj_98HENNhh3gpkmSIHoultulZIz2Hq",
+  "team": "team_PKeGpyEciQp8ytan7ib1AMtJ",
+  "deployment_id": "dpl_8BJ37JYZvZgoCyZ8g2aPggVeyHMA",
+  "url": "https://codezero-hqrogvbeb-codezerov1.vercel.app",
+  "target": "staging",
+  "state": "READY",
+  "build_duration_ms": 69976,
+  "user_authorization": "Despliega todo: deployment authorized; authorization is not the remaining blocker",
+  "checks": [
+    {
+      "path": "/programas?q=soporte",
+      "status": 200,
+      "success": true
+    },
+    {
+      "path": "/descargas",
+      "status": 200,
+      "success": true
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "success": true
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "success": true,
+      "health": {
+        "ok": true,
+        "database": true,
+        "latencyMs": 554
+      }
+    }
+  ],
+  "production_modified": false,
+  "production_baseline": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "zone_modified": false,
+  "zone_head": "c88bb9eae10de97f305686fafb8069895510ca9a",
+  "module_flags_modified": false,
+  "commercial_apk_published": false,
+  "stripe_live_modified": false,
+  "real_messages_sent": false,
+  "complete_modules_certified": 0,
+  "remaining": "Zone integration and authenticated remote/native/fiscal QA gates, missing evidence revocation and BI reconciliation; see CHECKPOINT-LATEST.md",
+  "initial_api_validation_error": "target preview rejected; corrected to staging per API response",
+  "notion": "dashboard and roadmap updated; readback verified"
+}

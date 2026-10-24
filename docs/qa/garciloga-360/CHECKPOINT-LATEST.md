@@ -1,5 +1,11 @@
 # Garciloga 360° · checkpoint reanudable · 23 octubre 2026 CDMX
 
+## Despliegue posterior autorizado por el propietario
+
+Staging **READY**, commit `ea0bee6479bd68006f4ddc5bd507e4c6d6674b2a`, deployment `dpl_8BJ37JYZvZgoCyZ8g2aPggVeyHMA`: https://codezero-hqrogvbeb-codezerov1.vercel.app . Cuatro rutas HTTP 200, incluido health con database=true. Registro completo: deployment-20261024.json.
+
+La autorización «Despliega todo» está registrada; no falta otra confirmación. No se promovió producción: siguen abiertos los gates e incrementos de código descritos abajo y la integración en Zona #76. No cambiaron flags, Stripe Live, migraciones productivas, envíos ni publicación APK. Disponibilidad de staging no significa diez módulos terminados/activados; porcentajes N/D y cero módulos completos certificados siguen vigentes. Notion actualizado y releído.
+
 Rama `work/garciloga-360-validation-20261023`. Base main revalidada: `5d32b5ff7db984462839063bf32b60b30e4a2384`. Código final funcional `19721080e0b6e3de5aa495cfbc78bbd19ae9b77e`; pruebas ampliadas `a41f012ca7e150d1d6fec056f678413956943517`; espera de foco habilitado y runner alternativo `cf841fa1946689aa1514303109ddec91a4f22faa`. El commit de este documento contiene solo evidencia y herramientas QA adicionales. Autodeploy de la rama deshabilitado.
 
 ## Resultado y límites
