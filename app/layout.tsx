@@ -40,6 +40,8 @@ import "./garciloga-unified-experience-20261024.css";
 import "./garciloga-proposal-f-brand.css";
 import "./garciloga-living-experience-20261024.css";
 import "./garciloga-animation-contrast-hotfix-20261024.css";
+import "./garciloga-visible-motion-20261024.css";
+import "./inicio-legibility-20261024.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
