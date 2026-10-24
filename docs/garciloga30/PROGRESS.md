@@ -25,4 +25,9 @@ Sesión 2: migración `20261026100000_learning_ecosystem_automation.sql` (trabaj
 Sesión 3: migración `20261026110000_learning_ecosystem_assets.sql` (bucket privado `eco-assets`, PDF sin contenido activo e imágenes re-codificadas a WebP, entrega autorizada con CSP sandbox), editor enriquecido seguro (`lib/eco/rich-text.ts`, sin HTML crudo) con vista previa, color de marca por academia/portal aplicado solo a bordes para no romper contraste.
 Sesión 4: migración `20261026120000_learning_ecosystem_credentials.sql`: un curso de Studio vincula una credencial interna existente (B3.5); completarlo vuelve elegible a la persona y una persona gestora con alcance la otorga mediante `award_internal_credential` (sin autootorgamiento ni acreditación offline).
 
-QA Supabase: el proyecto `garciloga-qa` tiene 113 migraciones registradas y las dependencias del ecosistema (contratos, credenciales, notify_in_app, member_kind, ops_schedules); las tablas `eco_*` aún no existen allí. Aplicarlas requiere confirmación del propietario.
+## QA Supabase (`garciloga-qa`, 24-oct-2026, autorizado por el propietario)
+
+- Aplicadas: `20261026090000` (en dos partes: esquema y funciones), `20261026100000` (sin la fila `eco.daily` en `ops_schedules` hasta que el código con su manejador esté desplegado en QA, para no acumular trabajos sin consumidor) y `20261026120000`.
+- **Pendiente:** `20261026110000_learning_ecosystem_assets.sql` — la herramienta pidió confirmación interactiva y no se aplicó.
+- Verificado: 16 tablas `eco_*` con RLS activo.
+- Prueba de humo en Postgres real dentro de una transacción revertida (sin datos residuales, comprobado): flags por plan, jerarquía Studio, progreso offline idempotente, curso completado, revisión editorial sin autoaprobación, versiones (4), aislamiento por RLS como `authenticated` (partner fuera de su portal = 0; partner con portal = 1; otra empresa = 0; persona interna = 3) y `eco_daily()`.
