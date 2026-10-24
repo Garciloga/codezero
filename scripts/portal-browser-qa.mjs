@@ -208,7 +208,7 @@ try {
     const response=await page.goto(origin+"/pricing",{waitUntil:"domcontentloaded"});
     assert.equal(response?.status(),200);
     assert.equal(await page.getByText("Consultar lista de espera").count(),0);
-    assert.ok(await page.getByRole("link",{name:"Ver hoja de ruta"}).count());
+    assert.equal(await page.getByRole("link",{name:"Ver estado de los complementos"}).getAttribute("href"),"/roadmap");
   });
   if(process.env.GARCILOGA_PORTAL_AXE==="1"){
     await check("WCAG axe-core 2.0/2.1/2.2 AA, móvil, luz y oscuridad",async()=>{

@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../../../lib/operation-observability";
 import { NextResponse } from "next/server";
 import {queueNotificationEmail} from "../../../../../../lib/notification-email-server";
 import { createServerSupabase } from "../../../../../../lib/supabase-server";
@@ -9,7 +10,7 @@ import { boundedForm, FORM_LIMIT_BYTES } from "../../../../../../lib/bounded-for
 const statuses = new Set(["open","in_progress","waiting_user","resolved","closed"]);
 const priorities = new Set(["low","normal","high","urgent"]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1") {
     return NextResponse.json({ error: "USE_OPERATOR_DESK" }, { status: 409 });
   }
@@ -63,3 +64,5 @@ export async function POST(req: Request) {
   } catch { /* optional notification, support mutation remains authoritative */ }
   return NextResponse.redirect(new URL("/admin?ticket=updated", req.url), 303);
 }
+
+export const POST=observeOperation("ticket",handlePOST,true);

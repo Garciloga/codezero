@@ -1,0 +1,1322 @@
+{
+ "project": "codezero (production)",
+ "captured_at": "2026-10-22",
+ "method": "pg_class + has_table_privilege; anon_visible_rows counted as role anon inside a rolled-back transaction (no row content read); client_write_scope from pg_policies: PERMISSIVE write policies are own-row (user_id = auth.uid()), service_role-only or qual false; RESTRICTIVE-only tables deny client writes. Lote 4 (23 oct): se agregaron public.activity_attempts y public.activity_progress_v1 tras aplicar la migración. Lote 6 (23 oct): se agregó public.onboarding_milestone_confirmations. Cierre C.5 (23 oct): se revocaron los permisos anon de las 9 tablas con datos personales; anon_select actualizado.",
+ "relations": {
+  "codezero_private.learning_resets": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "codezero_private.organization_access": {
+   "kind": "table",
+   "rls": true,
+   "policies": 2,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "codezero_private.owner_self_learning_resets": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "codezero_private.platform_owner": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "codezero_private.position_assessments": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "codezero_private.position_programs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.academic_lesson_checkpoints": {
+   "kind": "table",
+   "rls": true,
+   "policies": 2,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.account_addons": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.account_cancellation_history": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.account_entitlements": {
+   "kind": "view",
+   "rls": null,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.activation_events": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.activity_attempts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.activity_progress_v1": {
+   "kind": "view",
+   "rls": null,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.addon_billing_operations": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.addon_waitlist": {
+   "kind": "table",
+   "rls": true,
+   "policies": 7,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "client_write_scope": "own_rows"
+  },
+  "public.addons": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.admin_audit_log": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.api_rate_limits": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.beta_feedback": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.beta_participants": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.bi_daily_metrics_v1": {
+   "kind": "table",
+   "rls": true,
+   "policies": 2,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.bi_finance_payments": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.bi_refresh_runs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.bi_source_connectors": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.certificate_publications": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.certificates": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.client_core_audit": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.client_data_requests": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.community_members": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.community_posts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.community_reports": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_continuity_processes": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_departures": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_import_batches": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_import_rows": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_import_staging": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_renewal_jobs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_reserved_seats": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_seat_events": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.company_seat_orders": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.courses": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.crm_accounts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.crm_activities": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.crm_contacts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.cs_course_attempts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.cs_course_projects": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.cs_course_units": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.exam_attempts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.exam_questions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.exam_sittings": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.exam_solutions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.exercise_attempts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.exercise_solutions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.exercises": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.finance_alerts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_cfdi": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_documents": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_entries": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_mutations_v2": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_obligation_payments": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_obligations": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_stripe_balance_transactions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_stripe_payouts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finance_stripe_sync_runs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finops_contracts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finops_invoices": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.finops_payments": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.issued_block_diplomas": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_activity_catalog": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_assignments": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_development_plans": {
+   "kind": "table",
+   "rls": true,
+   "policies": 2,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_errors": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_evidence": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_evidence_history": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_job_profiles": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_mixed_release": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_mixed_steps": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_mixed_submission_steps": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_practice_submissions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 7,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_project_review_flows": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_project_review_participants": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_project_review_runs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.learning_project_review_votes": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.lesson_progress": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.lessons": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.level_exams": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.level_projects": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.levels": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.mentoring_profiles": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.mentoring_requests": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.mentoring_slots": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.notice_preferences": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.notice_read_states": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.notification_delivery_events": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.notification_outbox": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.notification_suppressions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.onboarding_milestone_confirmations": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.operation_events": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.operational_worker_requests": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.ops_job_attempts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.ops_jobs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.ops_runner_requests": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.ops_schedules": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_audit_log": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_bi_daily_v1": {
+   "kind": "view",
+   "rls": null,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_contracts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_invitations": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_memberships": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_messages": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_setup_drafts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_team_grants": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_team_members": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organization_teams": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.organizations": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.owner_lesson_editorial_reviews": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.owner_support_sessions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.plans": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "client_write_scope": "denied"
+  },
+  "public.platform_permission_overrides": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.platform_staff": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.platform_staff_role_grants": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.platform_usage_daily": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.platform_usage_receipts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.platform_usage_start": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.private_file_recovery": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.private_file_worker_lease": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.private_practice_progress": {
+   "kind": "table",
+   "rls": true,
+   "policies": 7,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "client_write_scope": "own_rows"
+  },
+  "public.private_ticket_evidence_registry": {
+   "kind": "table",
+   "rls": true,
+   "policies": 0,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.profiles": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "client_write_scope": "denied"
+  },
+  "public.progress": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.project_submissions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.public_portfolios": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.retention_alerts": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.site_daily_metrics": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.social_workflow_audit": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.stripe_webhook_events": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.support_faq_feedback": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": true,
+   "client_write_scope": "own_rows"
+  },
+  "public.support_faqs": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": true,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 35,
+   "client_write_scope": "denied"
+  },
+  "public.support_suggestions": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "anon_visible_rows": 0,
+   "client_write_scope": "own_rows"
+  },
+  "public.support_ticket_messages": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.support_tickets": {
+   "kind": "table",
+   "rls": true,
+   "policies": 6,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "anon_visible_rows": 0,
+   "client_write_scope": "denied"
+  },
+  "public.tutor_requests": {
+   "kind": "table",
+   "rls": true,
+   "policies": 4,
+   "anon_select": false,
+   "auth_select": false,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.usage_monthly": {
+   "kind": "table",
+   "rls": true,
+   "policies": 5,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "client_write_scope": "denied"
+  },
+  "public.user_inbox_notifications": {
+   "kind": "table",
+   "rls": true,
+   "policies": 1,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": false,
+   "client_write_scope": "denied"
+  },
+  "public.user_preferences": {
+   "kind": "table",
+   "rls": true,
+   "policies": 7,
+   "anon_select": false,
+   "auth_select": true,
+   "auth_write": true,
+   "client_write_scope": "own_rows"
+  }
+ }
+}

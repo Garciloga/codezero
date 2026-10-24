@@ -1,0 +1,29 @@
+(node:46546) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/mobile-viewport.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ keyboard geometry distinguishes typing from browser chrome, hardware keyboard and non-editable focus (1.007202ms)
+✔ old WebView resize retains pre-keyboard baseline while modern visual viewport reports visible bounds (0.625615ms)
+✔ pinch zoom and malformed geometry never become a keyboard signal (0.202847ms)
+✔ readiness is blocked with missing tools and never claims compilation from a PATH entry (0.428017ms)
+✔ readiness detects configured native prerequisites but keeps signing and physical acceptance separate (0.306313ms)
+✔ customer replies trim content and retain the exact scoped UUID (1.693ms)
+✔ agent reply only accepts states supported by the lifecycle RPC (0.578434ms)
+✔ internal notes do not accept a ticket state (0.18536ms)
+✔ unknown action is rejected instead of crossing into other modules (0.962826ms)
+✔ request keys must be canonical UUID-shaped, not user-supplied paths (0.190588ms)
+✔ body is mandatory, bounded, and must be a string (0.221745ms)
+✔ normalized request is immutable to prevent later state corruption (0.141684ms)
+✔ UUID normalization is case-insensitive but deterministic (0.130717ms)
+✔ confirmed institutional channels are identical for contact and global support (1.367036ms)
+✔ empty configuration disables a channel instead of silently using an old contact (0.221124ms)
+✔ configuration rejects header injection, scripts, URLs and malformed phone numbers (0.243618ms)
+✔ operator overrides remain public contact links with no account data (0.115705ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.96138

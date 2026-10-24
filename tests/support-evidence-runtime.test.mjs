@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ function load(path,overrides={}) {
  const code=ts.transpileModule(readFileSync(new URL('../'+path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
  const fileUrl=new URL('../'+path,import.meta.url);
  // Unmocked relative imports resolve from the loaded file, not from tests/.
- const resolve=name=>Object.hasOwn(overrides,name)?overrides[name]:require(name.startsWith('.')?new URL(name,fileUrl).pathname:name);
+ const resolve=name=>name.endsWith("/operation-observability")?{observeOperation:(_event,handler)=>handler}:Object.hasOwn(overrides,name)?overrides[name]:require(name.startsWith('.')?fileURLToPath(new URL(name,fileUrl)):name);
  const module={exports:{}};new Function('require','module','exports',code)(resolve,module,module.exports);return module.exports;
 }
 const {normalizeSupportEvidence,MAX_SUPPORT_EVIDENCE_BYTES}=load('lib/support-evidence.ts');
@@ -34,9 +35,9 @@ test('evidence decoder rejects hostile, malformed, oversized and multi-page inpu
  await assert.rejects(()=>normalizeSupportEvidence(animated,'image/webp'));
 });
 const actor='00000000-0000-4000-8000-000000000001';
-function route({rpc,remove=async()=>({error:null}),lookup=async()=>({data:null,error:null}),user={id:actor}}){
- const calls={upload:0,remove:0,rpc:0};
- const admin={rpc:async(...args)=>{calls.rpc++;return rpc(...args)},storage:{from:()=>({upload:async()=>{calls.upload++;return {error:null}},remove:async p=>{calls.remove++;return remove(p)}})},from:()=>({select(){return this},eq(){return this},maybeSingle:lookup})};
+function route({rpc,registry,journal,remove=async()=>({error:null}),lookup=async()=>({data:null,error:null}),user={id:actor}}){
+ const calls={upload:0,remove:0,rpc:0,registry:0,journal:0};
+ const admin={rpc:async(...args)=>{if(args[0]==="stage_private_ticket_evidence"){calls.registry++;return registry?registry(args[1]):{data:args[1].p_actor+"/"+args[1].p_evidence_id+".webp",error:null};}if(args[0]==="register_support_evidence_upload"){calls.journal++;return journal?journal(args[1]):{data:args[1].p_actor+"/"+args[1].p_evidence_id+".webp",error:null};}calls.rpc++;return rpc(...args)},storage:{from:()=>({upload:async()=>{calls.upload++;return {error:null}},remove:async p=>{calls.remove++;return remove(p)}})},from:()=>({select(){return this},eq(){return this},maybeSingle:lookup})};
  const mods={
  'next/server':{NextResponse:{redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}}),json:(data,init)=>Response.json(data,init)}},
  '../../../../lib/support-modules.mjs':{isSupportModule:x=>x==='android'},
@@ -75,12 +76,12 @@ test('ticket route handles failed compensating deletion without unhandled reject
  assert.equal((await r.POST(await request())).status,503);assert.equal(r.calls.remove,1);
 });
 test('expired/absent route session cannot upload or call the privileged RPC',async()=>{
- const r=route({rpc:async()=>{throw Error('must never run')},user:null});assert.equal((await r.POST(await request())).status,303);assert.deepEqual(r.calls,{rpc:0,upload:0,remove:0});
+ const r=route({rpc:async()=>{throw Error('must never run')},user:null});assert.equal((await r.POST(await request())).status,303);assert.deepEqual(r.calls,{rpc:0,upload:0,remove:0,registry:0,journal:0});
 });
-function evidenceReader({user={id:actor},own=null,operator=false,operatorTicket=null}) {
+function evidenceReader({user={id:actor},own=null,operator=false,operatorTicket=null,active=true}) {
  const calls={download:0,privilegedRead:0};
  const chain=data=>({select(){return this},eq(){return this},maybeSingle:async()=>({data})});
- const admin={from:()=>{calls.privilegedRead++;return chain(operatorTicket)},storage:{from:()=>({download:async()=>{calls.download++;return {data:new Blob(['fictional webp bytes']),error:null}}})}};
+ const admin={from:table=>{if(table==="profiles")return chain({status:active?"active":"suspended",deleted_at:null});calls.privilegedRead++;return chain(operatorTicket)},storage:{from:()=>({download:async()=>{calls.download++;return {data:new Blob(['fictional webp bytes']),error:null}}})}};
  const GET=load('app/api/support/tickets/[id]/evidence/route.ts',{
  '../../../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{getUser:async()=>({data:{user}})},from:()=>chain(own)})},
  '../../../../../../lib/admin':{createAdminSupabase:()=>admin,requireAdmin:async()=>{if(!operator)throw Error('FORBIDDEN')}},
@@ -117,3 +118,25 @@ test('idempotent replay removes its redundant upload without deleting the stored
  assert.equal((await r.POST(await request(true,'00000000-0000-4000-8000-000000000088'))).status,303);
  assert.equal(paths.length,1);assert.notEqual(paths[0],actor+'/original.webp');assert.equal(r.calls.upload,1);
 });
+
+test('suspended ticket owner cannot download evidence with a still valid session',async()=>{
+ const r=evidenceReader({active:false,own:{id:1,evidence_path:'own/fixture.webp'}});assert.equal((await r.read('1')).status,404);assert.equal(r.calls.download,0);
+});
+
+async function withSandboxJournal(run){
+ const keys=['CODEZERO_ENVIRONMENT','GARCILOGA_SUPPORT_EVIDENCE_JOURNAL'];const previous=keys.map(k=>process.env[k]);
+ process.env.CODEZERO_ENVIRONMENT='sandbox';process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL='1';
+ try{await run();}finally{keys.forEach((k,i)=>{if(previous[i]===undefined)delete process.env[k];else process.env[k]=previous[i];});}
+}
+test('integrated private registry and opt-in sandbox journal both complete before ticket creation',()=>withSandboxJournal(async()=>{
+ const r=route({rpc:async()=>({data:42,error:null})});assert.equal((await r.POST(await request())).status,303);
+ assert.equal(r.calls.registry,1);assert.equal(r.calls.journal,1);assert.equal(r.calls.upload,1);assert.equal(r.calls.rpc,1);
+}));
+test('sandbox journal failure cannot upload evidence or create a ticket',()=>withSandboxJournal(async()=>{
+ const r=route({rpc:async()=>({data:42}),journal:async()=>({data:null,error:{message:'Synthetic journal outage'}})});
+ assert.equal((await r.POST(await request())).status,503);assert.equal(r.calls.registry,1);assert.equal(r.calls.journal,1);assert.equal(r.calls.upload,0);assert.equal(r.calls.rpc,0);
+}));
+test('mandatory private registry failure cannot be bypassed by the optional journal',()=>withSandboxJournal(async()=>{
+ const r=route({rpc:async()=>({data:42}),registry:async()=>({data:null,error:{message:'Synthetic registry outage'}})});
+ assert.equal((await r.POST(await request())).status,503);assert.equal(r.calls.registry,1);assert.equal(r.calls.journal,0);assert.equal(r.calls.upload,0);assert.equal(r.calls.rpc,0);
+}));

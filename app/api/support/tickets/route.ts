@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../lib/operation-observability";
 import { NextResponse } from "next/server";
 import { randomUUID, createHash } from "node:crypto";
 import { isSupportModule } from "../../../../lib/support-modules.mjs";
@@ -14,7 +15,7 @@ const categories = new Set([
   "cuenta","aprendizaje","facturacion","tutor_ia","certificado","privacidad","tecnico","otro",
 ]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -65,18 +66,30 @@ export async function POST(req: Request) {
     imageHash = createHash("sha256").update(image).digest("hex");
     evidenceId = randomUUID();
     evidencePath = `${user.id}/${evidenceId}.webp`;
-    // An opt-in, support-only durable journal is registered BEFORE Storage upload.
+    // The mandatory private registry is written BEFORE Storage upload.
     // This makes crashes discoverable; journal failures must never trigger uploads.
-    if (process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
-        process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL === "1") {
+    {
       try {
         const staged = prepareSupportEvidenceJournal(user.id, evidenceId, imageHash);
-        const {data:registered, error:journalError} = await admin.rpc("register_support_evidence_upload",{
+        const {data:registered, error:journalError} = await admin.rpc("stage_private_ticket_evidence",{
           p_actor:staged.ownerId,p_evidence_id:staged.evidenceId,p_sha256:staged.sha256
         });
         if (journalError || registered !== staged.storagePath || registered !== evidencePath) {
           return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
         }
+      } catch {
+        return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
+      }
+    }
+    // Preserve Zona's opt-in diagnostic journal separately from the required private registry.
+    if (process.env.CODEZERO_ENVIRONMENT === "sandbox" &&
+        process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL === "1") {
+      try {
+        const staged = prepareSupportEvidenceJournal(user.id, evidenceId, imageHash);
+        const {data:registered,error:journalError}=await admin.rpc("register_support_evidence_upload",{
+          p_actor:staged.ownerId,p_evidence_id:staged.evidenceId,p_sha256:staged.sha256
+        });
+        if(journalError||registered!==evidencePath)return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
       } catch {
         return NextResponse.json({error:"SUPPORT_EVIDENCE_JOURNAL_UNAVAILABLE"},{status:503});
       }
@@ -137,3 +150,5 @@ export async function POST(req: Request) {
   }
   return NextResponse.redirect(new URL(`/help/tickets/${ticketId}?created=1`, req.url), 303);
 }
+
+export const POST=observeOperation("ticket",handlePOST,true);

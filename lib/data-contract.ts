@@ -1,0 +1,91 @@
+/** DAT-01 · contrato de datos de la plataforma. Cada relación de producción debe quedar clasificada aquí. */
+export type Pii='none'|'personal'|'sensitive'|'financial';
+export type Role='truth'|'derived'|'log'|'catalog'|'queue';
+export type Domain='identity'|'companies'|'learning'|'assessment'|'support'|'community'|'billing'|'finance'|'operations'|'analytics'|'crm'|'platform';
+export type Classification={domain:Domain;owner:string;pii:Pii;role:Role;retention:string};
+const OWNERS:Record<Domain,string>={identity:'Owner · Seguridad',companies:'Customer Success',learning:'Calidad académica',assessment:'Calidad académica',support:'Soporte',community:'Calidad académica',billing:'Finanzas',finance:'Finanzas',operations:'Ingeniería',analytics:'Ingeniería',crm:'Ventas',platform:'Ingeniería'};
+const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fiscal:'5 años (obligación fiscal MX); nunca se borra, se anula',log:'90 días salvo auditoría',audit:'Permanente (auditoría)',catalog:'Versionado; sin datos personales',queue:'30 días tras completarse',review:'400 días por evento (AC-02); baja con la cuenta',company:'Mientras el contrato esté vigente + 1 año'};
+type Rule={match:RegExp;c:Omit<Classification,'owner'>};
+// Order matters: first match wins. Specific names go before prefixes.
+const RULES:Rule[]=[
+ // F8 tables integrated from Zona; classification does not claim they exist in the production snapshot.
+ {match:/^public\.notification_email_preferences$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.notification_email_templates$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.notification_email_outbox$/,c:{domain:'operations',pii:'personal',role:'queue',retention:'Calendario de retención pendiente de aprobación; no se activa borrado automático'}},
+ {match:/^public\.notification_email_(events|receipts)$/,c:{domain:'operations',pii:'personal',role:'log',retention:'Calendario de retención pendiente de aprobación; vinculadas al trabajo de correo'}},
+ {match:/^public\.notification_email_(daily_quota|quota_reservations)$/,c:{domain:'operations',pii:'personal',role:'derived',retention:'Calendario de retención pendiente de aprobación (F8)'}},
+ {match:/^public\.notification_email_suppressions$/,c:{domain:'operations',pii:'personal',role:'truth',retention:'Mientras exista la cuenta o hasta remediación auditada; nunca se borra por volver a consentir'}},
+
+ {match:/^public\.internal_work_items$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.(profiles|user_preferences|notice_preferences|notice_read_states|user_inbox_notifications)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(platform_staff|platform_staff_role_grants|platform_permission_overrides|owner_support_sessions)$|^codezero_private\.(platform_owner|organization_access)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.audit}},
+ {match:/^public\.(admin_audit_log|organization_audit_log|client_core_audit|social_workflow_audit|activation_events)$/,c:{domain:'identity',pii:'personal',role:'log',retention:R.audit}},
+ {match:/^public\.(organization_bi_daily_v1|bi_daily_metrics_v1)$/,c:{domain:'analytics',pii:'none',role:'derived',retention:R.company}},
+ {match:/^public\.(bi_refresh_runs|bi_source_connectors)$/,c:{domain:'analytics',pii:'none',role:'log',retention:R.log}},
+ {match:/^public\.bi_finance_payments$/,c:{domain:'finance',pii:'financial',role:'derived',retention:R.fiscal}},
+ {match:/^public\.onboarding_milestone_confirmations$/,c:{domain:'companies',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.(organizations|organization_.*|company_.*)$/,c:{domain:'companies',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.(crm_.*|retention_alerts|client_data_requests)$/,c:{domain:'crm',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.(finance_mutations_v2|finance_stripe_sync_runs)$/,c:{domain:'finance',pii:'none',role:'log',retention:R.fiscal}},
+ {match:/^public\.(finance_.*|finops_.*)$/,c:{domain:'finance',pii:'financial',role:'truth',retention:R.fiscal}},
+ {match:/^public\.(account_addons|account_cancellation_history|addon_billing_operations|stripe_webhook_events|usage_monthly)$|^public\.account_entitlements$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},
+ {match:/^public\.(addons|plans)$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(mobile_devices|mobile_push_outbox|mobile_sync_mutations)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.learning_mobile_evidence$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^public\.addon_waitlist$/,c:{domain:'billing',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(courses|lessons|levels|level_exams|level_projects|exercises|exam_questions|learning_activity_catalog|learning_job_profiles|learning_mixed_release|learning_mixed_steps|cs_course_units|support_faqs)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(exercise_solutions|exam_solutions)$/,c:{domain:'assessment',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(exam_attempts|exam_sittings|exercise_attempts|cs_course_attempts|cs_course_projects|project_submissions)$|^codezero_private\.position_assessments$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^public\.(certificates|certificate_publications|issued_block_diplomas|public_portfolios)$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.audit}},
+ {match:/^public\.activity_progress_v1$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.account}},
+ {match:/^public\.(course_drafts|course_draft_versions)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(draft_course_versions|draft_course_units)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.draft_course_unit_keys$/,c:{domain:'assessment',pii:'none',role:'truth',retention:R.catalog}},
+ {match:/^public\.course_editorial_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
+ {match:/^public\.workshops$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(organization_playbooks|organization_weekly_league)$/,c:{domain:'learning',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.organization_playbook_reads$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.organization_course_assignments$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.course_lesson_reads$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.workshop_participants$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.opportunity_(profiles|records)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.practice_review_events$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.review}},
+ {match:/^public\.(impact_studies|impact_measurements)$/,c:{domain:'analytics',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.(succession_roles|succession_candidates)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.(feedback_requests|feedback_reviewers|mentoring_pairs)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.organization_credentials$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.organization_credential_awards$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.(organization_academies|organization_academy_items)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
+ {match:/^public\.(training_plans|training_plan_items|training_plan_targets)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.organization_api_keys$/,c:{domain:'identity',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.organization_api_requests$/,c:{domain:'identity',pii:'none',role:'log',retention:R.log}},
+ {match:/^public\.(activity_attempts|lesson_progress|progress|private_practice_progress|academic_lesson_checkpoints|learning_.*|owner_lesson_editorial_reviews|tutor_requests)$|^codezero_private\.(learning_resets|owner_self_learning_resets|position_programs)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(support_tickets|support_ticket_messages|private_ticket_evidence_registry)$/,c:{domain:'support',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^public\.(support_suggestions|support_faq_feedback)$/,c:{domain:'support',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(community_.*|mentoring_.*)$/,c:{domain:'community',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(beta_feedback|beta_participants)$/,c:{domain:'crm',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.(platform_usage_daily|platform_usage_receipts|platform_usage_start)$/,c:{domain:'analytics',pii:'personal',role:'derived',retention:'400 días'}},
+ {match:/^public\.site_daily_metrics$/,c:{domain:'analytics',pii:'none',role:'derived',retention:'Permanente (agregado)'}},
+ {match:/^public\.(ops_jobs|ops_job_attempts|ops_schedules|ops_runner_requests|operational_worker_requests|notification_outbox|notification_delivery_events|private_file_worker_lease)$/,c:{domain:'operations',pii:'none',role:'queue',retention:R.queue}},
+ {match:/^public\.notification_suppressions$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.audit}},
+ {match:/^public\.(operation_events|api_rate_limits)$/,c:{domain:'operations',pii:'none',role:'log',retention:'30 días'}},
+ {match:/^public\.private_file_recovery$/,c:{domain:'operations',pii:'personal',role:'derived',retention:'30 días'}},
+];
+export function classify(relation:string):Classification|null{
+ const r=RULES.find(x=>x.match.test(relation));return r?{...r.c,owner:OWNERS[r.c.domain]}:null;
+}
+export type Permission={kind:'table'|'view';rls:boolean|null;policies:number;anon_select:boolean;auth_select:boolean;auth_write:boolean;anon_visible_rows?:number;client_write_scope:'denied'|'own_rows'};
+/** Findings that turn grants plus classification into actions. RLS is the only barrier wherever a grant exists. */
+export function permissionFindings(relations:Record<string,Permission>){
+ const out:{relation:string;level:'critical'|'warning'|'info';code:string;detail:string}[]=[];
+ for(const [name,p] of Object.entries(relations)){
+  const c=classify(name);if(!c){out.push({relation:name,level:'critical',code:'UNCLASSIFIED',detail:'Sin dueño, nivel de datos ni retención'});continue;}
+  if(p.kind==='table'&&!p.rls)out.push({relation:name,level:'critical',code:'RLS_OFF',detail:'Tabla sin RLS'});
+  if(p.anon_select&&(p.anon_visible_rows??0)>0&&c.role!=='catalog')out.push({relation:name,level:'critical',code:'ANON_EXPOSED',detail:`${p.anon_visible_rows} filas visibles sin sesión`});
+  if(p.anon_select&&c.pii!=='none')out.push({relation:name,level:'warning',code:'ANON_GRANT_ON_PII',detail:'anon tiene SELECT; RLS lo bloquea (0 filas), pero es una sola capa'});
+  if(p.client_write_scope!=='denied'&&(c.role==='catalog'||c.role==='log'||c.domain==='finance'||c.domain==='billing'&&c.role!=='truth'))out.push({relation:name,level:'critical',code:'CLIENT_WRITE_ON_PROTECTED',detail:'Un cliente puede escribir en catálogo, bitácora o finanzas'});
+  if(p.auth_write&&p.client_write_scope==='denied')out.push({relation:name,level:'info',code:'UNUSED_WRITE_GRANT',detail:'authenticated conserva GRANT de escritura, pero solo hay políticas restrictivas: escritura efectiva denegada'});
+  if(p.kind==='table'&&p.rls&&p.policies===0&&(p.auth_select||p.auth_write))out.push({relation:name,level:'info',code:'GRANT_WITHOUT_POLICY',detail:'Grant sin políticas: RLS niega todo; el grant sobra'});
+ }
+ return out;
+}

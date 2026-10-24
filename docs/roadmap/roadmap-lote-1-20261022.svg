@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1990" viewBox="0 0 1600 1990" role="img" aria-label="Garciloga roadmap por lotes, corte 22 de octubre de 2026">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071124"/><stop offset="1" stop-color="#071f30"/></linearGradient></defs>
+<rect width="1600" height="1990" fill="url(#bg)"/>
+<text x="80" y="110" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="52" font-weight="800" fill="#ffffff" text-anchor="start">Garciloga 360° · Roadmap por lotes</text>
+<text x="80" y="160" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="400" fill="#8fb3d9" text-anchor="start">Corte 22 oct 2026 · Lote 1 desplegado en producción · Siguiente bloque: Lote 2 · Integraciones y avisos</text>
+<text x="80" y="198" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#6f8aa8" text-anchor="start">Estados por etapa con evidencia (PR, SHA, despliegue). Sin porcentaje global: los escalones no tienen el mismo esfuerzo.</text>
+<rect x="80" y="226" width="22" height="22" rx="6" fill="#22c55e" stroke="none" stroke-width="2"/>
+<text x="112" y="244" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">Desplegado · faltan validaciones externas</text>
+<rect x="580" y="226" width="22" height="22" rx="6" fill="#38bdf8" stroke="none" stroke-width="2"/>
+<text x="612" y="244" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">SIGUIENTE BLOQUE</text>
+<rect x="830" y="226" width="22" height="22" rx="6" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="862" y="244" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#c7d6e8" text-anchor="start">En cola</text>
+<rect x="60" y="280" width="1480" height="430" rx="18" fill="#0d1f35" stroke="#22c55e" stroke-width="3"/>
+<rect x="60" y="280" width="14" height="430" rx="7" fill="#22c55e" stroke="none" stroke-width="2"/>
+<rect x="100" y="306" width="64" height="64" rx="32" fill="#22c55e" stroke="none" stroke-width="2"/>
+<text x="132" y="350" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">1</text>
+<text x="190" y="336" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 1 · Finanzas completas</text>
+<text x="190" y="372" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">CFDI/PAC · conciliación Stripe · comprobantes privados · alertas de vencimiento</text>
+<rect x="1200" y="310" width="300" height="40" rx="20" fill="#22c55e" stroke="none" stroke-width="2"/>
+<text x="1350.0" y="337" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">DESPLEGADO · PR #169</text>
+<rect x="190" y="400" width="200" height="46" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="290" y="430" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" fill="#dcfce7" text-anchor="middle">✓ Alcance</text>
+<rect x="406" y="400" width="200" height="46" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="506" y="430" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" fill="#dcfce7" text-anchor="middle">✓ Código</text>
+<rect x="622" y="400" width="200" height="46" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="722" y="430" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" fill="#dcfce7" text-anchor="middle">✓ Pruebas focales</text>
+<rect x="838" y="400" width="200" height="46" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="938" y="430" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" fill="#dcfce7" text-anchor="middle">✓ QA alojado</text>
+<rect x="1054" y="400" width="200" height="46" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="1.5"/>
+<text x="1154" y="430" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" fill="#dcfce7" text-anchor="middle">✓ Producción</text>
+<rect x="1270" y="400" width="200" height="46" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+<text x="1370" y="430" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="600" fill="#cbd5e1" text-anchor="middle">○ Validación externa</text>
+<text x="190" y="492" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e2e8f0" text-anchor="start">✓ CFDI 4.0 recibidos: XML seguro, totales en centavos, folio único, estado SAT y vínculo con factura</text>
+<text x="190" y="522" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e2e8f0" text-anchor="start">✓ Borradores CFDI de ingreso + adaptador PAC Facturama (sandbox) apagado; resultado incierto bloquea reintento</text>
+<text x="190" y="552" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e2e8f0" text-anchor="start">✓ Comprobantes privados: bucket privado, SHA-256, descarga firmada 60 s y auditoría</text>
+<text x="190" y="582" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e2e8f0" text-anchor="start">✓ Conciliación Stripe: cobros, comisiones, reembolsos, disputas y payouts; conciliación exacta por payout</text>
+<text x="190" y="612" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e2e8f0" text-anchor="start">✓ Alertas deterministas + resumen diario idempotente con reintentos; cron /api/cron/finance</text>
+<text x="190" y="642" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e2e8f0" text-anchor="start">✓ Evidencia: 51/51 Node focales · PGlite 11/11 · QA con rollback · migración en producción · build OK</text>
+<text x="190" y="672" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#fbbf24" text-anchor="start">○ Pendiente: credenciales PAC y sandbox certificado · remitente de alertas · E2E autenticado · aceptación contable</text>
+<rect x="60" y="732" width="1480" height="470" rx="18" fill="#0d1f35" stroke="#38bdf8" stroke-width="3"/>
+<rect x="60" y="732" width="14" height="470" rx="7" fill="#38bdf8" stroke="none" stroke-width="2"/>
+<rect x="100" y="758" width="64" height="64" rx="32" fill="#38bdf8" stroke="none" stroke-width="2"/>
+<text x="132" y="802" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">2</text>
+<text x="190" y="788" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 2 · Integraciones y avisos</text>
+<text x="190" y="824" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Motor F7 · notificaciones F8 · ejecución programada · reintentos · seguimiento de entregas</text>
+<rect x="1343" y="762" width="157" height="40" rx="20" fill="#38bdf8" stroke="none" stroke-width="2"/>
+<text x="1421.5" y="789" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">SIGUIENTE</text>
+<text x="190" y="872" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700" fill="#7dd3fc" text-anchor="start">Plan de trabajo del siguiente bloque (orden propuesto)</text>
+<text x="190" y="914" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.1  Bus de eventos y cola única de trabajos: claves idempotentes, reserva, prioridad y estado por intento</text>
+<text x="190" y="948" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.2  Motor F7 de integraciones: conectores con credenciales en Vault, ejecución programada y límites por proveedor</text>
+<text x="190" y="982" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.3  Notificaciones F8: plantillas, preferencias por usuario, canales correo y en app, sin duplicados</text>
+<text x="190" y="1016" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.4  Reintentos con espera creciente, cola de fallidos (DLQ) y reintento manual auditado</text>
+<text x="190" y="1050" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.5  Seguimiento de entregas: webhooks del proveedor de correo (entregado, rebote, queja) y supresión</text>
+<text x="190" y="1084" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.6  Migrar avisos existentes (invitaciones, finanzas, soporte) a la infraestructura común</text>
+<text x="190" y="1118" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#e0f2fe" text-anchor="start">2.7  Panel operativo: trabajos, fallos, latencia; QA con rollback y despliegue</text>
+<text x="190" y="1172" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#94a3b8" text-anchor="start">Reutiliza de Lote 1: reservas de envío, Idempotency-Key, backoff 15m/1h/4h/16h y cron diario.</text>
+<rect x="60" y="1224" width="1480" height="118" rx="18" fill="#0b192b" stroke="#475569" stroke-width="1"/>
+<rect x="60" y="1224" width="14" height="118" rx="7" fill="#475569" stroke="none" stroke-width="2"/>
+<rect x="100" y="1250" width="64" height="64" rx="32" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="132" y="1294" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">3</text>
+<text x="190" y="1280" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 3 · Datos, BI y centro de mando</text>
+<text x="190" y="1316" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Cierre DAT-01 · fuentes de BI · dashboard real del fundador</text>
+<rect x="1369" y="1254" width="131" height="40" rx="20" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="1434.5" y="1281" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">EN COLA</text>
+<rect x="60" y="1364" width="1480" height="118" rx="18" fill="#0b192b" stroke="#475569" stroke-width="1"/>
+<rect x="60" y="1364" width="14" height="118" rx="7" fill="#475569" stroke="none" stroke-width="2"/>
+<rect x="100" y="1390" width="64" height="64" rx="32" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="132" y="1434" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">4</text>
+<text x="190" y="1420" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 4 · Motor académico y práctica</text>
+<text x="190" y="1456" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Contratos de cursos/diplomas · laboratorios · 8 labs avanzados · retos semanales · avance</text>
+<rect x="1369" y="1394" width="131" height="40" rx="20" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="1434.5" y="1421" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">EN COLA</text>
+<rect x="60" y="1504" width="1480" height="118" rx="18" fill="#0b192b" stroke="#475569" stroke-width="1"/>
+<rect x="60" y="1504" width="14" height="118" rx="7" fill="#475569" stroke="none" stroke-width="2"/>
+<rect x="100" y="1530" width="64" height="64" rx="32" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="132" y="1574" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">5</text>
+<text x="190" y="1560" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 5 · Formación por puesto</text>
+<text x="190" y="1596" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Comunicación, discovery, escritura, idiomas, incidentes, QBR, forecast, Upsell, Cross-sell, Retención, IA, GRC</text>
+<rect x="1369" y="1534" width="131" height="40" rx="20" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="1434.5" y="1561" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">EN COLA</text>
+<rect x="60" y="1644" width="1480" height="118" rx="18" fill="#0b192b" stroke="#475569" stroke-width="1"/>
+<rect x="60" y="1644" width="14" height="118" rx="7" fill="#475569" stroke="none" stroke-width="2"/>
+<rect x="100" y="1670" width="64" height="64" rx="32" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="132" y="1714" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">6</text>
+<text x="190" y="1700" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 6 · Desarrollo empresarial de personas</text>
+<text x="190" y="1736" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Onboarding 30–60–90 · playbooks · kit del manager · carrera · Career Guidance · empleabilidad</text>
+<rect x="1369" y="1674" width="131" height="40" rx="20" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="1434.5" y="1701" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">EN COLA</text>
+<rect x="60" y="1784" width="1480" height="118" rx="18" fill="#0b192b" stroke="#475569" stroke-width="1"/>
+<rect x="60" y="1784" width="14" height="118" rx="7" fill="#475569" stroke="none" stroke-width="2"/>
+<rect x="100" y="1810" width="64" height="64" rx="32" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="132" y="1854" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="800" fill="#071124" text-anchor="middle">7</text>
+<text x="190" y="1840" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="start">Lote 7 · Aplicaciones móviles</text>
+<text x="190" y="1876" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19" font-weight="400" fill="#9fb7d1" text-anchor="start">Android e iOS: sesiones, navegación, archivos, descargas, compatibilidad web</text>
+<rect x="1369" y="1814" width="131" height="40" rx="20" fill="#475569" stroke="none" stroke-width="2"/>
+<text x="1434.5" y="1841" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" fill="#071124" text-anchor="middle">EN COLA</text>
+<text x="80" y="1960" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#6f8aa8" text-anchor="start">Fuentes: GitHub Garciloga/codezero PR #169 · docs/operations/FINANCE_COMPLETE_LOTE1_20261022.md · Supabase (QA y producción) · Vercel</text>
+</svg>

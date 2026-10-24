@@ -27,6 +27,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { experimental: { cpus: 2 } } : {}),
   async headers() {
     const codeRuntime = codeRuntimeConfiguration(process.env);
     const privateHeaders = [
@@ -42,9 +43,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/admin/:path*", headers: privateHeaders },
       { source: "/dashboard/:path*", headers: privateHeaders },
+      { source: "/inicio/:path*", headers: privateHeaders },
       { source: "/learn/:path*", headers: privateHeaders },
       { source: "/profile/:path*", headers: privateHeaders },
-      ...["practice", "modules", "teams", "diplomas", "role-training", "community", "mentoring"].map(path => ({ source: `/${path}/:path*`, headers: privateHeaders })),
+      ...["practice", "modules", "teams", "diplomas", "role-training", "community", "mentoring", "tool-labs", "role-skills", "growth", "weekly-cases", "competencies", "positions", "internal", "bi", "notifications", "resources", "diferenciadores", "workshops"].map(path => ({ source: `/${path}/:path*`, headers: privateHeaders })),
       { source: "/checkout/:path*", headers: privateHeaders },
       { source: "/tutor/:path*", headers: privateHeaders },
       { source: "/certificate/:path*", headers: privateHeaders },
@@ -56,6 +58,12 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Lote 7.1 · the service worker must always revalidate and may only load same-origin code (after the global rule so its CSP wins).
+      { source: "/sw.js", headers: [
+        { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+      ] },
       ...(codeRuntime ? ["/practice-preview", "/practice", "/role-training/mixed"].map(source => ({ source, headers: [{ key: "Content-Security-Policy",
         value: securityHeaders.find(header => header.key === "Content-Security-Policy")!.value + `; frame-src 'self' ${codeRuntime.runtimeOrigin}` }] })) : []),
     ];

@@ -9,7 +9,7 @@ import {consumeRateLimit} from '../../../lib/rate-limit';
 import {workspaceUser} from '../../../lib/workspace-server';
 import {disabledFromEnabled} from '../../../lib/notice-preference-values';
 const headers={'Cache-Control':'private, no-store'};
-export async function GET(){try{const d=await loadNotices();const t=d?await serverTranslator():null;return d?Response.json({notices:d.notices.map(n=>({...n,title:t!(n.title)}))},{headers}):new Response(null,{status:401,headers});}catch{return Response.json({error:'NOTIFICATIONS_UNAVAILABLE'},{status:503,headers});}}
+export async function GET(){try{const d=await loadNotices();const t=d?await serverTranslator():null;return d?Response.json({notices:d.notices.map(n=>({...n,title:t!(n.title)})),incomplete:Boolean(d.unavailable?.length)},{headers}):new Response(null,{status:401,headers});}catch{return Response.json({error:'NOTIFICATIONS_UNAVAILABLE'},{status:503,headers});}}
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req)||await supportSession())return new Response(null,{status:403,headers});
  let form:FormData;try{form=await boundedForm(req,16000);}catch{return new Response(null,{status:413,headers});}
@@ -50,3 +50,4 @@ export async function POST(req:Request){
  if(error)return new Response(null,{status:503,headers});
  return Response.redirect(new URL('/notifications',req.url),303);
 }
+

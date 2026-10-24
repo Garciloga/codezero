@@ -1,15 +1,15 @@
 export const ACCENTS = {
   blue: { label: "Azul", light: "#2346d8", dark: "#a5b4fc" },
-  green: { label: "Verde", light: "#09634d", dark: "#6ee7b7" },
+  green: { label: "Verde", light: "#09634d", dark: "#73d5bf" }, // Executive: mint action in dark; readableForeground picks dark text
   purple: { label: "Violeta", light: "#7133ae", dark: "#d8b4fe" },
   orange: { label: "Terracota", light: "#983d12", dark: "#fdba74" },
 } as const;
-export type Appearance = { mode: "system" | "light" | "dark"; accent: keyof typeof ACCENTS; colors?: Palette };
+export type Appearance = { mode: "system" | "light" | "dark" | "schedule"; accent: keyof typeof ACCENTS; colors?: Palette };
 export const DEFAULT_APPEARANCE: Appearance = { mode: "system", accent: "green" };
 export function validAppearance(value: unknown): value is Appearance {
   if (!value || typeof value !== "object") return false;
   const input = value as Record<string, unknown>;
-  return typeof input.mode === "string" && ["system", "light", "dark"].includes(input.mode)
+  return typeof input.mode === "string" && ["system", "light", "dark", "schedule"].includes(input.mode)
     && typeof input.accent === "string" && Object.hasOwn(ACCENTS, input.accent) && (input.colors === undefined || validPalette(input.colors));
 }
 export function parseAppearance(value: unknown): Appearance {
@@ -17,9 +17,17 @@ export function parseAppearance(value: unknown): Appearance {
   const input = value as Record<string, unknown>;
   return {
     ...(validPalette(input.colors) ? { colors: input.colors } : {}),
-    mode: ["system", "light", "dark"].includes(String(input.mode)) ? input.mode as Appearance["mode"] : "system",
+    mode: ["system", "light", "dark", "schedule"].includes(String(input.mode)) ? input.mode as Appearance["mode"] : "system",
     accent: typeof input.accent === "string" && Object.hasOwn(ACCENTS, input.accent) ? input.accent as Appearance["accent"] : DEFAULT_APPEARANCE.accent,
   };
+}
+/** 08:00 inclusive to 19:00 exclusive, in the device's local clock. */
+export function isDaytime(hour: number): boolean { return hour >= 8 && hour < 19; }
+export function resolveDarkMode(mode: Appearance["mode"], systemDark: boolean, hour: number): boolean {
+  if (mode === "dark") return true;
+  if (mode === "light") return false;
+  if (mode === "schedule") return !isDaytime(hour);
+  return systemDark;
 }
 export function appearanceStorageKey(userId: string | null) {
   return "codezero.appearance.v1:" + (userId ? "account:" + encodeURIComponent(userId) : "visitor");

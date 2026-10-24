@@ -1,0 +1,2479 @@
+{
+  "key": "difficult_conversations",
+  "title": "Conversations difficiles",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "fr",
+  "localeStates": {
+    "es": "es",
+    "fr": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../difficult-conversations.json",
+  "audience": "Tous les postes en contact avec les clients et les managers",
+  "nonnegotiable": "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "difficult_conversations-p1",
+      "number": 1,
+      "title": "Préparation émotionnelle et factuelle",
+      "difficulty": "fondamentaux appliqués",
+      "caseFacts": "Un client en colère se plaint de trois tickets sans réponse depuis 10 jours.",
+      "caseConflict": "L'agent veut défendre l'équipe.",
+      "scenarioShock": "Le client publie la plainte sur les réseaux sociaux.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 1 pour le niveau 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p1-u1",
+          "title": "Séparer faits et interprétations",
+          "objective": "Appliquer « Séparer faits et interprétations » au cas « Préparation émotionnelle et factuelle » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Préparez les faits vérifiés, l'impact et ce que vous ignorez avant de parler. Dans « Préparation émotionnelle et factuelle », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Un client en colère se plaint de trois tickets sans réponse depuis 10 jours. Conflit : L'agent veut défendre l'équipe. Pour « Séparer faits et interprétations », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client publie la plainte sur les réseaux sociaux. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"tickets\": 3, \"dias_sla\": 2, \"dias_reales\": 10}. Formule : 100 × (jours réels − SLA) / SLA. Valeur de référence : 400.0 % dépassement du SLA. Limite : Le dépassement n'explique pas la cause. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Séparer faits et interprétations ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Fiche faits et impact » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : arriver avec des justifications. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 1 : Séparer faits et interprétations",
+              "Objectif : Appliquer « Séparer faits et interprétations » au cas « Préparation émotionnelle et factuelle » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tickets": 3,
+              "dias_sla": 2,
+              "dias_reales": 10
+            },
+            "formula": "100 × (jours réels − SLA) / SLA",
+            "expected": 400.0,
+            "unit": "% dépassement du SLA",
+            "limitations": "Le dépassement n'explique pas la cause.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un client en colère se plaint de trois tickets sans réponse depuis 10 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Séparer faits et interprétations ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"tickets\": 3, \"dias_sla\": 2, \"dias_reales\": 10}, calculez % dépassement du SLA à l'aide de 100 × (jours réels − SLA) / SLA ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le dépassement n'explique pas la cause.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'agent veut défendre l'équipe. Nouveau fait : Le client publie la plainte sur les réseaux sociaux. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Fiche faits et impact » pour « Séparer faits et interprétations » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Séparer faits et interprétations » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 400.0,
+            "unit": "% dépassement du SLA",
+            "limitations": "Le dépassement n'explique pas la cause.",
+            "commonFailure": "arriver avec des justifications",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p1-u2",
+          "title": "Valider sans blâmer",
+          "objective": "Appliquer « Valider sans blâmer » au cas « Préparation émotionnelle et factuelle » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Valider l'émotion n'est ni admettre une faute juridique ni blâmer les autres. Dans « Préparation émotionnelle et factuelle », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Un client en colère se plaint de trois tickets sans réponse depuis 10 jours. Conflit : L'agent veut défendre l'équipe. Pour « Valider sans blâmer », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client publie la plainte sur les réseaux sociaux. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"frases_validacion\": 5, \"frases_totales\": 20}. Formule : 100 × de validation / totales. Valeur de référence : 25.0 % phrases de validation. Limite : Trop valider peut sonner comme un script. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Valider sans blâmer ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Script d'ouverture » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : blâmer une autre équipe. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 2 : Valider sans blâmer",
+              "Objectif : Appliquer « Valider sans blâmer » au cas « Préparation émotionnelle et factuelle » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "frases_validacion": 5,
+              "frases_totales": 20
+            },
+            "formula": "100 × de validation / totales",
+            "expected": 25.0,
+            "unit": "% phrases de validation",
+            "limitations": "Trop valider peut sonner comme un script.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un client en colère se plaint de trois tickets sans réponse depuis 10 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Valider sans blâmer ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"frases_validacion\": 5, \"frases_totales\": 20}, calculez % phrases de validation à l'aide de 100 × de validation / totales ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Trop valider peut sonner comme un script.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'agent veut défendre l'équipe. Nouveau fait : Le client publie la plainte sur les réseaux sociaux. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Script d'ouverture » pour « Valider sans blâmer » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Valider sans blâmer » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% phrases de validation",
+            "limitations": "Trop valider peut sonner comme un script.",
+            "commonFailure": "blâmer une autre équipe",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p1-u3",
+          "title": "Objectif de la conversation",
+          "objective": "Appliquer « Objectif de la conversation » au cas « Préparation émotionnelle et factuelle » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Définissez le résultat minimal acceptable pour les deux parties. Dans « Préparation émotionnelle et factuelle », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Un client en colère se plaint de trois tickets sans réponse depuis 10 jours. Conflit : L'agent veut défendre l'équipe. Pour « Objectif de la conversation », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client publie la plainte sur les réseaux sociaux. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"acuerdos_buscados\": 3, \"acuerdos_logrados\": 2}. Formule : 100 × obtenus / recherchés. Valeur de référence : 66.67 % accords obtenus. Limite : Un accord peut ne pas être tenu. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Objectif de la conversation ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Objectifs et plan B » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : chercher à gagner la discussion. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 3 : Objectif de la conversation",
+              "Objectif : Appliquer « Objectif de la conversation » au cas « Préparation émotionnelle et factuelle » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acuerdos_buscados": 3,
+              "acuerdos_logrados": 2
+            },
+            "formula": "100 × obtenus / recherchés",
+            "expected": 66.67,
+            "unit": "% accords obtenus",
+            "limitations": "Un accord peut ne pas être tenu.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un client en colère se plaint de trois tickets sans réponse depuis 10 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Objectif de la conversation ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"acuerdos_buscados\": 3, \"acuerdos_logrados\": 2}, calculez % accords obtenus à l'aide de 100 × obtenus / recherchés ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un accord peut ne pas être tenu.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'agent veut défendre l'équipe. Nouveau fait : Le client publie la plainte sur les réseaux sociaux. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Objectifs et plan B » pour « Objectif de la conversation » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Objectif de la conversation » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% accords obtenus",
+            "limitations": "Un accord peut ne pas être tenu.",
+            "commonFailure": "chercher à gagner la discussion",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p2",
+      "number": 2,
+      "title": "Mauvaises nouvelles au client",
+      "difficulty": "opérationnel",
+      "caseFacts": "Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit.",
+      "caseConflict": "Les ventes demandent de ne pas communiquer la nouvelle date.",
+      "scenarioShock": "Le client menace de ne pas renouveler.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 2 pour le niveau 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p2-u1",
+          "title": "Annoncer clairement",
+          "objective": "Appliquer « Annoncer clairement » au cas « Mauvaises nouvelles au client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "La mauvaise nouvelle vient en premier, avec faits, impact et prochaine étape. Dans « Mauvaises nouvelles au client », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit. Conflit : Les ventes demandent de ne pas communiquer la nouvelle date. Pour « Annoncer clairement », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client menace de ne pas renouveler. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"minutos_hasta_noticia\": 2, \"minutos_reunion\": 30}. Formule : 100 × minutes avant la nouvelle / réunion. Valeur de référence : 6.67 % de la réunion avant la nouvelle. Limite : Arriver vite ne suffit pas sans contexte. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Annoncer clairement ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Message de mauvaise nouvelle » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : envelopper la nouvelle de détours. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 1 : Annoncer clairement",
+              "Objectif : Appliquer « Annoncer clairement » au cas « Mauvaises nouvelles au client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_hasta_noticia": 2,
+              "minutos_reunion": 30
+            },
+            "formula": "100 × minutes avant la nouvelle / réunion",
+            "expected": 6.67,
+            "unit": "% de la réunion avant la nouvelle",
+            "limitations": "Arriver vite ne suffit pas sans contexte.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Annoncer clairement ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"minutos_hasta_noticia\": 2, \"minutos_reunion\": 30}, calculez % de la réunion avant la nouvelle à l'aide de 100 × minutes avant la nouvelle / réunion ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Arriver vite ne suffit pas sans contexte.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les ventes demandent de ne pas communiquer la nouvelle date. Nouveau fait : Le client menace de ne pas renouveler. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Message de mauvaise nouvelle » pour « Annoncer clairement » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Annoncer clairement » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 6.67,
+            "unit": "% de la réunion avant la nouvelle",
+            "limitations": "Arriver vite ne suffit pas sans contexte.",
+            "commonFailure": "envelopper la nouvelle de détours",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p2-u2",
+          "title": "Alternatives réelles",
+          "objective": "Appliquer « Alternatives réelles » au cas « Mauvaises nouvelles au client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Proposez des atténuations disponibles et approuvées, pas de nouvelles promesses. Dans « Mauvaises nouvelles au client », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit. Conflit : Les ventes demandent de ne pas communiquer la nouvelle date. Pour « Alternatives réelles », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client menace de ne pas renouveler. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"requisitos_auditoria\": 10, \"cubiertos_alternativa\": 7}. Formule : 100 × couvertes / exigences. Valeur de référence : 70.0 % exigences couvertes par l'alternative. Limite : Une couverture partielle laisse un risque. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Alternatives réelles ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan d'atténuation » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : promettre une date non confirmée. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 2 : Alternatives réelles",
+              "Objectif : Appliquer « Alternatives réelles » au cas « Mauvaises nouvelles au client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "requisitos_auditoria": 10,
+              "cubiertos_alternativa": 7
+            },
+            "formula": "100 × couvertes / exigences",
+            "expected": 70.0,
+            "unit": "% exigences couvertes par l'alternative",
+            "limitations": "Une couverture partielle laisse un risque.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Alternatives réelles ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"requisitos_auditoria\": 10, \"cubiertos_alternativa\": 7}, calculez % exigences couvertes par l'alternative à l'aide de 100 × couvertes / exigences ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Une couverture partielle laisse un risque.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les ventes demandent de ne pas communiquer la nouvelle date. Nouveau fait : Le client menace de ne pas renouveler. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan d'atténuation » pour « Alternatives réelles » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Alternatives réelles » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% exigences couvertes par l'alternative",
+            "limitations": "Une couverture partielle laisse un risque.",
+            "commonFailure": "promettre une date non confirmée",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p2-u3",
+          "title": "Menace de non-renouvellement",
+          "objective": "Appliquer « Menace de non-renouvellement » au cas « Mauvaises nouvelles au client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Reconnaissez le risque et séparez la conversation commerciale du remède opérationnel. Dans « Mauvaises nouvelles au client », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit. Conflit : Les ventes demandent de ne pas communiquer la nouvelle date. Pour « Menace de non-renouvellement », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client menace de ne pas renouveler. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"valor_contrato\": 900000, \"valor_cubierto\": 630000}. Formule : 100 × couvert / contrat. Valeur de référence : 70.0 % valeur encore délivrée. Limite : La valeur perçue peut être plus faible. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Menace de non-renouvellement ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Note de risque pour CS » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : conditionner l'aide au renouvellement. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 3 : Menace de non-renouvellement",
+              "Objectif : Appliquer « Menace de non-renouvellement » au cas « Mauvaises nouvelles au client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "valor_contrato": 900000,
+              "valor_cubierto": 630000
+            },
+            "formula": "100 × couvert / contrat",
+            "expected": 70.0,
+            "unit": "% valeur encore délivrée",
+            "limitations": "La valeur perçue peut être plus faible.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Une fonctionnalité promise est retardée de 2 trimestres ; le client en a besoin pour un audit. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Menace de non-renouvellement ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"valor_contrato\": 900000, \"valor_cubierto\": 630000}, calculez % valeur encore délivrée à l'aide de 100 × couvert / contrat ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La valeur perçue peut être plus faible.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Les ventes demandent de ne pas communiquer la nouvelle date. Nouveau fait : Le client menace de ne pas renouveler. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Note de risque pour CS » pour « Menace de non-renouvellement » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Menace de non-renouvellement » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "% valeur encore délivrée",
+            "limitations": "La valeur perçue peut être plus faible.",
+            "commonFailure": "conditionner l'aide au renouvellement",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p3",
+      "number": 3,
+      "title": "Désescalade en temps réel",
+      "difficulty": "analyse spécialisée",
+      "caseFacts": "Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total.",
+      "caseConflict": "L'agent veut raccrocher.",
+      "scenarioShock": "Le directeur accepte de parler si on lui donne un délai.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 3 pour le niveau 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p3-u1",
+          "title": "Techniques de désescalade",
+          "objective": "Appliquer « Techniques de désescalade » au cas « Désescalade en temps réel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Ralentissez, résumez, questionnez et offrez la maîtrise des prochaines étapes. Dans « Désescalade en temps réel », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total. Conflit : L'agent veut raccrocher. Pour « Techniques de désescalade », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le directeur accepte de parler si on lui donne un délai. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"interrupciones_inicio\": 12, \"interrupciones_final\": 3}. Formule : 100 × (début − fin) / début. Valeur de référence : 75.0 % réduction des interruptions. Limite : Moins d'interruptions ne signifie pas un accord. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Techniques de désescalade ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Guide de désescalade » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : répondre au ton par le même ton. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 1 : Techniques de désescalade",
+              "Objectif : Appliquer « Techniques de désescalade » au cas « Désescalade en temps réel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "interrupciones_inicio": 12,
+              "interrupciones_final": 3
+            },
+            "formula": "100 × (début − fin) / début",
+            "expected": 75.0,
+            "unit": "% réduction des interruptions",
+            "limitations": "Moins d'interruptions ne signifie pas un accord.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Techniques de désescalade ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"interrupciones_inicio\": 12, \"interrupciones_final\": 3}, calculez % réduction des interruptions à l'aide de 100 × (début − fin) / début ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Moins d'interruptions ne signifie pas un accord.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'agent veut raccrocher. Nouveau fait : Le directeur accepte de parler si on lui donne un délai. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Guide de désescalade » pour « Techniques de désescalade » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Techniques de désescalade » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% réduction des interruptions",
+            "limitations": "Moins d'interruptions ne signifie pas un accord.",
+            "commonFailure": "répondre au ton par le même ton",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p3-u2",
+          "title": "Limites et respect",
+          "objective": "Appliquer « Limites et respect » au cas « Désescalade en temps réel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Une conversation abusive peut être suspendue avec un avertissement clair et un autre canal. Dans « Désescalade en temps réel », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total. Conflit : L'agent veut raccrocher. Pour « Limites et respect », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le directeur accepte de parler si on lui donne un délai. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"avisos\": 1, \"limite_politica\": 2}. Formule : 100 × avertissements / limite. Valeur de référence : 50.0 % de la limite de la politique utilisée. Limite : Le client doit connaître la politique. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Limites et respect ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Protocole de pause » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : tolérer les insultes ou raccrocher sans prévenir. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 2 : Limites et respect",
+              "Objectif : Appliquer « Limites et respect » au cas « Désescalade en temps réel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "avisos": 1,
+              "limite_politica": 2
+            },
+            "formula": "100 × avertissements / limite",
+            "expected": 50.0,
+            "unit": "% de la limite de la politique utilisée",
+            "limitations": "Le client doit connaître la politique.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Limites et respect ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"avisos\": 1, \"limite_politica\": 2}, calculez % de la limite de la politique utilisée à l'aide de 100 × avertissements / limite ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le client doit connaître la politique.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'agent veut raccrocher. Nouveau fait : Le directeur accepte de parler si on lui donne un délai. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Protocole de pause » pour « Limites et respect » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Limites et respect » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% de la limite de la politique utilisée",
+            "limitations": "Le client doit connaître la politique.",
+            "commonFailure": "tolérer les insultes ou raccrocher sans prévenir",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p3-u3",
+          "title": "Remboursement et autorité",
+          "objective": "Appliquer « Remboursement et autorité » au cas « Désescalade en temps réel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Les compensations suivent la politique ; consignez la demande et qui décide. Dans « Désescalade en temps réel », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total. Conflit : L'agent veut raccrocher. Pour « Remboursement et autorité », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le directeur accepte de parler si on lui donne un délai. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"pago_mensual\": 75000, \"dias_afectados\": 6, \"dias_mes\": 30}. Formule : paiement × jours affectés / jours du mois. Valeur de référence : 15000.0 MXN crédit proportionnel de référence. Limite : La politique peut fixer un autre calcul. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Remboursement et autorité ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Demande de compensation » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : promettre un remboursement sans autorisation. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 3 : Remboursement et autorité",
+              "Objectif : Appliquer « Remboursement et autorité » au cas « Désescalade en temps réel » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pago_mensual": 75000,
+              "dias_afectados": 6,
+              "dias_mes": 30
+            },
+            "formula": "paiement × jours affectés / jours du mois",
+            "expected": 15000.0,
+            "unit": "MXN crédit proportionnel de référence",
+            "limitations": "La politique peut fixer un autre calcul.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Appel avec un directeur qui interrompt et hausse le ton ; il exige un remboursement total. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Remboursement et autorité ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"pago_mensual\": 75000, \"dias_afectados\": 6, \"dias_mes\": 30}, calculez MXN crédit proportionnel de référence à l'aide de paiement × jours affectés / jours du mois ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La politique peut fixer un autre calcul.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'agent veut raccrocher. Nouveau fait : Le directeur accepte de parler si on lui donne un délai. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Demande de compensation » pour « Remboursement et autorité » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Remboursement et autorité » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 15000.0,
+            "unit": "MXN crédit proportionnel de référence",
+            "limitations": "La politique peut fixer un autre calcul.",
+            "commonFailure": "promettre un remboursement sans autorisation",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p4",
+      "number": 4,
+      "title": "Conversations internes difficiles",
+      "difficulty": "leadership",
+      "caseFacts": "Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler.",
+      "caseConflict": "L'équipe demande une sanction sans conversation.",
+      "scenarioShock": "Le collègue révèle une charge de travail excessive.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 4 pour le niveau 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p4-u1",
+          "title": "Feedback fondé sur les faits",
+          "objective": "Appliquer « Feedback fondé sur les faits » au cas « Conversations internes difficiles » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Décrivez la situation, le comportement et l'impact sans jugement de personnalité. Dans « Conversations internes difficiles », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler. Conflit : L'équipe demande une sanction sans conversation. Pour « Feedback fondé sur les faits », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le collègue révèle une charge de travail excessive. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"errores_trimestre\": 9, \"tareas_trimestre\": 300}. Formule : 100 × erreurs / tâches. Valeur de référence : 3.0 % taux d'erreur. Limite : Le taux n'explique pas les causes. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Feedback fondé sur les faits ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Script de feedback SCI » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : étiqueter la personne. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 1 : Feedback fondé sur les faits",
+              "Objectif : Appliquer « Feedback fondé sur les faits » au cas « Conversations internes difficiles » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_trimestre": 9,
+              "tareas_trimestre": 300
+            },
+            "formula": "100 × erreurs / tâches",
+            "expected": 3.0,
+            "unit": "% taux d'erreur",
+            "limitations": "Le taux n'explique pas les causes.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Feedback fondé sur les faits ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"errores_trimestre\": 9, \"tareas_trimestre\": 300}, calculez % taux d'erreur à l'aide de 100 × erreurs / tâches ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Le taux n'explique pas les causes.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'équipe demande une sanction sans conversation. Nouveau fait : Le collègue révèle une charge de travail excessive. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Script de feedback SCI » pour « Feedback fondé sur les faits » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Feedback fondé sur les faits » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 3.0,
+            "unit": "% taux d'erreur",
+            "limitations": "Le taux n'explique pas les causes.",
+            "commonFailure": "étiqueter la personne",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p4-u2",
+          "title": "Écouter l'autre version",
+          "objective": "Appliquer « Écouter l'autre version » au cas « Conversations internes difficiles » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "La conversation inclut des questions et tient compte des facteurs du système. Dans « Conversations internes difficiles », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler. Conflit : L'équipe demande une sanction sans conversation. Pour « Écouter l'autre version », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le collègue révèle une charge de travail excessive. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"horas_asignadas\": 52, \"horas_contrato\": 40}. Formule : 100 × (attribuées − contrat) / contrat. Valeur de référence : 30.0 % surcharge. Limite : La surcharge ne justifie pas toutes les erreurs. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Écouter l'autre version ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de soutien convenu » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : supposer une mauvaise intention. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 2 : Écouter l'autre version",
+              "Objectif : Appliquer « Écouter l'autre version » au cas « Conversations internes difficiles » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_asignadas": 52,
+              "horas_contrato": 40
+            },
+            "formula": "100 × (attribuées − contrat) / contrat",
+            "expected": 30.0,
+            "unit": "% surcharge",
+            "limitations": "La surcharge ne justifie pas toutes les erreurs.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Écouter l'autre version ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"horas_asignadas\": 52, \"horas_contrato\": 40}, calculez % surcharge à l'aide de 100 × (attribuées − contrat) / contrat ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La surcharge ne justifie pas toutes les erreurs.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'équipe demande une sanction sans conversation. Nouveau fait : Le collègue révèle une charge de travail excessive. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de soutien convenu » pour « Écouter l'autre version » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Écouter l'autre version » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 30.0,
+            "unit": "% surcharge",
+            "limitations": "La surcharge ne justifie pas toutes les erreurs.",
+            "commonFailure": "supposer une mauvaise intention",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p4-u3",
+          "title": "Accord et suivi",
+          "objective": "Appliquer « Accord et suivi » au cas « Conversations internes difficiles » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Concluez avec des engagements des deux parties et une date de revue. Dans « Conversations internes difficiles », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler. Conflit : L'équipe demande une sanction sans conversation. Pour « Accord et suivi », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le collègue révèle une charge de travail excessive. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"compromisos\": 4, \"con_fecha\": 3}. Formule : 100 × avec date / engagements. Valeur de référence : 75.0 % engagements datés. Limite : Des dates sans suivi ne servent à rien. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Accord et suivi ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Compte rendu des accords » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : terminer sans accord. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 3 : Accord et suivi",
+              "Objectif : Appliquer « Accord et suivi » au cas « Conversations internes difficiles » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromisos": 4,
+              "con_fecha": 3
+            },
+            "formula": "100 × avec date / engagements",
+            "expected": 75.0,
+            "unit": "% engagements datés",
+            "limitations": "Des dates sans suivi ne servent à rien.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Un collègue commet des erreurs répétées qui touchent des clients ; le manager évite d'en parler. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Accord et suivi ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"compromisos\": 4, \"con_fecha\": 3}, calculez % engagements datés à l'aide de 100 × avec date / engagements ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Des dates sans suivi ne servent à rien.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : L'équipe demande une sanction sans conversation. Nouveau fait : Le collègue révèle une charge de travail excessive. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Compte rendu des accords » pour « Accord et suivi » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Accord et suivi » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% engagements datés",
+            "limitations": "Des dates sans suivi ne servent à rien.",
+            "commonFailure": "terminer sans accord",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "difficult_conversations-p5",
+      "number": 5,
+      "title": "Défense devant un comité client",
+      "difficulty": "défense de direction",
+      "caseFacts": "Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables.",
+      "caseConflict": "Le juridique demande de ne rien admettre.",
+      "scenarioShock": "Le client fournit un journal qui contredit la version interne.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 5 pour le niveau 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "difficult_conversations-p5-u1",
+          "title": "Transparence dans les limites juridiques",
+          "objective": "Appliquer « Transparence dans les limites juridiques » au cas « Défense devant un comité client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Partagez les faits vérifiés et les remèdes ; coordonnez avec le juridique ce que vous ne pouvez pas dire et pourquoi. Dans « Défense devant un comité client », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables. Conflit : Le juridique demande de ne rien admettre. Pour « Transparence dans les limites juridiques », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client fournit un journal qui contredit la version interne. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"registros_afectados\": 340, \"registros_totales\": 120000}. Formule : 100 × affectés / totaux. Valeur de référence : 0.28 % enregistrements affectés. Limite : Un faible pourcentage peut être grave pour chaque personne. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Transparence dans les limites juridiques ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Communiqué revu par le juridique » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : nier des faits vérifiables. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 1 : Transparence dans les limites juridiques",
+              "Objectif : Appliquer « Transparence dans les limites juridiques » au cas « Défense devant un comité client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "registros_afectados": 340,
+              "registros_totales": 120000
+            },
+            "formula": "100 × affectés / totaux",
+            "expected": 0.28,
+            "unit": "% enregistrements affectés",
+            "limitations": "Un faible pourcentage peut être grave pour chaque personne.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Transparence dans les limites juridiques ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"registros_afectados\": 340, \"registros_totales\": 120000}, calculez % enregistrements affectés à l'aide de 100 × affectés / totaux ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un faible pourcentage peut être grave pour chaque personne.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le juridique demande de ne rien admettre. Nouveau fait : Le client fournit un journal qui contredit la version interne. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Communiqué revu par le juridique » pour « Transparence dans les limites juridiques » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Transparence dans les limites juridiques » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 0.28,
+            "unit": "% enregistrements affectés",
+            "limitations": "Un faible pourcentage peut être grave pour chaque personne.",
+            "commonFailure": "nier des faits vérifiables",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p5-u2",
+          "title": "Protéger les personnes",
+          "objective": "Appliquer « Protéger les personnes » au cas « Défense devant un comité client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Les noms des employés ne sont pas exposés ; on explique le contrôle qui a échoué. Dans « Défense devant un comité client », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables. Conflit : Le juridique demande de ne rien admettre. Pour « Protéger les personnes », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client fournit un journal qui contredit la version interne. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"controles\": 8, \"controles_fallidos\": 2}. Formule : 100 × défaillants / contrôles. Valeur de référence : 25.0 % contrôles défaillants. Limite : Un contrôle défaillant peut avoir plusieurs causes. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Protéger les personnes ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Analyse des contrôles » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : désigner un employé. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 2 : Protéger les personnes",
+              "Objectif : Appliquer « Protéger les personnes » au cas « Défense devant un comité client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "controles": 8,
+              "controles_fallidos": 2
+            },
+            "formula": "100 × défaillants / contrôles",
+            "expected": 25.0,
+            "unit": "% contrôles défaillants",
+            "limitations": "Un contrôle défaillant peut avoir plusieurs causes.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Protéger les personnes ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"controles\": 8, \"controles_fallidos\": 2}, calculez % contrôles défaillants à l'aide de 100 × défaillants / contrôles ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un contrôle défaillant peut avoir plusieurs causes.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le juridique demande de ne rien admettre. Nouveau fait : Le client fournit un journal qui contredit la version interne. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Analyse des contrôles » pour « Protéger les personnes » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Protéger les personnes » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% contrôles défaillants",
+            "limitations": "Un contrôle défaillant peut avoir plusieurs causes.",
+            "commonFailure": "désigner un employé",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "difficult_conversations-p5-u3",
+          "title": "Rectifier face à de nouvelles preuves",
+          "objective": "Appliquer « Rectifier face à de nouvelles preuves » au cas « Défense devant un comité client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Si des preuves contraires apparaissent, la version précédente est publiquement corrigée. Dans « Défense devant un comité client », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables. Conflit : Le juridique demande de ne rien admettre. Pour « Rectifier face à de nouvelles preuves », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le client fournit un journal qui contredit la version interne. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"versiones\": 2, \"correcciones_documentadas\": 1}. Formule : 100 × corrections / (versions − 1). Valeur de référence : 100.0 % corrections documentées. Limite : Documenter ne suffit pas sans communiquer. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Rectifier face à de nouvelles preuves ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Note de rectification » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : défendre la première version. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+            "prerequisites": [
+              "Unité 3 : Rectifier face à de nouvelles preuves",
+              "Objectif : Appliquer « Rectifier face à de nouvelles preuves » au cas « Défense devant un comité client » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "versiones": 2,
+              "correcciones_documentadas": 1
+            },
+            "formula": "100 × corrections / (versions − 1)",
+            "expected": 100.0,
+            "unit": "% corrections documentées",
+            "limitations": "Documenter ne suffit pas sans communiquer.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "difficult_conversations-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Le comité du client exige des explications pour une perte de données mineure et demande les noms des responsables. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Rectifier face à de nouvelles preuves ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"versiones\": 2, \"correcciones_documentadas\": 1}, calculez % corrections documentées à l'aide de 100 × corrections / (versions − 1) ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Documenter ne suffit pas sans communiquer.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le juridique demande de ne rien admettre. Nouveau fait : Le client fournit un journal qui contredit la version interne. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Note de rectification » pour « Rectifier face à de nouvelles preuves » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "difficult_conversations-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Rectifier face à de nouvelles preuves » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100.0,
+            "unit": "% corrections documentées",
+            "limitations": "Documenter ne suffit pas sans communiquer.",
+            "commonFailure": "défendre la première version",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas blâmer, menacer ni promettre ce qui n'est pas autorisé ; protéger la dignité et les données des personnes.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,24 @@
   "git": {
     "deploymentEnabled": false
   },
+  "crons": [
+    {
+      "path": "/api/cron/operations",
+      "schedule": "17 13 * * *"
+    },
+    {
+      "path": "/api/cron/bi-refresh",
+      "schedule": "20 0 * * *"
+    },
+    {
+      "path": "/api/cron/monitoring",
+      "schedule": "35 13 * * *"
+    },
+    {
+      "path": "/api/cron/ops",
+      "schedule": "40 13 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/recorrido/(.*)",

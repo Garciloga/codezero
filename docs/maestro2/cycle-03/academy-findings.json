@@ -1,0 +1,59 @@
+{
+  "cycle": "03",
+  "functional_sha": "c61ed4b7336465ef7cda811fea1f660556e1d0c5",
+  "criteria_source": "https://github.com/Garciloga/codezero/blob/0d6636d4ee9e0555b5313233c2c107a4c33291db/docs/maestro2/requirements.json",
+  "observations": [
+    {
+      "requirement": "M2-05-D01",
+      "weight": 1,
+      "observation": "Código presente: cola administrativa y endpoint con academic.edit; falta E2E autenticado.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D02",
+      "weight": 1,
+      "observation": "Módulos/lecciones presentes. No se ha verificado un constructor de programas.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D03",
+      "weight": 1,
+      "observation": "Versiones/estados/optimistic locking y publicación en código. Corrección fdccf79a verifica transformación sin pérdida; falta flujo autenticado.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D04",
+      "weight": 1,
+      "observation": "Existen competencias en asignaciones (lib/course-assignments.ts); no se demuestra equivalencia con competencias del curso editorial.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D05",
+      "weight": 1,
+      "observation": "CourseContent no contiene adjuntos; no se ha verificado un mecanismo privado asociado al editor.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D06",
+      "weight": 1,
+      "observation": "academic.edit/approve, soporte suplantado excluido, cuatro ojos en SQL; tests actuales parciales, falta revocación/concurrencia y roles autenticados.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D07",
+      "weight": 1,
+      "observation": "Prerrequisitos estructurados de lectura entre lecciones anteriores de la misma versión, comprobados en editor, SSR y RPC. Consultas PostgreSQL descartable y contrato/ruta PASS. No implementa dependencias entre cursos; falta QA autenticado remoto y concurrencia.",
+      "acceptance": "not_evaluated_end_to_end"
+    },
+    {
+      "requirement": "M2-05-D08",
+      "weight": 1,
+      "observation": "Historial course_editorial_events presente, vista limitada a 200 eventos y 50 versiones. Falta verificar consulta del historial completo.",
+      "acceptance": "not_evaluated_end_to_end"
+    }
+  ],
+  "development_percent": null,
+  "qa_percent": null,
+  "readiness_percent": null,
+  "remaining_percent": null
+}

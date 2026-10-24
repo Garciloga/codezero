@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../../../lib/operation-observability";
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "../../../../../../lib/supabase-server";
 import { createAdminSupabase } from "../../../../../../lib/admin";
@@ -8,7 +9,7 @@ import { boundedForm, FORM_LIMIT_BYTES } from "../../../../../../lib/bounded-for
 import { prepareSupportReplay } from "../../../../../../lib/support-action-idempotency.mjs";
 type Context = { params: Promise<{ id: string }> };
 
-export async function POST(req: Request, { params }: Context) {
+async function handlePOST(req: Request, { params }: Context) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
   }
@@ -66,3 +67,5 @@ export async function POST(req: Request, { params }: Context) {
   const outcome = error?.message.includes("TICKET_CLOSED") ? "closed" : error ? "error" : "1";
   return NextResponse.redirect(new URL(`/help/tickets/${ticketId}?reply=${outcome}`, req.url), 303);
 }
+
+export const POST=observeOperation("ticket",handlePOST,true);

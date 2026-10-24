@@ -1,4 +1,6 @@
 "use client";
+import FocusModeToggle from "./focus-mode-toggle";
+import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import BrandLogo from "./brand-logo";
 import {LATEST_RELEASE} from "../../lib/release-notes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -15,7 +17,8 @@ import NotificationBell from './notification-bell';
 import PageMotion from './page-motion';
 import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
-const publicHeaderPaths = ["/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news"];
+import NavigationSearch from "./navigation-search";
+const publicHeaderPaths = ["/descargas", "/buscar-trabajo", "/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
 type Organization = {
   organization_id: string;
   name: string;
@@ -24,9 +27,15 @@ type Organization = {
   can_invite?: boolean;can_view_teams?:boolean;logo_version?:string|null;cover_version?:string|null;
 };
 const publicPaths = [
+  "/buscar-trabajo",
+  "/como-funciona",
+  "/programas",
+  "/ruta",
+  "/diagnostico",
   "/",
   "/pricing",
   "/roadmap",
+  "/descargas",
   "/login",
   "/terms",
   "/privacy",
@@ -51,6 +60,7 @@ export default function VivoShell({
   selected,
   authenticated,
   roleTrainingActive=false,
+  academyLinks={workshops:false,courses:false,courseAssignments:false,playbooks:false,league:false},
   avatarVersion,
   userId,
   operatorRole,
@@ -63,6 +73,7 @@ export default function VivoShell({
   selected: string | null;
   authenticated: boolean;
   roleTrainingActive?:boolean;
+  academyLinks?:{workshops:boolean;courses:boolean;courseAssignments?:boolean;playbooks?:boolean;league?:boolean};
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -71,16 +82,64 @@ export default function VivoShell({
   const [read,setRead]=useState(newsRead);
   useEffect(()=>setRead(newsRead),[userId,newsRead]);
   useEffect(()=>{if(path==='/news'&&read!==LATEST_RELEASE){fetch('/api/news/read',{method:'POST'}).then(r=>{if(r.ok)setRead(LATEST_RELEASE);}).catch(()=>{});}},[path,read]);
+  const [desktopCompact, setDesktopCompact] = useState(false);
+  useEffect(() => {
+    try { setDesktopCompact(window.localStorage.getItem("garciloga.sidebar.compact.v1") === "1"); }
+    catch { /* Private browsing must not break navigation. */ }
+  }, []);
+  const toggleDesktopMenu = () => {
+    const next = !desktopCompact;
+    setDesktopCompact(next);
+    try { window.localStorage.setItem("garciloga.sidebar.compact.v1", next ? "1" : "0"); }
+    catch { /* The preference remains usable for this session. */ }
+  };
+  const [focusMode, setFocusMode] = useState(false);
+  useEffect(() => {
+    try { setFocusMode(window.localStorage.getItem(FOCUS_MODE_STORAGE_KEY) === "1"); }
+    catch { /* Private browsing must not break navigation. */ }
+  }, []);
+  const toggleFocusMode = () => {
+    const next = !focusMode;
+    setFocusMode(next);
+    try { window.localStorage.setItem(FOCUS_MODE_STORAGE_KEY, next ? "1" : "0"); }
+    catch { /* The preference remains usable for this session. */ }
+  };
+  const focusAvailable = focusModeAvailable(path);
+  const focusActive = focusAvailable && focusMode;
+  useEffect(() => {
+    if (!focusActive) return;
+    const exit = (event: KeyboardEvent) => { if (event.key === "Escape") toggleFocusMode(); };
+    document.addEventListener("keydown", exit);
+    return () => document.removeEventListener("keydown", exit);
+  });
+  const [compactHeader,setCompactHeader]=useState(false);
+  useEffect(()=>{
+    let frame=0;
+    const onScroll=()=>{if(!frame)frame=requestAnimationFrame(()=>{setCompactHeader(window.scrollY>64);frame=0;});};
+    onScroll();window.addEventListener("scroll",onScroll,{passive:true});
+    return ()=>{window.removeEventListener("scroll",onScroll);cancelAnimationFrame(frame);};
+  },[]);
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const media = matchMedia("(max-width:900px)");
     const apply = () => {
-      if (menu.current) menu.current.open = !media.matches;
+      if (menu.current) {
+        menu.current.open = !media.matches;
+        menu.current.dataset.navigationReady = "true";
+      }
     };
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [path]);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (matchMedia("(max-width:900px)").matches && menu.current?.open &&
+          !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside, { passive: true });
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
   if (
     publicPaths.some(
       (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
@@ -101,23 +160,29 @@ export default function VivoShell({
   const base = org ? "/teams/" + org.organization_id : "";
   const team = role && (role !== "learner" || org?.can_view_teams),
     company = role === "owner" || role === "admin";
-  const home = team ? base + "/people" : "/dashboard";
+  const home = "/inicio";
   const groups = [
-    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning']]:[])]}] : []),
+    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],['Clientes','/admin/clients','people'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning']]:[])]}] : []),
     {
       title: "YO APRENDO",
       items: [
-        ["Inicio", "/dashboard", "home"],
+        ["Inicio", "/inicio", "home"],
+        ["Practicar", "/practicar", "task"],
+        ["Mi pasaporte", "/pasaporte", "certificate"],
         ["Mi ruta", roleTrainingActive?"/positions"+(org?"?organization_id="+org.organization_id:""):"/dashboard?view=learning#my-learning-path", "learning"],
         ...(org ? [["Mis tareas", base + "/tasks", "task"]] : []),
+        ...(org&&academyLinks.playbooks ? [["Playbooks de la empresa", base + "/playbooks", "learning"]] : []),
+        ...(org&&academyLinks.league ? [["Reto semanal y liga", base + "/league", "people"]] : []),
         ["Mis competencias", "/competencies", "learning"],
         ...(roleTrainingActive?[["Mapa de carrera", "/role-training/career-map"+(org?"?organization_id="+org.organization_id:""), "learning"],["Formación por puesto", "/role-training"+(org?"?organization_id="+org.organization_id:""), "learning"],...(org?[["Revisar proyectos", "/role-training/review?organization_id="+org.organization_id, "task"]]:[])]:[]),
+        ...(academyLinks.courses?[["Cursos publicados", "/courses", "learning"]]:[]),
+        ...(academyLinks.workshops?[["Talleres guiados", "/workshops", "people"]]:[]),
         ["Mis certificados", "/certificates", "certificate"],
         ["Comunidad", "/community", "people"],
         ["Mentorías", "/mentoring", "people"],
       ],
     },
-    {title:"COMPLEMENTOS",items:[["Programación · ruta técnica","/technical-addon","learning"],["Módulos opcionales","/modules","learning"]]},
+    {title:"COMPLEMENTOS",items:[["Mis oportunidades","/oportunidades","task"],["Programación · ruta técnica","/technical-addon","learning"],["Módulos opcionales","/modules","learning"]]},
     ...(team
       ? [
           {
@@ -128,6 +193,7 @@ export default function VivoShell({
               ["Avance", base + "/progress", "learning"],
               ["Fortalezas y áreas de mejora", base + "/skills", "learning"],
               ["Asignar aprendizaje", base + "/assign", "task"],
+              ...(academyLinks.courseAssignments?[["Asignar cursos", base + "/courses", "task"]]:[]),
               ...(roleTrainingActive?[["Aprobación de proyectos", "/role-training/approval-flow?organization_id="+org.organization_id, "task"]]:[]),
             ],
           },
@@ -140,6 +206,7 @@ export default function VivoShell({
             items: [
               ["Invitar personas", base + "/invite", "people"],
               ["Puestos y permisos", base + "/permissions", "people"],
+              ["Datos y continuidad", base + "/continuity", "task"],
               ["Módulos", base + "/modules", "learning"],
               ["Historial de cambios", base + "/history", "task"],
               ...(role === "owner"
@@ -154,6 +221,7 @@ export default function VivoShell({
       items: [
         ...(org?[["Compañía y equipos",base+"/settings","settings"],["Comunicador",base+"/messages","people"],...(!company&&org.can_invite?[["Invitar personas",base+"/invite","people"]]:[])]:[]),
         ["Novedades", "/news", "help"],
+        ["Recursos", "/resources", "help"],
         ["Soporte", "/help", "help"],
         ["Ajustes", "/profile", "settings"],
       ],
@@ -167,10 +235,18 @@ export default function VivoShell({
     learner: "Ves solo tu propio avance y tus competencias.",
   };
   return (
-    <div className="vivo-shell">
+    <div className="vivo-shell" data-mobile-compact={compactHeader?"true":undefined} data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/></Link>
+          <div className="vivo-search-slot"><NavigationSearch groups={groups}/></div>
+          <div className="vivo-mobile-header-actions"><NotificationBell/></div>
+          <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
+            aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
+            title={desktopCompact ? "Expandir menú" : "Compactar menú"}
+            aria-expanded={!desktopCompact}>
+            <span aria-hidden="true">{desktopCompact ? "»" : "«"}</span>
+          </button>
           {org?.logo_version&&<img decoding="async" alt={org.name} width={64} height={64} style={{objectFit:"contain"}} src={`/api/company/${org.organization_id}/brand?kind=logo&v=${org.logo_version}`}/>}
           {org?.cover_version&&<img loading="lazy" decoding="async" alt="Imagen de compañía" width={220} height={80} style={{objectFit:"cover",maxWidth:"100%"}} src={`/api/company/${org.organization_id}/brand?kind=cover&v=${org.cover_version}`}/>}
           {org && <section className="vivo-position">
@@ -205,11 +281,14 @@ export default function VivoShell({
               }
             }}
           >
-            <summary>Menú de Garciloga</summary>
-            <nav aria-label="Navegación de Garciloga">
+            <summary aria-label="Menú de Garciloga"><span className="vivo-mobile-menu-short">Menú</span><span className="vivo-mobile-menu-long">Menú de Garciloga</span></summary>
+            <nav aria-label="Navegación de Garciloga" onClick={event => {
+              if (matchMedia("(max-width:900px)").matches &&
+                  (event.target as Element).closest("a") && menu.current) menu.current.open = false;
+            }}>
               {groups.map((g) => (
-                <section key={g.title}>
-                  <h2>{g.title}</h2>
+                <details className="vivo-navigation-group" key={g.title} open={g.title === "YO APRENDO" || g.items.some(([,href])=>path===href||path.startsWith(href+"/"))}>
+                  <summary title={g.title} aria-label={g.title}>{g.title}</summary>
                   {g.items.map(([label, href, icon]) => {
                     // A sub-page keeps its section highlighted unless another menu entry matches the address more closely.
                     const nested = (h: string) => !h.includes("#") && h !== "/" && path.startsWith(h + "/");
@@ -217,6 +296,7 @@ export default function VivoShell({
                     return (
                       <Link
                         prefetch={false}
+                        title={label}
                         key={label}
                         href={href}
                         aria-current={active ? "page" : undefined}
@@ -226,8 +306,13 @@ export default function VivoShell({
                       </Link>
                     );
                   })}
-                </section>
+                </details>
               ))}
+              <div className="vivo-mobile-menu-account">
+                <span translate="no">{name}</span>
+                <small>{org ? org.name + " · " : ""}{plan.charAt(0).toUpperCase() + plan.slice(1)}</small>
+              </div>
+              <div className="vivo-mobile-menu-language"><LanguageSelector id="codezero-language-mobile"/></div>
             </nav>
           </details>
           <div className="vivo-account">
@@ -240,12 +325,14 @@ export default function VivoShell({
         </aside>
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1}>
-        <div className="vivo-toolbar"><NotificationBell/><LanguageSelector /></div>
+        <div className="vivo-toolbar">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /></div>
         <PageMotion>{children}</PageMotion>
       </div>
       <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} />
     </div>
   );
 }
+
+
 
 

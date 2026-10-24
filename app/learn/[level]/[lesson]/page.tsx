@@ -1,3 +1,5 @@
+import {localeContext} from "../../../../lib/localization/server";
+import LessonCheckpoint from "../../../components/lesson-checkpoint";
 import {effectiveLearningPlan} from "../../../../lib/company-learning-server";
 import LearningCompanion from "../../../components/learning-companion";
 import StudyGuide from "../../../components/study-guide";
@@ -155,6 +157,9 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
   const isHistorical = isCompleted && !progress?.verified_at;
   const nextUnlocked = isCompleted;
 
+  const {locale}=await localeContext();
+  const checkpoint = await supabase.from("academic_lesson_checkpoints").select("reading_percent").eq("user_id",user.id).eq("lesson_id",currentLesson.id).maybeSingle();
+  const readingPercent = checkpoint.error ? null : checkpoint.data?.reading_percent ?? 0;
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
@@ -237,13 +242,13 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
       )}
 
       <div className="grid grid2">
-        <article className="card">
+        <article data-lesson-content className="card">
           <div className="muted" style={{ marginBottom: 8 }}>
             {currentLesson.estimated_minutes} minutos estimados
           </div>
 
           <h2>Contenido</h2>
-          <StudyGuide /><LearningCompanion level={levelNumber} />
+          <StudyGuide /><LessonCheckpoint key={currentLesson.id} lessonId={Number(currentLesson.id)} initialPercent={readingPercent} locale={locale}/><LearningCompanion level={levelNumber} />
 
           <p style={{ lineHeight: 1.75, whiteSpace: "pre-wrap" }}>
             {currentLesson.content}

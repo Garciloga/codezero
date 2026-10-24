@@ -4,6 +4,7 @@ import LocalizedContent from "../components/localization/client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import {monthlyAmount,type BillingCurrency} from '../../lib/billing-currency';
 
 const labels: Record<string, string> = {
   starter: "Starter · $249 MXN/mes",
@@ -14,11 +15,13 @@ const labels: Record<string, string> = {
 export default function CheckoutPage() {
   const [plan, setPlan] = useState("starter");
   const [annual, setAnnual] = useState(false);
+  const [currency,setCurrency] = useState<BillingCurrency>('mxn');
 
   useEffect(() => {
     const selected = new URLSearchParams(window.location.search).get("plan");
     if (selected && labels[selected]) setPlan(selected);
     setAnnual(new URLSearchParams(window.location.search).get("interval") === "year");
+    setCurrency(new URLSearchParams(window.location.search).get('currency') === 'usd' ? 'usd' : 'mxn');
   }, []);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,7 +40,7 @@ export default function CheckoutPage() {
       const response = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, paymentAuthorization: true, interval: annual ? "year" : "month" }),
+        body: JSON.stringify({ plan, paymentAuthorization: true, interval: annual ? "year" : "month", currency }),
       });
 
       const data = await response.json();
@@ -49,6 +52,8 @@ export default function CheckoutPage() {
           setError("Inicia sesión antes de contratar un plan.");
         } else if (data.error === "PRICE_NOT_CONFIGURED" && annual) {
           setError("El pago anual no está disponible por ahora. Puedes elegir el pago mensual.");
+        } else if(data.error==='CURRENCY_NOT_AVAILABLE') {
+          setError('Los pagos en esta moneda todavía no están disponibles.');
         } else {
           setError("No fue posible iniciar el pago.");
         }
@@ -78,7 +83,8 @@ export default function CheckoutPage() {
         <div className="muted">Plan seleccionado</div>
         {annual && plan !== "enterprise"
           ? <><div className="stat">{plan === "pro" ? "Pro" : "Starter"}</div><p><b>Pago anual.</b> Se cobra una vez al año y se renueva cada año hasta que canceles. Verás el importe exacto en Stripe antes de pagar.</p></>
-          : <div className="stat">{labels[plan] ?? labels.starter}</div>}
+          : <div className="stat">{currency==='usd'&&plan!=='enterprise'?`${plan==='pro'?'Pro':'Starter'} · $${(monthlyAmount(plan==='pro'?'pro':'starter','usd')/100).toFixed(2)} USD/mes`:labels[plan] ?? labels.starter}</div>}
+        <p>Moneda del cobro: {currency.toUpperCase()}. La renovación conserva la moneda de tu suscripción.</p>
 
         <p className="muted">
           La suscripción se gestionará mediante Stripe.

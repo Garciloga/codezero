@@ -23,7 +23,7 @@ test('internal operations home stays server-authorized and never promotes planne
   const page=read('app/internal/page.tsx');
   assert.match(page,/await getInternalAccess\(user\.id\)/);
   assert.match(page,/if \(!access\.staff\) redirect\('\/dashboard'\)/);
-  assert.match(page,/visibleInternalOperations\(access\.permissions, access\.owner\)/);
+  assert.match(page,/visibleInternalOperations\(access\.permissions, access\.owner, process\.env\.GARCILOGA_COURSE_EDITOR===\x271\x27\)/);
   assert.match(page,/item\.href\s*\?/);
   assert.match(page,/planned\.map\(renderCard\)/);
 });

@@ -1,0 +1,54 @@
+
+> codezero-saas@0.1.0 prebuild
+> node scripts/localization-sections.mjs
+
+(node:6181) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/product-roadmap.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  en: {
+    before: 614517,
+    common: 8535,
+    public: 182560,
+    focus: 144189,
+    learning: 208990,
+    teams: 191773,
+    internal: 152505,
+    admin: 163003,
+    help: 100199
+  },
+  pt: {
+    before: 640625,
+    common: 8986,
+    public: 189210,
+    focus: 149007,
+    learning: 216949,
+    teams: 199589,
+    internal: 158445,
+    admin: 169785,
+    help: 103776
+  },
+  fr: {
+    before: 669529,
+    common: 9345,
+    public: 196526,
+    focus: 154341,
+    learning: 225502,
+    teams: 208245,
+    internal: 163821,
+    admin: 176304,
+    help: 107095
+  }
+}
+
+> codezero-saas@0.1.0 build
+> next build
+
+▲ Next.js 16.4.2 (Turbopack)
+✓ Running next.config.ts took 105ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.1s
+  Running TypeScript ...
+Could not parse output from TypeScript's --showConfig.

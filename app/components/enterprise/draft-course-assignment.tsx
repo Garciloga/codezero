@@ -3,7 +3,9 @@ import {COMPETENCIES} from "../../../lib/competency-matrix";
 const labels:Record<string,string>={
  grc_advanced:"GRC avanzado",red_flags:"Detector de red flags",cross_sell:"Cross-sell",upsell:"Upsell",retention:"Retención",
  onboarding_30_60_90:"Onboarding corporativo 30-60-90",ai_at_work:"IA aplicada al puesto",professional_languages:"Idioma profesional",
- candidate_assessment:"Evaluación de candidatos",metrics_lab:"Laboratorio de métricas",employability:"Empleabilidad",manager_toolkit:"Kit del manager"
+ candidate_assessment:"Evaluación de candidatos",metrics_lab:"Laboratorio de métricas",employability:"Empleabilidad",manager_toolkit:"Kit del manager",
+ qbr_executive:"QBR y revisión ejecutiva",forecast_pipeline:"Forecast y pipeline",discovery_objections:"Discovery y objeciones",difficult_conversations:"Conversaciones difíciles",
+ incident_crisis:"Incidentes y crisis",professional_writing:"Escritura profesional",industry_cases:"Casos por industria"
 };
 export default function DraftCourseAssignment({org,target,teams}:{org:string;target:string|null;teams:{id:string;name:string}[]}){
  return <section className="card draft-course-assignment" aria-label="Planificador de rutas por competencias">

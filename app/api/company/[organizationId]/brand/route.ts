@@ -1,3 +1,4 @@
+import {observeOperation} from "../../../../../lib/operation-observability";
 import {randomUUID} from 'node:crypto';
 import {companyContext} from '../../../../../lib/company-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
@@ -8,7 +9,7 @@ import {MAX_PHOTO_BYTES} from '../../../../../lib/profile-photo';
 import {normalizeCompanyBrand} from '../../../../../lib/company-brand';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 type Context={params:Promise<{organizationId:string}>};
-export async function GET(req:Request,{params}:Context){
+async function handleGET(req:Request,{params}:Context){
  const {organizationId:org}=await params,kind=new URL(req.url).searchParams.get('kind');
  if(!['logo','cover'].includes(kind??''))return new Response(null,{status:400,headers});
  const session=await companyContext(org);if(!session)return new Response(null,{status:403,headers});
@@ -34,5 +35,11 @@ async function mutate(req:Request,{params}:Context,remove:boolean){
  if(error){if(version)await admin.storage.from('company-brand').remove([`${org}/${kind}-${version}.webp`]);return Response.json({error:'BRAND_UPDATE_FAILED'},{status:503,headers});}
  if(previous)await admin.storage.from('company-brand').remove([`${org}/${kind}-${previous}.webp`]);return Response.json({version},{headers});
 }
-export async function POST(req:Request,context:Context){return mutate(req,context,false);}
-export async function DELETE(req:Request,context:Context){return mutate(req,context,true);}
+async function handlePOST(req:Request,context:Context){return mutate(req,context,false);}
+async function handleDELETE(req:Request,context:Context){return mutate(req,context,true);}
+
+export const GET=observeOperation("storage",handleGET,true);
+
+export const POST=observeOperation("storage",handlePOST,true);
+
+export const DELETE=observeOperation("storage",handleDELETE,true);

@@ -12,5 +12,6 @@ test("la API de avisos mantiene 401 cuando no hay sesión",()=>{
   assert.match(endpoint,/await loadNotices\(\)/);
 });
 test("las vistas autenticadas conservan el centro de avisos",()=>{
-  assert.match(shell,/<div className="vivo-toolbar"><NotificationBell\/><LanguageSelector\s*\/>/);
+  const toolbar=shell.slice(shell.lastIndexOf('<div className="vivo-toolbar">'));
+  assert.match(toolbar,/<NotificationBell\/><LanguageSelector\s*\/>/);
 });

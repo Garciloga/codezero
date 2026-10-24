@@ -4,8 +4,8 @@ import BrandLogo from "./brand-logo";
 import BrandMark from "./brand-mark";
 
 const groups: [string, [string, string][]][] = [
-  ["Explora", [["Sobre Garciloga", "/about"], ["Programas", "/programas"], ["Próximamente", "/roadmap"], ["Novedades", "/news"], ["Descargas", "/descargas"]]],
-  ["Ayuda", [["Centro de ayuda", "/help"], ["Contacto", "/contact"]]],
+  ["Explora", [["Sobre Garciloga", "/about"], ["Cómo funciona", "/como-funciona"], ["Programas", "/programas"], ["La ruta", "/ruta"], ["Para empresas", "/companies"], ["Buscar trabajo", "/buscar-trabajo"], ["Precios", "/pricing"], ["Próximamente", "/roadmap"], ["Preguntas", "/faq"], ["Novedades", "/news"]]],
+  ["Ayuda", [["Centro de ayuda", "/help"], ["Contacto", "/contact"], ["Descargas", "/descargas"]]],
   ["Legal", [["Términos", "/terms"], ["Privacidad", "/privacy"], ["Cancelaciones y reembolsos", "/refunds"]]],
 ];
 

@@ -15,7 +15,7 @@ export default async function InternalHome() {
 
   const t = internalCopy((await localeContext()).locale);
   // This catalog affects navigation only; each destination also verifies server permissions.
-  const {available, planned} = visibleInternalOperations(access.permissions, access.owner);
+  const {available, planned} = visibleInternalOperations(access.permissions, access.owner, process.env.GARCILOGA_COURSE_EDITOR==='1');
   const renderCard = (item: InternalModule) => (
     <article className="card" key={item.id}>
       <h3>{t[item.titleKey]}</h3>
@@ -35,6 +35,7 @@ export default async function InternalHome() {
       </div>
       <a className="btn secondary" href="/dashboard">{t.myAccount}</a>
     </div>
+    {access.owner && <section className="card"><h2>{t.commandCenter}</h2><p>{t.commandCenterDesc}</p><a className="btn" href="/internal/command-center">{t.openCommandCenter}</a></section>}
     {available.length > 0 && <section aria-labelledby="operations-ready">
       <h2 id="operations-ready">{t.availableModules} ({available.length})</h2>
       <div className="grid grid3">{available.map(renderCard)}</div>

@@ -8,8 +8,21 @@ alter table public.support_tickets
   add column if not exists request_fingerprint text;
 create unique index if not exists support_tickets_client_request_idx
   on public.support_tickets(user_id,client_request_id) where client_request_id is not null;
-alter table public.support_tickets
-  add constraint support_tickets_affected_module_size check (char_length(affected_module) between 1 and 80);
+-- PostgreSQL ADD CONSTRAINT has no IF NOT EXISTS; reapply must not fail
+-- after an interrupted deployment or an already-applied QA migration.
+do $zona76_constraint$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.support_tickets'::regclass
+      and conname = 'support_tickets_affected_module_size'
+  ) then
+    alter table public.support_tickets
+      add constraint support_tickets_affected_module_size
+      check (char_length(affected_module) between 1 and 80);
+  end if;
+end
+$zona76_constraint$;
 create index if not exists support_tickets_module_idx on public.support_tickets(affected_module,created_at desc);
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values ('support-ticket-evidence','support-ticket-evidence',false,2097152,array['image/webp'])

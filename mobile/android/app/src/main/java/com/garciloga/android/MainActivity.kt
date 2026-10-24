@@ -1,6 +1,9 @@
 package com.garciloga.android
 
+import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.pm.PackageManager
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -14,9 +17,12 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Environment
 import android.os.Message
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
@@ -45,6 +51,7 @@ import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.util.Locale
+import org.json.JSONObject
 
 /**
  * Garciloga Android: cliente oficial de la plataforma web.
@@ -66,12 +73,30 @@ class MainActivity : Activity() {
     private lateinit var errorPanel: LinearLayout
     private var isMainFrameUnavailable = false
     private var fileResult: ValueCallback<Array<Uri>>? = null
+    private var pendingAudioPermission: PermissionRequest? = null
+    private var pendingCameraPermission: PermissionRequest? = null
+    private var pendingReminderAt: Long? = null
     private var systemBack: OnBackInvokedCallback? = null
     private var topScrim: View? = null
     private var bottomScrim: View? = null
     private var firstPageShown = false
     private var systemNight = false
+    private var webViewMajorVersion = 0
+    private var webViewSupportsSafeArea = false
     private lateinit var palette: Palette
+    private lateinit var biometricGate: NativeBiometricGate
+    private lateinit var nativeTools: NativeTools
+    // The WebView changes themes without a page navigation. Refresh native gesture-bar
+    // colors while foregrounded; never expose a JavaScript-to-native bridge.
+    private val chromeHandler = Handler(Looper.getMainLooper())
+    private val chromeSync = object : Runnable {
+        override fun run() {
+            if (Build.VERSION.SDK_INT >= 35 && ::browser.isInitialized) {
+                browser.url?.let { syncChromeWithPage(browser, it) }
+                chromeHandler.postDelayed(this, 1500L)
+            }
+        }
+    }
 
     /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
     private class Palette(
@@ -82,6 +107,11 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FILE_PICKER_REQUEST = 4102
+        private const val AUDIO_PERMISSION_REQUEST = 4217
+        private const val CAMERA_PERMISSION_REQUEST = 4219
+        private const val NOTIFICATION_PERMISSION_REQUEST = 4218
+        private const val PUSH_PERMISSION_REQUEST = 4220
+        const val EXTRA_HREF = "garciloga_href"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,11 +149,10 @@ class MainActivity : Activity() {
         }
         browser = createBrowser()
         root.addView(browser, FrameLayout.LayoutParams(-1, -1))
-
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
-            // Coral sobre pizarrón o papel: el mismo acento que marca el avance en la web.
-            progressTintList = ColorStateList.valueOf(palette.coral)
+            // Executive: el progreso utiliza verde institucional en claro y oscuro.
+            progressTintList = ColorStateList.valueOf(palette.action)
             progressBackgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
             visibility = View.GONE
             contentDescription = getString(R.string.app_name)
@@ -133,14 +162,31 @@ class MainActivity : Activity() {
         errorPanel = buildOfflinePanel()
         root.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        biometricGate = NativeBiometricGate(this, root, browser)
+        nativeTools = NativeTools(this, browser, { shareGarciloga() },
+            { browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true },
+            { isMainFrameUnavailable || browser.progress < 15 })
 
-        // Android 15 y superior fuerza interfaz edge-to-edge.
+        // M136+ WebView exposes system bars / cutout as CSS safe-area-inset-*.
+        // Older WebViews retain native margins; M139+ also resizes visual viewport for IME.
+        webViewMajorVersion = WebView.getCurrentWebViewPackage()?.versionName
+            ?.substringBefore('.')?.toIntOrNull() ?: 0
+        webViewSupportsSafeArea = webViewMajorVersion >= 136
         if (Build.VERSION.SDK_INT >= 35) {
             window.setDecorFitsSystemWindows(false)
+            // Prevent Android's system contrast scrim from painting a white gesture strip.
+            window.isNavigationBarContrastEnforced = false
             // Franja superior en verde pizarrón (iconos claros), igual que la cabecera de la web;
             // franja inferior del color de la barra de pestañas de la página visible.
-            val top = View(this).apply { setBackgroundColor(palette.ink) }
-            val bottom = View(this)
+            val top = View(this).apply {
+                setBackgroundColor(if (webViewSupportsSafeArea) Color.TRANSPARENT else palette.ink)
+                isClickable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val bottom = View(this).apply {
+                isClickable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
             root.addView(top, FrameLayout.LayoutParams(-1, 0, Gravity.TOP))
             root.addView(bottom, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM))
             topScrim = top
@@ -150,15 +196,21 @@ class MainActivity : Activity() {
                 val bars = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
                 )
-                // Con edge-to-edge el sistema ya no encoge la ventana: sin sumar el teclado,
-                // los campos de texto quedaban tapados al escribir.
                 val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
-                val lower = maxOf(bars.bottom, keyboard)
-                for (content in listOf<View>(browser, errorPanel)) {
-                    (content.layoutParams as FrameLayout.LayoutParams).apply {
-                        setMargins(bars.left, bars.top, bars.right, lower)
-                    }.also { content.layoutParams = it }
+                // Avoid reserving the system bars twice when a modern WebView uses
+                // CSS safe areas. Native offline error panel always requires margins.
+                val webTop = if (webViewSupportsSafeArea) 0 else bars.top
+                val webBottom = when {
+                    !webViewSupportsSafeArea -> maxOf(bars.bottom, keyboard)
+                    webViewMajorVersion < 139 -> (keyboard - bars.bottom).coerceAtLeast(0)
+                    else -> 0
                 }
+                (browser.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, webTop, bars.right, webBottom)
+                }.also { browser.layoutParams = it }
+                (errorPanel.layoutParams as FrameLayout.LayoutParams).apply {
+                    setMargins(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard))
+                }.also { errorPanel.layoutParams = it }
                 (progress.layoutParams as FrameLayout.LayoutParams).apply {
                     setMargins(bars.left, bars.top, bars.right, 0)
                 }.also { progress.layoutParams = it }
@@ -192,7 +244,7 @@ class MainActivity : Activity() {
             // sin el destello en blanco. Si algo tarda, se muestra igual tras 2.5 s.
             browser.alpha = 0f
             browser.postDelayed({ revealBrowser() }, 2500)
-            browser.loadUrl(homeUrl)
+            browser.loadUrl(shortcutUrl(intent) ?: hrefUrl(intent) ?: homeUrl)
         } else {
             firstPageShown = true
         }
@@ -207,7 +259,7 @@ class MainActivity : Activity() {
         settings.apply {
             javaScriptEnabled = true  // Requisito de Next.js/React; solo navegación de origen propio.
             // Identificador de presentación, NO control de acceso ni autorización.
-            userAgentString = userAgentString + " GarcilogaAndroid/1.0.3"
+            userAgentString = userAgentString + " GarcilogaAndroid/1.2.0"
             domStorageEnabled = true  // Preferencias y funcionamiento de frontend.
             databaseEnabled = false
             allowFileAccess = false
@@ -234,6 +286,50 @@ class MainActivity : Activity() {
                 view: WebView, request: WebResourceRequest
             ): Boolean {
                 if (!request.isForMainFrame) return false
+                // Only direct taps inside the trusted web surface may alter native privacy.
+                if (request.url.scheme == "garciloga") {
+                    val trustedTap = request.hasGesture() &&
+                        browser.url?.let { isTrustedOrigin(Uri.parse(it)) } == true
+                    if (trustedTap && request.url.host == "security") {
+                        when (request.url.path) {
+                            "/enable" -> biometricGate.enable()
+                            "/disable" -> biometricGate.disable()
+                        }
+                    } else if (trustedTap && request.url.host == "reminder" &&
+                        request.url.path == "/schedule" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        val at = request.url.getQueryParameter("at")?.toLongOrNull()
+                        if (at != null) requestStudyReminder(at)
+                    } else if (trustedTap && request.url.host == "tools" &&
+                        request.url.path == "/menu" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        nativeTools.showContextMenu(browser)
+                    } else if (trustedTap && request.url.host == "haptic" &&
+                        request.url.path == "/tap" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        browser.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    } else if (trustedTap && onMobilePage() && request.url.host == "device" &&
+                        request.url.path == "/identify") {
+                        dispatchNative(JSONObject().put("type", "device").put("platform", "android")
+                            .put("installationId", GarcilogaPush.installationId(this@MainActivity)))
+                    } else if (trustedTap && onMobilePage() && request.url.host == "push" &&
+                        request.url.path == "/register") {
+                        requestPushToken()
+                    } else if (trustedTap && onMobilePage() && request.url.host == "widget" &&
+                        request.url.path == "/token") {
+                        val saved = GarcilogaWidgetData.save(this@MainActivity, request.url.getQueryParameter("value").orEmpty())
+                        dispatchNative(JSONObject().put("type", if (saved) "widget-saved" else "widget-cleared"))
+                    } else if (trustedTap && onMobilePage() && request.url.host == "widget" &&
+                        request.url.path == "/clear") {
+                        GarcilogaWidgetData.clear(this@MainActivity)
+                        dispatchNative(JSONObject().put("type", "widget-cleared"))
+                    } else if (trustedTap && request.url.host == "share" &&
+                        request.url.path == "/public" &&
+                        browser.url?.let { Uri.parse(it).path == "/mobile" } == true) {
+                        shareGarciloga() // Fixed public app URL, never the authenticated page.
+                    }
+                    return true
+                }
                 return routeNavigation(request.url)
             }
 
@@ -278,8 +374,42 @@ class MainActivity : Activity() {
             }
 
             override fun onPermissionRequest(request: PermissionRequest) {
-                // Cámara/micrófono no están integrados en esta primera versión.
-                request.deny()
+                runOnUiThread {
+                    // Grant only temporary microphone capture from our authenticated toolkit.
+                    val resource = request.resources.singleOrNull()
+                    when {
+                        resource == PermissionRequest.RESOURCE_AUDIO_CAPTURE &&
+                            trustedAudioRequest(request) -> {
+                            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                                PackageManager.PERMISSION_GRANTED) {
+                                request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                            } else {
+                                pendingAudioPermission?.deny()
+                                pendingAudioPermission = request
+                                requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), AUDIO_PERMISSION_REQUEST)
+                            }
+                        }
+                        resource == PermissionRequest.RESOURCE_VIDEO_CAPTURE &&
+                            trustedCameraRequest(request) -> {
+                            if (checkSelfPermission(Manifest.permission.CAMERA) ==
+                                PackageManager.PERMISSION_GRANTED) {
+                                request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                            } else {
+                                pendingCameraPermission?.deny()
+                                pendingCameraPermission = request
+                                requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMERA_PERMISSION_REQUEST)
+                            }
+                        }
+                        else -> request.deny()
+                    }
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                runOnUiThread {
+                    if (pendingAudioPermission === request) pendingAudioPermission = null
+                    if (pendingCameraPermission === request) pendingCameraPermission = null
+                }
             }
 
             override fun onShowFileChooser(
@@ -348,6 +478,96 @@ class MainActivity : Activity() {
         })
     }
 
+    private fun trustedAudioRequest(request: PermissionRequest): Boolean =
+        request.resources.size == 1 &&
+            request.resources[0] == PermissionRequest.RESOURCE_AUDIO_CAPTURE &&
+            isTrustedMobileCaptureOrigin(request)
+
+    private fun trustedCameraRequest(request: PermissionRequest): Boolean =
+        request.resources.size == 1 &&
+            request.resources[0] == PermissionRequest.RESOURCE_VIDEO_CAPTURE &&
+            isTrustedMobileCaptureOrigin(request)
+
+    private fun isTrustedMobileCaptureOrigin(request: PermissionRequest): Boolean {
+        val origin = request.origin
+        if (origin.scheme != "https" || origin.host != homeUri.host ||
+            origin.port != homeUri.port) return false
+        val visible = browser.url?.let { Uri.parse(it) } ?: return false
+        return isTrustedOrigin(visible) && visible.path == "/mobile"
+    }
+
+    private fun requestStudyReminder(at: Long) {
+        val delta=at-System.currentTimeMillis()
+        if (delta < 60_000L || delta > 30L*24*60*60*1000) {
+            Toast.makeText(this,"Elige un momento entre 1 minuto y 30 días.",Toast.LENGTH_LONG).show()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED) {
+            pendingReminderAt=at
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),NOTIFICATION_PERMISSION_REQUEST)
+        } else {
+            scheduleReminder(at)
+        }
+    }
+
+    private fun scheduleReminder(at: Long) {
+        val accepted=try { StudyReminderScheduler.schedule(this,at) }
+            catch (_: SecurityException) { false }
+        Toast.makeText(this,if (accepted)
+            "Recordatorio local programado en este dispositivo."
+            else "No fue posible programar el recordatorio.",Toast.LENGTH_LONG).show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == CAMERA_PERMISSION_REQUEST) {
+            val request = pendingCameraPermission ?: return
+            pendingCameraPermission = null
+            if (permissions.contains(Manifest.permission.CAMERA) &&
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED &&
+                trustedCameraRequest(request)) {
+                request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+            } else {
+                request.deny()
+            }
+            return
+        }
+        if (requestCode == PUSH_PERMISSION_REQUEST) {
+            if (permissions.contains(Manifest.permission.POST_NOTIFICATIONS) &&
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                requestPushToken()
+            } else {
+                dispatchNative(JSONObject().put("type", "push-error").put("reason", "PERMISSION_DENIED"))
+            }
+            return
+        }
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
+            val at=pendingReminderAt
+            pendingReminderAt=null
+            if (at != null && permissions.contains(Manifest.permission.POST_NOTIFICATIONS) &&
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                scheduleReminder(at)
+            }
+            return
+        }
+        if (requestCode != AUDIO_PERMISSION_REQUEST) return
+        val request = pendingAudioPermission ?: return
+        pendingAudioPermission = null
+        if (permissions.contains(Manifest.permission.RECORD_AUDIO) &&
+            grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED &&
+            trustedAudioRequest(request)) {
+            request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+        } else {
+            request.deny()
+        }
+    }
+
     private fun showProgress(value: Int) {
         progress.animate().cancel()
         progress.alpha = 1f
@@ -375,22 +595,31 @@ class MainActivity : Activity() {
      */
     private fun syncChromeWithPage(view: WebView, url: String) {
         if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
-        view.evaluateJavascript("document.documentElement.getAttribute('data-appearance')") { value ->
-            applyPageTheme(
-                when (value?.trim('"')) {
-                    "dark" -> true
-                    "light" -> false
-                    else -> systemNight
-                }
-            )
+        val chromeQuery = "(document.documentElement.getAttribute('data-appearance') || '')" +
+            " + '|' + (document.querySelector('.vivo-sidebar') ? 'private' : 'public')"
+        view.evaluateJavascript(chromeQuery) { value ->
+            val fields = value?.trim('"')?.split('|').orEmpty()
+            val dark = when (fields.firstOrNull()) {
+                "dark" -> true
+                "light" -> false
+                else -> systemNight
+            }
+            applyPageTheme(dark, onDarkHeader = fields.getOrNull(1) == "private")
         }
     }
 
-    private fun applyPageTheme(dark: Boolean) {
+    private fun applyPageTheme(dark: Boolean, onDarkHeader: Boolean = false) {
         if (Build.VERSION.SDK_INT < 35) return
-        bottomScrim?.setBackgroundColor(if (dark) palette.surfaceNight else palette.surfaceDay)
+        bottomScrim?.setBackgroundColor(
+            if (webViewSupportsSafeArea) Color.TRANSPARENT
+            else if (dark) palette.surfaceNight else palette.surfaceDay
+        )
+        val statusIcons = if (!dark && !onDarkHeader)
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS else 0
+        val navigationIcons = if (!dark)
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0
         window.insetsController?.setSystemBarsAppearance(
-            if (dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            statusIcons or navigationIcons,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         )
@@ -428,6 +657,43 @@ class MainActivity : Activity() {
             toast(if (scheme == "http") R.string.blocked_http else R.string.blocked_insecure)
         }
         return true
+    }
+
+    private fun onMobilePage(): Boolean =
+        browser.url?.let { Uri.parse(it).let { u -> isTrustedOrigin(u) && u.path == "/mobile" } } == true
+
+    /** Native → web answers, delivered only to the trusted origin as a CustomEvent with fixed fields. */
+    private fun dispatchNative(detail: JSONObject) {
+        if (!onMobilePage()) return
+        browser.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('garciloga-native',{detail:" + detail.toString() + "}))", null)
+    }
+
+    /** PR #220 · M2: asks for notification permission (Android 13+) and then for the FCM token. */
+    private fun requestPushToken() {
+        if (!GarcilogaPush.configured()) {
+            dispatchNative(JSONObject().put("type", "push-error").put("reason", "NOT_CONFIGURED"))
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), PUSH_PERMISSION_REQUEST)
+            return
+        }
+        GarcilogaPush.requestToken(this) { token ->
+            runOnUiThread {
+                dispatchNative(if (token == null) JSONObject().put("type", "push-error").put("reason", "UNAVAILABLE")
+                    else JSONObject().put("type", "push-token").put("platform", "android")
+                        .put("installationId", GarcilogaPush.installationId(this)).put("token", token))
+            }
+        }
+    }
+
+    /** Route carried by our own push notification; API paths are never opened from an intent. */
+    private fun hrefUrl(source: Intent?): String? {
+        val raw = source?.getStringExtra(EXTRA_HREF) ?: return null
+        val href = GarcilogaMessagingService.safeHref(raw)
+        return if (href.startsWith("/api/")) null else homeUrl.trimEnd('/') + href
     }
 
     private fun shareGarciloga() {
@@ -549,7 +815,40 @@ class MainActivity : Activity() {
         surface.addView(header, LinearLayout.LayoutParams(-1, -2))
         surface.addView(message, LinearLayout.LayoutParams(-1, -2))
         surface.addView(retry, LinearLayout.LayoutParams(-2, -2))
+        val offlineStudy = Button(this).apply {
+            text = getString(R.string.mobile_offline_button)
+            isAllCaps = false
+            minimumHeight = dp(48)
+            setTextColor(palette.action)
+            setOnClickListener { showOfflineMicrolearning() }
+        }
+        surface.addView(offlineStudy, LinearLayout.LayoutParams(-2, -2))
         return surface
+    }
+
+    private fun showOfflineMicrolearning() {
+        // Prepackaged public examples only; nothing is cached from a signed-in session.
+        val titles = arrayOf(
+            getString(R.string.mobile_offline_case1_title),
+            getString(R.string.mobile_offline_case2_title),
+            getString(R.string.mobile_offline_case3_title)
+        )
+        val content = arrayOf(
+            getString(R.string.mobile_offline_case1),
+            getString(R.string.mobile_offline_case2),
+            getString(R.string.mobile_offline_case3)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mobile_offline_title)
+            .setItems(titles) { _, index ->
+                AlertDialog.Builder(this)
+                    .setTitle(titles[index])
+                    .setMessage(content[index])
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showConnectionProblem() {
@@ -562,6 +861,25 @@ class MainActivity : Activity() {
             errorPanel.visibility = View.VISIBLE
             errorPanel.animate().alpha(1f).setDuration(200).start()
         }
+    }
+
+    /** The two fixed launcher destinations never accept URLs from external intents. */
+    private fun shortcutUrl(source: Intent?): String? = when (source?.getStringExtra("destination")) {
+        "dashboard" -> homeUrl + "inicio"
+        "help" -> homeUrl + "help/tickets"
+        else -> null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        hrefUrl(intent)?.let { browser.loadUrl(it); return }
+        val destination = shortcutUrl(intent) ?: return
+        AlertDialog.Builder(this)
+            .setMessage(R.string.shortcut_confirm)
+            .setPositiveButton(R.string.shortcut_open) { _, _ -> browser.loadUrl(destination) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun navigateBack() {
@@ -601,6 +919,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        chromeHandler.removeCallbacks(chromeSync)
         browser.onPause()
         CookieManager.getInstance().flush()
         super.onPause()
@@ -609,6 +928,16 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        if (::biometricGate.isInitialized) biometricGate.onResume()
+        if (Build.VERSION.SDK_INT >= 35) {
+            chromeHandler.removeCallbacks(chromeSync)
+            chromeHandler.post(chromeSync)
+        }
+    }
+
+    override fun onStop() {
+        if (::biometricGate.isInitialized) biometricGate.onStop()
+        super.onStop()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -617,6 +946,14 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        pendingAudioPermission?.deny()
+        pendingAudioPermission = null
+        pendingCameraPermission?.deny()
+        pendingCameraPermission = null
+        pendingReminderAt = null
+        chromeHandler.removeCallbacks(chromeSync)
+        if (::biometricGate.isInitialized) biometricGate.onDestroy()
+        if (::nativeTools.isInitialized) nativeTools.destroy()
         fileResult?.onReceiveValue(null)
         fileResult = null
         if (Build.VERSION.SDK_INT >= 33) {

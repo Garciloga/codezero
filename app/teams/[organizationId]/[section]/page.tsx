@@ -7,13 +7,14 @@ import PersonCard, {
   SkillBars,
 } from "../../../components/enterprise/person-card";
 import Organigram from "../../../components/enterprise/organigram";
+import OrganizationCommand from '../../../components/enterprise/organization-command';
 import PermissionsTable from "../../../components/enterprise/permissions-table";
 import { readWorkspacePages } from "../../../../lib/workspace-pages";
 import {roleTrainingEnabled} from '../../../../lib/role-training-server';
 import TrainingTeam from '../../../components/enterprise/training-team';
 import DraftCourseAssignment from '../../../components/enterprise/draft-course-assignment';
-import {draftCourseAssignmentsEnabled} from '../../../../lib/draft-course-assignment-policy';
-import {workspaceSandboxEnabled} from '../../../../lib/workspace-sandbox';
+import {draftCoursesActive} from '../../../../lib/draft-course-assignment-policy';
+import {toolLabsEnabled} from '../../../../lib/tool-labs';
 const actions: Record<string, string> = {
   organization_created: "Organización creada",
   membership_updated: "Puesto y jerarquía actualizados",
@@ -41,7 +42,7 @@ export default async function TeamSection({
   searchParams,
 }: {
   params: Promise<{ organizationId: string; section: string }>;
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string;periodo?:string }>;
 }) {
   const { organizationId: org, section } = await params;
   if (!titles[section]) redirect("/dashboard");
@@ -115,7 +116,9 @@ export default async function TeamSection({
       </select>
     </label>
   );
-  const result = (await searchParams).result;
+  const query=await searchParams;
+  const result = query.result;
+  const commandPeriod=query.periodo==='30'||query.periodo==='90'?query.periodo:'all';
   let catalog: { id: number; title: string; type: string }[] = [];
   let catalogError = false;
   if (["assign", "modules"].includes(section)) {
@@ -288,8 +291,11 @@ export default async function TeamSection({
               </button>
             </form>
             <Link prefetch={false} className="btn" href={`/teams/${org}/monthly`}>Reporte mensual</Link>
+            {toolLabsEnabled() && <Link prefetch={false} className="btn secondary" href={`/teams/${org}/labs`}>Avance en laboratorios</Link>}
+            {toolLabsEnabled() && <Link prefetch={false} className="btn secondary" href={`/teams/${org}/skills`}>Avance por puesto</Link>}
+            {toolLabsEnabled() && <Link prefetch={false} className="btn secondary" href={`/teams/${org}/onboarding`}>Onboarding del equipo</Link>}
             {["owner", "admin"].includes(d.own.role) && (
-              <Link prefetch={false} className="btn secondary" href={`/bi/${org}`}>Tablero ejecutivo (BI)</Link>
+              <Link prefetch={false} className="btn secondary" href={`/bi/${org}`}>Business Intelligence</Link>
             )}
             <a className="btn secondary" href={`/api/teams/${org}/report`}>
               Descargar reporte CSV de mi alcance
@@ -306,7 +312,8 @@ export default async function TeamSection({
               Editar puestos y jerarquía
             </Link>
           )}
-        {["people", "organization"].includes(section) && (
+        {section==='organization'&&<OrganizationCommand organization={d} period={commandPeriod}/>}
+        {section === "people" && (
           <Organigram
             members={d.directory}
             visible={d.people.map((p) => p.user_id)}
@@ -435,7 +442,7 @@ export default async function TeamSection({
             </p>
           </section>
         )}
-        {section==='assign'&&draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled()&&<DraftCourseAssignment org={org} target={null} teams={(await d.supabase.from('organization_teams').select('id,name').eq('organization_id',org)).data??[]}/>}
+        {section==='assign'&&draftCoursesActive()&&<DraftCourseAssignment org={org} target={null} teams={(await d.supabase.from('organization_teams').select('id,name').eq('organization_id',org)).data??[]}/>}
         {section === "invite" && (
           <section className="card">
             <p>

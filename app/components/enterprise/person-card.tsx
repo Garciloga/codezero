@@ -1,3 +1,4 @@
+import GlassPanel from '../glass-panel';
 import Link from "next/link";
 import {
   initials,
@@ -59,7 +60,7 @@ export default function PersonCard({
   org: string;
 }) {
   return (
-    <article className="card vivo-person">
+    <GlassPanel as="article" className="vivo-person">
       <div className="vivo-person-header">
         <span className="vivo-avatar" aria-hidden="true">
           {initials(person.display_name)}
@@ -128,6 +129,6 @@ export default function PersonCard({
       >
         Ver ficha
       </Link>
-    </article>
+    </GlassPanel>
   );
 }

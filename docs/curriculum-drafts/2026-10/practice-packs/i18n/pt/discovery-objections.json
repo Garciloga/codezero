@@ -1,0 +1,2478 @@
+{
+  "key": "discovery_objections",
+  "title": "Discovery e tratamento de objeções",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "pt",
+  "localeStates": {
+    "es": "es",
+    "pt": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../discovery-objections.json",
+  "audience": "Account Manager, KAM, Customer Success e Onboarding",
+  "nonnegotiable": "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "discovery_objections-p1",
+      "number": 1,
+      "title": "Preparação do discovery",
+      "difficulty": "fundamentos aplicados",
+      "caseFacts": "Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos.",
+      "caseConflict": "O vendedor quer ir direto à proposta.",
+      "scenarioShock": "O contato inicial acaba não tendo orçamento.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 1 para o nível 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p1-u1",
+          "title": "Hipóteses antes da ligação",
+          "objective": "Aplicar «Hipóteses antes da ligação» ao caso «Preparação do discovery» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Prepare hipóteses falseáveis sobre o problema, não um roteiro de vendas. Em «Preparação do discovery» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 1: Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos. Conflito: O vendedor quer ir direto à proposta. Para «Hipóteses antes da ligação», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O contato inicial acaba não tendo orçamento. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"hipotesis_planteadas\": 6, \"hipotesis_validadas\": 2}. Fórmula: 100 × validadas / formuladas. Valor de referência: 33.33 % hipóteses validadas. Limite: Refutar hipóteses também é progresso. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Hipóteses antes da ligação». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de ligação com hipóteses» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: chegar sem hipóteses ou com uma conclusão fixa. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 1: Hipóteses antes da ligação",
+              "Objetivo: Aplicar «Hipóteses antes da ligação» ao caso «Preparação do discovery» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Leitura do caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "hipotesis_planteadas": 6,
+              "hipotesis_validadas": 2
+            },
+            "formula": "100 × validadas / formuladas",
+            "expected": 33.33,
+            "unit": "% hipóteses validadas",
+            "limitations": "Refutar hipóteses também é progresso.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Hipóteses antes da ligação». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"hipotesis_planteadas\": 6, \"hipotesis_validadas\": 2}, calcule % hipóteses validadas usando 100 × validadas / formuladas; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Refutar hipóteses também é progresso.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O vendedor quer ir direto à proposta. Novo fato: O contato inicial acaba não tendo orçamento. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de ligação com hipóteses» para «Hipóteses antes da ligação» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Hipóteses antes da ligação» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 33.33,
+            "unit": "% hipóteses validadas",
+            "limitations": "Refutar hipóteses também é progresso.",
+            "commonFailure": "chegar sem hipóteses ou com uma conclusão fixa",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p1-u2",
+          "title": "Perguntas abertas e escuta",
+          "objective": "Aplicar «Perguntas abertas e escuta» ao caso «Preparação do discovery» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Perguntas abertas exploram processo, impacto e prioridade; a escuta registra as palavras do cliente. Em «Preparação do discovery» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 1: Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos. Conflito: O vendedor quer ir direto à proposta. Para «Perguntas abertas e escuta», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O contato inicial acaba não tendo orçamento. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"preguntas_totales\": 20, \"preguntas_abiertas\": 13}. Fórmula: 100 × abertas / totais. Valor de referência: 65.0 % perguntas abertas. Limite: Mais perguntas abertas não garantem boa escuta. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Perguntas abertas e escuta». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Banco de perguntas por etapa» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: fazer perguntas fechadas que confirmam o que se quer vender. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 2: Perguntas abertas e escuta",
+              "Objetivo: Aplicar «Perguntas abertas e escuta» ao caso «Preparação do discovery» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Leitura do caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "preguntas_totales": 20,
+              "preguntas_abiertas": 13
+            },
+            "formula": "100 × abertas / totais",
+            "expected": 65.0,
+            "unit": "% perguntas abertas",
+            "limitations": "Mais perguntas abertas não garantem boa escuta.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Perguntas abertas e escuta». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"preguntas_totales\": 20, \"preguntas_abiertas\": 13}, calcule % perguntas abertas usando 100 × abertas / totais; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Mais perguntas abertas não garantem boa escuta.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O vendedor quer ir direto à proposta. Novo fato: O contato inicial acaba não tendo orçamento. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Banco de perguntas por etapa» para «Perguntas abertas e escuta» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Perguntas abertas e escuta» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65.0,
+            "unit": "% perguntas abertas",
+            "limitations": "Mais perguntas abertas não garantem boa escuta.",
+            "commonFailure": "fazer perguntas fechadas que confirmam o que se quer vender",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p1-u3",
+          "title": "Tempo de fala",
+          "objective": "Aplicar «Tempo de fala» ao caso «Preparação do discovery» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "No discovery o cliente deve falar mais que o vendedor. Em «Preparação do discovery» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 1: Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos. Conflito: O vendedor quer ir direto à proposta. Para «Tempo de fala», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O contato inicial acaba não tendo orçamento. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"minutos_cliente\": 26, \"minutos_totales\": 45}. Fórmula: 100 × minutos do cliente / minutos totais. Valor de referência: 57.78 % tempo de fala do cliente. Limite: A porcentagem não mede a qualidade do que foi ouvido. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Tempo de fala». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Resumo da ligação nas palavras do cliente» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: monopolizar a conversa com a demo. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 3: Tempo de fala",
+              "Objetivo: Aplicar «Tempo de fala» ao caso «Preparação do discovery» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Leitura do caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_cliente": 26,
+              "minutos_totales": 45
+            },
+            "formula": "100 × minutos do cliente / minutos totais",
+            "expected": 57.78,
+            "unit": "% tempo de fala do cliente",
+            "limitations": "A porcentagem não mede a qualidade do que foi ouvido.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Uma empresa de logística de 400 pessoas pede uma demo; o problema e quem decide são desconhecidos. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Tempo de fala». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"minutos_cliente\": 26, \"minutos_totales\": 45}, calcule % tempo de fala do cliente usando 100 × minutos do cliente / minutos totais; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: A porcentagem não mede a qualidade do que foi ouvido.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O vendedor quer ir direto à proposta. Novo fato: O contato inicial acaba não tendo orçamento. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Resumo da ligação nas palavras do cliente» para «Tempo de fala» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Tempo de fala» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 57.78,
+            "unit": "% tempo de fala do cliente",
+            "limitations": "A porcentagem não mede a qualidade do que foi ouvido.",
+            "commonFailure": "monopolizar a conversa com a demo",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p2",
+      "number": 2,
+      "title": "Impacto e quantificação",
+      "difficulty": "operacional",
+      "caseFacts": "O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN.",
+      "caseConflict": "O cliente duvida do custo por erro.",
+      "scenarioShock": "Operações diz que metade dos erros é da transportadora.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 2 para o nível 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p2-u1",
+          "title": "Quantificar a dor",
+          "objective": "Aplicar «Quantificar a dor» ao caso «Impacto e quantificação» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "O impacto é calculado com números do cliente e validado com ele. Em «Impacto e quantificação» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 2: O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN. Conflito: O cliente duvida do custo por erro. Para «Quantificar a dor», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Operações diz que metade dos erros é da transportadora. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"errores_mes\": 140, \"costo_error\": 1800}. Fórmula: erros × custo × 12. Valor de referência: 3024000 MXN impacto anual. Limite: O custo por erro é uma premissa do cliente. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Quantificar a dor». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Ficha de impacto validada» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: usar números genéricos de mercado como se fossem do cliente. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 1: Quantificar a dor",
+              "Objetivo: Aplicar «Quantificar a dor» ao caso «Impacto e quantificação» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_mes": 140,
+              "costo_error": 1800
+            },
+            "formula": "erros × custo × 12",
+            "expected": 3024000,
+            "unit": "MXN impacto anual",
+            "limitations": "O custo por erro é uma premissa do cliente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Quantificar a dor». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"errores_mes\": 140, \"costo_error\": 1800}, calcule MXN impacto anual usando erros × custo × 12; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: O custo por erro é uma premissa do cliente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O cliente duvida do custo por erro. Novo fato: Operações diz que metade dos erros é da transportadora. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Ficha de impacto validada» para «Quantificar a dor» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Quantificar a dor» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 3024000,
+            "unit": "MXN impacto anual",
+            "limitations": "O custo por erro é uma premissa do cliente.",
+            "commonFailure": "usar números genéricos de mercado como se fossem do cliente",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p2-u2",
+          "title": "Causa atribuível",
+          "objective": "Aplicar «Causa atribuível» ao caso «Impacto e quantificação» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Separe a parte do problema que a solução pode resolver. Em «Impacto e quantificação» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 2: O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN. Conflito: O cliente duvida do custo por erro. Para «Causa atribuível», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Operações diz que metade dos erros é da transportadora. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"errores_mes\": 140, \"errores_propios_pct\": 50}. Fórmula: erros × % próprios / 100. Valor de referência: 70.0 erros/mês atribuíveis. Limite: A proporção vem de uma estimativa de operações. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Causa atribuível». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Árvore de causas» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: atribuir todo o problema à falta de produto. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 2: Causa atribuível",
+              "Objetivo: Aplicar «Causa atribuível» ao caso «Impacto e quantificação» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_mes": 140,
+              "errores_propios_pct": 50
+            },
+            "formula": "erros × % próprios / 100",
+            "expected": 70.0,
+            "unit": "erros/mês atribuíveis",
+            "limitations": "A proporção vem de uma estimativa de operações.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Causa atribuível». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"errores_mes\": 140, \"errores_propios_pct\": 50}, calcule erros/mês atribuíveis usando erros × % próprios / 100; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: A proporção vem de uma estimativa de operações.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O cliente duvida do custo por erro. Novo fato: Operações diz que metade dos erros é da transportadora. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Árvore de causas» para «Causa atribuível» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Causa atribuível» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 70.0,
+            "unit": "erros/mês atribuíveis",
+            "limitations": "A proporção vem de uma estimativa de operações.",
+            "commonFailure": "atribuir todo o problema à falta de produto",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p2-u3",
+          "title": "Prioridade frente a outras iniciativas",
+          "objective": "Aplicar «Prioridade frente a outras iniciativas» ao caso «Impacto e quantificação» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Um problema real pode não ser prioritário; pergunte. Em «Impacto e quantificação» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 2: O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN. Conflito: O cliente duvida do custo por erro. Para «Prioridade frente a outras iniciativas», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Operações diz que metade dos erros é da transportadora. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"iniciativas_cliente\": 5, \"posicion_prioridad\": 3}. Fórmula: 100 × (iniciativas − posição + 1) / iniciativas. Valor de referência: 60.0 % índice de prioridade. Limite: O índice é orientativo e muda com o orçamento. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Prioridade frente a outras iniciativas». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Mapa de prioridades do cliente» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: supor urgência sem perguntar. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 3: Prioridade frente a outras iniciativas",
+              "Objetivo: Aplicar «Prioridade frente a outras iniciativas» ao caso «Impacto e quantificação» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "iniciativas_cliente": 5,
+              "posicion_prioridad": 3
+            },
+            "formula": "100 × (iniciativas − posição + 1) / iniciativas",
+            "expected": 60.0,
+            "unit": "% índice de prioridade",
+            "limitations": "O índice é orientativo e muda com o orçamento.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "O cliente perde 140 envios por mês por erros de digitação; cada erro custa 1.800 MXN. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Prioridade frente a outras iniciativas». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"iniciativas_cliente\": 5, \"posicion_prioridad\": 3}, calcule % índice de prioridade usando 100 × (iniciativas − posição + 1) / iniciativas; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: O índice é orientativo e muda com o orçamento.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O cliente duvida do custo por erro. Novo fato: Operações diz que metade dos erros é da transportadora. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Mapa de prioridades do cliente» para «Prioridade frente a outras iniciativas» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Prioridade frente a outras iniciativas» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% índice de prioridade",
+            "limitations": "O índice é orientativo e muda com o orçamento.",
+            "commonFailure": "supor urgência sem perguntar",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p3",
+      "number": 3,
+      "title": "Mapa de decisão",
+      "difficulty": "análise especializada",
+      "caseFacts": "Decidem TI, operações e financeiro; TI tem veto por segurança.",
+      "caseConflict": "O champion pede para pular TI.",
+      "scenarioShock": "TI pede uma revisão de segurança de 30 dias.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 3 para o nível 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p3-u1",
+          "title": "Papéis de compra",
+          "objective": "Aplicar «Papéis de compra» ao caso «Mapa de decisão» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Identifique decisor, influenciadores, usuários e vetos com evidência. Em «Mapa de decisão» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 3: Decidem TI, operações e financeiro; TI tem veto por segurança. Conflito: O champion pede para pular TI. Para «Papéis de compra», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: TI pede uma revisão de segurança de 30 dias. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"roles_necesarios\": 6, \"roles_identificados\": 4}. Fórmula: 100 × identificados / necessários. Valor de referência: 66.67 % mapa de decisão. Limite: Um papel identificado pode continuar sem contato. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Papéis de compra». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Mapa de stakeholders» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: confundir o entusiasmo do champion com autoridade. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 1: Papéis de compra",
+              "Objetivo: Aplicar «Papéis de compra» ao caso «Mapa de decisão» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "roles_necesarios": 6,
+              "roles_identificados": 4
+            },
+            "formula": "100 × identificados / necessários",
+            "expected": 66.67,
+            "unit": "% mapa de decisão",
+            "limitations": "Um papel identificado pode continuar sem contato.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Decidem TI, operações e financeiro; TI tem veto por segurança. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Papéis de compra». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"roles_necesarios\": 6, \"roles_identificados\": 4}, calcule % mapa de decisão usando 100 × identificados / necessários; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Um papel identificado pode continuar sem contato.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O champion pede para pular TI. Novo fato: TI pede uma revisão de segurança de 30 dias. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Mapa de stakeholders» para «Papéis de compra» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Papéis de compra» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% mapa de decisão",
+            "limitations": "Um papel identificado pode continuar sem contato.",
+            "commonFailure": "confundir o entusiasmo do champion com autoridade",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p3-u2",
+          "title": "Processo de compra e prazos",
+          "objective": "Aplicar «Processo de compra e prazos» ao caso «Mapa de decisão» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "O prazo real vem do processo do comprador, não do fechamento desejado. Em «Mapa de decisão» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 3: Decidem TI, operações e financeiro; TI tem veto por segurança. Conflito: O champion pede para pular TI. Para «Processo de compra e prazos», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: TI pede uma revisão de segurança de 30 dias. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"dias_seguridad\": 30, \"dias_legal\": 20, \"dias_compras\": 15}. Fórmula: soma de dias por etapa. Valor de referência: 65 dias de processo. Limite: Etapas em paralelo podem encurtar o prazo. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Processo de compra e prazos». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de compra mútuo» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: fixar data de fechamento sem conhecer as etapas de compras. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 2: Processo de compra e prazos",
+              "Objetivo: Aplicar «Processo de compra e prazos» ao caso «Mapa de decisão» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_seguridad": 30,
+              "dias_legal": 20,
+              "dias_compras": 15
+            },
+            "formula": "soma de dias por etapa",
+            "expected": 65,
+            "unit": "dias de processo",
+            "limitations": "Etapas em paralelo podem encurtar o prazo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Decidem TI, operações e financeiro; TI tem veto por segurança. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Processo de compra e prazos». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"dias_seguridad\": 30, \"dias_legal\": 20, \"dias_compras\": 15}, calcule dias de processo usando soma de dias por etapa; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Etapas em paralelo podem encurtar o prazo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O champion pede para pular TI. Novo fato: TI pede uma revisão de segurança de 30 dias. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de compra mútuo» para «Processo de compra e prazos» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Processo de compra e prazos» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65,
+            "unit": "dias de processo",
+            "limitations": "Etapas em paralelo podem encurtar o prazo.",
+            "commonFailure": "fixar data de fechamento sem conhecer as etapas de compras",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p3-u3",
+          "title": "Risco de veto",
+          "objective": "Aplicar «Risco de veto» ao caso «Mapa de decisão» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Um veto se gerencia antes, com a informação de que precisa, não evitando-o. Em «Mapa de decisão» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 3: Decidem TI, operações e financeiro; TI tem veto por segurança. Conflito: O champion pede para pular TI. Para «Risco de veto», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: TI pede uma revisão de segurança de 30 dias. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"requisitos_seguridad\": 24, \"requisitos_cumplidos\": 21}. Fórmula: 100 × cumpridos / requisitos. Valor de referência: 87.5 % requisitos de segurança cumpridos. Limite: Um requisito não cumprido pode ser bloqueante. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Risco de veto». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Matriz de requisitos de segurança» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: evitar TI para acelerar. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 3: Risco de veto",
+              "Objetivo: Aplicar «Risco de veto» ao caso «Mapa de decisão» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "requisitos_seguridad": 24,
+              "requisitos_cumplidos": 21
+            },
+            "formula": "100 × cumpridos / requisitos",
+            "expected": 87.5,
+            "unit": "% requisitos de segurança cumpridos",
+            "limitations": "Um requisito não cumprido pode ser bloqueante.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Decidem TI, operações e financeiro; TI tem veto por segurança. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Risco de veto». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"requisitos_seguridad\": 24, \"requisitos_cumplidos\": 21}, calcule % requisitos de segurança cumpridos usando 100 × cumpridos / requisitos; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Um requisito não cumprido pode ser bloqueante.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O champion pede para pular TI. Novo fato: TI pede uma revisão de segurança de 30 dias. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Matriz de requisitos de segurança» para «Risco de veto» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Risco de veto» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 87.5,
+            "unit": "% requisitos de segurança cumpridos",
+            "limitations": "Um requisito não cumprido pode ser bloqueante.",
+            "commonFailure": "evitar TI para acelerar",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p4",
+      "number": 4,
+      "title": "Tratamento de objeções",
+      "difficulty": "liderança",
+      "caseFacts": "O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança.",
+      "caseConflict": "O gestor sugere desconto imediato.",
+      "scenarioShock": "O cliente revela que a objeção real é uma má experiência anterior.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 4 para o nível 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p4-u1",
+          "title": "Explorar a objeção",
+          "objective": "Aplicar «Explorar a objeção» ao caso «Tratamento de objeções» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Antes de responder, esclareça o que há por trás da objeção. Em «Tratamento de objeções» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 4: O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança. Conflito: O gestor sugere desconto imediato. Para «Explorar a objeção», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente revela que a objeção real é uma má experiência anterior. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"objeciones_registradas\": 9, \"objeciones_exploradas\": 6}. Fórmula: 100 × exploradas / registradas. Valor de referência: 66.67 % objeções exploradas. Limite: Explorar não é resolver. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Explorar a objeção». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Registro de objeções» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: responder com desconto sem entender a causa. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 1: Explorar a objeção",
+              "Objetivo: Aplicar «Explorar a objeção» ao caso «Tratamento de objeções» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "objeciones_registradas": 9,
+              "objeciones_exploradas": 6
+            },
+            "formula": "100 × exploradas / registradas",
+            "expected": 66.67,
+            "unit": "% objeções exploradas",
+            "limitations": "Explorar não é resolver.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Explorar a objeção». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"objeciones_registradas\": 9, \"objeciones_exploradas\": 6}, calcule % objeções exploradas usando 100 × exploradas / registradas; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Explorar não é resolver.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O gestor sugere desconto imediato. Novo fato: O cliente revela que a objeção real é uma má experiência anterior. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Registro de objeções» para «Explorar a objeção» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Explorar a objeção» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% objeções exploradas",
+            "limitations": "Explorar não é resolver.",
+            "commonFailure": "responder com desconto sem entender a causa",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p4-u2",
+          "title": "Objeção de preço",
+          "objective": "Aplicar «Objeção de preço» ao caso «Tratamento de objeções» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Compare custo com impacto validado e opções de escopo antes de mexer no preço. Em «Tratamento de objeções» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 4: O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança. Conflito: O gestor sugere desconto imediato. Para «Objeção de preço», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente revela que a objeção real é uma má experiência anterior. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"presupuesto\": 500000, \"precio\": 560000}. Fórmula: 100 × (preço − orçamento) / orçamento. Valor de referência: 12.0 % lacuna de orçamento. Limite: A lacuna pode ser coberta com escopo, não só preço. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Objeção de preço». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Opções de escopo com custo» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: reduzir preço sem reduzir escopo nem pedir contrapartida. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 2: Objeção de preço",
+              "Objetivo: Aplicar «Objeção de preço» ao caso «Tratamento de objeções» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "presupuesto": 500000,
+              "precio": 560000
+            },
+            "formula": "100 × (preço − orçamento) / orçamento",
+            "expected": 12.0,
+            "unit": "% lacuna de orçamento",
+            "limitations": "A lacuna pode ser coberta com escopo, não só preço.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Objeção de preço». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"presupuesto\": 500000, \"precio\": 560000}, calcule % lacuna de orçamento usando 100 × (preço − orçamento) / orçamento; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: A lacuna pode ser coberta com escopo, não só preço.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O gestor sugere desconto imediato. Novo fato: O cliente revela que a objeção real é uma má experiência anterior. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Opções de escopo com custo» para «Objeção de preço» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Objeção de preço» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 12.0,
+            "unit": "% lacuna de orçamento",
+            "limitations": "A lacuna pode ser coberta com escopo, não só preço.",
+            "commonFailure": "reduzir preço sem reduzir escopo nem pedir contrapartida",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p4-u3",
+          "title": "Objeção por experiência anterior",
+          "objective": "Aplicar «Objeção por experiência anterior» ao caso «Tratamento de objeções» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Reconheça a experiência, pergunte o que falhou e ofereça evidência verificável, não promessas. Em «Tratamento de objeções» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 4: O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança. Conflito: O gestor sugere desconto imediato. Para «Objeção por experiência anterior», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente revela que a objeção real é uma má experiência anterior. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"implementaciones\": 40, \"a_tiempo\": 31}. Fórmula: 100 × no prazo / implementações. Valor de referência: 77.5 % implementações no prazo (sintético). Limite: Um histórico agregado não garante este caso. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Objeção por experiência anterior». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de mitigação com marcos» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: minimizar a experiência anterior. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 3: Objeção por experiência anterior",
+              "Objetivo: Aplicar «Objeção por experiência anterior» ao caso «Tratamento de objeções» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "implementaciones": 40,
+              "a_tiempo": 31
+            },
+            "formula": "100 × no prazo / implementações",
+            "expected": 77.5,
+            "unit": "% implementações no prazo (sintético)",
+            "limitations": "Um histórico agregado não garante este caso.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "O cliente objeta o preço (12% acima do orçamento), o tempo de implementação e o risco de mudança. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Objeção por experiência anterior». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"implementaciones\": 40, \"a_tiempo\": 31}, calcule % implementações no prazo (sintético) usando 100 × no prazo / implementações; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Um histórico agregado não garante este caso.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O gestor sugere desconto imediato. Novo fato: O cliente revela que a objeção real é uma má experiência anterior. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de mitigação com marcos» para «Objeção por experiência anterior» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Objeção por experiência anterior» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 77.5,
+            "unit": "% implementações no prazo (sintético)",
+            "limitations": "Um histórico agregado não garante este caso.",
+            "commonFailure": "minimizar a experiência anterior",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "discovery_objections-p5",
+      "number": 5,
+      "title": "Qualificação e saída ética",
+      "difficulty": "defesa executiva",
+      "caseFacts": "Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado.",
+      "caseConflict": "O gestor pede para manter a oportunidade em etapa avançada.",
+      "scenarioShock": "O cliente diz «agora não».",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 5 para o nível 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "discovery_objections-p5-u1",
+          "title": "Qualificação com critérios",
+          "objective": "Aplicar «Qualificação com critérios» ao caso «Qualificação e saída ética» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Qualifique com orçamento, autoridade, necessidade e prazo verificados. Em «Qualificação e saída ética» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 5: Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado. Conflito: O gestor pede para manter a oportunidade em etapa avançada. Para «Qualificação com critérios», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente diz «agora não». Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"criterios\": 4, \"criterios_verificados\": 2}. Fórmula: 100 × verificados / critérios. Valor de referência: 50.0 % qualificação. Limite: A qualificação expira com o tempo. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Qualificação com critérios». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Ficha de qualificação» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: qualificar pela simpatia do contato. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 1: Qualificação com critérios",
+              "Objetivo: Aplicar «Qualificação com critérios» ao caso «Qualificação e saída ética» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "criterios": 4,
+              "criterios_verificados": 2
+            },
+            "formula": "100 × verificados / critérios",
+            "expected": 50.0,
+            "unit": "% qualificação",
+            "limitations": "A qualificação expira com o tempo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Qualificação com critérios». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"criterios\": 4, \"criterios_verificados\": 2}, calcule % qualificação usando 100 × verificados / critérios; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: A qualificação expira com o tempo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O gestor pede para manter a oportunidade em etapa avançada. Novo fato: O cliente diz «agora não». Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Ficha de qualificação» para «Qualificação com critérios» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Qualificação com critérios» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% qualificação",
+            "limitations": "A qualificação expira com o tempo.",
+            "commonFailure": "qualificar pela simpatia do contato",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p5-u2",
+          "title": "Desqualificar a tempo",
+          "objective": "Aplicar «Desqualificar a tempo» ao caso «Qualificação e saída ética» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Desqualificar libera capacidade e melhora o forecast. Em «Qualificação e saída ética» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 5: Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado. Conflito: O gestor pede para manter a oportunidade em etapa avançada. Para «Desqualificar a tempo», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente diz «agora não». Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"horas_invertidas\": 18, \"horas_semana\": 40}. Fórmula: 100 × horas investidas / horas da semana. Valor de referência: 45.0 % de uma semana consumida. Limite: Horas passadas não justificam continuar. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Desqualificar a tempo». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Nota de encerramento com motivo» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: manter oportunidades sem futuro. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 2: Desqualificar a tempo",
+              "Objetivo: Aplicar «Desqualificar a tempo» ao caso «Qualificação e saída ética» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_invertidas": 18,
+              "horas_semana": 40
+            },
+            "formula": "100 × horas investidas / horas da semana",
+            "expected": 45.0,
+            "unit": "% de uma semana consumida",
+            "limitations": "Horas passadas não justificam continuar.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Desqualificar a tempo». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"horas_invertidas\": 18, \"horas_semana\": 40}, calcule % de uma semana consumida usando 100 × horas investidas / horas da semana; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Horas passadas não justificam continuar.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O gestor pede para manter a oportunidade em etapa avançada. Novo fato: O cliente diz «agora não». Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Nota de encerramento com motivo» para «Desqualificar a tempo» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Desqualificar a tempo» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 45.0,
+            "unit": "% de uma semana consumida",
+            "limitations": "Horas passadas não justificam continuar.",
+            "commonFailure": "manter oportunidades sem futuro",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "discovery_objections-p5-u3",
+          "title": "Respeitar o «não» e acompanhamento",
+          "objective": "Aplicar «Respeitar o «não» e acompanhamento» ao caso «Qualificação e saída ética» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Um «agora não» é documentado com data de revisão acordada, sem pressão. Em «Qualificação e saída ética» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 5: Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado. Conflito: O gestor pede para manter a oportunidade em etapa avançada. Para «Respeitar o «não» e acompanhamento», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente diz «agora não». Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"meses_hasta_presupuesto\": 7, \"meses_ano\": 12}. Fórmula: 100 × meses até o orçamento / 12. Valor de referência: 58.33 % do ano de espera. Limite: A data pode mudar conforme o cliente. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Respeitar o «não» e acompanhamento». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de acompanhamento acordado» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: insistir com urgência artificial. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+            "prerequisites": [
+              "Unidade 3: Respeitar o «não» e acompanhamento",
+              "Objetivo: Aplicar «Respeitar o «não» e acompanhamento» ao caso «Qualificação e saída ética» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "meses_hasta_presupuesto": 7,
+              "meses_ano": 12
+            },
+            "formula": "100 × meses até o orçamento / 12",
+            "expected": 58.33,
+            "unit": "% do ano de espera",
+            "limitations": "A data pode mudar conforme o cliente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "discovery_objections-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Após três reuniões, o cliente não tem orçamento até o próximo ano e o problema é moderado. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Respeitar o «não» e acompanhamento». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"meses_hasta_presupuesto\": 7, \"meses_ano\": 12}, calcule % do ano de espera usando 100 × meses até o orçamento / 12; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: A data pode mudar conforme o cliente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O gestor pede para manter a oportunidade em etapa avançada. Novo fato: O cliente diz «agora não». Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de acompanhamento acordado» para «Respeitar o «não» e acompanhamento» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "discovery_objections-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Respeitar o «não» e acompanhamento» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 58.33,
+            "unit": "% do ano de espera",
+            "limitations": "A data pode mudar conforme o cliente.",
+            "commonFailure": "insistir com urgência artificial",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Não manipular, pressionar nem inventar urgência; documentar necessidades reais e respeitar um «não».",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,28 @@
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
+import PublicHeader from "../components/public-header";
+import PublicFooter from "../components/public-footer";
+import {getServerUser} from "../../lib/supabase-server";
+import {translatedMetadata} from "../../lib/localization/metadata";
+import {publicMetadata} from "../../lib/public-metadata";
+export async function generateMetadata(){return translatedMetadata(publicMetadata("Preguntas frecuentes","Resuelve tus dudas sobre programas, precios, suscripciones, idiomas y privacidad.","/faq"));}
 
 const faqs = [
   {
     q: "¿Necesito experiencia previa?",
-    a: "No. Garciloga comienza con pensamiento computacional y avanza de forma progresiva hacia programación, web, backend e integraciones SaaS.",
+    a: "No. Puedes comenzar con cualquiera de los programas publicados por puesto, como Customer Success, Soporte u Onboarding. Programación e integraciones son una ruta técnica opcional.",
   },
   {
     q: "¿Qué incluye el plan Free?",
     a: "El plan Free permite acceder al Nivel 1 y a sus actividades dentro de los límites publicados en la plataforma. Los niveles posteriores requieren un plan compatible.",
+  },
+  {
+    q: "¿Los programas de Próximamente se pueden comprar?",
+    a: "No. Los programas y módulos futuros están identificados como propuestas o contenido en preparación. No hay listas de espera ni fechas de lanzamiento garantizadas.",
+  },
+  {
+    q: "¿Los idiomas tienen el mismo nivel de revisión?",
+    a: "Español es el idioma principal. Inglés, portugués y francés tienen estado beta y algunas secciones pueden necesitar revisión o mostrar contenido en español.",
   },
   {
     q: "¿Las horas del programa son horas de video?",
@@ -16,7 +30,7 @@ const faqs = [
   },
   {
     q: "¿Cómo se desbloquean los niveles?",
-    a: "El avance es secuencial. Debes completar las lecciones y aprobar la evaluación correspondiente. En niveles con proyecto Capstone, el proyecto también debe ser aprobado.",
+    a: "El avance depende de los requisitos de cada ruta y plan. Debes completar las actividades y las evaluaciones aplicables; algunos niveles también requieren un proyecto integrador revisado.",
   },
   {
     q: "¿Obtengo un certificado?",
@@ -39,14 +53,19 @@ const faqs = [
     a: "El Tutor IA no está disponible actualmente.",
   },
   {
+    q: "¿La aplicación Android ya está en una tienda?",
+    a: "No se anuncia distribución comercial en Google Play. Existe una versión de pruebas privadas de Android; iOS sigue en preparación. La experiencia web puede utilizarse en dispositivos móviles compatibles.",
+  },
+  {
     q: "¿Dónde puedo pedir soporte o ejercer derechos de privacidad?",
     a: "Puedes usar la página de contacto o escribir al correo publicado en Garciloga. Desde tu perfil también puedes descargar una copia de tus datos de cuenta y aprendizaje.",
   },
 ];
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const {data:{user}}=await getServerUser();
   return (
-    <LocalizedContent><main className="wrap">
+    <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap">
       <div className="nav">
         <div>
           <span className="pill">FAQ</span>
@@ -74,7 +93,7 @@ export default function FAQPage() {
         <Link className="btn secondary" href="/pricing">Ver planes</Link>
         <Link className="btn secondary" href="/contact">Contacto</Link>
       </div>
-    </main></LocalizedContent>
+    </main></LocalizedContent><PublicFooter/></div>
   );
 }
 

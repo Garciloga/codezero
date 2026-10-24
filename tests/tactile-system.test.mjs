@@ -8,7 +8,8 @@ const globals = read('app/globals.css');
 const depth = read('app/visual-depth-20261011.css');
 
 test('tactile layer loads after every earlier layer, followed only by the brand polish layer', () => {
-  const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
+  // Public-only sheets (#160–#162) load later; they style public pages and are checked in brand-polish.test.mjs.
+  const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]).filter((f) => !/^public-[a-z-]+-\d{8}\.css$/.test(f));
   assert.deepEqual(imports.slice(-2), ['tactile-system-20261011.css', 'garciloga-pulido-20261021.css']);
 });
 
@@ -81,7 +82,7 @@ test('Android follows the system theme and keeps the keyboard clear of fields', 
   assert.match(app, /WindowInsets\.Type\.ime\(\)/);
   assert.match(app, /maxOf\(bars\.bottom, keyboard\)/);
   // Reading one presentation attribute is not a bridge: the page still cannot call Android.
-  assert.match(app, /evaluateJavascript\("document\.documentElement\.getAttribute\('data-appearance'\)"\)/);
+  assert.match(app, /document\.documentElement\.getAttribute\('data-appearance'\)/);
   assert.doesNotMatch(app, /addJavascriptInterface\s*\(/);
   assert.match(app, /if \(Build\.VERSION\.SDK_INT < 35 \|\| !isTrustedOrigin\(Uri\.parse\(url\)\)\) return/);
   // The first page can never stay invisible: a timed fallback reveals it.

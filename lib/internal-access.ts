@@ -15,7 +15,7 @@ export const INTERNAL_ROLES = {
 export const PERMISSIONS = [
   'staff.view','finance.view','finance.write','finance.export','finance.tax_review',
   'support.view','support.reply','cs.view','sales.view','marketing.view',
-  'academic.view','engineering.view','security.audit',
+  'academic.view','academic.edit','academic.approve','engineering.view','security.audit',
   'customer.learning.view','customer.community.write'
 ] as const;
 export type Permission = typeof PERMISSIONS[number];

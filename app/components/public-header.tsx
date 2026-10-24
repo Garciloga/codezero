@@ -9,14 +9,16 @@ import { useEffect, useRef } from "react";
 
 const links = [
   { label: "Sobre Garciloga", href: "/about" },
-  { label: "Cómo funciona", href: "/#como-funciona" },
+  { label: "Cómo funciona", href: "/como-funciona" },
   { label: "Programas", href: "/programas" },
-  { label: "La ruta", href: "/#ruta" },
+  { label: "La ruta", href: "/ruta" },
   { label: "Para empresas", href: "/companies" },
+  { label: "Buscar trabajo", href: "/buscar-trabajo" },
   { label: "Precios", href: "/pricing" },
   { label: "Descargas", href: "/descargas" },
   { label: "Próximamente", href: "/roadmap" },
-  { label: "Preguntas", href: "/#preguntas" },
+  { label: "Novedades", href: "/news" },
+  { label: "Preguntas", href: "/faq" },
 ];
 export default function PublicHeader({ authenticated }: { authenticated: boolean }) {
   const pathname = usePathname();
@@ -27,13 +29,13 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
     const closeOutside = (event: PointerEvent) => {
       if (mobileMenu.current?.open && !mobileMenu.current.contains(event.target as Node)) closeMenu();
     };
-    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
   const navigation = <LocalizedContent><>{links.map(link => <Link prefetch={false} href={link.href} key={link.href}
     aria-current={pathname === link.href ? "page" : undefined}>{link.label}</Link>)}</></LocalizedContent>;
   return <LocalizedContent><header className="public-header">
-    <div className="public-header-inner">
+    <div className="public-header-inner public-header-layout">
       <Link prefetch={false} className="public-brand" href="/" aria-label="Garciloga · Inicio"><BrandLogo/></Link>
       <nav className="public-nav public-desktop-nav" aria-label="Navegación pública">{navigation}</nav>
       <div className="public-auth">{authenticated ? <Link prefetch={false} className="btn" href="/dashboard">Ir a mi panel</Link> : <>

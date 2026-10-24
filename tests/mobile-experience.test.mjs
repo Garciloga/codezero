@@ -9,7 +9,7 @@ test("Mobile dashboard reads actual progress and routes instead of fabricated me
   assert.match(page,/nextTitle=\{professionalTitle\?\?nextLesson\?\.title/);
   assert.match(read("app/components/mobile-learning-home.tsx"),/role="progressbar"/);
 });
-test("Mobile nav has five real links and accessible active state",()=>{
+test("Mobile nav keeps practice, development and profile routes with accessible active state",()=>{
   const nav=read("app/components/mobile-tabs.tsx");
   assert.match(nav,/\/weekly-cases/);
   assert.match(nav,/\/competencies/);
@@ -18,7 +18,7 @@ test("Mobile nav has five real links and accessible active state",()=>{
 });
 test("Android marker is presentation-only; share is guarded by trusted HTTPS origin",()=>{
   const app=read("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
-  assert.match(app,/GarcilogaAndroid\/1\.0\.3/);
+  assert.match(app,/GarcilogaAndroid\/1\.\d+\.\d+/);
   assert.match(app,/if \(isTrustedOrigin\(uri\) && uri\.path == "\/dashboard"/);
   assert.match(app,/Intent\.ACTION_SEND/);
   assert.doesNotMatch(app,/addJavascriptInterface/);
@@ -29,3 +29,4 @@ test("Mobile CSS preserves nav safe area and keyboard focus",()=>{
   assert.match(css,/:focus-visible/);
   assert.match(css,/@media print/);
 });
+

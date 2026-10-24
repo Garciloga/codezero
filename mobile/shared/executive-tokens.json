@@ -1,0 +1,36 @@
+{
+  "design": "Garciloga Executive",
+  "version": "2026-10-22",
+  "release": "draft_not_launched",
+  "sourceOfTruth": "docs/design/GARCILOGA_EXECUTIVE_MOBILE_20261022.md",
+  "colors": {
+    "ink": "#073A2D",
+    "actionLight": "#09634D",
+    "actionDark": "#73D5BF",
+    "canvasLight": "#F6F5F0",
+    "canvasLightEnd": "#EEEDE7",
+    "canvasDark": "#0B1512",
+    "canvasDarkEnd": "#12211C",
+    "cardLight": "#FFFEFB",
+    "cardDark": "#15231E",
+    "textLight": "#142B24",
+    "textDark": "#EEF6F2",
+    "mutedLight": "#52665D",
+    "mutedDark": "#BCD0C7",
+    "borderLight": "#DCE4DD",
+    "borderDark": "#32483D",
+    "onActionLight": "#FFFFFF",
+    "onActionDark": "#0E2A22"
+  },
+  "mode": {
+    "dayStartHour": 8,
+    "nightStartHour": 19,
+    "source": "web_user_preference_local_time"
+  },
+  "safeguards": {
+    "publicJobsAddonVisibleToUnlicensedEmployees": false,
+    "nativePermissionsAdded": [],
+    "newBilling": false,
+    "backendRulesUnchanged": true
+  }
+}

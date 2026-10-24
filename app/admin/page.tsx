@@ -1,5 +1,7 @@
+import {financeEnabled} from '../../lib/finance-access';
 import { supportModuleLabel } from "../../lib/support-modules.mjs";
 import {internalCenterEnabled} from '../../lib/internal-feature';
+import {operationsEnabled} from '../../lib/operations-feature';
 import LocalizedContent from "../components/localization/server";
 import {localeContext} from "../../lib/localization/server";
 import {ownerCopy} from "../../lib/localization/owner-inspector";
@@ -114,7 +116,7 @@ export default async function Admin({ searchParams }: PageProps) {
   }
 
   return (
-    <LocalizedContent><main className="wrap admin-workspace">
+    <LocalizedContent><main className="wrap admin-workspace">{operatorRole==='owner'&&financeEnabled()&&<section className="card"><h2>Finanzas y operación</h2><p>Libro financiero, gastos, facturas y renovaciones de Garciloga.</p><a className="btn secondary" href="/internal/finance">Abrir Finanzas</a></section>}
       <div className="nav">
         <div>
           <span className="pill">Propietario y administración</span>
@@ -128,7 +130,9 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo">{ownerDemoCopy(locale).title}</a>}
+        <a className="btn" href="/admin/clients">Clientes y núcleo empresarial</a>
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
+        {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}
         {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
@@ -344,7 +348,3 @@ export default async function Admin({ searchParams }: PageProps) {
     </main></LocalizedContent>
   );
 }
-
-
-
-

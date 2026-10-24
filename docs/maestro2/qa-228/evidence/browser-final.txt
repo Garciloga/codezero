@@ -1,0 +1,9 @@
+PASS synthetic users authenticate through the real login form
+PASS author creates a version with reading prerequisites through the real editor form
+PASS reviewer sees rules and author cannot approve their own version
+PASS direct navigation and a forged read cannot bypass prerequisites
+PASS reading ancestors unlocks the third lesson and unmarking relocks it
+PASS another learner cannot inherit readings and cannot open the editor
+PASS progress-read failure keeps locked body absent from HTML
+PASS six viewport widths keep the editor and locked course within the page
+PASS newly published version does not reuse old progress
