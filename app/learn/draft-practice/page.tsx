@@ -4,12 +4,19 @@ import LocalizedContent from "../../components/localization/server";
 import {workspaceUser} from "../../../lib/workspace-server";
 import {workspaceSandboxEnabled} from "../../../lib/workspace-sandbox";
 import {draftCourseAssignmentsEnabled} from "../../../lib/draft-course-assignment-policy";
+import {localeContext} from "../../../lib/localization/server";
 export const dynamic="force-dynamic";
 export const metadata={title:"Prácticas de cursos en borrador · Garciloga",robots:{index:false,follow:false}};
 type Assignment={id:string;course_key:string;competency:string;emphasis:string};
 type Reading={principle:string;workedCase:string;quantitativeReasoning:string;procedure:string;misconception:string};
 type Practice={id:string;title:string;task?:string;demand?:string;required:string[];minWords:number};
-type Unit={course_key:string;version:string;unit_id:string;level_number:number;position:number;title:string;reading:Reading;practices:Practice[]};
+type UnitText={title:string;reading:Reading;practices:Practice[]};
+type Unit=UnitText&{course_key:string;version:string;unit_id:string;level_number:number;position:number;translations?:Record<string,UnitText>};
+// Practice IDs and minimum words always come from the Spanish source; only learner-facing text is localized.
+function localized(unit:Unit,locale:string):Unit{
+ const t=unit.translations?.[locale];if(!t)return unit;
+ return {...unit,title:t.title,reading:t.reading,practices:unit.practices.map(p=>{const tp=t.practices.find(x=>x.id===p.id);return tp?{...p,title:tp.title,task:tp.task,required:tp.required}:p;})};
+}
 type Submission={assignment_id:string;unit_id:string;practice_id:string;status:string;revision:number};
 type Review={assignment_id:string;unit_id:string;attempt:number;unit_status:string;score_100:number;minimum_100:number;feedback:string};
 const statusLabel:Record<string,string>={submitted:"Pendiente de revisión",approved:"Aprobada",needs_changes:"Requiere cambios"};
@@ -18,14 +25,15 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
  if(!workspaceSandboxEnabled()||!draftCourseAssignmentsEnabled())notFound();
  const ctx=await workspaceUser();if(!ctx)redirect("/login");
  const query=await searchParams;
+ const {locale}=await localeContext();
  const [a,u,s,r]=await Promise.all([
   ctx.supabase.from("organization_course_assignment_drafts").select("id,course_key,competency,emphasis").eq("user_id",ctx.user.id).eq("status","draft"),
-  ctx.supabase.from("draft_course_units").select("course_key,version,unit_id,level_number,position,title,reading,practices").order("level_number").order("position"),
+  ctx.supabase.from("draft_course_units").select("course_key,version,unit_id,level_number,position,title,reading,practices,translations").order("level_number").order("position"),
   ctx.supabase.from("organization_course_practice_drafts").select("assignment_id,unit_id,practice_id,status,revision").eq("user_id",ctx.user.id),
   ctx.supabase.from("organization_course_unit_reviews_drafts").select("assignment_id,unit_id,attempt,unit_status,score_100,minimum_100,feedback").order("attempt")
  ]);
  if(a.error||u.error||s.error||r.error)return <LocalizedContent><main className="wrap"><h1>Prácticas en borrador</h1><p>La base de pruebas no está preparada para cargar tus prácticas.</p></main></LocalizedContent>;
- const assignments=(a.data??[]) as Assignment[],units=(u.data??[]) as Unit[],subs=(s.data??[]) as Submission[],reviews=(r.data??[]) as Review[];
+ const assignments=(a.data??[]) as Assignment[],units=((u.data??[]) as Unit[]).map(x=>localized(x,locale)),subs=(s.data??[]) as Submission[],reviews=(r.data??[]) as Review[];
  return <LocalizedContent><main className="wrap">
   <header className="nav"><div><span className="pill">Solo sandbox · Borrador</span><h1>Prácticas por unidad</h1>
    <p>Cada unidad tiene cinco prácticas escritas. Una persona responsable distinta de ti revisa la unidad completa con una rúbrica; la siguiente unidad se abre solo después de su aprobación. No genera certificados ni modifica tu progreso publicado.</p></div>

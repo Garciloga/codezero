@@ -33,7 +33,7 @@ const withRole=async(role,uid,fn)=>{
 const svc=(sql,params)=>withRole("service_role",id(1),()=>db.query(sql,params));
 const words=n=>Array.from({length:n},(_,i)=>"evidencia"+i).join(" ");
 await db.exec(create);
-for(const f of ["20261011110000_course_assignment_drafts","20261024120000_draft_course_content_import","20261024130000_draft_course_practice_flow"])
+for(const f of ["20261011110000_course_assignment_drafts","20261024120000_draft_course_content_import","20261024130000_draft_course_practice_flow","20261024140000_draft_course_translations"])
  await db.exec(readFileSync("supabase/sandbox/migrations/"+f+".sql","utf8"));
 await db.exec("grant all on all tables in schema public to service_role;");
 // Org 10: owner 1, manager 2, learner 3 (reports to 2), learner 4 (no manager). Org 20: owner 9, learner 5.

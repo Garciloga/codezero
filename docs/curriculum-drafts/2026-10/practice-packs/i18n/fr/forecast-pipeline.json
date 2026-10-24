@@ -1,0 +1,2481 @@
+{
+  "key": "forecast_pipeline",
+  "title": "Prévisions et pipeline",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "fr",
+  "localeStates": {
+    "es": "es",
+    "fr": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../forecast-pipeline.json",
+  "audience": "Account Manager, KAM, Customer Success et managers",
+  "nonnegotiable": "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "forecast_pipeline-p1",
+      "number": 1,
+      "title": "Étapes avec critères de sortie",
+      "difficulty": "fondamentaux appliqués",
+      "caseFacts": "Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours.",
+      "caseConflict": "Le directeur demande de déclarer tout le pipeline comme engagement.",
+      "scenarioShock": "On découvre que 4 opportunités n'ont aucun contact acheteur.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 1 pour le niveau 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p1-u1",
+          "title": "Critères de sortie par étape",
+          "objective": "Appliquer « Critères de sortie par étape » au cas « Étapes avec critères de sortie » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Une étape se gagne avec une preuve de l'acheteur, non avec l'activité du vendeur. Dans « Étapes avec critères de sortie », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours. Conflit : Le directeur demande de déclarer tout le pipeline comme engagement. Pour « Critères de sortie par étape », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : On découvre que 4 opportunités n'ont aucun contact acheteur. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"oportunidades\": 30, \"con_criterio_cumplido\": 17}. Formule : 100 × critère rempli / opportunités. Valeur de référence : 56.67 % opportunités remplissant le critère d'étape. Limite : Remplir le critère ne garantit pas la signature. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Critères de sortie par étape ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Définition des étapes avec preuves exigées » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : faire avancer une étape parce qu'une proposition a été envoyée. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 1 : Critères de sortie par étape",
+              "Objectif : Appliquer « Critères de sortie par étape » au cas « Étapes avec critères de sortie » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades": 30,
+              "con_criterio_cumplido": 17
+            },
+            "formula": "100 × critère rempli / opportunités",
+            "expected": 56.67,
+            "unit": "% opportunités remplissant le critère d'étape",
+            "limitations": "Remplir le critère ne garantit pas la signature.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Critères de sortie par étape ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"oportunidades\": 30, \"con_criterio_cumplido\": 17}, calculez % opportunités remplissant le critère d'étape à l'aide de 100 × critère rempli / opportunités ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Remplir le critère ne garantit pas la signature.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le directeur demande de déclarer tout le pipeline comme engagement. Nouveau fait : On découvre que 4 opportunités n'ont aucun contact acheteur. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Définition des étapes avec preuves exigées » pour « Critères de sortie par étape » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Critères de sortie par étape » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 56.67,
+            "unit": "% opportunités remplissant le critère d'étape",
+            "limitations": "Remplir le critère ne garantit pas la signature.",
+            "commonFailure": "faire avancer une étape parce qu'une proposition a été envoyée",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p1-u2",
+          "title": "Pipeline bloqué",
+          "objective": "Appliquer « Pipeline bloqué » au cas « Étapes avec critères de sortie » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "L'ancienneté sans activité de l'acheteur est un signal de risque à examiner, non à effacer en silence. Dans « Étapes avec critères de sortie », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours. Conflit : Le directeur demande de déclarer tout le pipeline comme engagement. Pour « Pipeline bloqué », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : On découvre que 4 opportunités n'ont aucun contact acheteur. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"oportunidades\": 30, \"sin_actividad_90d\": 11}. Formule : 100 × sans activité depuis 90 jours / opportunités. Valeur de référence : 36.67 % pipeline bloqué. Limite : Un cycle long peut être normal dans certains secteurs. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Pipeline bloqué ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Liste de nettoyage avec motif de clôture » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : supprimer les anciennes opportunités sans consigner de motif. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 2 : Pipeline bloqué",
+              "Objectif : Appliquer « Pipeline bloqué » au cas « Étapes avec critères de sortie » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades": 30,
+              "sin_actividad_90d": 11
+            },
+            "formula": "100 × sans activité depuis 90 jours / opportunités",
+            "expected": 36.67,
+            "unit": "% pipeline bloqué",
+            "limitations": "Un cycle long peut être normal dans certains secteurs.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Pipeline bloqué ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"oportunidades\": 30, \"sin_actividad_90d\": 11}, calculez % pipeline bloqué à l'aide de 100 × sans activité depuis 90 jours / opportunités ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un cycle long peut être normal dans certains secteurs.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le directeur demande de déclarer tout le pipeline comme engagement. Nouveau fait : On découvre que 4 opportunités n'ont aucun contact acheteur. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Liste de nettoyage avec motif de clôture » pour « Pipeline bloqué » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Pipeline bloqué » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 36.67,
+            "unit": "% pipeline bloqué",
+            "limitations": "Un cycle long peut être normal dans certains secteurs.",
+            "commonFailure": "supprimer les anciennes opportunités sans consigner de motif",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p1-u3",
+          "title": "Hygiène des données du CRM",
+          "objective": "Appliquer « Hygiène des données du CRM » au cas « Étapes avec critères de sortie » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Montants, dates et contacts doivent avoir une source et une date de mise à jour. Dans « Étapes avec critères de sortie », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 1 : Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours. Conflit : Le directeur demande de déclarer tout le pipeline comme engagement. Pour « Hygiène des données du CRM », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : On découvre que 4 opportunités n'ont aucun contact acheteur. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"campos_obligatorios\": 150, \"campos_completos\": 123}. Formule : 100 × champs complets / champs obligatoires. Valeur de référence : 82.0 % complétude du CRM. Limite : Un champ complet peut contenir une donnée fausse. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Hygiène des données du CRM ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Checklist d'hygiène hebdomadaire » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : recopier le montant souhaité par le vendeur. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 3 : Hygiène des données du CRM",
+              "Objectif : Appliquer « Hygiène des données du CRM » au cas « Étapes avec critères de sortie » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Lecture du cas initial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "campos_obligatorios": 150,
+              "campos_completos": 123
+            },
+            "formula": "100 × champs complets / champs obligatoires",
+            "expected": 82.0,
+            "unit": "% complétude du CRM",
+            "limitations": "Un champ complet peut contenir une donnée fausse.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Pipeline de 4,2 M MXN sur 30 opportunités ; 11 sont sans activité depuis plus de 90 jours. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Hygiène des données du CRM ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"campos_obligatorios\": 150, \"campos_completos\": 123}, calculez % complétude du CRM à l'aide de 100 × champs complets / champs obligatoires ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un champ complet peut contenir une donnée fausse.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le directeur demande de déclarer tout le pipeline comme engagement. Nouveau fait : On découvre que 4 opportunités n'ont aucun contact acheteur. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Checklist d'hygiène hebdomadaire » pour « Hygiène des données du CRM » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Hygiène des données du CRM » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 82.0,
+            "unit": "% complétude du CRM",
+            "limitations": "Un champ complet peut contenir une donnée fausse.",
+            "commonFailure": "recopier le montant souhaité par le vendeur",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p2",
+      "number": 2,
+      "title": "Prévision pondérée",
+      "difficulty": "opérationnel",
+      "caseFacts": "Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %.",
+      "caseConflict": "La finance demande un chiffre unique pour le trimestre.",
+      "scenarioShock": "Le taux historique de l'étape à 60 % s'avère être de 41 %.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 2 pour le niveau 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p2-u1",
+          "title": "Prévision pondérée par étape",
+          "objective": "Appliquer « Prévision pondérée par étape » au cas « Prévision pondérée » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "La valeur attendue additionne montant × probabilité calibrée de chaque étape. Dans « Prévision pondérée », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %. Conflit : La finance demande un chiffre unique pour le trimestre. Pour « Prévision pondérée par étape », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le taux historique de l'étape à 60 % s'avère être de 41 %. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"e1\": 1200000, \"e2\": 1500000, \"e3\": 1000000, \"e4\": 500000}. Formule : 0,10·e1 + 0,30·e2 + 0,60·e3 + 0,90·e4. Valeur de référence : 1620000.0 MXN prévision pondérée. Limite : Les probabilités doivent être calibrées sur votre propre historique. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Prévision pondérée par étape ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Feuille de prévision avec hypothèses » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : additionner tout le pipeline comme prévision. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 1 : Prévision pondérée par étape",
+              "Objectif : Appliquer « Prévision pondérée par étape » au cas « Prévision pondérée » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "e1": 1200000,
+              "e2": 1500000,
+              "e3": 1000000,
+              "e4": 500000
+            },
+            "formula": "0,10·e1 + 0,30·e2 + 0,60·e3 + 0,90·e4",
+            "expected": 1620000.0,
+            "unit": "MXN prévision pondérée",
+            "limitations": "Les probabilités doivent être calibrées sur votre propre historique.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Prévision pondérée par étape ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"e1\": 1200000, \"e2\": 1500000, \"e3\": 1000000, \"e4\": 500000}, calculez MXN prévision pondérée à l'aide de 0,10·e1 + 0,30·e2 + 0,60·e3 + 0,90·e4 ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Les probabilités doivent être calibrées sur votre propre historique.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La finance demande un chiffre unique pour le trimestre. Nouveau fait : Le taux historique de l'étape à 60 % s'avère être de 41 %. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Feuille de prévision avec hypothèses » pour « Prévision pondérée par étape » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Prévision pondérée par étape » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 1620000.0,
+            "unit": "MXN prévision pondérée",
+            "limitations": "Les probabilités doivent être calibrées sur votre propre historique.",
+            "commonFailure": "additionner tout le pipeline comme prévision",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p2-u2",
+          "title": "Calibration sur l'historique",
+          "objective": "Appliquer « Calibration sur l'historique » au cas « Prévision pondérée » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Comparez la probabilité supposée au taux réel de signature par étape et corrigez. Dans « Prévision pondérée », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %. Conflit : La finance demande un chiffre unique pour le trimestre. Pour « Calibration sur l'historique », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le taux historique de l'étape à 60 % s'avère être de 41 %. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"oportunidades_etapa\": 34, \"ganadas_etapa\": 14}. Formule : 100 × gagnées / opportunités de l'étape. Valeur de référence : 41.18 % taux historique de signature. Limite : Les petits échantillons produisent des taux instables. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Calibration sur l'historique ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Tableau de calibration par étape » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : utiliser les probabilités de l'éditeur du CRM sans validation. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 2 : Calibration sur l'historique",
+              "Objectif : Appliquer « Calibration sur l'historique » au cas « Prévision pondérée » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades_etapa": 34,
+              "ganadas_etapa": 14
+            },
+            "formula": "100 × gagnées / opportunités de l'étape",
+            "expected": 41.18,
+            "unit": "% taux historique de signature",
+            "limitations": "Les petits échantillons produisent des taux instables.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Calibration sur l'historique ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"oportunidades_etapa\": 34, \"ganadas_etapa\": 14}, calculez % taux historique de signature à l'aide de 100 × gagnées / opportunités de l'étape ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Les petits échantillons produisent des taux instables.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La finance demande un chiffre unique pour le trimestre. Nouveau fait : Le taux historique de l'étape à 60 % s'avère être de 41 %. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Tableau de calibration par étape » pour « Calibration sur l'historique » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Calibration sur l'historique » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 41.18,
+            "unit": "% taux historique de signature",
+            "limitations": "Les petits échantillons produisent des taux instables.",
+            "commonFailure": "utiliser les probabilités de l'éditeur du CRM sans validation",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p2-u3",
+          "title": "Une fourchette plutôt qu'un point",
+          "objective": "Appliquer « Une fourchette plutôt qu'un point » au cas « Prévision pondérée » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Communiquez les scénarios pessimiste, de base et optimiste avec les hypothèses qui les séparent. Dans « Prévision pondérée », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 2 : Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %. Conflit : La finance demande un chiffre unique pour le trimestre. Pour « Une fourchette plutôt qu'un point », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Le taux historique de l'étape à 60 % s'avère être de 41 %. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"pesimista\": 1150000, \"optimista\": 1900000}. Formule : optimiste − pessimiste. Valeur de référence : 750000 MXN largeur de la fourchette. Limite : Une fourchette large n'est pas une erreur si elle reflète une incertitude réelle. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Une fourchette plutôt qu'un point ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Prévision en trois scénarios » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : donner un chiffre exact sans incertitude. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 3 : Une fourchette plutôt qu'un point",
+              "Objectif : Appliquer « Une fourchette plutôt qu'un point » au cas « Prévision pondérée » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pesimista": 1150000,
+              "optimista": 1900000
+            },
+            "formula": "optimiste − pessimiste",
+            "expected": 750000,
+            "unit": "MXN largeur de la fourchette",
+            "limitations": "Une fourchette large n'est pas une erreur si elle reflète une incertitude réelle.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Étapes : 1,2 M à 10 %, 1,5 M à 30 %, 1,0 M à 60 % et 0,5 M à 90 %. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Une fourchette plutôt qu'un point ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"pesimista\": 1150000, \"optimista\": 1900000}, calculez MXN largeur de la fourchette à l'aide de optimiste − pessimiste ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Une fourchette large n'est pas une erreur si elle reflète une incertitude réelle.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : La finance demande un chiffre unique pour le trimestre. Nouveau fait : Le taux historique de l'étape à 60 % s'avère être de 41 %. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Prévision en trois scénarios » pour « Une fourchette plutôt qu'un point » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Une fourchette plutôt qu'un point » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 750000,
+            "unit": "MXN largeur de la fourchette",
+            "limitations": "Une fourchette large n'est pas une erreur si elle reflète une incertitude réelle.",
+            "commonFailure": "donner un chiffre exact sans incertitude",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p3",
+      "number": 3,
+      "title": "Couverture et conversion",
+      "difficulty": "analyse spécialisée",
+      "caseFacts": "Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %.",
+      "caseConflict": "Le manager exige une couverture de 3x avec des opportunités non qualifiées.",
+      "scenarioShock": "Un grand compte reporte sa décision au trimestre suivant.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 3 pour le niveau 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p3-u1",
+          "title": "Couverture du pipeline",
+          "objective": "Appliquer « Couverture du pipeline » au cas « Couverture et conversion » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "La couverture utile n'utilise que le pipeline qualifié et se compare à la conversion réelle. Dans « Couverture et conversion », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %. Conflit : Le manager exige une couverture de 3x avec des opportunités non qualifiées. Pour « Couverture du pipeline », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un grand compte reporte sa décision au trimestre suivant. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"pipeline_calificado\": 5000000, \"meta\": 2000000}. Formule : pipeline qualifié / objectif. Valeur de référence : 2.5 x couverture. Limite : Une couverture élevée avec une conversion faible reste un risque. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Couverture du pipeline ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Analyse de couverture hebdomadaire » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : gonfler la couverture avec des opportunités non qualifiées. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 1 : Couverture du pipeline",
+              "Objectif : Appliquer « Couverture du pipeline » au cas « Couverture et conversion » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pipeline_calificado": 5000000,
+              "meta": 2000000
+            },
+            "formula": "pipeline qualifié / objectif",
+            "expected": 2.5,
+            "unit": "x couverture",
+            "limitations": "Une couverture élevée avec une conversion faible reste un risque.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Couverture du pipeline ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"pipeline_calificado\": 5000000, \"meta\": 2000000}, calculez x couverture à l'aide de pipeline qualifié / objectif ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Une couverture élevée avec une conversion faible reste un risque.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le manager exige une couverture de 3x avec des opportunités non qualifiées. Nouveau fait : Un grand compte reporte sa décision au trimestre suivant. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Analyse de couverture hebdomadaire » pour « Couverture du pipeline » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Couverture du pipeline » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 2.5,
+            "unit": "x couverture",
+            "limitations": "Une couverture élevée avec une conversion faible reste un risque.",
+            "commonFailure": "gonfler la couverture avec des opportunités non qualifiées",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p3-u2",
+          "title": "Écart attendu",
+          "objective": "Appliquer « Écart attendu » au cas « Couverture et conversion » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Pipeline × conversion estime la signature ; la différence avec l'objectif est l'écart à gérer. Dans « Couverture et conversion », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %. Conflit : Le manager exige une couverture de 3x avec des opportunités non qualifiées. Pour « Écart attendu », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un grand compte reporte sa décision au trimestre suivant. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"pipeline_calificado\": 5000000, \"conversion_pct\": 28, \"meta\": 2000000}. Formule : objectif − pipeline × conversion / 100. Valeur de référence : 600000.0 MXN écart estimé. Limite : La conversion passée peut ne pas se répéter. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Écart attendu ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Plan de réduction de l'écart » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : supposer que la couverture garantit l'objectif. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 2 : Écart attendu",
+              "Objectif : Appliquer « Écart attendu » au cas « Couverture et conversion » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pipeline_calificado": 5000000,
+              "conversion_pct": 28,
+              "meta": 2000000
+            },
+            "formula": "objectif − pipeline × conversion / 100",
+            "expected": 600000.0,
+            "unit": "MXN écart estimé",
+            "limitations": "La conversion passée peut ne pas se répéter.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Écart attendu ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"pipeline_calificado\": 5000000, \"conversion_pct\": 28, \"meta\": 2000000}, calculez MXN écart estimé à l'aide de objectif − pipeline × conversion / 100 ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La conversion passée peut ne pas se répéter.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le manager exige une couverture de 3x avec des opportunités non qualifiées. Nouveau fait : Un grand compte reporte sa décision au trimestre suivant. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Plan de réduction de l'écart » pour « Écart attendu » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Écart attendu » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 600000.0,
+            "unit": "MXN écart estimé",
+            "limitations": "La conversion passée peut ne pas se répéter.",
+            "commonFailure": "supposer que la couverture garantit l'objectif",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p3-u3",
+          "title": "Concentration du risque",
+          "objective": "Appliquer « Concentration du risque » au cas « Couverture et conversion » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Si un compte pèse lourd dans la prévision, le scénario sans lui doit être présenté. Dans « Couverture et conversion », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 3 : Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %. Conflit : Le manager exige une couverture de 3x avec des opportunités non qualifiées. Pour « Concentration du risque », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un grand compte reporte sa décision au trimestre suivant. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"forecast_total\": 1400000, \"cuenta_mayor\": 520000}. Formule : 100 × plus grand compte / prévision totale. Valeur de référence : 37.14 % concentration. Limite : La concentration n'indique pas la probabilité de perte. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Concentration du risque ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Scénario sans le plus grand compte » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : cacher la dépendance à un compte. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 3 : Concentration du risque",
+              "Objectif : Appliquer « Concentration du risque » au cas « Couverture et conversion » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "forecast_total": 1400000,
+              "cuenta_mayor": 520000
+            },
+            "formula": "100 × plus grand compte / prévision totale",
+            "expected": 37.14,
+            "unit": "% concentration",
+            "limitations": "La concentration n'indique pas la probabilité de perte.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Objectif trimestriel de 2,0 M ; pipeline qualifié de 5,0 M ; conversion historique de 28 %. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Concentration du risque ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"forecast_total\": 1400000, \"cuenta_mayor\": 520000}, calculez % concentration à l'aide de 100 × plus grand compte / prévision totale ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La concentration n'indique pas la probabilité de perte.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le manager exige une couverture de 3x avec des opportunités non qualifiées. Nouveau fait : Un grand compte reporte sa décision au trimestre suivant. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Scénario sans le plus grand compte » pour « Concentration du risque » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Concentration du risque » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 37.14,
+            "unit": "% concentration",
+            "limitations": "La concentration n'indique pas la probabilité de perte.",
+            "commonFailure": "cacher la dépendance à un compte",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p4",
+      "number": 4,
+      "title": "Renouvellements et expansion dans la prévision",
+      "difficulty": "leadership",
+      "caseFacts": "Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M.",
+      "caseConflict": "Le commercial veut ajouter l'expansion à la prévision de renouvellement.",
+      "scenarioShock": "Un client en rouge demande de réduire 30 % des licences.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 4 pour le niveau 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p4-u1",
+          "title": "Prévision de renouvellement avec risque",
+          "objective": "Appliquer « Prévision de renouvellement avec risque » au cas « Renouvellements et expansion dans la prévision » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Séparez les renouvellements sains, à risque et en négociation, chacun avec sa propre probabilité. Dans « Renouvellements et expansion dans la prévision », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M. Conflit : Le commercial veut ajouter l'expansion à la prévision de renouvellement. Pour « Prévision de renouvellement avec risque », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un client en rouge demande de réduire 30 % des licences. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"renovaciones\": 3100000, \"en_riesgo\": 600000, \"prob_riesgo_pct\": 50}. Formule : renouvellements − à risque × (1 − probabilité / 100). Valeur de référence : 2800000.0 MXN renouvellement attendu. Limite : La probabilité de risque est une hypothèse révisable. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Prévision de renouvellement avec risque ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Prévision de renouvellement segmentée » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : supposer un renouvellement à 100 %. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 1 : Prévision de renouvellement avec risque",
+              "Objectif : Appliquer « Prévision de renouvellement avec risque » au cas « Renouvellements et expansion dans la prévision » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "renovaciones": 3100000,
+              "en_riesgo": 600000,
+              "prob_riesgo_pct": 50
+            },
+            "formula": "renouvellements − à risque × (1 − probabilité / 100)",
+            "expected": 2800000.0,
+            "unit": "MXN renouvellement attendu",
+            "limitations": "La probabilité de risque est une hypothèse révisable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Prévision de renouvellement avec risque ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"renovaciones\": 3100000, \"en_riesgo\": 600000, \"prob_riesgo_pct\": 50}, calculez MXN renouvellement attendu à l'aide de renouvellements − à risque × (1 − probabilité / 100) ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La probabilité de risque est une hypothèse révisable.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le commercial veut ajouter l'expansion à la prévision de renouvellement. Nouveau fait : Un client en rouge demande de réduire 30 % des licences. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Prévision de renouvellement segmentée » pour « Prévision de renouvellement avec risque » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Prévision de renouvellement avec risque » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 2800000.0,
+            "unit": "MXN renouvellement attendu",
+            "limitations": "La probabilité de risque est une hypothèse révisable.",
+            "commonFailure": "supposer un renouvellement à 100 %",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p4-u2",
+          "title": "Contraction anticipée",
+          "objective": "Appliquer « Contraction anticipée » au cas « Renouvellements et expansion dans la prévision » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Une contraction annoncée entre dans la prévision dès qu'il y a une preuve, pas à la signature. Dans « Renouvellements et expansion dans la prévision », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M. Conflit : Le commercial veut ajouter l'expansion à la prévision de renouvellement. Pour « Contraction anticipée », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un client en rouge demande de réduire 30 % des licences. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"contrato\": 400000, \"reduccion_pct\": 30}. Formule : contrat × réduction / 100. Valeur de référence : 120000.0 MXN contraction estimée. Limite : La négociation peut modifier le montant. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Contraction anticipée ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Note d'ajustement de la prévision » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : attendre la signature pour consigner la réduction. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 2 : Contraction anticipée",
+              "Objectif : Appliquer « Contraction anticipée » au cas « Renouvellements et expansion dans la prévision » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "contrato": 400000,
+              "reduccion_pct": 30
+            },
+            "formula": "contrat × réduction / 100",
+            "expected": 120000.0,
+            "unit": "MXN contraction estimée",
+            "limitations": "La négociation peut modifier le montant.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Contraction anticipée ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"contrato\": 400000, \"reduccion_pct\": 30}, calculez MXN contraction estimée à l'aide de contrat × réduction / 100 ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La négociation peut modifier le montant.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le commercial veut ajouter l'expansion à la prévision de renouvellement. Nouveau fait : Un client en rouge demande de réduire 30 % des licences. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Note d'ajustement de la prévision » pour « Contraction anticipée » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Contraction anticipée » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 120000.0,
+            "unit": "MXN contraction estimée",
+            "limitations": "La négociation peut modifier le montant.",
+            "commonFailure": "attendre la signature pour consigner la réduction",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p4-u3",
+          "title": "Expansion séparée",
+          "objective": "Appliquer « Expansion séparée » au cas « Renouvellements et expansion dans la prévision » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "L'expansion a sa propre ligne et ses propres critères ; elle ne compense pas les risques cachés. Dans « Renouvellements et expansion dans la prévision », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 4 : Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M. Conflit : Le commercial veut ajouter l'expansion à la prévision de renouvellement. Pour « Expansion séparée », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : Un client en rouge demande de réduire 30 % des licences. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"churn_estimado\": 300000, \"expansion\": 400000}. Formule : expansion − churn estimé. Valeur de référence : 100000 MXN net. Limite : Un net positif peut masquer la perte de clients. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Expansion séparée ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Pont de revenus brut et net » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : compenser l'expansion par le churn sans montrer les deux. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 3 : Expansion séparée",
+              "Objectif : Appliquer « Expansion séparée » au cas « Renouvellements et expansion dans la prévision » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "churn_estimado": 300000,
+              "expansion": 400000
+            },
+            "formula": "expansion − churn estimé",
+            "expected": 100000,
+            "unit": "MXN net",
+            "limitations": "Un net positif peut masquer la perte de clients.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Renouvellements de 3,1 M ; 0,6 M avec un health score rouge ; expansion estimée à 0,4 M. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Expansion séparée ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"churn_estimado\": 300000, \"expansion\": 400000}, calculez MXN net à l'aide de expansion − churn estimé ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Un net positif peut masquer la perte de clients.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Le commercial veut ajouter l'expansion à la prévision de renouvellement. Nouveau fait : Un client en rouge demande de réduire 30 % des licences. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Pont de revenus brut et net » pour « Expansion séparée » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Expansion séparée » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100000,
+            "unit": "MXN net",
+            "limitations": "Un net positif peut masquer la perte de clients.",
+            "commonFailure": "compenser l'expansion par le churn sans montrer les deux",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "forecast_pipeline-p5",
+      "number": 5,
+      "title": "Défense de la prévision devant la direction",
+      "difficulty": "défense de direction",
+      "caseFacts": "Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M.",
+      "caseConflict": "Pression pour avancer les dates de signature sans confirmation de l'acheteur.",
+      "scenarioShock": "L'acheteur de la plus grande opportunité confirme une date au trimestre suivant.",
+      "continuity": {
+        "carry": "Conserver l'hypothèse, l'indicateur, l'objection et la décision du niveau 5 pour le niveau 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "forecast_pipeline-p5-u1",
+          "title": "Précision historique de la prévision",
+          "objective": "Appliquer « Précision historique de la prévision » au cas « Défense de la prévision devant la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Mesurez l'erreur de vos prévisions précédentes avant de demander la confiance. Dans « Défense de la prévision devant la direction », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M. Conflit : Pression pour avancer les dates de signature sans confirmation de l'acheteur. Pour « Précision historique de la prévision », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : L'acheteur de la plus grande opportunité confirme une date au trimestre suivant. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"forecast\": 1600000, \"real\": 1360000}. Formule : 100 × |prévision − réel| / réel. Valeur de référence : 17.65 % erreur absolue. Limite : Une erreur faible peut être due à la chance sur un petit échantillon. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Précision historique de la prévision ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Rapport trimestriel de précision » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : ignorer les erreurs passées. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 1 : Précision historique de la prévision",
+              "Objectif : Appliquer « Précision historique de la prévision » au cas « Défense de la prévision devant la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "forecast": 1600000,
+              "real": 1360000
+            },
+            "formula": "100 × |prévision − réel| / réel",
+            "expected": 17.65,
+            "unit": "% erreur absolue",
+            "limitations": "Une erreur faible peut être due à la chance sur un petit échantillon.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Précision historique de la prévision ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"forecast\": 1600000, \"real\": 1360000}, calculez % erreur absolue à l'aide de 100 × |prévision − réel| / réel ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Une erreur faible peut être due à la chance sur un petit échantillon.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Pression pour avancer les dates de signature sans confirmation de l'acheteur. Nouveau fait : L'acheteur de la plus grande opportunité confirme une date au trimestre suivant. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Rapport trimestriel de précision » pour « Précision historique de la prévision » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Précision historique de la prévision » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 17.65,
+            "unit": "% erreur absolue",
+            "limitations": "Une erreur faible peut être due à la chance sur un petit échantillon.",
+            "commonFailure": "ignorer les erreurs passées",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p5-u2",
+          "title": "Engagement ou meilleur cas",
+          "objective": "Appliquer « Engagement ou meilleur cas » au cas « Défense de la prévision devant la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "L'engagement est ce que vous soutenez avec des preuves ; le meilleur cas est le possible sous hypothèses. Dans « Défense de la prévision devant la direction », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M. Conflit : Pression pour avancer les dates de signature sans confirmation de l'acheteur. Pour « Engagement ou meilleur cas », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : L'acheteur de la plus grande opportunité confirme une date au trimestre suivant. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"compromiso\": 1450000, \"meta\": 2000000}. Formule : 100 × engagement / objectif. Valeur de référence : 72.5 % de l'objectif engagé. Limite : Ne pas atteindre l'objectif n'autorise pas à modifier les données. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Engagement ou meilleur cas ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Déclaration de prévision signée » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : engager le meilleur cas sous la pression. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 2 : Engagement ou meilleur cas",
+              "Objectif : Appliquer « Engagement ou meilleur cas » au cas « Défense de la prévision devant la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "compromiso": 1450000,
+              "meta": 2000000
+            },
+            "formula": "100 × engagement / objectif",
+            "expected": 72.5,
+            "unit": "% de l'objectif engagé",
+            "limitations": "Ne pas atteindre l'objectif n'autorise pas à modifier les données.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Engagement ou meilleur cas ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"compromiso\": 1450000, \"meta\": 2000000}, calculez % de l'objectif engagé à l'aide de 100 × engagement / objectif ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : Ne pas atteindre l'objectif n'autorise pas à modifier les données.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Pression pour avancer les dates de signature sans confirmation de l'acheteur. Nouveau fait : L'acheteur de la plus grande opportunité confirme une date au trimestre suivant. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Déclaration de prévision signée » pour « Engagement ou meilleur cas » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Engagement ou meilleur cas » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 72.5,
+            "unit": "% de l'objectif engagé",
+            "limitations": "Ne pas atteindre l'objectif n'autorise pas à modifier les données.",
+            "commonFailure": "engager le meilleur cas sous la pression",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "forecast_pipeline-p5-u3",
+          "title": "Éthique et pression",
+          "objective": "Appliquer « Éthique et pression » au cas « Défense de la prévision devant la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+          "reading": {
+            "principle": "Avancer des dates sans l'acheteur fausse les décisions de toute l'entreprise. Dans « Défense de la prévision devant la direction », cette idée s'applique aux faits fictifs du dossier : la qualité se juge sur les preuves et les conséquences, non sur l'assurance de l'écriture, et elle est revue par une personne autre que l'auteur.",
+            "workedCase": "Dossier du niveau 5 : Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M. Conflit : Pression pour avancer les dates de signature sans confirmation de l'acheteur. Pour « Éthique et pression », séparez faits, hypothèses et preuves en attente ; proposez au moins deux voies distinctes avec coût et risque, et documentez ce que vous feriez si cette nouvelle information arrivait : L'acheteur de la plus grande opportunité confirme une date au trimestre suivant. Avant de choisir, expliquez quelle partie du problème vous maîtrisez depuis votre poste et laquelle nécessite un autre service ou un approbateur.",
+            "quantitativeReasoning": "Données synthétiques indépendantes : {\"oportunidades_movidas\": 6, \"con_confirmacion\": 2}. Formule : 100 × avec confirmation / déplacées. Valeur de référence : 33.33 % changements étayés. Limite : La confirmation doit être documentée. Indiquez la période, le dénominateur et la source ; le chiffre éclaire la décision mais ne la remplace pas.",
+            "procedure": "1. Définissez la question et le critère d'acceptation de « Éthique et pression ». 2. Listez quatre faits avec une source fictive et une date. 3. Formulez une hypothèse et une alternative. 4. Calculez l'indicateur en montrant la formule et le dénominateur. 5. Comparez trois options avec autorité, coût et risque résiduel. 6. Concevez un test positif et un test négatif. 7. Livrez « Journal des changements avec preuves » avec l'historique des versions. 8. Consignez quelle preuve changerait la décision et qui doit approuver la version finale, en séparant recommandation et autorisation.",
+            "misconception": "Erreur fréquente : déplacer des dates pour passer la revue. Il est également incorrect de traiter des données synthétiques comme réelles ou de confondre un chiffre avec une autorisation. Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+            "prerequisites": [
+              "Unité 3 : Éthique et pression",
+              "Objectif : Appliquer « Éthique et pression » au cas « Défense de la prévision devant la direction » avec des preuves vérifiables, un calcul reproductible et une décision dans les limites de l'autorité du poste.",
+              "Décision documentée du niveau précédent"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "oportunidades_movidas": 6,
+              "con_confirmacion": 2
+            },
+            "formula": "100 × avec confirmation / déplacées",
+            "expected": 33.33,
+            "unit": "% changements étayés",
+            "limitations": "La confirmation doit être documentée.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "forecast_pipeline-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Audit des preuves",
+              "task": "Clôture du trimestre : prévision de base de 1,45 M, objectif de 2,0 M ; la direction demande d'engager 2,0 M. Extrayez quatre faits, deux hypothèses concurrentes, deux sources manquantes et une donnée qui réfuterait votre lecture de « Éthique et pression ». Indiquez quelles données vous ne pouvez pas utiliser pour des raisons d'autorisation, et pourquoi.",
+              "required": [
+                "quatre faits",
+                "deux hypothèses",
+                "sources manquantes",
+                "donnée réfutante",
+                "autorisations"
+              ],
+              "minWords": 200,
+              "mode": "investigation",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Calcul avec limites",
+              "task": "Avec {\"oportunidades_movidas\": 6, \"con_confirmacion\": 2}, calculez % changements étayés à l'aide de 100 × avec confirmation / déplacées ; arrondissez à deux décimales, indiquez la période et expliquez trois conclusions que le chiffre ne permet PAS. Limite à considérer : La confirmation doit être documentée.",
+              "required": [
+                "formule",
+                "dénominateur",
+                "résultat",
+                "trois inférences invalides",
+                "vérification"
+              ],
+              "minWords": 200,
+              "mode": "calcul",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Décision face à des conditions changeantes",
+              "task": "Conflit : Pression pour avancer les dates de signature sans confirmation de l'acheteur. Nouveau fait : L'acheteur de la plus grande opportunité confirme une date au trimestre suivant. Concevez trois réponses incompatibles, comparez leurs effets à 7 et 30 jours, l'autorité requise et une condition de pause. Conservez votre décision précédente et expliquez ce que vous rouvrez.",
+              "required": [
+                "trois alternatives",
+                "deux horizons",
+                "autorité",
+                "condition de pause",
+                "historique"
+              ],
+              "minWords": 280,
+              "mode": "décisions enchaînées",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Livrable professionnel",
+              "task": "Rédigez « Journal des changements avec preuves » pour « Éthique et pression » avec les faits du dossier : incluez un responsable fonctionnel, une date, un indicateur, une exception et un test négatif qui rende un échec visible avant qu'il n'atteigne le client.",
+              "required": [
+                "livrable complet",
+                "responsable et date",
+                "indicateur",
+                "exception",
+                "test négatif"
+              ],
+              "minWords": 300,
+              "mode": "artefact",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "forecast_pipeline-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Défense face aux objections",
+              "task": "Défendez votre proposition sur « Éthique et pression » face à (a) celui qui paie, sur le coût ; (b) un auditeur, sur la qualité des données ; (c) une personne concernée, sur l'équité ou l'accessibilité. Indiquez ce que vous corrigez, ce que vous ne pouvez pas promettre et comment vous mesurerez l'efficacité.",
+              "required": [
+                "trois objections",
+                "critères de test",
+                "limites d'autorité",
+                "suivi",
+                "revue humaine"
+              ],
+              "minWords": 320,
+              "mode": "défense",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 33.33,
+            "unit": "% changements étayés",
+            "limitations": "La confirmation doit être documentée.",
+            "commonFailure": "déplacer des dates pour passer la revue",
+            "rubric": [
+              {
+                "name": "exactitude et sources",
+                "weight": 20
+              },
+              {
+                "name": "alternatives et causalité",
+                "weight": 20
+              },
+              {
+                "name": "calculs et limites d'inférence",
+                "weight": 20
+              },
+              {
+                "name": "éthique, autorisation et confidentialité",
+                "weight": 20
+              },
+              {
+                "name": "livrable et défense",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Ne pas déplacer d'étapes, de dates ou de montants sans preuve de l'acheteur, ni présenter un engagement comme probable.",
+              "fabrication de données ou de preuves",
+              "réponse de remplissage ou copiée",
+              "engagement hors de l'autorité"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}
