@@ -53,6 +53,12 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   assert.equal(runtime.route(), "academia");
   assert.equal(location.hash, "#academia");
   assert.equal(callbacks.lastFocused, "#content");
+  // The keyboard skip link #content may update the URL hash; it must not
+  // reset the selected module or any simulated operation.
+  location.hash = "#content";
+  callbacks["window:hashchange"]();
+  assert.equal(runtime.route(), "academia");
+  assert.equal(callbacks.lastFocused, "#content");
   location.hash = "#inicio";
   callbacks["window:popstate"]();
   assert.equal(runtime.route(), "inicio");
