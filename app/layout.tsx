@@ -26,6 +26,10 @@ import "./adaptive-workspace-mobile-20261023.css";
 import "./pr666-design.css";
 import "./mobile-layout-finance.css";
 import "./subtle-glass.css";
+import "./support-launcher.css";
+import "./skills-universe.css";
+import SupportLauncher from './components/support-launcher';
+import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
@@ -120,6 +124,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
         <VivoShell operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
+        <SupportLauncher contact={supportContact()} authenticated={Boolean(user)}/>
       </LanguageProvider>
       </body>
     </html>
