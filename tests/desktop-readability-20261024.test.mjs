@@ -42,3 +42,14 @@ test('authenticated desktop fills all four viewport edges, including Inicio',()=
   assert.match(css,/main\.wrap\.inicio-page\s*\{[^}]*width: 100%;/s);
   assert.match(css,/\[data-menu-density="compact"\]/);
 });
+
+
+test('desktop Inicio ends after its last widget without stacked bottom padding',()=>{
+  assert.match(css, /@media screen and \(min-width: 901px\)/);
+  assert.match(css, /html\[data-design="vivo"\] \.vivo-shell \.vivo-content main\.wrap\.inicio-page\s*\{\s*padding-bottom: 12px;/);
+  assert.match(css, /html\[data-design="vivo"\] \.vivo-content main\.inicio-page > \.inicio\s*\{\s*padding-bottom: 0;/);
+  assert.match(css, /\.gx-home > \.gx-details:last-child\s*\{[^}]*margin-bottom: 0;[^}]*padding-bottom: 0;/s);
+  assert.match(css, /\.gx-dashboard-widget\[data-widget-id="skills"\]:last-child\s*\{\s*grid-column: 1 \/ -1;/);
+  assert.match(css, /@media screen and \(min-width: 1100px\)/);
+  assert.ok(!css.includes('html[data-design="vivo"] body { padding-bottom: 0'), 'global body must not lose safe-area padding');
+});
