@@ -148,3 +148,28 @@ test("language level and AI recommendations are explicit, orientative and need h
   assert.equal(aiRecommendation(items, "sales", 85).path.id, "g");
   assert.equal(aiRecommendation(items, "sales", 30).cases, false);
 });
+
+test("uploads are typed by bytes and active PDFs are rejected", async () => {
+  const { sniffAsset, pdfIsSafe, assetName } = await import("../lib/eco/assets.ts");
+  const b = s => new TextEncoder().encode(s);
+  assert.equal(sniffAsset(b("%PDF-1.7\n")), "pdf");
+  assert.equal(sniffAsset(new Uint8Array([0xff, 0xd8, 0xff, 0xe0])), "image");
+  assert.equal(sniffAsset(b("RIFF....WEBPVP8 ")), "image");
+  assert.equal(sniffAsset(b("<html><script>")), null);
+  assert.equal(pdfIsSafe(b("%PDF-1.7\n1 0 obj<</Type/Catalog>>endobj\n%%EOF")), true);
+  assert.equal(pdfIsSafe(b("%PDF-1.7\n<</OpenAction<</S/JavaScript/JS(app.alert(1))>>>>\n%%EOF")), false);
+  assert.equal(pdfIsSafe(b("%PDF-1.7\n<</S/J#61vaScript>>\n%%EOF")), false);
+  assert.equal(pdfIsSafe(b("%PDF-1.7 truncated")), false);
+  assert.equal(assetName("../../etc/pa<ss>wd.pdf"), "....etcpasswd.pdf");
+});
+
+test("rich text parses into safe blocks without raw HTML or unsafe links", async () => {
+  const { parseRich } = await import("../lib/eco/rich-text.ts");
+  const a = "00000000-0000-4000-8000-000000000001";
+  const b = parseRich(`## Paso 1\nHola **mundo** y _calma_ con [guía](https://x.example.com/a)\n\n- uno\n- dos\n1. primero\n> Nota\n![Diagrama](asset:${a})\n[mal](javascript:alert(1)) <script>x</script>`);
+  assert.deepEqual(b.map(x => x.t), ["h2", "p", "ul", "ol", "quote", "img", "p"]);
+  assert.deepEqual(b[1].c.map(x => x.t), ["text", "b", "text", "i", "text", "a"]);
+  assert.equal(b[2].items.length, 2); assert.equal(b[5].asset, a);
+  assert.ok(b[6].c.every(x => x.t === "text"));
+  assert.match(b[6].c[0].v, /<script>/);
+});

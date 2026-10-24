@@ -1310,5 +1310,19 @@
   "diagnóstico pendiente": "diagnostic en attente",
   "práctica guiada": "pratique guidée",
   "fundamentos": "fondamentaux",
-  "casos avanzados": "cas avancés"
+  "casos avanzados": "cas avancés",
+  "Archivos": "Fichiers",
+  "KB": "Ko",
+  "Sin archivos.": "Aucun fichier.",
+  "Subir PDF o imagen (máx. 4 MB)": "Téléverser un PDF ou une image (4 Mo max.)",
+  "Las imágenes se convierten a WebP sin metadatos; los PDF con scripts, formularios o adjuntos se rechazan. Para video o audio usa un enlace https a tu proveedor.": "Les images sont converties en WebP sans métadonnées ; les PDF contenant des scripts, formulaires ou pièces jointes sont refusés. Pour la vidéo ou l'audio, utilisez un lien https vers votre fournisseur.",
+  "Viñeta": "Puce",
+  "Formato": "Mise en forme",
+  "Insertar imagen": "Insérer une image",
+  "Insertar imagen…": "Insérer une image…",
+  "Color de marca (hex, opcional)": "Couleur de marque (hex, facultatif)",
+  "#1f4f8f": "#1f4f8f",
+  "Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB.": "Fichier non autorisé : utilisez un PDF sans scripts ou une image de 4 Mo maximum.",
+  "Archivo agregado.": "Fichier ajouté.",
+  "Archivo eliminado.": "Fichier supprimé."
 }

@@ -1310,5 +1310,19 @@
   "diagnóstico pendiente",
   "práctica guiada",
   "fundamentos",
-  "casos avanzados"
+  "casos avanzados",
+  "Archivos",
+  "KB",
+  "Sin archivos.",
+  "Subir PDF o imagen (máx. 4 MB)",
+  "Las imágenes se convierten a WebP sin metadatos; los PDF con scripts, formularios o adjuntos se rechazan. Para video o audio usa un enlace https a tu proveedor.",
+  "Viñeta",
+  "Formato",
+  "Insertar imagen",
+  "Insertar imagen…",
+  "Color de marca (hex, opcional)",
+  "#1f4f8f",
+  "Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB.",
+  "Archivo agregado.",
+  "Archivo eliminado."
 ]

@@ -32,3 +32,10 @@
 .eco .eco-settings li{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center}
 @media(max-width:480px){.eco .grid2{grid-template-columns:1fr}.eco .eco-act{width:100%}.eco .eco-act .btn{width:100%}.eco h1{font-size:1.6rem}}
 @media(prefers-reduced-motion:reduce){.eco *{transition:none!important}}
+.eco[data-branded] h1{border-bottom:4px solid var(--eco-accent);padding-bottom:.25rem}
+.eco[data-branded] .eco-lead{border-left:4px solid var(--eco-accent);padding-left:.75rem}
+.eco .eco-body img{max-width:100%;height:auto;border-radius:8px}
+.eco .eco-body blockquote{margin:.75rem 0;padding:.5rem .75rem;border-left:4px solid var(--border,#d0d5dd)}
+.eco .eco-editor{display:grid;gap:.5rem}
+.eco .eco-editor .btn{min-height:44px}
+.eco .eco-preview{min-height:6rem}

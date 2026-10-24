@@ -33,9 +33,10 @@ try{
  create function codezero_private.can_edit_academy(p_org uuid,p_actor uuid) returns boolean language sql stable set search_path='' as $f$
   select exists(select 1 from public.organization_memberships m join public.profiles p on p.id=m.user_id join public.organizations o on o.id=m.organization_id
   where m.organization_id=p_org and m.user_id=p_actor and m.active and o.active and p.status='active' and (m.role in('owner','admin') or m.can_brand)) $f$;
+ create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); grant usage on schema storage to service_role; grant select on storage.buckets to service_role;
  create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
  grant select on all tables in schema public to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
- for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  await db.exec(`insert into auth.users values('${OWNER}'),('${EDITOR}'),('${MANAGER}'),('${LEARNER}'),('${PARTNER}'),('${OUTSIDER}');
  insert into public.profiles(id) select id from auth.users;
  insert into public.organizations values('${ORG}'),('${ORG2}');
@@ -195,6 +196,17 @@ try{
   const plan=await svc(`select manager_id from public.eco_launch_plans where user_id=$1`,[NEW]);assert.equal(plan[0].manager_id,MANAGER);
   assert.deepEqual(await one(`select public.eco_daily(now())`),{pulse:0,live:0,review:0,launch:0});
   assert.equal(await one(`select count(*)::int from public.ops_schedules where kind='eco.daily'`),1);
+ });
+ await check('assets: private bucket, editors only, path bound to the organization, visible only with the item',async()=>{
+  assert.deepEqual((await svc(`select public,allowed_mime_types from storage.buckets where id='eco-assets'`))[0],{public:false,allowed_mime_types:['application/pdf','image/webp']});
+  const sha='a'.repeat(64);
+  await rejected(()=>one(`select public.eco_add_asset($1,$2,$3,'x.pdf','application/pdf',10,$4,$5)`,[ORG,LEARNER,course,sha,`${ORG}/${id(801)}.pdf`]),'FORBIDDEN');
+  await rejected(()=>one(`select public.eco_add_asset($1,$2,$3,'x.pdf','application/pdf',10,$4,$5)`,[ORG,EDITOR,course,sha,`${ORG2}/${id(802)}.pdf`]),'INVALID_ITEM');
+  const asset=await one(`select public.eco_add_asset($1,$2,$3,'Guía.pdf','application/pdf',10,$4,$5)`,[ORG,EDITOR,course,sha,`${ORG}/${id(803)}.pdf`]);
+  assert.equal((await as('authenticated',LEARNER,()=>q(`select id from public.eco_assets where id=$1`,[asset]))).length,1);
+  assert.equal((await as('authenticated',OUTSIDER,()=>q(`select id from public.eco_assets where id=$1`,[asset]))).length,0);
+  assert.equal((await as('authenticated',PARTNER,()=>q(`select id from public.eco_assets where id=$1`,[asset]))).length,0);
+  assert.equal(await one(`select public.eco_remove_asset($1,$2,$3)`,[ORG,EDITOR,asset]),`${ORG}/${id(803)}.pdf`);
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');

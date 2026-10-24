@@ -35,6 +35,9 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   module==='guilds'?c.admin.from('eco_posts').select('id,parent_id,author_id,title,body,resource_url,state,created_at').eq('guild_id',item.id).order('created_at',{ascending:true}).limit(300):Promise.resolve({data:[]}),
   module==='guilds'?c.admin.from('eco_guild_members').select('user_id,role').eq('guild_id',item.id):Promise.resolve({data:[]}),
   item.prerequisites.length?c.admin.from('eco_items').select('id,title,module_key').in('id',item.prerequisites).eq('organization_id',org):Promise.resolve({data:[]})]);
+ const assets=(await c.admin.from('eco_assets').select('id,name,mime,bytes').eq('item_id',item.id).eq('organization_id',org).order('created_at')).data??[];
+ const parentAccent=item.parent_id?((await c.admin.from('eco_items').select('content').eq('id',item.parent_id).eq('organization_id',org).maybeSingle()).data?.content as {accent?:string}|undefined)?.accent:undefined;
+ const accent=(content as {accent?:string}).accent??parentAccent;
  const visibleChildren=(children.data??[]).filter(ch=>c.editor||ch.state==='published');
  const myGuildRole=(guildMembers.data??[]).find(m=>m.user_id===c.user.id)?.role;
  const moderator=c.editor||myGuildRole==='moderator';
@@ -45,7 +48,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
  const editable=c.editor&&item.state!=='retired';
  const parents=c.editor&&q.edit?(await ecoItems(c,module)).filter(i=>!['lesson','micro','session','template','guild','case','scenario'].includes(i.kind)):[];
 
- return <LocalizedContent><main className="wrap eco eco-item" data-module={module}>
+ return <LocalizedContent><main className="wrap eco eco-item" data-module={module} data-branded={accent?'true':undefined} style={accent&&/^#[0-9a-f]{6}$/.test(accent)?{['--eco-accent' as string]:accent}:undefined}>
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={base}>{info.name.es}</Link></nav>
   <span className="pill">{KIND_LABELS[item.kind]}{c.editor?' · '+STATE_LABELS[item.state as ItemState]:''}{item.version?' · versión '+item.version:''}</span>
   <h1>{item.title}</h1>{item.summary&&<p className="eco-lead">{item.summary}</p>}
@@ -69,13 +72,13 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
    {startsPast&&<p className="muted">La sesión ya ocurrió.</p>}
   </section>}
 
-  {module==='pulse'&&published?<section className="card eco-pulse-card"><Body text={content.body??''}/>
+  {module==='pulse'&&published?<section className="card eco-pulse-card"><Body text={content.body??''} org={org}/>
    {content.question&&(content.options??[]).length>0&&<form method="post" action="/api/teams/eco"><fieldset><legend>{content.question}</legend>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="pulse_answer"/><input type="hidden" name="module" value="pulse"/><input type="hidden" name="item_id" value={item.id}/>
     {(content.options??[]).map((o,i)=><label className="eco-option" key={i}><input type="radio" name="option" value={i} required/> {o}</label>)}
     <button className="btn" type="submit">Responder</button></fieldset></form>}
    {!content.question&&<div className="eco-row" aria-label="¿Qué tan bien lo recordaste?">{[['Lo olvidé','1'],['Me costó','3'],['Fácil','5']].map(([l,v])=><Act key={v} org={org} action="pulse_review" module="pulse" item={item.id} extra={{quality:v}} label={l} secondary={v!=='5'}/>)}</div>}
-  </section>:module!=='live'&&content.body?<section className="card"><Body text={content.body}/></section>:module==='live'&&content.body?<section className="card"><h2>Materiales</h2><Body text={content.body}/></section>:null}
+  </section>:module!=='live'&&content.body?<section className="card"><Body text={content.body} org={org}/></section>:module==='live'&&content.body?<section className="card"><h2>Materiales</h2><Body text={content.body} org={org}/></section>:null}
 
   {rubric.length>0&&<section className="card eco-rubric"><h2>Criterios de evaluación</h2><p className="muted">Una persona responsable revisa tu entrega con estos criterios. No hay calificación automática.</p>
    <table><thead><tr><th scope="col">Criterio</th><th scope="col">Puntos</th><th scope="col">Qué se espera</th></tr></thead><tbody>{rubric.map(r=><tr key={r.name}><td>{r.name}</td><td>{r.max}</td><td>{r.descriptor}</td></tr>)}</tbody></table></section>}
@@ -92,6 +95,15 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
    {c.modules.find(m=>m.key==='offline')?.enabled&&module!=='live'&&<Act org={org} action="offline_grant" module={module} item={item.id} label="Disponible sin conexión" secondary/>}
   </section>}
 
+  {(assets.length>0||c.editor)&&<section className="card eco-assets" aria-label="Archivos"><h2>Archivos</h2>
+   {assets.length?<ul className="eco-list">{assets.map(a=><li key={a.id}><a href={`/api/teams/eco/assets?organization_id=${org}&asset_id=${a.id}`}>{a.name}</a> <span className="muted">{a.mime==='application/pdf'?'PDF':'Imagen'} · {Math.max(1,Math.round(a.bytes/1024))} KB</span>
+    {c.editor&&<form method="post" action="/api/teams/eco/assets" className="eco-act"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/><input type="hidden" name="action" value="remove"/><input type="hidden" name="asset_id" value={a.id}/><button className="btn secondary" type="submit">Quitar</button></form>}</li>)}</ul>
+    :<p className="muted">Sin archivos.</p>}
+   {c.editor&&item.state!=='retired'&&<form method="post" action="/api/teams/eco/assets" encType="multipart/form-data" className="eco-inline">
+    <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/>
+    <label>Subir PDF o imagen (máx. 4 MB)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required/></label>
+    <p className="muted">Las imágenes se convierten a WebP sin metadatos; los PDF con scripts, formularios o adjuntos se rechazan. Para video o audio usa un enlace https a tu proveedor.</p>
+    <button className="btn secondary" type="submit">Subir</button></form>}</section>}
   {visibleChildren.length>0&&<section className="card"><h2>Contenido</h2><ul className="eco-list">{visibleChildren.map(ch=><li key={ch.id}><Link prefetch={false} href={`${base}/${ch.id}`}>{KIND_LABELS[ch.kind]}: {ch.title}</Link>{c.editor&&ch.state!=='published'&&<span className="pill"> {STATE_LABELS[ch.state as ItemState]}</span>}</li>)}</ul></section>}
 
   {module==='guilds'&&published&&<section className="card eco-guild" aria-label="Conversación">
@@ -165,7 +177,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     {module==='knowledge'&&published&&c.modules.find(m=>m.key==='studio')?.enabled&&<Act org={org} action="convert" module={module} item={item.id} label="Convertir en lección de Studio" secondary/>}
     {item.state!=='retired'&&<Act org={org} action="retire" module={module} item={item.id} label="Retirar" secondary/>}
    </div>
-   {editable&&q.edit&&<ItemForm org={org} module={module} kind={item.kind} kinds={info.kinds} item={item} parents={parents} teams={await orgTeams(c)}/>}
+   {editable&&q.edit&&<ItemForm org={org} module={module} kind={item.kind} kinds={info.kinds} item={item} parents={parents} teams={await orgTeams(c)} assets={assets}/>}
    {(versions.data??[]).length>0&&<details><summary>Historial de versiones</summary><ul>{(versions.data??[]).map(v=><li key={v.version}>Versión {v.version} · {new Date(v.published_at).toLocaleString('es-MX')} · publicó {name.get(v.published_by)??'—'}{v.approved_by?' · aprobó '+(name.get(v.approved_by)??'—'):''}</li>)}</ul></details>}
   </section>}
   <p><Link className="btn secondary" href={base}>Volver</Link></p>

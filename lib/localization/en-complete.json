@@ -1310,5 +1310,19 @@
   "diagnóstico pendiente": "diagnostic pending",
   "práctica guiada": "guided practice",
   "fundamentos": "fundamentals",
-  "casos avanzados": "advanced cases"
+  "casos avanzados": "advanced cases",
+  "Archivos": "Files",
+  "KB": "KB",
+  "Sin archivos.": "No files.",
+  "Subir PDF o imagen (máx. 4 MB)": "Upload a PDF or image (max. 4 MB)",
+  "Las imágenes se convierten a WebP sin metadatos; los PDF con scripts, formularios o adjuntos se rechazan. Para video o audio usa un enlace https a tu proveedor.": "Images are converted to WebP without metadata; PDFs with scripts, forms or attachments are rejected. For video or audio, use an https link to your provider.",
+  "Viñeta": "Bullet",
+  "Formato": "Formatting",
+  "Insertar imagen": "Insert image",
+  "Insertar imagen…": "Insert image…",
+  "Color de marca (hex, opcional)": "Brand color (hex, optional)",
+  "#1f4f8f": "#1f4f8f",
+  "Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB.": "File not allowed: use a PDF without scripts or an image up to 4 MB.",
+  "Archivo agregado.": "File added.",
+  "Archivo eliminado.": "File removed."
 }

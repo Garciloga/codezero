@@ -1,12 +1,14 @@
 import type {ReactNode} from 'react';
 import {ERROR_LABELS,KIND_LABELS,launchTasksToText,type LaunchTask,type ModuleKey,type RubricCriterion} from '../../../../lib/eco/ecosystem';
 import type {EcoItem} from '../../../../lib/eco/server';
+import RichBody from './rich-body';
+import RichEditor from './rich-editor';
 
 const DONE:Record<string,string>={save:'Guardado.',publish:'Publicado.',submit:'Enviado a revisión.',approve:'Aprobado y publicado.',reject:'Devuelto a borrador.',retire:'Retirado.',
  assign:'Asignación registrada.',progress:'Avance guardado.',grade:'Calificación guardada.',review:'Repaso registrado.',prefs:'Preferencias guardadas.',register:'Inscripción registrada.',
  cancel:'Inscripción cancelada.',attendance:'Asistencia registrada.',portal:'Portal actualizado.',launch:'Plan de incorporación creado.',task:'Tarea actualizada.',guild_join:'Te uniste a la comunidad.',
  guild_leave:'Saliste de la comunidad.',guild_add:'Persona agregada.',post:'Publicado en la comunidad.',report:'Gracias, el reporte llegó a moderación.',moderate:'Moderación aplicada.',
- offline:'Disponible sin conexión por 14 días.',starter:'Contenido inicial instalado como borrador.',enabled:'Módulo activado.',auto:'Autoasignación actualizada.',disabled:'Módulo desactivado.'};
+ offline:'Disponible sin conexión por 14 días.',starter:'Contenido inicial instalado como borrador.',enabled:'Módulo activado.',auto:'Autoasignación actualizada.',asset:'Archivo agregado.',asset_removed:'Archivo eliminado.',disabled:'Módulo desactivado.'};
 
 export function Flash({q}:{q:{done?:string;error?:string;result?:string}}){
  return <>{q.done&&<p role="status" className="eco-flash">{DONE[q.done]??'Listo.'}{q.done==='register'&&q.result==='waitlisted'?' Quedaste en lista de espera.':''}{q.done==='assign'&&q.result?` Personas avisadas: ${q.result}.`:''}{q.result==='SERVER_VALIDATION_REQUIRED'?' Este contenido requiere validación en el servidor.':''}</p>}
@@ -24,7 +26,7 @@ export function Act({org,action,module,item,label,extra,secondary,children}:{org
 
 const local=(iso:string|null)=>iso?new Date(iso).toISOString().slice(0,16):'';
 /** Formulario único de creación/edición; los campos visibles dependen del módulo. */
-export function ItemForm({org,module,kind,kinds,item,parents,teams}:{org:string;module:ModuleKey;kind:string;kinds:readonly string[];item?:EcoItem|null;parents:EcoItem[];teams:{id:string;name:string}[]}){
+export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[]}:{org:string;module:ModuleKey;kind:string;kinds:readonly string[];item?:EcoItem|null;parents:EcoItem[];teams:{id:string;name:string}[];assets?:{id:string;name:string;mime:string}[]}){
  const c=(item?.content??{}) as {body?:string;question?:string;options?:string[];answer?:number;tasks?:LaunchTask[];rubric?:RubricCriterion[];visibility?:string;high_integrity?:boolean;offline_allowed?:boolean;language?:string};
  return <form method="post" action="/api/teams/eco" className="card eco-form">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="save"/><input type="hidden" name="module" value={module}/>
@@ -32,7 +34,8 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams}:{org:string;
   <label>Tipo<select name="kind" defaultValue={item?.kind??kind} required>{kinds.map(k=><option key={k} value={k}>{KIND_LABELS[k]??k}</option>)}</select></label>
   <label>Título<input name="title" required minLength={3} maxLength={200} defaultValue={item?.title}/></label>
   <label>Resumen<textarea name="summary" maxLength={2000} rows={2} defaultValue={item?.summary}/></label>
-  {module!=='pulse'&&<label>Contenido<textarea name="body" rows={8} maxLength={60000} defaultValue={c.body}/></label>}
+  {module!=='pulse'&&<RichEditor name="body" label="Contenido" defaultValue={c.body} org={org} assets={assets}/>}
+  {(module==='studio'||module==='partner')&&['academy','program','portal'].includes(item?.kind??kind)&&<label>Color de marca (hex, opcional)<input name="accent" pattern="#[0-9a-fA-F]{6}" placeholder="#1f4f8f" defaultValue={(c as {accent?:string}).accent??''}/></label>}
   {parents.length>0&&<label>Pertenece a<select name="parent_id" defaultValue={item?.parent_id??''}><option value="">— Ninguno —</option>{parents.filter(p=>p.id!==item?.id).map(p=><option key={p.id} value={p.id}>{KIND_LABELS[p.kind]}: {p.title}</option>)}</select></label>}
   {module==='pulse'&&<><label>Microlección (máx. 90 segundos de lectura)<textarea name="body" rows={4} maxLength={1500} defaultValue={c.body}/></label>
    <label>Pregunta de repaso<input name="question" maxLength={500} defaultValue={c.question}/></label>
@@ -63,6 +66,4 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams}:{org:string;
  </form>;
 }
 
-export function Body({text}:{text:string}){
- return <div className="eco-body">{text.split(/\n{2,}/).map((p,i)=><p key={i}>{p.split('\n').map((l,j)=><span key={j}>{j>0&&<br/>}{l}</span>)}</p>)}</div>;
-}
+export function Body({text,org}:{text:string;org?:string}){return <RichBody text={text} org={org}/>;}
