@@ -1,3 +1,4 @@
+import {DASHBOARD_WIDGET_LABELS as WIDGETS} from '../../lib/localization/dashboard-widget-labels';
 import ReadingResume from "../components/reading-resume";
 import './inicio.css';
 import Link from 'next/link';
@@ -26,6 +27,9 @@ import type {HomeFilters,HomeInsights} from '../../lib/home-insights';
 import EvidencePanel from './evidence-panel';
 import {competencyProfile} from '../../lib/competency-matrix';
 import ActivationReturn from '../components/activation-return';
+import {learningDashboardSnapshot,dashboardCompetencySummary} from '../../lib/dashboard-learning';
+import {loadDashboardCourses} from '../../lib/dashboard-courses-server';
+import {LearningMetrics,RecentLearning,PublishedCourseSummary} from './learning-widgets';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -86,14 +90,20 @@ export default async function Inicio({searchParams}: PageProps) {
       studentData(user.id, orgId, firstName, hello, dateLabel),
       loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters),
     ]);
-    content = <><StudentHome translate={translate} data={data} evidence={<><ReadingResume userId={user.id}/><EvidencePanel data={insight} view="alumno" filters={filters} base={base} locale={pageLocale}/></>}/></>;
+    content = <><StudentHome translate={translate} data={data} evidence={<><ReadingResume userId={user.id}/><EvidencePanel accountKey={user.id} data={insight} view="alumno" filters={filters} base={base} locale={pageLocale} extraWidgets={[
+      ...(data.academic===undefined?[]:[
+        {id:'academic',title:WIDGETS.academic,content:<LearningMetrics data={data.academic}/>},
+        {id:'recent',title:WIDGETS.recent,content:<RecentLearning data={data.academic} locale={pageLocale}/>},
+      ]),
+      ...(data.courses?[{id:'courses',title:WIDGETS.courses,content:<PublishedCourseSummary data={data.courses}/>}]:[]),
+    ]}/></>}/></>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
     const insight=team?await loadHomeInsights(orgId,'team',team.people.filter(p=>p.user_id!==user.id).map(p=>({...p,learning_position_key:null})),filters):null;
     const people = team&&insight ? toTeamPeople(team.people.filter(p => p.user_id !== user.id),insight) : [];
     // If access or reading fails, show the shared unavailable state, not a fictitious empty team.
     content = team ? (
-      <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} evidence={insight?<EvidencePanel data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/>
+      <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/>
     ) : null;
   } else if (view === 'empresa' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin']), null);
@@ -111,7 +121,7 @@ export default async function Inicio({searchParams}: PageProps) {
     }, {state: 'unavailable', contract: null});
     // A read failure or revoked role is not an organization with zero employees.
     content = team ? (
-      <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} evidence={insight?<EvidencePanel data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/>
+      <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/>
     ) : null;
   } else if (view === 'admin') {
     const allowed = await optional(async () => {
@@ -161,7 +171,7 @@ async function studentData(userId: string, orgId: string | null, name: string, h
   const supabase = await createServerSupabase();
   const {locale} = await localeContext();
   const training = roleTrainingEnabled();
-  const [state, profile, notices, portfolio, certificates] = await Promise.all([
+    const [state, profile, rawNotices, portfolio, certificates, courses] = await Promise.all([
     training ? optional(() => positionState(orgId), null) : Promise.resolve(null),
     optional(async () => (await supabase.from('profiles').select('learning_position_key').eq('id', userId).maybeSingle()).data, null),
     optional(loadNotices, null),
@@ -175,8 +185,11 @@ async function studentData(userId: string, orgId: string | null, name: string, h
       if (error) throw error;
       return count ?? 0;
     }, null),
+    loadDashboardCourses(),
   ]);
 
+  // Partial notice sources cannot prove an unread total. The full center retains its own diagnostics.
+  const notices=rawNotices?.unavailable.length?null:rawNotices;
   const program = positionProgram(state?.position ?? profile?.learning_position_key);
   let position: StudentHomeData['position'] = null;
   if (program) {
@@ -199,8 +212,9 @@ async function studentData(userId: string, orgId: string | null, name: string, h
   const trainingData=state?.person??(training?await optional(()=>trainingPerson(userId,orgId),null):null);
   const summary=trainingData?competencyProfile(trainingData.evidence.filter(e=>e.review_source!=='self'),trainingData.profile):null;
   const competencies = summary?.competencies.map(c => ({name: c.name, level: c.level, expected: c.expected, count: c.count})) ?? [];
-  const strengths = summary?.strengths.map(c => ({name: c.name, level: c.level})) ?? [];
-  const gaps = summary?.gaps.filter(c => c.expected !== null&&c.count>=3).map(c => ({name: c.name, level: c.level, expected: c.expected as number})) ?? [];
+  const measured=dashboardCompetencySummary(summary?.competencies??null);
+  const strengths = measured?.strengths ?? [];
+  const gaps = measured?.gaps ?? [];
   const unread = (notices?.notices ?? []).filter(n => !n.read);
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '');
 
@@ -222,6 +236,9 @@ async function studentData(userId: string, orgId: string | null, name: string, h
     certificates,
     roadmap: roadmapItems().slice(0, 4).map(r => r.label),
     learningUnavailable:state===null,
+    academic:training?learningDashboardSnapshot(program,state&&program?state.progress[program.key]:null,state?.submissions??[],state?.person.evidence??[],locale,orgId):undefined,
+    courses,
+    evidenceUnavailable:summary===null,
   };
 }
 

@@ -55,8 +55,8 @@ function matches(row, column, expression) {
 }
 const RESERVED = new Set(['select', 'order', 'limit', 'offset', 'or', 'and', 'on_conflict', 'columns']);
 
-export function createSupabaseFixture({ log = () => {} } = {}) {
-  const tables = seed();
+export function createSupabaseFixture({ log = () => {}, extraTables = {}, rpcResult } = {}) {
+  const tables = {...seed(),...extraTables};
   const sessions = new Map(); // access token -> persona key
   const refresh = new Map(); // refresh token -> persona key
   const unknown = new Set();
@@ -107,8 +107,9 @@ export function createSupabaseFixture({ log = () => {} } = {}) {
     return send(res, 401, { message: 'Synthetic anonymous session' });
   }
   async function rpc(req, res, name) {
-    await body(req);
+    const input=await body(req);
     if (name === 'consume_api_rate_limit') return send(res, 200, { allowed: true, count: 1, limit: 10, retry_after_seconds: 0 });
+    const result=rpcResult?.(name,input);if(result!==undefined)return send(res,200,result);
     unknown.add('rpc:' + name);
     return send(res, 200, null);
   }

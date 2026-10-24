@@ -8,6 +8,14 @@ const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fisca
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ // F8 tables integrated from Zona; classification does not claim they exist in the production snapshot.
+ {match:/^public\.notification_email_preferences$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.notification_email_templates$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.notification_email_outbox$/,c:{domain:'operations',pii:'personal',role:'queue',retention:'Calendario de retención pendiente de aprobación; no se activa borrado automático'}},
+ {match:/^public\.notification_email_(events|receipts)$/,c:{domain:'operations',pii:'personal',role:'log',retention:'Calendario de retención pendiente de aprobación; vinculadas al trabajo de correo'}},
+ {match:/^public\.notification_email_(daily_quota|quota_reservations)$/,c:{domain:'operations',pii:'personal',role:'derived',retention:'Calendario de retención pendiente de aprobación (F8)'}},
+ {match:/^public\.notification_email_suppressions$/,c:{domain:'operations',pii:'personal',role:'truth',retention:'Mientras exista la cuenta o hasta remediación auditada; nunca se borra por volver a consentir'}},
+
  {match:/^public\.internal_work_items$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(profiles|user_preferences|notice_preferences|notice_read_states|user_inbox_notifications)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.(platform_staff|platform_staff_role_grants|platform_permission_overrides|owner_support_sessions)$|^codezero_private\.(platform_owner|organization_access)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.audit}},

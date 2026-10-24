@@ -1,0 +1,16 @@
+✔ evidence decoder: valid PNG/JPEG/WebP are normalized without metadata (22.726438ms)
+✔ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (193.920339ms)
+✔ ticket route compensates confirmed RPC failure (29.562331ms)
+✔ ticket route compensates thrown transport failure without leaking an orphan (15.421013ms)
+✔ ticket route reconciles uncertain commit before deleting its screenshot (15.66367ms)
+✔ ticket route preserves evidence on failed reconciliation and reports unavailable (14.329055ms)
+✔ ticket route handles failed compensating deletion without unhandled rejection (12.846111ms)
+✔ expired/absent route session cannot upload or call the privileged RPC (13.580452ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.946822

@@ -9,7 +9,8 @@ const dashboard=file('../app/bi/[organizationId]/bi-dashboard.tsx');
 test('BI prevents numeric snapshot deltas when either cutoff is stale',()=>{
  assert.match(source,/kind==='snapshot'&&current\.asOfDay!==to\?'stale_current'/);
  assert.match(source,/kind==='snapshot'&&prior\.asOfDay!==bounds\.previousTo\?'stale_previous'/);
- assert.match(source,/calculated=comparisonStatus==='valid'/);
+ assert.match(source,/calculated=comparisonStatus==='valid'\?preciseChangePercent/);
+ assert.match(source,/const changePct=calculated;/);
  assert.match(declarations,/previousCoveredDays:number/);
  assert.match(declarations,/previousAsOfDay:string\|null/);
 });

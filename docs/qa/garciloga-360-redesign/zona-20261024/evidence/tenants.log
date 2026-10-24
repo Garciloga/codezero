@@ -1,0 +1,22 @@
+PostgreSQL PostgreSQL 18.3 (PGlite 0.5.8) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit
+PASS operator is not silently enrolled; responsible is the only initial member
+PASS exact capacity includes pending invitations; replay cannot consume another seat
+PASS reactivation cannot overbook; accepting a reserved invitation converts exactly one seat
+PASS delegated employee can invite only own permitted team, never elevate roles
+PASS teams are isolated; explicit viewer can see two teams without reciprocal access
+PASS same user joins a second company; identity and cupo remain company-specific
+PASS contract limits cannot be edited by company owner; reductions cannot eject occupied seats
+PASS expired contracts reject invitations; revoked grants invalidate pending acceptance
+PASS mail claims serialize retries and refuse unknown responses beyond the provider idempotency window
+PASS brand remains private to company; editing is independently delegated
+PASS company plan gives the exact existing limits, never stacks across teams or subscriptions
+PASS messages respect company/team channels, replay deduplicates, and moderation clears text
+PASS aggregate visits have no client read/write grants and count validated pages only
+PASS deactivation revokes company tables and private images without relying on the page gate
+PASS the sole platform owner cannot be duplicated, reassigned, disabled or deleted
+PASS platform owner cannot join a company; operator identifiers are unreadable through the company API
+PASS only the platform owner assigns manual learner access and company admins cannot call it
+PASS a seat order cannot create a company before payment and cannot grant fewer than five seats
+PASS paid seats create one company, consume one responsible seat and replay without duplicates
+PASS exact capacity survives invite acceptance and nonpayment revokes the purchased entitlement
+PASS 20 company access/capacity PostgreSQL groups

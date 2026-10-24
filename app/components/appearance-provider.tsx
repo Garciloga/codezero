@@ -18,9 +18,6 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       const dark = resolveDarkMode(preference.mode, media.matches, new Date().getHours());
       const root = document.documentElement;
       root.dataset.appearance = dark ? "dark" : "light";
-      // Native/browser chrome should never stay light after choosing a dark palette.
-      const chromeColor = dark ? "#0B1512" : "#F6F5F0"; // Executive canvas
-      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content",chromeColor));
       const colors = preference.colors?.[dark ? "dark" : "light"] ?? {};
       root.dataset.customPalette = Object.keys(colors).length ? "true" : "false";
       root.dataset.accent = preference.accent;
@@ -35,6 +32,8 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       root.style.setProperty("--vivo-positive-text", readableForeground(colors.positive ?? (dark ? "#73D5BF" : "#0B7567")));
       root.style.setProperty("--user-accent", accent);
       root.style.setProperty("--user-accent-foreground", colors["button-text"] ?? readableForeground(accent));
+      const chromeColor = getComputedStyle(root).getPropertyValue("--vivo-bg").trim() || (dark ? "#0B1512" : "#F6F5F0");
+      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content",chromeColor));
     }
     apply();
     const onPreference = (event: Event) => {

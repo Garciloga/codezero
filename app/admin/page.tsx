@@ -348,9 +348,3 @@ export default async function Admin({ searchParams }: PageProps) {
     </main></LocalizedContent>
   );
 }
-
-
-
-
-
-

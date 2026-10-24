@@ -1,0 +1,15 @@
+{
+  "name": "garciloga-visual-preview",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "stage:demo": "node scripts/stage-demo.mjs",
+    "build": "next build",
+    "vercel-build": "next build"
+  },
+  "dependencies": {
+    "next": "16.3.8",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}

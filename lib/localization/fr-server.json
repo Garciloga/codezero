@@ -3031,6 +3031,14 @@
   "Legal": "Mentions légales",
   "Aprender · Aplicar · Crecer": "Apprendre · Appliquer · Grandir",
   "Novedades": "Nouveautés",
+  "Demostración · Datos ficticios": "Démo · Données fictives",
+  "Explora Garciloga por dentro": "Découvrez Garciloga de l’intérieur",
+  "Recorre la interfaz de los módulos en desarrollo sin registrarte. Todas las acciones son simuladas, no se guardan datos y no se procesan pagos ni se envían correos.": "Parcourez l’interface des modules en cours de développement sans vous inscrire. Toutes les actions sont simulées : aucune donnée n’est enregistrée, aucun paiement n’est traité et aucun e-mail n’est envoyé.",
+  "Recorrer seis módulos": "Explorer six modules",
+  "Abrir Experience Center": "Ouvrir Experience Center",
+  "Muestra visual, no disponibilidad comercial de las funciones.": "Aperçu visuel uniquement ; ces fonctionnalités ne sont pas encore disponibles à la vente.",
+  "Ir directamente a un nivel": "Accéder directement à un niveau",
+  "Ver hoja de ruta": "Voir la feuille de route",
   "Activación de cuentas": "Activation des comptes",
   "Errores del servidor": "Erreurs du serveur",
   "Conciliación de pagos": "Rapprochement des paiements",
@@ -3883,5 +3891,9 @@
   "Se ajustó el menú para navegar sin desplazar el contenido, así como controles, superficies y legibilidad en pantallas pequeñas. La app Android permanece en pruebas privadas, no en tiendas.": "Le menu a été ajusté pour naviguer sans décaler le contenu, ainsi que les commandes, les surfaces et la lisibilité sur petits écrans. L’application Android reste en test privé, pas dans les boutiques.",
   "Histórico": "Historique",
   "Ideas de desarrollo profesional y GRC": "Pistes de développement professionnel et GRC",
-  "Se exploraron mapas de carrera, procesos y contenido de GRC. El material avanzado de GRC sigue en preparación y no se presenta como un curso acreditado disponible.": "Des cartes de carrière, des processus et du contenu GRC ont été explorés. Le contenu GRC avancé est encore en préparation et n’est pas présenté comme un cours accrédité disponible."
+  "Se exploraron mapas de carrera, procesos y contenido de GRC. El material avanzado de GRC sigue en preparación y no se presenta como un curso acreditado disponible.": "Des cartes de carrière, des processus et du contenu GRC ont été explorés. Le contenu GRC avancé est encore en préparation et n’est pas présenté comme un cours accrédité disponible.",
+  "Calendario de retención pendiente de aprobación; no se activa borrado automático": "Calendrier de conservation en attente de validation ; la suppression automatique est désactivée",
+  "Calendario de retención pendiente de aprobación; vinculadas al trabajo de correo": "Calendrier de conservation en attente de validation ; liés à la tâche de courrier",
+  "Calendario de retención pendiente de aprobación (F8)": "Calendrier de conservation en attente de validation (F8)",
+  "Mientras exista la cuenta o hasta remediación auditada; nunca se borra por volver a consentir": "Tant que le compte existe ou jusqu’à une remédiation auditée ; jamais supprimé par un nouveau consentement"
 }

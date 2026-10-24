@@ -1,8 +1,16 @@
 # Garciloga Android · Código fuente
 
+## Estado verificado · Garciloga 360° · ciclo 6 · 24 octubre 2026
+
+El código de PR #220 ya está fusionado en main; eso no acredita una nueva publicación de Android. En este ciclo se adapta la **web compartida**, sin cambiar Kotlin, permisos, dominio o versión nativa. No requiere un APK nuevo por sí solo, pero su compatibilidad física sigue pendiente. No se declara un despliegue web ni una app actualizada en teléfonos.
+
+`node scripts/mobile-build-readiness.mjs` (desde la raíz) informa requisitos sin compilar ni publicar. En el entorno actual: Java disponible; faltan Wrapper JAR verificado, Android SDK 36/build-tools y adb. El intento `./gradlew :app:assembleDebug :app:lintDebug --offline --no-daemon` se detiene por ausencia del JAR; **no se generó APK**. Instalar requisitos siguiendo las instrucciones existentes y repetir compilación/lint, luego aceptación física.
+
+La adaptación de teclado, formularios, orientación y áreas seguras se comparte con iOS en [SHARED-VIEWPORT.md](../SHARED-VIEWPORT.md). La web no solicita permisos nativos ni cambia el cálculo de progreso. Los estados históricos de las secciones siguientes se conservan como antecedentes y no sustituyen esta comprobación actual.
+
 ## Integración móvil 1.2.0 · PR #220 · 23 octubre 2026
 
-**Este código está integrado en un PR de borrador, no publicado.** Android 1.2.0 (`versionCode=9`, push FCM opcional y widget privado; antes 1.1.1) e integra sin fusionar a `main` los cambios compatibles de los PR #153 y #185.
+**Antecedente del PR #220, hoy fusionado; no equivale a publicación de una versión.** Android 1.2.0 (`versionCode=9`, push FCM opcional y widget privado; antes 1.1.1) e integra sin fusionar a `main` los cambios compatibles de los PR #153 y #185.
 
 - **Marca oficial:** recursos vectoriales para icono y splash, y logotipo vectorial adicional conservado en `res/drawable/brand_wordmark.xml`.
 - **Herramientas nativas bajo demanda:** desde la ruta autenticada `/mobile`, el usuario puede abrir Buscar en la página, Imprimir/Guardar PDF, Compartir, Abrir Descargas y Mantener encendido. La implementación reutiliza `NativeTools.kt` del PR #153, pero **no muestra una barra fija de 48dp**, para conservar espacio visible en teléfonos pequeños.

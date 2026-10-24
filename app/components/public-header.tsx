@@ -15,6 +15,7 @@ const links = [
   { label: "Para empresas", href: "/companies" },
   { label: "Buscar trabajo", href: "/buscar-trabajo" },
   { label: "Precios", href: "/pricing" },
+  { label: "Descargas", href: "/descargas" },
   { label: "Próximamente", href: "/roadmap" },
   { label: "Novedades", href: "/news" },
   { label: "Preguntas", href: "/faq" },

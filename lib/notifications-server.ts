@@ -4,6 +4,8 @@ import {createAdminSupabase} from './admin';
 import {RELEASE_NOTES} from './release-notes';
 import {WEEKLY_CASES,WEEKLY_CASE_SEEDS,publishedWeeklyCases} from './weekly-cases';
 import type {Notice,NoticeType} from './notification-types';
+/** Sources mix UTC, -06:00 offsets and milliseconds; compare instants, not strings. Unparseable dates sort last. */
+export function noticeInstant(at:string){const t=Date.parse(at);return Number.isFinite(t)?t:0;}
 /** Event content is read with the user's RLS client. Never copy message or submission bodies. */
 export async function loadNotices(){
  const s=await workspaceUser();if(!s)return null;const cutoff=new Date(Date.now()-90*86400000).toISOString(),events:Omit<Notice,'read'>[]=[];
@@ -45,6 +47,5 @@ export async function loadNotices(){
  for(const n of results[9].data??[])add('inbox:'+n.id,n.category as NoticeType,n.title,n.href,n.created_at);
  for(const n of RELEASE_NOTES)if(n.date>=cutoff.slice(0,10))add('news:'+n.id,'news',n.title,'/news',n.date+'T00:00:00Z');
  const disabled=results[7].data?.disabled_types??[],read=new Set((results[6].data??[]).map(r=>r.event_key));
- const notices=events.filter(e=>!disabled.includes(e.type)).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,150).map(e=>({...e,read:read.has(e.id)}));return {session:s,notices,disabled,unavailable};
+ const notices=events.filter(e=>!disabled.includes(e.type)).sort((a,b)=>noticeInstant(b.at)-noticeInstant(a.at)).slice(0,150).map(e=>({...e,read:read.has(e.id)}));return {session:s,notices,disabled,unavailable};
 }
-

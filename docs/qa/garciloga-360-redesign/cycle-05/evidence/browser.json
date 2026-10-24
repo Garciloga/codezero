@@ -1,0 +1,41 @@
+{
+  "scope": "Synthetic Auth; actual local PGlite attempt RPC and own-row RLS; not remote Supabase or physical mobile devices",
+  "results": [
+    {
+      "name": "lost response retries the same payload once and rewinding never creates another stored attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "restarting creates a distinct saved run and own history is isolated by real local RLS",
+      "status": "PASS"
+    },
+    {
+      "name": "case journey, lazy depth view, keyboard and mobile layout at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "case journey, lazy depth view, keyboard and mobile layout at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "case journey, lazy depth view, keyboard and mobile layout at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "case journey, lazy depth view, keyboard and mobile layout at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "case journey, lazy depth view, keyboard and mobile layout at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "history source failure is honest and does not block practice",
+      "status": "PASS"
+    },
+    {
+      "name": "server ignores forged user and score and rejects malformed and foreign-origin requests",
+      "status": "PASS"
+    }
+  ]
+}

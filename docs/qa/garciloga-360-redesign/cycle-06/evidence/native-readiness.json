@@ -1,0 +1,23 @@
+{
+  "scope": "Prerequisites only; no compilation, signing or device validation",
+  "android": {
+    "state": "blocked",
+    "missing": [
+      "Gradle Wrapper JAR verificado",
+      "Android SDK 36 y build-tools (ANDROID_SDK_ROOT/ANDROID_HOME)"
+    ],
+    "next": "cd mobile/android && ./gradlew :app:assembleDebug :app:lintDebug --no-daemon",
+    "physicalDevice": "adb unavailable; physical acceptance pending"
+  },
+  "ios": {
+    "state": "blocked",
+    "missing": [
+      "macOS",
+      "xcodebuild",
+      "xcodegen",
+      "xcrun"
+    ],
+    "next": "bash mobile/ios/build-ios.sh",
+    "signing": "Not inspected; required separately for a device/archive"
+  }
+}

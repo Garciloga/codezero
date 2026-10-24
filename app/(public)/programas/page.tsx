@@ -6,16 +6,30 @@ import published from "../../../lib/position-curricula/published.json";
 import {POSITION_PROGRAMS,positionProgramTotals} from "../../../lib/position-curriculum";
 import {PUBLIC_PROGRAM_GUIDE} from "../../../lib/public-program-guide";
 import LocalizedContent from "../../components/localization/server";
+import PublicProgramExplorer from "../../components/public-program-explorer";
 import {translatedMetadata} from "../../../lib/localization/metadata";
 import {publicMetadata} from "../../../lib/public-metadata";
 import {publicDiagnosticEnabled} from "../../../lib/public-diagnostic";
+const searchTermsByPosition: Record<string,string> = {
+  customer_success: "éxito del cliente retención cs sucesso cliente réussite client",
+  onboarding: "incorporación implementación bienvenida integração integração accueil intégration",
+  account_manager: "gestión de cuentas clientes comercial ventas contas comptes account",
+  customer_support: "atención al cliente soporte ayuda tickets suporte assistência assistance service client",
+  tech_support_l3: "soporte técnico incidencias helpdesk suporte técnico assistência technique assistance technique",
+  key_account_manager: "cuentas estratégicas cartera kam contas estratégicas comptes stratégiques",
+  product_specialist: "producto especialización produto produit",
+  project_manager: "proyectos planificación coordinación projetos projets planification",
+  manager_team_lead: "gerencia liderazgo supervisión equipo liderança gestão liderança leadership direction encadrement",
+};
 export async function generateMetadata(){return translatedMetadata(publicMetadata("Programas profesionales por puesto","Nueve temarios detallados: competencias, procesos, proyectos y requisitos de aprendizaje.","/programas"));}
 export default async function ProgramsIndex(){
  const {locale}=await localeContext();
+ const programs=published.map(item=>({...item,...positionProgramTotals(POSITION_PROGRAMS[item.key]),searchTerms:searchTermsByPosition[item.key]??""}));
  return <LocalizedContent><main className="wrap editorial-page program-catalog">
  <header className="editorial-hero"><span className="pill">9 temarios profesionales consultables</span><h1>Descubre qué aprenderás en cada puesto</h1><p className="editorial-lead">Customer Success, Onboarding, Soporte, Gestión de Cuentas, Producto, Proyectos y Liderazgo. Explora los temas, la estructura de las lecciones y los proyectos antes de decidir por dónde empezar.</p><div className="public-actions"><Link className="btn accent" href="/ruta">Encontrar mi ruta</Link><Link className="btn secondary" href="/como-funciona">Cómo se aprende</Link></div><p className="editorial-disclaimer">Temario público no equivale a curso totalmente certificado: la revisión editorial y la disponibilidad de actividades varían por programa y plan.</p></header>
  <p className="program-beta-notice" role="note">{curriculumCopy[locale].languageBeta}</p>
  {publicDiagnosticEnabled()&&<p className="program-diagnostic-link"><Link href="/diagnostico">¿No sabes por dónde empezar? Consulta el diagnóstico inicial disponible.</Link></p>}
+ <PublicProgramExplorer programs={programs} locale={locale}/>
  <section className="editorial-section"><div className="editorial-heading"><h2>Los nueve programas, con sus contenidos reales</h2><p>Los niveles, lecciones, exámenes y proyectos se cuentan directamente desde el currículo del repositorio, no desde cifras de marketing.</p></div>
  <div className="editorial-program-grid">{published.map(entry=>{const p=POSITION_PROGRAMS[entry.key],n=positionProgramTotals(p),guide=PUBLIC_PROGRAM_GUIDE[entry.key];return <article className="card editorial-program" key={entry.key}>
  <p className="public-eyebrow">{guide.area}</p><h3>{entry.title}</h3><p>{guide.goal}</p><div className="editorial-stat-row"><span><strong>{n.levels}</strong> niveles</span><span><strong>{n.lessons}</strong> lecciones</span><span><strong>{n.projects}</strong> proyectos</span></div>

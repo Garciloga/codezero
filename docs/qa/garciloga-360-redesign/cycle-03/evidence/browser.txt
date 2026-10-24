@@ -1,0 +1,10 @@
+PASS published course is created and approved through existing local editorial flow
+PASS student widgets, actual DOM order, visibility and reload at 320px
+PASS student widgets, actual DOM order, visibility and reload at 360px
+PASS student widgets, actual DOM order, visibility and reload at 390px
+PASS student widgets, actual DOM order, visibility and reload at 412px
+PASS student widgets, actual DOM order, visibility and reload at 1280px
+PASS same browser keeps layouts separate when accounts change
+PASS company and manager views retain their own scope; employee URL cannot grant company access
+PASS an explicit read updates only that account course widget
+PASS partial errors stay visible when all widgets are hidden and retry preserves filters

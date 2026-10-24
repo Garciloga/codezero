@@ -23,6 +23,19 @@ export default async function Home() {
       </div>
       <ProductWalkthrough/>
     </section>
+    <section className="public-section card" aria-labelledby="downloads-title">
+      <span className="pill">GARCILOGA EN MÓVIL</span>
+      <h2 id="downloads-title">Descarga nuestra aplicación</h2>
+      <p>Preparamos la descarga directa del APK para Android y los enlaces oficiales a Google Play y App Store. Consulta la disponibilidad verificada en un solo lugar.</p>
+      <Link className="btn secondary" href="/descargas">Ver opciones de descarga</Link>
+    </section>
+    <section className="public-section card visual-demo-entry" aria-labelledby="visual-demo-heading">
+      <span className="pill">Demostración · Datos ficticios</span>
+      <h2 id="visual-demo-heading">Explora Garciloga por dentro</h2>
+      <p className="muted">Recorre la interfaz de los módulos en desarrollo sin registrarte. Todas las acciones son simuladas, no se guardan datos y no se procesan pagos ni se envían correos.</p>
+      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/recorrido/index.html">Recorrer seis módulos</Link><Link prefetch={false} className="btn secondary" href="/experience-center/index.html">Abrir Experience Center</Link></div>
+      <p className="muted">Muestra visual, no disponibilidad comercial de las funciones.</p>
+    </section>
     <ProductOverview/><ProductPillars/>
     <section className="public-section grid grid2"><article className="card"><p className="public-eyebrow">Antes</p><h2>Contenido suelto, progreso difícil de explicar</h2><p>Cursos aislados, evidencias dispersas y postulaciones sin seguimiento hacen difícil decidir qué reforzar y cuál es el siguiente paso.</p></article><article className="card"><p className="public-eyebrow">Con Garciloga</p><h2>Una ruta con práctica y contexto</h2><p>Conecta puesto, casos, entregables y progreso. Los equipos revisan evidencias con permisos; tu búsqueda laboral se organiza en su propio módulo.</p></article></section>
     <section className="public-section public-value-section"><h2>Qué es Garciloga y para qué sirve</h2><p className="muted">Garciloga 360° es una suite SaaS modular de desarrollo del talento y competencias profesionales: conecta la formación por puesto con la evaluación práctica, las evidencias de aprendizaje y el seguimiento de personas y equipos.</p><div className="grid grid3"><article className="card"><span className="public-step-number">01</span><h3>Aprende según tu puesto</h3><p>Explora nueve programas y diagnostica qué necesitas reforzar. No es necesario estudiar programación.</p></article><article className="card"><span className="public-step-number">02</span><h3>Demuestra cómo decides</h3><p>Practica casos, explica tu razonamiento y entrega evidencias. La dificultad aumenta con cada nivel.</p></article><article className="card"><span className="public-step-number">03</span><h3>Crece con evidencia</h3><p>Recibe retroalimentación y seguimiento de competencias. Los líderes ven el desarrollo dentro de sus permisos.</p></article></div></section>

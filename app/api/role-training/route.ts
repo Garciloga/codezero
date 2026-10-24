@@ -1,4 +1,6 @@
 import {boundedForm} from '../../../lib/bounded-form';
+import {createHash} from 'node:crypto';
+import {queueNotificationEmail} from '../../../lib/notification-email-server';
 import {roleTrainingEnabled,roleTrainingSession,trainingPerson} from '../../../lib/role-training-server';
 import {trustedWorkspaceMutation,isUuid} from '../../../lib/workspace-sandbox';
 import {createAdminSupabase} from '../../../lib/admin';
@@ -63,6 +65,15 @@ export async function POST(req:Request){
  }else return new Response(null,{status:400});
  if(error&&['INSUFFICIENT_REVIEWERS','FLOW_PRIORITY_CONFLICT'].some(code=>error.message?.includes(code)))return Response.json({error:'APPROVAL_CONFIG_BLOCKED',detail:'Tu manager debe ajustar la prioridad del flujo o el mínimo de revisores disponibles antes de enviar.'},{status:409});
  if(error)return Response.json({error:'TRAINING_SAVE_FAILED',detail:'Revisa permisos, fecha, rúbrica o conflicto de versión.'},{status:409});
+ // Queue only after a successful, server-authorized learning assignment.
+ if((action==='weekly_assign'||action==='reinforce')&&org){
+  const recipient=String(f.get('user_id')??'');
+  const dedupe='assignment:'+createHash('sha256').update(JSON.stringify([
+   org,recipient,action,String(f.get('due_at')??''),String(f.get('activity')??''),
+   f.getAll('units').map(String).sort()
+  ])).digest('hex').slice(0,32);
+  try{await queueNotificationEmail(recipient,'assignment',dedupe,{organizationId:org});}catch{/* optional email */}
+ }
  const destination=action==='reinforce'?`/teams/${org}/person/${String(f.get('user_id'))}`:'/role-training';
  return Response.redirect(new URL(destination+'?result='+(action==='diploma'?'diploma':'saved')+(destination==='/role-training'&&org?'&organization_id='+org:'')+(destination==='/role-training'&&PROFESSIONAL_ROUTES.some(r=>r.key===f.get('route'))?'&route='+String(f.get('route')):''),req.url),303);
 }

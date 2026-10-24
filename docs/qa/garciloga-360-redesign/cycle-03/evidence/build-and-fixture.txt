@@ -1,0 +1,411 @@
+(node:27575) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27587) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/dashboard-widget-labels.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  en: {
+    before: 622182,
+    common: 8535,
+    public: 182608,
+    focus: 144189,
+    learning: 211893,
+    teams: 191773,
+    internal: 153130,
+    admin: 163003,
+    help: 100199
+  },
+  pt: {
+    before: 648753,
+    common: 8986,
+    public: 189258,
+    focus: 149007,
+    learning: 220017,
+    teams: 199589,
+    internal: 159097,
+    admin: 169785,
+    help: 103776
+  },
+  fr: {
+    before: 677866,
+    common: 9345,
+    public: 196572,
+    focus: 154341,
+    learning: 228638,
+    teams: 208245,
+    internal: 164502,
+    admin: 176304,
+    help: 107095
+  }
+}
+▲ Next.js 16.4.2 (Turbopack)
+✓ Running next.config.ts took 62ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.8s
+  Running TypeScript ...
+  Finished TypeScript in 8.3s ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/214) ...
+  Generating static pages using 2 workers (53/214) 
+  Generating static pages using 2 workers (106/214) 
+  Generating static pages using 2 workers (160/214) 
+✓ Generating static pages using 2 workers (214/214) in 537ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /.well-known/apple-app-site-association
+├ ƒ /.well-known/assetlinks.json
+├ ƒ /.well-known/security.txt
+├ ƒ /about
+├ ƒ /admin
+├ ƒ /admin/activation
+├ ƒ /admin/assessments-pilot
+├ ƒ /admin/beta
+├ ƒ /admin/clients
+├ ƒ /admin/clients/[organizationId]
+├ ƒ /admin/companies
+├ ƒ /admin/companies/[organizationId]/invite
+├ ƒ /admin/companies/setup
+├ ƒ /admin/crm
+├ ƒ /admin/curriculum
+├ ƒ /admin/curriculum/drafts
+├ ƒ /admin/curriculum/drafts/expanded
+├ ƒ /admin/curriculum/drafts/next-20261011
+├ ƒ /admin/curriculum/drafts/practices
+├ ƒ /admin/curriculum/drafts/professional-needs-20261011
+├ ƒ /admin/curriculum/reviews
+├ ƒ /admin/curriculum/reviews/export
+├ ƒ /admin/demo
+├ ƒ /admin/marketing/news-drafts
+├ ƒ /admin/metrics
+├ ƒ /admin/operations
+├ ƒ /admin/operations/files
+├ ƒ /admin/operations/monitoring
+├ ƒ /admin/social
+├ ƒ /admin/usage
+├ ƒ /api/addon-waitlist
+├ ƒ /api/admin/beta
+├ ƒ /api/admin/crm
+├ ƒ /api/admin/curriculum/reviews
+├ ƒ /api/admin/operations/files
+├ ƒ /api/admin/operations/monitoring
+├ ƒ /api/admin/owner-self-reset
+├ ƒ /api/admin/projects/review
+├ ƒ /api/admin/support/tickets/update
+├ ƒ /api/admin/users/become
+├ ƒ /api/admin/users/create
+├ ƒ /api/admin/users/delete
+├ ƒ /api/admin/users/invite
+├ ƒ /api/admin/users/reset-progress
+├ ƒ /api/admin/users/return
+├ ƒ /api/admin/users/update
+├ ƒ /api/ai/checkout
+├ ƒ /api/ai/tutor
+├ ƒ /api/ai/tutor/internal-preview
+├ ƒ /api/auth/activate
+├ ƒ /api/auth/login
+├ ƒ /api/auth/signout
+├ ƒ /api/beta
+├ ƒ /api/bi/[organizationId]/export
+├ ƒ /api/certificates/share
+├ ƒ /api/clients/core
+├ ƒ /api/clients/export
+├ ƒ /api/community
+├ ƒ /api/company/[organizationId]/brand
+├ ƒ /api/company/manage
+├ ƒ /api/company/messages
+├ ƒ /api/company/setup
+├ ƒ /api/courses/read
+├ ƒ /api/cron/bi-refresh
+├ ƒ /api/cron/company-invitations
+├ ƒ /api/cron/company-lifecycle
+├ ƒ /api/cron/finance
+├ ƒ /api/cron/monitoring
+├ ƒ /api/cron/operations
+├ ƒ /api/cron/ops
+├ ƒ /api/cron/private-files
+├ ƒ /api/customer-success
+├ ƒ /api/customer-success/review
+├ ƒ /api/decisions/step
+├ ƒ /api/decisions/submit
+├ ƒ /api/development-plan
+├ ƒ /api/diplomas/[level]/pdf
+├ ƒ /api/diplomas/issue
+├ ƒ /api/exams/submit
+├ ƒ /api/exercises/submit
+├ ƒ /api/health
+├ ƒ /api/internal/academic/courses
+├ ƒ /api/internal/academic/workshops
+├ ƒ /api/internal/career-lab
+├ ƒ /api/internal/finance/alerts
+├ ƒ /api/internal/finance/cfdi
+├ ƒ /api/internal/finance/documents
+├ ƒ /api/internal/finance/documents/[id]
+├ ƒ /api/internal/finance/entries
+├ ƒ /api/internal/finance/finops
+├ ƒ /api/internal/finance/finops/export
+├ ƒ /api/internal/finance/obligations
+├ ƒ /api/internal/finance/stripe
+├ ƒ /api/internal/operations
+├ ƒ /api/internal/staff
+├ ƒ /api/internal/workspaces/[module]
+├ ƒ /api/learn/draft-decision
+├ ƒ /api/lessons/checkpoint
+├ ƒ /api/lessons/complete
+├ ƒ /api/locale
+├ ƒ /api/localization/section
+├ ƒ /api/mentoring
+├ ƒ /api/metrics/visit
+├ ƒ /api/mobile/devices
+├ ƒ /api/mobile/evidence
+├ ƒ /api/mobile/evidence/[id]
+├ ƒ /api/mobile/push
+├ ƒ /api/mobile/sync
+├ ƒ /api/mobile/widget
+├ ƒ /api/mobile/widget-token
+├ ƒ /api/news/read
+├ ƒ /api/notifications
+├ ƒ /api/onboarding/milestone
+├ ƒ /api/opportunities
+├ ƒ /api/opportunities/checkout
+├ ƒ /api/opportunities/discover
+├ ƒ /api/portfolio
+├ ƒ /api/positions
+├ ƒ /api/practice-progress
+├ ƒ /api/practice-review
+├ ƒ /api/preferences
+├ ƒ /api/profile/export
+├ ƒ /api/profile/photo
+├ ƒ /api/profile/update
+├ ƒ /api/projects/submit
+├ ƒ /api/role-training
+├ ƒ /api/role-training/approval-flow
+├ ƒ /api/role-training/mixed
+├ ƒ /api/role-training/review
+├ ƒ /api/simulator/attempt
+├ ƒ /api/stripe/checkout
+├ ƒ /api/stripe/portal
+├ ƒ /api/stripe/seats
+├ ƒ /api/stripe/webhook
+├ ƒ /api/support/feedback
+├ ƒ /api/support/suggestions
+├ ƒ /api/support/tickets
+├ ƒ /api/support/tickets/[id]/evidence
+├ ƒ /api/support/tickets/[id]/reply
+├ ƒ /api/teams/[organizationId]/departures
+├ ƒ /api/teams/[organizationId]/evaluation
+├ ƒ /api/teams/[organizationId]/import
+├ ƒ /api/teams/[organizationId]/import/staging
+├ ƒ /api/teams/[organizationId]/import/template
+├ ƒ /api/teams/[organizationId]/monthly
+├ ƒ /api/teams/[organizationId]/people
+├ ƒ /api/teams/[organizationId]/report
+├ ƒ /api/teams/[organizationId]/seats
+├ ƒ /api/teams/academy
+├ ƒ /api/teams/accept
+├ ƒ /api/teams/api-keys
+├ ƒ /api/teams/course-assign
+├ ƒ /api/teams/course-assignments
+├ ƒ /api/teams/course-decision-review
+├ ƒ /api/teams/credentials
+├ ƒ /api/teams/feedback
+├ ƒ /api/teams/impact
+├ ƒ /api/teams/manage
+├ ƒ /api/teams/password
+├ ƒ /api/teams/playbooks
+├ ƒ /api/teams/succession
+├ ƒ /api/teams/training-plans
+├ ƒ /api/teams/weekly-league
+├ ƒ /api/tool-labs/attempt
+├ ƒ /api/tutor-preview
+├ ƒ /api/usage
+├ ƒ /api/v1/assignments
+├ ƒ /api/webhooks/resend
+├ ƒ /api/workshops
+├ ○ /apple-icon.png
+├ ƒ /auth/invite
+├ ƒ /beta
+├ ƒ /bi/[organizationId]
+├ ƒ /buscar-trabajo
+├ ƒ /certificate
+├ ƒ /certificates
+├ ƒ /checkout
+├ ƒ /community
+├ ƒ /community/[postId]
+├ ƒ /como-funciona
+├ ƒ /companies
+├ ƒ /competencies
+├ ƒ /contact
+├ ƒ /courses
+├ ƒ /courses/[slug]
+├ ƒ /customer-success
+├ ƒ /customer-success/review
+├ ƒ /dashboard
+├ ƒ /decisions
+├ ƒ /descargas
+├ ƒ /descargas/android.apk
+├ ƒ /diagnostico
+├ ƒ /diferenciadores
+├ ƒ /diferenciadores/escenarios
+├ ƒ /diplomas/[level]
+├ ƒ /employment-kit
+├ ƒ /experience-preview
+├ ƒ /faq
+├ ƒ /growth
+├ ƒ /growth/mobility
+├ ƒ /guides/companies
+├ ƒ /help
+├ ƒ /help/suggestions
+├ ƒ /help/tickets
+├ ƒ /help/tickets/[id]
+├ ○ /icon.svg
+├ ƒ /inicio
+├ ƒ /install
+├ ƒ /internal
+├ ƒ /internal/[module]
+├ ƒ /internal/academic/courses
+├ ƒ /internal/academic/courses/[id]
+├ ƒ /internal/academic/workshops
+├ ƒ /internal/career-lab
+├ ƒ /internal/command-center
+├ ƒ /internal/enterprise-lab
+├ ƒ /internal/finance
+├ ƒ /internal/finance/alerts
+├ ƒ /internal/finance/cfdi
+├ ƒ /internal/finance/finops
+├ ƒ /internal/finance/planning
+├ ƒ /internal/finance/stripe
+├ ƒ /internal/operations
+├ ƒ /internal/team
+├ ƒ /leadership
+├ ƒ /learn/[level]
+├ ƒ /learn/[level]/[lesson]
+├ ƒ /learn/[level]/exam
+├ ƒ /learn/[level]/project
+├ ƒ /learn/draft-progress
+├ ƒ /login
+├ ○ /manifest.webmanifest
+├ ƒ /mentoring
+├ ƒ /mobile
+├ ƒ /modular-preview
+├ ƒ /modules
+├ ƒ /news
+├ ƒ /notifications
+├ ƒ /offline
+├ ƒ /oportunidades
+├ ƒ /pasaporte
+├ ƒ /portfolio
+├ ƒ /portfolio/share/[token]
+├ ƒ /positions
+├ ƒ /practicar
+├ ƒ /practice
+├ ƒ /practice-preview
+├ ƒ /pricing
+├ ƒ /privacy
+├ ƒ /profile
+├ ƒ /programas
+├ ƒ /programas/[position]
+├ ƒ /refunds
+├ ƒ /reset-password
+├ ƒ /resources
+├ ƒ /roadmap
+├ ○ /robots.txt
+├ ƒ /role-skills
+├ ƒ /role-training
+├ ƒ /role-training/approval-flow
+├ ƒ /role-training/career-map
+├ ƒ /role-training/mixed
+├ ƒ /role-training/profiles
+├ ƒ /role-training/reinforcements
+├ ƒ /role-training/review
+├ ƒ /ruta
+├ ƒ /simulator
+├ ○ /sitemap.xml
+├ ƒ /social/codezero
+├ ƒ /support-return
+├ ƒ /teams
+├ ƒ /teams/[organizationId]
+├ ƒ /teams/[organizationId]/[section]
+├ ƒ /teams/[organizationId]/academy
+├ ƒ /teams/[organizationId]/academy/edit
+├ ƒ /teams/[organizationId]/api
+├ ƒ /teams/[organizationId]/continuity
+├ ƒ /teams/[organizationId]/courses
+├ ƒ /teams/[organizationId]/credentials
+├ ƒ /teams/[organizationId]/departures
+├ ƒ /teams/[organizationId]/evaluation
+├ ƒ /teams/[organizationId]/evidence
+├ ƒ /teams/[organizationId]/evidence/export
+├ ƒ /teams/[organizationId]/feedback
+├ ƒ /teams/[organizationId]/impact
+├ ƒ /teams/[organizationId]/import
+├ ƒ /teams/[organizationId]/labs
+├ ƒ /teams/[organizationId]/league
+├ ƒ /teams/[organizationId]/licenses
+├ ƒ /teams/[organizationId]/messages
+├ ƒ /teams/[organizationId]/monthly
+├ ƒ /teams/[organizationId]/onboarding
+├ ƒ /teams/[organizationId]/person/[userId]
+├ ƒ /teams/[organizationId]/plans
+├ ƒ /teams/[organizationId]/plans/[planId]
+├ ƒ /teams/[organizationId]/playbooks
+├ ƒ /teams/[organizationId]/playbooks/[playbookId]
+├ ƒ /teams/[organizationId]/playbooks/[playbookId]/edit
+├ ƒ /teams/[organizationId]/playbooks/new
+├ ƒ /teams/[organizationId]/radar
+├ ƒ /teams/[organizationId]/readiness
+├ ƒ /teams/[organizationId]/settings
+├ ƒ /teams/[organizationId]/skills
+├ ƒ /teams/[organizationId]/succession
+├ ƒ /teams/join
+├ ƒ /teams/seats
+├ ƒ /technical-addon
+├ ƒ /terms
+├ ƒ /tool-labs
+├ ƒ /tutor
+├ ƒ /tutor-preview
+├ ƒ /tutor/internal-preview
+├ ƒ /verify/[token]
+├ ƒ /weekly-cases
+└ ƒ /workshops
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+▲ Next.js 16.4.2
+- Local:         http://127.0.0.1:3295
+- Network:       http://127.0.0.1:3295
+✓ Ready in 110ms
+✓ Running next.config.ts took 22ms
+{"type":"operation","event":"session","status":200,"duration_ms":66,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"8b4ef6a1-b785-45cd-b3e5-25e9ee81510e","timestamp":"2026-10-24T08:17:05.302Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":21,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"415f1bee-6001-4a30-ba61-1e0fe4847ddd","timestamp":"2026-10-24T08:17:07.102Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":17,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"154a810b-974a-47ac-bb14-2380b08f4785","timestamp":"2026-10-24T08:17:14.960Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":13,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"949c887b-4c08-4dc1-ba91-90ef6256823c","timestamp":"2026-10-24T08:17:18.324Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":17,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"692043a1-c63c-4ace-b0af-c7f1cea1b1aa","timestamp":"2026-10-24T08:17:21.708Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":15,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"bad93e68-34f7-493c-a777-62e9ec26889e","timestamp":"2026-10-24T08:17:24.989Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":12,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"677537ee-67d4-4e77-b159-51ab51b0cd93","timestamp":"2026-10-24T08:17:28.453Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":12,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"5e3faabc-1c43-45c8-b314-01d971df6581","timestamp":"2026-10-24T08:17:31.736Z"}
+{"type":"operation","event":"session","status":401,"duration_ms":4,"actor":"8b4b44d499f48065629c2b5fec8d6edd","tenant":null,"environment":"unknown","correlation_id":"c91014a2-444c-434f-bd9c-4640bad57709","timestamp":"2026-10-24T08:17:34.902Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":35,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"29d574f7-cad1-441a-8bc4-db1623676414","timestamp":"2026-10-24T08:17:35.494Z"}
+{"type":"operation","event":"session","status":401,"duration_ms":2,"actor":"d9ec94418e3f4936c9dc0d3a63214edc","tenant":null,"environment":"unknown","correlation_id":"7db25b78-92a9-40f0-9231-5b5fca76bb7d","timestamp":"2026-10-24T08:17:37.006Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":14,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"a2bcb384-96cc-4d7b-b91c-15b54b9ef578","timestamp":"2026-10-24T08:17:37.437Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":16,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"a19d8cc5-4aba-4343-baa1-4ec54b64a449","timestamp":"2026-10-24T08:17:41.666Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":12,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"c60556a3-741d-4e25-aa09-7423058a1c4e","timestamp":"2026-10-24T08:17:45.452Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":15,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"b09487f5-bea2-4a6e-a286-8aba20933e60","timestamp":"2026-10-24T08:17:51.875Z"}
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments
+NOTIFICATIONS_SOURCE_UNAVAILABLE learning_assignments

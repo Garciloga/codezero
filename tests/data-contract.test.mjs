@@ -14,3 +14,9 @@ test('every command-center metric reads only inventoried, classified sources',()
 test('every migration-created public table is in the snapshot or explicitly newer',()=>{
  const created=new Set();for(const f of fs.readdirSync('supabase/migrations'))for(const m of fs.readFileSync('supabase/migrations/'+f,'utf8').matchAll(/create table (?:if not exists )?public\.([a-z_0-9]+)/gi))created.add('public.'+m[1].toLowerCase());
  const missing=[...created].filter(t=>!snap.relations[t]&&dc.classify(t)===null);assert.deepEqual(missing,[],'Clasifica o elimina: '+missing.join(', '));});
+
+test('F8 notification data is explicitly classified without hiding future tables',()=>{
+ const roles={preferences:'truth',templates:'truth',outbox:'queue',events:'log',receipts:'log',daily_quota:'derived',quota_reservations:'derived',suppressions:'truth'};
+ for(const [name,role] of Object.entries(roles)){const entry=dc.classify('public.notification_email_'+name);assert.ok(entry,name);assert.equal(entry.pii,'personal');assert.equal(entry.role,role);assert.ok(entry.owner&&entry.retention);}
+ assert.equal(dc.classify('public.notification_email_unknown_future_table'),null);
+});
