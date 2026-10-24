@@ -50,7 +50,7 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[],cre
    <label>Duración (minutos)<input type="number" name="duration_minutes" min={5} max={600} required defaultValue={item?.duration_minutes??60}/></label>
    <label>Cupo<input type="number" name="capacity" min={1} max={5000} defaultValue={item?.capacity??''}/></label>
    <label>Enlace de reunión externa (https, solo visible para inscritos)<input type="url" name="meeting_url" pattern="https://.*" defaultValue={item?.meeting_url??''}/></label></fieldset>}
-  {module==='guilds'&&<label>Visibilidad<select name="visibility" defaultValue={c.visibility??'corporate'}><option value="corporate">Corporativa: toda la empresa</option><option value="private">Privada: solo miembros agregados</option></select></label>}
+  {module==='guilds'&&<label>Visibilidad<select name="visibility" defaultValue={c.visibility??'corporate'}><option value="corporate">Corporativa: toda la empresa</option><option value="private">Privada: solo miembros agregados</option><option value="public">Pública en la red Garciloga (solo owner o admin)</option></select></label>}
   {module==='knowledge'&&<label>Fecha de revisión<input type="date" name="review_due" defaultValue={item?.review_due??''}/></label>}
   <details><summary>Audiencia, competencias y prerrequisitos</summary>
    <label>Audiencia<select name="audience" defaultValue={item?.audience??(module==='partner'?'partners':'employees')}><option value="employees">Personas de la empresa</option><option value="partners">Partners externos</option><option value="all">Ambos</option></select></label>

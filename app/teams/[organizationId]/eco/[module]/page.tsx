@@ -87,6 +87,14 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
     <time dateTime={x.starts_at}>{new Date(x.starts_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'})} · {x.minutes} min</time></li>)}</ol>:<p className="eco-empty">No hay sesiones próximas.</p>}
    <p className="muted">Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.</p></section>;
  }
+ if(module==='guilds'&&!c.partner){
+  // Comunidades públicas de otras organizaciones; RLS (eco_can_view) decide qué se ve.
+  const net=await (await createServerSupabase()).from('eco_items').select('id,title,summary,content').eq('module_key','guilds').eq('state','published').neq('organization_id',org).limit(50);
+  const pub=(net.data??[]).filter(g=>(g.content as {visibility?:string})?.visibility==='public');
+  panel=<section className="card eco-network" aria-label="Comunidades de la red"><h2>Comunidades de la red</h2>
+   {pub.length?<ul className="eco-list">{pub.map(g=><li key={g.id}><Link prefetch={false} href={`/teams/${org}/eco/network/${g.id}`}>{g.title}</Link><span className="muted">{g.summary}</span></li>)}</ul>:<p className="eco-empty">Todavía no hay comunidades públicas de otras organizaciones.</p>}
+   <p className="muted">Son comunidades abiertas a personas de otras empresas con Guilds activo. No se comparten nombres ni datos internos de ninguna organización.</p></section>;
+ }
  if(module==='ai_readiness'){
   const diag=items.find(i=>i.kind==='diagnostic'&&i.state==='published');const p=diag?progress.get(diag.id):undefined;
   const rec=aiRecommendation(items.filter(i=>i.state==='published'),c.position,p?.score??null);

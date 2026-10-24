@@ -22,7 +22,9 @@ export async function POST(req:Request){
  if(!isUuid(org)||(item&&!isUuid(item))||(module&&!moduleInfo(module)))return new Response(null,{status:400});
  const admin=createAdminSupabase(),actor=session.user.id,base='/teams/'+org+'/eco';
  const back=(path:string,p:Record<string,string>)=>{const u=new URL(path,req.url);for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);return Response.redirect(u,303);};
- const home=item&&module?`${base}/${module}/${item}`:module?`${base}/${module}`:base;
+ const viewOrg=get('view_org')??'';
+ // Comunidades de la red: la persona vuelve a la vista de red de su propia organización.
+ const home=isUuid(viewOrg)&&module==='guilds'&&item?`/teams/${viewOrg}/eco/network/${item}`:item&&module?`${base}/${module}/${item}`:module?`${base}/${module}`:base;
  const rpc=async(fn:string,args:Record<string,unknown>,ok:Record<string,string>,path=home)=>{
   const {data,error}=await admin.rpc(fn,args);
   return error?back(path,{error:errorCode(error.message)}):back(typeof ok.to==='string'?ok.to.replace(':id',String(data)):path,{done:ok.done??action,...(ok.result?{result:String(data)}:{})});

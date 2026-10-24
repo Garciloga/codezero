@@ -13,11 +13,11 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 | 15 | Academy Live | 85 % | QA real; calendario unificado con `workshops` ya implementado (las tablas siguen separadas: talleres de plataforma vs. sesiones por organización) |
 | 26 | Language Pro | 75 % | Voz/pronunciación pendiente (sin servicio comprobado); nivel MCER orientativo ya calculado |
 | 27 | Offline | 75 % | QA en dispositivo; copia cifrada AES-GCM ya activa en web y en las WebView de Android/iOS |
-| 28 | Guilds | 70 % | Comunidades públicas entre empresas, búsqueda en publicaciones |
+| 28 | Guilds | 85 % | QA real de comunidades de la red; búsqueda dentro de publicaciones |
 
-Global ponderado: **85 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
+Global ponderado: **87 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
 
-Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1175/1175 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 18 comprobaciones de aislamiento, permisos y flujos).
+Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1175/1175 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 19 comprobaciones de aislamiento, permisos y flujos).
 
 Conciliación: no hay PR abiertos que toquen `eco_*`. `workshops`, `organization_playbooks`, `organization_academies` y `/community` siguen intactos; su unificación con la capa `eco_*` queda para los prompts siguientes.
 
@@ -42,3 +42,6 @@ Sesión 5: migración `20261026130000_learning_ecosystem_partner_invites.sql`: i
 - **Falta `SUPABASE_SECRET_KEY` de QA** (el propietario decidió seguir sin ella): `/api/health` responde 503 `database:false`, así que no hay E2E con sesión todavía.
 - Comprobado sin sesión: la navegación expone `ecosystem:true`; `/teams/<org>/eco` redirige a `/login`; `/api/teams/eco/sync` y `/api/teams/eco/assets` responden 404 sin filtrar datos.
 - Revisión de diseño local `npm run test:eco-mobile`: componentes reales del ecosistema con el CSS del sitio a 320/360/390/412 px en claro y oscuro, sin desplazamiento horizontal ni objetivos táctiles <44 px (8/8 vistas).
+
+Sesión 6: migración `20261026140000_learning_ecosystem_public_guilds.sql`: comunidades públicas de la red (solo owner/admin las publica), visibles para personas empleadas de organizaciones con Guilds; nunca para partners; autores externos anónimos (`author_org`); moderación en la organización dueña; vista `/teams/<org>/eco/network/<id>`. Pendiente aplicarla en QA (`docs/garciloga30/qa/apply-public-guilds-qa.sql`).
+E2E autenticado: el propietario decidió omitirlo (sin `SUPABASE_SECRET_KEY` en la preview). `eco.daily` no se da de alta en `ops_schedules` de QA hasta que haya un ejecutor con el código desplegado (los cron de Vercel solo corren en producción).

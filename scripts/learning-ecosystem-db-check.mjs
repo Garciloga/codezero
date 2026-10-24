@@ -43,7 +43,7 @@ try{
  create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
  grant select on all tables in schema public,codezero_private to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
  await db.exec(fs.readFileSync('supabase/migrations/20261024150000_internal_credentials.sql','utf8'));
- for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql','20261026130000_learning_ecosystem_partner_invites.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql','20261026130000_learning_ecosystem_partner_invites.sql','20261026140000_learning_ecosystem_public_guilds.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  await db.exec(`insert into auth.users values('${OWNER}'),('${EDITOR}'),('${MANAGER}'),('${LEARNER}'),('${PARTNER}'),('${OUTSIDER}');
  insert into public.profiles(id) select id from auth.users;
  insert into public.organizations values('${ORG}'),('${ORG2}');
@@ -243,6 +243,24 @@ try{
   assert.equal(await one(`select public.eco_apply_portal_invites($1)`,[ORG]),0);
   assert.equal(await one(`select member_kind from public.organization_memberships where user_id=$1`,[NEWP]),'partner');
   assert.equal(await one(`select cohort_id from public.eco_portal_members where portal_id=$1 and user_id=$2`,[portal,NEWP]),partnerCourse);
+ });
+ await check('public network guilds: admin-only, visible across companies to employees with Guilds, never to partners; external authors post; moderation stays home',async()=>{
+  await rejected(()=>save(EDITOR,'guilds','guild',{title:'Red de soporte',content:{visibility:'public'}}),'PUBLIC_GUILD_ADMIN_ONLY');
+  const pub=await save(OWNER,'guilds','guild',{title:'Red de soporte',content:{visibility:'public'},audience:'all'});await tr(OWNER,pub,'publish');
+  assert.equal(await one(`select audience from public.eco_items where id=$1`,[pub]),'employees');
+  const outsiderSees=()=>as('authenticated',OUTSIDER,()=>q(`select id from public.eco_items where id=$1`,[pub])).then(r=>r.length);
+  assert.equal(await outsiderSees(),0);
+  await one(`select public.eco_set_module($1,$2,'guilds',true)`,[ORG2,OUTSIDER]);
+  assert.equal(await outsiderSees(),1);
+  assert.equal((await as('authenticated',OUTSIDER,()=>q(`select id from public.eco_items where organization_id=$1 and id<>$2`,[ORG,pub]))).length,0);
+  assert.equal((await as('authenticated',PARTNER,()=>q(`select id from public.eco_items where id=$1`,[pub]))).length,0);
+  assert.equal(await one(`select public.eco_guild_join($1,$2,$3,false)`,[ORG,OUTSIDER,pub]),true);
+  const post=await one(`select public.eco_post($1,$2,$3,null,'Pregunta abierta','¿Qué métricas de soporte usan?',null)`,[ORG,OUTSIDER,pub]);
+  assert.equal(await one(`select author_org from public.eco_posts where id=$1`,[post]),ORG2);
+  assert.equal((await as('authenticated',LEARNER,()=>q(`select id from public.eco_posts where id=$1`,[post]))).length,1);
+  await rejected(()=>one(`select public.eco_moderate_post($1,$2,$3,true)`,[ORG2,OUTSIDER,post]),'NOT_FOUND');
+  await one(`select public.eco_moderate_post($1,$2,$3,true)`,[ORG,OWNER,post]);
+  await rejected(()=>one(`select public.eco_post($1,$2,$3,null,'x','intento',null)`,[ORG,OUTSIDER,guild]),'FORBIDDEN');
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');

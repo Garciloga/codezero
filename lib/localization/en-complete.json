@@ -1355,5 +1355,17 @@
   "No hay asientos disponibles en el contrato.": "There are no seats available in the contract.",
   "Esa persona ya es miembro de la organización.": "That person is already a member of the organization.",
   "Ya existe una invitación vigente para ese correo.": "An active invitation already exists for that email.",
-  "No hay un contrato vigente.": "There is no active contract."
+  "No hay un contrato vigente.": "There is no active contract.",
+  "Comunidades de la red": "Network communities",
+  "Todavía no hay comunidades públicas de otras organizaciones.": "There are no public communities from other organizations yet.",
+  "Son comunidades abiertas a personas de otras empresas con Guilds activo. No se comparten nombres ni datos internos de ninguna organización.": "These communities are open to people from other companies with Guilds enabled. No names or internal data from any organization are shared.",
+  "Persona de tu organización": "Person from your organization",
+  "Persona de otra organización": "Person from another organization",
+  "Guilds": "Guilds",
+  "Comunidad de la red": "Network community",
+  "No pudimos cargar las publicaciones.": "We couldn't load the posts.",
+  "Comunidad pública de otra organización. Comparte solo lo que puedas publicar fuera de tu empresa: nada de datos de clientes, personas o información interna.": "Public community from another organization. Only share what you could publish outside your company: no customer data, people or internal information.",
+  "Reportado desde la red": "Reported from the network",
+  "Pública en la red Garciloga (solo owner o admin)": "Public on the Garciloga network (owner or admin only)",
+  "Solo owner o admin pueden hacer pública una comunidad.": "Only an owner or admin can make a community public."
 }
