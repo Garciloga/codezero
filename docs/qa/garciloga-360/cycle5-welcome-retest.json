@@ -1,0 +1,13 @@
+{
+  "test_commit": "cf841fa1946689aa1514303109ddec91a4f22faa",
+  "stats": {
+    "startTime": "2026-10-24T02:06:13.605Z",
+    "duration": 135051.389,
+    "expected": 30,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "method": "two repeats \u00d7 five cases \u00d7 three Chromium profiles; synthetic Auth/PostgREST; existing build reused because product source unchanged"
+}

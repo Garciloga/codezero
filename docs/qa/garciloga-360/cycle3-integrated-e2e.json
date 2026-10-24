@@ -1,0 +1,13 @@
+{
+  "stats": {
+    "startTime": "2026-10-24T01:26:23.476Z",
+    "duration": 362735.664,
+    "expected": 216,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "method": "Chromium with synthetic Auth/PostgREST; not remote GoTrue",
+  "artifact": "/workspace/garciloga-evidence/cycle3-integrated-e2e.json"
+}

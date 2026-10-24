@@ -1,0 +1,27 @@
+PASS staging makes no invitation, membership, mail or seat reservation and replays once
+PASS stage rejects foreign tenants, forbidden elevated roles and cross-team grants
+PASS pending row correction uses optimistic version and can be cancelled
+PASS queue selection atomically reserves seats once and can be replayed
+PASS durable lease prevents double claiming and failed delivery is delayed
+PASS revoked queued invitation cannot be processed or revived
+PASS all staging, queue, departures and reservations remain server-only
+PASS departure validates authority, owner, successor, contract and request replay
+PASS previous JWT loses company access at effective time before worker runs, personal profile stays available
+PASS effective departure preserves paid seat as pending release and worker replay is harmless
+PASS voluntary reservation cancels future release without reactivating former employee; stale versions reject
+PASS reserved seat reassignment creates a fresh invitation, preserves capacity and cannot transfer evidence
+PASS regression: old reactivation leaves an effective departure blocking entitlements
+PASS reactivation revokes inherited grants and restores entitlement despite historical departure
+PASS lifecycle rejects stale state, arbitrary tenant actors, missing reason and last owner
+PASS legacy details cannot bypass lifecycle but ordinary job updates remain available
+PASS offboarding preserves administrative history and can be explicitly reversed
+PASS backdated departure created after reactivation immediately cuts old JWT access
+PASS reactivation service RPC remains unavailable directly to browser roles
+PASS capacity failure rolls back cleanup and leaves inherited access inactive
+PASS unreconciled seat reservations prohibit manual return without changing billing state
+PASS fresh invitation return also clears stale grants and restores entitlement
+PASS deleted profiles cannot be reactivated and failure preserves inactive state
+PASS reports require a valid successor, reject hierarchy cycles, and move transactionally
+PASS manual return revokes pending elevation invitation and preserves prior member role
+PASS rollback restores exact prior behavior and migration can be reapplied
+Block A database checks: 26 passed

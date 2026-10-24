@@ -1,0 +1,37 @@
+{
+  "native_tree": "18b9081030f2e8f01de60f1a489c083baa73e3e0",
+  "reference_code_commit": "c2ae2b3dd7de9a15bebc49d2ef32f10c1164808a",
+  "build": "assembleDebug + assembleRelease + lintDebug: BUILD SUCCESSFUL",
+  "version": "1.2.0",
+  "version_code": 9,
+  "lint": {
+    "Warning": 16
+  },
+  "physical_installation": "not_executed",
+  "commercial_release_signing": "not_configured",
+  "public_download_enabled": false,
+  "artifacts": [
+    {
+      "type": "debug",
+      "path": "/workspace/garciloga-evidence/android-1.2.0/garciloga-1.2.0-debug.apk",
+      "size_bytes": 2569108,
+      "sha256": "8aa421b52f56c4b982d8c4b2b8dc0345ac7e55fc7b2d19295aa19822b1f44b60",
+      "zip_crc_ok": true,
+      "signature_verify_exit": 0,
+      "signature_details": "Verifies\nVerified using v1 scheme (JAR signing): false\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nVerified using v3.1 scheme (APK Signature Scheme v3.1): false\nVerified using v4 scheme (APK Signature Scheme v4): false\nVerified for SourceStamp: false\nNumber of signers: 1\nSigner #1 certificate DN: C=US, O=Android, CN=Android Debug\nSigner #1 certificate SHA-256 digest: 3ccd89c1d4a98c06e4d5645d53dde9f2962a22c8ddd5ed09e061a1972acfad61\nSigner #1 certificate SHA-1 digest: 4e1ff5a7b300856e96729564689be2610833768f\nSigner #1 certificate MD5 digest: bba22dffa9e0ea7042f3bc410bd2f626\nSigner #1 key algorithm: RSA\nSigner #1 key size (bits): 2048\nSigner #1 public key SHA-256 digest: 9c69bb13726106ab72d79a13b894f2aca92f23f7bfdce6d6be28a7593c3a61fc\nSigner #1 public key SHA-1 digest: 1299e5d970f123fd689de3dfc403380c3e4081c1\nSigner #1 public key MD5 digest: f49bf9e792f0d93b186ee54e96a24ba8\n",
+      "badging_exit": 0,
+      "badging": "package: name='com.garciloga.android' versionCode='9' versionName='1.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'\nsdkVersion:'26'\ntargetSdkVersion:'35'\nuses-permission: name='android.permission.INTERNET'\nuses-permission: name='android.permission.USE_BIOMETRIC'\nuses-permission: name='android.permission.RECORD_AUDIO'\nuses-permission: name='android.permission.CAMERA'\nuses-permission: name='android.permission.POST_NOTIFICATIONS'\nuses-permission: name='android.permission.ACCESS_NETWORK_STATE'\nuses-permission: name='android.permission.WAKE_LOCK'\nuses-permission: name='com.google.android.c2dm.permission.RECEIVE'\napplication-label:'Garciloga'\napplication-label-en:'Garciloga'\napplication-label-es:'Garciloga'\napplication-label-fr:'Garciloga'\napplication-label-pt:'Garciloga'\napplication-icon-160:'res/mipmap-anydpi-v26/ic_launcher.xml'\napplication-icon-240:'res/mipmap-anydpi-v26/ic_launcher.xml'\napplication-icon-320:'res/mipmap-anydpi-v26/ic_launcher.xml'\napplication-icon-480:'res/mipmap-anydpi-v26/ic_launcher.xml'\napplication-icon-65534:'res/mipmap-anydpi-v26/ic_launcher.xml'\napplication: label='Garciloga' icon='res/mipmap-anydpi-v26/ic_launcher.xml'\napplication-debuggable\nlaunchable-activity: name='com.garciloga.android.MainActivity'  label='' icon=''\nfeature-group: label=''\n  uses-feature-not-required: name='android.hardware.camera.any'\n  uses-feature-not-required: name='android.hardware.microphone'\n  uses-feature: name='android.hardware.camera'\n  uses-implied-feature: name='android.hardware.camera' reason='requested android.permission.CAMERA permission'\n  uses-feature: name='android.hardware.faketouch'\n  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'\nprovides-component:'app-widget'\nmain\nother-activities\nother-receivers\nother-services\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--' 'en' 'es' 'fr' 'pt'\ndensities: '160' '240' '320' '480' '65534'\n"
+    },
+    {
+      "type": "release_unsigned",
+      "path": "/workspace/garciloga-evidence/android-1.2.0/garciloga-1.2.0-release_unsigned.apk",
+      "size_bytes": 1988778,
+      "sha256": "89c43ee1c2062468bdeaced83694847e640675a0651e0da501e800ad3cbe1de5",
+      "zip_crc_ok": true,
+      "signature_verify_exit": 1,
+      "signature_details": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF\n",
+      "badging_exit": 0,
+      "badging": "package: name='com.garciloga.android' versionCode='9' versionName='1.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'\nsdkVersion:'26'\ntargetSdkVersion:'35'\nuses-permission: name='android.permission.INTERNET'\nuses-permission: name='android.permission.USE_BIOMETRIC'\nuses-permission: name='android.permission.RECORD_AUDIO'\nuses-permission: name='android.permission.CAMERA'\nuses-permission: name='android.permission.POST_NOTIFICATIONS'\nuses-permission: name='android.permission.ACCESS_NETWORK_STATE'\nuses-permission: name='android.permission.WAKE_LOCK'\nuses-permission: name='com.google.android.c2dm.permission.RECEIVE'\napplication-label:'Garciloga'\napplication-label-en:'Garciloga'\napplication-label-es:'Garciloga'\napplication-label-fr:'Garciloga'\napplication-label-pt:'Garciloga'\napplication-icon-160:'res/BW.xml'\napplication-icon-240:'res/BW.xml'\napplication-icon-320:'res/BW.xml'\napplication-icon-480:'res/BW.xml'\napplication-icon-65534:'res/BW.xml'\napplication: label='Garciloga' icon='res/BW.xml'\nlaunchable-activity: name='com.garciloga.android.MainActivity'  label='' icon=''\nfeature-group: label=''\n  uses-feature-not-required: name='android.hardware.camera.any'\n  uses-feature-not-required: name='android.hardware.microphone'\n  uses-feature: name='android.hardware.camera'\n  uses-implied-feature: name='android.hardware.camera' reason='requested android.permission.CAMERA permission'\n  uses-feature: name='android.hardware.faketouch'\n  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'\nprovides-component:'app-widget'\nmain\nother-activities\nother-receivers\nother-services\nsupports-screens: 'small' 'normal' 'large' 'xlarge'\nsupports-any-density: 'true'\nlocales: '--_--' 'en' 'es' 'fr' 'pt'\ndensities: '160' '240' '320' '480' '65534'\n"
+    }
+  ]
+}

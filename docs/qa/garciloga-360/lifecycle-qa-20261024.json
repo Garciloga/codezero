@@ -1,0 +1,58 @@
+{
+  "project": "lfbviwinvgcydgcpfezp",
+  "migration": "20261024014723",
+  "method": "Real PostgreSQL QA, synthetic rows, intentional QA_LIFECYCLE_RESULT exception rolls back all changes; no GoTrue/browser session",
+  "pass": 12,
+  "fail": 0,
+  "synthetic_users_remaining": 0,
+  "checks": [
+    {
+      "ok": true,
+      "check": "foreign organization owner denied"
+    },
+    {
+      "ok": true,
+      "check": "last owner protected"
+    },
+    {
+      "ok": true,
+      "check": "reason validated by database"
+    },
+    {
+      "ok": true,
+      "check": "offboard persisted inside rollback transaction"
+    },
+    {
+      "ok": true,
+      "check": "return resets inherited brand permission"
+    },
+    {
+      "ok": true,
+      "check": "return clears inherited granular grants"
+    },
+    {
+      "ok": true,
+      "check": "academic plan restored"
+    },
+    {
+      "ok": true,
+      "check": "reason and actual actor audited"
+    },
+    {
+      "ok": true,
+      "check": "legacy details cannot bypass lifecycle"
+    },
+    {
+      "ok": true,
+      "check": "other organization remains invisible under RLS"
+    },
+    {
+      "ok": true,
+      "check": "direct browser RPC denied"
+    },
+    {
+      "ok": true,
+      "check": "RPC service role only"
+    }
+  ]
+}

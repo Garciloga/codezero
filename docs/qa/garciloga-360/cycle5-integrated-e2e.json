@@ -1,0 +1,15 @@
+{
+  "product_code_commit": "19721080e0b6e3de5aa495cfbc78bbd19ae9b77e",
+  "stats": {
+    "startTime": "2026-10-24T01:52:59.112Z",
+    "duration": 394436.386,
+    "expected": 215,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "errors": [],
+  "method": "Chromium desktop/Pixel7/iPad with synthetic Auth/PostgREST; not GoTrue remote",
+  "initial_result": "215 passed, 1 failed: keyboard focus before enabled tour control; test corrected in cf841fa1; scoped retest recorded separately",
+  "trace": "/workspace/garciloga-evidence/browser-artifacts/welcome-guide-welcome-firs-f0e6c-ip-completion-and-reopen-es-android/trace.zip"
+}

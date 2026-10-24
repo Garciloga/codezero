@@ -1,0 +1,1601 @@
+{
+  "runtime": "v24.19.0",
+  "codeCommit": "a41f012ca7e150d1d6fec056f678413956943517",
+  "method": "one direct Node process per test file; each invokes node:test, avoiding empty --test child reports in runtime v24.19.0",
+  "files": 227,
+  "pass": 1228,
+  "fail": 0,
+  "skip": 0,
+  "failedFiles": [],
+  "results": [
+    {
+      "file": "academic-draft-quality.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "action-center.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "academic-microlearning.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "android-edge-to-edge.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "account-personalization.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "advanced-assessment.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "android-pr153-integration.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "android-release-security.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "assessment-90day-comparison.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "activity-attempts.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "approved-internal-roles.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "assessment-debrief.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "app-store-links.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "assessment-decision-pilot.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "auth-invitation-errors.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "assessment-development-feedback.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "assessment-numeric.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "brand-polish.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "bounded-form.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "brand-positioning-contact.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-accessibility.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-comparison-ui.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "billing-interval.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "billing-currency.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-export.test.mjs",
+      "code": 0,
+      "pass": 17,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-format.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-http.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-pagination-contract.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-export-load.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-quality-ui.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-privacy.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-query.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-refresh-job.test.mjs",
+      "code": 0,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-schema.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-transport.test.mjs",
+      "code": 0,
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-trend-ui.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-security.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "career-decision-pilot.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "career-guidance-adaptive.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence.test.mjs",
+      "code": 0,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "career-guidance-results.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "career-guidance.test.mjs",
+      "code": 0,
+      "pass": 23,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "career-lab.test.mjs",
+      "code": 0,
+      "pass": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "career-learning-path.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "client-core.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "code-runtime-policy.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "company-academy.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "command-center.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "company-lifecycle-history.test.mjs",
+      "code": 0,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "company-expansion.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "company-member-lifecycle.test.mjs",
+      "code": 0,
+      "pass": 38,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "company-lifecycle-http.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "competency-matrix.test.mjs",
+      "code": 0,
+      "pass": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "course-assignments.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "course-editorial.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "customer-success-course.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "customer-success-practical-case.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "dashboard-career-link.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "company-renewals.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "design-system.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "differentiators-core.test.mjs",
+      "code": 0,
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-branch-localization-policy.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "data-contract.test.mjs",
+      "code": 0,
+      "pass": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-branch-scenarios.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-branch-ui.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-expanded-curriculum.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-course-assignment.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-expanded-viewer.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-practice-quality.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "draft-review-policy.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "editorial-review.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "enterprise-api.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "enfoque-experience.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "enterprise-ux.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "evaluation-evidence.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "exam-sitting.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "enterprise-readiness.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "executive-web.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "experience-center-static.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "f6-mobile-shell.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "expansion-resource-catalog.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "feedback-mentoring.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-atomic-audit.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-complete.test.mjs",
+      "code": 0,
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-complete-routes.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-mx.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-planning.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-db-upgrade.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finops.test.mjs",
+      "code": 0,
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "business-intelligence-db.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "first-visit-guide.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "focus-mode.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-routes-runtime.test.mjs",
+      "code": 0,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "growth-product.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "home-dashboard.test.mjs",
+      "code": 0,
+      "pass": 27,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "home-personalizer.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "impact-study.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "home-insights.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "inicio-full-width-mobile.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "independent-completion.test.mjs",
+      "code": 0,
+      "pass": 27,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "integrated-release-safety.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "internal-credentials.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "internal-mobility.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "learning-rules.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "lesson-rules.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "localization-complete.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "finance-postgres-integration.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "localization-review-draft.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "internal-workspaces.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "localization-section-budget.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "integrations-notifications.test.mjs",
+      "code": 0,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "marketing-release-checklist.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "marketplace-rules.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-adaptive-workspace.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mixed-role-routes.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-capture-contract.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-downloads.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-evidence-support.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "localization.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-executive-contract.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-experience.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-app.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-foreground-notices.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-haptics.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-native-security.test.mjs",
+      "code": 0,
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-nav-breathing.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-notification-layout.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-notice-links.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-offline-shell.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-offline-crypto.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-offline-sync-encrypted.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-support-evidence.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-server-integrations.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-widget-daily.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-toolkit-contract.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "mobile-vertical-safearea.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "localization-quality.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "news-draft-android.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "navigation-search.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "modular-offers.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "next-editorial-visual.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "operation-events.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "notification-preferences-save.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "onboarding-unique-titles.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "operations.test.mjs",
+      "code": 0,
+      "pass": 18,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "opportunities.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "notifications-feed-recovery.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "opportunity-billing.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "organization-metrics.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "owner-api.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "opportunity-discovery.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "owner-curriculum-inspector.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "owner-reset-sales-demo.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "platform-hardening.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "platform-usage.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "playbooks-and-league.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "portfolio-evidence-policy.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "people-development.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "position-assessment-debrief.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "position-curriculum-audit.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "position-capstone-policy.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "position-curriculum.test.mjs",
+      "code": 0,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "practice-learning.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "opportunity-billing-db.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "practice-progress.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "practice-review.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "professional-needs-draft.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "professional-next-lesson.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-diagnostic.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-editorial-refresh.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-marketing-20261021.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-mobile-spacing.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-no-sales-demos-20261023.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-program-search.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "opportunity-import-db.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "public-plans.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "reading-checkpoint.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "published-courses.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "registration-details.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "release-certification.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "reviewed-learning-comparison.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "role-practice-map.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "seat-policy.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "rv4-release-quality.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "security.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "simulation-attempts.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "role-skills.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "session-refresh.test.mjs",
+      "code": 0,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "spaced-review.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "simulator-tool-labs.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "stripe-finance-verification.test.mjs",
+      "code": 0,
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "stripe-test-readiness.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "private-file-registry.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "staff-invitation-postgres.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "subscription-classification.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "staff-postgres-integration.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "succession-partners.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-action-idempotency.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "suggestions-product.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-evidence-journal.test.mjs",
+      "code": 0,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-alert-dispatch.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "stripe-webhook-scenarios.test.mjs",
+      "code": 0,
+      "pass": 18,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-operations-report.test.mjs",
+      "code": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-operator-http.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-operator-lifecycle.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-report-csv.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-session.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "tactile-system.test.mjs",
+      "code": 0,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "submission-read-policy.test.mjs",
+      "code": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "team-import-hardening.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-evidence-runtime.test.mjs",
+      "code": 0,
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "team-report.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "theme-schedule-android.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "technical-addon-offers.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "training-plans.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "tutor-internal-preview.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "tutor-context.test.mjs",
+      "code": 0,
+      "pass": 14,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "tutor-schedule.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "user-experience-enterprise.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "validated-evidence.test.mjs",
+      "code": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "workshop-reminders.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "workplace-practice.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "workshops.test.mjs",
+      "code": 0,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "workspace-sandbox.test.mjs",
+      "code": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "workspace-session.test.mjs",
+      "code": 0,
+      "pass": 2,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "usd-seat-checkout.test.mjs",
+      "code": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "file": "support-evidence-postgres.test.mjs",
+      "code": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    }
+  ]
+}

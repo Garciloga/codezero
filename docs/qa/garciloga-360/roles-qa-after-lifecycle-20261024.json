@@ -1,0 +1,186 @@
+{
+  "project": "lfbviwinvgcydgcpfezp",
+  "after_migration": "20261024014723",
+  "script": "scripts/qa/role-e2e.sql",
+  "method": "Real PostgreSQL, intentional E2E_RESULT rollback; SQL session claims, not remote GoTrue",
+  "pass": 35,
+  "fail": 0,
+  "checks": [
+    {
+      "ok": true,
+      "check": "C.1 seis cuentas de prueba con perfil",
+      "detail": 6
+    },
+    {
+      "ok": true,
+      "check": "C.3 intento guardado una vez aunque se reintente",
+      "detail": 1
+    },
+    {
+      "ok": true,
+      "check": "C.3 persona de otra compañía no registra práctica aquí"
+    },
+    {
+      "ok": true,
+      "check": "C.3 manager ve el avance de su equipo",
+      "detail": 1
+    },
+    {
+      "ok": true,
+      "check": "C.3 persona ajena no ve el avance de la compañía"
+    },
+    {
+      "ok": true,
+      "check": "C.3 manager del equipo confirma un hito",
+      "detail": null
+    },
+    {
+      "ok": true,
+      "check": "C.3 owner de la compañía confirma un hito",
+      "detail": null
+    },
+    {
+      "ok": true,
+      "check": "C.3 nadie confirma sus propios hitos"
+    },
+    {
+      "ok": true,
+      "check": "C.3 un par no confirma hitos"
+    },
+    {
+      "ok": true,
+      "check": "C.3 persona de otra compañía no confirma hitos"
+    },
+    {
+      "ok": true,
+      "check": "C.3 la persona ve sus hitos y su habilidad dominada",
+      "detail": {
+        "skills": [
+          "skill-qbr"
+        ],
+        "confirmed": [
+          "d30-first-one-on-one",
+          "d30-tools-ready"
+        ]
+      }
+    },
+    {
+      "ok": true,
+      "check": "C.3 manager ve botones de confirmar para su equipo",
+      "detail": 2
+    },
+    {
+      "ok": true,
+      "check": "C.3 un par no ve botones de confirmar",
+      "detail": 0
+    },
+    {
+      "ok": true,
+      "check": "C.3 confirmaciones auditadas",
+      "detail": 2
+    },
+    {
+      "ok": true,
+      "check": "C.3 diploma: firma por número funciona en QA y exige requisitos",
+      "detail": "BLOCK_INCOMPLETE"
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: solo sus intentos",
+      "detail": 1
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: solo sus hitos",
+      "detail": 2
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: no lee el libro de Finanzas",
+      "detail": "permission denied for table finance_entries"
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: no lee la cola de operación",
+      "detail": "permission denied for table ops_jobs"
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: no lee la bandeja de correos",
+      "detail": "permission denied for table notification_outbox"
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: no escribe calificaciones"
+    },
+    {
+      "ok": true,
+      "check": "C.2 persona: no ejecuta funciones de servidor"
+    },
+    {
+      "ok": true,
+      "check": "C.2 Finanzas: el libro solo se lee por el servidor con permisos",
+      "detail": "sin lectura directa"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: support_tickets",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: support_ticket_messages",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: lesson_progress",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: exam_attempts",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: exercise_attempts",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: project_submissions",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: certificates",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: support_suggestions",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: activity_attempts",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: onboarding_milestone_confirmations",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: finance_entries",
+      "detail": "denegado"
+    },
+    {
+      "ok": true,
+      "check": "C.2 sin sesión: las FAQ públicas siguen legibles",
+      "detail": "0 publicadas"
+    }
+  ]
+}
