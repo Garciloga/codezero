@@ -75,6 +75,48 @@ const strategy={
     "Contrastar matriz de {topic} con trabajos revisados|Examinar carga y dependencias de {topic}|Dialogar sobre {topic} usando hechos, no rasgos",
     "Asignar práctica de {topic} con apoyo y evidencia|Repartir carga de {topic} acordada con otros equipos|Escalar riesgo crítico de {topic} sin sanción automática",
     "Revisar mejora en tareas comparables de {topic}|Ajustar plan de {topic} con feedback de la persona|Informar incertidumbre de {topic} sin etiqueta laboral"
+  ],
+  "qbr-executive": [
+    "patrocinador ejecutivo y finanzas del cliente",
+    "Reconstruir la línea base de {topic} con finanzas|Separar resultados validados de objetivos en {topic}|Entrevistar usuarios clave sobre {topic}",
+    "Presentar {topic} con riesgos visibles y dueños|Acordar plan conjunto de {topic} con fechas|Posponer la cifra de ROI de {topic} hasta validarla",
+    "Medir cumplimiento del plan de {topic}|Corregir ante el comité una cifra de {topic}|Escalar fuera de calendario un riesgo de {topic}"
+  ],
+  "forecast-pipeline": [
+    "dirección comercial y finanzas",
+    "Auditar criterios de salida de etapa en {topic}|Calibrar probabilidades de {topic} con historia|Depurar oportunidades estancadas de {topic}",
+    "Comunicar {topic} en tres escenarios|Separar compromiso y mejor caso en {topic}|Retirar del forecast {topic} sin confirmación del comprador",
+    "Medir error del forecast de {topic}|Documentar cambios de fecha en {topic} con evidencia|Presentar {topic} sin la cuenta de mayor peso"
+  ],
+  "discovery-objections": [
+    "comprador, champion y área con veto",
+    "Validar hipótesis de {topic} con preguntas abiertas|Cuantificar el impacto de {topic} con cifras del cliente|Mapear decisores y vetos de {topic}",
+    "Explorar la causa real de la objeción en {topic}|Ofrecer alcances alternativos de {topic} con costo|Descalificar {topic} con motivo documentado",
+    "Confirmar por escrito lo entendido sobre {topic}|Acordar seguimiento de {topic} respetando el no|Revisar calificación de {topic} con nuevo dato"
+  ],
+  "difficult-conversations": [
+    "persona afectada, manager y legal",
+    "Separar hechos e interpretaciones de {topic}|Escuchar la versión de la otra parte sobre {topic}|Preparar objetivo mínimo aceptable para {topic}",
+    "Comunicar al inicio la mala noticia de {topic}|Pausar con aviso una conversación abusiva de {topic}|Ofrecer solo remedios autorizados para {topic}",
+    "Registrar acuerdos y fechas de {topic}|Rectificar públicamente la versión de {topic}|Revisar con legal lo comunicado sobre {topic}"
+  ],
+  "incident-crisis": [
+    "comandante del incidente y comunicaciones",
+    "Clasificar severidad de {topic} por impacto y alcance|Declarar {topic} sin esperar certeza|Asignar roles separados para {topic}",
+    "Revertir el cambio causante de {topic}|Publicar actualización de {topic} sin especular|Notificar {topic} a todos los afectados por igual",
+    "Validar cierre de {topic} con clientes afectados|Redactar postmortem sin culpables de {topic}|Verificar eficacia de acciones tras {topic}"
+  ],
+  "professional-writing": [
+    "lector destinatario y revisor editorial",
+    "Identificar el propósito y la petición de {topic}|Verificar fuentes de las cifras de {topic}|Probar {topic} con un lector que no lo escribió",
+    "Reescribir {topic} con la petición al inicio|Retirar de {topic} compromisos no autorizados|Adaptar {topic} a lenguaje llano y accesible",
+    "Medir comprensión de {topic} con lectores|Aplicar la guía de estilo a {topic}|Publicar fe de erratas de {topic} conservando versión"
+  ],
+  "industry-cases": [
+    "dueño de la cuenta y responsable sectorial",
+    "Contrastar {topic} con indicadores del sector|Separar requisitos regulatorios de preferencias en {topic}|Comparar {topic} por turno, sede o temporada",
+    "Adaptar el playbook a {topic} sin omitir controles|Congelar cambios no críticos durante {topic}|Pilotar {topic} con criterio de salida",
+    "Medir resultados de {topic} por segmento comparable|Documentar riesgo residual de {topic} para dirección|Reasignar atención en {topic} con criterios explícitos"
   ]
 } as const;
 export const DRAFT_BRANCH_VERSION='2026-10-11-v1';

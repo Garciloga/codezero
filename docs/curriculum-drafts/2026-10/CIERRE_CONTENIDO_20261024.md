@@ -35,7 +35,14 @@ Por unidad: principio, caso trabajado, cálculo con datos sintéticos independie
 ## No hecho / bloqueado (requiere intervención)
 - Revisión académica humana de los 19 paquetes: **no realizada** (no se inventan dictámenes).
 - Traducciones EN/PT/FR: `beta-pending`; no se generó traducción automática.
-- Expansión a 15 niveles (`FIFTEEN_LEVEL_TOPICS`) de los 7 cursos nuevos: pendiente; requiere banco de estrategias en `lib/draft-branch-scenarios.ts`.
 - 8 laboratorios avanzados, rutas, A01–A09 y calibraciones: no modificados en este lote; no auditados a fondo.
 - Notion, Supabase de producción y APK: sin cambios.
 - PR #140 (Zona #76) abierto desde 2026-10-19, desfasado respecto a `main`; no se usó.
+
+## Actualización 2 · expansión a 15 niveles (sin CI de GitHub)
+- Los 7 cursos nuevos tienen temario de 15 niveles en `FIFTEEN_LEVEL_TOPICS` y banco de decisiones en `lib/draft-branch-scenarios.ts`; el editor de expansión cubre ahora 19 cursos (285 niveles, 1.710 lecciones de borrador).
+- 33 textos nuevos con traducción EN/PT/FR **beta** (redactada en esta sesión, sin revisión nativa) en `lib/localization/*-complete.json`.
+- `scripts/localization-sections.mjs`: las librerías de borradores (solo servidor) ya no se copian a los catálogos que descarga el navegador; esto evitó superar el límite de 230 KB del catálogo FR «learning».
+- La asignación de cursos en sandbox (`DRAFT_COURSES`) sigue limitada a los 12 originales: ampliarla es una decisión del propietario.
+- Validación local: typecheck sin errores, `npm test` 1153/1153, `npm run build` correcto.
+- GitHub Actions no se ejecuta en `main` ni en el PR #231 (los jobs no arrancan; probable facturación/límite de gasto). Copia portable: `git bundle` y parche en el directorio temporal de la sesión.

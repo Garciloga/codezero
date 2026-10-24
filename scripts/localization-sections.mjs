@@ -4,7 +4,7 @@ import {PRODUCT_ROADMAP} from '../lib/product-roadmap.ts';
 import {authoredStrings} from './localization-audit.mjs';
 const groups={common:['app/components/vivo-shell.tsx','app/components/localization/language-selector.tsx','app/components/profile-avatar.tsx','app/components/appearance-provider.tsx'],public:['app/components/public-header.tsx','app/components/public-footer.tsx','app/components/company-demo.tsx','app/(public)'],focus:['app/pasaporte','app/practicar','app/practice','app/simulator','app/diferenciadores','app/components/focus-session.tsx','app/components/mobile-tabs.tsx'],learning:['app/inicio','app/positions','app/dashboard','app/learn','app/role-training','app/competencies','app/certificates','app/community','app/mentoring','app/employment-kit','app/workshops','app/courses','app/resources','app/growth','app/oportunidades'],teams:['app/teams','app/components/enterprise'],internal:['app/internal'],admin:['app/admin'],help:['app/help','app/news','app/profile']};
 // FocusHome is rendered and translated on the server; its interactive child is scanned under app/components.
-const serverRenderedOnly=new Set([path.resolve('app/inicio/focus-home.tsx')]);
+const serverRenderedOnly=new Set(['app/inicio/focus-home.tsx','lib/draft-expanded-curriculum.ts','lib/draft-branch-scenarios.ts'].map(p=>path.resolve(p)));
 // Practice-only study aids (Bloque 2) ship with /practice in the focus catalog, not every learning page.
 // learning follows imports from its own routes (see messageSection) instead of all app/components,
 // which kept every catalog string in it and pushed fr past SECTION_CATALOG_BUDGET.
