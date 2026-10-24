@@ -29,8 +29,8 @@ test("Inicio watermark respects light and dark contrast and remains decorative",
  assert.match(css,/url\("\/brand-g\.svg"\)/);
  assert.match(css,/pointer-events:none/);
  assert.match(css,/data-appearance="dark"/);
- assert.match(css,/@media\(max-width:900px\)/);
- assert.match(css,/@media\(forced-colors:active\)/);
+ assert.match(css,/@media\s*\(max-width:900px\)/);
+ assert.match(css,/@media\s*\(forced-colors:active\)/);
  const layout=read("app/layout.tsx");
  assert.ok(layout.indexOf("garciloga-proposal-f-brand.css")>layout.indexOf("garciloga-unified-experience-20261024.css"));
 });
@@ -55,4 +55,20 @@ test("G ribbon reveals on entry and responds to mouse and keyboard focus",()=>{
   assert.match(css,/animation:none/);
   assert.match(css,/transition:none/);
   assert.doesNotMatch(css,/infinite/);
+});
+
+
+test("G Aurora watermark is visible in light/dark, masked away from content",()=>{
+  assert.match(css,/--garciloga-g-aurora-opacity:\.16/);
+  assert.match(css,/--garciloga-g-aurora-opacity:\.22/);
+  assert.match(css,/--garciloga-g-aurora-opacity:\.115/);
+  assert.match(css,/--garciloga-g-aurora-opacity:\.15/);
+  assert.match(css,/main\.wrap\.inicio-page::before/);
+  assert.match(css,/main\.wrap\.inicio-page::after/);
+  assert.match(css,/-webkit-mask-image:linear-gradient/);
+  assert.match(css,/background:radial-gradient/);
+  assert.match(css,/pointer-events:none/);
+  assert.match(css,/@media \(prefers-contrast:more\)/);
+  assert.match(css,/@media \(forced-colors:active\)/);
+  assert.match(css,/--garciloga-g-aurora-glow:transparent/);
 });
