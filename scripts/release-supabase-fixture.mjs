@@ -55,8 +55,8 @@ function matches(row, column, expression) {
 }
 const RESERVED = new Set(['select', 'order', 'limit', 'offset', 'or', 'and', 'on_conflict', 'columns']);
 
-export function createSupabaseFixture({ log = () => {} } = {}) {
-  const tables = seed();
+export function createSupabaseFixture({ log = () => {}, tableOverrides = {} } = {}) {
+  const tables = {...seed(),...tableOverrides};
   const sessions = new Map(); // access token -> persona key
   const refresh = new Map(); // refresh token -> persona key
   const unknown = new Set();
@@ -124,9 +124,16 @@ export function createSupabaseFixture({ log = () => {} } = {}) {
     if (!(name in tables)) unknown.add('table:' + name);
     let rows = tables[name] ?? [];
     for (const [column, expression] of url.searchParams) if (!RESERVED.has(column)) rows = rows.filter(row => matches(row, column, expression));
+    const total=rows.length;
+    const order=(url.searchParams.get('order')??'').split(',').filter(Boolean);
+    if(order.length)rows=[...rows].sort((a,b)=>{
+      for(const clause of order){const [key,direction]=clause.split('.');const x=a[key],y=b[key];if(x===y)continue;return (x>y?1:-1)*(direction==='desc'?-1:1);}return 0;
+    });
+    const offset=Math.max(0,Number(url.searchParams.get('offset'))||0);
+    rows=rows.slice(offset);
     const limit = Number(url.searchParams.get('limit'));
     if (limit > 0) rows = rows.slice(0, limit);
-    const headers = { 'Content-Range': `0-${Math.max(rows.length - 1, 0)}/${rows.length}` };
+    const headers = { 'Content-Range': rows.length?`${offset}-${offset+rows.length-1}/${total}`:`*/${total}` };
     if (single) return rows.length === 1 ? send(res, 200, rows[0], headers) : send(res, 406, { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned', details: `Results contain ${rows.length} rows`, hint: null });
     return send(res, 200, rows, headers);
   }

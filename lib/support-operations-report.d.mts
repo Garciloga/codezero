@@ -1,0 +1,43 @@
+export type SupportOperationsTicket = {
+  id: number;
+  status: string;
+  priority: string;
+  created_at: string;
+  affected_module?: string | null;
+  assigned_to?: string | null;
+  first_response_at?: string | null;
+  first_response_due_at?: string | null;
+  resolved_at?: string | null;
+  resolution_due_at?: string | null;
+};
+export type SupportEscalationCandidate = {
+  ticketId: number;
+  kind: 'urgent_unassigned' | 'response_overdue' | 'resolution_overdue' | 'response_at_risk' | 'resolution_at_risk';
+  priority: string;
+  dueAt: string;
+  assigned: boolean;
+  hoursPastDue: number;
+  dedupeKey: string;
+};
+export type SupportOperationsSummary = {
+  sampleSize: number;
+  excludedRows: number;
+  active: number;
+  unassignedActive: number;
+  byStatus: Record<string, number>;
+  byPriority: Record<string, number>;
+  byModule: Record<string, number>;
+  responseObserved: number;
+  responseLate: number;
+  responseOverdueOpen: number;
+  resolutionObserved: number;
+  resolutionLate: number;
+  resolutionOverdueOpen: number;
+  averageResponseHours: number | null;
+  averageResolutionHours: number | null;
+  escalationCandidates: number;
+};
+export const SUPPORT_STATUSES: ReadonlyArray<string>;
+export const SUPPORT_PRIORITIES: ReadonlyArray<string>;
+export function buildSupportEscalations(tickets: SupportOperationsTicket[], at?: string): SupportEscalationCandidate[];
+export function summarizeSupportTickets(tickets: SupportOperationsTicket[], at?: string): SupportOperationsSummary;

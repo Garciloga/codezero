@@ -2,10 +2,12 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 
 import { createSupabaseFixture } from './release-supabase-fixture.mjs';
+import {supportReleaseTables} from './support-release-fixture.mjs';
 
 // Anonymous visitors receive 401 from Auth. RV-4 personas sign in through the real
 // login form against this synthetic Auth/PostgREST; no live project is contacted.
-const fixture = createSupabaseFixture({ log: process.env.RELEASE_FIXTURE_TRACE ? line => console.log('[supabase-fixture] ' + line) : undefined });
+const supportFixture=process.env.CODEZERO_RELEASE_SUPPORT_FIXTURE==='1';
+const fixture = createSupabaseFixture({ tableOverrides:supportFixture?supportReleaseTables():{},log: process.env.RELEASE_FIXTURE_TRACE ? line => console.log('[supabase-fixture] ' + line) : undefined });
 const db = http.createServer(fixture.handle);
 await new Promise((resolve, reject) => { db.once('error', reject); db.listen(5495, '127.0.0.1', resolve); });
 // Allowlist instead of inheriting live Stripe, Supabase, worker keys or feature flags.
@@ -22,6 +24,7 @@ Object.assign(env, {
   CODEZERO_WORKSPACE_SANDBOX: '1',
   CODEZERO_SANDBOX_PROJECT_REF: 'local',
   CODEZERO_ROLE_TRAINING: '1',
+  ...(supportFixture?{GARCILOGA_SUPPORT_OPERATOR_DESK:'1',GARCILOGA_SUPPORT_CUSTOMER_STATE:'1'}:{})
 });
 // Production bundles are essential: Next dev needs eval, which the real CSP rejects.
 // Build with these same synthetic public settings rather than reuse a live bundle.
