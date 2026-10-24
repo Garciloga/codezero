@@ -12,8 +12,8 @@ function includesAll(text, parts) {
   for (const part of parts) assert.ok(text.includes(part), 'Missing contract: ' + part);
 }
 test('real brand G remounts on route navigation instead of stale CSS-only animation', () => {
-  includesAll(shell,['className="vivo-logo g-brand-interactive"','<BrandLogo key={path}/>','<BrandMark key={path}/>']);
-  includesAll(header,['className="public-brand g-brand-interactive"','<BrandLogo key={pathname}/>']);
+  includesAll(shell,['className="vivo-logo g-brand-interactive"','<AnimatedBrand key={path}/>','<AnimatedBrand key={path} compact/>']);
+  includesAll(header,['className="public-brand g-brand-interactive"','<AnimatedBrand key={pathname}/>']);
   includesAll(css,['@keyframes g-live-logo-enter','@keyframes g-live-mint-reveal','.g-brand-interactive > .brand-logo','animation:g-live-logo-enter','animation:g-live-mint-reveal','rotateY(-9deg)','hover:hover','pointer:fine',':focus-visible']);
   assert.ok(!css.includes('animation:g-live-logo-enter 1050ms var(--g-live-ease) both;'), 'Entrance must release transforms to hover');
 });
