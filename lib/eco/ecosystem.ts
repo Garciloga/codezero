@@ -170,3 +170,20 @@ export function searchItems<T extends {title:string;summary:string;tags:string[]
  const norm=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();const terms=norm(query).split(/\s+/).filter(Boolean);
  return rows.filter(r=>(!tag||r.tags.includes(tag))&&terms.every(t=>norm(r.title+" "+r.summary+" "+r.tags.join(" ")).includes(t)));
 }
+
+/**
+ * Nivel orientativo de idioma (escala MCER) a partir de entregas calificadas por personas. Necesita al menos
+ * tres calificaciones; no es una certificación oficial.
+ */
+export function languageLevel(scores:readonly number[]){
+ const s=scores.filter(n=>Number.isFinite(n)&&n>=0&&n<=100);if(s.length<3)return null;
+ const recent=s.slice(-5),avg=Math.round(recent.reduce((a,b)=>a+b,0)/recent.length);
+ return {average:avg,samples:s.length,level:avg>=90?"C1":avg>=78?"B2":avg>=62?"B1":avg>=45?"A2":"A1"};
+}
+/** Recomienda la ruta de IA por puesto y nivel del diagnóstico; sin diagnóstico calificado, la ruta del puesto. */
+export function aiRecommendation<T extends {id:string;kind:string;position_keys:string[]}>(items:readonly T[],position:string|null,diagnosticScore:number|null){
+ const paths=items.filter(i=>i.kind==="path");
+ const path=paths.find(p=>position&&p.position_keys.includes(position))??paths.find(p=>!p.position_keys.length)??paths[0]??null;
+ const stage=diagnosticScore==null?"diagnóstico pendiente":diagnosticScore<50?"fundamentos":diagnosticScore<80?"práctica guiada":"casos avanzados";
+ return {path,stage,cases:diagnosticScore!=null&&diagnosticScore>=50};
+}

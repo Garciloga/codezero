@@ -7,8 +7,8 @@ import {ecosystemEnabled,MODULES,planAllows,type ModuleKey} from './ecosystem';
 
 export type EcoItem={id:string;module_key:ModuleKey;kind:string;parent_id:string|null;title:string;summary:string;content:Record<string,unknown>;state:string;version:number;
  audience:string;team_id:string|null;tags:string[];competency_keys:string[];position_keys:string[];prerequisites:string[];owner_id:string|null;review_due:string|null;
- starts_at:string|null;duration_minutes:number|null;capacity:number|null;meeting_url:string|null;updated_at:string;published_at:string|null;submitted_by:string|null};
-export const ITEM_COLUMNS='id,module_key,kind,parent_id,title,summary,content,state,version,audience,team_id,tags,competency_keys,position_keys,prerequisites,owner_id,review_due,starts_at,duration_minutes,capacity,meeting_url,updated_at,published_at,submitted_by';
+ starts_at:string|null;duration_minutes:number|null;capacity:number|null;meeting_url:string|null;updated_at:string;published_at:string|null;submitted_by:string|null;auto_assign:boolean};
+export const ITEM_COLUMNS='id,module_key,kind,parent_id,title,summary,content,state,version,audience,team_id,tags,competency_keys,position_keys,prerequisites,owner_id,review_due,starts_at,duration_minutes,capacity,meeting_url,updated_at,published_at,submitted_by,auto_assign';
 
 /**
  * Contexto común del ecosistema. Las personas leen con su propio cliente (RLS + eco_can_view);

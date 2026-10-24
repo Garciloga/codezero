@@ -123,3 +123,28 @@ test("SQL keeps writes behind service_role functions and RLS on every eco table"
   assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*to authenticated/);
   assert.match(sql, /eco_can_view\(p_item uuid,p_user uuid\) returns boolean language plpgsql stable security definer set search_path=''/);
 });
+
+test("offline vault encrypts at rest, binds copies to the organization and fails closed", async () => {
+  const { newVaultKey, sealVault, openVault } = await import("../lib/eco/offline-vault.ts");
+  const key = await newVaultKey();
+  const state = { packages: [{ id: "x", title: "Procedimiento secreto de reembolsos" }], queue: [], synced_at: null };
+  const sealed = await sealVault(key, "org-a", state);
+  assert.ok(!sealed.includes("secreto"));
+  assert.deepEqual(await openVault(key, "org-a", sealed), state);
+  assert.deepEqual((await openVault(key, "org-b", sealed)).packages, []);
+  assert.deepEqual((await openVault(await newVaultKey(), "org-a", sealed)).packages, []);
+  assert.deepEqual((await openVault(key, "org-a", "{bad")).packages, []);
+  assert.notEqual(await sealVault(key, "org-a", state), sealed);
+});
+
+test("language level and AI recommendations are explicit, orientative and need human-graded evidence", async () => {
+  const { languageLevel, aiRecommendation } = await import("../lib/eco/ecosystem.ts");
+  assert.equal(languageLevel([90, 95]), null);
+  assert.deepEqual(languageLevel([40, 80, 80, 76]), { average: 69, samples: 4, level: "B1" });
+  assert.equal(languageLevel([95, 92, 91]).level, "C1");
+  const items = [{ id: "g", kind: "path", position_keys: [] }, { id: "s", kind: "path", position_keys: ["support"] }, { id: "d", kind: "diagnostic", position_keys: [] }];
+  assert.equal(aiRecommendation(items, "support", null).path.id, "s");
+  assert.equal(aiRecommendation(items, "support", null).stage, "diagnóstico pendiente");
+  assert.equal(aiRecommendation(items, "sales", 85).path.id, "g");
+  assert.equal(aiRecommendation(items, "sales", 30).cases, false);
+});

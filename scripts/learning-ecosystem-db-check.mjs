@@ -23,7 +23,7 @@ try{
  create table public.profiles(id uuid primary key references auth.users,status text not null default 'active');
  create table public.organizations(id uuid primary key,active boolean not null default true);
  create table public.organization_contracts(organization_id uuid primary key,plan_name text,valid_until timestamptz,active boolean);
- create table public.organization_memberships(organization_id uuid references public.organizations,user_id uuid references public.profiles,role text,active boolean not null default true,can_brand boolean not null default false,member_kind text not null default 'employee',learning_position_key text,primary key(organization_id,user_id));
+ create table public.organization_memberships(organization_id uuid references public.organizations,user_id uuid references public.profiles,role text,active boolean not null default true,can_brand boolean not null default false,member_kind text not null default 'employee',learning_position_key text,reports_to uuid,primary key(organization_id,user_id));
  create table public.organization_teams(id uuid primary key,organization_id uuid not null,name text,unique(organization_id,id));
  create table public.organization_team_members(organization_id uuid,team_id uuid,user_id uuid,primary key(team_id,user_id));
  create table public.organization_audit_log(id uuid primary key default gen_random_uuid(),organization_id uuid,actor_id uuid,target_id uuid,action text,metadata jsonb);
@@ -33,8 +33,9 @@ try{
  create function codezero_private.can_edit_academy(p_org uuid,p_actor uuid) returns boolean language sql stable set search_path='' as $f$
   select exists(select 1 from public.organization_memberships m join public.profiles p on p.id=m.user_id join public.organizations o on o.id=m.organization_id
   where m.organization_id=p_org and m.user_id=p_actor and m.active and o.active and p.status='active' and (m.role in('owner','admin') or m.can_brand)) $f$;
+ create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
  grant select on all tables in schema public to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
- await db.exec(fs.readFileSync('supabase/migrations/20261026090000_learning_ecosystem_360.sql','utf8'));
+ for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  await db.exec(`insert into auth.users values('${OWNER}'),('${EDITOR}'),('${MANAGER}'),('${LEARNER}'),('${PARTNER}'),('${OUTSIDER}');
  insert into public.profiles(id) select id from auth.users;
  insert into public.organizations values('${ORG}'),('${ORG2}');
@@ -174,6 +175,26 @@ try{
   await one(`select public.eco_moderate_post($1,$2,$3,true)`,[ORG,MANAGER,post]);
   assert.equal((await as('authenticated',LEARNER,()=>q(`select id from public.eco_posts where id=$1`,[post]))).length,0);
   assert.equal(await one(`select count(*)::int from public.eco_post_reports where post_id=$1 and resolved_at is not null`,[post]),1);
+ });
+ await check('eco.daily: auto Launchpad by position, Live 24 h and overdue review reminders, Pulse at chosen hour; idempotent',async()=>{
+  const NEW=id(7);
+  await db.query(`insert into auth.users values($1)`,[NEW]);await db.query(`insert into public.profiles(id) values($1)`,[NEW]);
+  await db.query(`insert into public.organization_memberships(organization_id,user_id,role,learning_position_key,reports_to) values($1,$2,'learner','agent',$3)`,[ORG,NEW,MANAGER]);
+  const tpl=await save(EDITOR,'launchpad','template',{title:'Alta de agentes',position_keys:['agent'],content:{tasks:[{title:'Accesos',phase:30,day:2,owner:'manager'}]}});
+  await tr(EDITOR,tpl,'publish');
+  await rejected(()=>one(`select public.eco_set_auto_assign($1,$2,$3,true)`,[ORG,LEARNER,tpl]),'FORBIDDEN');
+  await one(`select public.eco_set_auto_assign($1,$2,$3,true)`,[ORG,EDITOR,tpl]);
+  const soon=await save(EDITOR,'live','session',{title:'Sesión de mañana',starts_at:new Date(Date.now()+3*3600000).toISOString(),duration_minutes:30});await tr(EDITOR,soon,'publish');
+  await one(`select public.eco_session_register($1,$2,$3,'register')`,[ORG,LEARNER,soon]);
+  const kb=await save(EDITOR,'knowledge','article',{title:'Política vieja',review_due:'2020-01-01'});await tr(EDITOR,kb,'submit');await tr(OWNER,kb,'approve');
+  await one(`select public.eco_set_module($1,$2,'pulse',true)`,[ORG,OWNER]);
+  const fresh=await save(EDITOR,'pulse','micro',{title:'Nueva microlección'});await tr(EDITOR,fresh,'publish');
+  const hour=new Date().getUTCHours();await one(`select public.eco_pulse_set_preferences($1,3,$2)`,[LEARNER,hour]);
+  const r=await one(`select public.eco_daily(now())`);
+  assert.deepEqual([r.launch,r.live,r.review,r.pulse],[1,1,1,1]);
+  const plan=await svc(`select manager_id from public.eco_launch_plans where user_id=$1`,[NEW]);assert.equal(plan[0].manager_id,MANAGER);
+  assert.deepEqual(await one(`select public.eco_daily(now())`),{pulse:0,live:0,review:0,launch:0});
+  assert.equal(await one(`select count(*)::int from public.ops_schedules where kind='eco.daily'`),1);
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');

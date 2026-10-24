@@ -122,6 +122,8 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <label>Persona<select name="user_id" required>{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
     <label>Manager responsable<select name="manager_id"><option value="">—</option>{people.filter(p=>p.member_kind==='employee'&&p.role!=='learner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
     <label>Fecha de inicio<input type="date" name="start_on"/></label></Act>
+   {c.editor&&item.position_keys.length>0&&<div className="eco-row"><p className="muted">{item.auto_assign?'Autoasignación activa: se crea el plan cada vez que entra alguien con estos puestos.':'Autoasignación desactivada.'}</p>
+    <Act org={org} action="auto_assign" module={module} item={item.id} extra={{on:item.auto_assign?'0':'1'}} label={item.auto_assign?'Desactivar autoasignación':'Activar autoasignación'} secondary/></div>}
    {item.position_keys.length>0&&<p className="muted">Sugerida para los puestos: {item.position_keys.join(', ')}. Personas con ese puesto: {people.filter(p=>item.position_keys.includes(p.learning_position_key??'')).map(p=>p.display_name).join(', ')||'ninguna'}.</p>}
   </section>}
 

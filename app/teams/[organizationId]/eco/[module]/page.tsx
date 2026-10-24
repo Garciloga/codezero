@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../components/localization/server';
-import {ecosystemEnabled,KIND_LABELS,STATE_LABELS,buildTree,launchReadiness,moduleInfo,offlineStatus,pulseQueue,searchItems,studyStreak,type ItemState,type ModuleKey,type TreeNode} from '../../../../../lib/eco/ecosystem';
+import {aiRecommendation,languageLevel,ecosystemEnabled,KIND_LABELS,STATE_LABELS,buildTree,launchReadiness,moduleInfo,offlineStatus,pulseQueue,searchItems,studyStreak,type ItemState,type ModuleKey,type TreeNode} from '../../../../../lib/eco/ecosystem';
 import {ecoContext,ecoItems,orgPeople,orgTeams,ownProgress,type EcoItem} from '../../../../../lib/eco/server';
 import {Act,Flash,ItemForm} from '../ui';
 import OfflinePanel from '../offline-panel';
@@ -49,7 +49,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
      <label>Meta diaria<input type="number" name="daily_goal" min={1} max={20} defaultValue={goal}/></label>
      <label>Hora del recordatorio (0–23, vacío = sin recordatorio)<input type="number" name="reminder_hour" min={0} max={23} defaultValue={prefs.data?.reminder_hour??''}/></label>
      <button className="btn secondary" type="submit">Guardar</button></form>
-    <p className="muted">El recordatorio diario se guarda como preferencia; su envío depende del programador de notificaciones existente (pendiente de conectar).</p></details>
+    <p className="muted">El recordatorio llega como aviso en la app a la hora elegida (UTC) si tienes repasos o microlecciones nuevas.</p></details>
    <p className="muted">Pulse complementa la microformación académica y Pocket Coach existentes: aquí solo viven las microlecciones propias de tu empresa.</p></section>;
  }
  if(module==='launchpad'){
@@ -73,6 +73,24 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
         {x.status!=='pending'&&<Act org={org} action="launch_task" item={selected.id} extra={{task_id:x.id,op:'reopen'}} label="Reabrir" secondary/>}</div>}
       </li>;})}</ol></>;})()}
   </section>;
+ }
+ if(module==='ai_readiness'){
+  const diag=items.find(i=>i.kind==='diagnostic'&&i.state==='published');const p=diag?progress.get(diag.id):undefined;
+  const rec=aiRecommendation(items.filter(i=>i.state==='published'),c.position,p?.score??null);
+  panel=<section className="card eco-reco" aria-label="Tu recomendación"><h2>Tu recomendación</h2>
+   <p>Etapa sugerida: <strong>{rec.stage}</strong>.{rec.path?<> Ruta: <Link prefetch={false} href={`/teams/${org}/eco/ai_readiness/${rec.path.id}`}>{rec.path.title}</Link>.</>:' Todavía no hay rutas publicadas.'}</p>
+   {diag&&p?.score==null&&<p>Empieza por el <Link prefetch={false} href={`/teams/${org}/eco/ai_readiness/${diag.id}`}>diagnóstico</Link>; una persona responsable lo califica con la rúbrica.</p>}
+   {rec.cases&&<p>Ya puedes trabajar los casos prácticos de la biblioteca.</p>}
+   <p className="muted">La recomendación usa tu puesto y la calificación humana del diagnóstico. No hay evaluación automática con IA.</p></section>;
+ }
+ if(module==='language'){
+  const byLang=new Map<string,number[]>();
+  for(const i of items){const p=progress.get(i.id);if(p?.score==null)continue;const l=String(i.content?.language??'en');byLang.set(l,[...(byLang.get(l)??[]),p.score]);}
+  const NAMES:Record<string,string>={es:'Español',en:'English',pt:'Português',fr:'Français'};
+  panel=<section className="card eco-levels" aria-label="Tus niveles"><h2>Tus niveles</h2>
+   {byLang.size?<ul className="eco-list">{[...byLang].map(([l,sc])=>{const lv=languageLevel(sc);return <li key={l}><span>{NAMES[l]??l}</span><span className="pill">{lv?`${lv.level} · promedio ${lv.average}% · ${lv.samples} entregas`:`${sc.length} de 3 entregas calificadas para estimar nivel`}</span></li>;})}</ul>
+    :<p className="eco-empty">Envía ejercicios: con tres entregas calificadas estimamos tu nivel por idioma.</p>}
+   <p className="muted">Nivel orientativo en escala MCER según calificaciones humanas; no es una certificación oficial. Pronunciación y voz: pendientes hasta contar con un servicio comprobado.</p></section>;
  }
  if(module==='offline'){
   const grants=await c.admin.from('eco_offline_grants').select('item_id,version,expires_at,revoked_at').eq('organization_id',org).eq('user_id',c.user.id);
