@@ -33,3 +33,15 @@ La corrección del recorrido de 6 módulos (PR #233) y los otros desarrollos no 
 
 - Historial de release anterior: PR #76 y `docs/qa/garciloga-360-redesign/production-20261024/CHECKPOINT.md`.
 - Regla histórica: `docs/operations/drafts/ZONA_DE_ABORDAJE_20261013.md` (registro de época, no estado vigente).
+
+## Admisión solicitada · 24 oct 2026 · PR #233
+
+**Origen:** [#233](https://github.com/Garciloga/codezero/pull/233) · `fix/recorrido-mobile-assets-20261024` · commit `64e98abbe9f3f407d7e7d1057b7bbdaaf07ed7b2`.
+
+**Cambio integrado como candidato, NO como release certificado:** rutas absolutas de `/recorrido/styles.css` y `/recorrido/app.mjs` para corregir carga de diseño y JavaScript con URLs limpias; navegación táctil y jerarquía móvil de los seis módulos; test para URLs con y sin barra final. Exclusivamente: `public/recorrido/index.html`, `public/recorrido/styles.css`, `tests/recorrido.test.mjs`.
+
+**Coexistencia:** la Zona ya contiene un candidato UI #232. No se duplican archivos ni se incluyen otros PR.
+
+**Puertas pendientes para #233 y el lote combinado:** `npm run test:visual`, `npm test`, `npm run typecheck`, `npm run build`, inspección de assets HTTP reales en /recorrido y /recorrido/, QA visual Android (pantallas 320/360/390/412px), escritorio, enlaces, modo claro/oscuro, seguridad del laboratorio sin backend, validación de cambios integrados en SHA final y plan de reversión. Queda en **DRAFT / NO MERGE / NO DEPLOY**; el permiso para meterlo en Zona no es aprobación de publicar.
+
+**Rollback:** revertir el commit de incorporación de #233 antes de fusionar o excluir los tres archivos del candidato; no se requieren migraciones ni activaciones de Stripe, correos o proveedores.
