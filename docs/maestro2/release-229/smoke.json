@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/",
+    "method": "GET",
+    "status": 200,
+    "location": null,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "path": "/login",
+    "method": "GET",
+    "status": 200,
+    "location": null,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "path": "/courses",
+    "method": "GET",
+    "status": 307,
+    "location": "/login",
+    "expected": 307,
+    "pass": true
+  },
+  {
+    "path": "/internal/academic/courses",
+    "method": "GET",
+    "status": 307,
+    "location": "/internal",
+    "expected": 307,
+    "pass": true
+  },
+  {
+    "path": "/api/courses/read",
+    "method": "POST",
+    "status": 401,
+    "location": null,
+    "expected": 401,
+    "pass": true,
+    "body": "{\"error\":\"UNAUTHENTICATED\"}"
+  },
+  {
+    "path": "/api/internal/academic/courses",
+    "method": "POST",
+    "status": 403,
+    "location": null,
+    "expected": 403,
+    "pass": true,
+    "body": "{\"error\":\"FORBIDDEN\"}"
+  }
+]

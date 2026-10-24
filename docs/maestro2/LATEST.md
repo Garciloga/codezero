@@ -1,3 +1,5 @@
-# Último checkpoint
+# Último checkpoint PM2
 
-[QA remoto del PR #228](qa-228/CHECKPOINT.md): Auth real, Preview SHA a9dd2199 y WebKit comprobados. Ver evidencia de recorrido y continuación dirigida; incidencia de Avisos registrada.
+Entrega productiva integrada: [release-229/CHECKPOINT.md](release-229/CHECKPOINT.md).
+
+Tabla de 42 implementaciones: [release-229/REPORT.md](release-229/REPORT.md). Evidencia QA remota previa: [qa-228/REMOTE_QA.md](qa-228/REMOTE_QA.md).
