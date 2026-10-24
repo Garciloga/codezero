@@ -173,3 +173,7 @@ Intervención del propietario necesaria para los bloques externos: acceso exclus
 Al recibir «Continúa Garciloga»: leer este archivo, evidence-latest.json y requirements-latest.json; ejecutar git status y fetch, comprobar main y Zona; preservar cualquier cambio ajeno. Siguiente lote técnico: conciliar #142 con el centro actual y cerrar su escritura/revocación por HTTP QA; después revocación persistente de evidencias y conciliación BI/avisos. No repetir Android ni pruebas con evidencia aún aplicable sin cambios de código o nuevas dudas. Reanudar los E2E remotos cuando exista acceso QA adecuado.
 
 No hay tarea futura autónoma configurada. Los servidores temporales se detienen al finalizar sus pruebas; no se promete trabajo después del cierre del turno.
+
+## Registros existentes actualizados
+
+[Dashboard Notion](https://www.notion.so/3fb52732bf94812faf1fd04637322e64) y [Roadmap Notion](https://www.notion.so/3fe52732bf9481468352cd21ba63410e) actualizados y releídos para verificar el corte de ciclos 2–5, SHA ca171613 y 1228 pruebas Node. Se conservaron el historial y las barras previas; no se dibujó avance integral sin evidencia.

@@ -149,5 +149,10 @@
     "tests/team-import-hardening.test.mjs",
     "vercel.json"
   ],
-  "notion_update": "pending final note"
+  "notion_update": {
+    "dashboard": "3fb52732-bf94-812f-af1f-d04637322e64",
+    "roadmap": "3fe52732-bf94-8146-8352-cd21ba63410e",
+    "updated_and_readback_verified": true,
+    "linked_checkpoint_commit": "ca171613938dabdaac2dbbce936c515ac7216ffe"
+  }
 }
