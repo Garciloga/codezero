@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const css=readFileSync(new URL('../app/desktop-readability-fix-20261024.css',import.meta.url),'utf8');
+const layout=readFileSync(new URL('../app/layout.tsx',import.meta.url),'utf8');
+const shell=readFileSync(new URL('../app/components/vivo-shell.tsx',import.meta.url),'utf8');
+
+test('desktop-specific fix is loaded after glass theme layers',()=>{
+  assert.ok(layout.indexOf('desktop-readability-fix-20261024.css')>layout.indexOf('glass-enterprise.css'));
+  assert.match(css,/@media \(min-width: 901px\)/);
+  assert.match(css,/max-width: none/);
+  assert.match(css,/main\.wrap\.gx-page/);
+});
+
+test('compact menu has the real mark and an icon-only search control',()=>{
+  assert.match(shell,/import BrandMark from "\.\/brand-mark"/);
+  assert.match(shell,/className="vivo-compact-mark"/);
+  assert.match(css,/\[data-menu-density="compact"\] \.vivo-logo > \.brand-logo/);
+  assert.match(css,/\[data-menu-density="compact"\] \.vivo-search-slot \.gx-search-trigger > span:not\(\.gx-search-icon\)/);
+  assert.match(css,/\[data-menu-density="compact"\] \.vivo-sidebar nav a > span/);
+  assert.match(shell,/aria-label=\{desktopCompact \? "Expandir menú lateral"/);
+});
+
+test('light glass surfaces restore readable text without changing dark palette',()=>{
+  assert.match(css,/html\[data-design="vivo"\]:not\(\[data-appearance="dark"\]\) \.vivo-content \.gx-mission/);
+  assert.match(css,/\.gx-mission :is\(h1, h2, h3\)[^}]*color: var\(--vivo-text\)/s);
+  assert.match(css,/\.gx-mission :is\(p, small, \.gx-eyebrow\)[^}]*color: var\(--vivo-muted\)/s);
+  assert.match(css,/\.inicio-next :is\(h2, \.inicio-muted, \.inicio-next-label\)[^}]*color: var\(--vivo-text\)/s);
+});
