@@ -1,0 +1,42 @@
+/* Academia 360° (Prompt 1). Reutiliza tokens existentes; sin desplazamiento horizontal de 320 a 412 px. */
+.eco{overflow-wrap:anywhere}
+.eco .eco-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-block:.5rem}
+.eco .eco-act{display:inline-flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;margin:0}
+.eco .eco-act label,.eco .eco-form label,.eco .eco-inline label{display:flex;flex-direction:column;gap:.25rem;min-width:0;max-width:100%}
+.eco .eco-form,.eco .eco-inline{display:grid;gap:.75rem;margin-block:1rem}
+.eco input,.eco select,.eco textarea{min-height:44px;max-width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--surface,#fff);border:1px solid currentColor;border-radius:8px;padding:.45rem .6rem}
+.eco textarea{width:100%}
+.eco .eco-check{flex-direction:row!important;align-items:center}
+.eco .eco-check input{min-height:auto}
+.eco .eco-flash{padding:.6rem .8rem;border-radius:8px;border:1px solid currentColor}
+.eco .eco-error{border-width:2px}
+.eco .eco-empty{padding:1rem;border:1px dashed currentColor;border-radius:10px}
+.eco .eco-tree,.eco .eco-list{list-style:none;padding-left:0;display:grid;gap:.5rem}
+.eco .eco-tree .eco-tree{padding-left:1rem;border-left:2px solid var(--border,#d0d5dd);margin-top:.4rem}
+.eco .eco-list li{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center}
+.eco .eco-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.eco .eco-search{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem}
+.eco .eco-search input{flex:1 1 220px}
+.eco .eco-tasks li{margin-block:.6rem}
+.eco .eco-tasks li[data-status=done]>strong{text-decoration:line-through}
+.eco .eco-option{display:flex;gap:.5rem;align-items:center;min-height:44px}
+.eco .eco-option input{min-height:auto}
+.eco table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+.eco th,.eco td{text-align:left;padding:.4rem;border-bottom:1px solid var(--border,#d0d5dd);vertical-align:top}
+.eco .eco-post{border-top:1px solid var(--border,#d0d5dd);padding-top:.75rem;margin-top:.75rem}
+.eco .eco-post[data-state=hidden],.eco .eco-replies li[data-state=hidden]{opacity:.6}
+.eco .eco-lead{font-size:1.05rem}
+.eco .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px;font:inherit}
+.eco .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eco .eco-settings{list-style:none;padding:0;display:grid;gap:.75rem}
+.eco .eco-settings li{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center}
+@media(max-width:480px){.eco .grid2{grid-template-columns:1fr}.eco .eco-act{width:100%}.eco .eco-act .btn{width:100%}.eco h1{font-size:1.6rem}}
+@media(prefers-reduced-motion:reduce){.eco *{transition:none!important}}
+.eco[data-branded] h1{border-bottom:4px solid var(--eco-accent);padding-bottom:.25rem}
+.eco[data-branded] .eco-lead{border-left:4px solid var(--eco-accent);padding-left:.75rem}
+.eco .eco-body img{max-width:100%;height:auto;border-radius:8px}
+.eco .eco-body blockquote{margin:.75rem 0;padding:.5rem .75rem;border-left:4px solid var(--border,#d0d5dd)}
+.eco .eco-editor{display:grid;gap:.5rem}
+.eco .eco-editor .btn{min-height:44px}
+.eco .eco-preview{min-height:6rem}
+.eco .eco-body a{text-decoration:underline;text-underline-offset:2px}
