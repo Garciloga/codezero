@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LineIcon from '../components/line-icon';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../components/localization/server';
 import {translatedMetadata} from '../../lib/localization/metadata';
@@ -30,6 +31,7 @@ export default async function PublishedCourses(){
    const p=courseProgress(c.content,(reads?.data??[]).filter(r=>r.version_id===c.versionId).map(r=>({module:r.module_index,lesson:r.lesson_index})));
    const due=dueByCourse.get(c.courseId);
    return <article className="card published-course-card" key={c.slug} data-assigned={due?'true':undefined}>
+    <div className="garciloga-course-art" aria-hidden="true"><LineIcon kind="learning"/></div>
     {due&&<span className="pill published-course-assigned">Asignado por tu organización · fecha objetivo {fmt(due)}</span>}
     <h2>{c.content.title}</h2><p className="muted">{c.content.audience}</p><p>{c.content.summary}</p>
     <p className="published-course-meta">{c.content.modules.length} módulos · {p.total} lecciones · {totalMinutes(c.content)} min</p>

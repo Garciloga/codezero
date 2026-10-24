@@ -329,7 +329,7 @@ export default function VivoShell({
         <div className="vivo-toolbar">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /></div>
         <PageMotion>{children}</PageMotion>
       </div>
-      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} />
+      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} />
     </div>
   );
 }
