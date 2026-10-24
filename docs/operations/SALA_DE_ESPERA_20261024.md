@@ -7,9 +7,9 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 ## Pendientes trasladados desde Zona de abordaje
 
 - [x] 1. **Trasladada a Zona #234** la corrección «Recorrer 6 módulos» del PR #233. Movimiento de código completado; **QA, autorización y despliegue siguen pendientes**. No duplicar código en esta Sala.
-- [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio.
-- [ ] 3. Corregir contraste y legibilidad en modo claro.
-- [ ] 4. Mejorar densidad, orden y tipografía del menú.
+- [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio. **Recorrido aislado corregido en #236; plataforma autenticada aún pendiente.**
+- [ ] 3. Corregir contraste y legibilidad en modo claro. **Recorrido aislado mejorado en #236; revisión global pendiente.**
+- [ ] 4. Mejorar densidad, orden y tipografía del menú. **Navegación de recorrido renovada en #236; menú general pendiente.**
 - [ ] 5. Certificar Android en dispositivo físico y publicar APK firmado con versión y SHA-256 verificados.
 - [ ] 6. Completar compilación, pruebas y futura distribución de iOS; aún no hay IPA publicada.
 - [ ] 7. Activar los 19 cursos de práctica (PR #231): migración de producción, importación, banderas y QA autenticado. El código del PR #231 **ya está desplegado**, pero la funcionalidad permanece desactivada.
@@ -18,6 +18,12 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 - [ ] 10. Resolver el HTTP 503 del health de preview QA de la Zona histórica #76.
 - [ ] 11. Revisar y activar, con aprobación, las banderas de módulos que siguen apagados.
 - [ ] 12. Corregir/validar advertencias de seguridad preexistentes: protección de contraseñas filtradas y permisos de RPC señalados en el checkpoint.
+
+## Desarrollo en curso
+
+- **PR [#236 · Recorrido de seis módulos](https://github.com/Garciloga/codezero/pull/236)** — implementado en rama; validación lógica del módulo en V8 con DOM simulado PASS, recorrido 1/6–6/6 y retorno. Suite Node/TypeScript/Next y navegación real en dispositivos aún no ejecutadas; permanece DRAFT. No copiar a Zona #234.
+- **Siguiente paquete sugerido:** arreglar ancho/centrado de la plataforma autenticada, contraste de modo claro y densidad de menú, con CSS acotado y regresión visual antes de considerar Zona.
+- Los demás pendientes 5–12 siguen **sin cierre** y no se deben contar como desplegables.
 
 ## Flujo obligatorio
 
