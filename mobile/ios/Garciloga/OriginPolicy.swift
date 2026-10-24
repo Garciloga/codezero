@@ -17,6 +17,12 @@ enum WebOrigin {
             && (parts.port == nil || parts.port == 443)
     }
 
+    /// A visible trusted page does not authorize its child frames to invoke device actions.
+    static func mayInvokeNativeAction(source: URL?, isMainFrame: Bool) -> Bool {
+        guard isMainFrame, let source else { return false }
+        return isTrusted(source) && source.path == "/mobile"
+    }
+
     /// URLs outside the trusted origin are never loaded inside the authenticated WebView.
     /// Only user-tapped HTTP(S) links and standard communication schemes may be delegated.
     static func mayOpenExternally(_ url: URL) -> Bool {

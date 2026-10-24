@@ -268,7 +268,10 @@ struct BrowserContainer: UIViewRepresentable {
                   WebOrigin.isTrusted(visible),
                   visible.path == "/mobile",
                   origin.protocol == "https",
-                  origin.host == WebOrigin.home.host else {
+                  origin.host == WebOrigin.home.host,
+                  (origin.port == 0 || origin.port == 443),
+                  WebOrigin.isTrusted(frame.request.url ?? WebOrigin.home),
+                  frame.request.url?.path == "/mobile" else {
                 decisionHandler(.deny)
                 return
             }
@@ -290,7 +293,12 @@ struct BrowserContainer: UIViewRepresentable {
                 decisionHandler(.cancel)
                 return
             }
-            if state.mobileSecurityAction(url, from: webView, userTap: navigationAction.navigationType == .linkActivated) {
+            // Native actions require the actual initiating main frame, not just a trusted visible page.
+            // A tapped iframe must never acquire device permissions through its parent.
+            let trustedInitiator = WebOrigin.mayInvokeNativeAction(
+                source: navigationAction.sourceFrame.request.url,
+                isMainFrame: navigationAction.sourceFrame.isMainFrame)
+            if state.mobileSecurityAction(url, from: webView, userTap: trustedInitiator && navigationAction.navigationType == .linkActivated) {
                 decisionHandler(.cancel)
                 return
             }
