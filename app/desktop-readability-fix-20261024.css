@@ -1,0 +1,183 @@
+/*
+ * Desktop canvas, light-theme contrast and collapsed navigation remediation.
+ * 24 Oct 2026. Scoped to the authenticated Vivo shell; does not change
+ * public marketing pages, mobile navigation, or user-selected color tokens.
+ */
+
+/* Use the desktop viewport rather than framing the app in a narrow poster. */
+@media (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell {
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+    max-width: none;
+    margin: 12px auto;
+    min-width: 0;
+  }
+
+  html[data-design="vivo"] .vivo-content,
+  html[data-design="vivo"] .vivo-content > * {
+    min-width: 0;
+  }
+
+  html[data-design="vivo"] .vivo-content main.wrap.gx-page,
+  html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: clamp(16px, 2vw, 36px);
+  }
+}
+@media (min-width: 1100px) {
+  html[data-design="vivo"] .vivo-shell {
+    width: calc(100% - 32px);
+    margin: 16px auto;
+    min-height: calc(100dvh - 32px);
+    grid-template-columns: clamp(232px, 15vw, 260px) minmax(0, 1fr);
+  }
+}
+
+/* A legible icon-only rail: never clip the wordmark or search-button label. */
+.vivo-compact-mark { display: none; }
+@media (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] > .vivo-sidebar {
+    box-sizing: border-box;
+    width: 76px;
+    min-width: 0;
+    align-items: stretch;
+    gap: 12px;
+    padding: 18px 8px;
+    overflow-x: hidden;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-logo {
+    display: flex;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    margin-inline: auto;
+    padding: 0;
+    overflow: visible;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-logo > .brand-logo {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-compact-mark {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: color-mix(in srgb, #fff 8%, transparent);
+    color: var(--vivo-sidebar-text, #fff);
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-compact-mark svg {
+    display: block;
+    width: 34px;
+    height: 34px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-search-slot {
+    box-sizing: border-box;
+    width: 48px;
+    margin: 0 auto;
+    min-width: 0;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-search-slot .gx-search-trigger {
+    box-sizing: border-box;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    overflow: hidden;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-search-slot .gx-search-trigger > span:not(.gx-search-icon),
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-search-slot .gx-search-trigger kbd {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-menu-toggle {
+    align-self: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-mobile-navigation,
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-mobile-navigation > nav,
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-navigation-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    width: 100%;
+    padding: 6px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav a {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    width: 48px;
+    min-width: 0;
+    min-height: 48px;
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav a > span {
+    display: none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-sidebar nav a svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-account {
+    width: 100%;
+    margin-inline: auto;
+    justify-content: center;
+  }
+}
+
+/* Glass surfaces became light, but legacy mission text stayed pale. */
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .gx-mission {
+  color: var(--vivo-text);
+}
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .gx-mission :is(h1, h2, h3) {
+  color: var(--vivo-text);
+}
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .gx-mission :is(p, small, .gx-eyebrow) {
+  color: var(--vivo-muted);
+}
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .gx-mission-icon {
+  background: var(--vivo-soft);
+  border-color: var(--vivo-border, var(--gx-line));
+  color: var(--vivo-primary);
+}
+/* The next-lesson tile also carried its former dark background's white text. */
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .inicio-page .inicio-next :is(h2, .inicio-muted, .inicio-next-label) {
+  color: var(--vivo-text);
+}
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .inicio-page .inicio-next :is(p:not(.inicio-next-label), small) {
+  color: var(--vivo-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"] .vivo-shell {
+    transition: none;
+  }
+}
