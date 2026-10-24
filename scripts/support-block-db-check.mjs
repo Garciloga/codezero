@@ -162,6 +162,25 @@ try {
   await db.query('update profiles set deleted_at=null where id=$1',[id(5)]);
  });
 
+
+ await check('reports require a valid successor, reject hierarchy cycles, and move transactionally',async()=>{
+  const managerInvite=(await one("select create_company_invitation($1,$2,$3,'manager',$2,null) id",[org,id(2),email(7)])).id;
+  await rpc('select accept_workspace_invitation($1,$2,$3,$4)',[managerInvite,id(7),email(7),'QA manager']);
+  const reportInvite=(await one("select create_company_invitation($1,$2,$3,'manager',$4,null) id",[org,id(2),email(8),id(7)])).id;
+  await rpc('select accept_workspace_invitation($1,$2,$3,$4)',[reportInvite,id(8),email(8),'QA report']);
+  await rejected(()=>lifecycle(id(7),'offboard'),'REPLACEMENT_MANAGER_REQUIRED');
+  await rejected(()=>lifecycle(id(7),'offboard','QA reason',id(8)),'HIERARCHY_CYCLE');
+  await lifecycle(id(7),'offboard','QA succession',id(2));
+  assert.equal((await one('select reports_to from organization_memberships where user_id=$1',[id(8)])).reports_to,id(2));
+  assert.equal((await one('select active from organization_memberships where user_id=$1',[id(7)])).active,false);
+ });
+ await check('manual return revokes pending elevation invitation and preserves prior member role',async()=>{
+  const pending=(await one("select create_company_invitation($1,$2,$3,'admin',null,null) id",[org,id(2),email(5)])).id;
+  await lifecycle(id(5));
+  assert.ok((await one('select revoked_at from organization_invitations where id=$1',[pending])).revoked_at);
+  assert.equal((await one('select role from organization_memberships where user_id=$1',[id(5)])).role,'learner');
+  await lifecycle(id(5),'offboard');
+ });
  await check('rollback restores exact prior behavior and migration can be reapplied',async()=>{
   await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.rollback.sql','utf8'));
   assert.equal((await db.query("select to_regprocedure('change_company_member_state(uuid,uuid,uuid,text,text,uuid)') name")).rows[0].name,null);
