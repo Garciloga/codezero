@@ -1,0 +1,178 @@
+[
+  {
+    "file": ".env.example",
+    "resolution": "Union of documented flags/contact defaults; deduplicate CRON_SECRET"
+  },
+  {
+    "file": "app/(public)/page.tsx",
+    "resolution": "Retain download/demo entry; current product overview and accurate availability copy"
+  },
+  {
+    "file": "app/(public)/pricing/page.tsx",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/(public)/programas/[position]/page.tsx",
+    "resolution": "Keep level anchors/index and current plan/availability warning"
+  },
+  {
+    "file": "app/(public)/programas/page.tsx",
+    "resolution": "Combine editorial current catalog with multilingual real program search"
+  },
+  {
+    "file": "app/admin/page.tsx",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/api/admin/support/tickets/update/route.ts",
+    "resolution": "Retain sandbox operator guard together with observability wrapper"
+  },
+  {
+    "file": "app/api/support/tickets/[id]/evidence/route.ts",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/api/support/tickets/route.ts",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/bi/[organizationId]/bi-dashboard.module.css",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/bi/[organizationId]/bi-dashboard.tsx",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/components/public-footer.tsx",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/garciloga-pulido-20261021.css",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/globals.css",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/internal/page.tsx",
+    "resolution": "Retain existing safety/navigation or stricter financial assertions; review added capabilities separately"
+  },
+  {
+    "file": "app/layout.tsx",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/manifest.ts",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "app/notifications/page.tsx",
+    "resolution": "Current task/action center with guarded email settings/admin links"
+  },
+  {
+    "file": "app/teams/[organizationId]/[section]/page.tsx",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "docs/business-intelligence/checkpoint.md",
+    "resolution": "Preserve history from both branches"
+  },
+  {
+    "file": "docs/localization-section-sizes.json",
+    "resolution": "Regenerated after merge"
+  },
+  {
+    "file": "lib/business-intelligence/query.mjs",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "lib/localization/en-client-extension.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/en-server.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/fr-client-extension.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/fr-server.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/internal-en.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/internal-es.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/internal-fr.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/internal-pt.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/pt-client-extension.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/pt-server.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/localization/source-server.json",
+    "resolution": "Union of dictionaries/sources; current incoming values on overlapping translations"
+  },
+  {
+    "file": "lib/notifications-server.ts",
+    "resolution": "Retain numeric timestamp ordering and partial source failures"
+  },
+  {
+    "file": "package.json",
+    "resolution": "Union of scripts, expanded database checks, retain portal prebuild gate"
+  },
+  {
+    "file": "public/experience-center/index.html",
+    "resolution": "Keep keyboard/hash navigation, noindex and route link; add incoming responsive/contrast styles"
+  },
+  {
+    "file": "supabase/migrations/20261015120000_support_ticket_module_evidence.sql",
+    "resolution": "Keep same check constraint with idempotent existence guard"
+  },
+  {
+    "file": "tests/brand-polish.test.mjs",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "tests/business-intelligence-comparison-ui.test.mjs",
+    "resolution": "Retain existing safety/navigation or stricter financial assertions; review added capabilities separately"
+  },
+  {
+    "file": "tests/business-intelligence-export-load.test.mjs",
+    "resolution": "Retain existing safety/navigation or stricter financial assertions; review added capabilities separately"
+  },
+  {
+    "file": "tests/experience-center-static.test.mjs",
+    "resolution": "Retain existing safety/navigation or stricter financial assertions; review added capabilities separately"
+  },
+  {
+    "file": "tests/support-evidence-runtime.test.mjs",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "tests/tactile-system.test.mjs",
+    "resolution": "Reviewed incoming implementation with compatible additions outside conflict retained"
+  },
+  {
+    "file": "vercel.json",
+    "resolution": "Keep deployment disabled and restrictive static demo headers; retain cron definitions without activation"
+  }
+]

@@ -1,0 +1,145 @@
+{
+  "scope": "Supabase QA SQL roles/permissions; forced rollback; not authenticated HTTP sessions",
+  "results": [
+    {
+      "check": "C.1 seis cuentas de prueba con perfil",
+      "ok": true
+    },
+    {
+      "check": "C.3 intento guardado una vez aunque se reintente",
+      "ok": true
+    },
+    {
+      "check": "C.3 persona de otra compañía no registra práctica aquí",
+      "ok": true
+    },
+    {
+      "check": "C.3 manager ve el avance de su equipo",
+      "ok": true
+    },
+    {
+      "check": "C.3 persona ajena no ve el avance de la compañía",
+      "ok": true
+    },
+    {
+      "check": "C.3 manager del equipo confirma un hito",
+      "ok": true
+    },
+    {
+      "check": "C.3 owner de la compañía confirma un hito",
+      "ok": true
+    },
+    {
+      "check": "C.3 nadie confirma sus propios hitos",
+      "ok": true
+    },
+    {
+      "check": "C.3 un par no confirma hitos",
+      "ok": true
+    },
+    {
+      "check": "C.3 persona de otra compañía no confirma hitos",
+      "ok": true
+    },
+    {
+      "check": "C.3 la persona ve sus hitos y su habilidad dominada",
+      "ok": true
+    },
+    {
+      "check": "C.3 manager ve botones de confirmar para su equipo",
+      "ok": true
+    },
+    {
+      "check": "C.3 un par no ve botones de confirmar",
+      "ok": true
+    },
+    {
+      "check": "C.3 confirmaciones auditadas",
+      "ok": true
+    },
+    {
+      "check": "C.3 diploma: firma por número funciona en QA y exige requisitos",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: solo sus intentos",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: solo sus hitos",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: no lee el libro de Finanzas",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: no lee la cola de operación",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: no lee la bandeja de correos",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: no escribe calificaciones",
+      "ok": true
+    },
+    {
+      "check": "C.2 persona: no ejecuta funciones de servidor",
+      "ok": true
+    },
+    {
+      "check": "C.2 Finanzas: el libro solo se lee por el servidor con permisos",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: support_tickets",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: support_ticket_messages",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: lesson_progress",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: exam_attempts",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: exercise_attempts",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: project_submissions",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: certificates",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: support_suggestions",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: activity_attempts",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: onboarding_milestone_confirmations",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: finance_entries",
+      "ok": true
+    },
+    {
+      "check": "C.2 sin sesión: las FAQ públicas siguen legibles",
+      "ok": true
+    }
+  ]
+}

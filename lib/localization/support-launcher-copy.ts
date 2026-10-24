@@ -1,0 +1,6 @@
+export const supportLauncherCopy = {
+  es: {title:'Soporte',close:'Cerrar soporte',ticket:'Crear ticket de soporte',history:'Consultar mis tickets',whatsapp:'WhatsApp Business',email:'Correo institucional',missing:'Canal no configurado',login:'Inicia sesión para crear y consultar tus tickets.'},
+  en: {title:'Support',close:'Close support',ticket:'Create a support ticket',history:'View my tickets',whatsapp:'WhatsApp Business',email:'Institutional email',missing:'Channel not configured',login:'Sign in to create and view your tickets.'},
+  pt: {title:'Suporte',close:'Fechar suporte',ticket:'Criar chamado de suporte',history:'Consultar meus chamados',whatsapp:'WhatsApp Business',email:'E-mail institucional',missing:'Canal não configurado',login:'Entre para criar e consultar seus chamados.'},
+  fr: {title:'Assistance',close:'Fermer l’assistance',ticket:'Créer un ticket d’assistance',history:'Consulter mes tickets',whatsapp:'WhatsApp Business',email:'E-mail institutionnel',missing:'Canal non configuré',login:'Connectez-vous pour créer et consulter vos tickets.'},
+};

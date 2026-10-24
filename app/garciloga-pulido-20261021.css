@@ -450,4 +450,3 @@ html[data-design="vivo"] :is(button,.btn,.inicio-btn,select){touch-action:manipu
 @media(max-width:480px){html[data-design="vivo"] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px;min-height:48px;}.inicio .inicio-tabs a{min-height:48px;}.inicio-progress-copy{flex-basis:140px;}.inicio-progress-copy h3{font-size:18px;}.inicio-visuals>.inicio-card{padding:16px;}.inicio-chart-values{gap:8px;}.inicio .inicio-kpi{padding:18px;}.inicio .inicio-filters .inicio-btn{width:100%;}.inicio .inicio-table{border:1px solid var(--i-line);border-radius:12px;}}
 @media(prefers-reduced-motion:reduce){.inicio-heat-button{transition-duration:0s;}}
 @media(forced-colors:active){.inicio-ring-fill,.inicio-chart-line,.inicio-chart-point{stroke:CanvasText;}.inicio-ring-track,.inicio-chart-grid{stroke:GrayText;}.inicio-heat-button{border:1px solid ButtonText;}}
-

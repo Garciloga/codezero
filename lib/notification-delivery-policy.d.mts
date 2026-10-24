@@ -1,0 +1,10 @@
+export type NoticeOrgMembership={active:boolean;role?:string};
+export type NoticeOrganization={active:boolean};
+export function validNotificationOrganization(value:unknown):value is string;
+export function validNotificationCategory(value:unknown):value is string;
+export function validNotificationLocale(value:unknown):value is string;
+export function scheduledNotificationAt(value:string|null|undefined,now?:number):string|null;
+export function validateNotificationTemplate(subject:unknown,body:unknown):{subject:string;body:string}|null;
+export function renderNotificationOverride(override:{subject:string;body:string}|null|undefined,origin:string):{subject:string;text:string};
+export function canManageNotificationOrganization(membership:NoticeOrgMembership|null|undefined,organization:NoticeOrganization|null|undefined):boolean;
+export function canDeliverNotificationOrganization(membership:NoticeOrgMembership|null|undefined,organization:NoticeOrganization|null|undefined):boolean;

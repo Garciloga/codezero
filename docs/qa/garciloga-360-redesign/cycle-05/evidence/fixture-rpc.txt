@@ -1,0 +1,18 @@
+(node:39034) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▲ Next.js 16.4.2
+- Local:         http://127.0.0.1:3295
+- Network:       http://127.0.0.1:3295
+✓ Ready in 113ms
+✓ Running next.config.ts took 22ms
+{"type":"operation","event":"session","status":200,"duration_ms":65,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"55202c9a-1feb-485c-a5c5-1de87824e0f1","timestamp":"2026-10-24T09:04:32.463Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":13,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"38637467-e108-4338-a1c5-09bb289f04a8","timestamp":"2026-10-24T09:04:39.228Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":13,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"28fe64f0-7323-45a5-8966-b0ba2508e626","timestamp":"2026-10-24T09:04:40.695Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":13,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"ca7e86d8-e93b-4ebe-aab7-2d965229642e","timestamp":"2026-10-24T09:04:42.992Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":18,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"01b0ab1b-b176-4b59-b18b-931a3a58b7e5","timestamp":"2026-10-24T09:04:45.167Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":12,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"7713de79-c4cd-4c6d-8f81-6c5868749467","timestamp":"2026-10-24T09:04:47.307Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":12,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"f71ee826-cd4d-41c4-8dc0-52dec73d6d04","timestamp":"2026-10-24T09:04:49.472Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":13,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"884b776f-fc40-465e-8f30-5f0d39879bb8","timestamp":"2026-10-24T09:04:51.657Z"}
+{"type":"operation","event":"session","status":200,"duration_ms":14,"actor":null,"tenant":null,"environment":"unknown","correlation_id":"7efe1fc6-e85a-4dd9-8dcf-11443a9e80db","timestamp":"2026-10-24T09:04:53.476Z"}

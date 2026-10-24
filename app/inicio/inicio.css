@@ -289,7 +289,7 @@ html[data-design="vivo"] .inicio-page .inicio-hero {
   background-color: #0B3025;
   background-image:
     radial-gradient(ellipse at 95% 2%, color-mix(in srgb, var(--vivo-primary) 20%, transparent), transparent 62%),
-    linear-gradient(130deg, #09291F, #154033) !important;
+    linear-gradient(130deg, #09291F, #154033);
   background-size: auto;
   background-position: center;
   border: 1px solid color-mix(in srgb, var(--vivo-primary) 28%, transparent);

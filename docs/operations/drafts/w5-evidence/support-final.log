@@ -1,0 +1,50 @@
+▶ support evidence SQL: PostgreSQL, privacy and legacy workflow
+  ✔ existing public bucket becomes private with file restrictions (4.497781ms)
+  ✔ ticket works without image; legacy calls retain default module (15.718519ms)
+  ✔ valid image UUID generates private WebP storage path (2.786712ms)
+  ✔ rejects malformed image IDs and module types without partial writes (23.149779ms)
+  ✔ ticket RLS isolates identities and clients cannot invoke privileged RPC (5.486487ms)
+  ✔ existing admin update and customer reply preserve history (8.447115ms)
+✔ support evidence SQL: PostgreSQL, privacy and legacy workflow (1754.944616ms)
+✔ evidence decoder: valid PNG/JPEG/WebP are normalized without metadata (29.690423ms)
+✔ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (210.996767ms)
+✔ ticket route compensates confirmed RPC failure (72.540858ms)
+✔ ticket route preserves an uncertain in-flight upload until reconciliation (26.688138ms)
+✔ ticket route reconciles uncertain commit before deleting its screenshot (16.44593ms)
+✔ ticket route preserves evidence on failed reconciliation and reports unavailable (23.661763ms)
+✔ ticket route handles failed compensating deletion without unhandled rejection (30.450988ms)
+✔ expired/absent route session cannot upload or call the privileged RPC (23.602706ms)
+✔ evidence reader denies foreign ticket and revoked operator without storage read (6.236221ms)
+✔ evidence reader verifies session, safe IDs and private response headers (58.831016ms)
+✔ ticket creation passes a scoped request fingerprint and accepts text-only submissions (9.744825ms)
+✔ idempotent replay removes its redundant upload without deleting the stored evidence (44.773607ms)
+▶ support integrated PostgreSQL order 91 → 67 → 75
+  ✔ module, image, SLA and private notes coexist (28.377265ms)
+  ✔ legacy update cannot bypass mandatory operator resolution (7.981789ms)
+  ✔ customer reply reopens resolution without stale summary and records actor (16.161421ms)
+  ✔ customer explicit reopen clears summary and attributes its event (12.794986ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (15.129913ms)
+  ✔ revoked profile and missing identity cannot operate (9.069231ms)
+  ✔ creation retry returns same ticket and rejects changed payload for that key (16.800012ms)
+  ✔ repeated close is idempotent without duplicated audit or history (11.902191ms)
+  ✔ audit failure rolls back message, state and history atomically (15.331384ms)
+✔ support integrated PostgreSQL order 91 → 67 → 75 (1809.288532ms)
+▶ support integrated PostgreSQL order 67 → 75 → 91
+  ✔ module, image, SLA and private notes coexist (25.174189ms)
+  ✔ legacy update cannot bypass mandatory operator resolution (5.199334ms)
+  ✔ customer reply reopens resolution without stale summary and records actor (9.644938ms)
+  ✔ customer explicit reopen clears summary and attributes its event (9.514396ms)
+  ✔ outsider cannot manipulate IDs, messages, history or privileged RPC (15.817715ms)
+  ✔ revoked profile and missing identity cannot operate (8.32764ms)
+  ✔ creation retry returns same ticket and rejects changed payload for that key (16.225025ms)
+  ✔ repeated close is idempotent without duplicated audit or history (11.970231ms)
+  ✔ audit failure rolls back message, state and history atomically (15.317069ms)
+✔ support integrated PostgreSQL order 67 → 75 → 91 (1416.107254ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3348.409105

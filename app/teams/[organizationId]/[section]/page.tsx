@@ -7,6 +7,7 @@ import PersonCard, {
   SkillBars,
 } from "../../../components/enterprise/person-card";
 import Organigram from "../../../components/enterprise/organigram";
+import OrganizationCommand from '../../../components/enterprise/organization-command';
 import PermissionsTable from "../../../components/enterprise/permissions-table";
 import { readWorkspacePages } from "../../../../lib/workspace-pages";
 import {roleTrainingEnabled} from '../../../../lib/role-training-server';
@@ -41,7 +42,7 @@ export default async function TeamSection({
   searchParams,
 }: {
   params: Promise<{ organizationId: string; section: string }>;
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string;periodo?:string }>;
 }) {
   const { organizationId: org, section } = await params;
   if (!titles[section]) redirect("/dashboard");
@@ -115,7 +116,9 @@ export default async function TeamSection({
       </select>
     </label>
   );
-  const result = (await searchParams).result;
+  const query=await searchParams;
+  const result = query.result;
+  const commandPeriod=query.periodo==='30'||query.periodo==='90'?query.periodo:'all';
   let catalog: { id: number; title: string; type: string }[] = [];
   let catalogError = false;
   if (["assign", "modules"].includes(section)) {
@@ -309,7 +312,8 @@ export default async function TeamSection({
               Editar puestos y jerarquía
             </Link>
           )}
-        {["people", "organization"].includes(section) && (
+        {section==='organization'&&<OrganizationCommand organization={d} period={commandPeriod}/>}
+        {section === "people" && (
           <Organigram
             members={d.directory}
             visible={d.people.map((p) => p.user_id)}

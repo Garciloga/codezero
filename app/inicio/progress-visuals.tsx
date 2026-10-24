@@ -2,6 +2,7 @@
 
 import {useId,useRef,useState} from 'react';
 import {progressChartLabels} from '../../lib/localization/mobile-experience';
+import {dashboardAvailability} from '../../lib/dashboard-availability';
 import type {HomeInsights} from '../../lib/home-insights';
 
 type Props={data:HomeInsights;self:boolean;locale:string};
@@ -11,8 +12,9 @@ export default function ProgressVisuals({data,self,locale}:Props){
   const chartDialog=useRef<HTMLDialogElement>(null);
   const chartTitleId=useId();
   const chartWords=progressChartLabels[locale as keyof typeof progressChartLabels]??progressChartLabels.es;
-  const progressError=data.errors.some(e=>['assignments','results'].includes(e));
-  const evidenceError=data.errors.some(e=>['history','profiles'].includes(e));
+  const available=dashboardAvailability(data.errors);
+  const progressError=!available.progress;
+  const evidenceError=!available.evidence;
   const percent=progressError?null:data.percent;
   const points=data.rows[0]?.timeline??[];
   const date=(at:string)=>new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',timeZone:'America/Mexico_City'}).format(new Date(at));

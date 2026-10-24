@@ -7,6 +7,8 @@ import {totalMinutes} from '../../../lib/course-editorial';
 import {courseProgress,isSlug,lessonExists,lessonKey,parseLessonRef,publishedCoursesEnabled} from '../../../lib/published-courses';
 import {getPublishedCourse} from '../../../lib/published-courses-server';
 import {unmetPrerequisites} from '../../../lib/course-prerequisites';
+import {publishedCourseRouteMap} from '../../../lib/learning-route-map';
+import LearningRouteMapDisclosure from '../../components/learning-route-map-disclosure';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Curso',robots:{index:false,follow:false}});}
 const ERRORS:Record<string,string>={PREREQUISITES_REQUIRED:'Completa primero las lecturas requeridas de esta versión.',COURSE_UNAVAILABLE:'Este curso cambió de versión o dejó de estar publicado. Recarga la página.',LESSON_NOT_FOUND:'La lección ya no existe en esta versión.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
@@ -31,9 +33,10 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
   <p><Link prefetch={false} href="/courses">← Cursos publicados</Link></p>
   <header className="published-course-header"><span className="pill">Versión {course.version}</span><h1>{course.content.title}</h1><p className="muted">{course.content.audience}</p><p>{course.content.summary}</p>
    <p className="published-course-meta">{totalMinutes(course.content)} min en total</p>
-   <p className="published-course-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance de lectura"/> {progress.read} de {progress.total} lecciones leídas</p></header>
+   {reads.error?<p className="published-course-progress" role="status">Avance no disponible</p>:<p className="published-course-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance de lectura"/> {progress.read} de {progress.total} lecciones leídas</p>}</header>
   {reads.error&&<p role="alert">No pudimos cargar tu avance. Lo que ves puede no incluir tus lecturas.</p>}
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{q.done==='read'?'Lección marcada como leída.':'Lección marcada como pendiente.'}</p>}
+  <LearningRouteMapDisclosure map={publishedCourseRouteMap(course.content,slug,reads.error?null:readRefs)}/>
   <div className="published-course-layout">
    <details className="learning-outline" open><summary>Índice del curso</summary>
    <nav className="published-course-index" aria-label="Índice del curso"><ol>{course.content.modules.map((m,mi)=><li key={mi}><h2>{m.title}</h2><ol>{m.lessons.map((l,li)=>{const r={module:mi,lesson:li},active=lessonKey(r)===lessonKey(current);

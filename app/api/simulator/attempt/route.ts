@@ -16,6 +16,7 @@ export async function POST(req:Request){
  const rate=await consumeRateLimit('simulator:'+session.user.id,60,600);if(!rate.allowed)return new Response(null,{status:429});
  const text=await req.text().catch(()=>null);if(text===null||text.length>2000)return new Response(null,{status:413});
  let body:{scenario?:unknown;choices?:unknown;request_id?:unknown};try{body=JSON.parse(text);}catch{return new Response(null,{status:400});}
+ if(!body||typeof body!=='object'||Array.isArray(body))return new Response(null,{status:400});
  if(!isUuid(body.request_id))return new Response(null,{status:400});
  const grade=gradeSimulation(body.scenario,body.choices);if(!grade)return new Response(null,{status:400});
  const {data,error}=await createAdminSupabase().rpc('record_activity_attempt',{p_user:session.user.id,p_org:null,p_kind:'situation_sim',p_key:grade.key,p_version:grade.version,

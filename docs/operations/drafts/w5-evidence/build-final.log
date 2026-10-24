@@ -1,0 +1,251 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> codezero-saas@0.1.0 prebuild
+> node scripts/localization-sections.mjs
+
+(node:849) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/scratch/53c08f0fff13/w5/lib/product-roadmap.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/scratch/53c08f0fff13/w5/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  en: {
+    before: 362358,
+    common: 8061,
+    public: 170023,
+    learning: 187038,
+    teams: 119708,
+    admin: 192796,
+    help: 181879
+  },
+  pt: {
+    before: 376621,
+    common: 8464,
+    public: 176203,
+    learning: 193577,
+    teams: 123998,
+    admin: 199714,
+    help: 188210
+  },
+  fr: {
+    before: 393256,
+    common: 8815,
+    public: 183096,
+    learning: 201665,
+    teams: 128819,
+    admin: 208117,
+    help: 196067
+  }
+}
+
+> codezero-saas@0.1.0 build
+> next build
+
+▲ Next.js 16.3.8 (Turbopack)
+✓ Running next.config.ts took 20ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1319ms
+  Running TypeScript ...
+  Finished TypeScript in 4.4s ...
+  Collecting page data using 8 workers ...
+  Generating static pages using 8 workers (0/145) ...
+  Generating static pages using 8 workers (36/145) 
+  Generating static pages using 8 workers (72/145) 
+  Generating static pages using 8 workers (108/145) 
+✓ Generating static pages using 8 workers (145/145) in 281ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /.well-known/security.txt
+├ ƒ /about
+├ ƒ /admin
+├ ƒ /admin/activation
+├ ƒ /admin/assessments-pilot
+├ ƒ /admin/companies
+├ ƒ /admin/companies/[organizationId]/invite
+├ ƒ /admin/companies/setup
+├ ƒ /admin/curriculum
+├ ƒ /admin/curriculum/drafts
+├ ƒ /admin/curriculum/drafts/expanded
+├ ƒ /admin/curriculum/drafts/next-20261011
+├ ƒ /admin/curriculum/drafts/practices
+├ ƒ /admin/curriculum/drafts/professional-needs-20261011
+├ ƒ /admin/curriculum/reviews
+├ ƒ /admin/curriculum/reviews/export
+├ ƒ /admin/demo
+├ ƒ /admin/marketing/news-drafts
+├ ƒ /admin/metrics
+├ ƒ /admin/social
+├ ƒ /admin/support
+├ ƒ /admin/support/[id]
+├ ƒ /admin/usage
+├ ƒ /api/addon-waitlist
+├ ƒ /api/admin/curriculum/reviews
+├ ƒ /api/admin/owner-self-reset
+├ ƒ /api/admin/projects/review
+├ ƒ /api/admin/support/tickets/action
+├ ƒ /api/admin/support/tickets/update
+├ ƒ /api/admin/users/become
+├ ƒ /api/admin/users/create
+├ ƒ /api/admin/users/delete
+├ ƒ /api/admin/users/invite
+├ ƒ /api/admin/users/reset-progress
+├ ƒ /api/admin/users/return
+├ ƒ /api/admin/users/update
+├ ƒ /api/ai/checkout
+├ ƒ /api/ai/tutor
+├ ƒ /api/ai/tutor/internal-preview
+├ ƒ /api/auth/activate
+├ ƒ /api/auth/signout
+├ ƒ /api/certificates/share
+├ ƒ /api/community
+├ ƒ /api/company/[organizationId]/brand
+├ ƒ /api/company/manage
+├ ƒ /api/company/messages
+├ ƒ /api/company/setup
+├ ƒ /api/customer-success
+├ ƒ /api/customer-success/review
+├ ƒ /api/decisions/step
+├ ƒ /api/decisions/submit
+├ ƒ /api/development-plan
+├ ƒ /api/diplomas/issue
+├ ƒ /api/exams/submit
+├ ƒ /api/exercises/submit
+├ ƒ /api/health
+├ ƒ /api/internal/career-lab
+├ ƒ /api/internal/finance/entries
+├ ƒ /api/internal/finance/obligations
+├ ƒ /api/internal/staff
+├ ƒ /api/learn/draft-decision
+├ ƒ /api/lessons/complete
+├ ƒ /api/locale
+├ ƒ /api/localization/section
+├ ƒ /api/mentoring
+├ ƒ /api/metrics/visit
+├ ƒ /api/news/read
+├ ƒ /api/notifications
+├ ƒ /api/portfolio
+├ ƒ /api/positions
+├ ƒ /api/practice-progress
+├ ƒ /api/preferences
+├ ƒ /api/profile/export
+├ ƒ /api/profile/photo
+├ ƒ /api/profile/update
+├ ƒ /api/projects/submit
+├ ƒ /api/role-training
+├ ƒ /api/role-training/approval-flow
+├ ƒ /api/role-training/mixed
+├ ƒ /api/role-training/review
+├ ƒ /api/stripe/checkout
+├ ƒ /api/stripe/portal
+├ ƒ /api/stripe/seats
+├ ƒ /api/stripe/webhook
+├ ƒ /api/support/feedback
+├ ƒ /api/support/suggestions
+├ ƒ /api/support/tickets
+├ ƒ /api/support/tickets/[id]/evidence
+├ ƒ /api/support/tickets/[id]/reply
+├ ƒ /api/support/tickets/[id]/state
+├ ƒ /api/teams/[organizationId]/monthly
+├ ƒ /api/teams/[organizationId]/people
+├ ƒ /api/teams/[organizationId]/report
+├ ƒ /api/teams/accept
+├ ƒ /api/teams/course-assign
+├ ƒ /api/teams/course-decision-review
+├ ƒ /api/teams/manage
+├ ƒ /api/teams/password
+├ ƒ /api/tutor-preview
+├ ƒ /api/usage
+├ ƒ /auth/invite
+├ ƒ /certificate
+├ ƒ /certificates
+├ ƒ /checkout
+├ ƒ /community
+├ ƒ /community/[postId]
+├ ƒ /companies
+├ ƒ /competencies
+├ ƒ /contact
+├ ƒ /customer-success
+├ ƒ /customer-success/review
+├ ƒ /dashboard
+├ ƒ /decisions
+├ ƒ /descargas
+├ ƒ /descargas/android.apk
+├ ƒ /diagnostico
+├ ƒ /diplomas/[level]
+├ ƒ /employment-kit
+├ ƒ /experience-preview
+├ ƒ /faq
+├ ƒ /guides/companies
+├ ƒ /help
+├ ƒ /help/suggestions
+├ ƒ /help/tickets
+├ ƒ /help/tickets/[id]
+├ ○ /icon.svg
+├ ƒ /internal
+├ ƒ /internal/career-lab
+├ ƒ /internal/enterprise-lab
+├ ƒ /internal/finance
+├ ƒ /internal/finance/planning
+├ ƒ /internal/team
+├ ƒ /leadership
+├ ƒ /learn/[level]
+├ ƒ /learn/[level]/[lesson]
+├ ƒ /learn/[level]/exam
+├ ƒ /learn/[level]/project
+├ ƒ /learn/draft-progress
+├ ƒ /login
+├ ƒ /mentoring
+├ ƒ /modular-preview
+├ ƒ /modules
+├ ƒ /news
+├ ƒ /notifications
+├ ƒ /portfolio
+├ ƒ /portfolio/share/[token]
+├ ƒ /positions
+├ ƒ /practice
+├ ƒ /practice-preview
+├ ƒ /pricing
+├ ƒ /privacy
+├ ƒ /profile
+├ ƒ /programas
+├ ƒ /programas/[position]
+├ ƒ /refunds
+├ ƒ /reset-password
+├ ƒ /roadmap
+├ ○ /robots.txt
+├ ƒ /role-training
+├ ƒ /role-training/approval-flow
+├ ƒ /role-training/career-map
+├ ƒ /role-training/mixed
+├ ƒ /role-training/profiles
+├ ƒ /role-training/reinforcements
+├ ƒ /role-training/review
+├ ○ /sitemap.xml
+├ ƒ /social/codezero
+├ ƒ /support-return
+├ ƒ /teams
+├ ƒ /teams/[organizationId]
+├ ƒ /teams/[organizationId]/[section]
+├ ƒ /teams/[organizationId]/messages
+├ ƒ /teams/[organizationId]/monthly
+├ ƒ /teams/[organizationId]/person/[userId]
+├ ƒ /teams/[organizationId]/settings
+├ ƒ /teams/join
+├ ƒ /teams/seats
+├ ƒ /technical-addon
+├ ƒ /terms
+├ ƒ /tutor
+├ ƒ /tutor-preview
+├ ƒ /tutor/internal-preview
+├ ƒ /verify/[token]
+└ ƒ /weekly-cases
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

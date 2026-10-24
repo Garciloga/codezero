@@ -1,0 +1,128 @@
+
+> codezero-saas@0.1.0 test:database
+> node scripts/workspace-db-check.mjs && node scripts/practice-progress-db-check.mjs && node scripts/finance-complete-db-check.mjs && node scripts/integrations-notifications-db-check.mjs && node scripts/academic-activity-db-check.mjs && node scripts/people-development-db-check.mjs && node scripts/mobile-integrations-db-check.mjs && node scripts/academy-assignments-db-check.mjs && node scripts/draft-course-import-db-check.mjs && node scripts/draft-course-practice-db-check.mjs && node scripts/draft-course-production-migration-db-check.mjs
+
+PostgreSQL PostgreSQL 18.3 (PGlite 0.5.8) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit
+PASS manager sees self and descendants, never peer or other company
+PASS supervisor sees direct report and self only
+PASS employee only sees own membership
+PASS outsider sees nothing even when guessing organization
+PASS owner sees only own organization
+PASS user cannot self-promote or invoke server RPC
+PASS cycles roll back membership AND permission changes atomically
+PASS cross-company reporting lines and removing last owner are denied
+PASS revocation removes visibility immediately
+PASS preferences cannot be read, inserted or reassigned across users
+PASS invites require matching verified email and deny reuse by another user
+PASS required project prevents diploma even with all lessons and exam
+PASS diploma persists same identity/date and excludes unpublished exams
+PASS issued diploma survives curriculum changes and is private
+PASS real assignment evidence is scoped and never trusts self-reported grades
+PASS disabled global profile loses team visibility via database policy
+PASS pending and expired invitations never grant membership
+PASS anonymous role has no access; inactive organization cannot mutate roles
+PASS no new definer functions; RLS enabled on all new tables
+PASS new practice and waitlist migrations coexist without changing official evidence or diplomas
+PASS Vivo nullable job title and role edits remain atomic
+PASS Vivo supervisor assigns direct report but cannot assign a peer
+PASS Vivo manager assignments and levels include descendants only
+PASS Vivo directory has only name, role, job title and hierarchy outside scope
+PASS Vivo invite and create functions accept the new optional column
+PASS Vivo acceptance roster: owner, admin, two managers, supervisor and three learners
+26 database checks passed. No remote database or Auth service was contacted.
+PASS first and subsequent saves restore exact private data
+PASS stale tab cannot overwrite latest snapshot
+PASS other learner cannot read, insert or update another account
+PASS anonymous access and writes denied
+PASS catalog and payload constraints reject unknown IDs, oversized pulse and extra fields
+PASS inactive account immediately loses read and save access
+PASS no elevated functions or public function execution
+PASS catalog seeded with 19 unavailable modules and correct AI limits
+PASS repeated waitlist clicks store one user per module
+PASS inactive and anonymous users cannot register interest
+PASS waitlist rejects nonexistent and active modules
+PASS interest is private and cross-account insertion/deletion is denied
+PASS learner can withdraw own interest without affecting other users
+13 database checks passed (real PostgreSQL in PGlite; Auth/PostgREST not simulated as integration).
+PASS private bucket
+PASS CFDI replay, payload conflict and unique fiscal UUID
+PASS PostgreSQL recomputes totals and flags mismatch
+PASS non-finance actor denied
+PASS SAT status recorded with allowlist
+PASS draft cannot be inconsistent; single stamping lease; stamped requires UUID
+PASS documents: replay, duplicate hash, missing target rejected, void keeps row
+PASS Stripe: single sync lease, net=amount-fee, exact payout reconciliation
+PASS alerts: lease, wrong lease rejected, backoff, 5-attempt cap, acknowledge permission
+PASS direct client tables/RPC denied; RLS on 6 tables
+PASS audit trail (10 rows)
+Lote 1 Finanzas completas PostgreSQL checks PASS
+PASS idempotent enqueue and one job per schedule slot
+PASS lease, backoff, attempt history and dead letter after max attempts
+PASS manual retry: staff only and audited
+PASS expired lease is taken over; stale worker cannot finish
+PASS outbox: dedupe, lowercase, header injection rejected, preferences respected
+PASS delivery events idempotent, monotonic; bounce suppresses future sends
+PASS outbox retry vs permanent failure
+PASS unsuppress: staff-only, audited, row kept with who/when, address usable again
+PASS in-app: own rows via RLS, external links rejected, client cannot enqueue or read queues
+PASS dedicated ops runner: Vault credential, status capture, state report
+Lote 2 Integraciones y avisos PostgreSQL checks PASS
+PASS idempotent attempt per request id; retry returns the stored grade
+PASS rejects reused request, foreign company, inactive learner, bad key and impossible score
+PASS personal progress: best attempt and mastery per lab
+PASS company progress: only company-context attempts of visible members; others denied
+PASS RLS: own rows only, no client writes, RPC and table closed to clients
+PASS QA diploma: integer block resolves the core course and delegates to the course-aware signature
+PASS diploma wrapper is a no-op where the integer signature already exists
+PASS simulation retry returns the original decisions and result, without duplicate attempts
+PASS simulation history is own-only under RLS and clients cannot invoke the privileged writer
+PASS private simulations do not enter organization lab progress or issue diplomas
+PASS confirm is idempotent and audited once
+PASS no self-confirmation, viewer without manage rights or foreign company; key format enforced
+PASS revoke keeps history (no delete) and allows re-confirming
+PASS team state: visible members only, company-context mastery, no plan table → false
+PASS self state for members; read-only viewers see without manage; others denied
+PASS development plan counted where the table exists
+PASS RLS: own rows only; no client writes or RPC access
+PASS v2: team manager confirms reports; learners and self stay denied; state reports who may confirm
+PASS push: consent required, token moves between accounts, clients never read tokens
+PASS push queue: only consented categories, generic routing, invalid tokens retired, idempotent claim
+PASS widget: hashed token, counts only, expiry and revocation
+PASS evidence: own unreviewed submission only, five max, reviewer scope, withdrawal
+PASS offline sync ledger: one row per mutation, server-only
+mobile integrations DB check: 5 checks passed
+PASS workshop reminders: in-app for active registrations, email only to confirmed addresses, idempotent, no session link
+PASS workshop category and operations can be disabled in preferences
+PASS lesson reads: only through the server function and only for existing lessons of published versions
+PASS course assignments: managers assign only people they can manage, team members included, idempotent
+PASS course assignments: learners read only their own rows; revoking keeps history
+PASS playbooks: only editors write; members read published only; reads follow the current version
+PASS weekly league: opt-in by owner/admin, team totals only for teams of five or more, partners and unreviewed work excluded
+academy assignments DB check: 7 checks passed
+PASS imports all 19 draft courses and 351 units
+PASS translations for the seven new courses are stored per unit without answer keys
+PASS re-import of identical content is a no-op
+PASS changed content under an existing version is refused
+PASS learners read nothing while unpublished and never read answer keys
+PASS publication requires recorded owner approval
+PASS rollback removes an unpublished version but keeps published ones
+7 checks passed
+PASS the seven new courses can be assigned; unknown courses are refused
+PASS an unpublished course cannot be read or practised
+PASS published content is readable only by assigned learners, never answer keys
+PASS learners cannot call RPCs or write rows directly
+PASS short answers, unknown practices, other people's assignments and skipped units are refused
+PASS a unit is reviewed only when all five practices are submitted, never by the learner
+PASS low score or critical error requests changes; resubmission and approval unlock the next unit
+PASS tenant isolation: learners see only their own submissions and reviews
+8 checks passed
+PASS production migration applies cleanly on the base schema
+PASS imports the 19 courses with translations
+PASS publishing requires the owner's recorded approval
+PASS authenticated users cannot call import, approval or publication
+4 checks passed
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

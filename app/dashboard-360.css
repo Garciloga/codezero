@@ -1,0 +1,18 @@
+.gx-dashboard-settings{margin-block:16px;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface);color:var(--vivo-text)}
+.gx-dashboard-settings summary,.gx-dashboard-widget>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600;overflow-wrap:anywhere}
+.gx-dashboard-settings fieldset{min-width:0;border:0;margin-top:12px;padding:0;display:grid;gap:8px}
+.gx-dashboard-setting{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.gx-dashboard-setting label{display:flex;gap:8px;align-items:center;min-height:44px;min-width:0;flex:1 1 180px}
+.gx-dashboard-setting>div{display:flex;gap:8px}
+.gx-dashboard-settings button{min-width:44px;min-height:44px;padding:8px 12px;font:inherit;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-sm);background:var(--vivo-surface);color:var(--vivo-text);cursor:pointer}
+.gx-dashboard-settings button:disabled{opacity:.5;cursor:default}
+.gx-dashboard-settings :is(button,input):focus-visible,.gx-dashboard-widget>summary:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
+.gx-dashboard-widget{margin-block:12px;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);background:var(--vivo-surface);color:var(--vivo-text);min-width:0}
+.gx-dashboard-widget-body{padding-top:12px;min-width:0}
+.gx-dashboard-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.gx-dashboard-metric{padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);display:grid;gap:8px;min-width:0}
+.gx-dashboard-metric strong{font-size:1.4rem}.gx-dashboard-metric p{margin:0;overflow-wrap:anywhere}
+.gx-dashboard-activity{padding-left:20px;display:grid;gap:12px}.gx-dashboard-activity li{overflow-wrap:anywhere}.gx-dashboard-activity time{display:block;color:var(--vivo-muted);font-size:.875rem}
+.gx-dashboard-courses{display:grid;gap:12px}.gx-dashboard-courses progress{width:100%;accent-color:var(--ds-success)}
+.gx-dashboard-filters>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}.gx-dashboard-filters>summary:focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
+@media(max-width:500px){.gx-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gx-dashboard-widget .inicio-card{padding:12px}}

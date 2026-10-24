@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {notificationEmailEnabled,notificationEmailSandboxEnabled} from '../../lib/notification-email-policy.mjs';
 import {redirect} from 'next/navigation';
 import {loadNotices} from '../../lib/notifications-server';
 import {NOTICE_TYPES} from '../../lib/notification-types';
@@ -19,5 +20,5 @@ export default async function Notifications({searchParams}:{searchParams:Promise
  {d.unavailable.length>0&&<section className="gx-panel" role="status"><p>Algunos avisos no están disponibles. Puedes reintentar sin salir de esta página.</p><Link className="gx-text-link" href="/notifications">Reintentar</Link></section>}
  <form action="/api/notifications" method="post"><button className="btn secondary" name="action" value="read_all" disabled={!d.notices.some(n=>!n.read)}>Marcar todo como leído</button></form>
  <div className="notice-list">{c.items.map(n=><article className="card" key={n.id}><span className="pill">{NOTICE_TYPES[n.type]} · {n.read?'Leído':'Sin leer'}</span><h2><Link prefetch={false} href={n.href}>{n.title}</Link></h2><time dateTime={n.at}>{n.at.slice(0,10)}</time>{!n.read&&<form action="/api/notifications" method="post"><input type="hidden" name="id" value={n.id}/><button className="btn secondary" name="action" value="read">Marcar como leído</button></form>}</article>)}</div>
- {!c.items.length&&!d.unavailable.length&&<StateMessage kind="empty" title={c.view==='todo'?'No tienes tareas pendientes.':'No hay avisos para mostrar.'}/>}<Link href="/profile">Preferencias de avisos</Link></main></LocalizedContent>;
+ {!c.items.length&&!d.unavailable.length&&<StateMessage kind="empty" title={c.view==='todo'?'No tienes tareas pendientes.':'No hay avisos para mostrar.'}/>}<Link href="/profile">Preferencias de avisos</Link>{notificationEmailEnabled()&&<p><Link href="/notifications/email-settings">Preferencias de correo</Link></p>}{notificationEmailSandboxEnabled()&&<p><Link href="/notifications/organizations">Administrar notificaciones de organizaciones · sandbox</Link></p>}</main></LocalizedContent>;
 }

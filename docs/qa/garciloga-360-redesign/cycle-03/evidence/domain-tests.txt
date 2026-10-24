@@ -1,0 +1,20 @@
+(node:27560) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/dashboard-widgets.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ widget restoration rejects stale, duplicate and unknown IDs and never persists content (1.553998ms)
+✔ reordering changes DOM input order and preserves hidden choices without mutating the input (0.188214ms)
+✔ unavailable source dependencies do not become empty goals, zero progress or an empty team (0.449319ms)
+✔ academic snapshot does not count submission as exam or project approval and uses only the selected route (6.703511ms)
+✔ latest human review and organization control pending project counts (0.439174ms)
+✔ course summary separates active, fully read and unknown sources and excludes stale versions and prerequisites (0.568489ms)
+✔ widget metadata and move controls have registered translations in every client locale (2.869878ms)
+✔ dashboard totals include more than the top-three suggestions and never treat missing evidence as a measured gap (0.326373ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19.803571
