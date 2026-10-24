@@ -122,6 +122,10 @@ export async function POST(req:Request){
     ?rpc('eco_report_post',{p_org:org,p_actor:actor,p_post:post,p_reason:(get('reason')??'Reporte sin detalle').slice(0,500)},{done:'report'})
     :rpc('eco_moderate_post',{p_org:org,p_actor:actor,p_post:post,p_hide:get('hide')==='1'},{done:'moderate'});
   }
+  case 'award_credential':{
+   const learner=get('user_id')??'';if(!item||!isUuid(learner))return new Response(null,{status:400});
+   return rpc('eco_award_course_credential',{p_org:org,p_actor:actor,p_course:item,p_user:learner},{done:'credential'});
+  }
   case 'auto_assign':
    if(!item)return new Response(null,{status:400});
    return rpc('eco_set_auto_assign',{p_org:org,p_actor:actor,p_item:item,p_on:get('on')==='1'},{done:'auto'});

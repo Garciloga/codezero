@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../../components/localization/server';
 import {ecosystemEnabled,KIND_LABELS,STATE_LABELS,moduleInfo,type ItemState,type ModuleKey,type RubricCriterion} from '../../../../../../lib/eco/ecosystem';
-import {ecoContext,ecoItem,ecoItems,orgPeople,orgTeams,ownProgress} from '../../../../../../lib/eco/server';
+import {courseCompleters,ecoContext,ecoItem,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress} from '../../../../../../lib/eco/server';
 import {Act,Body,Flash,ItemForm} from '../../ui';
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;edit?:string};
@@ -38,6 +38,16 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
  const assets=(await c.admin.from('eco_assets').select('id,name,mime,bytes').eq('item_id',item.id).eq('organization_id',org).order('created_at')).data??[];
  const parentAccent=item.parent_id?((await c.admin.from('eco_items').select('content').eq('id',item.parent_id).eq('organization_id',org).maybeSingle()).data?.content as {accent?:string}|undefined)?.accent:undefined;
  const accent=(content as {accent?:string}).accent??parentAccent;
+ const portalReport=module==='partner'&&item.kind==='portal'&&c.editor&&(members.data??[]).length?await (async()=>{
+  const ids=(children.data??[]).filter(x=>x.state==='published').map(x=>x.id);const users=(members.data??[]).map(m=>m.user_id);
+  const pr=ids.length?await c.admin.from('eco_progress').select('item_id,user_id,status').in('item_id',ids).in('user_id',users).limit(20000):{data:[]};
+  const done=(pr.data??[]).filter(r=>r.status==='completed');
+  const cohorts=new Map<string,{n:number;done:number}>();
+  for(const m of members.data??[]){const k=m.cohort_id??'';const v=cohorts.get(k)??{n:0,done:0};v.n++;v.done+=done.filter(d=>d.user_id===m.user_id).length;cohorts.set(k,v);}
+  return {items:ids.length,people:users.length,completed:done.length,active:new Set((pr.data??[]).map(r=>r.user_id)).size,cohorts:[...cohorts]};})():null;
+ const credentialId=(content as {credential_id?:string}).credential_id;
+ const credentialName=credentialId&&c.manager?(await orgCredentials(c)).find(x=>x.id===credentialId)?.name:undefined;
+ const completers=credentialName&&published?await courseCompleters(c,item.id):new Set<string>();
  const visibleChildren=(children.data??[]).filter(ch=>c.editor||ch.state==='published');
  const myGuildRole=(guildMembers.data??[]).find(m=>m.user_id===c.user.id)?.role;
  const moderator=c.editor||myGuildRole==='moderator';
@@ -143,6 +153,9 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
    <p className="muted">Solo miembros marcados como partner en el equipo pueden entrar. Invita primero desde Equipo › Invitaciones y márcalos como partner.</p>
    <ul className="eco-list">{(members.data??[]).map(m=><li key={m.user_id}>{name.get(m.user_id)??'Partner'}{m.cohort_id?' · '+(visibleChildren.find(x=>x.id===m.cohort_id)?.title??'cohorte'):''}
     <Act org={org} action="portal_member" module={module} item={item.id} extra={{user_id:m.user_id,remove:'1'}} label="Quitar" secondary/></li>)}</ul>
+   {portalReport&&<div className="eco-report" aria-label="Reporte del portal"><h3>Reporte</h3>
+    <p>{portalReport.people} partners · {portalReport.active} con actividad · {portalReport.completed} de {portalReport.items*portalReport.people} completados</p>
+    <ul className="eco-list">{portalReport.cohorts.map(([k,v])=><li key={k||'none'}><span>{k?(visibleChildren.find(x=>x.id===k)?.title??'Cohorte'):'Sin cohorte'}</span><span className="pill">{v.n} partners · {portalReport.items?Math.round(100*v.done/(v.n*portalReport.items)):0}% de avance</span></li>)}</ul></div>}
    <Act org={org} action="portal_member" module={module} item={item.id} label="Agregar al portal">
     <label>Partner<select name="user_id" required>{people.filter(p=>p.member_kind==='partner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
     <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>
@@ -159,6 +172,10 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     <datalist id="eco-targets">{people.filter(p=>p.member_kind==='employee').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}{teams.map(t=><option key={t.id} value={t.id}>{'Equipo: '+t.name}</option>)}{[...new Set(people.map(p=>p.learning_position_key).filter(Boolean))].map(k=><option key={k!} value={k!}>{'Puesto: '+k}</option>)}</datalist>
     <label>Fecha límite<input type="date" name="due_on"/></label></Act></section>}
 
+  {credentialName&&<section className="card eco-credential" aria-label="Credencial"><h2>Credencial: {credentialName}</h2>
+   <p className="muted">Completar el curso hace elegible a la persona; una persona gestora que la acompaña otorga la credencial. No cambia puesto, sueldo ni permisos.</p>
+   {completers.size?<ul className="eco-list">{[...completers].filter(u=>u!==c.user.id).map(u=><li key={u}>{name.get(u)??'Persona'} <Act org={org} action="award_credential" module={module} item={item.id} extra={{user_id:u}} label="Otorgar credencial" secondary/></li>)}</ul>:<p className="eco-empty">Nadie ha completado el curso todavía.</p>}</section>}
+  {!c.manager&&credentialId&&<p role="note">Al completar todas las lecciones serás elegible para una credencial interna, que otorga una persona gestora.</p>}
   {c.manager&&(team.data??[]).length>0&&<section className="card eco-team"><h2>Avance del equipo</h2>
    <table><thead><tr><th scope="col">Persona</th><th scope="col">Estado</th><th scope="col">Puntaje</th>{rubric.length>0&&<th scope="col">Revisión</th>}</tr></thead><tbody>
     {(team.data??[]).map(p=>{const a=p.answers as {text?:string;graded_by?:string};return <tr key={p.user_id}><td>{name.get(p.user_id)??'Persona'}</td><td>{p.status==='completed'?'Completado':'En curso'}</td><td>{p.score??'—'}</td>
@@ -177,7 +194,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     {module==='knowledge'&&published&&c.modules.find(m=>m.key==='studio')?.enabled&&<Act org={org} action="convert" module={module} item={item.id} label="Convertir en lección de Studio" secondary/>}
     {item.state!=='retired'&&<Act org={org} action="retire" module={module} item={item.id} label="Retirar" secondary/>}
    </div>
-   {editable&&q.edit&&<ItemForm org={org} module={module} kind={item.kind} kinds={info.kinds} item={item} parents={parents} teams={await orgTeams(c)} assets={assets}/>}
+   {editable&&q.edit&&<ItemForm org={org} module={module} kind={item.kind} kinds={info.kinds} item={item} parents={parents} teams={await orgTeams(c)} assets={assets} credentials={module==='studio'?await orgCredentials(c):[]}/>}
    {(versions.data??[]).length>0&&<details><summary>Historial de versiones</summary><ul>{(versions.data??[]).map(v=><li key={v.version}>Versión {v.version} · {new Date(v.published_at).toLocaleString('es-MX')} · publicó {name.get(v.published_by)??'—'}{v.approved_by?' · aprobó '+(name.get(v.approved_by)??'—'):''}</li>)}</ul></details>}
   </section>}
   <p><Link className="btn secondary" href={base}>Volver</Link></p>

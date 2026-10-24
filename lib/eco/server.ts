@@ -68,3 +68,17 @@ export async function orgTeams(c:EcoContext){
  const r=await c.admin.from('organization_teams').select('id,name').eq('organization_id',c.org).order('name').limit(500);
  if(r.error)throw Error('ECOSYSTEM_UNAVAILABLE');return r.data??[];
 }
+export async function orgCredentials(c:EcoContext){
+ const r=await c.admin.from('organization_credentials').select('id,name').eq('organization_id',c.org).eq('active',true).order('name').limit(200);
+ return r.error?[]:r.data??[];
+}
+/** Personas que completaron el curso (curso marcado o todas sus lecciones publicadas). */
+export async function courseCompleters(c:EcoContext,course:string){
+ const all=await c.admin.from('eco_items').select('id,parent_id,kind,state').eq('organization_id',c.org).eq('module_key','studio').eq('state','published').limit(5000);
+ if(all.error)return new Set<string>();
+ const kids=new Map<string,{id:string;kind:string}[]>();for(const r of all.data??[]){if(!r.parent_id)continue;kids.set(r.parent_id,[...(kids.get(r.parent_id)??[]),r]);}
+ const lessons:string[]=[];const walk=(id:string,seen=new Set<string>())=>{for(const k of kids.get(id)??[]){if(seen.has(k.id))continue;seen.add(k.id);if(k.kind==='lesson')lessons.push(k.id);walk(k.id,seen);}};walk(course);
+ const p=await c.admin.from('eco_progress').select('item_id,user_id').eq('organization_id',c.org).eq('status','completed').in('item_id',[course,...lessons].slice(0,1000)).limit(50000);
+ const by=new Map<string,Set<string>>();for(const r of p.data??[])by.set(r.user_id,(by.get(r.user_id)??new Set()).add(r.item_id));
+ return new Set([...by].filter(([,s])=>s.has(course)||(lessons.length>0&&lessons.every(l=>s.has(l)))).map(([u])=>u));
+}

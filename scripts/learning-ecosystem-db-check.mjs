@@ -33,10 +33,14 @@ try{
  create function codezero_private.can_edit_academy(p_org uuid,p_actor uuid) returns boolean language sql stable set search_path='' as $f$
   select exists(select 1 from public.organization_memberships m join public.profiles p on p.id=m.user_id join public.organizations o on o.id=m.organization_id
   where m.organization_id=p_org and m.user_id=p_actor and m.active and o.active and p.status='active' and (m.role in('owner','admin') or m.can_brand)) $f$;
+ create table codezero_private.organization_access(organization_id uuid,viewer_id uuid,target_id uuid,can_manage boolean,primary key(organization_id,viewer_id,target_id));
+ create table public.learning_activity_catalog(id bigint primary key,title text,competencies text[],active boolean default true);
+ create table public.learning_assignments(organization_id uuid,user_id uuid,activity_key text,activity_type text,activity_id bigint,title text,competency text,due_at timestamptz,primary key(organization_id,user_id,activity_key));
  create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); grant usage on schema storage to service_role; grant select on storage.buckets to service_role;
  create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
- grant select on all tables in schema public to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
- for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ grant select on all tables in schema public,codezero_private to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
+ await db.exec(fs.readFileSync('supabase/migrations/20261024150000_internal_credentials.sql','utf8'));
+ for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  await db.exec(`insert into auth.users values('${OWNER}'),('${EDITOR}'),('${MANAGER}'),('${LEARNER}'),('${PARTNER}'),('${OUTSIDER}');
  insert into public.profiles(id) select id from auth.users;
  insert into public.organizations values('${ORG}'),('${ORG2}');
@@ -207,6 +211,21 @@ try{
   assert.equal((await as('authenticated',OUTSIDER,()=>q(`select id from public.eco_assets where id=$1`,[asset]))).length,0);
   assert.equal((await as('authenticated',PARTNER,()=>q(`select id from public.eco_assets where id=$1`,[asset]))).length,0);
   assert.equal(await one(`select public.eco_remove_asset($1,$2,$3)`,[ORG,EDITOR,asset]),`${ORG}/${id(803)}.pdf`);
+ });
+ await check('Studio credential: eligibility from lessons, awarded only by another manager with access, never self',async()=>{
+  await db.query(`insert into codezero_private.organization_access values($1,$2,$3,true)`,[ORG,MANAGER,LEARNER]);
+  const cred=await one(`select public.define_internal_credential($1,$2,'Soporte nivel 1','Atención de primer contacto con criterio.',12,'{}')`,[ORG,OWNER]);
+  const c2=await save(EDITOR,'studio','course',{title:'Curso con credencial',content:{credential_id:cred}});
+  const l1=await save(EDITOR,'studio','lesson',{title:'Lección A',parent_id:c2});const l2=await save(EDITOR,'studio','lesson',{title:'Lección B',parent_id:c2});
+  for(const x of [c2,l1,l2])await tr(EDITOR,x,'publish');
+  await one(`select public.eco_record_progress($1,$2,$3,'completed',null,'{}','online',null)`,[ORG,LEARNER,l1]);
+  await rejected(()=>one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,MANAGER,c2,LEARNER]),'NOT_ELIGIBLE');
+  await one(`select public.eco_record_progress($1,$2,$3,'completed',null,'{}','online',null)`,[ORG,LEARNER,l2]);
+  await rejected(()=>one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,LEARNER,c2,LEARNER]),'SELF_AWARD');
+  await rejected(()=>one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,OWNER,c2,LEARNER]),'FORBIDDEN_TARGET');
+  const award=await one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,MANAGER,c2,LEARNER]);
+  assert.match(await one(`select evidence_note from public.organization_credential_awards where id=$1`,[award]),/Curso con credencial/);
+  await rejected(()=>one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,MANAGER,course,LEARNER]),'NO_CREDENTIAL');
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');

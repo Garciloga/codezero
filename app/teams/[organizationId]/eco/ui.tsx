@@ -8,7 +8,7 @@ const DONE:Record<string,string>={save:'Guardado.',publish:'Publicado.',submit:'
  assign:'Asignación registrada.',progress:'Avance guardado.',grade:'Calificación guardada.',review:'Repaso registrado.',prefs:'Preferencias guardadas.',register:'Inscripción registrada.',
  cancel:'Inscripción cancelada.',attendance:'Asistencia registrada.',portal:'Portal actualizado.',launch:'Plan de incorporación creado.',task:'Tarea actualizada.',guild_join:'Te uniste a la comunidad.',
  guild_leave:'Saliste de la comunidad.',guild_add:'Persona agregada.',post:'Publicado en la comunidad.',report:'Gracias, el reporte llegó a moderación.',moderate:'Moderación aplicada.',
- offline:'Disponible sin conexión por 14 días.',starter:'Contenido inicial instalado como borrador.',enabled:'Módulo activado.',auto:'Autoasignación actualizada.',asset:'Archivo agregado.',asset_removed:'Archivo eliminado.',disabled:'Módulo desactivado.'};
+ offline:'Disponible sin conexión por 14 días.',starter:'Contenido inicial instalado como borrador.',enabled:'Módulo activado.',auto:'Autoasignación actualizada.',asset:'Archivo agregado.',credential:'Credencial otorgada.',asset_removed:'Archivo eliminado.',disabled:'Módulo desactivado.'};
 
 export function Flash({q}:{q:{done?:string;error?:string;result?:string}}){
  return <>{q.done&&<p role="status" className="eco-flash">{DONE[q.done]??'Listo.'}{q.done==='register'&&q.result==='waitlisted'?' Quedaste en lista de espera.':''}{q.done==='assign'&&q.result?` Personas avisadas: ${q.result}.`:''}{q.result==='SERVER_VALIDATION_REQUIRED'?' Este contenido requiere validación en el servidor.':''}</p>}
@@ -26,7 +26,7 @@ export function Act({org,action,module,item,label,extra,secondary,children}:{org
 
 const local=(iso:string|null)=>iso?new Date(iso).toISOString().slice(0,16):'';
 /** Formulario único de creación/edición; los campos visibles dependen del módulo. */
-export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[]}:{org:string;module:ModuleKey;kind:string;kinds:readonly string[];item?:EcoItem|null;parents:EcoItem[];teams:{id:string;name:string}[];assets?:{id:string;name:string;mime:string}[]}){
+export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[],credentials=[]}:{org:string;module:ModuleKey;kind:string;kinds:readonly string[];item?:EcoItem|null;parents:EcoItem[];teams:{id:string;name:string}[];assets?:{id:string;name:string;mime:string}[];credentials?:{id:string;name:string}[]}){
  const c=(item?.content??{}) as {body?:string;question?:string;options?:string[];answer?:number;tasks?:LaunchTask[];rubric?:RubricCriterion[];visibility?:string;high_integrity?:boolean;offline_allowed?:boolean;language?:string};
  return <form method="post" action="/api/teams/eco" className="card eco-form">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="save"/><input type="hidden" name="module" value={module}/>
@@ -35,6 +35,7 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[]}:{o
   <label>Título<input name="title" required minLength={3} maxLength={200} defaultValue={item?.title}/></label>
   <label>Resumen<textarea name="summary" maxLength={2000} rows={2} defaultValue={item?.summary}/></label>
   {module!=='pulse'&&<RichEditor name="body" label="Contenido" defaultValue={c.body} org={org} assets={assets}/>}
+  {module==='studio'&&['course','program'].includes(item?.kind??kind)&&credentials.length>0&&<label>Credencial interna al completar (la otorga una persona gestora)<select name="credential_id" defaultValue={(c as {credential_id?:string}).credential_id??''}><option value="">— Ninguna —</option>{credentials.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
   {(module==='studio'||module==='partner')&&['academy','program','portal'].includes(item?.kind??kind)&&<label>Color de marca (hex, opcional)<input name="accent" pattern="#[0-9a-fA-F]{6}" placeholder="#1f4f8f" defaultValue={(c as {accent?:string}).accent??''}/></label>}
   {parents.length>0&&<label>Pertenece a<select name="parent_id" defaultValue={item?.parent_id??''}><option value="">— Ninguno —</option>{parents.filter(p=>p.id!==item?.id).map(p=><option key={p.id} value={p.id}>{KIND_LABELS[p.kind]}: {p.title}</option>)}</select></label>}
   {module==='pulse'&&<><label>Microlección (máx. 90 segundos de lectura)<textarea name="body" rows={4} maxLength={1500} defaultValue={c.body}/></label>

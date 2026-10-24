@@ -38,7 +38,7 @@ export const ERROR_LABELS:Record<string,string>={FORBIDDEN:"No tienes permiso pa
  SESSION_STARTED:"La sesión ya empezó.",NOT_REGISTERED:"No estás inscrito.",NOT_PARTNER:"Solo personas marcadas como partner pueden entrar a un portal.",INVALID_COHORT:"La cohorte no pertenece a este portal.",
  PLAN_EXISTS:"La persona ya tiene un plan activo.",INVALID_TEMPLATE:"La plantilla necesita al menos una tarea.",DEPENDENCY_PENDING:"Completa antes la tarea de la que depende.",REASON_REQUIRED:"Explica el bloqueo.",
  PRIVATE_GUILD:"Comunidad privada: pide a una persona moderadora que te agregue.",RATE_LIMITED:"Demasiadas publicaciones seguidas. Intenta en unos minutos.",OFFLINE_NOT_ALLOWED:"Este contenido no se puede descargar.",
- INVALID_TARGET:"La persona o equipo no es válido.",ITEM_LIMIT:"Llegaste al límite de elementos.",INVALID_QUALITY:"Respuesta no válida.",SAVE_FAILED:"No pudimos guardar. Intenta de nuevo.",INVALID_FILE:"Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB."};
+ INVALID_TARGET:"La persona o equipo no es válido.",ITEM_LIMIT:"Llegaste al límite de elementos.",INVALID_QUALITY:"Respuesta no válida.",SAVE_FAILED:"No pudimos guardar. Intenta de nuevo.",NO_CREDENTIAL:"Este curso no tiene una credencial interna activa vinculada.",NOT_ELIGIBLE:"La persona aún no completa todas las lecciones del curso.",SELF_AWARD:"No puedes otorgarte una credencial.",FORBIDDEN_TARGET:"No gestionas a esta persona.",INVALID_FILE:"Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB."};
 export const KNOWN_ERRORS=Object.keys(ERROR_LABELS);
 export const errorCode=(message:string|undefined)=>KNOWN_ERRORS.find(k=>message?.includes(k))??"SAVE_FAILED";
 
@@ -65,6 +65,7 @@ export function itemFieldsFromForm(module:ModuleKey,kind:string,get:(k:string)=>
  const num=(k:string,min:number,max:number)=>{const n=Number(get(k));return Number.isInteger(n)&&n>=min&&n<=max?String(n):"";};
  const content:Record<string,unknown>={body};
  if(get("high_integrity")==="on")content.high_integrity=true;
+ const credential=String(get("credential_id")??"");if(module==="studio"&&isId(credential))content.credential_id=credential;
  const accent=String(get("accent")??"");if(/^#[0-9a-fA-F]{6}$/.test(accent))content.accent=accent.toLowerCase();
  if(get("offline_allowed")==="off")content.offline_allowed=false;
  if(module==="guilds")content.visibility=get("visibility")==="private"?"private":"corporate";

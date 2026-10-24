@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../components/localization/server';
 import {aiRecommendation,languageLevel,ecosystemEnabled,KIND_LABELS,STATE_LABELS,buildTree,launchReadiness,moduleInfo,offlineStatus,pulseQueue,searchItems,studyStreak,type ItemState,type ModuleKey,type TreeNode} from '../../../../../lib/eco/ecosystem';
-import {ecoContext,ecoItems,orgPeople,orgTeams,ownProgress,type EcoItem} from '../../../../../lib/eco/server';
+import {ecoContext,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress,type EcoItem} from '../../../../../lib/eco/server';
 import {Act,Flash,ItemForm} from '../ui';
 import OfflinePanel from '../offline-panel';
 export const dynamic='force-dynamic';
@@ -114,7 +114,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
     <button className="btn secondary" type="submit">Buscar</button></form>
    {c.editor&&<div className="eco-row">{info.kinds.map(k=><Link prefetch={false} key={k} className="btn secondary" href={`?new=${k}`}>Nuevo: {KIND_LABELS[k]}</Link>)}
     {(module==='ai_readiness'||module==='language')&&<Act org={org} action="install_starter" module={module} label="Instalar contenido inicial revisable" secondary/>}</div>}
-   {c.editor&&newKind&&<ItemForm org={org} module={module} kind={newKind} kinds={info.kinds} parents={parents} teams={teams}/>}
+   {c.editor&&newKind&&<ItemForm org={org} module={module} kind={newKind} kinds={info.kinds} parents={parents} teams={teams} credentials={module==='studio'?await orgCredentials(c):[]}/>}
    {!filtered.length?<p className="eco-empty">{items.length?'Sin resultados para esa búsqueda.':c.editor?'Todavía no hay contenido. Crea el primero.':'Todavía no hay contenido publicado para ti.'}</p>
     :isTree&&!q.q&&!q.tag?<Tree org={org} module={module} nodes={buildTree(filtered)} progress={progress}/>
     :<div className="grid grid2 eco-cards">{filtered.map(i=><article className="card" key={i.id} data-state={i.state}>
