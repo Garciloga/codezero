@@ -1,0 +1,45 @@
+{
+  "scope": "synthetic Auth and organizational REST; real local PGlite course reads; not remote RLS or physical devices",
+  "results": [
+    {
+      "name": "published course is created and approved through existing local editorial flow",
+      "status": "PASS"
+    },
+    {
+      "name": "student widgets, actual DOM order, visibility and reload at 320px",
+      "status": "PASS"
+    },
+    {
+      "name": "student widgets, actual DOM order, visibility and reload at 360px",
+      "status": "PASS"
+    },
+    {
+      "name": "student widgets, actual DOM order, visibility and reload at 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "student widgets, actual DOM order, visibility and reload at 412px",
+      "status": "PASS"
+    },
+    {
+      "name": "student widgets, actual DOM order, visibility and reload at 1280px",
+      "status": "PASS"
+    },
+    {
+      "name": "same browser keeps layouts separate when accounts change",
+      "status": "PASS"
+    },
+    {
+      "name": "company and manager views retain their own scope; employee URL cannot grant company access",
+      "status": "PASS"
+    },
+    {
+      "name": "an explicit read updates only that account course widget",
+      "status": "PASS"
+    },
+    {
+      "name": "partial errors stay visible when all widgets are hidden and retry preserves filters",
+      "status": "PASS"
+    }
+  ]
+}

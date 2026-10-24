@@ -6,14 +6,14 @@ Plan de trabajo revisable, no fecha ni garantía de aceptación al octavo ciclo.
 |---|---|---|
 | 1 | Soporte global y primera exploración Skills 2D/3D conectada a la matriz | Terminado como incremento local, commit 2532b12e; aceptación integral pendiente |
 | 2 | Mapas de rutas profesionales y cursos con estados, requisitos y enlaces reales | Terminado como incremento local; aceptación integral pendiente |
-| 3 | Dashboard individual/empresarial: cobertura de indicadores reales, filtros y personalización; continuidad con Skills | Pendiente |
+| 3 | Dashboard individual/empresarial: cobertura de indicadores reales, filtros y personalización; continuidad con Skills | Terminado como incremento local; aceptación integral pendiente |
 | 4 | Command: jerarquía/equipos, selección y analítica autorizada con alternativas accesibles | Pendiente |
 | 5 | Immersive: escenarios, rúbricas comprobables, evidencias y registro de progreso autorizado | Pendiente |
 | 6 | Android e iOS: densidad/tacto/áreas seguras, reutilización nativa y preparación de compilación | Pendiente; aceptación física y Xcode externas |
 | 7 | Consolidación visual, gestos/relaciones respaldadas, certificaciones/hitos y conexiones entre módulos | Pendiente |
 | 8 | Conciliación con Zona #76, regresión final, permisos/aislamiento, rendimiento y paquete de entrega | Pendiente; sin merge/despliegue automáticos |
 
-Al finalizar el ciclo 2 quedarían **6 ciclos planificados** (3–8). No se presenta esta previsión como seis ciclos garantizados hasta producción. Los criterios de aceptación del prompt maestro siguen vigentes y el avance de cada módulo se reporta aparte.
+Al finalizar el ciclo 3 quedan **5 ciclos planificados** (4–8). No se presenta esta previsión como cinco ciclos garantizados hasta producción. Los criterios de aceptación del prompt maestro siguen vigentes y el avance de cada módulo se reporta aparte.
 
 ## Formato obligatorio de cada reporte
 

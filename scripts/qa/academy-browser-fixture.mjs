@@ -5,9 +5,11 @@ import fs from 'node:fs';
 import {spawn} from 'node:child_process';
 import {PGlite} from '@electric-sql/pglite';
 import {createSupabaseFixture,RELEASE_PERSONAS} from '../release-supabase-fixture.mjs';
+import {dashboardFixtureData} from './dashboard-fixture-data.mjs';
 RELEASE_PERSONAS.reviewer={...RELEASE_PERSONAS.owner,id:'00000000-0000-4000-8000-000000000104',email:'revision@release.invalid',full_name:'Persona Revisión'};
 RELEASE_PERSONAS.other={...RELEASE_PERSONAS.learner,id:'00000000-0000-4000-8000-000000000105',email:'otra@release.invalid',full_name:'Otra Persona'};
-const fixture=createSupabaseFixture(),db=new PGlite();
+const dashboardQA=process.env.PM3_DASHBOARD_QA==='1';
+const fixture=createSupabaseFixture({extraTables:dashboardQA?dashboardFixtureData(RELEASE_PERSONAS):{}}),db=new PGlite();
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
  create schema auth;create schema codezero_private;
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
@@ -27,7 +29,7 @@ const send=(res,status,value)=>{res.writeHead(status,{'Content-Type':'applicatio
 const body=async req=>{const chunks=[];for await(const c of req)chunks.push(c);return chunks.length?JSON.parse(Buffer.concat(chunks).toString()):{};};
 const tables=new Set(['profiles','course_drafts','course_draft_versions','course_editorial_events','course_lesson_reads']);
 const functions=new Set(['course_editorial_save','course_editorial_transition','valid_course_prerequisites','mark_course_lesson_read']);
-let failReads=false,queue=Promise.resolve();
+let failReads=false,queue=Promise.resolve(),dashboardOutage='';
 const scalar=new Set(['valid_course_prerequisites','mark_course_lesson_read']);
 function match(value,expression){
  if(expression.startsWith('eq.'))return String(value)===expression.slice(3);
@@ -79,7 +81,9 @@ async function rest(req,res,url){
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1:5495');
  if(url.pathname==='/__qa/reads-outage'&&req.method==='POST'){failReads=url.searchParams.get('enabled')==='1';return send(res,200,{enabled:failReads});}
+ if(dashboardQA&&url.pathname==='/__qa/dashboard-outage'&&req.method==='POST'){dashboardOutage=['learning_evidence_history','learning_assignments','organization_memberships'].includes(url.searchParams.get('source'))?url.searchParams.get('source'):'';return send(res,200,{enabled:Boolean(dashboardOutage)});}
  const name=url.pathname.slice('/rest/v1/'.length);
+ if(dashboardQA&&dashboardOutage&&name===dashboardOutage&&req.method==='GET')return send(res,400,{message:'Synthetic dashboard source outage'});
  if(url.pathname.startsWith('/rest/v1/')&&(tables.has(name)||functions.has(name.replace(/^rpc\//,'')))){
   queue=queue.then(()=>rest(req,res,url)).catch(e=>send(res,500,{message:e.message}));return;
  }
