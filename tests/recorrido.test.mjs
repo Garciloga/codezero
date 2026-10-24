@@ -50,7 +50,19 @@ test("recorrido solo cliente: módulos reales aislados por datos ficticios", () 
   assert.match(html, /DEMO · Datos ficticios/);
   assert.match(html, /name="viewport"/);
   assert.match(html, /aria-live="polite"/);
-  assert.match(html, /type="module" src="\.\/app\.mjs"/);
+  // Vercel cleanUrls también publica /recorrido sin barra final.
+  const cssHref = html.match(/<link rel="stylesheet" href="([^"]+)"/)?.[1];
+  const jsSrc = html.match(/<script type="module" src="([^"]+)"/)?.[1];
+  assert.equal(cssHref, "/recorrido/styles.css");
+  assert.equal(jsSrc, "/recorrido/app.mjs");
+  for (const canonicalUrl of [
+    "https://garciloga.example/recorrido",
+    "https://garciloga.example/recorrido/",
+    "https://garciloga.example/recorrido/index.html"
+  ]) {
+    assert.equal(new URL(cssHref, canonicalUrl).pathname, "/recorrido/styles.css");
+    assert.equal(new URL(jsSrc, canonicalUrl).pathname, "/recorrido/app.mjs");
+  }
   for (const route of ["inicio", "academia", "equipos", "crm", "finanzas", "soporte"]) assert.match(html, new RegExp('data-route="' + route + '"'));
   for (const body of [html, code, model, css]) {
     assert.doesNotMatch(body, /https?:\/\/|\bfetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(|\bWebSocket\b|localStorage|sessionStorage|document\.cookie|\bStripe\s*\(|createClient\s*\(/i);
