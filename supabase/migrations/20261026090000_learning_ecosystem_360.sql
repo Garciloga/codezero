@@ -475,6 +475,21 @@ begin
  return res;
 end $$;
 
+-- Calificación humana con rúbrica (AI Readiness, Language Pro, Studio). Solo responsables; nunca la propia entrega.
+create function public.eco_grade(p_org uuid,p_actor uuid,p_item uuid,p_user uuid,p_score numeric,p_points jsonb) returns numeric
+language plpgsql security invoker set search_path='' as $$
+begin
+ if not codezero_private.eco_can_manage(p_org,p_actor) or p_actor=p_user then raise exception 'FORBIDDEN'; end if;
+ if p_score is null or p_score not between 0 and 100 or jsonb_typeof(p_points)<>'array' then raise exception 'INVALID_ITEM'; end if;
+ update public.eco_progress set score=p_score,status='completed',completed_at=coalesce(completed_at,now()),updated_at=now(),
+  answers=answers||jsonb_build_object('rubric_points',p_points,'graded_by',p_actor,'graded_at',now())
+  where item_id=p_item and user_id=p_user and organization_id=p_org;
+ if not found then raise exception 'NOT_FOUND'; end if;
+ insert into public.organization_audit_log(organization_id,actor_id,target_id,action,metadata) values(p_org,p_actor,p_user,'eco_graded',jsonb_build_object('item',p_item,'score',p_score));
+ perform public.notify_in_app(p_user,'eco-grade:'||p_item||':'||p_user||':'||extract(epoch from now())::bigint,'review','Tu entrega fue revisada','/teams/'||p_org||'/eco');
+ return p_score;
+end $$;
+
 -- Pulse: repaso estilo SM-2 simplificado. p_quality 0..5.
 create function public.eco_pulse_review(p_org uuid,p_actor uuid,p_item uuid,p_quality integer) returns date
 language plpgsql security invoker set search_path='' as $$
@@ -690,13 +705,13 @@ revoke all on function public.eco_set_module(uuid,uuid,text,boolean),public.eco_
  public.eco_pulse_set_preferences(uuid,integer,integer),public.eco_session_register(uuid,uuid,uuid,text),public.eco_session_attendance(uuid,uuid,uuid,uuid,boolean),
  public.eco_portal_member(uuid,uuid,uuid,uuid,uuid,boolean),public.eco_launch_start(uuid,uuid,uuid,uuid,uuid,date),public.eco_launch_task(uuid,uuid,uuid,text,text),
  public.eco_guild_join(uuid,uuid,uuid,boolean),public.eco_guild_add(uuid,uuid,uuid,uuid,text),public.eco_post(uuid,uuid,uuid,uuid,text,text,text),
- public.eco_report_post(uuid,uuid,uuid,text),public.eco_moderate_post(uuid,uuid,uuid,boolean),public.eco_offline_grant(uuid,uuid,uuid,integer) from public,anon,authenticated;
+ public.eco_report_post(uuid,uuid,uuid,text),public.eco_moderate_post(uuid,uuid,uuid,boolean),public.eco_offline_grant(uuid,uuid,uuid,integer),public.eco_grade(uuid,uuid,uuid,uuid,numeric,jsonb) from public,anon,authenticated;
 grant execute on function public.eco_set_module(uuid,uuid,text,boolean),public.eco_save_item(uuid,uuid,uuid,text,text,jsonb),public.eco_transition_item(uuid,uuid,uuid,text),
  public.eco_assign(uuid,uuid,uuid,text,text,date),public.eco_record_progress(uuid,uuid,uuid,text,numeric,jsonb,text,uuid),public.eco_pulse_review(uuid,uuid,uuid,integer),
  public.eco_pulse_set_preferences(uuid,integer,integer),public.eco_session_register(uuid,uuid,uuid,text),public.eco_session_attendance(uuid,uuid,uuid,uuid,boolean),
  public.eco_portal_member(uuid,uuid,uuid,uuid,uuid,boolean),public.eco_launch_start(uuid,uuid,uuid,uuid,uuid,date),public.eco_launch_task(uuid,uuid,uuid,text,text),
  public.eco_guild_join(uuid,uuid,uuid,boolean),public.eco_guild_add(uuid,uuid,uuid,uuid,text),public.eco_post(uuid,uuid,uuid,uuid,text,text,text),
- public.eco_report_post(uuid,uuid,uuid,text),public.eco_moderate_post(uuid,uuid,uuid,boolean),public.eco_offline_grant(uuid,uuid,uuid,integer) to service_role;
+ public.eco_report_post(uuid,uuid,uuid,text),public.eco_moderate_post(uuid,uuid,uuid,boolean),public.eco_offline_grant(uuid,uuid,uuid,integer),public.eco_grade(uuid,uuid,uuid,uuid,numeric,jsonb) to service_role;
 revoke all on function codezero_private.eco_plan_rank(text),codezero_private.eco_module_min_plan(text),codezero_private.eco_module_allowed(uuid,text),
  codezero_private.eco_member_kind(uuid,uuid),codezero_private.eco_can_manage(uuid,uuid),codezero_private.eco_can_view(uuid,uuid) from public,anon;
 grant execute on function codezero_private.eco_plan_rank(text),codezero_private.eco_module_min_plan(text),codezero_private.eco_module_allowed(uuid,text),

@@ -92,6 +92,12 @@ try{
   const p=await svc(`select status,score from public.eco_progress where item_id=$1 and user_id=$2`,[course,LEARNER]);
   assert.equal(p[0].status,'completed');assert.equal(Number(p[0].score),90);
  });
+ await check('rubric grading: managers grade others, never themselves, and the learner is notified',async()=>{
+  await rejected(()=>one(`select public.eco_grade($1,$2,$3,$4,80,'[3,3]')`,[ORG,LEARNER,course,LEARNER]),'FORBIDDEN');
+  assert.equal(Number(await one(`select public.eco_grade($1,$2,$3,$4,76.9,'[3,7]')`,[ORG,MANAGER,course,LEARNER])),76.9);
+  assert.equal(await one(`select answers->'rubric_points'->>1 from public.eco_progress where item_id=$1 and user_id=$2`,[course,LEARNER]),'7');
+  assert.equal(await one(`select count(*)::int from public.user_inbox_notifications where user_id=$1 and category='review'`,[LEARNER]),1);
+ });
  await check('offline cannot credit high-integrity content; grants expire and are revoked on retire',async()=>{
   const exam=await save(EDITOR,'studio','course',{title:'Examen final',content:{high_integrity:true}});await tr(EDITOR,exam,'publish');
   assert.equal(await one(`select public.eco_record_progress($1,$2,$3,'completed',100,'{}','offline',null)`,[ORG,LEARNER,exam]),'SERVER_VALIDATION_REQUIRED');

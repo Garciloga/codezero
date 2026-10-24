@@ -60,7 +60,7 @@ export default function VivoShell({
   selected,
   authenticated,
   roleTrainingActive=false,
-  academyLinks={workshops:false,courses:false,courseAssignments:false,playbooks:false,league:false},
+  academyLinks={workshops:false,courses:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false},
   avatarVersion,
   userId,
   operatorRole,
@@ -73,7 +73,7 @@ export default function VivoShell({
   selected: string | null;
   authenticated: boolean;
   roleTrainingActive?:boolean;
-  academyLinks?:{workshops:boolean;courses:boolean;courseAssignments?:boolean;playbooks?:boolean;league?:boolean};
+  academyLinks?:{workshops:boolean;courses:boolean;courseAssignments?:boolean;playbooks?:boolean;league?:boolean;ecosystem?:boolean};
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -172,6 +172,7 @@ export default function VivoShell({
         ["Mi ruta", roleTrainingActive?"/positions"+(org?"?organization_id="+org.organization_id:""):"/dashboard?view=learning#my-learning-path", "learning"],
         ...(org ? [["Mis tareas", base + "/tasks", "task"]] : []),
         ...(org&&academyLinks.playbooks ? [["Playbooks de la empresa", base + "/playbooks", "learning"]] : []),
+        ...(org&&academyLinks.ecosystem ? [["Academia 360°", base + "/eco", "learning"]] : []),
         ...(org&&academyLinks.league ? [["Reto semanal y liga", base + "/league", "people"]] : []),
         ["Mis competencias", "/competencies", "learning"],
         ...(roleTrainingActive?[["Mapa de carrera", "/role-training/career-map"+(org?"?organization_id="+org.organization_id:""), "learning"],["Formación por puesto", "/role-training"+(org?"?organization_id="+org.organization_id:""), "learning"],...(org?[["Revisar proyectos", "/role-training/review?organization_id="+org.organization_id, "task"]]:[])]:[]),

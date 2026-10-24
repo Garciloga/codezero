@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { MODULES, planAllows, itemFieldsFromForm, parseLaunchTasks, launchTasksToText, launchReadiness, parseRubric, scoreRubric, pulseQueue, studyStreak,
+  sessionIcs, collapseQueue, offlineStatus, buildTree, searchItems, safeHttps, errorCode, ecosystemEnabled } from "../lib/eco/ecosystem.ts";
+import { STARTER_CONTENT, AI_READINESS, LANGUAGE_PRO } from "../lib/eco/starter-content.ts";
+
+const sql = readFileSync("supabase/migrations/20261026090000_learning_ecosystem_360.sql", "utf8");
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const form = o => k => o[k];
+
+test("registry covers exactly the ten Prompt 1 modules, mirrors SQL kinds and plan gates", () => {
+  assert.deepEqual(MODULES.map(m => m.number).sort((a, b) => a - b), [1, 6, 8, 9, 11, 12, 15, 26, 27, 28]);
+  for (const m of MODULES) {
+    assert.match(sql, new RegExp(`'${m.key}'`));
+    for (const k of m.kinds) assert.match(sql, new RegExp(`module_key='${m.key}' and kind(=| in\\()[^)]*'${k}'`));
+    for (const l of ["es", "en", "pt", "fr"]) assert.ok(m.name[l]);
+  }
+  assert.equal(planAllows("pro", "partner"), false);
+  assert.equal(planAllows("enterprise", "partner"), true);
+  assert.equal(planAllows("starter", "pulse"), true);
+  assert.equal(planAllows(undefined, "pulse"), false);
+  assert.match(sql, /p_module='partner' then 'enterprise'/);
+  assert.equal(ecosystemEnabled({ GARCILOGA_ECOSYSTEM: "1" }), true);
+  assert.equal(ecosystemEnabled({}), false);
+});
+
+test("item form validation rejects unsafe links, unknown kinds and incomplete sessions", () => {
+  assert.equal(itemFieldsFromForm("studio", "session", form({ title: "Curso" })), null);
+  assert.equal(itemFieldsFromForm("studio", "course", form({ title: "ab" })), null);
+  assert.equal(itemFieldsFromForm("live", "session", form({ title: "Taller", starts_at: "2026-11-01T10:00", duration_minutes: "60", meeting_url: "javascript:alert(1)" })), null);
+  assert.equal(itemFieldsFromForm("live", "session", form({ title: "Taller", duration_minutes: "60" })), null);
+  const ok = itemFieldsFromForm("live", "session", form({ title: "Taller", starts_at: "2026-11-01T10:00", duration_minutes: "60", capacity: "20", meeting_url: "https://meet.example.com/x", tags: "Soporte, soporte, x", prerequisites: `${id(1)},bad` }));
+  assert.equal(ok.meeting_url, "https://meet.example.com/x");
+  assert.deepEqual(ok.tags, ["soporte"]);
+  assert.deepEqual(ok.prerequisites, [id(1)]);
+  assert.equal(safeHttps("https://user:pw@evil.com"), null);
+  assert.equal(safeHttps("http://plain.com"), null);
+  const g = itemFieldsFromForm("guilds", "guild", form({ title: "Guild QA", visibility: "private", audience: "hack" }));
+  assert.equal(g.content.visibility, "private"); assert.equal(g.audience, "employees");
+  assert.equal(errorCode("ERROR: SELF_APPROVAL"), "SELF_APPROVAL");
+  assert.equal(errorCode("weird"), "SAVE_FAILED");
+});
+
+test("launch tasks parse, round-trip and reject forward dependencies or days past the phase", () => {
+  const text = "30 | día 1 | manager | Accesos\n30 | día 5 | persona | Primer ticket [depende: 1]\n60 | día 45 | persona | Caso complejo";
+  const t = parseLaunchTasks(text);
+  assert.equal(t.length, 3); assert.equal(t[1].depends_on, 0); assert.equal(t[0].owner, "manager");
+  assert.deepEqual(parseLaunchTasks(launchTasksToText(t)), t);
+  assert.equal(parseLaunchTasks("30 | día 1 | persona | A [depende: 1]"), null);
+  assert.equal(parseLaunchTasks("30 | día 40 | persona | Tarde"), null);
+  const r = launchReadiness([{ phase: 30, status: "done", due_on: "2026-01-01" }, { phase: 30, status: "blocked", due_on: "2026-01-02" }, { phase: 60, status: "pending", due_on: "2099-01-01" }], "2026-06-01");
+  assert.deepEqual([r.percent, r.phase30, r.phase60, r.phase90, r.overdue, r.blocked, r.level], [33, 50, 0, null, 1, 1, "atención"]);
+});
+
+test("rubrics are explicit and scored by people within bounds", () => {
+  const rub = parseRubric("Claridad | 3 | Se entiende\nTono | 20 | Adecuado\nx");
+  assert.equal(rub.length, 2); assert.equal(rub[1].max, 10);
+  assert.deepEqual(scoreRubric(rub, [3, 7]), { got: 10, max: 13, percent: 76.9, band: "competente" });
+  assert.equal(scoreRubric(rub, [4, 1]), null);
+  assert.equal(scoreRubric(rub, [1]), null);
+});
+
+test("pulse queue puts overdue reviews first and respects the daily goal; streak counts consecutive days", () => {
+  const items = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }];
+  const q = pulseQueue(items, [{ item_id: "b", due_on: "2026-01-02" }, { item_id: "c", due_on: "2026-01-01" }, { item_id: "d", due_on: "2099-01-01" }], 2, "2026-01-05");
+  assert.deepEqual(q.next.map(i => i.id), ["c", "b"]); assert.equal(q.due, 2); assert.equal(q.fresh, 1);
+  assert.equal(studyStreak(["2026-01-05", "2026-01-04", "2026-01-02"], "2026-01-05"), 2);
+  assert.equal(studyStreak(["2026-01-04", "2026-01-03"], "2026-01-05"), 2);
+  assert.equal(studyStreak([], "2026-01-05"), 0);
+});
+
+test("ICS invitation is RFC 5545 shaped, escaped and never carries the meeting link", () => {
+  const ics = sessionIcs({ id: id(9), title: "Taller; ventas, Q4", summary: "Línea 1\nLínea 2", starts_at: "2026-11-01T16:00:00.000Z", duration_minutes: 90, url: "https://app.example.com/teams/x/eco/live/y" }, new Date("2026-10-24T00:00:00Z"));
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/); assert.match(ics, /DTSTART:20261101T160000Z/); assert.match(ics, /DTEND:20261101T173000Z/);
+  assert.match(ics, /SUMMARY:Taller\\; ventas\\, Q4/); assert.match(ics, /Línea 1\\nLínea 2/);
+  assert.ok(ics.split("\r\n").every(l => l.length <= 75));
+  assert.ok(!ics.includes("meet."));
+});
+
+test("offline queue collapses conflicts without duplicating progress; grants expire, revoke and go stale", () => {
+  const ops = [
+    { op_id: id(1), item_id: id(50), status: "in_progress", score: 90, answers: {}, recorded_at: "2026-01-01" },
+    { op_id: id(2), item_id: id(50), status: "completed", score: 60, answers: {}, recorded_at: "2026-01-02" },
+    { op_id: id(3), item_id: id(51), status: "in_progress", score: null, answers: {}, recorded_at: "2026-01-01" },
+    { op_id: "bad", item_id: id(52), status: "completed", score: 1, answers: {}, recorded_at: "2026-01-01" },
+  ];
+  const c = collapseQueue(ops);
+  assert.equal(c.length, 2); assert.equal(c.find(o => o.item_id === id(50)).op_id, id(2));
+  const now = Date.parse("2026-06-01");
+  assert.equal(offlineStatus(null, 1, now), "sin_descarga");
+  assert.equal(offlineStatus({ item_id: "x", version: 1, expires_at: "2026-07-01", revoked_at: null }, 1, now), "vigente");
+  assert.equal(offlineStatus({ item_id: "x", version: 1, expires_at: "2026-07-01", revoked_at: null }, 2, now), "desactualizada");
+  assert.equal(offlineStatus({ item_id: "x", version: 1, expires_at: "2026-05-01", revoked_at: null }, 1, now), "caducada");
+  assert.equal(offlineStatus({ item_id: "x", version: 1, expires_at: "2026-07-01", revoked_at: "2026-05-30" }, 1, now), "revocada");
+  assert.match(sql, /SERVER_VALIDATION_REQUIRED/);
+});
+
+test("tree and search helpers", () => {
+  const rows = [{ id: "a", parent_id: null, title: "Academia", summary: "", tags: [] }, { id: "b", parent_id: "a", title: "Curso de atención", summary: "", tags: ["soporte"] }, { id: "c", parent_id: "zz", title: "Huérfano", summary: "", tags: [] }];
+  const t = buildTree(rows);
+  assert.deepEqual(t.map(n => n.item.id), ["a", "c"]); assert.equal(t[0].children[0].item.id, "b");
+  assert.deepEqual(searchItems(rows, "atencion").map(r => r.id), ["b"]);
+  assert.deepEqual(searchItems(rows, "", "soporte").map(r => r.id), ["b"]);
+});
+
+test("starter content is real, reviewable and carries explicit rubrics for every role path and language", () => {
+  assert.ok(AI_READINESS.length >= 5 && LANGUAGE_PRO.length >= 5);
+  const roles = AI_READINESS.flatMap(i => i.position_keys);
+  for (const r of ["support", "customer_success", "project_manager", "operations", "manager"]) assert.ok(roles.includes(r), r);
+  assert.deepEqual([...new Set(LANGUAGE_PRO.map(i => i.language))].sort(), ["en", "es", "fr", "pt"]);
+  for (const i of STARTER_CONTENT) {
+    assert.ok(i.body.length > 300, i.title); assert.ok(i.rubric.length >= 3, i.title);
+    assert.ok(!/lorem|placeholder|TODO/i.test(i.body), i.title);
+    assert.ok(itemFieldsFromForm(i.module, i.kind, form({ title: i.title, body: i.body })), i.title);
+  }
+});
+
+test("SQL keeps writes behind service_role functions and RLS on every eco table", () => {
+  const tables = [...sql.matchAll(/create table public\.(eco_[a-z_]+)/g)].map(m => m[1]);
+  assert.ok(tables.length >= 15);
+  for (const t of tables) assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`));
+  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*to authenticated/);
+  assert.match(sql, /eco_can_view\(p_item uuid,p_user uuid\) returns boolean language plpgsql stable security definer set search_path=''/);
+});
