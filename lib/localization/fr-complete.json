@@ -987,5 +987,9 @@
   "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.": "Nous publierons ici le lien officiel une fois l’application approuvée sur Google Play.",
   "App Store (iPhone)": "App Store (iPhone)",
   "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.": "La version iOS n’est pas encore publiée. Le lien officiel apparaîtra ici lorsqu’elle sera disponible.",
-  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "Le client Android nécessite Internet pour accéder aux fonctions activées de la plateforme. Ne désactivez pas les protections de votre appareil pour l’installer."
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "Le client Android nécessite Internet pour accéder aux fonctions activées de la plateforme. Ne désactivez pas les protections de votre appareil pour l’installer.",
+  "Prerrequisitos de lectura": "Prérequis de lecture",
+  "Completa primero las lecturas requeridas de esta versión.": "Terminez d’abord les lectures requises pour cette version.",
+  "Una regla por línea: 1.2 <- 1.1 exige leer la primera lección antes de la segunda. Usa solo lecciones anteriores de esta versión. La lectura no acredita competencias. Déjalo vacío para no exigir prerrequisitos.": "Une règle par ligne : 1.2 <- 1.1 exige de lire la première leçon avant la deuxième. Utilisez uniquement des leçons antérieures de cette version. La lecture ne certifie pas les compétences. Laissez vide pour ne définir aucun prérequis.",
+  "Revisa los prerrequisitos (referencias válidas a lecciones anteriores, sin duplicados) y el contenido: título (3+), resumen (20+), público, al menos un módulo con una lección «## Título | minutos» y su texto (20+).": "Vérifiez les prérequis (références valides à des leçons antérieures, sans doublons) et le contenu : titre (3+), résumé (20+), public, au moins un module avec une leçon «## Titre | minutes» et son texte (20+)."
 }

@@ -1,0 +1,12 @@
+✔ editor fails closed before persistence when the database prerequisite guard is unavailable (287.026175ms)
+✔ editor validates with the database before saving normalized versioned rules (101.556226ms)
+✔ invalid forward dependency and unauthorized editor never persist content (125.143415ms)
+✔ courses without prerequisites retain their legacy save path (65.308042ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 595.394218

@@ -6,7 +6,7 @@ import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {isSlug,parseLessonRef,publishedCoursesEnabled} from '../../../../lib/published-courses';
 
-const KNOWN=['COURSE_UNAVAILABLE','LESSON_NOT_FOUND'];
+const KNOWN=['PREREQUISITES_REQUIRED','COURSE_UNAVAILABLE','LESSON_NOT_FOUND'];
 /** AC-07 · Alumno: marcar o desmarcar una lección como leída. La identidad sale de la sesión. */
 export async function POST(req:Request){
  if(!publishedCoursesEnabled())return new Response(null,{status:404});

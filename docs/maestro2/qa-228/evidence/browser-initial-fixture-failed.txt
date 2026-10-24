@@ -1,0 +1,17 @@
+PASS synthetic users authenticate through the real login form
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[name=title]')[22m
+
+    at /workspace/codezero/scripts/qa/academy-browser-check.mjs:22:39
+    at async check (/workspace/codezero/scripts/qa/academy-browser-check.mjs:9:35)
+    at async file:///workspace/codezero/scripts/qa/academy-browser-check.mjs:20:2 {
+  log: [ "  - waiting for locator('[name=title]')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

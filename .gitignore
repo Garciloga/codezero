@@ -24,3 +24,9 @@ lib/localization/sections/
 
 # Local evidence for the prepared public-content release (not deployment input).
 reports/content-release/
+
+# Disposable QA browser run (sanitized evidence is copied to docs/maestro2/qa-228).
+reports/qa-academy/
+
+# Remote QA screenshots and runtime artifacts; only sanitized evidence is committed.
+reports/qa-academy-remote/

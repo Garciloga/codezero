@@ -1,0 +1,17 @@
+{
+  "scope": "Vercel Preview + real Supabase QA Auth/PostgreSQL",
+  "results": [
+    {
+      "name": "reviewer and learner use real Preview login",
+      "status": "PASS"
+    },
+    {
+      "name": "independent reviewer approves and publishes version 2",
+      "status": "PASS"
+    },
+    {
+      "name": "newly published version has zero inherited reads and locked content",
+      "status": "PASS"
+    }
+  ]
+}
