@@ -4,6 +4,7 @@
  * acredita competencias, no emite certificados y no cuenta como evidencia revisada.
  */
 import type {CourseContent} from "./course-editorial.ts";
+import {unmetPrerequisites} from './course-prerequisites.ts';
 export const publishedCoursesEnabled=(env:Record<string,string|undefined>=process.env)=>env.GARCILOGA_PUBLISHED_COURSES==="1";
 export type LessonRef={module:number;lesson:number};
 export type CourseProgress={read:number;total:number;percent:number;next:LessonRef|null};
@@ -17,7 +18,7 @@ export function lessonExists(content:CourseContent,r:LessonRef){
 }
 /** Progress counts only lessons that still exist in the published version; stale reads are ignored. */
 export function courseProgress(content:CourseContent,reads:readonly LessonRef[]):CourseProgress{
- const refs=lessonRefs(content),done=new Set(reads.map(lessonKey));
+ const refs=lessonRefs(content),done=new Set(reads.filter(r=>!unmetPrerequisites(content,r,reads).length).map(lessonKey));
  const read=refs.filter(r=>done.has(lessonKey(r))).length;
  return {read,total:refs.length,percent:refs.length?Math.round(read/refs.length*100):0,next:refs.find(r=>!done.has(lessonKey(r)))??null};
 }

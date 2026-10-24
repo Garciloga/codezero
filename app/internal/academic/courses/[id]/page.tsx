@@ -4,9 +4,10 @@ import LocalizedContent from '../../../../components/localization/server';
 import {courseEditorEnabled,editorialSession} from '../../../../../lib/course-editorial-access';
 import {isUuid} from '../../../../../lib/workspace-sandbox';
 import {ACTION_LABELS,EMPTY_COURSE,LIMITS,STATE_LABELS,availableActions,isCourseState,moduleToForm,parseCourseContent,totalMinutes,type CourseContent} from '../../../../../lib/course-editorial';
+import {prerequisitesToForm} from '../../../../../lib/course-prerequisites';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={
- INVALID_CONTENT:'Revisa el contenido: título (3+), resumen (20+), público, al menos un módulo con una lección «## Título | minutos» y su texto (20+).',
+ INVALID_CONTENT:'Revisa los prerrequisitos (referencias válidas a lecciones anteriores, sin duplicados) y el contenido: título (3+), resumen (20+), público, al menos un módulo con una lección «## Título | minutos» y su texto (20+).',
  STALE_CONTENT:'Otra persona guardó cambios. Recarga antes de guardar para no perderlos.',STALE_STATE:'La versión cambió de estado mientras la veías. Recarga la página.',
  FOUR_EYES:'Escribiste en esta versión: otra persona debe revisarla, aprobarla o publicarla.',NOTE_REQUIRED:'Explica los cambios solicitados (20 caracteres o más).',
  LOCKED_FOR_REVIEW:'La versión está en revisión o aprobada; no se puede editar.',REOPEN_REQUIRED:'Reabre la versión para editarla.',INVALID_TRANSITION:'Esa acción no aplica al estado actual.',
@@ -52,6 +53,8 @@ export default async function CourseEditor({params,searchParams}:{params:Promise
    <label>Título<input name="title" required minLength={3} maxLength={LIMITS.title} defaultValue={base.title}/></label>
    <label>Resumen<textarea name="summary" rows={3} required minLength={20} maxLength={LIMITS.summary} defaultValue={base.summary}/></label>
    <label>Público y requisitos<input name="audience" required minLength={3} maxLength={LIMITS.audience} defaultValue={base.audience}/></label>
+   <label>Prerrequisitos de lectura<textarea name="prerequisites" rows={4} maxLength={30000} defaultValue={prerequisitesToForm(base.prerequisites)} aria-describedby="prerequisites-help"/></label>
+   <p id="prerequisites-help" className="muted">{'Una regla por línea: 1.2 <- 1.1 exige leer la primera lección antes de la segunda. Usa solo lecciones anteriores de esta versión. La lectura no acredita competencias. Déjalo vacío para no exigir prerrequisitos.'}</p>
    <p className="muted">En cada módulo, empieza cada lección con una línea «## Título de la lección | minutos» y escribe el contenido debajo. Deja un módulo vacío para no usarlo.</p>
    {slots.map((m,i)=><fieldset key={i}><legend>Módulo {i+1}</legend>
     <label>Título del módulo<input name="module_title" maxLength={LIMITS.lessonTitle} defaultValue={m.title}/></label>
@@ -59,6 +62,7 @@ export default async function CourseEditor({params,searchParams}:{params:Promise
    <button className="btn">Guardar borrador</button>
   </form>:open&&<section className="card"><h2>Contenido de la versión {open.version}</h2><p>{base.summary}</p><p className="muted">{base.audience}</p>
    {base.modules.map((m,i)=><details key={i}><summary>{m.title} · {m.lessons.length} lecciones</summary>{m.lessons.map((l,j)=><article key={j}><h3>{l.title} · {l.minutes} min</h3><p style={{whiteSpace:'pre-wrap'}}>{l.body}</p></article>)}</details>)}</section>}
+  {!editable&&Boolean(base.prerequisites?.length)&&<section className="card"><h2>Prerrequisitos de lectura</h2><pre style={{whiteSpace:'pre-wrap'}}>{prerequisitesToForm(base.prerequisites)}</pre></section>}
   {open&&actions.length>0&&<section className="card"><h2>Acciones</h2>{actions.map(a=><form key={a} method="post" action="/api/internal/academic/courses" style={{marginBottom:12}}>
    <input type="hidden" name="action" value={a}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="version_id" value={open.id}/><input type="hidden" name="expected" value={open.state}/>
    {(a==='request_changes'||a==='approve')&&<label>{a==='request_changes'?'Qué debe cambiar':'Comentario (opcional)'}<textarea name="note" rows={3} minLength={a==='request_changes'?20:0} maxLength={4000} required={a==='request_changes'}/></label>}

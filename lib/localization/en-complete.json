@@ -987,5 +987,9 @@
   "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.": "We will publish the official link here once the app is approved on Google Play.",
   "App Store (iPhone)": "App Store (iPhone)",
   "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.": "The iOS version has not been published yet. The official link will appear here when it is available.",
-  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "The Android client requires Internet access to use the enabled platform features. Do not disable your device’s protections to install it."
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "The Android client requires Internet access to use the enabled platform features. Do not disable your device’s protections to install it.",
+  "Prerrequisitos de lectura": "Reading prerequisites",
+  "Completa primero las lecturas requeridas de esta versión.": "First complete the required readings for this version.",
+  "Una regla por línea: 1.2 <- 1.1 exige leer la primera lección antes de la segunda. Usa solo lecciones anteriores de esta versión. La lectura no acredita competencias. Déjalo vacío para no exigir prerrequisitos.": "One rule per line: 1.2 <- 1.1 requires reading the first lesson before the second. Use only earlier lessons in this version. Reading does not certify skills. Leave blank to require no prerequisites.",
+  "Revisa los prerrequisitos (referencias válidas a lecciones anteriores, sin duplicados) y el contenido: título (3+), resumen (20+), público, al menos un módulo con una lección «## Título | minutos» y su texto (20+).": "Check the prerequisites (valid references to earlier lessons, without duplicates) and the content: title (3+), summary (20+), audience, at least one module with a lesson «## Title | minutes» and its text (20+)."
 }

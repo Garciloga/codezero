@@ -6,9 +6,10 @@ import {workspaceUser} from '../../../lib/workspace-server';
 import {totalMinutes} from '../../../lib/course-editorial';
 import {courseProgress,isSlug,lessonExists,lessonKey,parseLessonRef,publishedCoursesEnabled} from '../../../lib/published-courses';
 import {getPublishedCourse} from '../../../lib/published-courses-server';
+import {unmetPrerequisites} from '../../../lib/course-prerequisites';
 export const dynamic='force-dynamic';
 export async function generateMetadata(){return translatedMetadata({title:'Curso',robots:{index:false,follow:false}});}
-const ERRORS:Record<string,string>={COURSE_UNAVAILABLE:'Este curso cambió de versión o dejó de estar publicado. Recarga la página.',LESSON_NOT_FOUND:'La lección ya no existe en esta versión.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
+const ERRORS:Record<string,string>={PREREQUISITES_REQUIRED:'Completa primero las lecturas requeridas de esta versión.',COURSE_UNAVAILABLE:'Este curso cambió de versión o dejó de estar publicado. Recarga la página.',LESSON_NOT_FOUND:'La lección ya no existe en esta versión.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 
 /** AC-07 · Lectura de un curso publicado: índice de módulos, lección actual y avance propio. */
 export default async function PublishedCourse({params,searchParams}:{params:Promise<{slug:string}>;searchParams:Promise<{m?:string;l?:string;error?:string;done?:string}>}){
@@ -19,9 +20,10 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
  if(course===undefined)return <LocalizedContent><main className="wrap"><h1>Curso</h1><p role="alert">No pudimos cargar el curso. Inténtalo de nuevo.</p></main></LocalizedContent>;
  if(!course)notFound();
  const reads=await session.supabase.from('course_lesson_reads').select('module_index,lesson_index').eq('user_id',session.user.id).eq('version_id',course.versionId);
- const readRefs=(reads.data??[]).map(r=>({module:r.module_index,lesson:r.lesson_index})),done=new Set(readRefs.map(lessonKey));
+ const readRefs=(reads.data??[]).map(r=>({module:r.module_index,lesson:r.lesson_index})),done=new Set(readRefs.filter(r=>!unmetPrerequisites(course.content,r,readRefs).length).map(lessonKey));
  const progress=courseProgress(course.content,readRefs);
  const requested=parseLessonRef(q.m,q.l),current=requested&&lessonExists(course.content,requested)?requested:progress.next??{module:0,lesson:0};
+ const missing=unmetPrerequisites(course.content,current,readRefs);
  const lesson=course.content.modules[current.module].lessons[current.lesson],isRead=done.has(lessonKey(current));
  const flat=course.content.modules.flatMap((m,mi)=>m.lessons.map((_,li)=>({module:mi,lesson:li}))),pos=flat.findIndex(r=>lessonKey(r)===lessonKey(current));
  const prev=flat[pos-1],next=flat[pos+1],href=(r:{module:number;lesson:number})=>'/courses/'+slug+'?m='+r.module+'&l='+r.lesson;
@@ -39,10 +41,11 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
    <article className="card published-course-lesson" aria-labelledby="lesson-title">
     <p className="muted">Módulo {current.module+1} · {course.content.modules[current.module].title}</p>
     <h2 id="lesson-title">{lesson.title}</h2><p className="muted">{lesson.minutes} min</p>
+    {missing.length?<section aria-label="Prerrequisitos de lectura"><p>Completa primero las lecturas requeridas de esta versión.</p><ul>{missing.map(r=><li key={lessonKey(r)}><Link prefetch={false} href={href(r)}>{course.content.modules[r.module].lessons[r.lesson].title}</Link></li>)}</ul></section>:<>
     <div className="published-course-body">{lesson.body.split(/\n{2,}/).map((para,i)=><p key={i}>{para}</p>)}</div>
     <form method="post" action="/api/courses/read"><input type="hidden" name="slug" value={slug}/><input type="hidden" name="version_id" value={course.versionId}/>
      <input type="hidden" name="module" value={current.module}/><input type="hidden" name="lesson" value={current.lesson}/>
-     <button className={isRead?'btn secondary':'btn'} name="action" value={isRead?'unread':'read'}>{isRead?'Marcar como pendiente':'Marcar como leída'}</button></form>
+     <button className={isRead?'btn secondary':'btn'} name="action" value={isRead?'unread':'read'}>{isRead?'Marcar como pendiente':'Marcar como leída'}</button></form></>}
     <nav className="published-course-pager" aria-label="Lecciones">{prev&&<Link prefetch={false} className="btn secondary" href={href(prev)}>Anterior</Link>}{next&&<Link prefetch={false} className="btn" href={href(next)}>Siguiente</Link>}</nav>
    </article>
   </div>
