@@ -10,12 +10,12 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 | 9 | AI Readiness | 85 % | QA real; recomendación ya calculada por puesto y diagnóstico |
 | 11 | Launchpad | 90 % | QA real (autoasignación por puesto ya implementada en `eco.daily`) |
 | 12 | Pulse | 85 % | QA real; recordatorio diario ya conectado a `eco.daily` |
-| 15 | Academy Live | 80 % | Unificación con `workshops` (recordatorio 24 h ya activo) |
+| 15 | Academy Live | 85 % | QA real; calendario unificado con `workshops` ya implementado (las tablas siguen separadas: talleres de plataforma vs. sesiones por organización) |
 | 26 | Language Pro | 75 % | Voz/pronunciación pendiente (sin servicio comprobado); nivel MCER orientativo ya calculado |
 | 27 | Offline | 75 % | QA en dispositivo; copia cifrada AES-GCM ya activa en web y en las WebView de Android/iOS |
 | 28 | Guilds | 70 % | Comunidades públicas entre empresas, búsqueda en publicaciones |
 
-Global ponderado: **83 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
+Global ponderado: **84 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
 
 Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1175/1175 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 17 comprobaciones de aislamiento, permisos y flujos).
 
@@ -24,3 +24,5 @@ Conciliación: no hay PR abiertos que toquen `eco_*`. `workshops`, `organization
 Sesión 2: migración `20261026100000_learning_ecosystem_automation.sql` (trabajo `eco.daily` cada hora: Pulse, Live 24 h, revisiones vencidas, Launchpad automático), `lib/eco/offline-vault.ts` (copia offline cifrada ligada a la organización), nivel MCER orientativo y recomendación de AI Readiness.
 Sesión 3: migración `20261026110000_learning_ecosystem_assets.sql` (bucket privado `eco-assets`, PDF sin contenido activo e imágenes re-codificadas a WebP, entrega autorizada con CSP sandbox), editor enriquecido seguro (`lib/eco/rich-text.ts`, sin HTML crudo) con vista previa, color de marca por academia/portal aplicado solo a bordes para no romper contraste.
 Sesión 4: migración `20261026120000_learning_ecosystem_credentials.sql`: un curso de Studio vincula una credencial interna existente (B3.5); completarlo vuelve elegible a la persona y una persona gestora con alcance la otorga mediante `award_internal_credential` (sin autootorgamiento ni acreditación offline).
+
+QA Supabase: el proyecto `garciloga-qa` tiene 113 migraciones registradas y las dependencias del ecosistema (contratos, credenciales, notify_in_app, member_kind, ops_schedules); las tablas `eco_*` aún no existen allí. Aplicarlas requiere confirmación del propietario.

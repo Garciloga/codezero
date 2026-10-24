@@ -5,6 +5,8 @@ import {aiRecommendation,languageLevel,ecosystemEnabled,KIND_LABELS,STATE_LABELS
 import {ecoContext,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress,type EcoItem} from '../../../../../lib/eco/server';
 import {Act,Flash,ItemForm} from '../ui';
 import OfflinePanel from '../offline-panel';
+import {workshopsEnabled} from '../../../../../lib/workshops';
+import {createServerSupabase} from '../../../../../lib/supabase-server';
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;new?:string;q?:string;tag?:string;plan?:string};
 
@@ -73,6 +75,17 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
         {x.status!=='pending'&&<Act org={org} action="launch_task" item={selected.id} extra={{task_id:x.id,op:'reopen'}} label="Reabrir" secondary/>}</div>}
       </li>;})}</ol></>;})()}
   </section>;
+ }
+ if(module==='live'&&!c.partner){
+  // Calendario unificado: sesiones de la organización (aquí) y talleres guiados de la plataforma (/workshops).
+  const now=new Date().toISOString();
+  const ws=workshopsEnabled()?await (await createServerSupabase()).from('workshops').select('id,title,starts_at,duration_minutes').eq('state','published').gte('starts_at',now).order('starts_at').limit(20):{data:[]};
+  const cal=[...items.filter(i=>i.state==='published'&&i.starts_at&&i.starts_at>=now).map(i=>({key:'o'+i.id,title:i.title,starts_at:i.starts_at!,minutes:i.duration_minutes??0,href:`/teams/${org}/eco/live/${i.id}`,source:'Tu organización'})),
+   ...(ws.data??[]).map(w=>({key:'w'+w.id,title:w.title as string,starts_at:w.starts_at as string,minutes:w.duration_minutes as number,href:`/workshops#w-${w.id}`,source:'Taller Garciloga'}))].sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+  panel=<section className="card eco-calendar" aria-label="Próximas sesiones"><h2>Próximas sesiones</h2>
+   {cal.length?<ol className="eco-list">{cal.map(x=><li key={x.key}><span><Link prefetch={false} href={x.href}>{x.title}</Link> <span className="pill">{x.source}</span></span>
+    <time dateTime={x.starts_at}>{new Date(x.starts_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'})} · {x.minutes} min</time></li>)}</ol>:<p className="eco-empty">No hay sesiones próximas.</p>}
+   <p className="muted">Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.</p></section>;
  }
  if(module==='ai_readiness'){
   const diag=items.find(i=>i.kind==='diagnostic'&&i.state==='published');const p=diag?progress.get(diag.id):undefined;

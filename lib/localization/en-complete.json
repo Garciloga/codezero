@@ -1342,5 +1342,9 @@
   "partners ·": "partners ·",
   "con actividad ·": "active ·",
   "completados": "completed",
-  "% de avance": "% progress"
+  "% de avance": "% progress",
+  "Tu organización": "Your organization",
+  "Próximas sesiones": "Upcoming sessions",
+  "No hay sesiones próximas.": "There are no upcoming sessions.",
+  "Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.": "Your organization's sessions and Garciloga's guided workshops appear together; registration for each is handled on its own page."
 }
