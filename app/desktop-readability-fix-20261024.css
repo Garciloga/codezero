@@ -210,3 +210,29 @@ html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .inicio-pag
     transition: none;
   }
 }
+
+/*
+ * /inicio desktop footer: the page stacked 40px of wrap padding with 48px
+ * on .inicio after the final disclosure. Keep a small natural breathing room,
+ * not a scrollable blank slab. Other pages and mobile safe areas are unchanged.
+ */
+@media screen and (min-width: 901px) {
+  html[data-design="vivo"] .vivo-shell .vivo-content main.wrap.inicio-page {
+    padding-bottom: 12px;
+  }
+  html[data-design="vivo"] .vivo-content main.inicio-page > .inicio {
+    padding-bottom: 0;
+  }
+  html[data-design="vivo"] .vivo-content .inicio-page .gx-home > .gx-details:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* The final competencies widget must not leave an empty half-row on desktop. */
+@media screen and (min-width: 1100px) {
+  html[data-design="vivo"] .vivo-content .inicio-page
+    .gx-dashboard-widgets > .gx-dashboard-widget[data-widget-id="skills"]:last-child {
+    grid-column: 1 / -1;
+  }
+}
