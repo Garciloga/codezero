@@ -1,3 +1,4 @@
+import {companyMemberLifecycleEnabled} from '../../../../lib/company-member-lifecycle-feature';
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireOrganization } from "../../../../lib/organization-server";
@@ -350,15 +351,9 @@ export default async function TeamSection({
                       maxLength={120}
                     />
                   </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="active"
-                      value="1"
-                      defaultChecked={p.active}
-                    />{" "}
-                    Acceso activo
-                  </label>
+                  {companyMemberLifecycleEnabled() ? <><input type="hidden" name="active" value={p.active ? '1' : '0'}/><Link href={`/teams/${org}/lifecycle`}>Gestionar baja o reactivación con motivo</Link></> : <label>
+                    <input type="checkbox" name="active" value="1" defaultChecked={p.active}/>{" "}Acceso activo
+                  </label>}
                   <button className="btn">Guardar rol y jefe</button>
                 </form>
               </section>

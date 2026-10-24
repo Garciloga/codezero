@@ -2,12 +2,14 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 
 import { createSupabaseFixture } from './release-supabase-fixture.mjs';
+import {companyLifecycleReleaseTables} from './company-lifecycle-release-fixture.mjs';
 import {supportReleaseTables} from './support-release-fixture.mjs';
 
 // Anonymous visitors receive 401 from Auth. RV-4 personas sign in through the real
 // login form against this synthetic Auth/PostgREST; no live project is contacted.
 const supportFixture=process.env.CODEZERO_RELEASE_SUPPORT_FIXTURE==='1';
-const fixture = createSupabaseFixture({ tableOverrides:supportFixture?supportReleaseTables():{},log: process.env.RELEASE_FIXTURE_TRACE ? line => console.log('[supabase-fixture] ' + line) : undefined });
+const lifecycleFixture=process.env.CODEZERO_RELEASE_LIFECYCLE_FIXTURE==='1';
+const fixture = createSupabaseFixture({ tableOverrides:{...(supportFixture?supportReleaseTables():{}),...(lifecycleFixture?companyLifecycleReleaseTables():{})},log: process.env.RELEASE_FIXTURE_TRACE ? line => console.log('[supabase-fixture] ' + line) : undefined });
 const db = http.createServer(fixture.handle);
 await new Promise((resolve, reject) => { db.once('error', reject); db.listen(5495, '127.0.0.1', resolve); });
 // Allowlist instead of inheriting live Stripe, Supabase, worker keys or feature flags.

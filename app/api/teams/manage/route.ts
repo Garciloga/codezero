@@ -1,3 +1,5 @@
+import {companyMemberLifecycleEnabled} from '../../../../lib/company-member-lifecycle-feature';
+import {uniqueTextForm} from '../../../../lib/text-form';
 import {observeOperation} from "../../../../lib/operation-observability";
 import {deliverCompanyInvitation} from "../../../../lib/company-invitation-delivery";
 import { NextResponse } from "next/server";
@@ -14,6 +16,7 @@ async function handlePOST(req: Request) {
   let form: FormData;
   try { form = await boundedForm(req,8192); }
   catch(error) { return new Response(null,{status:error instanceof Error && error.message==="FORM_TOO_LARGE" ? 413 : 400}); }
+  if(!uniqueTextForm(form))return new Response(null,{status:400});
   const action = String(form.get("action"));
   const admin = createAdminSupabase();
   if (action === "create") {
@@ -33,6 +36,11 @@ async function handlePOST(req: Request) {
     const reports = String(form.get("reports_to") ?? "") || null;
     const jobTitle = String(form.get("job_title")??"").trim();
     if (!isUuid(target) || jobTitle.length>120 || (reports && !isUuid(reports)) || !["owner","admin","manager","supervisor","learner"].includes(role)) return new Response(null,{status:400});
+    if(companyMemberLifecycleEnabled()){
+      const {data:current,error}=await admin.from('organization_memberships').select('active').eq('organization_id',org).eq('user_id',target).single();
+      if(error||!current)return new Response(null,{status:404});
+      if(current.active!==(form.get('active')==='1'))return Response.json({error:'MEMBER_LIFECYCLE_REQUIRED'},{status:409});
+    }
     failed = Boolean((await admin.rpc("update_workspace_member_details",{p_org:org,p_actor:context.user.id,p_target:target,p_role:role,p_reports:reports,p_active:form.get("active")==="1",p_job_title:jobTitle})).error);
   } else if (action === "invite") {
     const email = String(form.get("email") ?? "").trim().toLowerCase();

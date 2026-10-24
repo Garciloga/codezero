@@ -79,5 +79,96 @@ try {
  await check('voluntary reservation cancels future release without reactivating former employee; stale versions reject',async()=>{await rpc("select change_reserved_company_seat($1,$2,$3,$4,'reserve',$5,null,'learner',null)",[org,id(2),reservation.id,reservation.version,id(120)]);assert.equal((await one('select state from company_reserved_seats')).state,'reserved');assert.equal((await one('select active from organization_memberships where user_id=$1',[id(5)])).active,false);await rejected(()=>rpc("select change_reserved_company_seat($1,$2,$3,1,'release',$4,null,'learner',null)",[org,id(2),reservation.id,id(121)]),'VERSION_OR_STATE_CONFLICT');});
  reservation=await one('select * from company_reserved_seats');
  await check('reserved seat reassignment creates a fresh invitation, preserves capacity and cannot transfer evidence',async()=>{const before=(await one('select company_seat_usage($1) n',[org])).n;const i=(await one("select change_reserved_company_seat($1,$2,$3,$4,'reassign',$5,$6,'learner',null) id",[org,id(2),reservation.id,reservation.version,id(122),email(6)])).id;assert.ok(i);assert.equal((await one('select company_seat_usage($1) n',[org])).n,before);assert.equal((await one('select state from company_reserved_seats')).state,'reassigned');});
+
+ await check('regression: old reactivation leaves an effective departure blocking entitlements',async()=>{
+  await db.exec('begin');try{
+   await db.query('select update_workspace_member($1,$2,$3,\'learner\',null,true)',[org,id(2),id(5)]);
+   assert.equal((await db.query('select active from organization_memberships where organization_id=$1 and user_id=$2',[org,id(5)])).rows[0].active,true);
+   assert.equal((await db.query('select company_learning_plan($1,null) plan',[id(5)])).rows[0].plan,null);
+  }finally{await db.exec('rollback');}
+ });
+ await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.forward.sql','utf8'));
+ const lifecycle=(target,action='reactivate',reason='Motivo de prueba',manager=null,actor=id(2))=>rpc('select change_company_member_state($1,$2,$3,$4,$5,$6)',[org,actor,target,action,reason,manager]);
+ await check('reactivation revokes inherited grants and restores entitlement despite historical departure',async()=>{
+  await db.query('update organization_memberships set can_brand=true where organization_id=$1 and user_id=$2',[org,id(5)]);
+  await db.query('insert into organization_team_grants(organization_id,team_id,user_id,can_view,can_invite,can_offboard) values($1,$2,$3,true,true,true)',[org,team,id(5)]);
+  await lifecycle(id(5));
+  assert.equal((await one('select company_learning_plan($1,null) plan',[id(5)])).plan,'starter');
+  assert.equal((await one('select can_brand from organization_memberships where organization_id=$1 and user_id=$2',[org,id(5)])).can_brand,false);
+  assert.equal(Number((await one('select count(*) n from organization_team_grants where user_id=$1',[id(5)])).n),0);
+  const event=await one("select metadata from organization_audit_log where action='member_reactivate' and target_id=$1 order by created_at desc limit 1",[id(5)]);
+  assert.equal(event.metadata.previous_team_grants[0].can_offboard,true);
+  await as('authenticated',id(5),async()=>assert.equal((await db.query('select * from organizations')).rows.length,1));
+ });
+ await check('lifecycle rejects stale state, arbitrary tenant actors, missing reason and last owner',async()=>{
+  await rejected(()=>lifecycle(id(5)),'MEMBER_STATE_CONFLICT');
+  await rejected(()=>lifecycle(id(5),'offboard','Motivo',null,id(9)),'FORBIDDEN');
+  await rejected(()=>lifecycle(id(5),'offboard','x'),'INVALID_LIFECYCLE_INPUT');
+  await rejected(()=>lifecycle(id(2),'offboard'),'LAST_ACTIVE_OWNER');
+ });
+ await check('legacy details cannot bypass lifecycle but ordinary job updates remain available',async()=>{
+  await rejected(()=>rpc("select update_workspace_member_details($1,$2,$3,'learner',null,false,'Nuevo puesto')",[org,id(2),id(5)]),'MEMBER_LIFECYCLE_REQUIRED');
+  await rpc("select update_workspace_member_details($1,$2,$3,'learner',null,true,'Nuevo puesto')",[org,id(2),id(5)]);
+  assert.equal((await one('select job_title from organization_memberships where user_id=$1',[id(5)])).job_title,'Nuevo puesto');
+ });
+ await check('offboarding preserves administrative history and can be explicitly reversed',async()=>{
+  await lifecycle(id(5),'offboard');assert.equal((await one('select active from organization_memberships where user_id=$1',[id(5)])).active,false);
+  await lifecycle(id(5));assert.equal((await one('select active from organization_memberships where user_id=$1',[id(5)])).active,true);
+  assert.equal(Number((await one("select count(*) n from organization_audit_log where target_id=$1 and action in ('member_offboard','member_reactivate')",[id(5)])).n),3);
+ });
+ await check('backdated departure created after reactivation immediately cuts old JWT access',async()=>{
+  const old=await one('select * from company_departures where id=$1',[departure]);
+  await db.query("update company_departures set effective_at=now()-interval '2 days',created_at=clock_timestamp(),state='scheduled' where id=$1",[departure]);
+  assert.equal((await one('select company_learning_plan($1,null) plan',[id(5)])).plan,null);
+  await as('authenticated',id(5),async()=>assert.equal((await db.query('select * from organizations')).rows.length,0));
+  await rejected(()=>lifecycle(id(5),'offboard'),'SCHEDULED_DEPARTURE_PENDING');
+  await db.query('update company_departures set effective_at=$1,created_at=$2,state=$3 where id=$4',[old.effective_at,old.created_at,old.state,departure]);
+ });
+ await check('reactivation service RPC remains unavailable directly to browser roles',async()=>{
+  for(const role of ['anon','authenticated'])await rejected(()=>as(role,id(2),()=>db.query('select change_company_member_state($1,$2,$3,$4,$5,null)',[org,id(2),id(5),'offboard','Motivo'])));
+ });
+
+ await check('capacity failure rolls back cleanup and leaves inherited access inactive',async()=>{
+  await lifecycle(id(5),'offboard');
+  await db.query('update organization_memberships set can_brand=true where organization_id=$1 and user_id=$2',[org,id(5)]);
+  await db.query('insert into organization_team_grants(organization_id,team_id,user_id,can_view,can_offboard) values($1,$2,$3,true,true)',[org,team,id(5)]);
+  const used=(await one('select company_seat_usage($1) n',[org])).n;
+  await db.query('update organization_contracts set seat_limit=$1 where organization_id=$2',[used,org]);
+  await rejected(()=>lifecycle(id(5)),'SEAT|CAPACITY');
+  const m=await one('select active,can_brand from organization_memberships where organization_id=$1 and user_id=$2',[org,id(5)]);
+  assert.equal(m.active,false);assert.equal(m.can_brand,true);
+  assert.equal(Number((await one('select count(*) n from organization_team_grants where user_id=$1',[id(5)])).n),1);
+  await db.query('update organization_contracts set seat_limit=7 where organization_id=$1',[org]);
+ });
+ await check('unreconciled seat reservations prohibit manual return without changing billing state',async()=>{
+  await db.query("update company_reserved_seats set state='reserved' where id=$1",[reservation.id]);
+  await rejected(()=>lifecycle(id(5)),'RESERVED_SEAT_RECONCILIATION_REQUIRED');
+  assert.equal((await one('select state from company_reserved_seats where id=$1',[reservation.id])).state,'reserved');
+  await db.query("update company_reserved_seats set state='reassigned' where id=$1",[reservation.id]);
+ });
+ await check('fresh invitation return also clears stale grants and restores entitlement',async()=>{
+  const invitation=(await one("select create_company_invitation($1,$2,$3,'learner',null,$4) id",[org,id(2),email(5),team])).id;
+  await rpc('select accept_workspace_invitation($1,$2,$3,$4)',[invitation,id(5),email(5),'Fixture Five']);
+  assert.equal((await one('select company_learning_plan($1,null) plan',[id(5)])).plan,'starter');
+  assert.equal((await one('select can_brand from organization_memberships where organization_id=$1 and user_id=$2',[org,id(5)])).can_brand,false);
+  assert.equal(Number((await one('select count(*) n from organization_team_grants where user_id=$1',[id(5)])).n),0);
+  assert.equal(Number((await one('select count(*) n from organization_team_members where team_id=$1 and user_id=$2',[team,id(5)])).n),1);
+ });
+ await check('deleted profiles cannot be reactivated and failure preserves inactive state',async()=>{
+  await lifecycle(id(5),'offboard');
+  await db.query('update profiles set deleted_at=now() where id=$1',[id(5)]);
+  await rejected(()=>lifecycle(id(5)),'MEMBER_PROFILE_INACTIVE');
+  assert.equal((await one('select active from organization_memberships where user_id=$1',[id(5)])).active,false);
+  await db.query('update profiles set deleted_at=null where id=$1',[id(5)]);
+ });
+
+ await check('rollback restores exact prior behavior and migration can be reapplied',async()=>{
+  await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.rollback.sql','utf8'));
+  assert.equal((await db.query("select to_regprocedure('change_company_member_state(uuid,uuid,uuid,text,text,uuid)') name")).rows[0].name,null);
+  assert.equal((await db.query("select count(*) n from pg_trigger where tgname='company_reactivation_access_reset'")).rows[0].n,0);
+  await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.forward.sql','utf8'));
+  await lifecycle(id(5));
+  assert.equal((await one('select company_learning_plan($1,null) plan',[id(5)])).plan,'starter');
+ });
  console.log(`Block A database checks: ${checks} passed`);
 }catch(error){console.error(error);process.exitCode=1}finally{await db.close()}
