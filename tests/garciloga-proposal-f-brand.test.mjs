@@ -40,3 +40,19 @@ test("PWA and Android native launcher use current identity",()=>{
  for(const file of ["ic_launcher.xml","ic_launcher_round.xml"]){const x=read("mobile/android/app/src/main/res/mipmap-anydpi-v26/"+file);assert.match(x,/ic_launcher_monochrome/);assert.match(x,/garciloga_surface_day/);}
  const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 10/);assert.match(gradle,/versionName = "1\.2\.1"/);
 });
+
+
+test("G ribbon reveals on entry and responds to mouse and keyboard focus",()=>{
+  assert.match(css,/@keyframes garciloga-g-arrive/);
+  assert.match(css,/@keyframes garciloga-word-arrive/);
+  assert.match(css,/\.brand-logo > svg/);
+  assert.match(css,/\.brand-logo > path/);
+  assert.match(css,/\.vivo-compact-mark \.brand-mark/);
+  assert.match(css,/@media \(hover:hover\) and \(pointer:fine\)/);
+  assert.match(css,/:hover \.brand-logo > svg/);
+  assert.match(css,/:focus-visible \.brand-logo > svg/);
+  assert.match(css,/@media \(prefers-reduced-motion:reduce\)/);
+  assert.match(css,/animation:none/);
+  assert.match(css,/transition:none/);
+  assert.doesNotMatch(css,/infinite/);
+});
