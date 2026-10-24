@@ -1,3 +1,5 @@
+> Decisión posterior: colores de esta referencia rechazados por el propietario. Se recupera la paleta original, conservando las mejoras de material, estructura y funcionalidad. Las capturas de esta carpeta son evidencia histórica de la revisión, no de la paleta vigente. Sin incremento de porcentajes.
+
 # Corrección visual · ciclo 7 de 8 previstos
 
 24 de octubre de 2026. Queda un ciclo planificado de integración/QA; la previsión es revisable. El propietario rechazó la fidelidad visual del primer ciclo 7. Su 80% histórico no significa aprobación y se sustituye por aceptación visual pendiente. No se declara terminado el proyecto.
@@ -36,3 +38,7 @@ Los porcentajes conservados se refieren a matrices de diez entregables de los ch
 Rama `work/garciloga-360-support-20261024`; PR #220 fusionado según revisión anterior; main #231 incorporado. No se alteran Zona #76 ni ramas remotas. Sin push, merge remoto o despliegue. La aplicación publicada no cambia en este ciclo. Revertir el commit de esta corrección recupera el incremento anterior sin afectar datos. Evidencia anterior se conserva como historial rechazado visualmente.
 
 Reproducción: `PM4_COMMAND_QA=1 PM5_IMMERSIVE_QA=1 node scripts/qa/academy-browser-fixture.mjs`; esperar Ready; luego `node scripts/qa/garciloga-glass-reference-browser.mjs` y `node scripts/qa/garciloga-360-cycle3-browser.mjs`. Fixture exclusivamente local y descartable.
+
+## Seguimiento: paleta original recuperada
+
+Por instrucción posterior del propietario se derogan los colores nuevos, conservando mejoras. TypeScript y build de producción PASS. Comprobación Chromium en claro/oscuro: fondo original #F6F5F0/#0B1512, sin nuevos radiales ambientales, sombra del panel conservada, sin scroll horizontal a 1280 px y soporte visible (2/2 PASS). El gradiente neutro original del producto permanece. No se repite ni se atribuye una nueva ejecución de la suite general a este ajuste CSS. Sin cambios funcionales ni de backend. Porcentajes previos sin incremento; aceptación visual pendiente.

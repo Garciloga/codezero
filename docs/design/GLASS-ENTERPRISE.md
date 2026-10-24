@@ -2,7 +2,11 @@
 
 Sistema visual integrado en la aplicación existente; no es una maqueta ni cambia la lógica de datos/permisos. Incorporación local del ciclo 7, pendiente de integración final y publicación. Conserva el posicionamiento Workforce Development & Skills Intelligence Suite.
 
-## Corrección del ciclo 7 · referencia del propietario
+## Decisión vigente: recuperar colores originales
+
+El propietario rechazó los colores de la revisión. Se retiran la paleta carbón/azulada impuesta, los acentos cian/violeta/ámbar de las superficies y la iluminación ambiental coloreada. El material usa la paleta original y la preferencia personal existentes; relieves, bordes, sombras, densidad, accesibilidad e integraciones permanecen. Los nombres internos de acentos del material resuelven ahora al color principal vigente. Se corrige también el texto claro fijo de la cabecera en modo claro.
+
+## Corrección del ciclo 7 · referencia del propietario (historial)
 
 La aceptación visual del primer incremento fue rechazada. El 80% histórico no acredita fidelidad al diseño y queda pendiente de revisión visual. Esta revisión incorpora marco flotante con bordes cian/violeta, carbón profundo, reflejos interiores, sombras en capas y arcos ambientales estáticos. Se retira el paisaje de Inicio. Las gráficas empresariales existentes abren inicialmente; las personales siguen diferidas. Se respeta el orden guardado de widgets. No se inventan métricas para llenar gráficas. Capturas con datos locales de prueba, no producción.
 
