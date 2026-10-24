@@ -4,17 +4,49 @@
  * public marketing pages, mobile navigation, or user-selected color tokens.
  */
 
-/* Use the desktop viewport rather than framing the app in a narrow poster. */
-@media (min-width: 901px) {
+/*
+ * Edge-to-edge authenticated desktop: the framed/glass style previously left
+ * 12–32px around the app and shortened the viewport by the same amount.
+ * Apply to every authenticated page, including /inicio and its lower widgets.
+ * Interior gutters belong to page contents, not to the outer app shell.
+ */
+@media screen and (min-width: 901px) {
   html[data-design="vivo"] .vivo-shell {
     box-sizing: border-box;
-    width: calc(100% - 24px);
+    width: 100%;
     max-width: none;
-    margin: 12px auto;
     min-width: 0;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
   }
 
-  html[data-design="vivo"] .vivo-content,
+  html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  html[data-design="vivo"] .vivo-shell > .vivo-content {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 100dvh;
+    width: 100%;
+  }
+
   html[data-design="vivo"] .vivo-content > * {
     min-width: 0;
   }
@@ -27,11 +59,8 @@
     padding-inline: clamp(16px, 2vw, 36px);
   }
 }
-@media (min-width: 1100px) {
+@media screen and (min-width: 1100px) {
   html[data-design="vivo"] .vivo-shell {
-    width: calc(100% - 32px);
-    margin: 16px auto;
-    min-height: calc(100dvh - 32px);
     grid-template-columns: clamp(232px, 15vw, 260px) minmax(0, 1fr);
   }
 }
