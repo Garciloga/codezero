@@ -1,0 +1,25 @@
+'use client';
+import {useEffect,useState} from 'react';
+
+const LANG:Record<string,string>={es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'};
+/**
+ * Language Pro · escuchar el texto con la voz del propio dispositivo (Web Speech API, sin servicios externos ni costo).
+ * No evalúa pronunciación: grabar o calificar la voz requiere micrófono (bloqueado por la política de permisos)
+ * y un servicio comprobado, que sigue pendiente.
+ */
+export default function ListenPanel({text,language}:{text:string;language:string}){
+ const [ok,setOk]=useState<boolean|null>(null);const [speaking,setSpeaking]=useState(false);const [rate,setRate]=useState(1);
+ const lang=LANG[language]??'en-US';
+ useEffect(()=>{setOk(typeof window!=='undefined'&&'speechSynthesis' in window);return()=>{try{speechSynthesis.cancel();}catch{}};},[]);
+ const plain=text.replace(/[#>*_\[\]()]/g,' ').replace(/https:\/\/\S+/g,'').replace(/\s+/g,' ').trim().slice(0,4000);
+ const play=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(plain);u.lang=lang;u.rate=rate;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;
+  u.onend=u.onerror=()=>setSpeaking(false);setSpeaking(true);speechSynthesis.speak(u);};
+ if(ok===null)return null;
+ if(!ok)return <p className="muted">Tu navegador no ofrece lectura en voz alta para este idioma.</p>;
+ return <div className="eco-row" aria-label="Escuchar">
+  {speaking?<button type="button" className="btn secondary" onClick={()=>{speechSynthesis.cancel();setSpeaking(false);}}>Detener</button>
+   :<button type="button" className="btn secondary" onClick={play}>Escuchar en voz alta</button>}
+  <label>Velocidad<select value={rate} onChange={e=>setRate(Number(e.target.value))}><option value={0.8}>Lenta</option><option value={1}>Normal</option><option value={1.15}>Rápida</option></select></label>
+ </div>;
+}
