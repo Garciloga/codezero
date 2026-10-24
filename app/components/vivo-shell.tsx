@@ -1,8 +1,8 @@
 "use client";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
-import BrandLogo from "./brand-logo";
-import BrandMark from "./brand-mark";
+import AnimatedBrand from "./animated-brand";
+
 import {LATEST_RELEASE} from "../../lib/release-notes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -239,7 +239,7 @@ export default function VivoShell({
     <div className="vivo-shell" data-mobile-compact={compactHeader?"true":undefined} data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
-          <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><BrandLogo key={path}/><span className="vivo-compact-mark" aria-hidden="true"><BrandMark key={path}/></span></Link>
+          <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand key={path}/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand key={path} compact/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={groups}/></div>
           <div className="vivo-mobile-header-actions"><NotificationBell/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
