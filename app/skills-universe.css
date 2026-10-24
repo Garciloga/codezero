@@ -22,3 +22,8 @@
 @supports not (transform-style:preserve-3d){.gx-universe-viewport[data-mode="3d"] .gx-universe-nodes{display:grid;transform:none}.gx-universe-viewport[data-mode="3d"] li{position:static;transform:none}}
 @media(max-width:400px){.gx-universe-viewport[data-mode="3d"] .gx-universe-nodes{width:300px;transform:scale(.8) rotateY(var(--universe-rotation))}}
 @media print{.gx-universe-viewport[data-mode="3d"] .gx-universe-nodes{display:grid;width:auto;height:auto;transform:none}.gx-universe-viewport[data-mode="3d"] li{position:static;transform:none;width:auto}.gx-universe-viewport[data-mode="3d"] button{transform:none;width:auto;border-radius:0}}
+/* Native page scrolling and pinch zoom remain available while orbiting horizontally. */
+.gx-universe-viewport[data-mode="3d"]{touch-action:pan-y pinch-zoom;cursor:grab}
+.gx-universe-viewport[data-mode="3d"]:active{cursor:grabbing}
+.gx-universe-viewport[data-mode="3d"]:focus-visible{outline:3px solid var(--ds-focus,var(--vivo-primary));outline-offset:3px}
+@media(max-width:400px){.gx-universe-viewport[data-mode="3d"] .gx-universe-nodes{transform:scale(calc(.8 * var(--universe-zoom))) rotateY(var(--universe-rotation))}}

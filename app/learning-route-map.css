@@ -26,3 +26,6 @@ html[data-design="vivo"] .gx-route-map .gx-route-controls button.btn.secondary[a
 @supports not(transform-style:preserve-3d){.gx-route-stage[data-mode="3d"] .gx-route-nodes,.gx-route-stage[data-mode="3d"] .gx-route-node{transform:none}}
 @media print{.gx-route-controls{display:none}.gx-route-stage[data-mode="3d"]{overflow:visible;max-height:none}.gx-route-stage[data-mode="3d"] .gx-route-nodes,.gx-route-stage[data-mode="3d"] .gx-route-node{transform:none}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .gx-route-map .gx-route-controls button.btn.secondary[aria-pressed]{transition:none}}
+.gx-route-stage[data-mode="3d"]{touch-action:pan-y pinch-zoom;cursor:grab}
+.gx-route-stage[data-mode="3d"]:active{cursor:grabbing}
+.gx-route-stage[data-mode="3d"]:focus-visible{outline:3px solid var(--ds-focus,var(--vivo-primary));outline-offset:3px}

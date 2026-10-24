@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type {LearningRouteMap,RouteNodeState} from '../../lib/learning-route-map';
 import LocalizedContent from './localization/client';
 import {useLanguage} from './localization/provider';
+import {useSpatialDrag} from './use-spatial-drag';
 const labels:Record<RouteNodeState,string>={completed:'Completado','in-progress':'En progreso',available:'Disponible',locked:'Bloqueado por prerrequisito','pending-review':'Pendiente de evaluación',restricted:'Requiere acceso al programa',unknown:'Avance no disponible'};
 const WINDOW_SIZE=8;
 export default function LearningRouteMapView({map}:{map:LearningRouteMap}){
@@ -15,6 +16,7 @@ export default function LearningRouteMapView({map}:{map:LearningRouteMap}){
  const [status,setStatus]=useState('all');
  const [zoom,setZoom]=useState(1);
  const [tilt,setTilt]=useState(10);
+ const drag=useSpatialDrag({enabled:mode==='3d',value:tilt,min:0,max:20,step:1,initial:10,onChange:setTilt});
  const group=map.groups.find(g=>g.id===groupId)??map.groups[0];
  const filtered=(group?.nodes??[]).filter(n=>status==='all'||n.state===status);
  const lastPage=Math.max(0,Math.ceil(filtered.length/WINDOW_SIZE)-1),currentPage=Math.min(page,lastPage);
@@ -33,8 +35,8 @@ export default function LearningRouteMapView({map}:{map:LearningRouteMap}){
    <label>Etapa o módulo<select aria-label="Etapa o módulo" value={group?.id??''} onChange={e=>selectGroup(e.target.value)}>{map.groups.map((g,i)=><option key={g.id} value={g.id}>{i+1}. {g.title}</option>)}</select></label>
    <label>Estado de actividad<select aria-label="Estado de actividad" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);setSelectedId(null);}}><option value="all">Todos los estados</option>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
   </div>
-  {mode==='3d'&&<div className="gx-route-controls"><p>Usa zoom e inclinación para explorar. La lista compacta conserva todos los contenidos y requisitos.</p><label>Zoom<input type="range" min="0.75" max="1.25" step="0.05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label><label>Inclinación<input type="range" min="0" max="20" step="1" value={tilt} onChange={e=>setTilt(Number(e.target.value))}/></label></div>}
-  <div className="gx-route-stage" data-mode={mode} style={{'--route-zoom':zoom,'--route-tilt':`${tilt}deg`} as CSSProperties}>
+  {mode==='3d'&&<div className="gx-route-controls"><p>Arrastra horizontalmente o usa las flechas izquierda y derecha. Inicio restablece la vista. El desplazamiento vertical y el zoom del navegador siguen disponibles.</p><p>Usa zoom e inclinación para explorar. La lista compacta conserva todos los contenidos y requisitos.</p><label>Zoom<input type="range" min="0.75" max="1.25" step="0.05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label><label>Inclinación<input type="range" min="0" max="20" step="1" value={tilt} onChange={e=>setTilt(Number(e.target.value))}/></label></div>}
+  <div className="gx-route-stage" {...drag} tabIndex={mode==='3d'?0:undefined} role="group" aria-label={t('Mapa espacial 3D')} data-mode={mode} style={{'--route-zoom':zoom,'--route-tilt':`${tilt}deg`} as CSSProperties}>
    <h3>{group?.title}</h3><ol className="gx-route-nodes">{visible.map((node,i)=><li key={node.id} data-state={node.state} style={{'--route-depth':`${i%3*8}px`} as CSSProperties}>
     <button type="button" className="gx-route-node" aria-pressed={selected?.id===node.id} aria-controls="route-map-detail" onClick={()=>setSelectedId(node.id)}><span className="gx-route-kind">{node.kind==='exam'?'Evaluación':node.kind==='project'?'Proyecto':'Lección'}</span><strong translate="no">{node.title}</strong><span>{map.basis==='reading'&&node.state==='completed'?'Leída':labels[node.state]}</span></button>
    </li>)}</ol>

@@ -3,6 +3,7 @@ import {useState, type CSSProperties} from 'react';
 import Link from 'next/link';
 import LocalizedContent from './localization/client';
 import {useLanguage} from './localization/provider';
+import {useSpatialDrag} from './use-spatial-drag';
 
 export type UniverseSkill={key:string;name:string;level:number;expected:number|null;count:number;label:string;weight:string|null;evidence:{id:string;activity:string;date:string;score:number|null}[];units:{title:string;href:string}[]};
 
@@ -15,6 +16,7 @@ export default function SkillsUniverse({skills}:{skills:UniverseSkill[]}){
   const [selection,setSelection]=useState<string|null>(null);
   const [rotation,setRotation]=useState(0);
   const [zoom,setZoom]=useState(1);
+  const drag=useSpatialDrag({enabled:mode==='3d',value:rotation,min:-180,max:180,step:5,initial:0,onChange:setRotation});
   const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const filtered=skills.filter(s=>normalize(t(s.name)).includes(normalize(query))&&(filter==='all'||(filter==='evidence'?s.count>=3:s.expected!==null&&s.level<s.expected)));
   const selected=filtered.find(s=>s.key===selection);
@@ -26,9 +28,9 @@ export default function SkillsUniverse({skills}:{skills:UniverseSkill[]}){
       <label>Filtrar competencias<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Todas</option><option value="evidence">Con evidencia suficiente</option><option value="gaps">Brechas con el perfil</option></select></label>
       <div role="group" aria-label="Vista de competencias"><button className="btn secondary" type="button" aria-pressed={mode==='2d'} onClick={()=>setMode('2d')}>Vista 2D</button><button className="btn secondary" type="button" aria-pressed={mode==='3d'} onClick={()=>setMode('3d')}>Vista 3D</button></div>
     </div>
-    {mode==='3d'&&<div className="gx-universe-controls"><p>Usa los controles de giro y zoom. Selecciona una esfera para consultar su evidencia. Puedes volver a la vista 2D en cualquier momento.</p><label>Giro<input type="range" min="-180" max="180" step="5" value={rotation} onChange={e=>setRotation(Number(e.target.value))}/></label><label>Zoom<input type="range" min="0.65" max="1.2" step="0.05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label><button type="button" className="btn secondary" onClick={()=>{setRotation(0);setZoom(1);}}>Restablecer vista</button></div>}
+    {mode==='3d'&&<div className="gx-universe-controls"><p>Arrastra horizontalmente o usa las flechas izquierda y derecha. Inicio restablece la vista. El desplazamiento vertical y el zoom del navegador siguen disponibles.</p><p>Usa los controles de giro y zoom. Selecciona una esfera para consultar su evidencia. Puedes volver a la vista 2D en cualquier momento.</p><label>Giro<input type="range" min="-180" max="180" step="5" value={rotation} onChange={e=>setRotation(Number(e.target.value))}/></label><label>Zoom<input type="range" min="0.65" max="1.2" step="0.05" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label><button type="button" className="btn secondary" onClick={()=>{setRotation(0);setZoom(1);}}>Restablecer vista</button></div>}
     <p className="muted">Tamaño: nivel validado 0–4. Color: prioridad del perfil del puesto; sin perfil se muestra neutro. Sin evidencia suficiente no significa falta de habilidad.</p>
-    <div className="gx-universe-viewport" data-mode={mode}>
+    <div className="gx-universe-viewport" data-mode={mode} tabIndex={mode==='3d'?0:undefined} role="group" aria-label={t('Vista de competencias')} {...drag}>
       <ul className="gx-universe-nodes" style={{'--universe-rotation':`${rotation}deg`,'--universe-zoom':zoom} as CSSProperties}>
         {filtered.map(skill=>{
           // Stable coordinates come from the canonical matrix order, not an invented business relation.
