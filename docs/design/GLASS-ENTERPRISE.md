@@ -2,6 +2,12 @@
 
 Sistema visual integrado en la aplicación existente; no es una maqueta ni cambia la lógica de datos/permisos. Incorporación local del ciclo 7, pendiente de integración final y publicación. Conserva el posicionamiento Workforce Development & Skills Intelligence Suite.
 
+## Corrección del ciclo 7 · referencia del propietario
+
+La aceptación visual del primer incremento fue rechazada. El 80% histórico no acredita fidelidad al diseño y queda pendiente de revisión visual. Esta revisión incorpora marco flotante con bordes cian/violeta, carbón profundo, reflejos interiores, sombras en capas y arcos ambientales estáticos. Se retira el paisaje de Inicio. Las gráficas empresariales existentes abren inicialmente; las personales siguen diferidas. Se respeta el orden guardado de widgets. No se inventan métricas para llenar gráficas. Capturas con datos locales de prueba, no producción.
+
+El color de las barras del sistema se deriva del fondo resuelto, incluidas paletas personales. Cambios de tema atómicos evitan texto oscuro sobre el relleno anterior.
+
 ## Fuente y componentes
 
 - `app/glass-enterprise.css`: tokens centrales del material Glass y adaptadores de superficies existentes. Reutiliza tokens DS/Vivo de la identidad aprobada, sin reemplazar los catálogos académicos o componentes funcionales.
@@ -15,19 +21,19 @@ Sistema visual integrado en la aplicación existente; no es una maqueta ni cambi
 |---|---|
 | Colores | Hereda `--vivo-bg/surface/text/muted/primary`. Esmeralda existente; acentos cian/violeta/ámbar definidos como secundarios. No se sustituyen paletas personales |
 | Espaciado | `--gx-space-xs/sm/md/lg` enlaza DS 8/12/16/24 px; panel con padding adaptable 16–24 px |
-| Radios | `--gx-panel-radius` y `--gx-control-radius` reutilizan DS 16/12 px |
+| Radios | `--gx-panel-radius` y `--gx-control-radius` reutilizan 18/12 px |
 | Material | `--gx-glass-fill`, borde, reflejo, sombra normal/elevada y blur compartidos; reglas diferenciadas para oscuro |
 | Densidad | Padding/gap menor en móvil; controles conservan reglas táctiles del ciclo 6 |
 | Tipografía | Inter local con system-ui como alternativa. La variable editorial de títulos se adapta dentro de la aplicación; logotipo e identidad pública aprobados se conservan. Söhne no está disponible con licencia verificada: no se descarga ni simula |
-| Movimiento | 140 ms/ease compartidos, solo elevación/transform en enlaces de tarjeta con hover. Sin transiciones de color de tema, revelados invisibles o animación continua |
+| Movimiento | 160 ms/cubic-bezier compartidos, solo elevación/transform en enlaces de tarjeta con hover. Sin transiciones de color de tema, revelados invisibles o animación continua |
 
-Las tarjetas obtienen relieve, borde y reflejo sin un backdrop por nodo. Solo el chrome de navegación tiene blur de 8 px en el preset completo; campos, tablas, diálogos y escenarios son opacos. Las tarjetas anidadas no acumulan sombras. No se inicializan escenas 3D para aplicar el diseño.
+Las tarjetas obtienen relieve, borde y reflejo sin un backdrop por nodo. Solo el chrome de navegación tiene blur de 12 px en el preset completo; campos, tablas, diálogos y escenarios son opacos. Las tarjetas anidadas no acumulan sombras. No se inicializan escenas 3D para aplicar el diseño.
 
 ## Presets de efectos
 
 - `opaque`: transparencia reducida, contraste alto, colores forzados o ahorro de datos. Superficies opacas, sin blur.
-- `subtle`: hardware desconocido, memoria/cores ≤4 o puntero táctil. Tarjetas/chrome opacos, sin blur.
-- `full`: memoria y cores conocidos superiores a 4 y sin señales anteriores. Tintado de superficie de al menos 94% y blur acotado en navegación. En anchos ≤900 px se desactiva blur también por CSS.
+- `subtle`: hardware desconocido, memoria/cores ≤4 o puntero táctil. Material conservado sin blur ni resplandores de gráficas; chrome sin blur.
+- `full`: memoria y cores conocidos superiores a 4 y sin señales anteriores. Gradiente de material oscuro de 89% a 68%; claro de 94% a 82% y blur acotado en navegación. En anchos ≤900 px se desactiva blur también por CSS.
 
 Las paletas personalizadas conservan superficies exactas y opacas. Contraste alto, transparencia reducida, colores forzados, movimiento reducido e impresión tienen alternativas específicas. El texto no pierde opacidad y no se filtra el contenido. El fondo ambiental es estático; no se carga una imagen o video decorativo. Ante CSS no soportado se conserva el fondo opaco declarado antes del material mejorado.
 

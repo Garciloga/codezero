@@ -34,7 +34,7 @@ export default function EvidencePanel({data,view,filters={},base,locale='es-MX',
       <p className="inicio-muted">Consulta actualizada: <time dateTime={data.readAt}>{date(data.readAt)}</time>. {self?'Última evidencia: '+date(own?.updatedAt??null):'Solo personas y equipos autorizados.'}</p>
       {data.errors.length>0&&<div className="inicio-notice" role="status"><strong>Error de lectura parcial.</strong><p>No están disponibles todas las fuentes. Los indicadores afectados muestran «No disponible»; vuelve a cargar para reintentar.</p><Link prefetch={false} href={dashboardRetryHref(view,filters)}>Volver a cargar</Link></div>}
     </section>
-    <DashboardWidgetLayout account={accountKey} scope={view+':'+(data.organizationId??'personal')} widgets={[
+    <DashboardWidgetLayout defaultExpanded={self?[]:['charts']} account={accountKey} scope={view+':'+(data.organizationId??'personal')} widgets={[
       ...extraWidgets,
       {id:'priorities',title:WIDGETS.priorities,content:<section className="inicio-card">
       <div className="inicio-kpis">
@@ -61,6 +61,6 @@ export default function EvidencePanel({data,view,filters={},base,locale='es-MX',
       {self&&<p className="inicio-muted">Media de niveles validados en cada corte, con la rúbrica y el perfil vigentes. No es un porcentaje del curso. Los cortes sin evidencia suficiente se muestran sin valor.</p>}
       <details><summary>Cómo se calculan estos indicadores</summary><ul><li>Avance: actividades asignadas completadas / asignaciones únicas. El promedio de equipo incluye solo personas con asignaciones y lectura válida.</li><li>Objetivos: metas de planes aceptados cuyo nivel se acredita con al menos tres evidencias válidas, según el cálculo compartido de competencias.</li><li>Brechas: nivel validado menor al esperado del perfil vigente, con al menos tres evidencias. Las autoevaluaciones no acreditan fortalezas ni brechas.</li><li>Fuentes: learning_assignments, learning_evidence, learning_evidence_history, learning_job_profiles y learning_development_plans, bajo los permisos de la sesión.</li></ul></details>
     </section>)},
-    ]}/>
+    ].sort((a,b)=>self?0:a.id==='charts'?-1:b.id==='charts'?1:0)}/>
   </LocalizedContent>;
 }

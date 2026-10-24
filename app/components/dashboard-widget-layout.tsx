@@ -5,12 +5,12 @@ import {DASHBOARD_WIDGET_LABELS as WIDGETS} from '../../lib/localization/dashboa
 import {useLanguage} from './localization/provider';
 import LocalizedContent from './localization/client';
 export type DashboardWidget={id:string;title:string;content:ReactNode};
-export default function DashboardWidgetLayout({account,scope,widgets}:{account:string;scope:string;widgets:DashboardWidget[]}){
+export default function DashboardWidgetLayout({account,scope,widgets,defaultExpanded=[]}:{account:string;scope:string;widgets:DashboardWidget[];defaultExpanded?:readonly string[]}){
  const {t}=useLanguage();
  const instance=useId(),moved=useRef<string|null>(null);
  const ids=widgets.map(w=>w.id),signature=JSON.stringify(ids),key=widgetStorageKey(account,scope);
  const [saved,setSaved]=useState<{key:string;signature:string;layout:WidgetLayout}|null>(null);
- const [expanded,setExpanded]=useState<{key:string;ids:string[]}>({key:'',ids:[]});
+ const [expanded,setExpanded]=useState<{key:string;ids:string[]}>({key,ids:defaultExpanded.filter(id=>ids.includes(id))});
  const ready=saved?.key===key&&saved.signature===signature;
  const layout=ready?saved.layout:parseWidgetLayout(null,ids);
  useEffect(()=>{
@@ -27,7 +27,7 @@ export default function DashboardWidgetLayout({account,scope,widgets}:{account:s
    <button type="button" onClick={()=>save(parseWidgetLayout(null,ids))}>Restablecer widgets</button>
   </fieldset><p>Se guarda solo el diseño en este navegador, por cuenta y organización. Los errores de lectura permanecen visibles.</p></details>
   {!visible.length&&<p role="status">Todos los widgets están ocultos. Puedes restablecerlos en Organizar widgets.</p>}
-  {visible.map(id=>{const widget=widgets.find(w=>w.id===id),open=expanded.key===key&&expanded.ids.includes(id);return widget?<details key={id} open={open} className="gx-dashboard-widget" data-widget-id={id} onToggle={event=>{const nextOpen=event.currentTarget.open;setExpanded(previous=>{const ids=previous.key===key?previous.ids:[];if(ids.includes(id)===nextOpen)return previous;return {key,ids:nextOpen?[...ids,id]:ids.filter(x=>x!==id)};});}}><summary>{widget.title}</summary>{open&&<div className="gx-dashboard-widget-body">{widget.content}</div>}</details>:null;})}
+  {visible.map(id=>{const widget=widgets.find(w=>w.id===id),open=expanded.key===key?expanded.ids.includes(id):defaultExpanded.includes(id);return widget?<details key={id} open={open} className="gx-dashboard-widget" data-widget-id={id} onToggle={event=>{const nextOpen=event.currentTarget.open;setExpanded(previous=>{const ids=previous.key===key?previous.ids:[];if(ids.includes(id)===nextOpen)return previous;return {key,ids:nextOpen?[...ids,id]:ids.filter(x=>x!==id)};});}}><summary>{widget.title}</summary>{open&&<div className="gx-dashboard-widget-body">{widget.content}</div>}</details>:null;})}
  </div></LocalizedContent>;
  function move(direction:-1|1,id:string){moved.current=id;save(moveWidget(layout,id,direction));}
 }

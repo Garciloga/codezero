@@ -70,7 +70,6 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
         </div>
       </section>
 
-      {evidence}
       <div className="inicio-kpis">
         <div className="inicio-kpi"><span className="inicio-kpi-label">Avance promedio</span><span className="inicio-kpi-value">{report.average === null ? '—' : `${report.average}%`}</span><span className="inicio-kpi-note">{report.peopleWithAssignments} con formación asignada</span></div>
         <div className="inicio-kpi"><span className="inicio-kpi-label">Actividades completas</span><span className="inicio-kpi-value">{report.completed}</span><span className="inicio-kpi-note">{`de ${report.total} asignadas`}</span></div>
@@ -78,6 +77,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
         <div className="inicio-kpi accent"><span className="inicio-kpi-label">Participación</span><span className="inicio-kpi-value">{report.peopleWithAssignments}/{data.people.length}</span><span className="inicio-kpi-note">con formación asignada</span></div>
       </div>
 
+      {evidence}
       <div className="inicio-row">
         <section className="inicio-card wide gx-enterprise-role-progress" aria-labelledby="puestos-title">
           <h2 id="puestos-title">Avance por puesto</h2>

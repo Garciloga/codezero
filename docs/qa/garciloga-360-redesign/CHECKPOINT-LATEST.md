@@ -1,8 +1,9 @@
 # Garciloga 360° · punto de continuación
 
-**Ciclo cerrado como incremento local: 7 de 8 previstos. Queda 1 ciclo planificado. Glass Enterprise priorizado; compilaciones nativas siguen bloqueadas.** No equivale a aceptación integral del proyecto. Previsión revisable; validaciones remotas/físicas separadas.
+**Corrección visual del ciclo 7 de 8 previstos. Queda 1 ciclo planificado. Glass Enterprise priorizado; compilaciones nativas siguen bloqueadas.** No equivale a aceptación integral del proyecto. Previsión revisable; validaciones remotas/físicas separadas.
 
-- [Último checkpoint y tabla por bloque](cycle-07/CHECKPOINT.md).
+- [Corrección por referencia y tabla vigente](cycle-07/reference-revision/CHECKPOINT.md).
+- [Checkpoint inicial de ciclo 7, aceptación visual rechazada](cycle-07/CHECKPOINT.md).
 - [Plan de ocho ciclos](CYCLE-PLAN.md).
 - [Ciclo 6: Android e iOS](cycle-06/CHECKPOINT.md).
 - [Ciclo 5: Immersive](cycle-05/CHECKPOINT.md).

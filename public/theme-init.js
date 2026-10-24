@@ -12,7 +12,7 @@
     }
     if (typeof document.querySelectorAll === "function") {
       document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
-        meta.setAttribute("content", root.dataset.appearance === "dark" ? "#0B1512" : "#F6F5F0");
+        meta.setAttribute("content", (typeof getComputedStyle === "function" && getComputedStyle(root).getPropertyValue("--vivo-bg").trim()) || (root.dataset.appearance === "dark" ? "#0B1512" : "#F6F5F0"));
       });
     }
   } catch (error) {}

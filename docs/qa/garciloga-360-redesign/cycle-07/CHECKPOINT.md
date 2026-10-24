@@ -1,3 +1,5 @@
+> SUPERADO EN ACEPTACIÓN VISUAL: el propietario rechazó la fidelidad de esta versión. El 80% no acredita aprobación del diseño. Véase [corrección](reference-revision/CHECKPOINT.md).
+
 # Garciloga 360° · ciclo 7 de 8 · Glass Enterprise
 
 Se prioriza Glass Enterprise por instrucción explícita del propietario, corrigiendo la desviación del orden inicial. Incremento implementado y validado localmente, pendiente de aceptación integral. **Queda 1 ciclo planificado (8)**; no es garantía de terminar toda la aceptación al octavo ciclo.
