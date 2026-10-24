@@ -19,7 +19,10 @@ for(const [locale,t] of Object.entries(texts))test('welcome first visit, skip, c
  await panel.locator('.gx-tour-next').click();await panel.locator('.gx-tour-next').click();await expect(panel.locator('.gx-tour-next')).toHaveText(t.finish);
  await panel.locator('.gx-tour-next').click();await expect(panel).toHaveCount(0);
  await page.reload();await expect(panel).toHaveCount(0);
- await page.getByRole('button',{name:t.launch,exact:true}).focus();await page.keyboard.press('Enter');await expect(panel).toBeVisible();
+ const launch=page.getByRole('button',{name:t.launch,exact:true});
+ // focus() does not wait for enabled controls: SSR deliberately disables this
+ // button until account-local preferences have loaded. Test a real keyboard action.
+ await expect(launch).toBeEnabled();await launch.focus();await expect(launch).toBeFocused();await page.keyboard.press('Enter');await expect(panel).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 test('welcome dismissal stays with its account on a shared browser',async({page})=>{

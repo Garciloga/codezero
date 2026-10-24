@@ -1,0 +1,8 @@
+// Alternative QA reporter: execute every existing node:test file in a separate process.
+import {readdirSync,writeFileSync} from 'node:fs';
+import {spawn,execFileSync} from 'node:child_process';
+const root=process.cwd();const evidencePath=process.env.GARCILOGA_UNIT_EVIDENCE_PATH??'/tmp/garciloga-unit-direct.json';
+const codeCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const files=readdirSync(root+'/tests').filter(x=>x.endsWith('.test.mjs'));const results=[];let next=0;
+async function worker(){while(next<files.length){const file=files[next++];const result=await new Promise(resolve=>{let output='';const job=spawn(process.execPath,['tests/'+file],{cwd:root,env:process.env});job.stdout.on('data',x=>output+=x);job.stderr.on('data',x=>output+=x);job.on('exit',code=>resolve({file,code,pass:Number(output.match(/ℹ pass (\d+)/)?.[1]??0),fail:Number(output.match(/ℹ fail (\d+)/)?.[1]??0),skip:Number(output.match(/ℹ skipped (\d+)/)?.[1]??0),...(code!==0?{output}:{})}));});results.push(result);if(result.code!==0)console.log('FAILED',file);}}
+await Promise.all(Array.from({length:4},worker));const summary={runtime:process.version,codeCommit,method:'one direct Node process per test file; each invokes node:test, avoiding empty --test child reports in runtime v24.19.0',files:results.length,pass:results.reduce((a,x)=>a+x.pass,0),fail:results.reduce((a,x)=>a+x.fail,0),skip:results.reduce((a,x)=>a+x.skip,0),failedFiles:results.filter(x=>x.code!==0),results};writeFileSync(evidencePath,JSON.stringify(summary,null,2));console.log(JSON.stringify({...summary,results:undefined}));process.exitCode=summary.failedFiles.length?1:0;
