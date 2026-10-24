@@ -20,6 +20,16 @@ html[data-design="vivo"] .g-brand-motion .brand-logo {
   overflow:visible;
 }
 html[data-design="vivo"] .g-brand-motion .brand-mark {display:block;max-width:100%;}
+/* The old compact rule hid a direct BrandLogo child. It now lives inside
+ * AnimatedBrand; hide only the full wordmark, never the compact glyph. */
+@media (min-width:901px) {
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-logo > .g-brand-motion {
+    display:none;
+  }
+  html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-compact-mark > .g-brand-motion {
+    display:inline-flex;width:34px;height:35px;
+  }
+}
 html[data-design="vivo"] .g-brand-motion::before {
   content:"";position:absolute;left:-8px;top:-18%;width:min(40%,120px);
   height:135%;border-radius:999px;pointer-events:none;opacity:0;
