@@ -1,0 +1,37 @@
+/* Garciloga · Proposal F · approved green-ribbon brand, original G silhouette.
+   Glyph is integrated in the wordmark; background is decorative only. */
+html[data-design="vivo"] .brand-logo, html[data-design="vivo"] .brand-mark {
+  display:block;flex-shrink:0;max-width:100%;overflow:visible;
+}
+html[data-design="vivo"] .vivo-logo .brand-logo {width:min(100%,220px);height:auto;}
+html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .brand-mark {width:34px;height:35px;}
+html[data-design="vivo"] .vivo-sidebar .brand-logo,
+html[data-design="vivo"] .vivo-sidebar .brand-mark {filter:brightness(1.2) saturate(1.15);}
+html[data-design="vivo"] .public-brand .brand-logo {width:min(100%,185px);height:auto;}
+
+/* Single watermark for learner, admin, owner and enterprise Inicio variants. */
+html[data-design="vivo"] main.wrap.inicio-page {position:relative;isolation:isolate;}
+html[data-design="vivo"] main.wrap.inicio-page::before {
+  content:"";position:absolute;top:clamp(85px,14vh,170px);right:clamp(12px,3.7vw,70px);
+  width:clamp(220px,33vw,520px);aspect-ratio:463/475;
+  background:url("/brand-g.svg") center/contain no-repeat;
+  opacity:.055;filter:saturate(.72);pointer-events:none;z-index:0;
+}
+html[data-design="vivo"] main.wrap.inicio-page > * {position:relative;z-index:1;}
+html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page::before {
+  opacity:.11;filter:brightness(1.35) saturate(.8);
+}
+@media(max-width:900px){
+  html[data-design="vivo"] main.wrap.inicio-page::before {
+    top:58px;right:4px;width:min(68vw,330px);opacity:.045;
+  }
+  html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page::before {opacity:.085;}
+  html[data-design="vivo"] .public-brand .brand-logo {width:min(100%,170px);}
+}
+@media(prefers-contrast:more){
+  html[data-design="vivo"] main.wrap.inicio-page::before {opacity:.025;}
+}
+@media(forced-colors:active){
+  html[data-design="vivo"] main.wrap.inicio-page::before {display:none;}
+  html[data-design="vivo"] .brand-logo,html[data-design="vivo"] .brand-mark {filter:grayscale(1);}
+}

@@ -37,6 +37,7 @@ import MobileViewport from './components/mobile-viewport';
 import "./mobile-viewport.css";
 import "./desktop-readability-fix-20261024.css";
 import "./garciloga-unified-experience-20261024.css";
+import "./garciloga-proposal-f-brand.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
