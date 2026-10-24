@@ -74,6 +74,13 @@ try {
     assert.equal(new URL(page.url()).hash, "#" + tab);
   }
   console.log("PASS six browser routes");
+  // The #content skip-link must preserve the selected module instead of
+  // treating an accessibility anchor as an unknown route and resetting home.
+  assert.equal(await page.locator("#tour-progress").innerText(), "Módulo 6 de 6");
+  await page.locator(".skip-to-tour").focus();
+  await page.keyboard.press("Enter");
+  assert.equal(new URL(page.url()).hash, "#content");
+  assert.equal(await page.locator("#tour-progress").innerText(), "Módulo 6 de 6");
   await page.locator('.nav-item[data-route="equipos"]').click();
   await page.locator("#invite-name").fill("Persona Browser");
   await page.locator("#invite-team").selectOption("Comercial");
