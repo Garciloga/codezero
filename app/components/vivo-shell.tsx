@@ -239,7 +239,7 @@ export default function VivoShell({
     <div className="vivo-shell" data-mobile-compact={compactHeader?"true":undefined} data-menu-density={desktopCompact ? "compact" : "expanded"} data-focus-mode={focusActive ? "on" : undefined}>
       <LocalizedContent>
         <aside className="vivo-sidebar">
-          <Link prefetch={false} className="vivo-logo" href={home} aria-label="Garciloga"><BrandLogo/><span className="vivo-compact-mark" aria-hidden="true"><BrandMark/></span></Link>
+          <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><BrandLogo key={path}/><span className="vivo-compact-mark" aria-hidden="true"><BrandMark key={path}/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={groups}/></div>
           <div className="vivo-mobile-header-actions"><NotificationBell/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
