@@ -19,6 +19,10 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 - [ ] 11. Revisar y activar, con aprobación, las banderas de módulos que siguen apagados.
 - [ ] 12. Corregir/validar advertencias de seguridad preexistentes: protección de contraseñas filtradas y permisos de RPC señalados en el checkpoint.
 
+- [ ] 13. **Academia 360° (Prompt 1) · E2E autenticado y QA final:** aplicar en `garciloga-qa` `docs/garciloga30/qa/apply-pending-qa-2.sql` (migraciones `20261026140000` y `20261026150000`), agregar `SUPABASE_SECRET_KEY` de QA a la preview de la rama y correr el flujo con sesión real de los 10 módulos (320–412 px, claro/oscuro, roles y aislamiento). Dar de alta `eco.daily` en `ops_schedules` cuando exista un ejecutor con el código. Código en la Zona de abordaje de Academia 360°.
+- [ ] 14. **Academia 360° · Language Pro, pronunciación:** elegir y autorizar un proveedor de voz (con costo) y habilitar el micrófono en `Permissions-Policy` (`next.config.ts`). Hoy solo existe lectura en voz alta con la voz del dispositivo.
+- [ ] 15. **Academia 360° · fusión a producción:** el PR de Zona queda en borrador; fusionar, aplicar migraciones en producción y activar `GARCILOGA_ECOSYSTEM` solo con aprobación explícita del propietario.
+
 ## Zona de abordaje histórica
 
 - **Zona #234 fusionada y desplegada**, Vercel READY `dpl_5fyV21u74GB5GhDBsQY8E5mcWvHD`, SHA `32b0b18e`. No usarla como nueva zona de futuros despliegues; debe crearse un próximo PR limpio solo con código certificado.
