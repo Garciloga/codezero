@@ -1,0 +1,2480 @@
+{
+  "key": "incident_crisis",
+  "title": "Incidentes y gestión de crisis",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "es",
+  "localeStates": {
+    "es": "es",
+    "en": "beta-pending",
+    "pt": "beta-pending",
+    "fr": "beta-pending"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../next-20261011.json",
+  "audience": "Technical Support, Customer Support, CS y managers",
+  "nonnegotiable": "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "incident_crisis-p1",
+      "number": 1,
+      "title": "Detección y severidad",
+      "difficulty": "fundamentos aplicados",
+      "caseFacts": "Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos.",
+      "caseConflict": "El equipo duda si declarar incidente.",
+      "scenarioShock": "Llega una queja de un cliente regulado.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 1 para el nivel 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p1-u1",
+          "title": "Clasificar severidad",
+          "objective": "Aplicar «Clasificar severidad» al caso «Detección y severidad» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "La severidad depende de impacto, alcance y urgencia, no de quién reclama. En «Detección y severidad» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos. Conflicto: El equipo duda si declarar incidente. Para «Clasificar severidad», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Llega una queja de un cliente regulado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"usuarios_afectados\": 1800, \"usuarios_region\": 10000}. Fórmula: 100 × afectados / región. Valor de referencia: 18.0 % usuarios afectados. Límite: El impacto por usuario puede variar. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Clasificar severidad». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Matriz de severidad» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: subir severidad por el tamaño del cliente. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 1: Clasificar severidad",
+              "Objetivo: Aplicar «Clasificar severidad» al caso «Detección y severidad» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "usuarios_afectados": 1800,
+              "usuarios_region": 10000
+            },
+            "formula": "100 × afectados / región",
+            "expected": 18.0,
+            "unit": "% usuarios afectados",
+            "limitations": "El impacto por usuario puede variar.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Clasificar severidad». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"usuarios_afectados\": 1800, \"usuarios_region\": 10000}, calcula % usuarios afectados usando 100 × afectados / región; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El impacto por usuario puede variar.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El equipo duda si declarar incidente. Nuevo hecho: Llega una queja de un cliente regulado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Matriz de severidad» para «Clasificar severidad» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Clasificar severidad» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 18.0,
+            "unit": "% usuarios afectados",
+            "limitations": "El impacto por usuario puede variar.",
+            "commonFailure": "subir severidad por el tamaño del cliente",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p1-u2",
+          "title": "Declarar a tiempo",
+          "objective": "Aplicar «Declarar a tiempo» al caso «Detección y severidad» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Declarar pronto y reducir severidad después cuesta menos que declarar tarde. En «Detección y severidad» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos. Conflicto: El equipo duda si declarar incidente. Para «Declarar a tiempo», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Llega una queja de un cliente regulado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"minutos_deteccion\": 25, \"minutos_objetivo\": 15}. Fórmula: minutos detección − objetivo. Valor de referencia: 10 min de retraso. Límite: El objetivo debe estar acordado. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Declarar a tiempo». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Registro de declaración» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: esperar certeza para declarar. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 2: Declarar a tiempo",
+              "Objetivo: Aplicar «Declarar a tiempo» al caso «Detección y severidad» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_deteccion": 25,
+              "minutos_objetivo": 15
+            },
+            "formula": "minutos detección − objetivo",
+            "expected": 10,
+            "unit": "min de retraso",
+            "limitations": "El objetivo debe estar acordado.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Declarar a tiempo». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"minutos_deteccion\": 25, \"minutos_objetivo\": 15}, calcula min de retraso usando minutos detección − objetivo; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El objetivo debe estar acordado.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El equipo duda si declarar incidente. Nuevo hecho: Llega una queja de un cliente regulado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Registro de declaración» para «Declarar a tiempo» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Declarar a tiempo» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 10,
+            "unit": "min de retraso",
+            "limitations": "El objetivo debe estar acordado.",
+            "commonFailure": "esperar certeza para declarar",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p1-u3",
+          "title": "Roles del incidente",
+          "objective": "Aplicar «Roles del incidente» al caso «Detección y severidad» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Comandante, comunicaciones y técnica son roles distintos. En «Detección y severidad» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 1: Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos. Conflicto: El equipo duda si declarar incidente. Para «Roles del incidente», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Llega una queja de un cliente regulado. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"roles\": 3, \"roles_asignados\": 2}. Fórmula: 100 × asignados / roles. Valor de referencia: 66.67 % roles cubiertos. Límite: Asignar no garantiza disponibilidad. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Roles del incidente». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Hoja de roles» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: que una persona haga todo. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 3: Roles del incidente",
+              "Objetivo: Aplicar «Roles del incidente» al caso «Detección y severidad» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Lectura del caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "roles": 3,
+              "roles_asignados": 2
+            },
+            "formula": "100 × asignados / roles",
+            "expected": 66.67,
+            "unit": "% roles cubiertos",
+            "limitations": "Asignar no garantiza disponibilidad.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Errores de inicio de sesión al 18 % de usuarios en una región durante 25 minutos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Roles del incidente». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"roles\": 3, \"roles_asignados\": 2}, calcula % roles cubiertos usando 100 × asignados / roles; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Asignar no garantiza disponibilidad.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: El equipo duda si declarar incidente. Nuevo hecho: Llega una queja de un cliente regulado. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Hoja de roles» para «Roles del incidente» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Roles del incidente» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% roles cubiertos",
+            "limitations": "Asignar no garantiza disponibilidad.",
+            "commonFailure": "que una persona haga todo",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p2",
+      "number": 2,
+      "title": "Comunicación durante el incidente",
+      "difficulty": "operativa",
+      "caseFacts": "Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos.",
+      "caseConflict": "Dirección pide no publicar hasta saber la causa.",
+      "scenarioShock": "Un cliente cita un rumor en redes.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 2 para el nivel 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p2-u1",
+          "title": "Cadencia de actualizaciones",
+          "objective": "Aplicar «Cadencia de actualizaciones» al caso «Comunicación durante el incidente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Se comunica lo conocido, lo desconocido y la próxima actualización con hora. En «Comunicación durante el incidente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos. Conflicto: Dirección pide no publicar hasta saber la causa. Para «Cadencia de actualizaciones», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente cita un rumor en redes. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"minutos_sin_actualizar\": 70, \"cadencia_objetivo\": 30}. Fórmula: 100 × sin actualizar / cadencia. Valor de referencia: 233.33 % de la cadencia. Límite: La cadencia depende de severidad. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Cadencia de actualizaciones». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plantilla de actualización» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: callar hasta tener la causa. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 1: Cadencia de actualizaciones",
+              "Objetivo: Aplicar «Cadencia de actualizaciones» al caso «Comunicación durante el incidente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_sin_actualizar": 70,
+              "cadencia_objetivo": 30
+            },
+            "formula": "100 × sin actualizar / cadencia",
+            "expected": 233.33,
+            "unit": "% de la cadencia",
+            "limitations": "La cadencia depende de severidad.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Cadencia de actualizaciones». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"minutos_sin_actualizar\": 70, \"cadencia_objetivo\": 30}, calcula % de la cadencia usando 100 × sin actualizar / cadencia; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La cadencia depende de severidad.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Dirección pide no publicar hasta saber la causa. Nuevo hecho: Un cliente cita un rumor en redes. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plantilla de actualización» para «Cadencia de actualizaciones» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Cadencia de actualizaciones» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 233.33,
+            "unit": "% de la cadencia",
+            "limitations": "La cadencia depende de severidad.",
+            "commonFailure": "callar hasta tener la causa",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p2-u2",
+          "title": "Sin especular",
+          "objective": "Aplicar «Sin especular» al caso «Comunicación durante el incidente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "No se publica una causa no confirmada. En «Comunicación durante el incidente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos. Conflicto: Dirección pide no publicar hasta saber la causa. Para «Sin especular», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente cita un rumor en redes. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"afirmaciones\": 10, \"confirmadas\": 6}. Fórmula: 100 × confirmadas / afirmaciones. Valor de referencia: 60.0 % afirmaciones confirmadas. Límite: Confirmado por quién debe constar. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Sin especular». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Revisión de mensaje» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: nombrar un proveedor como culpable sin evidencia. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 2: Sin especular",
+              "Objetivo: Aplicar «Sin especular» al caso «Comunicación durante el incidente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "afirmaciones": 10,
+              "confirmadas": 6
+            },
+            "formula": "100 × confirmadas / afirmaciones",
+            "expected": 60.0,
+            "unit": "% afirmaciones confirmadas",
+            "limitations": "Confirmado por quién debe constar.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Sin especular». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"afirmaciones\": 10, \"confirmadas\": 6}, calcula % afirmaciones confirmadas usando 100 × confirmadas / afirmaciones; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Confirmado por quién debe constar.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Dirección pide no publicar hasta saber la causa. Nuevo hecho: Un cliente cita un rumor en redes. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Revisión de mensaje» para «Sin especular» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Sin especular» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 60.0,
+            "unit": "% afirmaciones confirmadas",
+            "limitations": "Confirmado por quién debe constar.",
+            "commonFailure": "nombrar un proveedor como culpable sin evidencia",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p2-u3",
+          "title": "Canales y audiencias",
+          "objective": "Aplicar «Canales y audiencias» al caso «Comunicación durante el incidente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Mensajes distintos para usuarios, ejecutivos y reguladores, consistentes en hechos. En «Comunicación durante el incidente» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 2: Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos. Conflicto: Dirección pide no publicar hasta saber la causa. Para «Canales y audiencias», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un cliente cita un rumor en redes. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"canales\": 4, \"canales_consistentes\": 3}. Fórmula: 100 × consistentes / canales. Valor de referencia: 75.0 % consistencia. Límite: La revisión debe ser previa. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Canales y audiencias». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Matriz de comunicación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: contradicciones entre canales. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 3: Canales y audiencias",
+              "Objetivo: Aplicar «Canales y audiencias» al caso «Comunicación durante el incidente» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "canales": 4,
+              "canales_consistentes": 3
+            },
+            "formula": "100 × consistentes / canales",
+            "expected": 75.0,
+            "unit": "% consistencia",
+            "limitations": "La revisión debe ser previa.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Incidente activo 2 horas; la página de estado no se ha actualizado en 70 minutos. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Canales y audiencias». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"canales\": 4, \"canales_consistentes\": 3}, calcula % consistencia usando 100 × consistentes / canales; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La revisión debe ser previa.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Dirección pide no publicar hasta saber la causa. Nuevo hecho: Un cliente cita un rumor en redes. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Matriz de comunicación» para «Canales y audiencias» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Canales y audiencias» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% consistencia",
+            "limitations": "La revisión debe ser previa.",
+            "commonFailure": "contradicciones entre canales",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p3",
+      "number": 3,
+      "title": "Contención y recuperación",
+      "difficulty": "análisis especializado",
+      "caseFacts": "Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo.",
+      "caseConflict": "Ingeniería prefiere parchear.",
+      "scenarioShock": "El parche falla en el entorno de prueba.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 3 para el nivel 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p3-u1",
+          "title": "Revertir versus parchear",
+          "objective": "Aplicar «Revertir versus parchear» al caso «Contención y recuperación» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Prioriza la opción con menor riesgo de empeorar, aunque tarde más. En «Contención y recuperación» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo. Conflicto: Ingeniería prefiere parchear. Para «Revertir versus parchear», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El parche falla en el entorno de prueba. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"minutos_revertir\": 40, \"minutos_parche\": 15, \"prob_fallo_parche_pct\": 30}. Fórmula: minutos parche + prob fallo × minutos revertir / 100. Valor de referencia: 27.0 min esperados del parche. Límite: El valor esperado ignora la severidad del peor caso. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Revertir versus parchear». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Decisión de contención documentada» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: elegir lo rápido sin evaluar riesgo. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 1: Revertir versus parchear",
+              "Objetivo: Aplicar «Revertir versus parchear» al caso «Contención y recuperación» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_revertir": 40,
+              "minutos_parche": 15,
+              "prob_fallo_parche_pct": 30
+            },
+            "formula": "minutos parche + prob fallo × minutos revertir / 100",
+            "expected": 27.0,
+            "unit": "min esperados del parche",
+            "limitations": "El valor esperado ignora la severidad del peor caso.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Revertir versus parchear». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"minutos_revertir\": 40, \"minutos_parche\": 15, \"prob_fallo_parche_pct\": 30}, calcula min esperados del parche usando minutos parche + prob fallo × minutos revertir / 100; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El valor esperado ignora la severidad del peor caso.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ingeniería prefiere parchear. Nuevo hecho: El parche falla en el entorno de prueba. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Decisión de contención documentada» para «Revertir versus parchear» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Revertir versus parchear» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 27.0,
+            "unit": "min esperados del parche",
+            "limitations": "El valor esperado ignora la severidad del peor caso.",
+            "commonFailure": "elegir lo rápido sin evaluar riesgo",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p3-u2",
+          "title": "RTO y RPO",
+          "objective": "Aplicar «RTO y RPO» al caso «Contención y recuperación» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Compara la recuperación real con objetivos acordados. En «Contención y recuperación» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo. Conflicto: Ingeniería prefiere parchear. Para «RTO y RPO», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El parche falla en el entorno de prueba. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"minutos_recuperacion\": 140, \"rto_minutos\": 120}. Fórmula: minutos recuperación − RTO. Valor de referencia: 20 min sobre RTO. Límite: Cumplir RTO no prueba integridad. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «RTO y RPO». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Informe de recuperación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: declarar recuperado sin verificar datos. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 2: RTO y RPO",
+              "Objetivo: Aplicar «RTO y RPO» al caso «Contención y recuperación» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "minutos_recuperacion": 140,
+              "rto_minutos": 120
+            },
+            "formula": "minutos recuperación − RTO",
+            "expected": 20,
+            "unit": "min sobre RTO",
+            "limitations": "Cumplir RTO no prueba integridad.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «RTO y RPO». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"minutos_recuperacion\": 140, \"rto_minutos\": 120}, calcula min sobre RTO usando minutos recuperación − RTO; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Cumplir RTO no prueba integridad.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ingeniería prefiere parchear. Nuevo hecho: El parche falla en el entorno de prueba. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Informe de recuperación» para «RTO y RPO» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «RTO y RPO» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 20,
+            "unit": "min sobre RTO",
+            "limitations": "Cumplir RTO no prueba integridad.",
+            "commonFailure": "declarar recuperado sin verificar datos",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p3-u3",
+          "title": "Verificación de cierre",
+          "objective": "Aplicar «Verificación de cierre» al caso «Contención y recuperación» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Un incidente se cierra con métricas normales y validación de clientes afectados. En «Contención y recuperación» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 3: Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo. Conflicto: Ingeniería prefiere parchear. Para «Verificación de cierre», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: El parche falla en el entorno de prueba. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"clientes_afectados\": 25, \"clientes_validados\": 19}. Fórmula: 100 × validados / afectados. Valor de referencia: 76.0 % validación de cierre. Límite: La validación debe ser independiente. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Verificación de cierre». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Checklist de cierre» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: cerrar al revertir. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 3: Verificación de cierre",
+              "Objetivo: Aplicar «Verificación de cierre» al caso «Contención y recuperación» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes_afectados": 25,
+              "clientes_validados": 19
+            },
+            "formula": "100 × validados / afectados",
+            "expected": 76.0,
+            "unit": "% validación de cierre",
+            "limitations": "La validación debe ser independiente.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Un cambio de configuración causó el fallo; revertir tarda 40 min, parchear 15 min con riesgo. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Verificación de cierre». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"clientes_afectados\": 25, \"clientes_validados\": 19}, calcula % validación de cierre usando 100 × validados / afectados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: La validación debe ser independiente.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Ingeniería prefiere parchear. Nuevo hecho: El parche falla en el entorno de prueba. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Checklist de cierre» para «Verificación de cierre» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Verificación de cierre» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 76.0,
+            "unit": "% validación de cierre",
+            "limitations": "La validación debe ser independiente.",
+            "commonFailure": "cerrar al revertir",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p4",
+      "number": 4,
+      "title": "Postmortem sin culpables",
+      "difficulty": "liderazgo",
+      "caseFacts": "El postmortem identifica que el cambio no pasó revisión por presión de fecha.",
+      "caseConflict": "Un manager quiere nombrar al responsable.",
+      "scenarioShock": "Se repite un incidente similar un mes después.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 4 para el nivel 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p4-u1",
+          "title": "Análisis de causas",
+          "objective": "Aplicar «Análisis de causas» al caso «Postmortem sin culpables» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Busca causas del sistema: proceso, herramienta, presión. En «Postmortem sin culpables» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: El postmortem identifica que el cambio no pasó revisión por presión de fecha. Conflicto: Un manager quiere nombrar al responsable. Para «Análisis de causas», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Se repite un incidente similar un mes después. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"causas_identificadas\": 5, \"causas_sistemicas\": 4}. Fórmula: 100 × sistémicas / identificadas. Valor de referencia: 80.0 % causas sistémicas. Límite: Clasificar es un juicio revisable. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Análisis de causas». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Postmortem estructurado» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: detenerse en el error humano. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 1: Análisis de causas",
+              "Objetivo: Aplicar «Análisis de causas» al caso «Postmortem sin culpables» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "causas_identificadas": 5,
+              "causas_sistemicas": 4
+            },
+            "formula": "100 × sistémicas / identificadas",
+            "expected": 80.0,
+            "unit": "% causas sistémicas",
+            "limitations": "Clasificar es un juicio revisable.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El postmortem identifica que el cambio no pasó revisión por presión de fecha. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Análisis de causas». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"causas_identificadas\": 5, \"causas_sistemicas\": 4}, calcula % causas sistémicas usando 100 × sistémicas / identificadas; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Clasificar es un juicio revisable.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Un manager quiere nombrar al responsable. Nuevo hecho: Se repite un incidente similar un mes después. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Postmortem estructurado» para «Análisis de causas» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Análisis de causas» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 80.0,
+            "unit": "% causas sistémicas",
+            "limitations": "Clasificar es un juicio revisable.",
+            "commonFailure": "detenerse en el error humano",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p4-u2",
+          "title": "Acciones con dueño",
+          "objective": "Aplicar «Acciones con dueño» al caso «Postmortem sin culpables» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Cada acción tiene dueño, fecha y prueba de eficacia. En «Postmortem sin culpables» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: El postmortem identifica que el cambio no pasó revisión por presión de fecha. Conflicto: Un manager quiere nombrar al responsable. Para «Acciones con dueño», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Se repite un incidente similar un mes después. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"acciones\": 7, \"acciones_cerradas\": 3}. Fórmula: 100 × cerradas / acciones. Valor de referencia: 42.86 % acciones cerradas. Límite: Cerrar no prueba eficacia. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Acciones con dueño». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plan de acciones» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: acciones genéricas sin seguimiento. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 2: Acciones con dueño",
+              "Objetivo: Aplicar «Acciones con dueño» al caso «Postmortem sin culpables» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "acciones": 7,
+              "acciones_cerradas": 3
+            },
+            "formula": "100 × cerradas / acciones",
+            "expected": 42.86,
+            "unit": "% acciones cerradas",
+            "limitations": "Cerrar no prueba eficacia.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El postmortem identifica que el cambio no pasó revisión por presión de fecha. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Acciones con dueño». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"acciones\": 7, \"acciones_cerradas\": 3}, calcula % acciones cerradas usando 100 × cerradas / acciones; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Cerrar no prueba eficacia.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Un manager quiere nombrar al responsable. Nuevo hecho: Se repite un incidente similar un mes después. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plan de acciones» para «Acciones con dueño» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Acciones con dueño» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 42.86,
+            "unit": "% acciones cerradas",
+            "limitations": "Cerrar no prueba eficacia.",
+            "commonFailure": "acciones genéricas sin seguimiento",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p4-u3",
+          "title": "Recurrencia",
+          "objective": "Aplicar «Recurrencia» al caso «Postmortem sin culpables» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "La recurrencia indica acciones ineficaces y se escala. En «Postmortem sin culpables» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 4: El postmortem identifica que el cambio no pasó revisión por presión de fecha. Conflicto: Un manager quiere nombrar al responsable. Para «Recurrencia», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Se repite un incidente similar un mes después. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"incidentes_trim\": 4, \"recurrentes\": 2}. Fórmula: 100 × recurrentes / incidentes. Valor de referencia: 50.0 % recurrencia. Límite: Muestra pequeña. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Recurrencia». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Revisión de eficacia» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: tratar la recurrencia como nuevo caso. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 3: Recurrencia",
+              "Objetivo: Aplicar «Recurrencia» al caso «Postmortem sin culpables» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "incidentes_trim": 4,
+              "recurrentes": 2
+            },
+            "formula": "100 × recurrentes / incidentes",
+            "expected": 50.0,
+            "unit": "% recurrencia",
+            "limitations": "Muestra pequeña.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "El postmortem identifica que el cambio no pasó revisión por presión de fecha. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Recurrencia». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"incidentes_trim\": 4, \"recurrentes\": 2}, calcula % recurrencia usando 100 × recurrentes / incidentes; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Muestra pequeña.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Un manager quiere nombrar al responsable. Nuevo hecho: Se repite un incidente similar un mes después. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Revisión de eficacia» para «Recurrencia» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Recurrencia» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% recurrencia",
+            "limitations": "Muestra pequeña.",
+            "commonFailure": "tratar la recurrencia como nuevo caso",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "incident_crisis-p5",
+      "number": 5,
+      "title": "Gestión de crisis ejecutiva",
+      "difficulty": "defensa directiva",
+      "caseFacts": "Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta.",
+      "caseConflict": "Comercial pide minimizar ante clientes grandes.",
+      "scenarioShock": "Un regulador solicita informe en 72 horas.",
+      "continuity": {
+        "carry": "Conservar hipótesis, indicador, objeción y decisión del nivel 5 para el nivel 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "incident_crisis-p5-u1",
+          "title": "Comité de crisis",
+          "objective": "Aplicar «Comité de crisis» al caso «Gestión de crisis ejecutiva» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Define quién decide, quién informa y con qué frecuencia; documenta decisiones. En «Gestión de crisis ejecutiva» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta. Conflicto: Comercial pide minimizar ante clientes grandes. Para «Comité de crisis», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un regulador solicita informe en 72 horas. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"decisiones\": 12, \"decisiones_registradas\": 9}. Fórmula: 100 × registradas / decisiones. Valor de referencia: 75.0 % decisiones registradas. Límite: El registro debe ser contemporáneo. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Comité de crisis». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Bitácora de crisis» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: decisiones sin registro. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 1: Comité de crisis",
+              "Objetivo: Aplicar «Comité de crisis» al caso «Gestión de crisis ejecutiva» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "decisiones": 12,
+              "decisiones_registradas": 9
+            },
+            "formula": "100 × registradas / decisiones",
+            "expected": 75.0,
+            "unit": "% decisiones registradas",
+            "limitations": "El registro debe ser contemporáneo.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Comité de crisis». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"decisiones\": 12, \"decisiones_registradas\": 9}, calcula % decisiones registradas usando 100 × registradas / decisiones; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El registro debe ser contemporáneo.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Comercial pide minimizar ante clientes grandes. Nuevo hecho: Un regulador solicita informe en 72 horas. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Bitácora de crisis» para «Comité de crisis» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Comité de crisis» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 75.0,
+            "unit": "% decisiones registradas",
+            "limitations": "El registro debe ser contemporáneo.",
+            "commonFailure": "decisiones sin registro",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p5-u2",
+          "title": "Plazos regulatorios",
+          "objective": "Aplicar «Plazos regulatorios» al caso «Gestión de crisis ejecutiva» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Los plazos legales se cumplen con la información disponible y se actualizan. En «Gestión de crisis ejecutiva» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta. Conflicto: Comercial pide minimizar ante clientes grandes. Para «Plazos regulatorios», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un regulador solicita informe en 72 horas. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"horas_transcurridas\": 50, \"plazo_horas\": 72}. Fórmula: plazo − transcurridas. Valor de referencia: 22 horas restantes. Límite: El plazo aplicable depende de la jurisdicción y debe confirmarlo legal. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Plazos regulatorios». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Borrador de notificación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: esperar el análisis completo para notificar. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 2: Plazos regulatorios",
+              "Objetivo: Aplicar «Plazos regulatorios» al caso «Gestión de crisis ejecutiva» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "horas_transcurridas": 50,
+              "plazo_horas": 72
+            },
+            "formula": "plazo − transcurridas",
+            "expected": 22,
+            "unit": "horas restantes",
+            "limitations": "El plazo aplicable depende de la jurisdicción y debe confirmarlo legal.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Plazos regulatorios». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"horas_transcurridas\": 50, \"plazo_horas\": 72}, calcula horas restantes usando plazo − transcurridas; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: El plazo aplicable depende de la jurisdicción y debe confirmarlo legal.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Comercial pide minimizar ante clientes grandes. Nuevo hecho: Un regulador solicita informe en 72 horas. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Borrador de notificación» para «Plazos regulatorios» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Plazos regulatorios» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 22,
+            "unit": "horas restantes",
+            "limitations": "El plazo aplicable depende de la jurisdicción y debe confirmarlo legal.",
+            "commonFailure": "esperar el análisis completo para notificar",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "incident_crisis-p5-u3",
+          "title": "Trato igualitario a clientes",
+          "objective": "Aplicar «Trato igualitario a clientes» al caso «Gestión de crisis ejecutiva» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+          "reading": {
+            "principle": "Todos los afectados reciben la misma información relevante. En «Gestión de crisis ejecutiva» esta idea se aplica a hechos ficticios del expediente: la calidad se juzga por evidencia y consecuencias, no por la seguridad con que se escribe, y la revisa una persona distinta del autor.",
+            "workedCase": "Expediente del nivel 5: Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta. Conflicto: Comercial pide minimizar ante clientes grandes. Para «Trato igualitario a clientes», separa hechos, hipótesis y evidencias pendientes; propone al menos dos caminos distintos con costo y riesgo, y documenta qué harías si llega esta nueva información: Un regulador solicita informe en 72 horas. Antes de elegir, explica qué parte del problema controlas desde tu puesto y cuál requiere a otra área o a un aprobador.",
+            "quantitativeReasoning": "Datos sintéticos independientes: {\"clientes_afectados\": 3, \"clientes_notificados\": 3}. Fórmula: 100 × notificados / afectados. Valor de referencia: 100.0 % notificación. Límite: Notificar no cierra la obligación. Declara periodo, denominador y fuente; el número informa la decisión pero no la sustituye.",
+            "procedure": "1. Define la pregunta y el criterio de aceptación de «Trato igualitario a clientes». 2. Lista cuatro hechos con fuente ficticia y fecha. 3. Plantea una hipótesis y una alternativa. 4. Calcula el indicador mostrando fórmula y denominador. 5. Compara tres opciones con autoridad, costo y riesgo residual. 6. Diseña una prueba positiva y otra negativa. 7. Entrega «Plan de notificación» con historial de versiones. 8. Registra qué evidencia cambiaría la decisión y quién debe aprobar la versión final, separando recomendación de autorización.",
+            "misconception": "Error frecuente: informar antes o mejor a clientes grandes. También es incorrecto tratar datos sintéticos como reales o confundir una cifra con una autorización. No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+            "prerequisites": [
+              "Unidad 3: Trato igualitario a clientes",
+              "Objetivo: Aplicar «Trato igualitario a clientes» al caso «Gestión de crisis ejecutiva» con evidencia verificable, cálculo reproducible y decisión dentro de la autoridad del puesto.",
+              "Decisión documentada del nivel anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "clientes_afectados": 3,
+              "clientes_notificados": 3
+            },
+            "formula": "100 × notificados / afectados",
+            "expected": 100.0,
+            "unit": "% notificación",
+            "limitations": "Notificar no cierra la obligación.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "incident_crisis-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoría de evidencias",
+              "task": "Incidente de seguridad con posible exposición de datos de 3 clientes; prensa pregunta. Extrae cuatro hechos, dos hipótesis rivales, dos fuentes faltantes y un dato que refutaría tu lectura de «Trato igualitario a clientes». Indica qué datos no puedes usar por permisos y por qué.",
+              "required": [
+                "cuatro hechos",
+                "dos hipótesis",
+                "fuentes faltantes",
+                "dato refutador",
+                "permisos"
+              ],
+              "minWords": 200,
+              "mode": "investigación",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo con límites",
+              "task": "Con {\"clientes_afectados\": 3, \"clientes_notificados\": 3}, calcula % notificación usando 100 × notificados / afectados; redondea a dos decimales, declara el periodo y explica tres conclusiones que la cifra NO permite. Límite a considerar: Notificar no cierra la obligación.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "tres inferencias inválidas",
+                "verificación"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisión con cambio de condiciones",
+              "task": "Conflicto: Comercial pide minimizar ante clientes grandes. Nuevo hecho: Un regulador solicita informe en 72 horas. Diseña tres respuestas incompatibles, compara efectos a 7 y 30 días, autoridad necesaria y condición de pausa. Conserva tu decisión previa y explica qué reabres.",
+              "required": [
+                "tres alternativas",
+                "dos horizontes",
+                "autoridad",
+                "condición de pausa",
+                "historial"
+              ],
+              "minWords": 280,
+              "mode": "decisiones encadenadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregable profesional",
+              "task": "Elabora «Plan de notificación» para «Trato igualitario a clientes» con hechos del expediente: incluye responsable funcional, fecha, métrica, una excepción y una prueba negativa que haga visible un fallo antes de que llegue al cliente.",
+              "required": [
+                "entregable completo",
+                "responsable y fecha",
+                "métrica",
+                "excepción",
+                "prueba negativa"
+              ],
+              "minWords": 300,
+              "mode": "artefacto",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "incident_crisis-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defensa ante objeciones",
+              "task": "Defiende tu propuesta sobre «Trato igualitario a clientes» ante (a) quien paga, por costo; (b) un auditor, por calidad del dato; (c) una persona afectada, por trato justo o accesibilidad. Indica qué corriges, qué no puedes prometer y cómo medirás eficacia.",
+              "required": [
+                "tres objeciones",
+                "criterios de prueba",
+                "límites de autoridad",
+                "seguimiento",
+                "revisión humana"
+              ],
+              "minWords": 320,
+              "mode": "defensa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 100.0,
+            "unit": "% notificación",
+            "limitations": "Notificar no cierra la obligación.",
+            "commonFailure": "informar antes o mejor a clientes grandes",
+            "rubric": [
+              {
+                "name": "precisión y fuentes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas y causalidad",
+                "weight": 20
+              },
+              {
+                "name": "cálculos y límites de inferencia",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorización y privacidad",
+                "weight": 20
+              },
+              {
+                "name": "entregable y defensa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "No ocultar incidentes, especular causas en público ni condicionar la reparación a decisiones comerciales.",
+              "fabricación de datos o evidencias",
+              "respuesta de relleno o copiada",
+              "compromiso fuera de autoridad"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}
