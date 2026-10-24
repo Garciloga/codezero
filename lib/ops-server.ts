@@ -1,4 +1,5 @@
 import 'server-only';
+import {ecosystemEnabled} from './eco/ecosystem';
 import {createAdminSupabase} from './admin';
 import {consumeRateLimit} from './rate-limit';
 import {JOB_PROVIDERS,PROVIDER_LIMITS,retryableStatus,render,type JobKind} from './ops';
@@ -42,6 +43,10 @@ const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
   const sender=process.env.CODEZERO_NOTIFY_FROM??process.env.CODEZERO_INVITATION_FROM??null,app=process.env.NEXT_PUBLIC_APP_URL??null;
   const r=await admin.rpc('workshop_reminders',{p_sender:sender&&!/[\r\n]/.test(sender)?sender:null,p_app_url:app});
   return r.error?{ok:false,error:'WORKSHOP_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
+ // Garciloga 360°: recordatorios Pulse/Live, revisiones vencidas y Launchpad automático; idempotente.
+ 'eco.daily':async admin=>{if(!ecosystemEnabled())return {ok:true,result:{skipped:'ECOSYSTEM_DISABLED'}};
+  const inv=await admin.rpc('eco_apply_portal_invites',{});const sender=process.env.CODEZERO_NOTIFY_FROM??process.env.CODEZERO_INVITATION_FROM??null,app=process.env.NEXT_PUBLIC_APP_URL??null;
+  const r=await admin.rpc('eco_daily',{p_sender:sender&&!/[\r\n]/.test(sender)?sender:null,p_app_url:app});return r.error||inv.error?{ok:false,error:'ECO_DAILY_FAILED',retryable:true}:{ok:true,result:{...(r.data as Record<string,number>),partners:inv.data as number}};},
  'finance.daily':async admin=>{const r=await runFinanceDaily(admin);return r.failed?{ok:false,error:'STEP_FAILED:'+r.failedSteps.join(','),retryable:true}:{ok:true,result:r.out};}
 };
 /** One runner pass: enqueue due schedules, then run claimed jobs within a time budget. */
