@@ -32,7 +32,7 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       setDockHeight(height);
       const editing=document.activeElement instanceof HTMLElement && !dialog.current?.contains(document.activeElement)
         && document.activeElement.matches('input,textarea,select,[contenteditable="true"]');
-      const otherModal=Array.from(document.querySelectorAll('dialog[open],[aria-modal="true"]'))
+      const otherModal=Array.from(document.querySelectorAll('dialog[open],[aria-modal="true"]'+(matchMedia('(max-width:900px)').matches?',.vivo-mobile-navigation[open]':'')))
         .some(node=>node!==dialog.current && node.getClientRects().length>0);
       setObstructed(Boolean(editing||otherModal));
     };

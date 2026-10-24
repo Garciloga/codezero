@@ -1,6 +1,12 @@
 # Garciloga iOS — prototipo de código fuente (NO publicado)
 
-Esta carpeta desarrolla la iniciativa iOS del roadmap en el mismo PR de borrador que Android y la expansión académica. Es una primera aplicación **SwiftUI + WKWebView**, no un producto verificado, firmado ni distribuido. No hay cuenta de App Store configurada, IPA compilado ni pruebas en iPhone declaradas.
+Esta carpeta contiene la iniciativa iOS del roadmap incorporada con PR #220, ya fusionado en main. Es una primera aplicación **SwiftUI + WKWebView**, no un producto verificado, firmado ni distribuido. No hay cuenta de App Store configurada, IPA compilado ni pruebas en iPhone declaradas.
+
+## Verificación del ciclo 6 · 24 octubre 2026
+
+La arquitectura SwiftUI + WKWebView y el proyecto XcodeGen ya existen; no se crea un segundo proyecto. La UI web reutilizable añade adaptación de teclado, formularios y orientación según [SHARED-VIEWPORT.md](../SHARED-VIEWPORT.md). Se conserva `contentInsetAdjustmentBehavior = .automatic` y el contenedor SwiftUI: no se añade una segunda reserva nativa de safe-area sin evidencia física.
+
+`node scripts/mobile-build-readiness.mjs` reporta macOS, xcodebuild, XcodeGen y xcrun ausentes en este entorno. `bash mobile/ios/build-ios.sh` termina con **Falta Xcode**. **No se compiló IPA ni aplicación de simulador**, ni se validó iPhone. En macOS, instalar requisitos existentes, ejecutar el script para build/tests y solo después comprobar firma/entitlements y dispositivo; el script no publica ni provisiona automáticamente.
 
 ## Alcance
 - Abre exclusivamente la web HTTPS oficial https://codezero-nine.vercel.app en WKWebView.
