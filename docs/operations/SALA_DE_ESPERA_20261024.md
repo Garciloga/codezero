@@ -6,7 +6,7 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 
 ## Pendientes trasladados desde Zona de abordaje
 
-- [ ] 1. Corregir la vista «Recorrer 6 módulos» reportada en Android.
+- [x] 1. **Trasladada a Zona #234** la corrección «Recorrer 6 módulos» del PR #233. Movimiento de código completado; **QA, autorización y despliegue siguen pendientes**. No duplicar código en esta Sala.
 - [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio.
 - [ ] 3. Corregir contraste y legibilidad en modo claro.
 - [ ] 4. Mejorar densidad, orden y tipografía del menú.
