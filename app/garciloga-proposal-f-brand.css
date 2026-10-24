@@ -35,3 +35,56 @@ html[data-design="vivo"][data-appearance="dark"] main.wrap.inicio-page::before {
   html[data-design="vivo"] main.wrap.inicio-page::before {display:none;}
   html[data-design="vivo"] .brand-logo,html[data-design="vivo"] .brand-mark {filter:grayscale(1);}
 }
+
+/* Cinta Viva · entry motion applied only to the approved G inside Garciloga.
+   The ribbon and wordmark do not leave the document flow or duplicate a letter.
+   "backwards" applies the entrance pose before motion but releases the final
+   transform afterward, so hover and keyboard-focus feedback can take over. */
+@keyframes garciloga-g-arrive {
+  0% {opacity:0;transform:translateY(8px) rotate(-8deg) scale(.88);}
+  65% {opacity:1;transform:translateY(-2px) rotate(2deg) scale(1.045);}
+  100% {opacity:1;transform:translateY(0) rotate(0) scale(1);}
+}
+@keyframes garciloga-word-arrive {
+  0% {opacity:0;transform:translateX(7px);}
+  100% {opacity:1;transform:translateX(0);}
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > svg,
+html[data-design="vivo"] .vivo-logo .vivo-compact-mark .brand-mark {
+  transform-box:fill-box;
+  transform-origin:center center;
+  animation:garciloga-g-arrive 700ms cubic-bezier(.19,.82,.29,1) backwards;
+  transition:transform 260ms cubic-bezier(.2,.8,.2,1),filter 260ms ease;
+  will-change:auto;
+}
+html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > path {
+  animation:garciloga-word-arrive 480ms ease-out 125ms backwards;
+}
+/* No hover-activated animation on touchscreens or on unrelated icons. */
+@media (hover:hover) and (pointer:fine) {
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):hover .brand-logo > svg,
+  html[data-design="vivo"] .vivo-logo:hover .vivo-compact-mark .brand-mark {
+    transform:translateY(-2px) rotate(-5deg) scale(1.05);
+    filter:drop-shadow(0 4px 7px rgba(69,217,155,.32));
+  }
+}
+/* Keyboard users receive the same visual affordance without an endless pulse. */
+html[data-design="vivo"] :is(.vivo-logo,.public-brand):focus-visible .brand-logo > svg,
+html[data-design="vivo"] .vivo-logo:focus-visible .vivo-compact-mark .brand-mark {
+  transform:translateY(-2px) rotate(-5deg) scale(1.05);
+  filter:drop-shadow(0 4px 7px rgba(69,217,155,.32));
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > svg,
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand) .brand-logo > path,
+  html[data-design="vivo"] .vivo-logo .vivo-compact-mark .brand-mark {
+    animation:none;
+    transition:none;
+    transform:none;
+  }
+  html[data-design="vivo"] :is(.vivo-logo,.public-brand):is(:hover,:focus-visible) .brand-logo > svg,
+  html[data-design="vivo"] .vivo-logo:is(:hover,:focus-visible) .vivo-compact-mark .brand-mark {
+    transform:none;
+    filter:none;
+  }
+}
