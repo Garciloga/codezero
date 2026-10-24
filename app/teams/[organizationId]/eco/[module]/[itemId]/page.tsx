@@ -4,6 +4,7 @@ import LocalizedContent from '../../../../../components/localization/server';
 import {searchThreads,ecosystemEnabled,KIND_LABELS,STATE_LABELS,moduleInfo,type ItemState,type ModuleKey,type RubricCriterion} from '../../../../../../lib/eco/ecosystem';
 import {courseCompleters,ecoContext,ecoItem,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress} from '../../../../../../lib/eco/server';
 import {Act,Body,Flash,ItemForm} from '../../ui';
+import ListenPanel from '../../listen-panel';
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;edit?:string;q?:string};
 const when=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short',timeZone:'America/Mexico_City'});
@@ -91,7 +92,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
     {(content.options??[]).map((o,i)=><label className="eco-option" key={i}><input type="radio" name="option" value={i} required/> {o}</label>)}
     <button className="btn" type="submit">Responder</button></fieldset></form>}
    {!content.question&&<div className="eco-row" aria-label="¿Qué tan bien lo recordaste?">{[['Lo olvidé','1'],['Me costó','3'],['Fácil','5']].map(([l,v])=><Act key={v} org={org} action="pulse_review" module="pulse" item={item.id} extra={{quality:v}} label={l} secondary={v!=='5'}/>)}</div>}
-  </section>:module!=='live'&&content.body?<section className="card"><Body text={content.body} org={org}/></section>:module==='live'&&content.body?<section className="card"><h2>Materiales</h2><Body text={content.body} org={org}/></section>:null}
+  </section>:module!=='live'&&content.body?<section className="card">{module==='language'&&<><ListenPanel text={content.body} language={content.language??'en'}/><p className="muted">La lectura usa la voz de tu dispositivo. La práctica de pronunciación con evaluación sigue pendiente hasta contar con un servicio comprobado.</p></>}<Body text={content.body} org={org}/></section>:module==='live'&&content.body?<section className="card"><h2>Materiales</h2><Body text={content.body} org={org}/></section>:null}
 
   {rubric.length>0&&<section className="card eco-rubric"><h2>Criterios de evaluación</h2><p className="muted">Una persona responsable revisa tu entrega con estos criterios. No hay calificación automática.</p>
    <table><thead><tr><th scope="col">Criterio</th><th scope="col">Puntos</th><th scope="col">Qué se espera</th></tr></thead><tbody>{rubric.map(r=><tr key={r.name}><td>{r.name}</td><td>{r.max}</td><td>{r.descriptor}</td></tr>)}</tbody></table></section>}

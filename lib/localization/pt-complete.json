@@ -1370,5 +1370,14 @@
   "Solo owner o admin pueden hacer pública una comunidad.": "Só owner ou admin podem tornar uma comunidade pública.",
   "Buscar en la conversación": "Buscar na conversa",
   "Buscar en publicaciones y respuestas": "Buscar em publicações e respostas",
-  "Sin resultados en esta comunidad.": "Sem resultados nesta comunidade."
+  "Sin resultados en esta comunidad.": "Sem resultados nesta comunidade.",
+  "La lectura usa la voz de tu dispositivo. La práctica de pronunciación con evaluación sigue pendiente hasta contar con un servicio comprobado.": "A leitura usa a voz do seu dispositivo. A prática de pronúncia com avaliação continua pendente até haver um serviço comprovado.",
+  "Tu navegador no ofrece lectura en voz alta para este idioma.": "Seu navegador não oferece leitura em voz alta para este idioma.",
+  "Escuchar": "Ouvir",
+  "Detener": "Parar",
+  "Escuchar en voz alta": "Ouvir em voz alta",
+  "Velocidad": "Velocidade",
+  "Lenta": "Lenta",
+  "Normal": "Normal",
+  "Rápida": "Rápida"
 }

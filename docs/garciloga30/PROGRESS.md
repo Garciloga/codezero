@@ -11,7 +11,7 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 | 11 | Launchpad | 90 % | QA real (autoasignación por puesto ya implementada en `eco.daily`) |
 | 12 | Pulse | 85 % | QA real; recordatorio diario ya conectado a `eco.daily` |
 | 15 | Academy Live | 85 % | QA real; calendario unificado con `workshops` ya implementado (las tablas siguen separadas: talleres de plataforma vs. sesiones por organización) |
-| 26 | Language Pro | 75 % | Voz/pronunciación pendiente (sin servicio comprobado); nivel MCER orientativo ya calculado |
+| 26 | Language Pro | 80 % | Evaluación de pronunciación pendiente (micrófono bloqueado por Permissions-Policy y sin servicio comprobado); lectura en voz alta con la voz del dispositivo ya disponible |
 | 27 | Offline | 75 % | QA en dispositivo; copia cifrada AES-GCM ya activa en web y en las WebView de Android/iOS |
 | 28 | Guilds | 90 % | Aplicar en QA la migración de comunidades de la red (búsqueda en hilos ya implementada) |
 
@@ -45,3 +45,4 @@ Sesión 5: migración `20261026130000_learning_ecosystem_partner_invites.sql`: i
 
 Sesión 6: migración `20261026140000_learning_ecosystem_public_guilds.sql`: comunidades públicas de la red (solo owner/admin las publica), visibles para personas empleadas de organizaciones con Guilds; nunca para partners; autores externos anónimos (`author_org`); moderación en la organización dueña; vista `/teams/<org>/eco/network/<id>`. Pendiente aplicarla en QA (`docs/garciloga30/qa/apply-public-guilds-qa.sql`).
 E2E autenticado: el propietario decidió omitirlo (sin `SUPABASE_SECRET_KEY` en la preview). `eco.daily` no se da de alta en `ops_schedules` de QA hasta que haya un ejecutor con el código desplegado (los cron de Vercel solo corren en producción).
+Sesión 7: Language Pro lee los ejercicios en voz alta con Web Speech API del dispositivo (sin costo ni servicio externo, 3 velocidades). No se graba ni se evalúa la voz.
