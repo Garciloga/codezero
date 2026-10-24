@@ -36,6 +36,7 @@ import "./glass-enterprise.css";
 import MobileViewport from './components/mobile-viewport';
 import "./mobile-viewport.css";
 import "./desktop-readability-fix-20261024.css";
+import "./sala-espera-menu-legibility-20261024.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
