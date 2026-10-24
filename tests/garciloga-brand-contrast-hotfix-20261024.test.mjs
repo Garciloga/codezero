@@ -35,6 +35,7 @@ test("brand animates after hydration, not invisibly before paint",()=>{
   assert.match(css,/:hover \.g-brand-motion/);
   assert.match(css,/:focus-visible \.g-brand-motion/);
   assert.match(css,/:active \.g-brand-motion/);
+  assert.match(css,/\.vivo-shell\[data-menu-density="compact"\] \.vivo-logo > \.g-brand-motion/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
 
