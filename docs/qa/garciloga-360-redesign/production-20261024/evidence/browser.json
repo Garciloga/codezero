@@ -1,0 +1,55 @@
+{
+  "origin": "https://codezero-nine.vercel.app",
+  "commit": "55cda736558bda4681d0954337088792d0b56566",
+  "scope": "Read-only anonymous production checks; no authenticated account, transaction, native device or complete accessibility certification",
+  "results": [
+    {
+      "name": "production health uses live configured database",
+      "status": "PASS"
+    },
+    {
+      "name": "public /",
+      "status": "PASS"
+    },
+    {
+      "name": "public /programas",
+      "status": "PASS"
+    },
+    {
+      "name": "public /programas/customer_success",
+      "status": "PASS"
+    },
+    {
+      "name": "public /pricing",
+      "status": "PASS"
+    },
+    {
+      "name": "public /login",
+      "status": "PASS"
+    },
+    {
+      "name": "public /contact",
+      "status": "PASS"
+    },
+    {
+      "name": "support has ticket, configured WhatsApp and institutional email links",
+      "status": "PASS"
+    },
+    {
+      "name": "unauthenticated requests retain application access controls",
+      "status": "PASS"
+    },
+    {
+      "name": "mobile layout and support at 320 and 390px",
+      "status": "PASS"
+    },
+    {
+      "name": "public WCAG sample with axe in light and dark",
+      "status": "PASS"
+    },
+    {
+      "name": "no uncaught JavaScript errors",
+      "status": "PASS"
+    }
+  ]
+}

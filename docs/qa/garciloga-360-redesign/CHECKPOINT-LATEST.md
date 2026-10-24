@@ -1,5 +1,7 @@
 # Garciloga 360° · punto de continuación
 
+**Publicación web autorizada y completada:** [producción del 24 de octubre](production-20261024/CHECKPOINT.md). PR #76 fusionado; revisión productiva `55cda736`, sitio https://codezero-nine.vercel.app. Estado READY y 12/12 checks anónimos posteriores PASS. Banderas existentes conservadas; pendientes funcionales, nativos y de aceptación integral permanecen abiertos. Los estados NO MERGE/NO DEPLOY anteriores son históricos y fueron superados por la autorización explícita posterior.
+
 **Integración solicitada por el propietario:** [candidato de Zona #76 y evidencia](zona-20261024/CHECKPOINT.md). Los 44 conflictos del ciclo 8 se resolvieron conservando ambos historiales. Este registro supera el estado histórico de Zona intacta que figura más abajo. Validación local; no autorización de main/producción.
 
 **Ciclo 8: interacción espacial y regresión local. Previsión revisada: 11 ciclos; quedan 3 planificados (9–11).** No equivale a finalización integral ni a compromiso de salida a producción.

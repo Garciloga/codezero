@@ -21,7 +21,7 @@ La inspección actual confirma 44 conflictos con Zona #76, pendientes funcionale
 |---|---|---|
 | 9 | Cierre de conexiones académicas de Skills/rutas, hitos y certificaciones solo donde haya datos/modelo aprobado | Planeado; sin inventar relaciones o acreditaciones |
 | 10 | Ampliación de escenarios profesionales y rúbricas/evidencias, conservando el motor existente | Planeado; cobertura editorial y QA pendientes |
-| 11 | Conciliación de los 44 conflictos en candidato aislado y nueva regresión sobre la combinación; compuertas externas | Conciliación adelantada por orden de enviar todo a Zona; validación externa pendiente |
+| 11 | Conciliación de los 44 conflictos en candidato aislado y nueva regresión sobre la combinación; compuertas externas | Conciliación y publicación web adelantadas por orden expresa del propietario; validación integral externa pendiente |
 
 Los criterios originales siguen vigentes; cada ciclo reporta entregables verificables. La integración de ciclo 8 es parcial, no cerrada por completar ocho iteraciones. No hay ejecución futura autónoma programada.
 
