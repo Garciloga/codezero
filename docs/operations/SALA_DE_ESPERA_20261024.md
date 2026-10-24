@@ -7,9 +7,9 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 ## Pendientes trasladados desde Zona de abordaje
 
 - [x] 1. **Trasladada a Zona #234** la corrección «Recorrer 6 módulos» del PR #233. Movimiento de código completado; **QA, autorización y despliegue siguen pendientes**. No duplicar código en esta Sala.
-- [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio. **Recorrido aislado corregido en #236; plataforma autenticada aún pendiente.**
-- [ ] 3. Corregir contraste y legibilidad en modo claro. **Recorrido aislado mejorado en #236; revisión global pendiente.**
-- [ ] 4. Mejorar densidad, orden y tipografía del menú. **Navegación de recorrido renovada en #236; menú general pendiente.**
+- [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio. **La base #232 ya se fusionó a main**, recorrido aislado #236 actualizado; **QA visual autenticada y aceptación pendiente**.
+- [ ] 3. Corregir contraste y legibilidad en modo claro. **Base #232 ya en main; refuerzo focalizado en [#237](https://github.com/Garciloga/codezero/pull/237)**. QA de contraste AA y validación visual pendientes.
+- [ ] 4. Mejorar densidad, orden y tipografía del menú. **Recorrido #236; menú autenticado móvil/rail accesible [#237](https://github.com/Garciloga/codezero/pull/237)**. QA multi-ancho/teclado/lector pendientes.
 - [ ] 5. Certificar Android en dispositivo físico y publicar APK firmado con versión y SHA-256 verificados.
 - [ ] 6. Completar compilación, pruebas y futura distribución de iOS; aún no hay IPA publicada.
 - [ ] 7. Activar los 19 cursos de práctica (PR #231): migración de producción, importación, banderas y QA autenticado. El código del PR #231 **ya está desplegado**, pero la funcionalidad permanece desactivada.
@@ -22,7 +22,8 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 ## Desarrollo en curso
 
 - **PR [#236 · Recorrido de seis módulos](https://github.com/Garciloga/codezero/pull/236)** — implementado en rama; validación lógica del módulo en V8 con DOM simulado PASS, recorrido 1/6–6/6 y retorno. Suite Node/TypeScript/Next y navegación real en dispositivos aún no ejecutadas; permanece DRAFT. No copiar a Zona #234.
-- **Siguiente paquete sugerido:** arreglar ancho/centrado de la plataforma autenticada, contraste de modo claro y densidad de menú, con CSS acotado y regresión visual antes de considerar Zona.
+- **PR [#237 · Menú y contraste complementario](https://github.com/Garciloga/codezero/pull/237)** — CSS nuevo, 4/4 contratos en V8 con archivos de rama y reemplazo de Node; aún faltan Node, build y QA visual. Complementa #232 ya incorporado a main. Se conserva en borrador.
+- **Siguiente paquete sugerido:** validar en navegador real con sesión/roles: escritorio 1280/1440/1920 (expanded/compact), Android 320/360/390/412, contraste claro/oscuro y teclado; luego corregir incidencias verificadas sin duplicar despliegues.
 - Los demás pendientes 5–12 siguen **sin cierre** y no se deben contar como desplegables.
 
 ## Flujo obligatorio
