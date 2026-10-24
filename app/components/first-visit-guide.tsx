@@ -99,7 +99,7 @@ const ROLE_STEPS:Record<Exclude<Audience,"learner">,Record<keyof typeof CONTENT,
 function storageKey(audience:Audience="learner",organizationId=""){
   // Same authenticated-account identity already used by appearance and home layouts.
   const account=document.documentElement.dataset.appearanceKey;
-  if(!account)return null;
+  if(!account||!account.startsWith('codezero.appearance.v1:account:'))return null;
   // The learner key is unchanged so people who already finished the guide do not see it again.
   return audience==="learner" ? "garciloga.first-visit.v1:"+account : "garciloga.first-visit.v1:"+account+":"+encodeURIComponent(organizationId)+":"+audience;
 }
@@ -115,8 +115,15 @@ export default function FirstVisitGuide({audience="learner",organizationId=""}:{
   const heading=useRef<HTMLHeadingElement>(null);
   const launch=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
-    // Guidance is opened explicitly, so the primary action stays visible on arrival.
-    setOpen(false);
+    // First access is inline and never steals focus. A dismissal/completion is
+    // remembered only for the authenticated account, audience and organization.
+    setStep(0);
+    setManual(false);
+    try{
+      const key=storageKey(audience,organizationId);
+      const seen=key?localStorage.getItem(key)==='done':true;
+      setOpen(!seen);
+    }catch{setOpen(true);}
     setReady(true);
   },[audience,organizationId]);
   useEffect(()=>{
