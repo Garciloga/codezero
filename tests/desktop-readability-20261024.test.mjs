@@ -28,3 +28,17 @@ test('light glass surfaces restore readable text without changing dark palette',
   assert.match(css,/\.gx-mission :is\(p, small, \.gx-eyebrow\)[^}]*color: var\(--vivo-muted\)/s);
   assert.match(css,/\.inicio-next :is\(h2, \.inicio-muted, \.inicio-next-label\)[^}]*color: var\(--vivo-text\)/s);
 });
+
+test('authenticated desktop fills all four viewport edges, including Inicio',()=>{
+  assert.match(css, /@media screen and \(min-width: 901px\)/);
+  const rule=css.match(/html\[data-design="vivo"\] \.vivo-shell\s*\{([^}]+)\}/)?.[1]??'';
+  for(const property of [
+    'width: 100%;','min-height: 100dvh;','margin: 0;','border: 0;',
+    'border-radius: 0;','box-shadow: none;','overflow: visible;'
+  ]) assert.ok(rule.includes(property),property);
+  assert.doesNotMatch(rule,/calc\(100% -/);
+  assert.match(css,/\.vivo-shell > \.vivo-sidebar\s*\{[^}]*height: 100dvh;[^}]*border-radius: 0;/s);
+  assert.match(css,/\.vivo-shell > \.vivo-content\s*\{[^}]*min-height: 100dvh;/s);
+  assert.match(css,/main\.wrap\.inicio-page\s*\{[^}]*width: 100%;/s);
+  assert.match(css,/\[data-menu-density="compact"\]/);
+});
