@@ -311,12 +311,17 @@ html[data-design="vivo"] :is(.vivo-content,.public-site) :is(a,button,summary,in
   html[data-design="vivo"] .vivo-content .published-courses-list {grid-template-columns:1fr;gap:14px;}
   html[data-design="vivo"] .vivo-content .garciloga-course-art {height:152px;}
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:2px;
     border-top:1px solid var(--g26-card-border);
     background:var(--vivo-surface);
     box-shadow:0 -4px 20px -14px color-mix(in srgb,var(--vivo-text) 25%,transparent);
   }
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
-    border-radius:12px;min-width:0;line-height:1.2;
+    border-radius:12px;min-width:0;min-height:58px;line-height:1.2;padding-inline:1px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
+    font-size:clamp(.58rem,2vw,.7rem);line-height:1.15;overflow-wrap:anywhere;text-align:center;
   }
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a[aria-current="page"] {
     background:var(--g26-mint-soft);
