@@ -10,7 +10,7 @@ const shell=read('app/components/vivo-shell.tsx');
 
 test('unified theme layer is final and keeps palette variables',()=>{
   assert.ok(layout.indexOf('garciloga-unified-experience-20261024.css')>layout.indexOf('desktop-readability-fix-20261024.css'));
-  assert.match(css,/--g26-card-border:color-mix\(in srgb, var\(--vivo-text\)/);
+  assert.match(css,/--g26-card-border:\s*color-mix\(in srgb, var\(--vivo-text\)/);
   assert.match(css,/--g26-shadow:/);
   assert.match(css,/background:var\(--vivo-surface\)/);
   assert.ok(!css.includes('color: white !important'),'no global forced white text');
