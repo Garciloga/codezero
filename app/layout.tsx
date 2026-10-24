@@ -30,6 +30,7 @@ import "./support-launcher.css";
 import "./skills-universe.css";
 import "./learning-route-map.css";
 import "./dashboard-360.css";
+import "./organization-command.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';

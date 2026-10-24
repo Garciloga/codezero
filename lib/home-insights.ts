@@ -60,7 +60,8 @@ export function homeInsights(input:HomeInput, filters:HomeFilters={}) {
     const teamProgress=assignedProgressSummary(people);
     return {...team,people:people.length,assigned:teamProgress.assigned,measured:teamProgress.measured,percent:teamProgress.average,active:people.filter(p=>p.started).length,gaps:people.reduce((n,p)=>n+p.gaps.length,0)};
   });
-  return {rows,teams,groups,total,completed,assigned:progress.assigned,measured:progress.measured,
+  const scopedPeople=new Set(members.map(p=>p.user_id)),scopedTeams=new Set(teams.map(t=>t.id));
+  return {rows,teams,groups,teamMemberships:input.teamMembers.filter(m=>scopedPeople.has(m.user_id)&&scopedTeams.has(m.team_id)),total,completed,assigned:progress.assigned,measured:progress.measured,
     percent:progress.average,
     goals:rows.flatMap(p=>p.goals),overdue:rows.reduce((n,p)=>n+p.overdue.length,0),
     period:days===null?'Todo el historial':`Últimos ${days} días`,since:days===null?null:new Date(since).toISOString(),
