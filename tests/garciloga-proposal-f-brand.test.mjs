@@ -21,8 +21,8 @@ test("G is embedded as initial, not duplicated before Garciloga",()=>{
  assert.match(logo,/import \{BrandGlyph\}/);
  assert.match(logo,/<BrandGlyph\/>/);
  assert.doesNotMatch(logo,/M78\.64 19\.86A40\.5/);
- assert.match(read("app/components/vivo-shell.tsx"),/<BrandLogo\/>/);
- assert.match(read("app/components/public-header.tsx"),/<BrandLogo\/>/);
+ assert.match(read("app/components/vivo-shell.tsx"),/<BrandLogo key=\{path\}\/>/);
+ assert.match(read("app/components/public-header.tsx"),/<BrandLogo key=\{pathname\}\/>/);
 });
 test("Inicio watermark respects light and dark contrast and remains decorative",()=>{
  assert.match(css,/main\.wrap\.inicio-page::before/);

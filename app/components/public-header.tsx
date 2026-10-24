@@ -36,7 +36,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
     aria-current={pathname === link.href ? "page" : undefined}>{link.label}</Link>)}</></LocalizedContent>;
   return <LocalizedContent><header className="public-header">
     <div className="public-header-inner public-header-layout">
-      <Link prefetch={false} className="public-brand" href="/" aria-label="Garciloga · Inicio"><BrandLogo/></Link>
+      <Link prefetch={false} className="public-brand g-brand-interactive" href="/" aria-label="Garciloga · Inicio"><BrandLogo key={pathname}/></Link>
       <nav className="public-nav public-desktop-nav" aria-label="Navegación pública">{navigation}</nav>
       <div className="public-auth">{authenticated ? <Link prefetch={false} className="btn" href="/dashboard">Ir a mi panel</Link> : <>
         <Link prefetch={false} href="/login">Entrar</Link><Link prefetch={false} className="btn" href="/login?modo=registro">Empezar gratis</Link>
