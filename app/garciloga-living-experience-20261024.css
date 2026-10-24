@@ -44,7 +44,7 @@ html[data-design="vivo"][data-appearance="dark"] {
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo,
 html[data-design="vivo"] .vivo-logo.g-brand-interactive .vivo-compact-mark > .brand-mark {
-  animation:g-live-logo-enter 1050ms var(--g-live-ease) both;
+  animation:g-live-logo-enter 1050ms var(--g-live-ease) backwards;
   transform-origin:48% 51%;
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg {
@@ -53,7 +53,7 @@ html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .br
   transition:transform 330ms var(--g-live-ease),filter 330ms ease;
 }
 html[data-design="vivo"] :is(.vivo-logo,.public-brand).g-brand-interactive > .brand-logo > svg > path:nth-of-type(2) {
-  animation:g-live-mint-reveal 900ms var(--g-live-ease) 150ms both;
+  animation:g-live-mint-reveal 900ms var(--g-live-ease) 150ms backwards;
   transform-box:fill-box;
   transform-origin:center;
 }
@@ -190,7 +190,7 @@ html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi,.gx-dashboard-wid
   100% {opacity:1;transform:translateY(0);}
 }
 html[data-design="vivo"] .vivo-content :is(.gx-home,.inicio > :first-child,.gx-heading.gx-executive-hero) {
-  animation:g-live-reveal 420ms var(--g-live-ease) both;
+  animation:g-live-reveal 420ms var(--g-live-ease) backwards;
 }
 html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
   .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
@@ -201,10 +201,10 @@ html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
     box-shadow 340ms var(--g-live-ease),background-color 270ms ease;
   backface-visibility:hidden;
 }
-html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(1) {animation:g-live-card-enter 460ms var(--g-live-ease) both;}
-html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(2) {animation:g-live-card-enter 480ms var(--g-live-ease) 55ms both;}
-html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(3) {animation:g-live-card-enter 500ms var(--g-live-ease) 90ms both;}
-html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4) {animation:g-live-card-enter 520ms var(--g-live-ease) 130ms both;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(1) {animation:g-live-card-enter 460ms var(--g-live-ease) backwards;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(2) {animation:g-live-card-enter 480ms var(--g-live-ease) 55ms backwards;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(3) {animation:g-live-card-enter 500ms var(--g-live-ease) 90ms backwards;}
+html[data-design="vivo"] .vivo-content :is(.gx-kpi,.inicio-kpi):nth-child(4) {animation:g-live-card-enter 520ms var(--g-live-ease) 130ms backwards;}
 @media (hover:hover) and (pointer:fine) and (min-width:901px) {
   html[data-design="vivo"] :is(.vivo-content,.public-site) :is(
     .card,.gx-kpi,.inicio-kpi,.inicio-card,.gx-panel,.gx-dashboard-widget,
