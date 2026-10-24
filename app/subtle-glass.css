@@ -1,0 +1,51 @@
+/* Subtle glass shared by web, Android WebView and iOS.
+   Opaque fallback first. Never lower content opacity or blur the foreground. */
+html[data-design="vivo"] {
+  --gx-glass-blur: 12px;
+}
+html[data-design="vivo"] :is(.public-header,.vivo-toolbar,.garciloga-mobile-tabs,.gx-search-modal,.notification-popover,.gx-personalize-options) {
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+}
+@supports (background: color-mix(in srgb, white 90%, transparent)) and ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-design="vivo"] :is(.public-header,.vivo-toolbar,.garciloga-mobile-tabs,.gx-search-modal,.notification-popover,.gx-personalize-options) {
+    background: color-mix(in srgb, var(--vivo-surface) 94%, transparent);
+    -webkit-backdrop-filter: blur(var(--gx-glass-blur));
+    backdrop-filter: blur(var(--gx-glass-blur));
+    box-shadow: 0 6px 24px #0000000d, inset 0 1px 0 color-mix(in srgb, var(--vivo-text) 8%, transparent);
+  }
+  html[data-design="vivo"] .vivo-sidebar {
+    background: color-mix(in srgb, var(--vivo-sidebar) 96%, transparent);
+    -webkit-backdrop-filter: blur(var(--gx-glass-blur));
+    backdrop-filter: blur(var(--gx-glass-blur));
+  }
+  html[data-design="vivo"] .public-mobile-menu[open] .public-nav {
+    background: color-mix(in srgb, var(--vivo-surface) 97%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  @media (max-width:900px) {
+    html[data-design="vivo"] { --gx-glass-blur: 6px; }
+    /* The expanded menu is large: use an opaque panel without another blur layer. */
+    html[data-design="vivo"] .vivo-mobile-navigation[open] > nav {
+      background: var(--vivo-sidebar);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+/* Accessibility and printing use opaque surfaces, including nested popovers. */
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active), print {
+  html[data-design="vivo"] :is(.public-header,.vivo-toolbar,.garciloga-mobile-tabs,.gx-search-modal,.notification-popover,.gx-personalize-options),
+  html[data-design="vivo"] .public-mobile-menu[open] .public-nav {
+    background: var(--vivo-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  html[data-design="vivo"] .vivo-sidebar {
+    background: var(--vivo-sidebar);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
