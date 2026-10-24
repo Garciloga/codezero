@@ -29,8 +29,8 @@ test("Inicio watermark respects light and dark contrast and remains decorative",
  assert.match(css,/url\("\/brand-g\.svg"\)/);
  assert.match(css,/pointer-events:none/);
  assert.match(css,/data-appearance="dark"/);
- assert.match(css,/@media\(max-width:900px\)/);
- assert.match(css,/@media\(forced-colors:active\)/);
+ assert.match(css,/@media\s*\(max-width:900px\)/);
+ assert.match(css,/@media\s*\(forced-colors:active\)/);
  const layout=read("app/layout.tsx");
  assert.ok(layout.indexOf("garciloga-proposal-f-brand.css")>layout.indexOf("garciloga-unified-experience-20261024.css"));
 });
@@ -39,4 +39,36 @@ test("PWA and Android native launcher use current identity",()=>{
  assert.match(read("app/icon.svg"),/garciloga-f-forest/);
  for(const file of ["ic_launcher.xml","ic_launcher_round.xml"]){const x=read("mobile/android/app/src/main/res/mipmap-anydpi-v26/"+file);assert.match(x,/ic_launcher_monochrome/);assert.match(x,/garciloga_surface_day/);}
  const gradle=read("mobile/android/app/build.gradle.kts");assert.match(gradle,/versionCode = 10/);assert.match(gradle,/versionName = "1\.2\.1"/);
+});
+
+
+test("G ribbon reveals on entry and responds to mouse and keyboard focus",()=>{
+  assert.match(css,/@keyframes garciloga-g-arrive/);
+  assert.match(css,/@keyframes garciloga-word-arrive/);
+  assert.match(css,/\.brand-logo > svg/);
+  assert.match(css,/\.brand-logo > path/);
+  assert.match(css,/\.vivo-compact-mark \.brand-mark/);
+  assert.match(css,/@media \(hover:hover\) and \(pointer:fine\)/);
+  assert.match(css,/:hover \.brand-logo > svg/);
+  assert.match(css,/:focus-visible \.brand-logo > svg/);
+  assert.match(css,/@media \(prefers-reduced-motion:reduce\)/);
+  assert.match(css,/animation:none/);
+  assert.match(css,/transition:none/);
+  assert.doesNotMatch(css,/infinite/);
+});
+
+
+test("G Aurora watermark is visible in light/dark, masked away from content",()=>{
+  assert.match(css,/--garciloga-g-aurora-opacity:\.16/);
+  assert.match(css,/--garciloga-g-aurora-opacity:\.22/);
+  assert.match(css,/--garciloga-g-aurora-opacity:\.115/);
+  assert.match(css,/--garciloga-g-aurora-opacity:\.15/);
+  assert.match(css,/main\.wrap\.inicio-page::before/);
+  assert.match(css,/main\.wrap\.inicio-page::after/);
+  assert.match(css,/-webkit-mask-image:linear-gradient/);
+  assert.match(css,/background:radial-gradient/);
+  assert.match(css,/pointer-events:none/);
+  assert.match(css,/@media \(prefers-contrast:more\)/);
+  assert.match(css,/@media \(forced-colors:active\)/);
+  assert.match(css,/--garciloga-g-aurora-glow:transparent/);
 });
