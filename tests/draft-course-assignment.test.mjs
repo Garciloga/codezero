@@ -10,7 +10,7 @@ test("course assignment is disabled in production and by default",()=>{
  assert.equal(draftCourseAssignmentsEnabled(env),true);
 });
 test("assignments require valid approved draft course, competency, intensity, future date",()=>{
- assert.equal(DRAFT_COURSES.length,12);
+ assert.equal(DRAFT_COURSES.length,19);
  const sample={course:"grc_advanced",competency:"diagnosis",emphasis:"focused",dueAt:"2027-01-15"};
  assert.equal(validDraftAssignment(sample),true);
  for(const x of [{course:"secret"},{competency:"personality"},{emphasis:"coercive"},{dueAt:"2020-01-01"}])

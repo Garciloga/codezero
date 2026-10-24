@@ -59,3 +59,15 @@ Por unidad: principio, caso trabajado, cálculo con datos sintéticos independie
   - Prueba: `scripts/draft-course-import-db-check.mjs` (PGlite en memoria), 6/6 PASS, incluida en `npm run test:database`.
 - **Pendiente antes de producción:** al publicar, la lectura queda abierta a cualquier usuario autenticado. Falta limitarla por organización y plan, la interfaz del alumno, el flujo de entrega y revisión, y el QA en navegador y móvil.
 - **Estado: ZONA DE ABORDAJE.** Rama `ccr-d36c70b9-b10vg5`, PR #231 en borrador. No fusionar ni desplegar hasta que el propietario lo pida.
+
+## Actualización 4 · acceso por empresa, entrega, revisión y pantallas (zona de abordaje)
+- **Migración solo para sandbox, sin aplicar:** `supabase/sandbox/migrations/20261024130000_draft_course_practice_flow.sql`
+  - Las asignaciones aceptan los 19 cursos (`DRAFT_COURSES` y `assign_draft_learning_route`).
+  - **Acceso por empresa:** un curso publicado solo lo lee quien tiene una asignación activa con membresía activa en su organización. Sustituye la lectura abierta de la Actualización 3.
+  - Entrega por práctica (`submit_draft_course_practice`): exige un curso publicado, la práctica de esa versión, el mínimo de palabras de la práctica y la aprobación previa de la unidad anterior. Permite reenviar tras «requiere cambios».
+  - Revisión por unidad (`review_draft_course_unit`): solo con las 5 prácticas entregadas. El revisor debe ser owner o admin, o el manager directo, nunca el propio alumno. Se aprueba con 5 puntuaciones ≥ 3, sin error crítico y con el umbral del nivel (80/84/88/90). Queda historial de intentos.
+- **App:** `/learn/draft-practice` (alumno, lectura vía RLS, sin claves de respuesta); `/api/learn/draft-practice`; `/api/teams/course-unit-review`; componente `DraftUnitReview` en la ficha de persona del equipo, con guía privada solo para revisores autorizados. Todo responde 404 fuera del sandbox (`CODEZERO_DRAFT_COURSE_ASSIGNMENTS=1` y sandbox).
+- 34 textos nuevos con traducción EN/PT/FR beta.
+- **Validación ejecutada:** typecheck sin errores; `npm test` 1157/1157; `npm run test:database` completo (nuevo `draft-course-practice-db-check.mjs`: 8/8, que cubre acceso, secuencia, revisión independiente y aislamiento entre empresas); `npm run build` correcto.
+- **QA visual acotado:** componente real del revisor con datos del paquete QBR en Chromium a 390 px y 1280 px: sin desplazamiento horizontal y todos los campos con etiqueta. **No ejecutado:** flujo completo en navegador con sesión real (requiere el proyecto Supabase sandbox o QA; aquí no hay daemon Docker para un Supabase local) ni prueba en dispositivo Android.
+- **Estado: ZONA DE ABORDAJE.** No fusionar ni desplegar hasta que el propietario lo pida.
