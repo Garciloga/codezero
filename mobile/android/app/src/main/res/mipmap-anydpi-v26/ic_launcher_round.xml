@@ -3,5 +3,5 @@
     <background android:drawable="@color/garciloga_ink"/>
     <foreground android:drawable="@drawable/ic_launcher_foreground"/>
     <!-- Android 13+: icono temático (un solo tono que toma el color del fondo de pantalla). -->
-    <monochrome android:drawable="@drawable/ic_launcher_foreground"/>
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
 </adaptive-icon>
