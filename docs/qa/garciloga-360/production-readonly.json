@@ -1,0 +1,13 @@
+{
+  "id": "dpl_BuD96qaridcqCDU2tA6X3iahECfo",
+  "target": "production",
+  "state": "READY",
+  "sha": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "branch": "main",
+  "aliases": [
+    "codezero-nine.vercel.app",
+    "codezero-codezerov1.vercel.app",
+    "codezero-git-main-codezerov1.vercel.app"
+  ],
+  "source": "git"
+}

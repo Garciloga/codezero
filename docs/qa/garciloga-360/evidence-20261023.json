@@ -1,0 +1,417 @@
+{
+  "code_commit": "69b8e9d33b207bd7696e0c4ab3742668a513eae1",
+  "base_main": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "branch": "work/garciloga-360-validation-20261023",
+  "unit_tests": {
+    "command": "npm test",
+    "passed": 1138,
+    "failed": 0,
+    "skipped": 0,
+    "log": "garciloga-final-unit.log"
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exit_code": 0,
+    "log": "garciloga-final-typecheck.log"
+  },
+  "build": {
+    "result": "PASS via scripts/release-fixture-server.mjs: prebuild + next build must exit 0 before serving browser target",
+    "settings": "Synthetic Supabase/Auth/PostgREST and local app origin only",
+    "code_commit": "69b8e9d33b207bd7696e0c4ab3742668a513eae1"
+  },
+  "browser_new": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "code_commit": "fdaaa95d2ab7f722eeb573f4e2b17c6f8ee13b41",
+    "configuration": "garciloga-programs-e2e.config.mjs",
+    "scope": "7 catalogue tests plus 1 disabled-download test, on desktop, Pixel 7 emulation and tablet Chromium; no physical Android or real Supabase session; historical pre-ID-fix run superseded by browser_final"
+  },
+  "browser_baseline": {
+    "passed": 156,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Previous working tree before catalogue increment; synthetic Auth/PostgREST, 52 scenarios x 3 Chromium profiles. Historical regression, not new-module or live QA certification.",
+    "configuration": "garciloga-e2e.config.mjs"
+  },
+  "database": {
+    "command": "npm run test:database",
+    "exit_code": 0,
+    "passed_log_lines": 87,
+    "scope": "Eight local PGlite scripts with minimal dependent tables; no remote Supabase, GoTrue or PostgREST validation. 87 PASS log lines are not a count of all assertions.",
+    "log": "garciloga-database-final.log"
+  },
+  "unexecuted": [
+    "Supabase QA real authenticated multi-tenant E2E",
+    "Stripe Test remote Checkout/webhook/refund",
+    "Android native build in this executor (SDK 36 absent)",
+    "Android physical installation and TalkBack",
+    "Release APK signing and download of final binary",
+    "Manual screen-reader and approved visual-reference acceptance"
+  ],
+  "production_changes": false,
+  "stripe_live_changes": false,
+  "real_emails_sent": 0,
+  "zone_modified": false,
+  "artifacts": [
+    {
+      "name": "catalogue-1440-dark.png",
+      "bytes": 975362,
+      "sha256": "8a9174b238e55c0557a7adf7fade67c17c41a3a0f2cb6b5ee4840126eaccd91d"
+    },
+    {
+      "name": "catalogue-1440-light.png",
+      "bytes": 1018330,
+      "sha256": "fcacb9c49ecfa219896180d0ca7fe73e8fe062fe1199addb1e9e04cbed5cfbdf"
+    },
+    {
+      "name": "catalogue-320-dark.png",
+      "bytes": 852378,
+      "sha256": "9b5bfdfea5071f7ddd1cd910c4e88b066022a1e874fc5aa836af21cdc94bda42"
+    },
+    {
+      "name": "catalogue-320-light.png",
+      "bytes": 881070,
+      "sha256": "7e45ddd1133db1771ea10cedf07d29acb2ea15e56944ce05944029ac66423b2b"
+    },
+    {
+      "name": "catalogue-768-dark.png",
+      "bytes": 860404,
+      "sha256": "ff98b75047a3c431b9d7fb1be61dd34c44b601b4ff523d73a30472b5ad2eca45"
+    },
+    {
+      "name": "catalogue-768-light.png",
+      "bytes": 884527,
+      "sha256": "cd3370be95a60274a1f6305dfe9a1118afd130dc77118d7a6069e037292e6fd2"
+    },
+    {
+      "name": "detail-1440-dark.png",
+      "bytes": 627330,
+      "sha256": "d13f4f19c5c6aa640881c9774b97e3854e8513b304c9f23182b3271198200481"
+    },
+    {
+      "name": "detail-1440-light.png",
+      "bytes": 637171,
+      "sha256": "01b33a634b3f917b6a745197270cfe16cc3faf0ae30bd51d8f1e70f7647a0ffe"
+    },
+    {
+      "name": "detail-320-dark.png",
+      "bytes": 609075,
+      "sha256": "e9cf8655b25ad794de60121b4dc9f4a4fa13186eb31d00984e8dde39a0595dd5"
+    },
+    {
+      "name": "detail-320-light.png",
+      "bytes": 624969,
+      "sha256": "5c2017de00c8ed138f0e3dea9d50803018391a1647caae5ecb34fcb74a33c01b"
+    },
+    {
+      "name": "detail-768-dark.png",
+      "bytes": 653346,
+      "sha256": "421e079f074e734e7b3862e44560b7737571e0edb28d994f24ba41a66c1e96b7"
+    },
+    {
+      "name": "detail-768-light.png",
+      "bytes": 665312,
+      "sha256": "acb7f3ede43a2b9c9651bcbc6e8c56bd8f70de5250f8ceefe33ea54524c12f26"
+    },
+    {
+      "name": "e2e.json",
+      "bytes": 166054,
+      "sha256": "8bf34758c3fed3ec68597a733b5fd22f8d2229b31aa96f3b79bc822a83995bb5"
+    },
+    {
+      "name": "final-e2e.json",
+      "bytes": 191819,
+      "sha256": "ec2b45a9dd9c02d1ea4e085ab58082d167f7a2014b093ab7ebd7e26c20160ee9"
+    },
+    {
+      "name": "garciloga-a11y-certified.log",
+      "bytes": 4974,
+      "sha256": "ad4ee14d91fb1c9d339fb9251b3e03ad8294ee5b93976d724fa4dfee0eb183bc"
+    },
+    {
+      "name": "garciloga-a11y-final.log",
+      "bytes": 7442,
+      "sha256": "e52bc8e322b5ffac34a652c11f6bf5059b264ac87e10b486c0bafc84f7835014"
+    },
+    {
+      "name": "garciloga-a11y-server.log",
+      "bytes": 153,
+      "sha256": "2cbe86993a392091bc6e7c4dd0e65f12d2dcbc7e15bfafe53cb0ac1048e532d5"
+    },
+    {
+      "name": "garciloga-a11y.log",
+      "bytes": 1420,
+      "sha256": "01d2655a9975d8b768b500b63bb88828e6f3a24fbb0c85a803577a001ddeedc3"
+    },
+    {
+      "name": "garciloga-a11y.mjs",
+      "bytes": 1976,
+      "sha256": "8a2a4cdfe002abe1f4a6982da206bc312fbc9877827118c67850eaa083c7ec55"
+    },
+    {
+      "name": "garciloga-axe-install.log",
+      "bytes": 26,
+      "sha256": "c877adcb16480b531322dda56b519216e6c9945dbf255000c47c2e9657593e52"
+    },
+    {
+      "name": "garciloga-build-final.log",
+      "bytes": 11185,
+      "sha256": "2393d0617881d94fe46bc5a008fabd40983f3f1f107f5696d375fa3883246a90"
+    },
+    {
+      "name": "garciloga-build.log",
+      "bytes": 1336,
+      "sha256": "98a49f8413a6f9d846583c0f8c0246f41b9103a52addf9e6e4f96864769fb361"
+    },
+    {
+      "name": "garciloga-database-final.log",
+      "bytes": 7235,
+      "sha256": "341eefff4821c0ec377160e0104deb64f5e79318bb7a5c193e223a88461f6067"
+    },
+    {
+      "name": "garciloga-database.log",
+      "bytes": 7027,
+      "sha256": "500448f68b0693be860afb27db35fd7871d83dd962941145b641b6fc92a2629a"
+    },
+    {
+      "name": "garciloga-download-direct.log",
+      "bytes": 473,
+      "sha256": "72713c5281d688e142c3c0950d42fd665963fe1722f45d4b18dddc0f871dea6a"
+    },
+    {
+      "name": "garciloga-e2e.config.mjs",
+      "bytes": 953,
+      "sha256": "7fd4a3e7ea21809b246feab207e5e114b22f9a37de25253ee55ce7e500147a08"
+    },
+    {
+      "name": "garciloga-e2e.log",
+      "bytes": 19127,
+      "sha256": "d95a9f76c3f8a0cda1da3f8f47ec10fe26e5d23564fa9ae51ea19ea44a82282d"
+    },
+    {
+      "name": "garciloga-final-e2e.config.mjs",
+      "bytes": 979,
+      "sha256": "174f0dbcc3a12b5f3794511065150956009395524d1186b13f2ef60efd9289a1"
+    },
+    {
+      "name": "garciloga-final-e2e.log",
+      "bytes": 22299,
+      "sha256": "cd1e94cbdc9b875f586b65faf463e5b3f85f97405a8a53f13d905eb98d18ad91"
+    },
+    {
+      "name": "garciloga-final-typecheck.log",
+      "bytes": 49,
+      "sha256": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125"
+    },
+    {
+      "name": "garciloga-final-unit.log",
+      "bytes": 139133,
+      "sha256": "6fef76c120b1de390abe5b9ff659f87f0967331560b130223ec7dd9bd0e35660"
+    },
+    {
+      "name": "garciloga-focused-final.log",
+      "bytes": 221,
+      "sha256": "743fb15ac14d199e132b54bb29951b41aaead542ee9441015f155e7da01367ad"
+    },
+    {
+      "name": "garciloga-focused.log",
+      "bytes": 221,
+      "sha256": "5ee24661b0b9ff34162140e207ac2245751f655f7bfe906d0208196b8419531a"
+    },
+    {
+      "name": "garciloga-import-direct.log",
+      "bytes": 928,
+      "sha256": "09d74f1aa82b747c0bff23350b1eb09a785843b6ab517026dcd175a5e8bbb690"
+    },
+    {
+      "name": "garciloga-localization-direct.log",
+      "bytes": 4145,
+      "sha256": "b35e24cb41edf3486f1a194dc88c2e8dee99a011dad289269635b0972f6edfea"
+    },
+    {
+      "name": "garciloga-localization-final.log",
+      "bytes": 711,
+      "sha256": "3e0847c3efc871501c8b302b96014dd7b010a10e4a7ba1ac897f2be2b77d9a6f"
+    },
+    {
+      "name": "garciloga-localization-generate.log",
+      "bytes": 990,
+      "sha256": "5dcdce7103e244fa5a50253cd759a9fe08dcabede0a09bbaef083d40f796a99a"
+    },
+    {
+      "name": "garciloga-localization-search.log",
+      "bytes": 711,
+      "sha256": "102bff9c4eb2e764aeef4ff28899396ea69dfda1400c0b32b7e730b776466da6"
+    },
+    {
+      "name": "garciloga-npm-ci.log",
+      "bytes": 233,
+      "sha256": "40a3a4e82849e7289bc9b69d9e9c525ad93ed2046b1baae095dd34dd2096a21a"
+    },
+    {
+      "name": "garciloga-programs-e2e.config.mjs",
+      "bytes": 938,
+      "sha256": "be268cae9ad8f01cac439112b0c9008fef47f12d0401e32825c52c6848b6275a"
+    },
+    {
+      "name": "garciloga-programs-e2e.log",
+      "bytes": 4357,
+      "sha256": "3906bc63aecd40873de79aa53b9a7723968830d55b80d388a6118bab829118b0"
+    },
+    {
+      "name": "garciloga-rv4-direct.log",
+      "bytes": 1773,
+      "sha256": "44825ddf622c02ff2035ed08760cc04514b1034843e4cb69bbd3e9493611ef11"
+    },
+    {
+      "name": "garciloga-rv4-failure.log",
+      "bytes": 446,
+      "sha256": "042ee1329d0a518e00ea31a089b39a3df986bb755114e324b3da96b09e906302"
+    },
+    {
+      "name": "garciloga-rv4-network.log",
+      "bytes": 754,
+      "sha256": "31b8c719f01ba89906d6911b2b17eef753f9c19abb0c7fae7c0ba19b3892041e"
+    },
+    {
+      "name": "garciloga-search-tests.log",
+      "bytes": 278,
+      "sha256": "9502d0d6dc331e9ad960fa639467b649c696fd269d1114497d7e2e8d78b5ccae"
+    },
+    {
+      "name": "garciloga-tests-baseline.log",
+      "bytes": 12475,
+      "sha256": "b7999548a846af86332b0524b28e7f726b0587a42b842847888217e4fedccee6"
+    },
+    {
+      "name": "garciloga-tests-certified.log",
+      "bytes": 138864,
+      "sha256": "4220e0c56cb192ac090a2f2de0ed303baa18cc3bfb4e3845fe39c9461e7a2e88"
+    },
+    {
+      "name": "garciloga-tests-final.log",
+      "bytes": 109337,
+      "sha256": "372491ed58a193c6c89041a67ceffd4d77d2751aed0e6cdf7eef0a9bd4836b10"
+    },
+    {
+      "name": "garciloga-tests-isolated.log",
+      "bytes": 140592,
+      "sha256": "bc962488d31d91f98e7bbe5b03868d9ef545dd8f1ab474462710ea0c2b4a7afc"
+    },
+    {
+      "name": "garciloga-tests-search-final.log",
+      "bytes": 139028,
+      "sha256": "055daa8f5a44127b5aa1cf6b576aa5c8dcdba6408a5174c3fc95575abd25d040"
+    },
+    {
+      "name": "garciloga-typecheck-baseline.log",
+      "bytes": 49,
+      "sha256": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125"
+    },
+    {
+      "name": "garciloga-typecheck-final.log",
+      "bytes": 49,
+      "sha256": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125"
+    },
+    {
+      "name": "garciloga-typecheck-search-final.log",
+      "bytes": 49,
+      "sha256": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125"
+    },
+    {
+      "name": "garciloga-zone-only-files.txt",
+      "bytes": 10589,
+      "sha256": "ac6f6443d60b8b61df5203c45339c488971371526c94eadc240db02719544eb0"
+    },
+    {
+      "name": "github-snapshot.json",
+      "bytes": 4486,
+      "sha256": "e573bda7118c8c0c63cdf965e1910a87692373a58c110815a179ff8a7befc3ed"
+    },
+    {
+      "name": "production-readonly.json",
+      "bytes": 321,
+      "sha256": "69124f2fc2697a8d2039dc85de2817c7deeceb9ab4d567e07278deb7e0df6613"
+    },
+    {
+      "name": "programs-axe.json",
+      "bytes": 10036,
+      "sha256": "7557db1302f538be342a523bbf5c0af3222fea96811ff7002e0fb04b014d05dd"
+    },
+    {
+      "name": "programs-e2e.json",
+      "bytes": 28446,
+      "sha256": "28aeddefba5356ac13e1177f7541c2b1755383d9df1b645c3f0f7c36e967bc33"
+    },
+    {
+      "name": "qa-roles-real-postgres.json",
+      "bytes": 4531,
+      "sha256": "42c1cfcb63cdcd6e86a9303856323be6e28db3d99b7afcc9accd3091dc59fc74"
+    }
+  ],
+  "browser_final": {
+    "passed": 180,
+    "failed": 0,
+    "skipped": 0,
+    "code_commit": "69b8e9d33b207bd7696e0c4ab3742668a513eae1",
+    "configuration": "garciloga-final-e2e.config.mjs",
+    "scope": "60 scenarios repeated on desktop Chromium, Pixel 7 emulation and tablet Chromium. Includes existing 52 and new 8. Uses synthetic Auth/PostgREST, not remote QA or physical devices.",
+    "log": "garciloga-final-e2e.log"
+  },
+  "accessibility": {
+    "code_commit": "69b8e9d33b207bd7696e0c4ab3742668a513eae1",
+    "engine": "axe-core 4.11.1 on Chromium",
+    "scans": 12,
+    "widths": [
+      320,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "paths": [
+      "/programas",
+      "/programas/customer_success"
+    ],
+    "violations": 0,
+    "horizontal_overflows": 0,
+    "incomplete_rules": [
+      "color-contrast"
+    ],
+    "manual_screen_reader": "not_executed",
+    "visual_reference_acceptance": "not_executed",
+    "artifact": "programs-axe.json"
+  },
+  "qa_real_postgres": {
+    "project": "garciloga-qa",
+    "passed": 35,
+    "failed": 0,
+    "script_sha256": "f3b67ade35e3927d7596e9ed65e18b925004784c937d11f7246b3fc5c2cfcf94",
+    "cleanup_verified": {
+      "synthetic_users_remaining": 0,
+      "synthetic_organizations_remaining": 0
+    },
+    "scope": "Actual remote PostgreSQL in QA; claims and rows synthetic, entire block rolled back by deliberate E2E_RESULT exception. Not GoTrue/browser E2E.",
+    "artifact": "qa-roles-real-postgres.json"
+  },
+  "stripe_access": {
+    "test_connection_available": false,
+    "only_live_account_exposed": true,
+    "account_specific_operations_performed": false
+  },
+  "react_review": {
+    "result": "PASS for changed scope",
+    "notes": [
+      "Server GET search and public curriculum index stay on server; no new client data fetch or mutation",
+      "Current catalogue and content are reused rather than creating parallel cards",
+      "Labels, landmarks, native keyboard submit, stable level anchors and unique language IDs checked",
+      "React escapes query and metadata; no dangerouslySetInnerHTML added",
+      "No new dependency or client bundle added to application"
+    ]
+  },
+  "last_main_recheck": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "validation_branch_vercel_deployments": 0
+}

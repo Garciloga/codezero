@@ -1,0 +1,134 @@
+{
+  "reviewed_on": "2026-10-23",
+  "main_sha": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "prs": [
+    {
+      "pr": 198,
+      "url": "https://github.com/Garciloga/codezero/pull/198",
+      "state": "open",
+      "merged": false,
+      "base": "feat/ux-unified-navigation-20261022",
+      "head": "feat/ux-first-visit-20261022",
+      "head_sha": "68d57288446773677458f434df0655d585adfa11",
+      "merge_commit_sha": "ef09c4caf28acc633e90fbb46f9eb2e218213a9e",
+      "comparison_to_main": {
+        "status": "ahead",
+        "main_only": 323,
+        "source_only": 0,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    },
+    {
+      "pr": 141,
+      "url": "https://github.com/Garciloga/codezero/pull/141",
+      "state": "open",
+      "merged": false,
+      "base": "deploy/garciloga-visual-preview-20261016",
+      "head": "draft/portal-discovery-responsive-20261019",
+      "head_sha": "7d830e6aaa3f8da9d947713eae0467ee9c455be1",
+      "merge_commit_sha": "1e219c6ea4a0b87a3c6490da59b141b6a72dc1cb",
+      "comparison_to_main": {
+        "status": "diverged",
+        "main_only": 400,
+        "source_only": 47,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    },
+    {
+      "pr": 220,
+      "url": "https://github.com/Garciloga/codezero/pull/220",
+      "state": "closed",
+      "merged": true,
+      "base": "main",
+      "head": "feat/mobile-adaptive-workspace-20261023",
+      "head_sha": "f941ed85a3af168a5296284dcab85721c19e7dba",
+      "merge_commit_sha": "8c6bc6e22454aba98fb63a738886bf414d274fa0",
+      "comparison_to_main": {
+        "status": "ahead",
+        "main_only": 27,
+        "source_only": 0,
+        "connector_file_limit": null
+      }
+    },
+    {
+      "pr": 142,
+      "url": "https://github.com/Garciloga/codezero/pull/142",
+      "state": "open",
+      "merged": false,
+      "base": "deploy/garciloga-visual-preview-20261016",
+      "head": "draft/f6-experience-operations-20261019",
+      "head_sha": "c388a9c53020aadf9a81172f65e3d733a2e68232",
+      "merge_commit_sha": "cc113a0ec91b643017f58e3b0a2118ed9db02ccc",
+      "comparison_to_main": {
+        "status": "diverged",
+        "main_only": 400,
+        "source_only": 105,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    },
+    {
+      "pr": 144,
+      "url": "https://github.com/Garciloga/codezero/pull/144",
+      "state": "open",
+      "merged": false,
+      "base": "qa/enterprise-integrated-20261016",
+      "head": "codex/enterprise-core-lifecycle-20261020",
+      "head_sha": "babee20940fb6601b5815686493dd46d053da7e8",
+      "merge_commit_sha": "19bd15f8d873917690a9fee57cb97c4923f7c914",
+      "comparison_to_main": {
+        "status": "diverged",
+        "main_only": 400,
+        "source_only": 115,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    },
+    {
+      "pr": 76,
+      "url": "https://github.com/Garciloga/codezero/pull/76",
+      "state": "open",
+      "merged": false,
+      "base": "main",
+      "head": "release/zona-de-abordaje-20261013",
+      "head_sha": "c88bb9eae10de97f305686fafb8069895510ca9a",
+      "merge_commit_sha": null,
+      "comparison_to_main": {
+        "status": "diverged",
+        "main_only": 400,
+        "source_only": 494,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    },
+    {
+      "pr": 214,
+      "url": "https://github.com/Garciloga/codezero/pull/214",
+      "state": "open",
+      "merged": false,
+      "base": "main",
+      "head": "feat/stripe-usd-controlled-checkout-20261022",
+      "head_sha": "84d81e7d94096d3e41f360813f98ec203bcf614e",
+      "merge_commit_sha": null,
+      "comparison_to_main": {
+        "status": "diverged",
+        "main_only": 235,
+        "source_only": 6,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    },
+    {
+      "pr": 202,
+      "url": "https://github.com/Garciloga/codezero/pull/202",
+      "state": "open",
+      "merged": false,
+      "base": "main",
+      "head": "feat/future-skillproof-gps-impact-import-20261022",
+      "head_sha": "652853bbb52fbb1f6e2b5c343b8407de3b06d7e5",
+      "merge_commit_sha": "8009cb8552a6609b0561c6a57f7ee17ff37adf9b",
+      "comparison_to_main": {
+        "status": "diverged",
+        "main_only": 353,
+        "source_only": 1,
+        "connector_file_limit": "300; comparación por archivo incompleta"
+      }
+    }
+  ]
+}

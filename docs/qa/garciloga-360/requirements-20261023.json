@@ -1,0 +1,1554 @@
+{
+  "review_date": "2026-10-23",
+  "repository": "Garciloga/codezero",
+  "baseline_main": "5d32b5ff7db984462839063bf32b60b30e4a2384",
+  "branch": "work/garciloga-360-validation-20261023",
+  "methodology": {
+    "weights": "2 = funcionalidad/integración o prueba; 3 = seguridad, datos, permisos o transacción/proveedor de riesgo. Pesos definidos antes de calcular. No se asigna peso a abrir PR o escribir documentación.",
+    "formula": "100 * sum(weight where requirement completed AND verified) / sum(all requirement weights)",
+    "remaining": "100 - deployment_ready_percent",
+    "unknown": "null = N/D. Falta aceptación trazable de cada requisito del módulo. No convertir pruebas sintéticas, una revisión de código ni evidencia histórica en validación integral.",
+    "qa": "Se mantienen separadas pruebas unitarias, PostgreSQL local, navegador con proveedor sintético, QA real y dispositivo físico.",
+    "general": "N/D hasta cerrar evidencias por requisito; ponderar por suma de pesos de todos los módulos, nunca promedio arbitrario."
+  },
+  "modules": [
+    {
+      "id": "01",
+      "name": "Recorrido guiado",
+      "reference_pr": 198,
+      "source": "app/components/first-visit-guide.tsx",
+      "last_completed": "Código de #198 contenido en main; pruebas estáticas y de shell no certifican el recorrido autenticado.",
+      "next_action": "Probar primera visita, omitir, finalizar y reabrir con dos usuarios y cuatro idiomas en QA.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 12,
+      "total_requirements": 12,
+      "total_weight": 24,
+      "requirements": [
+        {
+          "id": "01-01",
+          "requirement": "Integrar versión actual",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-02",
+          "requirement": "Compatibilidad de navegación",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-03",
+          "requirement": "Presentación inicial",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-04",
+          "requirement": "Omisión",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-05",
+          "requirement": "Finalización",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-06",
+          "requirement": "Reapertura",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-07",
+          "requirement": "Preferencias independientes por usuario",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-08",
+          "requirement": "ES EN PT FR",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-09",
+          "requirement": "Escritorio tablet Android",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-10",
+          "requirement": "Compilación",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-11",
+          "requirement": "Pruebas funcionales",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "01-12",
+          "requirement": "Validación autenticada",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "name": "Buscador avanzado",
+      "reference_pr": 141,
+      "source": "app/(public)/programas/page.tsx",
+      "last_completed": "Filtro de #141 recuperado sin cambios; formulario GET sobre tarjetas actuales; enlaces a los 15 niveles.",
+      "next_action": "Cerrar pruebas de navegador del buscador y revisión de lector de pantalla; certificar SHA final.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 12,
+      "total_requirements": 12,
+      "total_weight": 25,
+      "requirements": [
+        {
+          "id": "02-01",
+          "requirement": "Integración con catálogo actual",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-02",
+          "requirement": "No duplicar funcionalidades",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-03",
+          "requirement": "Buscar por nombre",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-04",
+          "requirement": "Buscar por puesto",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-05",
+          "requirement": "Buscar por contenido",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-06",
+          "requirement": "Navegación a niveles",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-07",
+          "requirement": "Responsive",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-08",
+          "requirement": "Accesibilidad",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-09",
+          "requirement": "Teclado",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-10",
+          "requirement": "Lectores de pantalla",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-11",
+          "requirement": "Regresión visual",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "02-12",
+          "requirement": "Regresión funcional",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "name": "APK Android",
+      "reference_pr": 220,
+      "source": "mobile/android/app/build.gradle.kts",
+      "last_completed": "1.2.0 versionCode 9 en main; descarga existente ampliada con metadatos y bloqueo debug comercial. No APK nuevo compilado en este ciclo.",
+      "next_action": "Preparar SDK 36, ejecutar lintDebug y assembleRelease, firmar con clave autorizada y completar registro físico; configurar descarga solo tras verificar archivo.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 12,
+      "total_requirements": 12,
+      "total_weight": 27,
+      "requirements": [
+        {
+          "id": "03-01",
+          "requirement": "Estado real código Android",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-02",
+          "requirement": "Correcciones nativas pendientes",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-03",
+          "requirement": "Márgenes y barras y navegación",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-04",
+          "requirement": "Compatibilidad web",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-05",
+          "requirement": "Compilar APK 1.2.0",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-06",
+          "requirement": "Instalar Android físico",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-07",
+          "requirement": "Verificar firma",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-08",
+          "requirement": "Verificar integridad",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-09",
+          "requirement": "Preparar distribuible",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-10",
+          "requirement": "Descarga en página oficial",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-11",
+          "requirement": "Mostrar versión fecha tamaño hash",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "03-12",
+          "requirement": "No presentar debug como comercial",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "name": "Centro móvil",
+      "reference_pr": 220,
+      "source": "lib/mobile-capabilities.ts",
+      "last_completed": "Código #220 contenido en main. Capacidades distinguen local/existing/blocked; FCM APNs y dispositivos siguen pendientes.",
+      "next_action": "Aplicar matriz M1-M12 en QA real y teléfonos; comprobar flags OFF y consentimientos sin activar proveedores.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 19,
+      "total_requirements": 19,
+      "total_weight": 42,
+      "requirements": [
+        {
+          "id": "04-01",
+          "requirement": "Centro móvil personalizado",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-02",
+          "requirement": "Adaptive Workspace",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-03",
+          "requirement": "Preferencias de visualización",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-04",
+          "requirement": "Offline seguro",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-05",
+          "requirement": "Sincronización cifrada",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-06",
+          "requirement": "Notificaciones locales",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-07",
+          "requirement": "Notificaciones push",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-08",
+          "requirement": "Captura cámara",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-09",
+          "requirement": "Audio",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-10",
+          "requirement": "Video",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-11",
+          "requirement": "QR",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-12",
+          "requirement": "Widgets",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-13",
+          "requirement": "Accesos rápidos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-14",
+          "requirement": "Recordatorios estudio",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-15",
+          "requirement": "Biometría opcional",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-16",
+          "requirement": "Compartir",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-17",
+          "requirement": "Calendario",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-18",
+          "requirement": "Permisos y privacidad",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "04-19",
+          "requirement": "Oscuro claro",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "name": "Centro de operaciones",
+      "reference_pr": 142,
+      "source": "app/internal",
+      "last_completed": "Existe centro en main; #142 divergente, requiere comparación por incrementos. No heredar certificación de otras SHA.",
+      "next_action": "Comparar archivos de #142 con main; recuperar solo diferencias necesarias y probar lectura y POST entre dos organizaciones.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 12,
+      "total_requirements": 12,
+      "total_weight": 28,
+      "requirements": [
+        {
+          "id": "05-01",
+          "requirement": "Integrar centro existente",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-02",
+          "requirement": "Acceso por rol",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-03",
+          "requirement": "Permisos servidor",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-04",
+          "requirement": "Paginación",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-05",
+          "requirement": "Visualización colaboradores",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-06",
+          "requirement": "Gestión accesos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-07",
+          "requirement": "Revocación accesos",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-08",
+          "requirement": "Aislamiento organizaciones",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-09",
+          "requirement": "Errores y recuperación",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-10",
+          "requirement": "Móvil",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-11",
+          "requirement": "Seguridad",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "05-12",
+          "requirement": "E2E autenticadas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "name": "Gestión empleados",
+      "reference_pr": 144,
+      "source": "lib/company-departures-server.ts",
+      "last_completed": "Main tiene ciclo de vida y políticas; #144 contiene evidencia histórica, no certificación de este árbol.",
+      "next_action": "Conciliar RPC y migraciones de #144 frente a main; ejecutar concurrencia y baja/reactivación navegador a API a QA con dos empresas.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 14,
+      "total_requirements": 14,
+      "total_weight": 34,
+      "requirements": [
+        {
+          "id": "06-01",
+          "requirement": "Altas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-02",
+          "requirement": "Bajas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-03",
+          "requirement": "Reactivaciones",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-04",
+          "requirement": "Motivos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-05",
+          "requirement": "Historial administrativo",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-06",
+          "requirement": "Permisos heredados",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-07",
+          "requirement": "Protección último propietario",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-08",
+          "requirement": "Reasignaciones",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-09",
+          "requirement": "Cupos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-10",
+          "requirement": "Auditoría",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-11",
+          "requirement": "Aislamiento multiempresa",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-12",
+          "requirement": "Permisos al reactivar",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-13",
+          "requirement": "Compilación",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "06-14",
+          "requirement": "E2E",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "name": "Soporte avisos y BI",
+      "reference_pr": 76,
+      "source": "lib/business-intelligence",
+      "last_completed": "Main tiene servicios y pruebas SQL. Zona #76 conserva 239 rutas de archivo ausentes; presencia no demuestra incremento faltante ni compatibilidad.",
+      "next_action": "Clasificar las 239 rutas de Zona por reemplazadas, faltantes o descartadas y portar primero soporte con sus dependencias; jamás fusionar todo el árbol antiguo.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 23,
+      "total_requirements": 23,
+      "total_weight": 53,
+      "requirements": [
+        {
+          "id": "07-01",
+          "requirement": "Tickets",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-02",
+          "requirement": "Seguimiento",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-03",
+          "requirement": "Capturas privadas",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-04",
+          "requirement": "Adjuntos privados",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-05",
+          "requirement": "Módulos afectados",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-06",
+          "requirement": "Bandeja operativa",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-07",
+          "requirement": "SLA",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-08",
+          "requirement": "Preferencias comunicaciones",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-09",
+          "requirement": "Cola envío",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-10",
+          "requirement": "Plantillas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-11",
+          "requirement": "Límites",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-12",
+          "requirement": "Deduplicación",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-13",
+          "requirement": "Protección información",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-14",
+          "requirement": "Pruebas sin envío",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-15",
+          "requirement": "Activación controlada proveedor",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-16",
+          "requirement": "Dashboard empresarial",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-17",
+          "requirement": "Indicadores académicos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-18",
+          "requirement": "Indicadores operativos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-19",
+          "requirement": "Métricas verificables",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-20",
+          "requirement": "Protección organización",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-21",
+          "requirement": "Actualización datos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-22",
+          "requirement": "Validar permisos",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "07-23",
+          "requirement": "Conciliar Zona con main sin sobrescribir",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "name": "Pagos USD",
+      "reference_pr": 214,
+      "source": "lib/billing-currency.ts",
+      "last_completed": "Main ya tiene implementación MXN/USD mensual con referencia autorizada documentada; #214 es otra rama divergente, no se integra ciegamente.",
+      "next_action": "Validar precios y fiscalidad vigentes con propietario; usar solo cuenta Stripe Test identificada para checkout webhook cancelación y devolución.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 13,
+      "total_requirements": 13,
+      "total_weight": 33,
+      "requirements": [
+        {
+          "id": "08-01",
+          "requirement": "MXN predeterminado",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-02",
+          "requirement": "Selección USD",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-03",
+          "requirement": "Importes exactos",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-04",
+          "requirement": "Price IDs",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-05",
+          "requirement": "Stripe Checkout",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-06",
+          "requirement": "Webhooks",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-07",
+          "requirement": "Impuestos e IVA",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-08",
+          "requirement": "CFDI",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-09",
+          "requirement": "Conciliación multimoneda",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-10",
+          "requirement": "Cancelaciones",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-11",
+          "requirement": "Devoluciones",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-12",
+          "requirement": "Stripe Test",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "08-13",
+          "requirement": "Stripe Live intacto",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "name": "SkillProof y Career GPS",
+      "reference_pr": 202,
+      "source": "lib/differentiators-core.mjs",
+      "last_completed": "Main usa motor y pantallas diferentes de lib/future-modules de #202; no se duplicó el motor.",
+      "next_action": "Trazar evidencia a persistencia y revisión/revocación, comprobar dos empresas y probar panel y recomendaciones con sesión QA real.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 17,
+      "total_requirements": 17,
+      "total_weight": 38,
+      "requirements": [
+        {
+          "id": "09-01",
+          "requirement": "Evidencias verificables",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-02",
+          "requirement": "Revisión humana",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-03",
+          "requirement": "Duplicados",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-04",
+          "requirement": "Multiempresa",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-05",
+          "requirement": "Historial",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-06",
+          "requirement": "Revocación",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-07",
+          "requirement": "APIs seguras",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-08",
+          "requirement": "Interfaz",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-09",
+          "requirement": "Persistencia",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-10",
+          "requirement": "Diagnóstico habilidades",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-11",
+          "requirement": "Brechas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-12",
+          "requirement": "Recomendaciones formativas",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-13",
+          "requirement": "Rutas crecimiento",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-14",
+          "requirement": "Explicar resultados",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-15",
+          "requirement": "Competencias verificadas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-16",
+          "requirement": "Dashboard",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "09-17",
+          "requirement": "No certificados simulados ni decisiones laborales automáticas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "Importación masiva",
+      "reference_pr": 202,
+      "source": "lib/team-import.ts",
+      "last_completed": "Existe importación y staging/RPC en main. Corregida ambigüedad de columnas; no se añadió el preview puro duplicado de #202.",
+      "next_action": "Ejecutar CSV y XLSX por HTTP con dos empresas, roles no permitidos, duplicados, error transaccional y replay; verificar auditoría y resultados sin enviar correos.",
+      "development_percent": null,
+      "qa_percent": null,
+      "deployment_ready_percent": null,
+      "remaining_percent": null,
+      "accepted_requirements": null,
+      "pending_certification": 14,
+      "total_requirements": 14,
+      "total_weight": 37,
+      "requirements": [
+        {
+          "id": "10-01",
+          "requirement": "Excel CSV",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-02",
+          "requirement": "Validar columnas",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-03",
+          "requirement": "Duplicados",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-04",
+          "requirement": "Prevenir fórmulas peligrosas",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-05",
+          "requirement": "Vista previa",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-06",
+          "requirement": "Validar empresa",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-07",
+          "requirement": "Validar roles",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-08",
+          "requirement": "Escritura transaccional",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-09",
+          "requirement": "Registro errores",
+          "weight": 2,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-10",
+          "requirement": "Reintentos controlados",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-11",
+          "requirement": "RLS",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-12",
+          "requirement": "Auditoría",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-13",
+          "requirement": "Confirmación resultados",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        },
+        {
+          "id": "10-14",
+          "requirement": "Pruebas multiempresa",
+          "weight": 3,
+          "development": "not_fully_verified",
+          "qa": "not_fully_verified",
+          "deployment": "not_fully_verified",
+          "evidence": []
+        }
+      ]
+    }
+  ],
+  "verified_increments": [
+    {
+      "name": "Filtro de búsqueda recuperado sin cambios y conectado al catálogo actual, con navegación a quince niveles",
+      "commits": [
+        "52a7551af508f289734ec4a4919eeba05864bd1c",
+        "fdaaa95d2ab7f722eeb573f4e2b17c6f8ee13b41"
+      ],
+      "source_blob": "f05bc61c021d70d819e60bb16418d627e4669f1c",
+      "avoid_repeat": "No volver a copiar las tarjetas de #141 ni duplicar el catálogo; conservar formulario GET actual."
+    },
+    {
+      "name": "Rechazo de columnas de importación ambiguas",
+      "commit": "4a0044516bc2575d1c00d2c649f861718bdedaac",
+      "evidence": "Cinco tests de hardening aprobados; E2E real del staging aún pendiente."
+    },
+    {
+      "name": "Contrato de metadatos Android y exclusión de debug comercial",
+      "commit": "4a0044516bc2575d1c00d2c649f861718bdedaac",
+      "evidence": "Cinco tests de distribución y estado cerrado en navegador; no verifica un APK remoto real."
+    },
+    {
+      "name": "ID público del selector de idioma independiente del shell",
+      "commit": "69b8e9d33b207bd7696e0c4ab3742668a513eae1",
+      "evidence": "Comprobación de unicidad añadida al navegador; reauditoría axe no presenta duplicate-id-aria ni form-field-multiple-labels."
+    }
+  ]
+}

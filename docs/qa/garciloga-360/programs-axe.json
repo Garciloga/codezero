@@ -1,0 +1,434 @@
+{
+  "scope": "Chromium with synthetic Auth/PostgREST; forced light/dark appearance; screenshots are new evidence, not an approved visual baseline",
+  "results": [
+    {
+      "width": 320,
+      "theme": "light",
+      "path": "/programas",
+      "overflow": false,
+      "passes": 29,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".public-auth > .btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              "h1"
+            ],
+            [
+              ".editorial-lead"
+            ],
+            [
+              ".accent.btn[href$=\"ruta\"]"
+            ],
+            [
+              ".secondary.btn[href$=\"como-funciona\"]"
+            ],
+            [
+              ".editorial-hero > .editorial-disclaimer"
+            ],
+            [
+              "button"
+            ],
+            [
+              ".accent.btn[href=\"/login?modo=registro\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "path": "/programas/customer_success",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              "a[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              ".accent"
+            ],
+            [
+              ".program-catalog-cta > .btn"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "path": "/programas",
+      "overflow": false,
+      "passes": 29,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".public-auth > .btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              "h1"
+            ],
+            [
+              ".editorial-lead"
+            ],
+            [
+              ".accent.btn[href$=\"ruta\"]"
+            ],
+            [
+              ".editorial-hero > .editorial-disclaimer"
+            ],
+            [
+              "button"
+            ],
+            [
+              ".accent.btn[href=\"/login?modo=registro\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "path": "/programas/customer_success",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              "a[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              ".accent"
+            ],
+            [
+              ".program-catalog-cta > .btn"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "path": "/programas",
+      "overflow": false,
+      "passes": 29,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".public-auth > .btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              "h1"
+            ],
+            [
+              ".editorial-lead"
+            ],
+            [
+              ".accent.btn[href$=\"ruta\"]"
+            ],
+            [
+              ".secondary.btn[href$=\"como-funciona\"]"
+            ],
+            [
+              ".editorial-hero > .editorial-disclaimer"
+            ],
+            [
+              "button"
+            ],
+            [
+              ".accent.btn[href=\"/login?modo=registro\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "path": "/programas/customer_success",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              "a[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              ".accent"
+            ],
+            [
+              ".program-catalog-cta > .btn"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "path": "/programas",
+      "overflow": false,
+      "passes": 29,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".public-auth > .btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              "h1"
+            ],
+            [
+              ".editorial-lead"
+            ],
+            [
+              ".accent.btn[href$=\"ruta\"]"
+            ],
+            [
+              ".editorial-hero > .editorial-disclaimer"
+            ],
+            [
+              "button"
+            ],
+            [
+              ".accent.btn[href=\"/login?modo=registro\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "path": "/programas/customer_success",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              "a[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".menu-chevron"
+            ],
+            [
+              ".accent"
+            ],
+            [
+              ".program-catalog-cta > .btn"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "path": "/programas",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".public-auth > .btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              "h1"
+            ],
+            [
+              ".editorial-lead"
+            ],
+            [
+              ".accent.btn[href$=\"ruta\"]"
+            ],
+            [
+              ".secondary.btn[href$=\"como-funciona\"]"
+            ],
+            [
+              ".editorial-hero > .editorial-disclaimer"
+            ],
+            [
+              "button"
+            ],
+            [
+              ".accent.btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              "span[translate=\"no\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "path": "/programas/customer_success",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".notification-bell > summary"
+            ],
+            [
+              "label[for=\"codezero-language\"]"
+            ],
+            [
+              "a[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".accent"
+            ],
+            [
+              ".program-catalog-cta > .btn"
+            ],
+            [
+              "span[translate=\"no\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "path": "/programas",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".public-auth > .btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              "h1"
+            ],
+            [
+              ".editorial-lead"
+            ],
+            [
+              ".accent.btn[href$=\"ruta\"]"
+            ],
+            [
+              ".editorial-hero > .editorial-disclaimer"
+            ],
+            [
+              "button"
+            ],
+            [
+              ".accent.btn[href=\"/login?modo=registro\"]"
+            ],
+            [
+              "span[translate=\"no\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "path": "/programas/customer_success",
+      "overflow": false,
+      "passes": 28,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "targets": [
+            [
+              ".notification-bell > summary"
+            ],
+            [
+              "label[for=\"codezero-language\"]"
+            ],
+            [
+              "a[href=\"/login?modo=registro\"]"
+            ],
+            [
+              ".accent"
+            ],
+            [
+              ".program-catalog-cta > .btn"
+            ],
+            [
+              "span[translate=\"no\"]"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
