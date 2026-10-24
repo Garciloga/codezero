@@ -87,7 +87,7 @@ try {
    assert.equal((await db.query('select company_learning_plan($1,null) plan',[id(5)])).rows[0].plan,null);
   }finally{await db.exec('rollback');}
  });
- await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.forward.sql','utf8'));
+ await db.exec(readFileSync('supabase/qa/migrations/20261024014723_company_member_lifecycle_integrated.sql','utf8'));
  const lifecycle=(target,action='reactivate',reason='Motivo de prueba',manager=null,actor=id(2))=>rpc('select change_company_member_state($1,$2,$3,$4,$5,$6)',[org,actor,target,action,reason,manager]);
  await check('reactivation revokes inherited grants and restores entitlement despite historical departure',async()=>{
   await db.query('update organization_memberships set can_brand=true where organization_id=$1 and user_id=$2',[org,id(5)]);
@@ -182,10 +182,10 @@ try {
   await lifecycle(id(5),'offboard');
  });
  await check('rollback restores exact prior behavior and migration can be reapplied',async()=>{
-  await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.rollback.sql','utf8'));
+  await db.exec(readFileSync('supabase/qa/rollback/20261024014723_company_member_lifecycle_integrated.sql','utf8'));
   assert.equal((await db.query("select to_regprocedure('change_company_member_state(uuid,uuid,uuid,text,text,uuid)') name")).rows[0].name,null);
   assert.equal((await db.query("select count(*) n from pg_trigger where tgname='company_reactivation_access_reset'")).rows[0].n,0);
-  await db.exec(readFileSync('supabase/qa/company_member_lifecycle_integrated.forward.sql','utf8'));
+  await db.exec(readFileSync('supabase/qa/migrations/20261024014723_company_member_lifecycle_integrated.sql','utf8'));
   await lifecycle(id(5));
   assert.equal((await one('select company_learning_plan($1,null) plan',[id(5)])).plan,'starter');
  });
