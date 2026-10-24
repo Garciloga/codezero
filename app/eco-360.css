@@ -39,3 +39,4 @@
 .eco .eco-editor{display:grid;gap:.5rem}
 .eco .eco-editor .btn{min-height:44px}
 .eco .eco-preview{min-height:6rem}
+.eco .eco-body a{text-decoration:underline;text-underline-offset:2px}
