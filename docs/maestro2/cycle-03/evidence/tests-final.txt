@@ -1,0 +1,1554 @@
+
+> codezero-saas@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ academic drafts are unpublished, progressive, with distinct cases and objectives (2.284353ms)
+✔ all capstones require human review and sound scoring criteria (0.231769ms)
+✔ ISO metadata tracks 2026 edition and protects certification boundaries (0.323077ms)
+✔ draft content cannot leak via public curriculum module references (0.182365ms)
+✔ seven newly found Coming soon modules are drafts with human checks and original cases (4.217327ms)
+✔ owner-only inspector enumerates and reviews all 12 drafts without public imports (0.59075ms)
+(node:12540) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/academic-microlearning.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cada puesto recibe temas propios, máximo tres y muestras existentes (1.411126ms)
+✔ prioriza pendientes, luego repaso sin afirmar dominio (0.219891ms)
+✔ resuelve el siguiente caso pendiente y no infla cobertura con duplicados (0.246392ms)
+✔ rechaza puestos y límites inválidos; recomendaciones no contienen notas (0.189456ms)
+(node:12547) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ palettes reject CSS injection, unexpected keys, arrays and incomplete hex values (1.889518ms)
+✔ readability warnings detect custom collisions and preserve user choices (0.610831ms)
+✔ profile photo normalization decodes, crops, strips metadata and caps dimensions (81.57218ms)
+✔ preset accent replaces custom button colors while retaining independent borders and selection (0.542838ms)
+✔ only unread work the user must act on is a task (0.817312ms)
+✔ due-soon first, then oldest; every notice lands in exactly one view (7.950844ms)
+✔ page reuses loadNotices instead of new sources (0.66307ms)
+✔ catalog: 3 core + 8 advanced labs, unique slug keys, well-formed tasks (1.606131ms)
+✔ advanced answers are consistent with their data (0.409718ms)
+✔ server grade: validates shape, unanswered counts as incorrect, never trusts a client score (1.193018ms)
+✔ progress summaries: personal and per company member (0.476158ms)
+✔ route and RPC contract: server grade, idempotent request id, no score from the client (0.360814ms)
+✔ player posts to the server and no longer grades in the browser (0.200522ms)
+(node:12588) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ advanced simulation has eight reasoning stages, branching and cumulative business consequences (2.153596ms)
+✔ business crises branch after earlier mistakes and critical commitments never grant readiness (0.276016ms)
+✔ short rationales, altered choices, extra steps and unfinished cases are rejected (0.583269ms)
+✔ all supported languages contain nine branching scenes with four public choices each (0.283928ms)
+✔ students never receive scoring weights and manager review is authoritative (0.688979ms)
+✔ awaiting human review cannot reduce or increase previously validated competency levels (0.902921ms)
+✔ modern fullscreen WebViews do not double-reserve Android status and navigation areas (0.73645ms)
+✔ older WebViews and offline panels keep safe fallback insets (0.869611ms)
+✔ navigation/system chrome distinguishes light public pages from green private headers (0.175034ms)
+✔ Native PR153 tools are integrated without reintroducing a 48px fixed toolbar (2.507249ms)
+✔ Launch shortcuts accept only whitelisted, HTTPS-local destinations (0.771212ms)
+✔ Official vector logos and localized tools are part of the unified PR (0.407684ms)
+✔ Android beta blocks HTTP, invalid certificates and permission prompts (1.402584ms)
+✔ Android enforces same-origin HTTPS and release cannot enable debugging (1.178236ms)
+✔ nothing is published before the store accounts exist (1.029151ms)
+✔ Android asset links use the Play signing fingerprint and package (0.775519ms)
+✔ iOS universal links exclude internal, admin and API routes (0.215324ms)
+✔ TWA config matches the web manifest and production host (0.39132ms)
+✔ ten owner-approved administrative categories map to nine scoped staff roles (2.196235ms)
+✔ financial view does not present corporate ISR as an applicable personal tax (0.32512ms)
+(node:12630) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/assessment-90day-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 90-day comparison needs two independently reviewed cases per period (3.559254ms)
+✔ fail-closed on tenant/user mix, reused scenario key and future sequence (0.568807ms)
+✔ one case, self review and missing independent cases are not evidence of weakness (0.505762ms)
+✔ draft has no new database, identity, payment, credential or API writes (0.451341ms)
+(node:12637) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ debrief is blocked for unfinished assessments and never claims a certified level (1.57229ms)
+✔ debrief grounds strengths and exploration paths in repeated, observable decisions (0.805344ms)
+✔ critical decisions trigger review, training needs, and no automatic role assignment (0.416853ms)
+✔ only the authenticated server yields feedback; client never imports grading engine (0.647426ms)
+(node:12644) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/assessment-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ five escalating challenge levels use a real decision chain and preserve clean initial state (1.836668ms)
+✔ bad choices create a different stage and critical errors cannot be averaged away (0.287153ms)
+✔ invalid rationale, long rationale and unknown options cannot register an attempt (0.407053ms)
+✔ every stage and alternative is localized in Spanish, English, Portuguese and French (3.128736ms)
+✔ owner-only advanced pilot remains guarded and cannot write directly to learner records (0.682489ms)
+(node:12651) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/advanced-assessment.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ report cannot be generated for an unfinished assessment or malformed stage (1.432169ms)
+✔ strong signals cite their decision stages but never claim verified competence or hiring fit (1.237796ms)
+✔ critical decisions lead to humane support, not denial or automatic low job fit (0.369227ms)
+✔ supported locales have the complete narrative contract, no silent Spanish fallback for known locale (0.264168ms)
+✔ final feedback is server gated and never affects intermediate assessment steps (0.357299ms)
+(node:12658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/assessment-variants.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ numeric question grades its saved private snapshot and never exposes the solution (5.174129ms)
+(node:12665) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/auth-invitation-error.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ classifies provider email-rate throttling without exposing raw messages (0.788038ms)
+✔ owner creation and invitation surface explicit HTTP 429, with no email retry (0.653074ms)
+✔ fixed 19.60 conversion rounds per unit in integer cents (1.527332ms)
+✔ currency is strict and legacy requests keep MXN (0.291139ms)
+✔ USD needs explicit activation and unambiguous price bindings (5.549393ms)
+✔ USD seat prices retain currency, amount and licensed monthly validation (8.146909ms)
+✔ USD renewal preserves the authorized original price in both phases (152.146965ms)
+✔ a missing interval means monthly and anything unknown is rejected (0.870993ms)
+✔ annual stays dormant until both annual prices exist (0.150748ms)
+✔ webhook map resolves monthly and annual prices to the same plan and skips unset ones (0.891564ms)
+(node:12715) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/bounded-form.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ form byte limit rejects an oversized body even with a forged length header (66.466669ms)
+✔ the polish layer is the last app-wide sheet globals.css imports (5.887223ms)
+✔ only transform and box-shadow animate, and reveals never start transparent (0.574907ms)
+✔ colours derive from Vivo tokens; the only literals are light, shade and the approved logo colours (5.253778ms)
+✔ the approved isotype is used for the mark, the app icons and the hero watermark (1.18777ms)
+✔ the public footer carries the logotype and every legal and contact link, translated (56.188838ms)
+✔ el posicionamiento Workforce Development figura en las descripciones institucionales (1.403846ms)
+✔ Contacto publica únicamente canales institucionales (0.368035ms)
+✔ chart has an alternate complete daily table bound to chosen measure (0.964964ms)
+✔ accessible tables expose captions and row/column headers (0.383889ms)
+✔ alternate table only sees sanitized summary, not raw observations (0.249156ms)
+✔ BI prevents numeric snapshot deltas when either cutoff is stale (0.82932ms)
+✔ dashboard explains unavailable comparison and distinguishes pesos from centavos (0.153792ms)
+✔ executive CSV/XLSX output includes 17 columns with prior period provenance (0.128243ms)
+✔ migration upgrades the review candidate and skips missing sources without inventing zeros (5898.015278ms)
+✔ daily producer computes real HR, usage, support and finance metrics per organization (25.178961ms)
+✔ finance ledger is MXN-only and attributed to the paid UTC day (9.970648ms)
+✔ refresh is idempotent, logged, and limited to completed days in the correction window (13.949215ms)
+✔ older days only recompute flows; snapshots are never back-dated (4.706353ms)
+✔ CRM connector produces active customers only once enabled and its table exists (32.847079ms)
+✔ multi-tenant RLS matrix: only active owner/admin of an active organization reads its rows (42.49505ms)
+✔ authenticated users cannot write BI data, read producer tables, or run the producer (17.52872ms)
+✔ read model rejects cohorts, unknown metrics, and unsafe integers (2.399066ms)
+✔ BI exports all 30,000 records without truncation (592.814651ms)
+✔ BI XLSX remains valid when exporting a summary without raw rows (1.590147ms)
+✔ CSV is UTF-8 BOM, escaped, with deterministic business columns (1.162322ms)
+✔ XLSX has readable ZIP members, worksheet and numeric cells (2.730205ms)
+✔ empty data produces header-only spreadsheet without leaking organization ids (1.744499ms)
+✔ executive export includes previous period and comparison, marked simulated (1.79142ms)
+✔ unknown summary values are exported explicitly rather than fabricated zeros (1.232948ms)
+✔ large integers retain exact spreadsheet precision without numeric rounding (0.867257ms)
+✔ BI-generated negative percentages remain numeric in CSV; untrusted strings remain escaped (0.144899ms)
+✔ XLSX cell representation has an explicit high-precision boundary (0.127522ms)
+✔ XLSX worksheets freeze header row and enable filters for both scopes (1.531208ms)
+✔ executive rows expose previous coverage and comparability status (0.846035ms)
+✔ unrepresentable percentage is not exported as a fabricated numeric value (0.669028ms)
+✔ CSV and XLSX cells fail closed for nonfinite and unsafe numeric values (0.332311ms)
+✔ XLSX output sanitizes XML 1.0 control codes and unpaired surrogates, preserving emoji (0.138499ms)
+✔ trend CSV uses authorized daily aggregates and keeps unknowns distinct from zero (0.792905ms)
+✔ trend XLSX retains filters, source label, headers and date count (0.67056ms)
+✔ trend exports cannot serialize raw segment observations or tenant identifiers (1.000588ms)
+✔ detailed files identify the unit for every metric, including MXN cents (1.702727ms)
+✔ MXN cents formatting retains pennies exactly (12.79174ms)
+✔ display respects null vs zero and never reports fabricated currency (0.289286ms)
+✔ unsafe integers and invalid data are rejected (0.412712ms)
+✔ approved demo summary CSV is private, source-tagged and non-executable (26.916769ms)
+✔ XLSX executive summary is a real ZIP with the expected media type (5.175125ms)
+✔ live detail stays forbidden without both organization-specific gates (3.868481ms)
+✔ duplicate and invalid parameters reject without calling loader (2.124282ms)
+✔ unauthorized and failing source do not leak details (1.353089ms)
+✔ trend export is authorized organization-level output, not detailed observations (2.544055ms)
+✔ export refuses mismatched tenant, time window, segment or source before serialization (2.611276ms)
+✔ live PostgREST query asks for exact authorized row count on the same filtered view (0.872705ms)
+✔ read transport fails closed for changes, missing rows, duplicates and request budget (0.240092ms)
+✔ live detail is disabled by default and release flag requires exact approval (0.960608ms)
+✔ unapproved live summaries retain safe totals but no segment names or records (3.014864ms)
+✔ live segment selection fails closed if privacy approval is absent (0.828529ms)
+✔ simulated reports keep all example segments even without live approval (0.525372ms)
+✔ public BI v1 refuses accidental cohort rows even for approved organization (0.19863ms)
+✔ owner or admin must belong to exact organization and carry a caller-scoped client (0.166982ms)
+✔ dashboard renders quality without adding personally identifiable observations (0.766755ms)
+✔ quality is computed from existing aggregate measures and declared for typed UI (0.276346ms)
+✔ the BI export route explicitly uses Node runtime for node:zlib (0.733035ms)
+✔ BI dashboard presents comparable status independent from available KPI count (0.127582ms)
+✔ quality UI distinguishes complete current and previous flow coverage (0.18569ms)
+✔ UTC defaults are deterministic and produce 30 days (1.643448ms)
+✔ valid explicit segments, leap day, live mode and 180-day bound (0.177027ms)
+✔ array filters and repeated query keys fail without guessing (1.002401ms)
+✔ invalid dates and windows are rejected as invalid periods (0.412432ms)
+✔ bad segments and invalid sources fail closed (0.344589ms)
+✔ limit filter lengths and invalid clocks (0.171789ms)
+✔ scheduler auth fails closed without a strong secret or exact bearer token (24.033984ms)
+✔ refresh targets completed UTC days, newest first (1.16783ms)
+✔ worker never calls the database for unauthenticated requests (1.860985ms)
+✔ worker refreshes each day and reports rows written (1.47997ms)
+✔ a failing day is logged with a sanitized code, others still run, and the job reports 500 (0.665653ms)
+✔ vercel schedules the BI worker daily after midnight UTC (0.37787ms)
+✔ finance connector maps a paid seat invoice to one MXN-cents ledger row (0.277188ms)
+✔ finance connector looks up the seat order by subscription and customer, and upserts idempotently (0.487956ms)
+✔ stripe webhook records paid seat invoices for BI (0.312902ms)
+✔ proposed BI schema touches only self-owned tables and views (1.183814ms)
+✔ view remains security invoker and grants only authenticated reads (0.346072ms)
+✔ RLS restricts to owner/admin active membership and active organizations (0.137166ms)
+✔ BI integers cannot exceed safe precision for JS consumers (0.096045ms)
+✔ SQL v1 enforces organization totals, not granular cohorts through PostgREST (0.262676ms)
+✔ BI live read uses caller session, never privileged service role (1.031324ms)
+✔ live release requires approved view and per-org privacy gate (0.201063ms)
+✔ CSV and XLSX exports share authorization, no-store and privacy rejection (0.327143ms)
+✔ React client receives report summary without raw observations (0.186171ms)
+✔ server validates real source against public v1 overall-only model before report generation (0.167813ms)
+✔ decimal bigint strings are losslessly validated (1.478638ms)
+✔ mixed-tenant rows stop the entire read before aggregation (0.511751ms)
+✔ reader uses bounded deterministic pages and returns every row (0.939886ms)
+✔ exact limit is allowed, overflow is rejected (0.406463ms)
+✔ malformed pages cannot be silently accepted (0.353703ms)
+✔ BI reader fails closed when a page overlaps or arrives out of order (0.335646ms)
+✔ BI reader rejects malformed ordering keys without trusting the upstream view (0.346862ms)
+✔ BI reader does not assume JS segment ordering matches PostgreSQL collation (0.169355ms)
+✔ counted read continues after a short PostgREST page until exact authorized total (0.321595ms)
+✔ counted read fails closed for a missing, shifting, truncated or excessive count (0.810271ms)
+✔ counted and uncounted page modes cannot be mixed mid-read (0.379682ms)
+✔ BI read fails closed instead of issuing unbounded sequential API requests (0.40506ms)
+✔ BI reader accepts canonical-equivalent UUID case but refuses malformed tenants (0.452001ms)
+✔ daily-trend download links remain scoped to the authenticated BI endpoint (1.026918ms)
+✔ trend scopes use aggregates, not individual or segment-level observation records (0.149055ms)
+✔ trend workbook is typed and keeps output metadata and worksheet filters (0.215164ms)
+✔ inclusive period and previous window, including leap day (2.313648ms)
+✔ flows sum, snapshots latest day, period comparisons precise (1.896759ms)
+✔ strict tenant validation aborts entire dataset rather than hiding mixed data (0.173531ms)
+✔ duplicate daily measures and negative or fractional values are forbidden (0.269376ms)
+✔ segment selection never exposes other segment totals (1.60519ms)
+✔ simulated dataset explicitly tagged and reproducible (3.651123ms)
+✔ safe overflow fails closed instead of corrupting revenue or usage (0.413022ms)
+✔ selected segment hides other segments from breakdown and exported observations (0.516148ms)
+✔ indexed 180-day report preserves exact sums with 30k input ceiling (11.956201ms)
+✔ incomplete flow period does not report a partial total (0.546724ms)
+✔ incomplete snapshot falls back to last fully observed date (0.393693ms)
+✔ missing one segment makes global period flow unknown, not scoped segment (0.739886ms)
+✔ full 29,160-row fixture yields indexed 180-day KPIs without dropping organization boundaries (125.805867ms)
+✔ adoption rejects inconsistent counts instead of displaying over 100 percent (0.376237ms)
+✔ valid zero registrations produces unavailable adoption, not division by zero (0.504781ms)
+✔ certified overall totals cannot be mixed with additive cohorts (0.349827ms)
+✔ read contract fails closed for dates outside the requested comparison window (0.353563ms)
+✔ rejects year zero and periods with a comparison window before year 1 (0.177037ms)
+✔ historical demo data before 1970 is valid, deterministic, and nonnegative (2.232455ms)
+✔ quality diagnosis distinguishes missing measures, incomplete flows and stale snapshots (0.409557ms)
+✔ fully simulated periods have no missing measures and adoption exists (1.108201ms)
+✔ stale snapshot observations never produce misleading period deltas (0.586735ms)
+✔ zero previous baseline is explained and aligned snapshots compare (0.593925ms)
+✔ change percent is rounded with exact integers and never hides overflow (0.132549ms)
+✔ unrepresentable percent change marks the summary without losing source values (0.440494ms)
+✔ quality distinguishes comparable changes from KPI values that are available (0.385051ms)
+✔ adoption cannot divide different cohorts when aggregate count exists (0.287283ms)
+✔ adoption accepts matching daily cohorts and rounds exact ratios (0.496808ms)
+✔ aggregate adoption cannot conceal an impossible subcohort (>100% active) (0.137758ms)
+✔ zero registered with positive active users fails closed for a selected cohort (0.161954ms)
+✔ zero registered and zero daily active remains unavailable without invalidating report (0.317969ms)
+✔ zero registration in one cohort with active users cannot be hidden by another cohort (0.13927ms)
+✔ historical populations fail closed even when outside visible trend and prior comparison day (0.277949ms)
+✔ invalid same-day population in a nonselected segment still rejects the dataset (0.243076ms)
+✔ historical partial observations stay unknown instead of inventing missing zeroes (0.366653ms)
+✔ quality explicitly counts complete flows in both reporting windows (1.096112ms)
+(node:12991) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/career-decision-pilot.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every pilot branch has a valid destination and an explained consequence; all nodes are reachable (2.287788ms)
+✔ a misconception opens support only after showing its consequence and does not count comprehension (0.330037ms)
+✔ learner can explore another branch and close without silently marking pending checks complete (0.196205ms)
+✔ three applied criteria are unique across retries; back, reflection and restart remain available (0.189446ms)
+✔ invalid choices do not mutate the pilot, and repeated exploration has bounded history (0.264769ms)
+✔ pilot stays separate from affinity and introductory progress, survives goal changes and resets with the module (0.254945ms)
+(node:12998) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/career-guidance-adaptive.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ base activities always finish before discriminators (1.012986ms)
+✔ selects CSM vs AM discriminator for a practical tie (0.244929ms)
+✔ selects closest supported tie inside top five (0.170146ms)
+✔ does not repeat an already completed discriminator (0.134142ms)
+✔ stops after maximum three discriminators (0.200823ms)
+✔ returns clear result when top positions are sufficiently separated (0.116205ms)
+✔ findTiedPairs uses the practical five-point threshold (0.749099ms)
+✔ progress caps base and discriminator counts (0.236016ms)
+(node:13005) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/career-guidance-results.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ career result exposes model version and top recommendations (1.589616ms)
+✔ career result marks practical ties (0.289216ms)
+✔ senior roles apply experience gates (0.368866ms)
+✔ result disclaimer avoids deterministic career claims (0.344809ms)
+(node:13012) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/career-guidance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical profile ranks developer first (2.537805ms)
+✔ canonical profile ranks tech_support_l1 first (0.307434ms)
+✔ canonical profile ranks tech_support_l2 first (0.134773ms)
+✔ canonical profile ranks tech_support_l3 first (0.196196ms)
+✔ canonical profile ranks customer_support first (0.166812ms)
+✔ canonical profile ranks onboarding first (0.242185ms)
+✔ canonical profile ranks customer_success first (0.2057ms)
+✔ canonical profile ranks account_manager first (0.191989ms)
+✔ canonical profile ranks key_account_manager first (0.243737ms)
+✔ canonical profile ranks sdr_bdr first (0.293062ms)
+✔ canonical profile ranks account_executive first (0.108794ms)
+✔ canonical profile ranks pre_sales first (0.150747ms)
+✔ canonical profile ranks project_manager first (0.147863ms)
+✔ canonical profile ranks administrative_assistant first (0.153271ms)
+✔ canonical profile ranks executive_assistant first (0.189015ms)
+✔ canonical profile ranks manager_team_lead first (0.095414ms)
+✔ practical ties use five point threshold (0.115854ms)
+✔ confidence stays preliminary with sparse evidence (0.239261ms)
+✔ confidence grows with diverse behavioral evidence (0.202215ms)
+✔ manager requires progression evidence (0.203327ms)
+✔ tech support L3 requires more than affinity (0.103706ms)
+✔ detects strong capability preference tension (0.236697ms)
+✔ does not infer tension with insufficient evidence (0.080261ms)
+(node:13019) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/career-lab.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only active owners have laboratory access (1.171636ms)
+✔ request validation rejects real input, missing opt-in, stale model and forged scoring (0.674757ms)
+✔ out of order, duplicated and out of range activity answers are rejected (1.428733ms)
+✔ guided transcripts finish after eight base and at most three nonrepeating comparisons (55.92076ms)
+✔ synthetic scenarios cover all positions and never return invalid numeric results (7.510279ms)
+✔ empty and sparse scenarios retain missing dimensions and preliminary confidence (0.36458ms)
+✔ experience affects gates but never affinity; management remains progression (1.343175ms)
+✔ conflicting capability and preference are visible without inventing other dimensions (0.15287ms)
+✔ each position has a task, deliverable, review criterion and example (0.837162ms)
+✔ hidden page and endpoint independently enforce access; no laboratory persistence (7.25124ms)
+(node:13030) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/career-learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 16 positions have distinct introductory decisions, guided steps and challenge conditions (1.610828ms)
+✔ a learner can choose a challenge immediately and return to foundations without a diagnostic gate (0.21236ms)
+✔ a misconception gives corrective feedback without marking comprehension reviewed (0.290077ms)
+✔ comprehension and self-review support complete paths for every position (0.54425ms)
+✔ partial, missing or forged self-review cannot mark a mission reviewed (0.253883ms)
+✔ review progress survives goal changes while module state stays isolated (0.138649ms)
+✔ invalid answer indices and goals cannot mutate the path (0.200823ms)
+✔ long exploratory paths have bounded recent history (0.17864ms)
+(node:13037) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/client-core.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ customer pagination rejects hostile and non-integer values (0.817442ms)
+✔ health respects suspension and expiration before open alerts (0.184619ms)
+✔ continuity requires different owner and backup and meaningful evidence (19.550677ms)
+✔ contract separates sales contacts from authenticated memberships (1.683658ms)
+(node:13045) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/code-runtime-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ code execution requires an explicit local sandbox and different cookie hosts (1.65882ms)
+✔ parent accepts only bounded results for the current execution (0.200552ms)
+✔ production runtime is limited to the exact public app and isolated engine origin (0.2652ms)
+✔ metric ids are unique and each has definition, source and panel link (1.293109ms)
+✔ freshness: no value is «sin datos», manual sources are not judged, stale beyond threshold (0.21914ms)
+✔ month bounds use Mexico time: 1 Nov 04:00 UTC is still October (14.075725ms)
+✔ ledger by month in integer cents, void entries ignored, out-of-range ignored (0.288324ms)
+✔ Stripe totals: MXN only, payouts excluded, fees separate (0.225229ms)
+✔ rates and formatting never turn missing data into zero (3.817353ms)
+✔ loader: each source isolated; a failing source shows «sin datos», others still load (3.238611ms)
+(node:13059) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/company-academy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ text format parses, validates and round-trips (2.344835ms)
+✔ accent must keep white text readable (AA) (0.446784ms)
+✔ members see general items plus their position's (0.237448ms)
+✔ only active members read the published academy; editors are owner/admin or can_brand (0.32557ms)
+(node:13066) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/cancellation-history.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cancellation history observes transitions, not unrelated subscription updates (0.806986ms)
+✔ company logos retain aspect ratio and strip metadata; raster covers and invalid uploads are bounded (485.190343ms)
+✔ all route decisions have distinct localized alternatives; pilot numeric facts remain unchanged (76.579102ms)
+✔ professional route keys and reevaluations refer to unique activities and existing units (1.053919ms)
+✔ XLSX template round-trips 500 rows, Unicode and XML escaping; formulas stay inert strings (14.538963ms)
+✔ renewal projection preserves minimum and separates base/tax/total at 7→5 and 5→3 (0.337428ms)
+✔ departure timestamps require explicit UTC, a valid zone and a bounded effective date (12.308672ms)
+✔ Stripe boundary plan preserves paid quantity and price, uses no proration and an idempotent future phase (81.126403ms)
+✔ Stripe schedules owned elsewhere, pending payments and discounts are never overwritten (60.28053ms)
+✔ a prior paid invoice cannot release a new period seat reservation (0.355285ms)
+(node:13088) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ replays and corrections do not create three independent evidences (1.69152ms)
+✔ automatic grades never prove autonomy; self review remains provisional (0.455477ms)
+✔ critical errors and future records cannot grant a level (0.220923ms)
+✔ failed decisions do not prove recognition and self correction cannot erase a human critical error (0.268575ms)
+✔ role training requires explicit activation and the exact environment/database target (0.51102ms)
+✔ level four needs human capstone and linked recheck at least thirty days later (0.382216ms)
+✔ recent evidence doubles weight without automatically increasing demonstrated level (0.176045ms)
+✔ scores must declare one to three known competencies with integer rubric values (0.25229ms)
+✔ missing evidence does not invent three strengths or a trend (0.375967ms)
+✔ approved curriculum has 29 units, 87 decisions and a reconciled 165 hour estimate (0.895159ms)
+(node:13095) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/course-assignments.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course assignments need their own flag and published courses (0.80266ms)
+✔ form requires a published course id, a target, known competency/emphasis and a real date within a year (1.627263ms)
+✔ status never claims completion without reading every lesson (0.186051ms)
+✔ roadmap stops announcing team course assignment once it is enabled (0.173231ms)
+✔ authorization is enforced in SQL, not only in the route (0.44411ms)
+(node:13102) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/course-editorial.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ state machine matches the database transition (0.991354ms)
+✔ four eyes: contributors never get approval actions (0.727737ms)
+✔ content is bounded, normalized and round-trips through the form (1.248472ms)
+✔ migration is additive, server-only, versioned and audited (0.255185ms)
+✔ routes check the permission each action needs and roles stay unchanged (0.247784ms)
+✔ editor rejects malformed durations rather than silently changing minutes (0.314143ms)
+✔ editor never drops unheaded text, partially filled modules or unpaired fields (0.235184ms)
+✔ course form round-trip preserves pipe titles and heading-like body lines (0.283978ms)
+✔ real migration enforces versioned prerequisites, transitive revocation and private reads (2050.683685ms)
+✔ editor fails closed before persistence when the database prerequisite guard is unavailable (152.531319ms)
+✔ editor validates with the database before saving normalized versioned rules (49.795917ms)
+✔ invalid forward dependency and unauthorized editor never persist content (71.756128ms)
+✔ courses without prerequisites retain their legacy save path (51.941731ms)
+(node:13128) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/course-editorial.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ versioned prerequisite form round-trips and leaves legacy content unchanged (2.191473ms)
+✔ reject cycles, forward/self/cross-course/missing references, duplicates and malformed input (0.462116ms)
+✔ gates use only the supplied learner/version reads, including transitive ancestors (0.377509ms)
+(node:13135) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/customer-success-course.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course requires an active paid included plan or trusted administrative role (0.818594ms)
+✔ eight instructional units have original deliverables, decisions, examples and review criteria (0.226461ms)
+(node:13142) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/customer-success-practical-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CS decisions give case-specific feedback and can be explored in any order (0.9221ms)
+✔ unknown or cross-stage choices cannot display feedback from another decision (0.130357ms)
+✔ dashboard career map only links when route enabled and never prefetches private RSC (0.999847ms)
+✔ every production relation is classified with owner, data level, role and retention (2.499969ms)
+✔ no critical findings: RLS everywhere, nothing exposed without session, no client writes on protected data (1.181601ms)
+✔ every table in the snapshot has RLS enabled (0.261264ms)
+✔ only public catalogs are visible to anon (0.228915ms)
+✔ finance, billing logs and audit logs never accept client writes (0.376347ms)
+✔ own-row client writes require an explicit grant and stay on personal tables (0.25232ms)
+✔ no anon grant remains on personal data (revoked in Cierre C.5), and the rule still flags one if it reappears (0.891534ms)
+✔ new tables are caught: an unknown relation is unclassified and critical (0.123807ms)
+✔ every command-center metric reads only inventoried, classified sources (0.274193ms)
+✔ every migration-created public table is in the snapshot or explicitly newer (6.93297ms)
+✔ design layer loads last and builds on theme variables (1.078246ms)
+✔ shared states replace ad-hoc markup (0.260513ms)
+✔ five differentiators are individually identified and all link to a working view (1.915387ms)
+✔ SkillProof never treats a lesson or only one record as demonstrated (0.307734ms)
+✔ project proof counts independent keys once, never self-review or critical failures (0.188464ms)
+✔ personal and company proofs do not leak across scopes (0.144638ms)
+✔ Career GPS prioritizes high importance then verified deficits (0.317729ms)
+✔ Career GPS does not infer a job profile or provide a hiring percentage (0.155855ms)
+✔ untrusted malformed rows are not converted into achievements (0.180282ms)
+✔ private pilot route requires session and does not bypass existing evidence access (0.326292ms)
+✔ 4.2 SkillProof breakdown: only human-reviewed, valid evidence; old evidence flagged for renewal (0.402196ms)
+✔ 4.4 Mission Control: pending first by due date, overdue counted (0.363227ms)
+✔ 4.5 Team Radar hides groups under 5 and never returns people (0.327664ms)
+✔ 4.6 Scenario Studio catalog is versioned with an explicit rubric (0.188464ms)
+✔ branching curriculum is a tracked, unpublished Spanish editorial draft (1.00877ms)
+✔ internal center is Spanish-only (pending), customer-facing pages and shared components stay blocking (0.226952ms)
+(node:13184) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/draft-branch-scenarios.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all twelve scenarios produce unique domain-specific choices in three phases (2.053755ms)
+✔ different topics and competencies yield different choices (0.908659ms)
+✔ reviewed selections branch the next prompt and have different cumulative effects (0.422747ms)
+✔ missing or invalid choices cannot create imaginary approved progress (0.35839ms)
+✔ draft student sees consequence of prior approved choice and branch-specific pressure (0.818744ms)
+✔ manager reviews the actually chosen impact without automatic grading (0.247393ms)
+✔ editor shows scenario-specific choice tradeoffs, version and evidence (0.233071ms)
+(node:13198) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/draft-course-assignment-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ course assignment is disabled in production and by default (0.839305ms)
+✔ assignments require valid approved draft course, competency, intensity, future date (0.362757ms)
+✔ draft assignment endpoint is sandbox-only and never touches existing learning assignments (0.966066ms)
+✔ team viewing alone never confers course assignment permissions (0.419623ms)
+✔ reject calendar rollovers instead of accepting normalized impossible deadlines (0.158158ms)
+✔ twelve course extensions have fifteen domain-specific titles (1.003293ms)
+✔ expansion stays editor only and never registers draft as a released route (0.173742ms)
+✔ expanded cases offer defensible alternatives with three stages, never a trivial single answer (0.16571ms)
+✔ expanded 15-level viewer is owner protected, no student route (0.844352ms)
+✔ all twelve courses have unique and substantive five-format practice packs (4.640114ms)
+✔ answer keys remain in an authenticated owner-only module, not the public catalog (0.446413ms)
+✔ recruiting and people programs prohibit automatic hiring decisions (0.219671ms)
+(node:13226) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/draft-review-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stage thresholds increase at higher levels (0.701638ms)
+✔ reviewed evidence meets first-level policy only after human review (0.37796ms)
+✔ no learner can pass with acknowledgement, duplicate evidence or unverified scores (0.171869ms)
+(node:13233) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/editorial-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ editorial review fingerprints invalidate marks on edited content (1.205447ms)
+✔ missing review never implies approval (0.115895ms)
+(node:13240) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/situation-simulator.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rewinding every decision restores the exact preceding metrics for every scenario (1.825682ms)
+✔ discarded critical choices and their penalties do not survive a rewind (1.123153ms)
+✔ rewind rejects unavailable, negative, noninteger and future steps (0.401355ms)
+✔ passport never equates insufficient evidence or practice with demonstrated autonomy (0.261915ms)
+✔ new experience routes select their own lightweight client translation catalog (0.343478ms)
+✔ keys: random, hashed, strict bearer format (1.571869ms)
+✔ scopes, request ids and envelope (0.899085ms)
+✔ SQL stores only hashes, limits scopes and audits; route is read-only, scoped and off by default (0.429167ms)
+✔ sin puesto ni prioridades: no inventa cobertura ni 100% (0.838795ms)
+✔ solo prioridades dominadas; no cuenta duplicados ni habilidades ajenas (0.383368ms)
+✔ 100% de práctica requiere revisión humana, nunca promueve al empleado (0.585563ms)
+✔ sin práctica informa ausencia de cobertura prioritaria (0.113441ms)
+✔ seguridad: RPC restringido por actor, perfiles solo de IDs visibles (0.305951ms)
+✔ manager and company use separate per-org and per-account preferences (1.099878ms)
+✔ critical KPIs, alerts and license metrics are not hidden by optional controls (0.293513ms)
+✔ customizable sections are declared in actual role views (0.291349ms)
+✔ enterprise personalization is opt-in and local to a browser (0.21271ms)
+✔ keyboard access, touch dimensions and horizontal tables retain functionality (0.154563ms)
+✔ accessibility and enterprise layer loaded after mobile and scheduled appearance (0.101203ms)
+(node:13268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/evaluation-report.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ completed work without a score does not pass a scored checkpoint (1.704399ms)
+✔ invalid assignment dates do not crash the report or invent a start date (0.184028ms)
+(node:13275) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/exam-sitting.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all shuffled options grade back to the original server answer without serializing solutions (2.61419ms)
+✔ foreign, missing and malformed displayed answers fail closed (0.281234ms)
+(node:13282) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/vivo-design.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ web colors equal the shared Executive tokens (light and dark) (1.095592ms)
+✔ base design tokens and default accent follow Executive (0.25923ms)
+✔ WCAG AA contrast for text, muted text and buttons in both modes (0.38451ms)
+✔ Executive layer loads last and respects custom palettes (0.253221ms)
+✔ index destinations and ids are unique, local, and free of private URL parameters (0.930773ms)
+✔ all entries have nonempty content in four supported languages (0.201023ms)
+✔ accent-insensitive multilingual search of catalog metadata (2.164452ms)
+✔ category filtering intersects query and does not reveal unrelated entries (0.241394ms)
+✔ non-text queries, unsupported groups and locales fail closed to safe defaults (0.48429ms)
+✔ index is static and contains no company/person identifiers or paid providers (0.201233ms)
+✔ 5.1/5.2: center is in the menu and collaboration rules exist in every locale (0.757402ms)
+✔ cuatro experiencias disponibles (0.945836ms)
+✔ JS incrustado con sintaxis válida (1.671099ms)
+✔ prototipo autónomo sin llamadas externas (0.427164ms)
+✔ controles básicos y acceso móvil (0.164438ms)
+✔ F6 mobile header is a compact row with a bounded menu, preserving access to all groups (1.215822ms)
+✔ notices on small screens open their full page, not a huge floating popover (0.195375ms)
+✔ language stays available in the disclosure menu with a distinct form control id (0.191288ms)
+✔ four large-tap bottom tabs preserve full accessible names and use short visual label (0.124948ms)
+(node:13310) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/feedback-mentoring.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ start validation: 360 needs 3 to 12 colleagues; 180 ignores them (1.491658ms)
+✔ hidden groups are reported, never shown (0.364459ms)
+✔ mentoring needs both to accept (0.186141ms)
+✔ privacy is enforced in SQL (0.419132ms)
+✔ route never takes identity from the form (0.204669ms)
+✔ finance creation uses atomic RPCs with service role-only execution (0.998825ms)
+✔ foreign origin and missing finance session rejected before parsing (197.578564ms)
+✔ received XML registered, stored privately and verified with SAT using derived keys (53.322919ms)
+✔ non-CFDI file never reaches the database (34.557917ms)
+✔ stamping refused while PAC is not configured (50.458311ms)
+✔ PAC adapter: timeout is uncertain, missing UUID is uncertain, success returns UUID (35.414387ms)
+✔ SAT client sends SOAP with CDATA expression and fails closed (14.425903ms)
+✔ CFDI 4.0 parsed with exact cents, entities and lowercase UUID (2.903336ms)
+✔ concept-level taxes are not counted as document totals (0.314454ms)
+✔ mismatched total, wrong receiver, local taxes flagged for review instead of trusted (0.326803ms)
+✔ DTD/entities, CFDI 3.3, nómina, unstamped and bad RFC rejected (0.666935ms)
+✔ USD without TipoCambio flagged; with FX stored (0.554176ms)
+✔ decimal cents: half-up rounding, no exponent or sign (0.213612ms)
+✔ issued draft computes per-concept integer IVA and builds PAC body (0.471161ms)
+✔ PPD must use form 99; PUE cannot; bad receiver rejected (0.226342ms)
+✔ issuer requires complete fiscal data (0.250628ms)
+✔ SAT expression and status parsing never default to vigente (0.399251ms)
+✔ documents sniffed by content; spoofed types and DTD XML rejected (0.409497ms)
+✔ document names cannot traverse paths (0.349948ms)
+✔ balance transactions keep Stripe minor units and reject inconsistent net (0.648798ms)
+✔ summary separates fees, refunds and payouts; payout reconciled only when exact (0.428276ms)
+✔ sync range limited to 93 days and not in the future (0.280813ms)
+✔ alerts: renewal windows produce stable keys (0.750531ms)
+✔ alerts: open obligations by window, paid or distant ignored (0.307443ms)
+✔ alerts: missing CFDI after 3 days, SAT cancelled, unreconciled payouts (0.196116ms)
+✔ alert digest template is plain text without header injection (10.745406ms)
+✔ honorarios a persona fisica: retenciones sobre base e IVA (0.919697ms)
+✔ RESICO persona fisica: tasa de retencion ISR 1.25% (0.133732ms)
+✔ una venta nunca dispara retenciones de proveedor (0.237267ms)
+✔ IVA e ISR se presentan por separado (0.328565ms)
+✔ ignora movimientos anulados (0.180482ms)
+✔ partial receipts and outstanding values are not double-counted (1.773233ms)
+✔ future dates are transparent, overdue amounts prioritized (0.249416ms)
+✔ cancelled or settled items never inflate open obligations (0.207302ms)
+✔ date horizon is UTC calendar date based (0.113651ms)
+✔ insufficient history never triggers artificial price rise forecast (0.254274ms)
+✔ draft financial migrations: real PostgreSQL transactions, idempotency and RLS (1900.043313ms)
+✔ checkout checks server price before creating session (121.921138ms)
+✔ USD checkout requires activation and validates its fixed server price (99.57065ms)
+✔ checkout rejects price currency (22.711292ms)
+✔ checkout rejects price amount (14.837345ms)
+✔ checkout rejects price inactive (13.575522ms)
+✔ checkout rejects price interval (20.198725ms)
+✔ support context cannot create checkout (12.003011ms)
+✔ deleted account cannot create checkout (15.006839ms)
+✔ auth error cannot use partial user data (11.913707ms)
+✔ oversized body cannot reach Stripe creation (14.606556ms)
+✔ webhook has atomic claim and finishes with exact token (30.028281ms)
+✔ busy webhook returns retryable response (32.766057ms)
+✔ processed webhook is a no-op (21.291903ms)
+✔ unsigned webhook does not consume the body (38.085935ms)
+✔ lost finishing lease cannot acknowledge success (46.25626ms)
+✔ exact decimal cents, malformed and negative rejected (1.208211ms)
+✔ calendar rejects impossible dates (0.477569ms)
+✔ end-of-month anchor survives leap and short months (0.161383ms)
+✔ suggested/suspended/cancelled never become commitments (0.355796ms)
+✔ annual cash is paid in full once; monthly reserve separate (0.215294ms)
+✔ one-time excluded from monthly recurring equivalent (0.198369ms)
+✔ USD without FX never invented; unknown dates visible (0.233302ms)
+✔ USD conversion, quarterly recurrence and 30/60/90 (0.241825ms)
+✔ stable alert keys; no repeats from consultation (0.896782ms)
+✔ portal rejects scripts, credentials, local and IP hosts (0.463949ms)
+✔ active requires documentary reference and explicit confirmation (16.166888ms)
+✔ CSV protects formula injection and quotes (0.216617ms)
+✔ UX-10 appears in existing learner home, not public routes (0.905324ms)
+✔ the welcome tour supports all four user locales (0.268845ms)
+✔ dismissal is durable and scoped to account without server writes (0.824803ms)
+✔ keyboard and compact screens have accessible controls (0.205229ms)
+✔ manager and company homes get their own guide per organization (0.276366ms)
+✔ focus mode only appears on learning surfaces (0.709119ms)
+✔ shell wires an explicit, reversible toggle (0.458061ms)
+(node:13394) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/development-plan.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public case summaries match the guarded learning catalog (1.668515ms)
+✔ development goals reject duplicate, oversized and unknown targets (0.339632ms)
+✔ development goals do not grant competency without reviewed independent evidence (1.209873ms)
+✔ GRC includes six subjects at every stage, examinations, capstone and primary sources (0.440645ms)
+✔ Growth route is released with five subjects per stage, consent-safe practice, catalog seed and diploma route (6.099894ms)
+(node:13401) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/home-dashboard.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ views follow organization and platform roles (1.576887ms)
+✔ requested view is honored only when allowed (0.16576ms)
+✔ traffic light requires a verifiable alert or overdue work, never low completion alone (0.407344ms)
+✔ unmeasured assignments cannot masquerade as no assignments or zero progress (0.307754ms)
+✔ unknown progress ordering ignores non-finite and out-of-range values (6.181498ms)
+✔ company and manager share one measured-progress denominator (0.387133ms)
+✔ home does not misreport authorization or data failures as empty enterprises (0.346683ms)
+✔ student progress reports unknown instead of fabricating 0% on a read failure (0.456458ms)
+✔ heat map keeps empty cells empty and averages only real scores (0.403328ms)
+✔ 1:1 script is grounded in the person evidence (0.552272ms)
+✔ return summary never invents money or projections (0.566975ms)
+✔ company average excludes missing progress instead of reporting false 0% (0.227573ms)
+✔ progress groups by job title (0.307484ms)
+✔ invalid competency grades are unknown, not false averages or chart values (0.344129ms)
+✔ progress by job excludes invalid measurements and retains genuine zero (0.199851ms)
+✔ radar geometry is bounded and starts at the top (0.269756ms)
+✔ greeting follows Mexico City time (6.60126ms)
+✔ home page uses only real data and keeps private links unprefetched (0.638002ms)
+✔ new home is private, counted as dashboard usage and linked from navigation (2.311854ms)
+✔ student home distinguishes unreadable counts from verified zero (0.303126ms)
+✔ role dashboards distinguish unavailable evidence and expose heat-map values to assistive technology (0.375656ms)
+✔ enterprise license lookup fails visibly rather than inventing an inactive contract (0.200332ms)
+✔ student competency dashboard handles fewer than three measured axes accessibly (0.282696ms)
+✔ role summaries never claim team health or certificates without evidence (0.276957ms)
+✔ company charts expose numeric evidence and do not render unknown values as zero (0.22568ms)
+✔ competency heatmap scrolling and scores have keyboard and screen reader affordances (0.181904ms)
+✔ admin marketing shortcut points to an existing owner-only draft and never to a missing route (0.119039ms)
+(node:13408) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/home-insights.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ distinguishes no assignments, not started, measured zero and error (4.023565ms)
+✔ insufficient or self evidence never becomes a measured gap or strength (9.214178ms)
+✔ organization, person and time constrain competency evidence (0.273142ms)
+✔ period, team, program and competency filters compose without expanding scope (0.440974ms)
+✔ due dates produce verifiable support reasons and completed work is not overdue (0.472803ms)
+✔ accepted goals are compared to validated levels and insufficient evidence cannot meet a goal (1.636557ms)
+✔ zero scores stay real and team aggregates disclose their denominator (0.523068ms)
+✔ personalized home wraps only the learner focus view, preserving main mission (0.821478ms)
+✔ layout offers exactly four optional settings and default visibility (0.188884ms)
+✔ browser preferences are per-account and do not touch server state (0.178188ms)
+✔ themes, four locales, mobile sizing and focus are addressed (0.806485ms)
+(node:13422) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/impact-study.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ before/after when there is no comparison group, with its caveat (0.854338ms)
+✔ difference in differences subtracts the comparison trend (0.287644ms)
+✔ higher-is-better keeps the sign; small samples warn; ROI needs both inputs (0.214303ms)
+✔ form validation and no personal data in the schema (0.439803ms)
+(node:13429) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/role-practice-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every existing position has process, activities, acceptance, deliverable checklist and review rubric (1.384947ms)
+✔ each current exploration role has three lifecycle cases, choices, evidence and failure variants (0.195054ms)
+✔ personalized choices remain known persisted samples and omit resolved samples (1.308002ms)
+✔ runtime challenges cover filter, sum, invalid input and grouping without persisted quota IDs (0.209135ms)
+✔ evidence validates structure, bounds and exact fields without claiming correctness (0.406252ms)
+✔ server variants are stable per attempt, varied across attempts, and public projection excludes answer (0.952736ms)
+✔ Tutor unavailable never reserves queries or cost (0.754256ms)
+✔ Tutor replay does not dispatch twice and rejects different reservation cost (0.177828ms)
+✔ Tutor query and cost caps include pending calls (0.307183ms)
+✔ only never-dispatched reservations can release cost and query capacity (0.563449ms)
+✔ timeout after dispatch retains reservation until reconciliation; no free retry assumption (0.300683ms)
+✔ unexpected actual cost is retained and blocks further cost, rather than silently capped (0.192541ms)
+✔ refused, incomplete and malformed provider fixtures never produce a usable answer and still reconcile cost (0.347173ms)
+✔ invalid Tutor ledgers and usage fail closed (0.30492ms)
+✔ monthly add-ons reuse base subscription and preserve base item; unready and one-time cannot be appended (0.610861ms)
+✔ existing active price is frozen and cancellation removes only the chosen item (0.211109ms)
+✔ new Tutor phase intent contains only existing 50 and 100 IDs and all base items (1.130784ms)
+✔ Pro included launch add-ons have no extra item and future modules remain absent (0.420443ms)
+✔ certificates are a plan benefit independent of legacy payment; monthly and duplicate ownership remain guarded (0.261945ms)
+✔ joint invoice failure does not guess an add-on or change base plan (0.097837ms)
+✔ certificate needs trusted completion, paid/included ownership and operational readiness (0.131358ms)
+✔ public certificate projection omits email, account and private evidence and preserves revocation (0.753215ms)
+✔ controlled Tutor concurrent replay dispatches one mocked provider call and reconciles once (11.145139ms)
+✔ controlled Tutor blocks disabled provider before store operations (0.182054ms)
+✔ controlled Tutor refusal records billed usage without an answer (0.221655ms)
+✔ controlled Tutor missing usage or provider failure retains uncertain cost (0.355466ms)
+✔ controlled Tutor timeout holds cost, aborts transport, and reconciles late fixture completion (7.243057ms)
+✔ Inicio uses dedicated page scope; other routes keep .wrap (0.890282ms)
+✔ Inicio phone page reduces outer margins safely (0.294393ms)
+✔ Tabs and hero fill the mobile column without widening the viewport (0.366212ms)
+✔ internal finance and staff stay disabled unless explicitly enabled on the server (1.153989ms)
+✔ draft assignments reject production and the connected Supabase production project (0.324008ms)
+✔ finance/RBAC drafts cannot become deployable migrations accidentally (4.572652ms)
+✔ RLS read policy consolidation stays isolated, with drift detection and no new grants (0.519483ms)
+✔ Resend/Svix signature: valid, rotated list, tampered, stale and missing rejected (2.083069ms)
+✔ delivery events: tracked types only, provider id validated (1.096172ms)
+✔ templates keep values on one line (0.289066ms)
+✔ connectors report presence, never values (0.202996ms)
+✔ permanent provider errors are not retried (0.160242ms)
+✔ runner: ticks schedules, runs claimed job with its lease and records duration (129.603357ms)
+✔ runner: handler exception is retryable; dead job alerts operations once (62.962651ms)
+✔ dispatch: idempotency key per outbox row; 4xx is permanent, 5xx retryable; no key means no send (124.82211ms)
+✔ webhook route rejects unsigned requests before touching the database (20.482592ms)
+(node:13462) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/internal-credentials.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ status: active, expiring within 30 days, expired, revoked, renewed (0.779665ms)
+✔ the latest award per credential and person is the current one; history is kept (6.146895ms)
+✔ form validation (0.695148ms)
+✔ SQL: no self-award, per-person permission, renew supersedes, reminders are idempotent (0.353813ms)
+✔ reminder job is registered in the shared runner (0.201463ms)
+✔ 5.3 counts hide small groups and never name people (7.843172ms)
+✔ 5.3 fit is a coverage label, not a probability (0.447214ms)
+✔ unknown and inherited workspace names never resolve (0.740536ms)
+✔ sessions fail closed for guests, disabled feature, nonstaff and wrong roles (23.91734ms)
+✔ support observers cannot reply; audit is always read only (7.519464ms)
+✔ POST rejects CSRF and unauthorized sessions before database writes (52.807605ms)
+(node:13484) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/learning-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ level 1 is always unlocked (0.67019ms)
+✔ later levels require every previous level (0.123376ms)
+✔ free access is limited to level 1 (0.106951ms)
+✔ paid plans can access all levels (0.158088ms)
+✔ owner and admin bypass plan limits (0.131358ms)
+(node:13491) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/lesson-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ lesson states follow evidence, never a declared status (0.728758ms)
+✔ completion needs every published activity passed; a lesson without activities cannot be verified (0.128624ms)
+✔ percentage is verifiable: activities weigh 90 and only completion reaches 100 (0.173371ms)
+✔ lessons open in order; completed lessons, including historical ones, stay open (0.171719ms)
+✔ minimum check is free only until the activity is passed (0.113912ms)
+✔ answers are normalised per kind; ordering needs four distinct positions (0.714648ms)
+(node:13498) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ en: remaining UI catalog preserves variables, numbers, choices and import examples (6.033894ms)
+✔ en: finance and licensing use reviewed terminology and preserve caller values (3.753698ms)
+✔ pt: remaining UI catalog preserves variables, numbers, choices and import examples (3.448137ms)
+✔ pt: finance and licensing use reviewed terminology and preserve caller values (2.844077ms)
+✔ fr: remaining UI catalog preserves variables, numbers, choices and import examples (2.734031ms)
+✔ fr: finance and licensing use reviewed terminology and preserve caller values (2.589784ms)
+✔ new visible labels and placeholders are detected, while form values and opaque code stay literal (6.263311ms)
+✔ all detected authored strings have three translations (700.273951ms)
+✔ every level has a complementary example, an error case, a variation and a primary resource (58.818255ms)
+✔ technical glossary preserves meaning and literal identifiers after catalog regeneration (6.204131ms)
+✔ UI catalog stays within its transfer budget and supplemental lessons remain server-only (6.545286ms)
+✔ localization audit handles Windows and POSIX separators consistently (0.233632ms)
+✔ no human review leaves beta and no empty manifest passes (0.920547ms)
+✔ independent full review marks only a verified draft (0.238319ms)
+✔ self review, invalid date, missing check or critical finding blocks approval (0.140422ms)
+✔ original or translated text change invalidates approval (0.162184ms)
+✔ missing locales and duplicated manifest or reviews fail closed (1.354722ms)
+(node:13519) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/section.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ learning catalog follows its routes' imports, not every component (0.721177ms)
+✔ every route sent to the learning catalog is scanned for it (0.503809ms)
+✔ practice pages use the focus catalog (0.143847ms)
+✔ internal routes load their own scanned catalog, not the public catalog (0.125349ms)
+✔ catalog and detail routes share the learning dictionary (0.114282ms)
+(node:13526) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ en: all authored curriculum strings have translations and remain server-only (24.99843ms)
+✔ pt: all authored curriculum strings have translations and remain server-only (17.744055ms)
+✔ fr: all authored curriculum strings have translations and remain server-only (15.396857ms)
+✔ render localization preserves original form values, user data, code and security props (6.539547ms)
+✔ locale validation, whitespace and dynamic messages do not alter caller-owned variables (0.301194ms)
+✔ release handoff includes mission, vision and marketing synchronization without false publication (0.820166ms)
+(node:13540) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/expansion/marketplace-rules.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 5.6 the live add-on catalog matches the owner-approved prices exactly (1.630378ms)
+✔ 5.6 a new or changed price is caught (0.139611ms)
+✔ 5.6 rights: employees never buy, Pro inclusions apply, Bloque 6 stays reserved (0.349347ms)
+(node:13547) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/mixed-role-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every case has a fictional dataset and every tool step has structured fields (1.189483ms)
+✔ code starters carry the actual previous artifact as inert JSON, including hostile text (1.776998ms)
+✔ six complete units reuse canonical activities without creating duplicate routes (5.356543ms)
+✔ all ten competencies have one type and existing scale is preserved (1.030252ms)
+✔ type calculations use validated competency levels, not self-assessment or weighted rubric (7.918275ms)
+✔ team aggregates the same per-person calculation and does not invent empty-team levels (0.27176ms)
+✔ invalid type mappings and interleaving are rejected (0.659164ms)
+✔ Mobile layout preferences are account-scoped and preserve old preferences (1.199318ms)
+✔ Compact mode is scoped to the authenticated home and preserves touch targets (0.376998ms)
+✔ Adaptive CSS is imported after existing mobile regression fixes (1.006998ms)
+✔ Mobile priority navigation preserves actual reading and focus order (0.368325ms)
+✔ install caches only the logged-out offline page and icons (2.640069ms)
+✔ pages and API are never cached; static assets are; offline navigation falls back (2.764737ms)
+✔ activate removes old garciloga caches only (0.904974ms)
+✔ service worker headers, private routes and manifest (0.370739ms)
+✔ download names are safe on every phone (41.931502ms)
+✔ diploma PDF reads only the signed-in person diploma (0.267453ms)
+✔ Simulations record video only, with explicit consent and duration/size limits (1.078776ms)
+✔ Local simulation cleans up camera and object URLs without uploading (0.390188ms)
+✔ Android distribution defaults closed (0.910102ms)
+✔ Rejects insecure and incomplete APK releases (0.259942ms)
+✔ Accepts only HTTPS release with approved metadata (0.753716ms)
+✔ Mobile evidence uses existing private authenticated support pipeline, not public URLs (1.414692ms)
+✔ Executive palette native Android matches mobile source of truth (1.354401ms)
+✔ Executive iOS Swift tokens match the shared manifest (0.509208ms)
+✔ Neither client adds billing, auth bypasses or cross-tenant data from theme (1.701865ms)
+✔ iOS theme adapts the native safe-area shell, not the trusted web authorization (0.375807ms)
+✔ Mobile dashboard reads actual progress and routes instead of fabricated metrics (1.067299ms)
+✔ Mobile nav keeps practice, development and profile routes with accessible active state (0.233212ms)
+✔ Android marker is presentation-only; share is guarded by trusted HTTPS origin (1.468243ms)
+✔ Mobile CSS preserves nav safe area and keyboard focus (0.211038ms)
+✔ Foreground updates are user-opt-in and cannot poll while app is hidden (0.817192ms)
+✔ Notice retrieval remains private and abortable (0.177368ms)
+✔ Android native haptics are limited to a gesture on the authorized mobile route (1.044154ms)
+✔ iOS native haptics are consented only within trusted web navigation (0.943052ms)
+✔ Mobile view only exposes native haptic control after opting in (0.269026ms)
+✔ Android native security is opt-in, trusted-origin-only and never replaces server Auth (2.026305ms)
+✔ Biometric lock hides private accessibility content, guards background callbacks and localizes copy (0.578111ms)
+✔ Android microphone only grants audio capture inside the trusted mobile route (0.321215ms)
+✔ Android camera is restricted to trusted /mobile and single video resource (0.365581ms)
+✔ Live QR capture is opt-in, bounded, local, and cleaned up (0.321255ms)
+✔ Android reminders require a direct trusted tap, bounded time and system permission (0.302556ms)
+✔ iOS biometric and local notifications stay behind trusted foreground interactions (0.259471ms)
+✔ User-facing mobile controls are explicit and retain downloadable calendar fallback (0.225099ms)
+✔ Native share is a deliberate tap from /mobile and only publishes the public app URL (0.513874ms)
+✔ iOS WidgetKit launcher is bundled and opens only the app without private profile data (0.395806ms)
+✔ iOS WebKit camera and microphone are consented only on trusted main-frame mobile route (0.237488ms)
+✔ Public offline micro-lessons are bundled with Android and iOS; neither stores grades (0.448236ms)
+✔ Native haptics require an explicit trusted click from /mobile and an opt-in UI (0.8694ms)
+✔ mobile nav groups remain scrollable, accessible and separated without hiding routes (2.57487ms)
+✔ bottom nav has four equal targets and preserves native system insets (0.156436ms)
+(node:13631) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/mobile-notice-links.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Mobile notification URL guard accepts only internal paths (0.985405ms)
+✔ Mobile notice parser rejects malformed payloads and ignores private fields (0.859064ms)
+✔ mobile notification panel is an independently sized overlay rather than compressed toolbar flex content (0.93563ms)
+✔ accessibility and custom brand palette are preserved (0.194113ms)
+(node:13645) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/mobile-offline-crypto.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Offline notes are encrypted, account-scoped and recoverable only with passphrase (141.366181ms)
+✔ Mobile vault rejects unauthenticated identifiers, malformed records and weak secrets (95.363849ms)
+✔ Mobile vault uses unique salt and nonce and does not persist passphrases (51.409821ms)
+✔ Offline fallback exposes public microlearning but no account details or academic credit (1.108961ms)
+✔ Existing PWA cache never stores authenticated HTML or API data (3.723253ms)
+(node:13663) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/practice-progress.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ queued private self-practice is AES-GCM ciphertext, not readable JSON (15.985399ms)
+✔ new offline edits rotate ciphertext, preserve original revision, and only clear matching id (6.391846ms)
+✔ tampering with encrypted payload fails closed and discard purges the key (3.206604ms)
+✔ sync repeats safely after network failure and only removes ciphertext on confirmed success (23.16996ms)
+✔ v1 plaintext pending snapshots are destroyed rather than migrated unencrypted (1.563797ms)
+(node:13675) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/mobile-push.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ push is off by default and payloads never carry private content (2.833261ms)
+✔ FCM assertion is RS256 and APNs token is ES256 with raw signature (77.242236ms)
+✔ provider responses retire dead tokens and retry only transient failures (0.339261ms)
+✔ evidence type comes from the bytes, not the declared name (0.443919ms)
+✔ widget token is random, only its hash is stored and the summary is counts only (0.908059ms)
+✔ offline sync is strict, idempotent by id and server-first on conflict (0.576118ms)
+✔ routes are behind their own flags and writes use the session identity (0.345271ms)
+✔ Mobile support image uses the existing authenticated, rate-limited private ticket endpoint (0.927739ms)
+✔ Mobile camera uploads are limited and do not masquerade as academic accreditation (0.28482ms)
+✔ All twelve planned mobile features are explicitly tracked in PR220 (1.681315ms)
+✔ Mobile toolkit requires a server session and never modifies learning records (1.138396ms)
+✔ Native Android widget has no private state and navigates only to the app (0.375426ms)
+✔ Mobile toolkit has no insecure JS-to-native bridge or background private cache (0.490739ms)
+✔ Authenticated Inicio links to new mobile toolkit without introducing fifth tab (0.271379ms)
+✔ Pocket Coach uses current account-scoped self-practice with honest fallback (0.295385ms)
+✔ Lean release can pause new mobile screens without disabling core app (0.281534ms)
+✔ Mobile notice inbox is explicit refresh, same-origin and without background polling (0.304309ms)
+✔ load a final mobile spacing layer after the dashboard theme (1.161881ms)
+✔ reserve bottom navigation exactly once, without an extra Inicio spacer (0.442237ms)
+✔ protect header, toolbar, side navigation and tab controls from system bars (0.298691ms)
+✔ Android widget rotates only public study text daily (1.510267ms)
+✔ iOS WidgetKit timeline rotates public text without login or progress data (0.276587ms)
+(node:13710) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/modular-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ future career catalog cannot be sold or unlocked by Pro or launch readiness (1.43291ms)
+✔ Starter combines the tutor promotion and route on one monthly quote (0.66311ms)
+✔ Pro inclusions never charge twice and duplicate selections are idempotent (0.130897ms)
+✔ inactive products remain blocked even when Pro lists an inclusion (0.343698ms)
+✔ Free cannot generate a standalone 50-peso tutor charge and certificates have no separate charge (0.223877ms)
+✔ unknown modules fail closed and monthly and one-time prices remain separate (1.109092ms)
+✔ certificate fees never appear on any base plan and exam packs are not sold (0.297519ms)
+✔ navigation search indexes only destinations already present in the authenticated menu (0.994319ms)
+✔ keyboard shortcut and keyboard navigation have explicit handlers (1.32047ms)
+✔ modal includes accessible role, label, focus handling and close control (0.239561ms)
+✔ navigation supports the platform's four languages without external services (0.228234ms)
+✔ style follows appearance tokens, touch targets, reduced motion, and safe-area insets (0.180342ms)
+✔ search coexists with the F6 compact mobile header at 320px (0.116586ms)
+✔ dialog escapes the sidebar stacking context and advertises its shortcut (0.12617ms)
+✔ Android announcement remains a nonpublic draft with no downloadable URL (1.01512ms)
+✔ owner-only preview requires authentication and authorization before rendering (0.303237ms)
+✔ copy distinguishes APK beta from unreleased code and supports all four languages (0.327393ms)
+✔ eleven Notion initiatives are documented as owner-only unapproved drafts (0.993779ms)
+✔ private inspector has owner gate and does not publish via roadmap (0.416618ms)
+✔ visual depth loads last, has mobile, reduced-motion and forced-color fallbacks (2.710416ms)
+✔ Android native and web visuals share versioned draft without altering origins or auth (0.863872ms)
+(node:13738) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/notice-preference-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ checked means receive notice; all enabled stores empty disabled list (1.189664ms)
+✔ saving preferences never reads the event feed first and remains owner scoped (0.474416ms)
+✔ visible checkboxes are positive and success or failure visible (0.242586ms)
+✔ new notice UI copy translated in beta locales (8.469402ms)
+NOTIFICATIONS_SOURCE_UNAVAILABLE organization_messages
+NOTIFICATIONS_SOURCE_UNAVAILABLE organization_messages
+NOTIFICATIONS_SOURCE_UNAVAILABLE notice_preferences
+NOTIFICATIONS_SOURCE_UNAVAILABLE notice_read_states
+✔ mentoring notices use the existing server-only read and are scoped to the authenticated learner (83.767562ms)
+✔ one unavailable source preserves notices from healthy sources and reports the incomplete feed (47.005082ms)
+✔ preference and read-state errors fail closed rather than inventing the users settings (25.645381ms)
+✔ a logged-out request does not read privileged or personal notice sources (10.50767ms)
+✔ onboarding titles are distinct in every locale while stable ids remain (14.576235ms)
+✔ repeating a title blocks publication (10.588312ms)
+✔ operation metadata excludes raw identities, credentials, PII and arbitrary properties (2.117962ms)
+✔ observer keeps responses and original exceptions when telemetry fails (21.726815ms)
+✔ redirects encode validation/storage errors without retaining query strings (0.885255ms)
+✔ alerts trigger at exact thresholds with explicit owners; do not claim empty signals healthy (0.331219ms)
+(node:13767) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/spreadsheet-reader.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ operations stay off unless explicitly enabled (1.023262ms)
+✔ xlsx reader reads shared, rich, inline and numeric cells from the first sheet (3.659557ms)
+✔ csv reader detects semicolons, quotes and BOM; content sniffing ignores the file name (0.506604ms)
+✔ spreadsheet reader refuses oversized, encrypted, bomb-like and malformed files (1.999174ms)
+✔ import preview maps Spanish headers and roles, skips existing people and reports issues by row (0.86254ms)
+✔ import requires an email column, bounded rows and enough seats (0.559073ms)
+✔ CRM pipeline only advances through allowed stages and closed deals do not reopen (0.213592ms)
+✔ CRM forecast is weighted, counts overdue next steps and computes win rate on closed deals only (0.555898ms)
+✔ CRM form parsing validates contacts and money without floating point drift (0.489418ms)
+✔ seat status never offers capacity on expired or inactive contracts (0.284168ms)
+✔ offboarding pre-check mirrors the database rules (0.254604ms)
+✔ retention alerts cover renewal, expiry, idle seats, inactive teams, paid learners and stalled deals (0.646214ms)
+✔ 7/30/90 plan uses only evidence recorded before each checkpoint and never invents scores (0.793035ms)
+✔ post-plan report aggregates finished people only and recommends next steps (0.639584ms)
+✔ closed beta readiness counts only consented active learners against the 2 Nov target (0.328445ms)
+✔ canonical host redirect is production-only, GET-only and never touches webhooks (0.358801ms)
+✔ domain status reports what is missing before the cut-over (0.457229ms)
+✔ proposed catalog is complete and owner decisions stay listed, not implemented (0.357108ms)
+(node:13774) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/opportunities.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ records accept known fields only and default vacancy status (2.8723ms)
+✔ stages are a single configurable source with sane default (0.156025ms)
+✔ new vacancies are 15 days or less; follow-up reminders (0.414605ms)
+✔ funnel counts applied vacancies by reached stage (0.342797ms)
+✔ CSV neutralizes formulas and quotes (0.435747ms)
+✔ tax estimator: ISR table, nómina net, inverse and RESICO (0.641216ms)
+✔ module is premium, server-only and wired into the shell (0.330688ms)
+✔ checkout reservations are private, stable across retries, and expire before replacement (1932.284158ms)
+✔ normal price is 60 MXN, Pro discount is exactly 20%, Pro does not grant free access (0.742649ms)
+✔ fulfillment rejects forged amount, currency, interval, quantity and subscription identity (0.304018ms)
+✔ only a paid invoice grants dated access and never updates the base plan (0.958715ms)
+✔ customer mismatch fails closed, deletion revokes, stale replacement event cannot overwrite (0.453544ms)
+✔ checkout prices come from the verified plan, never submitted amounts or identities (82.998278ms)
+✔ checkout requires trusted origin, authenticated account, consent and no existing subscription (64.325363ms)
+✔ validates bounded search inputs and never accepts arbitrary URLs (1.655625ms)
+✔ canonical URLs retain provider attribution and reject unsafe origins (0.362175ms)
+✔ provider normalization strips HTML, preserves currency and period, deduplicates and excludes expired jobs (12.776247ms)
+✔ no salary or publication date is invented when the source omits it (0.286792ms)
+✔ gates disabled, foreign-origin, anonymous and non-premium requests before import (176.385244ms)
+✔ imports server verified jobs for the authenticated user and ignores forged client fields (27.240469ms)
+✔ rejects unknown selections, oversized batches and provider failures without writing (46.406165ms)
+✔ opportunity imports are private, idempotent and transactional (1893.160441ms)
+(node:13843) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/organization-metrics.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ team metrics ignore unassigned evidence and completed activity alerts (0.850232ms)
+✔ empty tasks and missing grades are unknown, never invented zero scores (0.147592ms)
+✔ alerts and competence extrema come from the same person and assignments (0.167492ms)
+✔ owner creation chooses exactly one invitation path and does not send when unchecked (82.675822ms)
+✔ owner deletion cannot run without owner role or archive authorization (15.882759ms)
+✔ become requires owner authorization and records only a short support session (16.130543ms)
+✔ curriculum inspector authenticates a verified owner before using privileged database access (0.931705ms)
+✔ owner inspection is read-only, never awards learning progress or certificates (0.279321ms)
+✔ inspector covers all currently published position programs and technical levels (1.0612ms)
+(node:13865) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/owner-demo.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ owner-only control center guards every authenticated entry point (1.02221ms)
+✔ owner self reset is limited to personal education and retains billing, memberships, credentials and issued certificates (0.400294ms)
+✔ 100% generated data never persists or pollutes real companies or customer metrics (0.2983ms)
+✔ owner controls are provided in four supported languages (0.248514ms)
+✔ onboarding: nine milestones, three per phase, keys match the database format (1.141741ms)
+✔ evaluation: manual needs confirmation, skills read company practice, plan reads plan (0.726845ms)
+✔ every position has a playbook whose skills exist, and career paths point to real positions (0.24548ms)
+✔ career gaps are the next position priority skills not yet mastered (0.228574ms)
+✔ employability evidence lists only verified items (0.195444ms)
+✔ milestone route accepts only manual keys and defers authorization to the RPC (0.319241ms)
+✔ 5.7 private learning routes are never cached or indexed (0.841068ms)
+✔ 5.7 server logs never include request bodies, emails, tokens or raw errors (19.705932ms)
+✔ 5.8 no AI provider is called outside the existing, gated tutor (19.004414ms)
+(node:13886) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/platform-usage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ usage strips identifiers, queries and public token paths (0.74964ms)
+✔ usage only accepts bounded count batches, never identity or free text (0.423728ms)
+✔ usage byte bound checks actual streamed bytes even with absent content length (21.727448ms)
+(node:13894) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/company-playbooks.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ both features are off by default (0.721037ms)
+✔ playbook content reuses the course validator and drops unknown fields (0.340033ms)
+✔ a new playbook version needs to be read again (0.293192ms)
+✔ league ranks teams by participation rate, hides small teams and shares ranks on ties (6.954803ms)
+✔ week starts on Monday 00:00 in Mexico City (0.363789ms)
+✔ league never exposes people and writes are server-only (0.411711ms)
+(node:13901) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/portfolio-evidence-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only approved personal evidence appears in opt-in portfolio (0.679635ms)
+(node:13908) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all nine existing curricula produce explanatory feedback grounded in saved exam answers (4.235383ms)
+✔ wrong decisions are mapped to exact question numbers without changing grading (0.265941ms)
+✔ incomplete, invalid and non-exam evidence cannot generate personal conclusions (0.134724ms)
+✔ roadmap UI is read-only, localized and gated to existing owner's submitted attempt (0.694727ms)
+(node:13915) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every role requires a final integrative project after level 14 (1.245578ms)
+✔ human-reviewed rubric must be 3/4+ and free of critical errors (0.207643ms)
+✔ launch language labels and full rubric exist for ES EN PT FR (0.134974ms)
+✔ a complete level produces no findings (2.881633ms)
+✔ scaffold signs are reported and the publishing blockers are marked (0.878003ms)
+✔ quality signs that do not block are still listed (0.380233ms)
+✔ single-level files and summaries are supported (1.170375ms)
+(node:13929) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ complete curriculum with source-backed lessons, formative feedback, keys and optional technical support (3.420666ms)
+✔ latest human review controls approval; self review, critical errors and other org cannot unlock (0.216486ms)
+✔ every position program has fifteen gated levels and totals derived from its content (6.05022ms)
+✔ Onboarding lessons carry their own scenario and a three-option decision in four languages (0.959166ms)
+✔ Onboarding exams and projects are gradable and reviewable like Customer Success (0.486383ms)
+✔ onboarding answer positions are not a fixed rotation and stay aligned across languages (0.317008ms)
+✔ sign-up offers exactly the connected position programs (0.668297ms)
+✔ Account Manager is a full, distinct program in four languages (8.420232ms)
+✔ Customer Support is a full, distinct program in four languages (7.476219ms)
+✔ Tech Support is a full, distinct program in four languages (7.293674ms)
+✔ Key Account Manager is a full, distinct program in four languages (6.990957ms)
+✔ Product Specialist is a full, distinct program in four languages (7.94107ms)
+✔ Project Manager is a full, distinct program in four languages (6.799389ms)
+✔ Managers y Team Leads is a full, distinct program in four languages (6.689894ms)
+✔ written deliverables are distinct, case-specific and localized across every professional role (3.178922ms)
+(node:13936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/practice-learning.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordered practice rejects partial, duplicated and untrusted answers (0.753616ms)
+✔ written code practice normalizes only appropriate answers without evaluating code (0.191389ms)
+✔ each integration case distinguishes an observed failure from a correct diagnosis (1.040818ms)
+✔ simulator rejects external endpoints, incorrect methods, real tokens and broken contracts (0.247573ms)
+✔ competency coverage never counts duplicates or unknown evidence and distinguishes missing practice (0.287794ms)
+✔ weekly plan follows role-specific gaps and real calendar dates (0.707026ms)
+(node:13943) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/practice-progress.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ private progress rejects forged evidence, catalog versions and invalid calendar dates (1.397796ms)
+✔ workspace sandbox rejects production deployment even with loopback configuration (0.25906ms)
+(node:13950) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/practice-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sample list matches the practice catalog and the database check (1.246969ms)
+✔ payload validation is strict (0.375126ms)
+✔ migration is additive, idempotent, private and has retention (0.191719ms)
+✔ route and client never send identity and never block practice (0.310568ms)
+▶ private evidence registry and cleanup races
+  ✔ staged evidence links atomically and never becomes a cleanup candidate (17.283611ms)
+  ✔ cleanup claim blocks a late ticket from attaching an about-to-be-deleted object (8.984482ms)
+  ✔ clients cannot inspect registry, manifests or invoke backup inventory (6.815694ms)
+  ✔ recovery bucket stays private and permits only bounded WebP (1.705971ms)
+✔ private evidence registry and cleanup races (2118.083014ms)
+✔ seven independent role-specific module drafts contain unique actionable branching (1.595305ms)
+✔ HR Tech extends industry product with nine domain-specific cases; no real brand (0.573245ms)
+✔ diagnostic design is voluntary, separate from Career Guidance and no progression shortcut (0.249536ms)
+✔ owner-only reviewer and explicit unpublished localization scope (0.299351ms)
+✔ dashboard uses saved professional role as default, preserves optional technical track (0.781147ms)
+✔ professional step cannot unlock lessons or override a dated team assignment (0.419372ms)
+(node:13982) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/public-diagnostic.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public diagnostic stays off unless explicitly enabled (1.377296ms)
+✔ stages group the published levels in order, three at a time (0.844483ms)
+✔ focus is the first stage the person cannot yet do alone (0.456628ms)
+✔ the public page never ships exam material, storage or network calls (0.39174ms)
+✔ sitemap lists the catalog and every published program (0.168454ms)
+✔ Menú apunta a páginas nuevas y novedades (1.076292ms)
+✔ Inicio ya no muestra la antigua ruta obligatoria de quince niveles técnicos (0.287934ms)
+✔ Nueve programas anclados en la guía y el currículo (0.329056ms)
+✔ Novedades fechadas y diferenciadas de pendientes (0.220863ms)
+✔ CTA y estado de futuras funciones no confunde QA Android con Play Store (0.214754ms)
+✔ Menu público: ocho opciones, FAQ independiente (1.026587ms)
+✔ Sin CTA de listas de espera obsoletas (0.313914ms)
+✔ Menu movil: scroll y tamaño acotados (0.168033ms)
+✔ Mobile spacing stylesheet is the final imported visual layer (0.974679ms)
+✔ Two-row mobile header holds navigation and locale without jumping on menu open (0.29841ms)
+✔ Mobile hero font-size and sticky overlay have explicit overrides (0.233271ms)
+✔ Las páginas públicas no ofrecen ni agendan demos comerciales (2.018803ms)
+✔ Para empresas informa sin presentar demos comerciales (1.196895ms)
+✔ Contacto empresarial usa únicamente canales institucionales (0.308215ms)
+(node:14017) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/public-plans.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pricing uses database cents and quotas in stable order and strips non-public fields (13.093727ms)
+✔ incomplete, duplicated or unsafe commercial data fails closed instead of publishing misleading prices (0.33202ms)
+(node:14024) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/published-courses.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ published courses are off by default (0.720406ms)
+✔ progress ignores stale lessons and points to the next unread one (0.901909ms)
+✔ lesson references are bounded integers (0.374164ms)
+✔ reads are private and writes are checked against the published version server-side (0.486433ms)
+(node:14031) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/reading-checkpoint.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reading marker rejects forged identity, duplicate fields, invalid ids and academic completion (1.89083ms)
+✔ reading recovery, saving and failures have copy in four languages (0.220312ms)
+(node:14038) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/registration-details.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registration metadata is informational and does not invent an adult-only gate (1.202953ms)
+✔ registration rejects malformed age values without coercing them to an adult age (0.308295ms)
+✔ partial, failed, skipped and stale evidence cannot certify a release (0.911694ms)
+✔ local checks never authorize deployment or accept external providers (0.646434ms)
+(node:14052) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/reviewed-learning-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ connects authorized human-reviewed history to a real 90-day comparison (1.189853ms)
+✔ foreign accounts, foreign organizations, self review and future evidence cannot establish a comparison (0.211048ms)
+✔ reused cases do not count as independent follow-up and sparse periods stay unknown (0.234644ms)
+✔ comparison waits for ninety days and never includes automatic or critical evidence (0.130656ms)
+(node:14059) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/role-practice-map.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every existing lab and scenario is mapped, only to real positions (1.208722ms)
+✔ every position gets practice, without duplicated content (0.478822ms)
+✔ progress is read per kind; simulations hide when the simulator is off (0.262055ms)
+✔ page labels it as practice next to the human-reviewed evaluation (0.273162ms)
+✔ eleven skills cover the Lote 5 scope with valid competencies, blocks and drills (1.182643ms)
+✔ 5.1 position map: every position has at least two priority skills; ordering puts priorities first (0.795489ms)
+✔ numeric drill answers match their data (0.209005ms)
+✔ skills use the Lote 4 engine but stay out of the tool-lab summary (0.43111ms)
+✔ company page reads positions only for members the progress RPC already authorized (0.196967ms)
+✔ RV-4 Android template is never accepted and lists every scenario once (1.919413ms)
+✔ RV-4 Android evidence: complete all-passed physical record is accepted (0.41083ms)
+✔ RV-4 Android evidence rejects emulators, missing, duplicated and unexplained failures (0.574957ms)
+✔ RV-4 certification reports Android status without authorizing deployment (0.665744ms)
+✔ RV-4 E2E config runs authenticated journeys on desktop, Android and WebKit projects (0.408466ms)
+✔ RV-4 synthetic Auth issues sessions only for fixture personas (52.692644ms)
+✔ RV-4 synthetic PostgREST filters rows and honours single-object requests (22.466122ms)
+(node:14081) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/seat-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a team requires one account and at least four extra seats; fractional and unbounded values fail (1.053858ms)
+✔ seat price must preserve the existing monthly MXN price and licensed quantity semantics (0.181334ms)
+✔ only activated releases leave coming soon; mentoring and community remain visible (0.329116ms)
+✔ brand history preserves CodeZero while current labels use Garciloga (0.422597ms)
+(node:14088) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/security.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ same-origin browser POST is trusted (22.49112ms)
+✔ cross-origin browser POST is rejected (0.256727ms)
+✔ missing Origin is rejected (0.237558ms)
+✔ anonymous public requests avoid Auth and retain routing headers (62.918247ms)
+✔ public images avoid Auth but an API image still verifies the session (13.103771ms)
+✔ renewed tokens reach both Server Components and browser with options and no cache (12.80448ms)
+✔ chunk replacement retains deletions and multiple setAll calls (7.966278ms)
+✔ two simultaneous requests never share their cookies (20.322491ms)
+✔ invalid session cookie removal is returned to browser (5.828335ms)
+✔ transient Auth exception fails closed without deleting cookies (7.193482ms)
+✔ a hanging signature check returns 503 at the deadline and preserves the session (8.071466ms)
+✔ signout rejects untrusted requests and exposes failure rather than a success redirect (7.09208ms)
+(node:14104) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/simulation-attempts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ server grade matches the engine summary and marks best choices (1.470447ms)
+✔ untrusted payloads are rejected, never trusted for points (0.178799ms)
+✔ scenario keys fit the attempts table key format (0.325971ms)
+✔ route stores once per request id through the shared engine (0.423038ms)
+✔ migration only widens the kind; lab metrics stay lab-only (0.923812ms)
+(node:14111) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/situation-simulator.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ simulator and tool lab previews stay off unless explicitly enabled (1.95645ms)
+✔ every scenario step has one strongest option, distinct options and critical choices scored zero (0.29197ms)
+✔ simulation transitions are pure, bounded and reject out-of-range or extra choices (1.296855ms)
+✔ summary rewards the strongest path and flags any critical decision for review (0.463328ms)
+✔ lab answers are consistent with the fictitious datasets (0.24541ms)
+✔ lab number parsing accepts common formats and checking reports unanswered items (0.478381ms)
+✔ simulator and lab copy is translated in every locale and keeps numeric facts (46.799901ms)
+✔ preview reports prefill the suggestions form only for whitelisted modules and activities (10.247015ms)
+(node:14118) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/spaced-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ first review is due one day after passing (12.332929ms)
+✔ on-time reviews advance 1 → 3 → 7 → 14, then maintenance every 14 (1.269714ms)
+✔ reviewing early does not advance the stage (0.428986ms)
+✔ no passed event, no schedule; bad dates are ignored (0.820066ms)
+✔ days follow Mexico City, not UTC (0.268425ms)
+✔ page reads only own events via RLS and hides the schedule on error (0.242315ms)
+✔ staff invitation completes profile/staff/audit as one PostgreSQL transaction (1951.548847ms)
+✔ Auth-created invitation has compensation for failed staff transaction (1.542726ms)
+✔ staff permission/role updates are owner-only and audit-atomic in PGlite (1833.206844ms)
+✔ actual authorized price activates matching plan (0.89561ms)
+✔ rejects mismatched price (0.366443ms)
+✔ rejects mismatched customer (0.122655ms)
+✔ rejects mismatched user (0.166692ms)
+✔ rejects mismatched status (0.180202ms)
+✔ rejects mismatched mode (0.15937ms)
+✔ rejects mismatched subscription (0.142655ms)
+✔ metadata alone cannot promote starter to pro (0.122725ms)
+✔ claim returns unique token and preserves busy (0.574185ms)
+✔ claim failure never becomes success (0.34541ms)
+✔ lost lease cannot mark an event processed (0.201444ms)
+✔ failed event stores sanitized reason (0.161413ms)
+(node:14154) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/stripe-test-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ billing test readiness fails closed without standalone test credentials (0.877913ms)
+✔ separate test credentials allow configuration checks without contacting Stripe (0.882009ms)
+✔ signed checkout activates the verified plan exactly once (131.734152ms)
+✔ replayed webhook is idempotent and never writes twice (53.078431ms)
+✔ forged signature or tampered body never reaches the database (57.090908ms)
+✔ unpaid checkout does not activate a plan (51.434322ms)
+✔ checkout metadata cannot upgrade beyond the price actually charged (30.501833ms)
+✔ failed processing stays retryable and a later delivery recovers (41.389413ms)
+✔ concurrent delivery of a claimed event is deferred, not processed twice (40.246059ms)
+✔ payment failure on the latest invoice marks the account past due (38.649303ms)
+✔ out-of-order invoice events cannot overwrite the latest billing state (28.205552ms)
+✔ invoice.paid only reactivates when the invoice is actually paid (69.38ms)
+✔ subscription states map to access: past_due keeps plan, unpaid and incomplete drop it (113.412217ms)
+✔ updated events trust the freshly retrieved subscription over the stale payload (45.473148ms)
+✔ cancellation is scheduled, then ends access while keeping history (60.206774ms)
+✔ seat order syncs the contracted quantity only with a paid latest invoice (22.974067ms)
+✔ seat increase awaiting payment keeps the previously paid capacity (22.792894ms)
+✔ seat quantity below the minimum revokes the company contract (22.022983ms)
+✔ seat subscription for another customer is rejected (21.252142ms)
+✔ deleted seat subscription is synced as inactive (25.146691ms)
+✔ submission_read migration preserves owner, manager, reviewer, outsider and archived denials (1992.435945ms)
+(node:14180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/subscription-classification.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ combined subscriptions remain a base plan regardless of item order (1.221521ms)
+✔ legacy Tutor, unrelated and ambiguous subscriptions cannot become a guessed base plan (0.158319ms)
+(node:14187) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/succession.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bench counts only people who accepted (1.801065ms)
+✔ partner audience parses, round-trips and filters by member kind (1.02864ms)
+✔ SQL: consent, no self-nomination, holder excluded, partners outside internal processes (0.376828ms)
+✔ page shows candidates only their own nomination (0.244408ms)
+(node:14194) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/next-learning-step.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ next step respects dated assignments then partial then path and avoids invalid dates (1.837009ms)
+✔ scheduled cases remain unavailable until CDMX midnight, archive retains published cases (0.330979ms)
+✔ monthly report excludes future observations, does not fabricate no-evidence grades and CSV formulas are neutralized (1.819252ms)
+✔ PDF emits valid cross references and a bounded summary (0.850001ms)
+✔ only explicitly disabled exclusive module texts warn; visible shared text remains blocking (0.502617ms)
+✔ monthly completion merges legacy and human keys, excludes weak review and respects later changes (0.992756ms)
+✔ customer replies trim content and retain the exact scoped UUID (1.431267ms)
+✔ agent reply only accepts states supported by the lifecycle RPC (0.615407ms)
+✔ internal notes do not accept a ticket state (0.227563ms)
+✔ unknown action is rejected instead of crossing into other modules (1.402454ms)
+✔ request keys must be canonical UUID-shaped, not user-supplied paths (0.244759ms)
+✔ body is mandatory, bounded, and must be a string (0.225831ms)
+✔ normalized request is immutable to prevent later state corruption (0.144779ms)
+✔ UUID normalization is case-insensitive but deterministic (0.134293ms)
+✔ registry generates only a canonical owner-and-uuid-scoped WebP path (1.630939ms)
+✔ rejects untrusted, traversing, malformed paths and hashes at registration (0.510549ms)
+✔ linked ticket evidence can never be classified as orphan (0.412742ms)
+✔ unlinked recent evidence stays inside 48-hour grace period (0.201814ms)
+✔ old unlinked registration is ONLY a manual-review candidate, not deletion (0.146792ms)
+✔ a candidate becomes linked when a delayed ticket write is subsequently visible (0.262075ms)
+✔ invalid journal rows and clock anomalies fail closed (0.309697ms)
+✔ bounded reports reject excess inputs or invalid references (0.194713ms)
+✔ path and identifiers are retained only in internal plan, not public summary (0.216516ms)
+▶ support evidence SQL: PostgreSQL, privacy and legacy workflow
+  ✔ existing public bucket becomes private with file restrictions (4.242074ms)
+  ✔ ticket works without image; legacy calls retain default module (14.864875ms)
+  ✔ valid image UUID generates private WebP storage path (3.533737ms)
+  ✔ rejects malformed image IDs and module types without partial writes (20.886472ms)
+  ✔ ticket RLS isolates identities and clients cannot invoke privileged RPC (6.664055ms)
+  ✔ existing admin update and customer reply preserve history (9.669734ms)
+✔ support evidence SQL: PostgreSQL, privacy and legacy workflow (2236.494435ms)
+✔ evidence decoder: valid PNG/JPEG/WebP are normalized without metadata (25.113903ms)
+✔ evidence decoder rejects hostile, malformed, oversized and multi-page inputs (190.328094ms)
+✔ ticket route compensates confirmed RPC failure (59.379462ms)
+✔ ticket route preserves an uncertain in-flight upload until reconciliation (24.204701ms)
+✔ ticket route reconciles uncertain commit before deleting its screenshot (19.712632ms)
+✔ ticket route preserves evidence on failed reconciliation and reports unavailable (16.485597ms)
+✔ ticket route handles failed compensating deletion without unhandled rejection (20.707801ms)
+✔ expired/absent route session cannot upload or call the privileged RPC (16.675103ms)
+✔ evidence reader denies foreign ticket and revoked operator without storage read (7.68377ms)
+✔ evidence reader verifies session, safe IDs and private response headers (38.117862ms)
+✔ ticket creation passes a scoped request fingerprint and accepts text-only submissions (11.622517ms)
+✔ idempotent replay removes its redundant upload without deleting the stored evidence (20.495101ms)
+✔ suspended ticket owner cannot download evidence with a still valid session (4.256655ms)
+✔ support return state is authenticated, encrypted and bounded (2.334098ms)
+✔ tactile layer loads after every earlier layer, followed only by the brand polish layer (2.418105ms)
+✔ shadows use an ink token that turns black in dark mode instead of the light text colour (0.322927ms)
+✔ colours derive from Vivo tokens so accents and custom palettes follow (0.290418ms)
+✔ keys press down, disabled keys lie flat, and slate panels keep outline keys see-through (0.195605ms)
+✔ native progress matches the brand instead of the browser default (0.242796ms)
+✔ only transform and box-shadow animate: colour and opacity never sit half-way (0.412742ms)
+✔ entrance animations never hold a transform after they finish and respect reduced motion (0.355145ms)
+✔ regressions fixed in the depth layer stay fixed (0.195505ms)
+✔ Android follows the system theme and keeps the keyboard clear of fields (0.668016ms)
+(node:14256) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/team-import.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 5.5 invisible and control characters in names or titles are refused (1.753903ms)
+✔ 5.5 fully blank lines are ignored, half-filled ones still fail (0.274584ms)
+✔ 5.5 the errors file explains each code (0.267162ms)
+(node:14263) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/team-report.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ assignment selection accepts only bounded published catalog identifiers (1.315943ms)
+✔ CSV treats spreadsheet formulas as text and escapes embedded quotes, commas and lines (0.235515ms)
+✔ report includes only active visible roster and assigned activity evidence (0.440745ms)
+(node:14270) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/technical-addon-offers.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approved technical prices are unique and purchase is fail-closed (1.665591ms)
+✔ team addon is per-seat with a hard minimum, no single-user upsell (0.566403ms)
+✔ existing technical benefits stay available with the existing paid plan (0.273021ms)
+✔ 08:00 inclusive to 19:00 exclusive, based on local hours (2.077972ms)
+✔ schedule is selectable and persisted in account preferences (0.237117ms)
+✔ gesture area follows dark/light without an Android restart after appearance change (0.156386ms)
+✔ appearance mode cards never require cramped mobile columns (0.098369ms)
+(node:14293) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/training-plans.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ progress per person: done, overdue, not started (1.633532ms)
+✔ only manager/admin reviewed history counts, mapped to the assignment key (0.415767ms)
+✔ form parsing dedupes and rejects bad input (0.974038ms)
+✔ SQL authorizes every person, is idempotent and never deletes assignments (0.248475ms)
+✔ pages read people through the actor's RLS view (0.309236ms)
+(node:14300) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/tutor-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tutor input does not accept client context, identity, scores or invalid lesson IDs (1.670658ms)
+✔ authorized context contains a bounded lesson and only aggregated recent practice (0.657651ms)
+✔ inactive user never reaches course or private progress reads (0.570429ms)
+✔ unpublished, missing or mismatched lesson is rejected before private reads (0.398691ms)
+✔ unpublished or invalid level is never allowed (0.779605ms)
+✔ Free cannot get paid lessons and missing prerequisite denies even privileged roles (0.478941ms)
+✔ Free first level needs no invented prerequisites or practice evidence (0.243668ms)
+✔ database errors and malformed outcomes fail closed without optimistic progress (0.826025ms)
+✔ lesson excerpt and titles are bounded; completion comes from stored state (0.5574ms)
+✔ draft isolates data, has storage/output limits and cannot dispatch a provider or consume quotas (0.534395ms)
+✔ Responses extraction handles reasoning-first and multiple assistant text blocks without SDK helper (0.261835ms)
+✔ Responses extraction rejects incomplete, failed, refused, missing and oversized answers (0.176025ms)
+✔ cost estimate multiplies sessions by turns and separates tokens from FX assumption (0.24534ms)
+✔ cost estimate rejects invalid FX, fractions in counts and unsupported oversized assumptions (0.388756ms)
+(node:14307) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/tutor-internal-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ internal preview is fail-closed for the public even with a key configured (1.639611ms)
+✔ both providers receive exactly the same canonical fictional lesson content (1.540311ms)
+✔ Gemini OK, 429, denied and malformed replies are safe without network calls (1.139658ms)
+✔ server-only API cannot dispatch provider while feature is OFF (0.394605ms)
+(node:14314) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/tutor-schedule.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Tutor starts at renewal, skips 75 and preserves every other item and grandfathered price (1.80146ms)
+✔ canceling Tutor removes only its item at renewal (0.295545ms)
+✔ USD seats send a fixed approved price and rounded unit quantity to Checkout (130.595395ms)
+✔ seat checkout cannot use an MXN price or incorrect USD amount (63.318219ms)
+✔ changing existing subscription currency is rejected before any mutation (24.344242ms)
+(node:14329) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/user-appearance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ appearance rejects unsupported colors and separates signed-in accounts (1.610347ms)
+✔ diploma requires every lesson, exam and required project (0.228905ms)
+✔ enterprise visibility follows organization and reporting line (0.380533ms)
+✔ enterprise rejects cycles, cross-org parents, invalid roles and inactive memberships (0.212961ms)
+✔ progress counts assigned evidence once and preserves empty as no evidence (0.584361ms)
+(node:14336) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/validated-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ official level needs human review; self practice only raises provisional (2.159264ms)
+✔ evidence with critical errors is never validated (0.125078ms)
+✔ CSV neutralizes formula injection and quotes separators (0.412762ms)
+✔ data is read with the actor's RLS view and the export is manager-only (0.227894ms)
+(node:14343) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/workplace-practice-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ remote reinforcements and work-like projects reuse seven existing catalog activities (1.686872ms)
+✔ contract fixtures reconcile unique valid rows, reject missing currency and preserve unmatched records (0.719354ms)
+✔ webhook retry after uncertain response is reconciled instead of duplicated (0.213602ms)
+✔ batch recovery preserves the checkpoint and leaves invalid rows rejected on a second run (0.230377ms)
+✔ employment certificate translations retain the limits on official degrees and guaranteed employment (11.828789ms)
+(node:14350) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/notification-types.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ workshop reminders are an ops job and a user-controllable notice category (0.807437ms)
+✔ reminders are idempotent, skip cancelled registrations and never include the session link (0.175885ms)
+✔ reminder job is skipped while workshops are disabled (0.176806ms)
+(node:14357) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/workshops.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ workshop input is validated and normalized (1.97695ms)
+✔ evidence needs facilitator-confirmed attendance and the exercise (0.249446ms)
+✔ state transitions are explicit (0.115855ms)
+✔ database enforces capacity, idempotency, self-confirmation and hides the meeting link (0.392151ms)
+✔ learner route takes identity from the session; link is read server-side only for registrants (0.249947ms)
+(node:14364) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/workspace-sandbox.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sandbox guard cannot be enabled on the known production or a mismatched project (0.850452ms)
+✔ mutations reject cross-origin and spoofed forwarded hosts (21.6889ms)
+✔ invitation delivery accepts synthetic addresses only; preferences reject invalid inputs (0.282506ms)
+✔ pagination retains requirements after the first page and fails rather than presenting partial metrics (0.918174ms)
+✔ production workspace needs explicit activation and the exact production database (0.204959ms)
+✔ production waitlists are independent from commercial review flags (0.18581ms)
+(node:14372) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/workspace-session.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ production reaches verified Auth and own active profile; review flag is unnecessary (0.865384ms)
+✔ wrong environment, invalid session, suspended or mismatched profile cannot enter workspace (0.261744ms)
+ℹ tests 1143
+ℹ suites 0
+ℹ pass 1143
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79434.418969
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

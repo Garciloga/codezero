@@ -1,0 +1,47 @@
+{
+  "scope": "Preview a9dd2199, WebKit, real QA Auth and PostgreSQL",
+  "scenarios": [
+    {
+      "name": "real QA Auth users authenticate through the Preview login form",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "author creates a version with reading prerequisites through the real editor form",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "reviewer sees rules and author cannot approve their own version",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "direct navigation and a forged read cannot bypass prerequisites",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "reading ancestors unlocks the third lesson and unmarking relocks it",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "another learner cannot inherit readings and cannot open the editor",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "six viewport widths keep the editor and locked course within the page",
+      "status": "PASS",
+      "evidence": "remote-webkit-first-run.json"
+    },
+    {
+      "name": "newly published version does not reuse old progress",
+      "status": "PASS_IN_FOLLOWUP",
+      "evidence": "remote-version-followup.json"
+    }
+  ],
+  "single_run_clean": false,
+  "reason": "Seven scenarios passed in full run; the version-2 scenario was completed through browser after explicit reviewer reload in a targeted continuation. Original timeout preserved."
+}

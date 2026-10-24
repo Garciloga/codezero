@@ -1,0 +1,15 @@
+✔ iOS release uses the booted simulator UDID and runs build and tests (74.608435ms)
+✔ iOS release fails on simulator exit code despite success markers (27.336534ms)
+✔ iOS release fails on tests exit code despite success markers (68.100095ms)
+✔ iOS release fails on device exit code despite success markers (39.080284ms)
+✔ iOS device build succeeds only after simulator build and tests (71.59864ms)
+✔ iOS build fails before compilation when no simulator is available (20.833401ms)
+✔ explicit simulator UDID is honored, malformed UDID and unknown flags fail closed (25.626727ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 333.665796

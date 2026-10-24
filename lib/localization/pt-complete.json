@@ -987,5 +987,9 @@
   "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.": "Publicaremos aqui o link oficial assim que o aplicativo for aprovado no Google Play.",
   "App Store (iPhone)": "App Store (iPhone)",
   "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.": "A versão para iOS ainda não foi publicada. O link oficial aparecerá aqui quando estiver disponível.",
-  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "O cliente Android requer Internet para acessar as funções habilitadas da plataforma. Não desative as proteções do dispositivo para instalá-lo."
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.": "O cliente Android requer Internet para acessar as funções habilitadas da plataforma. Não desative as proteções do dispositivo para instalá-lo.",
+  "Prerrequisitos de lectura": "Pré-requisitos de leitura",
+  "Completa primero las lecturas requeridas de esta versión.": "Conclua primeiro as leituras exigidas desta versão.",
+  "Una regla por línea: 1.2 <- 1.1 exige leer la primera lección antes de la segunda. Usa solo lecciones anteriores de esta versión. La lectura no acredita competencias. Déjalo vacío para no exigir prerrequisitos.": "Uma regra por linha: 1.2 <- 1.1 exige ler a primeira lição antes da segunda. Use apenas lições anteriores desta versão. A leitura não certifica competências. Deixe vazio para não exigir pré-requisitos.",
+  "Revisa los prerrequisitos (referencias válidas a lecciones anteriores, sin duplicados) y el contenido: título (3+), resumen (20+), público, al menos un módulo con una lección «## Título | minutos» y su texto (20+).": "Revise os pré-requisitos (referências válidas a lições anteriores, sem duplicatas) e o conteúdo: título (3+), resumo (20+), público, ao menos um módulo com uma lição «## Título | minutos» e seu texto (20+)."
 }

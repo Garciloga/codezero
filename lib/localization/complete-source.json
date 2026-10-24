@@ -987,5 +987,9 @@
   "Publicaremos aquí el enlace oficial una vez aprobada la aplicación en Google Play.",
   "App Store (iPhone)",
   "La versión de iOS aún no está publicada. Aquí aparecerá el enlace oficial cuando esté disponible.",
-  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo."
+  "El cliente Android requiere Internet para acceder a las funciones habilitadas de la plataforma. No desactives las protecciones de tu dispositivo para instalarlo.",
+  "Prerrequisitos de lectura",
+  "Completa primero las lecturas requeridas de esta versión.",
+  "Una regla por línea: 1.2 <- 1.1 exige leer la primera lección antes de la segunda. Usa solo lecciones anteriores de esta versión. La lectura no acredita competencias. Déjalo vacío para no exigir prerrequisitos.",
+  "Revisa los prerrequisitos (referencias válidas a lecciones anteriores, sin duplicados) y el contenido: título (3+), resumen (20+), público, al menos un módulo con una lección «## Título | minutos» y su texto (20+)."
 ]

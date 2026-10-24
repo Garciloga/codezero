@@ -27,6 +27,16 @@ final class OriginPolicyTests: XCTestCase {
         }
     }
 
+    func testNativeActionsRequireMainFrameAndMobileSource() {
+        let mobile = URL(string: "https://codezero-nine.vercel.app/mobile")!
+        XCTAssertTrue(WebOrigin.mayInvokeNativeAction(source: mobile, isMainFrame: true))
+        XCTAssertFalse(WebOrigin.mayInvokeNativeAction(source: mobile, isMainFrame: false))
+        XCTAssertFalse(WebOrigin.mayInvokeNativeAction(source: nil, isMainFrame: true))
+        XCTAssertFalse(WebOrigin.mayInvokeNativeAction(source: WebOrigin.home, isMainFrame: true))
+        XCTAssertFalse(WebOrigin.mayInvokeNativeAction(source: URL(string: "https://evil.example/mobile"), isMainFrame: true))
+        XCTAssertFalse(WebOrigin.mayInvokeNativeAction(source: URL(string: "https://codezero-nine.vercel.app:8443/mobile"), isMainFrame: true))
+    }
+
     func testExternalLinksMustUseApprovedSchemes() {
         XCTAssertTrue(WebOrigin.mayOpenExternally(URL(string: "https://example.com/")!))
         XCTAssertTrue(WebOrigin.mayOpenExternally(URL(string: "mailto:support@example.com")!))
