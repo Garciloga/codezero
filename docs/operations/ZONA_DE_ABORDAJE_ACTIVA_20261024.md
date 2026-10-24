@@ -4,7 +4,7 @@ Corte: 2026-10-24 · Repositorio: Garciloga/codezero · PR de integración: #234
 
 ## Estado vigente
 
-**1 candidato de cambios de producto en Zona; 0 candidatos certificados para despliegue.** El PR #234 permanece en **borrador, sin autorización de fusionar a `main` ni desplegar producción**.
+**2 candidatos de cambios de producto en Zona (#232 y #233); 0 candidatos certificados para despliegue.** El PR #234 permanece en **borrador, sin autorización de fusionar a `main` ni desplegar producción**.
 
 El PR histórico #76 y las entregas #229, #230 y #231 ya están fusionados/publicados y **no se reincorporan**. La zona nueva partió de `main` y solo recibe cambios nuevos explícitamente seleccionados.
 
@@ -27,7 +27,7 @@ El ingreso a Zona **no certifica ni autoriza el despliegue**. Exigir QA y build 
 
 ## Fuera de Zona
 
-La corrección del recorrido de 6 módulos (PR #233) y los otros desarrollos no admitidos siguen fuera de Zona. Inventario: `docs/operations/PENDIENTES_POSTPRODUCCION_20261024.md`. Evitar duplicarlos y no incluir material ya publicado.
+El resto de desarrollos no admitidos permanece fuera de Zona en el PR #235 («Sala de espera»). El PR #233 ya ingresó como candidato según el registro siguiente, sin certificar ni desplegar. Evitar duplicados y código ya publicado.
 
 ## Archivo histórico
 
