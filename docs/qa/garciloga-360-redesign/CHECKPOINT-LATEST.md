@@ -1,15 +1,11 @@
 # Garciloga 360° · punto de continuación
 
-**Corrección visual del ciclo 7 de 8 previstos. Queda 1 ciclo planificado. Glass Enterprise priorizado; compilaciones nativas siguen bloqueadas.** No equivale a aceptación integral del proyecto. Previsión revisable; validaciones remotas/físicas separadas.
+**Ciclo 8: interacción espacial y regresión local. Previsión revisada: 11 ciclos; quedan 3 planificados (9–11).** No equivale a finalización integral ni a compromiso de salida a producción.
 
-- [Corrección por referencia y tabla vigente](cycle-07/reference-revision/CHECKPOINT.md).
-- [Checkpoint inicial de ciclo 7, aceptación visual rechazada](cycle-07/CHECKPOINT.md).
-- [Plan de ocho ciclos](CYCLE-PLAN.md).
-- [Ciclo 6: Android e iOS](cycle-06/CHECKPOINT.md).
-- [Ciclo 5: Immersive](cycle-05/CHECKPOINT.md).
-- [Ciclo 4: Command](cycle-04/CHECKPOINT.md).
-- [Ciclo 3: dashboard](cycle-03/CHECKPOINT.md).
-- [Ciclo 2: rutas y cursos](cycle-02/CHECKPOINT.md).
-- [Ciclo 1: soporte y Skills](CHECKPOINT-20261024.md).
+- [Checkpoint vigente, pruebas y tabla](cycle-08/CHECKPOINT.md).
+- [Inventario de los 44 conflictos con Zona #76](cycle-08/INTEGRATION.md).
+- [Plan revisado](CYCLE-PLAN.md).
+- [Ciclo 7 y corrección de colores](cycle-07/reference-revision/CHECKPOINT.md): paleta original recuperada, mejoras de material conservadas.
+- [Ciclo 6: Android/iOS y bloqueos nativos](cycle-06/CHECKPOINT.md).
 
-Rama local `work/garciloga-360-support-20261024`. Main #231 incorporado mediante merge local; sin push, merge remoto o despliegue. Zona #76 intacta y con conflictos. Siguiente alcance previsto: ciclo 8, conciliación de integración y regresión. El alcance previo de gestos/relaciones/hitos y escenarios sigue pendiente; revisar la previsión si requiere ciclos adicionales. Se mantienen los pendientes de los otros bloques. No hay ejecución futura autónoma configurada.
+Rama local `work/garciloga-360-support-20261024`. Main #231 incorporado y fetch sin commits adicionales pendientes. PR #220 fusionado; Zona #76 sigue abierta/Draft y sin modificar. Sin push, merge remoto, migraciones de producción ni despliegue. La conciliación completa está pendiente; no hay un candidato final certificado ni ejecución futura autónoma programada.

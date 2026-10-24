@@ -10,10 +10,20 @@ Plan de trabajo revisable, no fecha ni garantía de aceptación al octavo ciclo.
 | 4 | Command: jerarquía/equipos, selección y analítica autorizada con alternativas accesibles | Terminado como incremento local; main #231 conciliado, aceptación integral pendiente |
 | 5 | Immersive: escenarios, rúbricas comprobables, evidencias y registro de progreso autorizado | Terminado como incremento local sobre cuatro escenarios existentes; ampliación/aceptación integral pendiente |
 | 6 | Android e iOS: densidad/tacto/áreas seguras, reutilización nativa y preparación de compilación | Incremento web validado localmente; compilación Android/iOS bloqueada por requisitos y aceptación física pendiente |
-| 7 | Glass Enterprise priorizado por el propietario: sistema visual compartido y validación de temas; el alcance anterior de gestos/hitos/conexiones permanece pendiente | Incremento Glass implementado y validado localmente; aceptación integral pendiente |
-| 8 | Conciliación con Zona #76, regresión final, permisos/aislamiento, rendimiento y paquete de entrega | Pendiente; sin merge/despliegue automáticos |
+| 7 | Glass Enterprise priorizado por el propietario: sistema visual compartido y validación de temas; el alcance anterior de gestos/hitos/conexiones permanece pendiente | Colores nuevos derogados; paleta original con mejoras conservadas. Aceptación integral pendiente |
+| 8 | Conciliación con Zona #76, regresión final, permisos/aislamiento, rendimiento y paquete de entrega | Incremento de interacción/regresión local; conciliación bloqueada por 44 conflictos, sin merge/despliegue |
 
-Al finalizar el ciclo 7 queda **1 ciclo planificado** (8). No se presenta esta previsión como un ciclo garantizado hasta producción. Los criterios de aceptación del prompt maestro siguen vigentes y el avance de cada módulo se reporta aparte.
+## Revisión de previsión al ciclo 8
+
+La inspección actual confirma 44 conflictos con Zona #76, pendientes funcionales conocidos y QA física/remota aún sin realizar. Se amplía la previsión a **11 ciclos: ciclo actual 8; quedan 3 planificados (9–11)**. No significa tres ciclos garantizados hasta producción; las herramientas nativas y la aceptación externa permanecen como dependencias separadas.
+
+| Ciclo siguiente | Alcance previsto | Estado |
+|---|---|---|
+| 9 | Cierre de conexiones académicas de Skills/rutas, hitos y certificaciones solo donde haya datos/modelo aprobado | Planeado; sin inventar relaciones o acreditaciones |
+| 10 | Ampliación de escenarios profesionales y rúbricas/evidencias, conservando el motor existente | Planeado; cobertura editorial y QA pendientes |
+| 11 | Conciliación de los 44 conflictos en candidato aislado y nueva regresión sobre la combinación; compuertas externas | Planeado; no afirmar certificación hasta ejecutarla |
+
+Los criterios originales siguen vigentes; cada ciclo reporta entregables verificables. La integración de ciclo 8 es parcial, no cerrada por completar ocho iteraciones. No hay ejecución futura autónoma programada.
 
 ## Formato obligatorio de cada reporte
 
