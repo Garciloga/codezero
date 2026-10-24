@@ -32,8 +32,8 @@ android {
         applicationId = "com.garciloga.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.2.0"
+        versionCode = 10
+        versionName = "1.2.1"
         buildConfigField("String", "APP_URL", "\"$garcilogaUrl\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"$fcmProjectId\"")
         buildConfigField("String", "FCM_APP_ID", "\"$fcmAppId\"")
