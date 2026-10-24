@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {DIFFERENTIATORS,careerGpsSnapshot,skillProofSnapshot,verifiedProjectCount} from '../lib/differentiators-core.mjs';
 const scope={userId:'alice',organizationId:'org-one'};
 const skill=(key,level,count,expected,weight='medium')=>({key,name:key,level,count,expected,weight});
-const evidence=(key,overrides={})=>({user_id:'alice',organization_id:'org-one',kind:'project',review_source:'manager',critical_errors:[],independent_key:key,observed_at:'2026-10-20T13:00:00Z',...overrides});
+const evidence=(key,overrides={})=>({user_id:'alice',organization_id:'org-one',kind:'project',assistance:'independent',review_source:'manager',critical_errors:[],independent_key:key,observed_at:'2026-10-20T13:00:00Z',...overrides});
 test('five differentiators are individually identified and all link to a working view',()=>{
  assert.deepEqual(DIFFERENTIATORS.map(x=>x.key),['mission-control','skillproof','career-gps','team-radar','scenario-studio']);
  assert.equal(DIFFERENTIATORS.filter(x=>x.status==='planned').length,0);
@@ -66,4 +66,10 @@ test('4.5 Team Radar hides groups under 5 and never returns people', () => {
 test('4.6 Scenario Studio catalog is versioned with an explicit rubric', () => {
   const [s] = scenarioCatalog([{ key: 'k', title: 'T', role: 'R', steps: [{ options: [{ critical: true }, {}] }, { options: [{}] }] }], 'v1');
   assert.equal(s.version, 'v1'); assert.equal(s.steps, 2); assert.equal(s.critical, 1); assert.equal(s.rubric[0].min, 85);
+});
+
+test('guided, recognition, missing assistance and future observations cannot become independent proof',()=>{
+ const now=Date.parse('2026-10-23T12:00:00Z');
+ const rows=[evidence('valid'),evidence('guided',{assistance:'guided'}),evidence('recognition',{assistance:'recognition'}),evidence('missing',{assistance:undefined}),evidence('future',{observed_at:'2026-10-24T12:00:00Z'})];
+ assert.equal(verifiedProjectCount(rows,scope,now),1);
 });
