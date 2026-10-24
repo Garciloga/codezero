@@ -13,8 +13,7 @@ import DraftCourseAssignment from '../../../../components/enterprise/draft-cours
 import DraftDecisionReview from '../../../../components/enterprise/draft-decision-review';
 import DraftUnitReview,{type DraftUnitForReview} from '../../../../components/enterprise/draft-unit-review';
 import {createAdminSupabase} from '../../../../../lib/admin';
-import {draftCourseAssignmentsEnabled} from '../../../../../lib/draft-course-assignment-policy';
-import {workspaceSandboxEnabled} from '../../../../../lib/workspace-sandbox';
+import {draftCoursesActive} from '../../../../../lib/draft-course-assignment-policy';
 export default async function PersonPage({
   params,
 }: {
@@ -36,7 +35,7 @@ export default async function PersonPage({
   const grants=teamAccess?.data?.length?await d.supabase.from('organization_team_grants').select('team_id').eq('organization_id',organizationId).eq('user_id',d.user.id).eq('can_view',true):null;
   const permitted=isAdmin||userId===d.user.id||person.reports_to===d.user.id||Boolean(teamAccess?.data?.some(m=>grants?.data?.some(g=>g.team_id===m.team_id)));
   if(!permitted)redirect('/dashboard');
-  const preview=draftCourseAssignmentsEnabled()&&workspaceSandboxEnabled();
+  const preview=draftCoursesActive();
   const availableTeams=preview?await d.supabase.from('organization_teams').select('id,name').eq('organization_id',organizationId):null;
   const pendingDraftDecisions=preview&&(isAdmin||person.reports_to===d.user.id)
     ?await createAdminSupabase().from('organization_course_decision_drafts')

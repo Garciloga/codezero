@@ -2,8 +2,7 @@ import {notFound,redirect} from "next/navigation";
 import Link from "next/link";
 import LocalizedContent from "../../components/localization/server";
 import {workspaceUser} from "../../../lib/workspace-server";
-import {workspaceSandboxEnabled} from "../../../lib/workspace-sandbox";
-import {draftCourseAssignmentsEnabled} from "../../../lib/draft-course-assignment-policy";
+import {draftCoursesActive} from "../../../lib/draft-course-assignment-policy";
 import {localeContext} from "../../../lib/localization/server";
 export const dynamic="force-dynamic";
 export const metadata={title:"Prácticas de cursos en borrador · Garciloga",robots:{index:false,follow:false}};
@@ -22,7 +21,7 @@ type Review={assignment_id:string;unit_id:string;attempt:number;unit_status:stri
 const statusLabel:Record<string,string>={submitted:"Pendiente de revisión",approved:"Aprobada",needs_changes:"Requiere cambios"};
 // Server-rendered only: reads go through RLS, so learners see published content solely for their own assignments.
 export default async function DraftPractice({searchParams}:{searchParams:Promise<{submitted?:string}>}){
- if(!workspaceSandboxEnabled()||!draftCourseAssignmentsEnabled())notFound();
+ if(!draftCoursesActive())notFound();
  const ctx=await workspaceUser();if(!ctx)redirect("/login");
  const query=await searchParams;
  const {locale}=await localeContext();
@@ -35,7 +34,7 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
  if(a.error||u.error||s.error||r.error)return <LocalizedContent><main className="wrap"><h1>Prácticas en borrador</h1><p>La base de pruebas no está preparada para cargar tus prácticas.</p></main></LocalizedContent>;
  const assignments=(a.data??[]) as Assignment[],units=((u.data??[]) as Unit[]).map(x=>localized(x,locale)),subs=(s.data??[]) as Submission[],reviews=(r.data??[]) as Review[];
  return <LocalizedContent><main className="wrap">
-  <header className="nav"><div><span className="pill">Solo sandbox · Borrador</span><h1>Prácticas por unidad</h1>
+  <header className="nav"><div><span className="pill">Borrador · revisión humana</span><h1>Prácticas por unidad</h1>
    <p>Cada unidad tiene cinco prácticas escritas. Una persona responsable distinta de ti revisa la unidad completa con una rúbrica; la siguiente unidad se abre solo después de su aprobación. No genera certificados ni modifica tu progreso publicado.</p></div>
    <Link className="btn secondary" href="/learn/draft-progress">Decisiones en borrador</Link></header>
   {query.submitted&&<p className="card" role="status">Práctica enviada. Cuando completes las cinco, tu responsable podrá revisar la unidad.</p>}

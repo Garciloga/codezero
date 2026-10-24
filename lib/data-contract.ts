@@ -31,6 +31,8 @@ const RULES:Rule[]=[
  {match:/^public\.(certificates|certificate_publications|issued_block_diplomas|public_portfolios)$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.activity_progress_v1$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.account}},
  {match:/^public\.(course_drafts|course_draft_versions)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.(draft_course_versions|draft_course_units)$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
+ {match:/^public\.draft_course_unit_keys$/,c:{domain:'assessment',pii:'none',role:'truth',retention:R.catalog}},
  {match:/^public\.course_editorial_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.workshops$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.(organization_playbooks|organization_weekly_league)$/,c:{domain:'learning',pii:'none',role:'truth',retention:R.company}},

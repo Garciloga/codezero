@@ -1058,5 +1058,8 @@
   ". Mínimo": ". Minimum",
   "Reenviar corrección": "Resubmit correction",
   "Enviar práctica": "Submit practice",
-  "QBR y revisión ejecutiva": "QBR and executive review"
+  "QBR y revisión ejecutiva": "QBR and executive review",
+  "Borrador · revisión humana": "Draft · human review",
+  "Borrador · sin certificación": "Draft · no certification",
+  "Aquí se guardan decisiones y revisiones de cursos en borrador. No acreditan un curso, no cambian tus certificados ni sustituyen las cinco prácticas por unidad.": "Decisions and reviews for draft courses are saved here. They do not certify a course, do not change your certificates and do not replace the five practices per unit."
 }

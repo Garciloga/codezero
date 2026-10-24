@@ -86,3 +86,12 @@ Por unidad: principio, caso trabajado, cálculo con datos sintéticos independie
 - Integración: migración `20261024140000_draft_course_translations.sql` (columna `translations` por unidad e importación que la rellena; **aplicada en QA**); el payload incluye las traducciones sin claves de respuesta; `/learn/draft-practice` muestra el texto en el idioma del alumno si existe y en español si no.
 - Validación: `npm test` 1160/1160 (nuevo `draft-practice-i18n.test.mjs`); typecheck sin errores; checks de base de datos locales 7/7 y 8/8 (incluye 105 unidades con EN/PT/FR, 246 sin traducción y ninguna clave de respuesta en las traducciones).
 - **Pendiente:** la comprobación con datos reales en QA quedó detenida por la confirmación de Supabase sin respuesta; importar los 19 cursos completos requiere la clave de servicio de QA (`QA_SUPABASE_SERVICE_ROLE_KEY` como secreto del entorno); prueba visual con sesión real; Android en dispositivo; aplicar en producción el día del despliegue.
+
+## Actualización 7 · preparado para «despliega todo»
+- **Interruptor de producción:** `GARCILOGA_DRAFT_COURSES_PRODUCTION=1`, apagado por defecto. Solo se activa con `CODEZERO_WORKSPACE_PRODUCTION=1`, `VERCEL_ENV=production` y la base de producción (`draftCoursesProductionEnabled`). El sandbox sigue igual. Las 9 pantallas y rutas usan `draftCoursesActive()`.
+- **Migración de producción:** `supabase/migrations/20261025160000_draft_courses_practice_flow.sql` reúne las 4 de sandbox y añade `publish_draft_course_version`, que exige aprobación. Verificado: producción tiene las tablas base y ninguna de las nuevas. Comprobación sobre esquema limpio: 4/4 (importa los 19 cursos con traducciones, publica solo con aprobación, funciones cerradas a usuarios). `publish_draft_course_version` también aplicada en QA.
+- **Importador:** `scripts/draft-course-import.mjs --project <ref> [--apply] [--publish]`. Simula por defecto y se niega si la URL no corresponde al proyecto.
+- **Textos:** «Solo sandbox» cambia a «Borrador · revisión humana» / «Borrador · sin certificación» (con EN/PT/FR).
+- **Contrato de datos:** tablas `draft_course_*` clasificadas en `lib/data-contract.ts`.
+- **Lista única:** `docs/DESPLIEGUE_PENDIENTE.md` incluye el PR #231, la migración, el interruptor, la importación y las comprobaciones posteriores.
+- **Validación:** `npm test` 1161/1161; typecheck sin errores; `npm run test:database` completo; `npm run build` correcto.

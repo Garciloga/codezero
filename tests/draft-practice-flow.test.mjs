@@ -1,9 +1,9 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";
 const read=p=>fs.readFileSync(p,"utf8");
-test("practice routes are sandbox-only, origin-checked, rate-limited and use server RPCs",()=>{
+test("practice routes are off unless sandbox or the explicit production switch is on, origin-checked, rate-limited and use server RPCs",()=>{
  for(const [path,rpc] of [["app/api/learn/draft-practice/route.ts","submit_draft_course_practice"],["app/api/teams/course-unit-review/route.ts","review_draft_course_unit"]]){
   const s=read(path);
-  assert.match(s,/if\(!workspaceSandboxEnabled\(\)\|\|!draftCourseAssignmentsEnabled\(\)\)return new Response\(null,\{status:404\}\)/,path);
+  assert.match(s,/if\(!draftCoursesActive\(\)\)return new Response\(null,\{status:404\}\)/,path);
   assert.match(s,/trustedWorkspaceMutation\(req/);assert.match(s,/consumeRateLimit\(/);assert.match(s,/boundedForm\(req,/);
   assert.match(s,/p_actor:ctx\.user\.id/,path+" must take the actor from the session");
   assert.ok(s.includes('rpc("'+rpc+'"'),path);

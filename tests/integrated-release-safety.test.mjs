@@ -30,7 +30,8 @@ test('draft assignments reject production and the connected Supabase production 
   assert.match(sandbox, /ref\s*!==\s*PRODUCTION_REF/);
   assert.match(sandbox, /env\.CODEZERO_ENVIRONMENT\s*!==\s*['"]sandbox['"]/);
   assert.match(policy, /workspaceSandboxEnabled\(env\)/);
-  assert.match(route, /!workspaceSandboxEnabled\(\)\s*\|\|\s*!draftCourseAssignmentsEnabled\(\)/);
+  assert.match(route, /!draftCoursesActive\(\)/);
+  assert.match(policy, /GARCILOGA_DRAFT_COURSES_PRODUCTION==="1" && workspaceProductionEnabled\(env\)/);
   assert.match(route, /status:404/);
 });
 

@@ -10,7 +10,7 @@ const scores={accuracy:"Precisión y fuentes",analysis:"Alternativas y causalida
 export default function DraftUnitReview({units}:{units:DraftUnitForReview[]}){
  if(!units.length)return null;
  return <section className="card" aria-label="Revisión de unidades de práctica en borrador">
-  <span className="pill">Sandbox · sin progreso productivo</span>
+  <span className="pill">Borrador · sin certificación</span>
   <h2>Unidades de práctica pendientes de revisión</h2>
   <p>Revisa las cinco prácticas juntas. La unidad se aprueba solo con las cinco puntuaciones de al menos 3, ningún error crítico y el umbral del nivel (80 a 90). No es una evaluación laboral.</p>
   {units.map(u=>{const expected=u.guide?.expectedValue??u.guide?.referenceResult;const unit=u.guide?.unit??u.guide?.referenceUnit;

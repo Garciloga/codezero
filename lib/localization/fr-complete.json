@@ -1058,5 +1058,8 @@
   ". Mínimo": ". Minimum",
   "Reenviar corrección": "Renvoyer la correction",
   "Enviar práctica": "Envoyer la pratique",
-  "QBR y revisión ejecutiva": "QBR et revue exécutive"
+  "QBR y revisión ejecutiva": "QBR et revue exécutive",
+  "Borrador · revisión humana": "Brouillon · revue humaine",
+  "Borrador · sin certificación": "Brouillon · sans certification",
+  "Aquí se guardan decisiones y revisiones de cursos en borrador. No acreditan un curso, no cambian tus certificados ni sustituyen las cinco prácticas por unidad.": "Les décisions et revues des cours en brouillon sont enregistrées ici. Elles ne valident pas un cours, ne modifient pas vos certificats et ne remplacent pas les cinq pratiques par unité."
 }

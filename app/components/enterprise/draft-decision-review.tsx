@@ -7,7 +7,7 @@ type Decision={
 export default function DraftDecisionReview({decisions}:{decisions:Decision[]}){
  if(!decisions.length)return null;
  return <section className="card" aria-label="Revisión de decisiones de cursos en borrador">
- <span className="pill">Sandbox · sin progreso productivo</span>
+ <span className="pill">Borrador · sin certificación</span>
  <h2>Revisión de decisiones pendientes</h2>
  <p>Estas simulaciones no certifican habilidades ni modifican el progreso publicado. Solo responsables autorizados pueden revisar una entrega y registrar evidencia.</p>
  {decisions.map(d=>{const pack=draftExpandedCurriculum(d.course_key.replaceAll("_","-"));
