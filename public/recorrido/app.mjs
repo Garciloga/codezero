@@ -320,6 +320,12 @@ $("#role-switch").addEventListener("change", (event) => {
 
 function syncLocation() {
   const destination = location.hash.slice(1);
+  // A keyboard skip-link targets #content, not a learning module.
+  // Keep the active module intact instead of resetting the tour to Inicio.
+  if (destination === "content") {
+    $("#content").focus();
+    return;
+  }
   route = Object.hasOwn(labels, destination) ? destination : "inicio";
   note("");
   render();
