@@ -3,7 +3,7 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useLanguage} from "./localization/provider";
 import LineIcon from "./line-icon";
-import {focusTabLabels,mobileNavigationLabels} from "../../lib/localization/mobile-experience";
+import {mobileNavigationLabels} from "../../lib/localization/mobile-experience";
 
 // Progressive tactile feedback: never blocks navigation or requests native permissions.
 function softTap(){
@@ -11,24 +11,31 @@ function softTap(){
   try{if(typeof navigator.vibrate==="function")navigator.vibrate(8);}catch{}
 }
 
-export default function MobileTabs({orgId,roleTrainingActive}:{orgId:string|null;roleTrainingActive:boolean}) {
+const LABELS={
+  es:["Inicio","Cursos","Mi ruta","Comunidad","Ajustes"],
+  en:["Home","Courses","My path","Community","Settings"],
+  pt:["Início","Cursos","Minha rota","Comunidade","Ajustes"],
+  fr:["Accueil","Cours","Mon parcours","Communauté","Réglages"],
+} as const;
+
+export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean}) {
   const pathname=usePathname();
   const {locale}=useLanguage();
-  const words=focusTabLabels[locale]??focusTabLabels.es;
-  const paths=["/inicio?vista=alumno","/practicar","/pasaporte","/profile"];
-  // Preserve the full translated accessible label; the visible dock label must fit 320px.
-  const shortPassport={es:"Ruta",en:"Path",pt:"Rota",fr:"Parcours"}[locale]??"Ruta";
-  const active=(index:number)=>{
-    if(index===0)return pathname==="/inicio"||pathname==="/dashboard";
-    if(index===1)return ["/practicar","/simulator","/weekly-cases","/decisions","/tool-labs"].some(p=>pathname===p||pathname.startsWith(p+"/"));
-    if(index===2)return ["/pasaporte","/portfolio","/positions","/learn","/role-training","/competencies","/certificates","/growth","/diplomas","/role-skills"].some(p=>pathname===p||pathname.startsWith(p+"/"));
-    return pathname==="/profile"||pathname.startsWith("/profile/");
-  };
+  const labels=LABELS[locale as keyof typeof LABELS]??LABELS.es;
+  // Courses may be disabled on an account; never send the tab to an unavailable module.
+  const courseHref=coursesEnabled?"/courses":"/practicar";
+  const routeHref=roleTrainingActive?"/positions"+(orgId?"?organization_id="+encodeURIComponent(orgId):""):"/pasaporte";
+  const links=[
+    {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
+    {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"learning",selected:coursesEnabled?pathname==="/courses"||pathname.startsWith("/courses/"):["/practicar","/simulator","/weekly-cases","/decisions","/tool-labs"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
+    {href:routeHref,label:labels[2],icon:"learning",selected:["/positions","/pasaporte","/learn","/role-training","/competencies","/certificates","/growth","/diplomas","/role-skills"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
+    {href:"/community",label:labels[3],icon:"people",selected:pathname==="/community"||pathname.startsWith("/community/")},
+    {href:"/profile",label:labels[4],icon:"settings",selected:pathname==="/profile"||pathname.startsWith("/profile/")},
+  ];
   return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
-    {paths.map((href,i)=><Link prefetch={false} key={i} href={href} onClick={event=>{if(event.detail>0)softTap();}} aria-label={words[i]} title={words[i]} aria-current={active(i)?"page":undefined}>
-      <LineIcon kind={["home","task","certificate","settings"][i]}/>
-      <span>{i===2?shortPassport:words[i]}</span>
+    {links.map(item=><Link prefetch={false} key={item.href} href={item.href} onClick={event=>{if(event.detail>0)softTap();}}
+      aria-label={item.label} title={item.label} aria-current={item.selected?"page":undefined}>
+      <LineIcon kind={item.icon}/><span>{item.label}</span>
     </Link>)}
   </nav>;
 }
-
