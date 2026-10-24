@@ -5,6 +5,7 @@ import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {ecosystemEnabled,errorCode,itemFieldsFromForm,moduleInfo,scoreRubric,type ModuleKey,type RubricCriterion} from '../../../../lib/eco/ecosystem';
 import {STARTER_CONTENT} from '../../../../lib/eco/starter-content';
+import {deliverCompanyInvitation} from '../../../../lib/company-invitation-delivery';
 
 /**
  * Academia 360°: una sola entrada de mutaciones para los diez módulos del Prompt 1.
@@ -125,6 +126,14 @@ export async function POST(req:Request){
   case 'award_credential':{
    const learner=get('user_id')??'';if(!item||!isUuid(learner))return new Response(null,{status:400});
    return rpc('eco_award_course_credential',{p_org:org,p_actor:actor,p_course:item,p_user:learner},{done:'credential'});
+  }
+  case 'invite_partner':{
+   const email=(get('email')??'').trim().toLowerCase(),cohort=get('cohort_id')??'';
+   if(!item||!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>200||(cohort&&!isUuid(cohort)))return back(home,{error:'INVALID_TARGET'});
+   const {data,error}=await admin.rpc('eco_invite_partner',{p_org:org,p_actor:actor,p_portal:item,p_email:email,p_cohort:cohort||null});
+   if(error)return back(home,{error:errorCode(error.message)});
+   const delivery=await deliverCompanyInvitation(String(data),actor).catch(()=>'failed');
+   return back(home,{done:'invite',result:String(delivery)});
   }
   case 'auto_assign':
    if(!item)return new Response(null,{status:400});

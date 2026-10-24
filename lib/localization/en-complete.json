@@ -1346,5 +1346,14 @@
   "Tu organización": "Your organization",
   "Próximas sesiones": "Upcoming sessions",
   "No hay sesiones próximas.": "There are no upcoming sessions.",
-  "Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.": "Your organization's sessions and Garciloga's guided workshops appear together; registration for each is handled on its own page."
+  "Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.": "Your organization's sessions and Garciloga's guided workshops appear together; registration for each is handled on its own page.",
+  "Solo miembros marcados como partner pueden entrar. Invítalos por correo aquí o agrega partners que ya están en el equipo.": "Only members marked as partners can enter. Invite them by email here or add partners already on the team.",
+  "Invitar por correo": "Invite by email",
+  "Correo del partner": "Partner email",
+  "invitaciones pendientes de aceptar; al aceptarlas, la persona entra como partner a este portal.": "invitations pending acceptance; once accepted, the person joins this portal as a partner.",
+  "Invitación creada.": "Invitation created.",
+  "No hay asientos disponibles en el contrato.": "There are no seats available in the contract.",
+  "Esa persona ya es miembro de la organización.": "That person is already a member of the organization.",
+  "Ya existe una invitación vigente para ese correo.": "An active invitation already exists for that email.",
+  "No hay un contrato vigente.": "There is no active contract."
 }

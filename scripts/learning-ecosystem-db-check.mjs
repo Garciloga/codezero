@@ -36,11 +36,14 @@ try{
  create table codezero_private.organization_access(organization_id uuid,viewer_id uuid,target_id uuid,can_manage boolean,primary key(organization_id,viewer_id,target_id));
  create table public.learning_activity_catalog(id bigint primary key,title text,competencies text[],active boolean default true);
  create table public.learning_assignments(organization_id uuid,user_id uuid,activity_key text,activity_type text,activity_id bigint,title text,competency text,due_at timestamptz,primary key(organization_id,user_id,activity_key));
+ create table public.organization_invitations(id uuid primary key default gen_random_uuid(),organization_id uuid,email text,role text,created_by uuid,accepted_user_id uuid,accepted_at timestamptz);
+ create function public.create_company_invitation(p_org uuid,p_actor uuid,p_email text,p_role text,p_reports uuid,p_team uuid) returns uuid language plpgsql set search_path='' as $f$
+ declare i uuid; begin insert into public.organization_invitations(organization_id,email,role,created_by) values(p_org,p_email,p_role,p_actor) returning id into i; return i; end $f$;
  create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); grant usage on schema storage to service_role; grant select on storage.buckets to service_role;
  create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
  grant select on all tables in schema public,codezero_private to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
  await db.exec(fs.readFileSync('supabase/migrations/20261024150000_internal_credentials.sql','utf8'));
- for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql','20261026130000_learning_ecosystem_partner_invites.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  await db.exec(`insert into auth.users values('${OWNER}'),('${EDITOR}'),('${MANAGER}'),('${LEARNER}'),('${PARTNER}'),('${OUTSIDER}');
  insert into public.profiles(id) select id from auth.users;
  insert into public.organizations values('${ORG}'),('${ORG2}');
@@ -226,6 +229,20 @@ try{
   const award=await one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,MANAGER,c2,LEARNER]);
   assert.match(await one(`select evidence_note from public.organization_credential_awards where id=$1`,[award]),/Curso con credencial/);
   await rejected(()=>one(`select public.eco_award_course_credential($1,$2,$3,$4)`,[ORG,MANAGER,course,LEARNER]),'NO_CREDENTIAL');
+ });
+ await check('partner invite by email: editors only, applied once on acceptance, joins portal as partner',async()=>{
+  const NEWP=id(8);
+  await rejected(()=>one(`select public.eco_invite_partner($1,$2,$3,'socio@x.mx',null)`,[ORG,LEARNER,portal]),'FORBIDDEN');
+  const inv=await one(`select public.eco_invite_partner($1,$2,$3,'Socio@X.mx',$4)`,[ORG,EDITOR,portal,partnerCourse]);
+  assert.equal(await one(`select email from public.organization_invitations where id=$1`,[inv]),'socio@x.mx');
+  assert.equal(await one(`select public.eco_apply_portal_invites(null)`),0);
+  await db.query(`insert into auth.users values($1)`,[NEWP]);await db.query(`insert into public.profiles(id) values($1)`,[NEWP]);
+  await db.query(`insert into public.organization_memberships(organization_id,user_id,role) values($1,$2,'learner')`,[ORG,NEWP]);
+  await db.query(`update public.organization_invitations set accepted_user_id=$2,accepted_at=now() where id=$1`,[inv,NEWP]);
+  assert.equal(await one(`select public.eco_apply_portal_invites($1)`,[ORG]),1);
+  assert.equal(await one(`select public.eco_apply_portal_invites($1)`,[ORG]),0);
+  assert.equal(await one(`select member_kind from public.organization_memberships where user_id=$1`,[NEWP]),'partner');
+  assert.equal(await one(`select cohort_id from public.eco_portal_members where portal_id=$1 and user_id=$2`,[portal,NEWP]),partnerCourse);
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');

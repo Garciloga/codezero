@@ -38,6 +38,8 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
  const assets=(await c.admin.from('eco_assets').select('id,name,mime,bytes').eq('item_id',item.id).eq('organization_id',org).order('created_at')).data??[];
  const parentAccent=item.parent_id?((await c.admin.from('eco_items').select('content').eq('id',item.parent_id).eq('organization_id',org).maybeSingle()).data?.content as {accent?:string}|undefined)?.accent:undefined;
  const accent=(content as {accent?:string}).accent??parentAccent;
+ if(module==='partner'&&item.kind==='portal'&&c.editor)await c.admin.rpc('eco_apply_portal_invites',{p_org:org});
+ const pendingInvites=module==='partner'&&item.kind==='portal'&&c.editor?(await c.admin.from('eco_portal_invites').select('id,invitation_id,created_at').eq('portal_id',item.id).is('applied_at',null).limit(100)).data??[]:[];
  const portalReport=module==='partner'&&item.kind==='portal'&&c.editor&&(members.data??[]).length?await (async()=>{
   const ids=(children.data??[]).filter(x=>x.state==='published').map(x=>x.id);const users=(members.data??[]).map(m=>m.user_id);
   const pr=ids.length?await c.admin.from('eco_progress').select('item_id,user_id,status').in('item_id',ids).in('user_id',users).limit(20000):{data:[]};
@@ -150,12 +152,16 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   </section>}
 
   {module==='partner'&&item.kind==='portal'&&c.editor&&<section className="card"><h2>Partners del portal</h2>
-   <p className="muted">Solo miembros marcados como partner en el equipo pueden entrar. Invita primero desde Equipo › Invitaciones y márcalos como partner.</p>
+   <p className="muted">Solo miembros marcados como partner pueden entrar. Invítalos por correo aquí o agrega partners que ya están en el equipo.</p>
    <ul className="eco-list">{(members.data??[]).map(m=><li key={m.user_id}>{name.get(m.user_id)??'Partner'}{m.cohort_id?' · '+(visibleChildren.find(x=>x.id===m.cohort_id)?.title??'cohorte'):''}
     <Act org={org} action="portal_member" module={module} item={item.id} extra={{user_id:m.user_id,remove:'1'}} label="Quitar" secondary/></li>)}</ul>
    {portalReport&&<div className="eco-report" aria-label="Reporte del portal"><h3>Reporte</h3>
     <p>{portalReport.people} partners · {portalReport.active} con actividad · {portalReport.completed} de {portalReport.items*portalReport.people} completados</p>
     <ul className="eco-list">{portalReport.cohorts.map(([k,v])=><li key={k||'none'}><span>{k?(visibleChildren.find(x=>x.id===k)?.title??'Cohorte'):'Sin cohorte'}</span><span className="pill">{v.n} partners · {portalReport.items?Math.round(100*v.done/(v.n*portalReport.items)):0}% de avance</span></li>)}</ul></div>}
+   {published&&<Act org={org} action="invite_partner" module={module} item={item.id} label="Invitar por correo" secondary>
+    <label>Correo del partner<input type="email" name="email" required maxLength={200} autoComplete="off"/></label>
+    <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>}
+   {pendingInvites.length>0&&<p className="muted">{pendingInvites.length} invitaciones pendientes de aceptar; al aceptarlas, la persona entra como partner a este portal.</p>}
    <Act org={org} action="portal_member" module={module} item={item.id} label="Agregar al portal">
     <label>Partner<select name="user_id" required>{people.filter(p=>p.member_kind==='partner').map(p=><option key={p.user_id} value={p.user_id}>{p.display_name}</option>)}</select></label>
     <label>Cohorte<select name="cohort_id"><option value="">—</option>{visibleChildren.filter(x=>x.kind==='cohort').map(x=><option key={x.id} value={x.id}>{x.title}</option>)}</select></label></Act>

@@ -1346,5 +1346,14 @@
   "Tu organización": "Votre organisation",
   "Próximas sesiones": "Sessions à venir",
   "No hay sesiones próximas.": "Aucune session à venir.",
-  "Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.": "Les sessions de votre organisation et les ateliers guidés Garciloga apparaissent ensemble ; l'inscription à chacun se gère sur sa propre page."
+  "Las sesiones de tu organización y los talleres guiados de Garciloga aparecen juntos; la inscripción de cada uno se gestiona en su propia página.": "Les sessions de votre organisation et les ateliers guidés Garciloga apparaissent ensemble ; l'inscription à chacun se gère sur sa propre page.",
+  "Solo miembros marcados como partner pueden entrar. Invítalos por correo aquí o agrega partners que ya están en el equipo.": "Seuls les membres marqués comme partenaires peuvent entrer. Invitez-les par e-mail ici ou ajoutez des partenaires déjà dans l'équipe.",
+  "Invitar por correo": "Inviter par e-mail",
+  "Correo del partner": "E-mail du partenaire",
+  "invitaciones pendientes de aceptar; al aceptarlas, la persona entra como partner a este portal.": "invitations en attente d'acceptation ; une fois acceptée, la personne rejoint ce portail en tant que partenaire.",
+  "Invitación creada.": "Invitation créée.",
+  "No hay asientos disponibles en el contrato.": "Aucune place disponible dans le contrat.",
+  "Esa persona ya es miembro de la organización.": "Cette personne est déjà membre de l'organisation.",
+  "Ya existe una invitación vigente para ese correo.": "Une invitation active existe déjà pour cet e-mail.",
+  "No hay un contrato vigente.": "Aucun contrat en vigueur."
 }

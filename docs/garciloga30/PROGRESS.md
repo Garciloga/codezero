@@ -6,7 +6,7 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 |---|---|---|---|
 | 1 | Studio | 90 % | QA real (credencial interna por curso, editor, archivos y marca ya implementados) |
 | 6 | Knowledge Hub | 85 % | Categorías jerárquicas, vínculo con procesos (aviso de revisión vencida ya activo) |
-| 8 | Partner Academy | 80 % | Invitación por correo desde el portal (hoy reutiliza invitaciones de equipo); reporte por portal y cohorte ya implementado |
+| 8 | Partner Academy | 90 % | QA real (invitación por correo al portal y reporte por cohorte ya implementados) |
 | 9 | AI Readiness | 85 % | QA real; recomendación ya calculada por puesto y diagnóstico |
 | 11 | Launchpad | 90 % | QA real (autoasignación por puesto ya implementada en `eco.daily`) |
 | 12 | Pulse | 85 % | QA real; recordatorio diario ya conectado a `eco.daily` |
@@ -15,9 +15,9 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 | 27 | Offline | 75 % | QA en dispositivo; copia cifrada AES-GCM ya activa en web y en las WebView de Android/iOS |
 | 28 | Guilds | 70 % | Comunidades públicas entre empresas, búsqueda en publicaciones |
 
-Global ponderado: **84 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
+Global ponderado: **85 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
 
-Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1175/1175 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 17 comprobaciones de aislamiento, permisos y flujos).
+Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1175/1175 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 18 comprobaciones de aislamiento, permisos y flujos).
 
 Conciliación: no hay PR abiertos que toquen `eco_*`. `workshops`, `organization_playbooks`, `organization_academies` y `/community` siguen intactos; su unificación con la capa `eco_*` queda para los prompts siguientes.
 
@@ -28,6 +28,7 @@ Sesión 4: migración `20261026120000_learning_ecosystem_credentials.sql`: un cu
 ## QA Supabase (`garciloga-qa`, 24-oct-2026, autorizado por el propietario)
 
 - Aplicadas: `20261026090000` (en dos partes: esquema y funciones), `20261026100000` (sin la fila `eco.daily` en `ops_schedules` hasta que el código con su manejador esté desplegado en QA, para no acumular trabajos sin consumidor) y `20261026120000`.
-- **Pendiente:** `20261026110000_learning_ecosystem_assets.sql` — la herramienta pidió confirmación interactiva y no se aplicó.
+- **Pendientes en QA:** `20261026110000_learning_ecosystem_assets.sql` (dos intentos: la herramienta pide confirmación interactiva que no llegó a tiempo) y `20261026130000_learning_ecosystem_partner_invites.sql` (nueva).
 - Verificado: 16 tablas `eco_*` con RLS activo.
 - Prueba de humo en Postgres real dentro de una transacción revertida (sin datos residuales, comprobado): flags por plan, jerarquía Studio, progreso offline idempotente, curso completado, revisión editorial sin autoaprobación, versiones (4), aislamiento por RLS como `authenticated` (partner fuera de su portal = 0; partner con portal = 1; otra empresa = 0; persona interna = 3) y `eco_daily()`.
+Sesión 5: migración `20261026130000_learning_ecosystem_partner_invites.sql`: invitar partners por correo a un portal reutilizando `create_company_invitation` y su envío; al aceptar, `eco_apply_portal_invites` (idempotente, en `eco.daily` y al abrir el portal) marca partner y agrega al portal/cohorte.

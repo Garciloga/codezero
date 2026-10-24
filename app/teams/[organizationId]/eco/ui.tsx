@@ -8,7 +8,7 @@ const DONE:Record<string,string>={save:'Guardado.',publish:'Publicado.',submit:'
  assign:'Asignación registrada.',progress:'Avance guardado.',grade:'Calificación guardada.',review:'Repaso registrado.',prefs:'Preferencias guardadas.',register:'Inscripción registrada.',
  cancel:'Inscripción cancelada.',attendance:'Asistencia registrada.',portal:'Portal actualizado.',launch:'Plan de incorporación creado.',task:'Tarea actualizada.',guild_join:'Te uniste a la comunidad.',
  guild_leave:'Saliste de la comunidad.',guild_add:'Persona agregada.',post:'Publicado en la comunidad.',report:'Gracias, el reporte llegó a moderación.',moderate:'Moderación aplicada.',
- offline:'Disponible sin conexión por 14 días.',starter:'Contenido inicial instalado como borrador.',enabled:'Módulo activado.',auto:'Autoasignación actualizada.',asset:'Archivo agregado.',credential:'Credencial otorgada.',asset_removed:'Archivo eliminado.',disabled:'Módulo desactivado.'};
+ offline:'Disponible sin conexión por 14 días.',starter:'Contenido inicial instalado como borrador.',enabled:'Módulo activado.',auto:'Autoasignación actualizada.',asset:'Archivo agregado.',credential:'Credencial otorgada.',invite:'Invitación creada.',asset_removed:'Archivo eliminado.',disabled:'Módulo desactivado.'};
 
 export function Flash({q}:{q:{done?:string;error?:string;result?:string}}){
  return <>{q.done&&<p role="status" className="eco-flash">{DONE[q.done]??'Listo.'}{q.done==='register'&&q.result==='waitlisted'?' Quedaste en lista de espera.':''}{q.done==='assign'&&q.result?` Personas avisadas: ${q.result}.`:''}{q.result==='SERVER_VALIDATION_REQUIRED'?' Este contenido requiere validación en el servidor.':''}</p>}
