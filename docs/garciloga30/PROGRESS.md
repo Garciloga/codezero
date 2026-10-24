@@ -34,3 +34,11 @@ Sesión 4: migración `20261026120000_learning_ecosystem_credentials.sql`: un cu
 - Verificado: 16 tablas `eco_*` con RLS activo.
 - Prueba de humo en Postgres real dentro de una transacción revertida (sin datos residuales, comprobado): flags por plan, jerarquía Studio, progreso offline idempotente, curso completado, revisión editorial sin autoaprobación, versiones (4), aislamiento por RLS como `authenticated` (partner fuera de su portal = 0; partner con portal = 1; otra empresa = 0; persona interna = 3) y `eco_daily()`.
 Sesión 5: migración `20261026130000_learning_ecosystem_partner_invites.sql`: invitar partners por correo a un portal reutilizando `create_company_invitation` y su envío; al aceptar, `eco_apply_portal_invites` (idempotente, en `eco.daily` y al abrir el portal) marca partner y agrega al portal/cohorte.
+
+## Preview QA (24-oct-2026, autorizada por el propietario)
+
+- Despliegue de preview `dpl_3QM52BeW3k75qSre8evwH47pqW2k` (commit `cec2966`), alias `codezero-git-ccr-47f73d23-83o9fx-codezerov1.vercel.app`, protegido por Vercel. No es producción.
+- Variables solo para la rama `ccr-47f73d23-83o9fx` (Preview): URL y clave publicable de `garciloga-qa`, `CODEZERO_WORKSPACE_SANDBOX=1`, `CODEZERO_ENVIRONMENT=sandbox`, `CODEZERO_SANDBOX_PROJECT_REF=lfbviwinvgcydgcpfezp`, `GARCILOGA_ECOSYSTEM=1`.
+- **Falta `SUPABASE_SECRET_KEY` de QA** (el propietario decidió seguir sin ella): `/api/health` responde 503 `database:false`, así que no hay E2E con sesión todavía.
+- Comprobado sin sesión: la navegación expone `ecosystem:true`; `/teams/<org>/eco` redirige a `/login`; `/api/teams/eco/sync` y `/api/teams/eco/assets` responden 404 sin filtrar datos.
+- Revisión de diseño local `npm run test:eco-mobile`: componentes reales del ecosistema con el CSS del sitio a 320/360/390/412 px en claro y oscuro, sin desplazamiento horizontal ni objetivos táctiles <44 px (8/8 vistas).
