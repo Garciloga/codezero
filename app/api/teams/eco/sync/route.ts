@@ -1,4 +1,5 @@
 import {ecoContext,ITEM_COLUMNS} from '../../../../../lib/eco/server';
+import {createServerSupabase} from '../../../../../lib/supabase-server';
 import {collapseQueue,type QueuedOp} from '../../../../../lib/eco/ecosystem';
 import {isUuid,trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
@@ -17,12 +18,14 @@ export async function GET(req:Request){
  if(g.error)return json({error:'UNAVAILABLE'},503);
  const now=Date.now(),grants=g.data??[];
  const live=grants.filter(x=>!x.revoked_at&&Date.parse(x.expires_at)>now);
- const items=live.length?await c.admin.from('eco_items').select(ITEM_COLUMNS).eq('organization_id',org).eq('state','published').in('id',live.map(x=>x.item_id)):{data:[],error:null};
+ // Con el cliente de la persona: RLS (eco_can_view) excluye lo que dejó de ver aunque el permiso offline siga vigente.
+ const items=live.length?await (await createServerSupabase()).from('eco_items').select(ITEM_COLUMNS).eq('organization_id',org).eq('state','published').in('id',live.map(x=>x.item_id)):{data:[],error:null};
  if(items.error)return json({error:'UNAVAILABLE'},503);
  const packages=(items.data??[]).map(i=>{const r=i as unknown as {id:string;version:number;meeting_url?:string|null};const gr=live.find(x=>x.item_id===r.id)!;
   // Nunca se descarga el enlace de reunión.
   const {meeting_url:_omit,...rest}=r;void _omit;return {...rest,expires_at:gr.expires_at,granted_version:gr.version};});
- const remove=grants.filter(x=>x.revoked_at||Date.parse(x.expires_at)<=now).map(x=>x.item_id);
+ const visible=new Set((items.data??[]).map(i=>(i as unknown as {id:string}).id));
+ const remove=grants.filter(x=>x.revoked_at||Date.parse(x.expires_at)<=now||!visible.has(x.item_id)).map(x=>x.item_id);
  return json({server_time:new Date().toISOString(),packages,remove});
 }
 

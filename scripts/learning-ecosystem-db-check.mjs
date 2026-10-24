@@ -282,9 +282,12 @@ try{
   r=await one(`select public.eco_daily($1::timestamptz,'Garciloga <a@x.mx>','https://app.x.mx')`,[day2]);assert.equal(r.pulse_email,0);
   assert.match(await one(`select body_text from public.notification_outbox where template='eco.pulse'`),/app\.x\.mx\/teams\/.*\/eco\/pulse/);
  });
- await check('Partner offline: a partner can download portal content it can see, never internal items',async()=>{
+ await check('Partner offline: downloads only portal content, revoked when removed from the portal',async()=>{
   await rejected(()=>one(`select public.eco_offline_grant($1,$2,$3,7)`,[ORG,PARTNER,course]),'FORBIDDEN');
   assert.ok(await one(`select public.eco_offline_grant($1,$2,$3,7)`,[ORG,PARTNER,partnerCourse]));
+  await one(`select public.eco_portal_member($1,$2,$3,$4,null,true)`,[ORG,EDITOR,portal,PARTNER]);
+  assert.equal(await one(`select (revoked_at is not null) from public.eco_offline_grants where item_id=$1 and user_id=$2`,[partnerCourse,PARTNER]),true);
+  assert.equal((await as('authenticated',PARTNER,()=>q(`select id from public.eco_items where id=$1`,[partnerCourse]))).length,0);
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');
