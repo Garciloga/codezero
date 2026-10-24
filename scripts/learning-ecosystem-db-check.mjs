@@ -18,7 +18,7 @@ try{
  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
  create schema auth; create schema codezero_private;
  grant usage on schema auth,codezero_private,public to authenticated,service_role;
- create table auth.users(id uuid primary key);
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz); grant select on auth.users to service_role;
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  create table public.profiles(id uuid primary key references auth.users,status text not null default 'active');
  create table public.organizations(id uuid primary key,active boolean not null default true);
@@ -39,11 +39,14 @@ try{
  create table public.organization_invitations(id uuid primary key default gen_random_uuid(),organization_id uuid,email text,role text,created_by uuid,accepted_user_id uuid,accepted_at timestamptz);
  create function public.create_company_invitation(p_org uuid,p_actor uuid,p_email text,p_role text,p_reports uuid,p_team uuid) returns uuid language plpgsql set search_path='' as $f$
  declare i uuid; begin insert into public.organization_invitations(organization_id,email,role,created_by) values(p_org,p_email,p_role,p_actor) returning id into i; return i; end $f$;
+ create table public.notification_outbox(id uuid primary key default gen_random_uuid(),dedupe_key text unique,template text,category text,recipient_user_id uuid,recipient_email text,body_text text);
+ create function public.notify_email(p_dedupe text,p_template text,p_category text,p_user uuid,p_email text,p_sender text,p_subject text,p_body text) returns uuid language plpgsql set search_path='' as $f$
+ declare o uuid; begin insert into public.notification_outbox(dedupe_key,template,category,recipient_user_id,recipient_email,body_text) values(p_dedupe,p_template,p_category,p_user,p_email,p_body) on conflict(dedupe_key) do nothing returning id into o; return o; end $f$;
  create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]); grant usage on schema storage to service_role; grant select on storage.buckets to service_role;
  create table public.ops_schedules(kind text primary key,every_minutes integer,offset_minutes integer,priority integer);
  grant select on all tables in schema public,codezero_private to service_role; grant insert,update,delete on all tables in schema public to service_role;`);
  await db.exec(fs.readFileSync('supabase/migrations/20261024150000_internal_credentials.sql','utf8'));
- for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql','20261026130000_learning_ecosystem_partner_invites.sql','20261026140000_learning_ecosystem_public_guilds.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ for(const f of ['20261026090000_learning_ecosystem_360.sql','20261026100000_learning_ecosystem_automation.sql','20261026110000_learning_ecosystem_assets.sql','20261026120000_learning_ecosystem_credentials.sql','20261026130000_learning_ecosystem_partner_invites.sql','20261026140000_learning_ecosystem_public_guilds.sql','20261026150000_learning_ecosystem_pulse_live.sql'])await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
  await db.exec(`insert into auth.users values('${OWNER}'),('${EDITOR}'),('${MANAGER}'),('${LEARNER}'),('${PARTNER}'),('${OUTSIDER}');
  insert into public.profiles(id) select id from auth.users;
  insert into public.organizations values('${ORG}'),('${ORG2}');
@@ -201,7 +204,7 @@ try{
   const r=await one(`select public.eco_daily(now())`);
   assert.deepEqual([r.launch,r.live,r.review,r.pulse],[1,1,1,1]);
   const plan=await svc(`select manager_id from public.eco_launch_plans where user_id=$1`,[NEW]);assert.equal(plan[0].manager_id,MANAGER);
-  assert.deepEqual(await one(`select public.eco_daily(now())`),{pulse:0,live:0,review:0,launch:0});
+  assert.deepEqual(await one(`select public.eco_daily(now())`),{pulse:0,pulse_email:0,live:0,review:0,launch:0});
   assert.equal(await one(`select count(*)::int from public.ops_schedules where kind='eco.daily'`),1);
  });
  await check('assets: private bucket, editors only, path bound to the organization, visible only with the item',async()=>{
@@ -261,6 +264,27 @@ try{
   await rejected(()=>one(`select public.eco_moderate_post($1,$2,$3,true)`,[ORG2,OUTSIDER,post]),'NOT_FOUND');
   await one(`select public.eco_moderate_post($1,$2,$3,true)`,[ORG,OWNER,post]);
   await rejected(()=>one(`select public.eco_post($1,$2,$3,null,'x','intento',null)`,[ORG,OUTSIDER,guild]),'FORBIDDEN');
+ });
+ await check('Live evaluation only for attendees; Pulse email reminder is opt-in, confirmed-only and once per day',async()=>{
+  const past=await save(EDITOR,'live','session',{title:'Sesión con evaluación',starts_at:new Date(Date.now()+3600000).toISOString(),duration_minutes:30});await tr(EDITOR,past,'publish');
+  await one(`select public.eco_session_register($1,$2,$3,'register')`,[ORG,LEARNER,past]);
+  await rejected(()=>one(`select public.eco_record_progress($1,$2,$3,'completed',null,'{"text":"bien"}','online',null)`,[ORG,LEARNER,past]),'NOT_ATTENDED');
+  await one(`select public.eco_session_attendance($1,$2,$3,$4,true)`,[ORG,OWNER,past,LEARNER]);
+  assert.equal(await one(`select public.eco_record_progress($1,$2,$3,'completed',null,'{"text":"bien"}','online',null)`,[ORG,LEARNER,past]),'COMPLETED');
+  await db.query(`update auth.users set email='l@x.mx',email_confirmed_at=now() where id=$1`,[LEARNER]);
+  const fresh2=await save(EDITOR,'pulse','micro',{title:'Otra microlección'});await tr(EDITOR,fresh2,'publish');
+  const hour=new Date().getUTCHours(),day=new Date(Date.now()+86400000).toISOString();
+  await one(`select public.eco_pulse_set_preferences($1,3,$2,false)`,[LEARNER,hour]);
+  let r=await one(`select public.eco_daily($1::timestamptz,'Garciloga <a@x.mx>','https://app.x.mx')`,[day]);assert.equal(r.pulse_email,0);
+  await one(`select public.eco_pulse_set_preferences($1,3,$2,true)`,[LEARNER,hour]);
+  const day2=new Date(Date.now()+2*86400000).toISOString();
+  r=await one(`select public.eco_daily($1::timestamptz,'Garciloga <a@x.mx>','https://app.x.mx')`,[day2]);assert.equal(r.pulse_email,1);
+  r=await one(`select public.eco_daily($1::timestamptz,'Garciloga <a@x.mx>','https://app.x.mx')`,[day2]);assert.equal(r.pulse_email,0);
+  assert.match(await one(`select body_text from public.notification_outbox where template='eco.pulse'`),/app\.x\.mx\/teams\/.*\/eco\/pulse/);
+ });
+ await check('Partner offline: a partner can download portal content it can see, never internal items',async()=>{
+  await rejected(()=>one(`select public.eco_offline_grant($1,$2,$3,7)`,[ORG,PARTNER,course]),'FORBIDDEN');
+  assert.ok(await one(`select public.eco_offline_grant($1,$2,$3,7)`,[ORG,PARTNER,partnerCourse]));
  });
  await check('authenticated role cannot call write functions or write tables directly',async()=>{
   await rejected(()=>as('authenticated',OWNER,()=>q(`select public.eco_set_module($1,$2,'studio',false)`,[ORG,OWNER])),'permission denied');

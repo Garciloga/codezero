@@ -38,7 +38,7 @@ export const ERROR_LABELS:Record<string,string>={FORBIDDEN:"No tienes permiso pa
  SESSION_STARTED:"La sesión ya empezó.",NOT_REGISTERED:"No estás inscrito.",NOT_PARTNER:"Solo personas marcadas como partner pueden entrar a un portal.",INVALID_COHORT:"La cohorte no pertenece a este portal.",
  PLAN_EXISTS:"La persona ya tiene un plan activo.",INVALID_TEMPLATE:"La plantilla necesita al menos una tarea.",DEPENDENCY_PENDING:"Completa antes la tarea de la que depende.",REASON_REQUIRED:"Explica el bloqueo.",
  PRIVATE_GUILD:"Comunidad privada: pide a una persona moderadora que te agregue.",RATE_LIMITED:"Demasiadas publicaciones seguidas. Intenta en unos minutos.",OFFLINE_NOT_ALLOWED:"Este contenido no se puede descargar.",
- INVALID_TARGET:"La persona o equipo no es válido.",ITEM_LIMIT:"Llegaste al límite de elementos.",INVALID_QUALITY:"Respuesta no válida.",SAVE_FAILED:"No pudimos guardar. Intenta de nuevo.",SEAT_LIMIT:"No hay asientos disponibles en el contrato.",ALREADY_MEMBER:"Esa persona ya es miembro de la organización.",INVITATION_EXISTS:"Ya existe una invitación vigente para ese correo.",NO_ACTIVE_CONTRACT:"No hay un contrato vigente.",NO_CREDENTIAL:"Este curso no tiene una credencial interna activa vinculada.",NOT_ELIGIBLE:"La persona aún no completa todas las lecciones del curso.",SELF_AWARD:"No puedes otorgarte una credencial.",FORBIDDEN_TARGET:"No gestionas a esta persona.",PUBLIC_GUILD_ADMIN_ONLY:"Solo owner o admin pueden hacer pública una comunidad.",INVALID_FILE:"Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB."};
+ INVALID_TARGET:"La persona o equipo no es válido.",ITEM_LIMIT:"Llegaste al límite de elementos.",INVALID_QUALITY:"Respuesta no válida.",SAVE_FAILED:"No pudimos guardar. Intenta de nuevo.",SEAT_LIMIT:"No hay asientos disponibles en el contrato.",ALREADY_MEMBER:"Esa persona ya es miembro de la organización.",INVITATION_EXISTS:"Ya existe una invitación vigente para ese correo.",NO_ACTIVE_CONTRACT:"No hay un contrato vigente.",NOT_ATTENDED:"La evaluación es solo para quienes asistieron a la sesión.",NO_CREDENTIAL:"Este curso no tiene una credencial interna activa vinculada.",NOT_ELIGIBLE:"La persona aún no completa todas las lecciones del curso.",SELF_AWARD:"No puedes otorgarte una credencial.",FORBIDDEN_TARGET:"No gestionas a esta persona.",PUBLIC_GUILD_ADMIN_ONLY:"Solo owner o admin pueden hacer pública una comunidad.",INVALID_FILE:"Archivo no permitido: usa PDF sin scripts o una imagen de hasta 4 MB."};
 export const KNOWN_ERRORS=Object.keys(ERROR_LABELS);
 export const errorCode=(message:string|undefined)=>KNOWN_ERRORS.find(k=>message?.includes(k))??"SAVE_FAILED";
 
@@ -65,6 +65,9 @@ export function itemFieldsFromForm(module:ModuleKey,kind:string,get:(k:string)=>
  const num=(k:string,min:number,max:number)=>{const n=Number(get(k));return Number.isInteger(n)&&n>=min&&n<=max?String(n):"";};
  const content:Record<string,unknown>={body};
  if(get("high_integrity")==="on")content.high_integrity=true;
+ if(module==="knowledge"){const cat=categoryPath(String(get("category")??""));if(cat)content.category=cat;
+  const pb=String(get("playbook_ids")??"").split(",").map(x=>x.trim()).filter(isId).slice(0,10);if(pb.length)content.playbook_ids=pb;}
+ if(module==="studio"){const acts=[...new Set(String(get("activity_keys")??"").split(",").map(x=>x.trim()).filter(x=>/^[a-z0-9_:.-]{2,80}$/.test(x)))].slice(0,10);if(acts.length)content.activity_keys=acts;}
  const credential=String(get("credential_id")??"");if(module==="studio"&&isId(credential))content.credential_id=credential;
  const accent=String(get("accent")??"");if(/^#[0-9a-fA-F]{6}$/.test(accent))content.accent=accent.toLowerCase();
  if(get("offline_allowed")==="off")content.offline_allowed=false;
@@ -198,3 +201,17 @@ export function searchThreads<T extends {id:string;parent_id:string|null;title?:
  for(const p of posts){const root=p.parent_id??p.id;text.set(root,(text.get(root)??"")+" "+norm((p.title??"")+" "+p.body));}
  return new Set([...text].filter(([,t])=>terms.every(x=>t.includes(x))).map(([id])=>id));
 }
+
+/** Categoría jerárquica «Finanzas / Reembolsos / Excepciones»: hasta 4 niveles de 2–60 caracteres. */
+export function categoryPath(raw:string){
+ const parts=raw.split("/").map(x=>x.replace(/[\u0000-\u001f<>]/g,"").trim()).filter(Boolean);
+ if(!parts.length||parts.length>4||parts.some(x=>x.length<2||x.length>60))return null;
+ return parts.join(" / ");
+}
+/** Árbol de categorías con conteo (incluye niveles intermedios) para navegar el Centro de conocimiento. */
+export function categoryTree(paths:readonly (string|undefined|null)[]){
+ const count=new Map<string,number>();
+ for(const p of paths){if(!p)continue;const parts=p.split(" / ");for(let i=1;i<=parts.length;i++){const k=parts.slice(0,i).join(" / ");count.set(k,(count.get(k)??0)+1);}}
+ return [...count].sort((a,b)=>a[0].localeCompare(b[0],"es")).map(([path,n])=>({path,depth:path.split(" / ").length-1,label:path.split(" / ").at(-1)!,count:n}));
+}
+export const inCategory=(path:string|undefined|null,selected:string)=>!selected||path===selected||Boolean(path?.startsWith(selected+" / "));

@@ -1379,5 +1379,18 @@
   "Velocidad",
   "Lenta",
   "Normal",
-  "Rápida"
+  "Rápida",
+  "Categoría:",
+  "Procesos relacionados:",
+  "Práctica del catálogo",
+  "Evaluación de la sesión",
+  "¿Qué aplicarás de esta sesión y qué mejorarías?",
+  "Recibir también el recordatorio por correo",
+  "El recordatorio llega como aviso en la app (y como notificación en tu teléfono si la activaste) a la hora elegida (UTC); el correo es opcional.",
+  "Todas las categorías",
+  "Categoría (niveles separados por «/», p. ej. Finanzas / Reembolsos)",
+  "Procesos relacionados (identificadores de playbooks, separados por coma)",
+  "Actividades del catálogo de práctica (claves, separadas por coma)",
+  "Enviar evaluación",
+  "La evaluación es solo para quienes asistieron a la sesión."
 ]

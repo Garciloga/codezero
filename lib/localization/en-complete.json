@@ -1379,5 +1379,18 @@
   "Velocidad": "Speed",
   "Lenta": "Slow",
   "Normal": "Normal",
-  "Rápida": "Fast"
+  "Rápida": "Fast",
+  "Categoría:": "Category:",
+  "Procesos relacionados:": "Related processes:",
+  "Práctica del catálogo": "Catalog practice",
+  "Evaluación de la sesión": "Session evaluation",
+  "¿Qué aplicarás de esta sesión y qué mejorarías?": "What will you apply from this session and what would you improve?",
+  "Recibir también el recordatorio por correo": "Also receive the reminder by email",
+  "El recordatorio llega como aviso en la app (y como notificación en tu teléfono si la activaste) a la hora elegida (UTC); el correo es opcional.": "The reminder arrives as an in-app notice (and as a phone notification if you enabled it) at the chosen hour (UTC); email is optional.",
+  "Todas las categorías": "All categories",
+  "Categoría (niveles separados por «/», p. ej. Finanzas / Reembolsos)": "Category (levels separated by «/», e.g. Finance / Refunds)",
+  "Procesos relacionados (identificadores de playbooks, separados por coma)": "Related processes (playbook identifiers, comma-separated)",
+  "Actividades del catálogo de práctica (claves, separadas por coma)": "Practice catalog activities (keys, comma-separated)",
+  "Enviar evaluación": "Submit evaluation",
+  "La evaluación es solo para quienes asistieron a la sesión.": "The evaluation is only for people who attended the session."
 }

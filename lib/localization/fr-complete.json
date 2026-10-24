@@ -1379,5 +1379,18 @@
   "Velocidad": "Vitesse",
   "Lenta": "Lente",
   "Normal": "Normale",
-  "Rápida": "Rapide"
+  "Rápida": "Rapide",
+  "Categoría:": "Catégorie :",
+  "Procesos relacionados:": "Processus associés :",
+  "Práctica del catálogo": "Pratique du catalogue",
+  "Evaluación de la sesión": "Évaluation de la session",
+  "¿Qué aplicarás de esta sesión y qué mejorarías?": "Qu'allez-vous appliquer de cette session et que changeriez-vous ?",
+  "Recibir también el recordatorio por correo": "Recevoir aussi le rappel par e-mail",
+  "El recordatorio llega como aviso en la app (y como notificación en tu teléfono si la activaste) a la hora elegida (UTC); el correo es opcional.": "Le rappel arrive comme notification dans l'application (et sur votre téléphone si vous l'avez activé) à l'heure choisie (UTC) ; l'e-mail est facultatif.",
+  "Todas las categorías": "Toutes les catégories",
+  "Categoría (niveles separados por «/», p. ej. Finanzas / Reembolsos)": "Catégorie (niveaux séparés par « / », p. ex. Finance / Remboursements)",
+  "Procesos relacionados (identificadores de playbooks, separados por coma)": "Processus associés (identifiants de playbooks, séparés par des virgules)",
+  "Actividades del catálogo de práctica (claves, separadas por coma)": "Activités du catalogue de pratique (clés, séparées par des virgules)",
+  "Enviar evaluación": "Envoyer l'évaluation",
+  "La evaluación es solo para quienes asistieron a la sesión.": "L'évaluation est réservée aux personnes ayant assisté à la session."
 }

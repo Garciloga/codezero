@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../components/localization/server';
-import {aiRecommendation,languageLevel,ecosystemEnabled,KIND_LABELS,STATE_LABELS,buildTree,launchReadiness,moduleInfo,offlineStatus,pulseQueue,searchItems,studyStreak,type ItemState,type ModuleKey,type TreeNode} from '../../../../../lib/eco/ecosystem';
+import {aiRecommendation,categoryTree,inCategory,languageLevel,ecosystemEnabled,KIND_LABELS,STATE_LABELS,buildTree,launchReadiness,moduleInfo,offlineStatus,pulseQueue,searchItems,studyStreak,type ItemState,type ModuleKey,type TreeNode} from '../../../../../lib/eco/ecosystem';
 import {ecoContext,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress,type EcoItem} from '../../../../../lib/eco/server';
 import {Act,Flash,ItemForm} from '../ui';
 import OfflinePanel from '../offline-panel';
 import {workshopsEnabled} from '../../../../../lib/workshops';
 import {createServerSupabase} from '../../../../../lib/supabase-server';
 export const dynamic='force-dynamic';
-type Q={done?:string;error?:string;result?:string;new?:string;q?:string;tag?:string;plan?:string};
+type Q={done?:string;error?:string;result?:string;new?:string;q?:string;tag?:string;plan?:string;cat?:string};
 
 function Tree({org,module,nodes,progress}:{org:string;module:string;nodes:TreeNode<EcoItem>[];progress:Map<string,{status:string}>}){
  return <ul className="eco-tree">{nodes.map(n=><li key={n.item.id}>
@@ -30,7 +30,9 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  let items:EcoItem[]=[];let loadError=false;
  try{items=module==='offline'?(await Promise.all((['studio','knowledge','pulse','ai_readiness','language','partner'] as ModuleKey[]).filter(k=>c.modules.find(m=>m.key===k)?.enabled).map(k=>ecoItems(c,k)))).flat().filter(i=>i.state==='published'):await ecoItems(c,sourceModule);}catch{loadError=true;}
  const progress=await ownProgress(c,items.map(i=>i.id)).catch(()=>new Map());
- const filtered=searchItems(items,q.q??'',q.tag??'');
+ const catOf=(i:EcoItem)=>(i.content as {category?:string})?.category;
+ const filtered=searchItems(items,q.q??'',q.tag??'').filter(i=>module!=='knowledge'||inCategory(catOf(i),q.cat??''));
+ const cats=module==='knowledge'?categoryTree(items.map(catOf)):[];
  const tags=[...new Set(items.flatMap(i=>i.tags))].sort().slice(0,40);
  const teams=c.editor?await orgTeams(c).catch(()=>[]):[];
  const newKind=q.new&&info.kinds.includes(q.new)?q.new:null;
@@ -40,7 +42,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  let panel:React.ReactNode=null;
  if(module==='pulse'){
   const [cards,prefs]=await Promise.all([c.admin.from('eco_pulse_cards').select('item_id,due_on,last_reviewed_at').eq('organization_id',org).eq('user_id',c.user.id),
-   c.admin.from('eco_pulse_preferences').select('daily_goal,reminder_hour').eq('user_id',c.user.id).maybeSingle()]);
+   c.admin.from('eco_pulse_preferences').select('daily_goal,reminder_hour,email_reminder').eq('user_id',c.user.id).maybeSingle()]);
   const goal=prefs.data?.daily_goal??3,pub=items.filter(i=>i.state==='published');
   const queue=pulseQueue(pub,cards.data??[],goal);const streak=studyStreak((cards.data??[]).map(x=>x.last_reviewed_at).filter(Boolean) as string[]);
   panel=<section className="card eco-pulse" aria-label="Tu práctica de hoy"><h2>Tu práctica de hoy</h2>
@@ -50,8 +52,9 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
     <form method="post" action="/api/teams/eco" className="eco-inline"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="pulse_prefs"/>
      <label>Meta diaria<input type="number" name="daily_goal" min={1} max={20} defaultValue={goal}/></label>
      <label>Hora del recordatorio (0–23, vacío = sin recordatorio)<input type="number" name="reminder_hour" min={0} max={23} defaultValue={prefs.data?.reminder_hour??''}/></label>
+     <label className="eco-check"><input type="checkbox" name="email_reminder" defaultChecked={Boolean(prefs.data?.email_reminder)}/> Recibir también el recordatorio por correo</label>
      <button className="btn secondary" type="submit">Guardar</button></form>
-    <p className="muted">El recordatorio llega como aviso en la app a la hora elegida (UTC) si tienes repasos o microlecciones nuevas.</p></details>
+    <p className="muted">El recordatorio llega como aviso en la app (y como notificación en tu teléfono si la activaste) a la hora elegida (UTC); el correo es opcional.</p></details>
    <p className="muted">Pulse complementa la microformación académica y Pocket Coach existentes: aquí solo viven las microlecciones propias de tu empresa.</p></section>;
  }
  if(module==='launchpad'){
@@ -132,6 +135,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
   {module!=='offline'&&<>
    <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-q">Buscar</label><input id="eco-q" name="q" type="search" placeholder="Buscar por título, resumen o etiqueta" defaultValue={q.q}/>
     {tags.length>0&&<><label className="sr-only" htmlFor="eco-tag">Etiqueta</label><select id="eco-tag" name="tag" defaultValue={q.tag??''}><option value="">Todas las etiquetas</option>{tags.map(t=><option key={t} value={t}>{t}</option>)}</select></>}
+    {cats.length>0&&<><label className="sr-only" htmlFor="eco-cat">Categoría</label><select id="eco-cat" name="cat" defaultValue={q.cat??''}><option value="">Todas las categorías</option>{cats.map(x=><option key={x.path} value={x.path}>{'— '.repeat(x.depth)+x.label+' ('+x.count+')'}</option>)}</select></>}
     <button className="btn secondary" type="submit">Buscar</button></form>
    {c.editor&&<div className="eco-row">{info.kinds.map(k=><Link prefetch={false} key={k} className="btn secondary" href={`?new=${k}`}>Nuevo: {KIND_LABELS[k]}</Link>)}
     {(module==='ai_readiness'||module==='language')&&<Act org={org} action="install_starter" module={module} label="Instalar contenido inicial revisable" secondary/>}</div>}
@@ -142,6 +146,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
       <span className="pill">{KIND_LABELS[i.kind]}{c.editor?' · '+STATE_LABELS[i.state as ItemState]:''}{i.version?' · v'+i.version:''}</span>
       <h2>{i.title}</h2><p>{i.summary}</p>
       {i.starts_at&&<p className="muted">{new Date(i.starts_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'})} · {i.duration_minutes} min</p>}
+      {catOf(i)&&<p className="muted">{catOf(i)}</p>}
       {i.review_due&&<p className="muted">Revisión: {i.review_due}</p>}
       {progress.get(i.id)&&<p className="pill eco-ok">{progress.get(i.id)!.status==='completed'?'Completado':'En curso'}</p>}
       <Link prefetch={false} className="btn secondary" href={`/teams/${org}/eco/${module}/${i.id}`}>Abrir</Link></article>)}</div>}</>}

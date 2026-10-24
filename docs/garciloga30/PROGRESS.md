@@ -4,18 +4,18 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 
 | # | Módulo | Avance verificado | Restante principal |
 |---|---|---|---|
-| 1 | Studio | 90 % | QA real (credencial interna por curso, editor, archivos y marca ya implementados) |
-| 6 | Knowledge Hub | 85 % | Categorías jerárquicas, vínculo con procesos (aviso de revisión vencida ya activo) |
+| 1 | Studio | 92 % | E2E (actividades del catálogo de práctica enlazadas en lecciones) |
+| 6 | Knowledge Hub | 90 % | E2E (categorías jerárquicas y vínculo con playbooks ya implementados) |
 | 8 | Partner Academy | 90 % | QA real (invitación por correo al portal y reporte por cohorte ya implementados) |
 | 9 | AI Readiness | 85 % | QA real; recomendación ya calculada por puesto y diagnóstico |
 | 11 | Launchpad | 90 % | QA real (autoasignación por puesto ya implementada en `eco.daily`) |
-| 12 | Pulse | 85 % | QA real; recordatorio diario ya conectado a `eco.daily` |
-| 15 | Academy Live | 85 % | QA real; calendario unificado con `workshops` ya implementado (las tablas siguen separadas: talleres de plataforma vs. sesiones por organización) |
+| 12 | Pulse | 90 % | E2E (recordatorio en app, push vía bandeja y correo opcional implementados) |
+| 15 | Academy Live | 90 % | E2E (evaluación posterior solo para asistentes y calendario unificado implementados) |
 | 26 | Language Pro | 80 % | Evaluación de pronunciación pendiente (micrófono bloqueado por Permissions-Policy y sin servicio comprobado); lectura en voz alta con la voz del dispositivo ya disponible |
 | 27 | Offline | 75 % | QA en dispositivo; copia cifrada AES-GCM ya activa en web y en las WebView de Android/iOS |
 | 28 | Guilds | 90 % | Aplicar en QA la migración de comunidades de la red (búsqueda en hilos ya implementada) |
 
-Global ponderado: **88 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
+Global ponderado: **90 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
 
 Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1176/1176 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 19 comprobaciones de aislamiento, permisos y flujos).
 
@@ -46,3 +46,4 @@ Sesión 5: migración `20261026130000_learning_ecosystem_partner_invites.sql`: i
 Sesión 6: migración `20261026140000_learning_ecosystem_public_guilds.sql`: comunidades públicas de la red (solo owner/admin las publica), visibles para personas empleadas de organizaciones con Guilds; nunca para partners; autores externos anónimos (`author_org`); moderación en la organización dueña; vista `/teams/<org>/eco/network/<id>`. Pendiente aplicarla en QA (`docs/garciloga30/qa/apply-public-guilds-qa.sql`).
 E2E autenticado: el propietario decidió omitirlo (sin `SUPABASE_SECRET_KEY` en la preview). `eco.daily` no se da de alta en `ops_schedules` de QA hasta que haya un ejecutor con el código desplegado (los cron de Vercel solo corren en producción).
 Sesión 7: Language Pro lee los ejercicios en voz alta con Web Speech API del dispositivo (sin costo ni servicio externo, 3 velocidades). No se graba ni se evalúa la voz.
+Sesión 8: migración `20261026150000_learning_ecosystem_pulse_live.sql` (correo opcional de Pulse por la cola común; `eco_daily(p_now,p_sender,p_app_url)`; evaluación de Live solo con asistencia). Knowledge: categorías jerárquicas y procesos (playbooks) relacionados. Studio: actividades del catálogo de práctica en lecciones. Partner offline verificado en BD. Pendiente en QA: `docs/garciloga30/qa/apply-pending-qa-2.sql` (140000 + 150000).

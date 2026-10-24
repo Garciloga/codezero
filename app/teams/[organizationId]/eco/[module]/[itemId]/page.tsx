@@ -5,6 +5,8 @@ import {searchThreads,ecosystemEnabled,KIND_LABELS,STATE_LABELS,moduleInfo,type 
 import {courseCompleters,ecoContext,ecoItem,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress} from '../../../../../../lib/eco/server';
 import {Act,Body,Flash,ItemForm} from '../../ui';
 import ListenPanel from '../../listen-panel';
+import {activityHref} from '../../../../../../lib/company-academy-server';
+import {findTrainingActivity} from '../../../../../../lib/role-training-content';
 export const dynamic='force-dynamic';
 type Q={done?:string;error?:string;result?:string;edit?:string;q?:string};
 const when=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short',timeZone:'America/Mexico_City'});
@@ -48,6 +50,9 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   const cohorts=new Map<string,{n:number;done:number}>();
   for(const m of members.data??[]){const k=m.cohort_id??'';const v=cohorts.get(k)??{n:0,done:0};v.n++;v.done+=done.filter(d=>d.user_id===m.user_id).length;cohorts.set(k,v);}
   return {items:ids.length,people:users.length,completed:done.length,active:new Set((pr.data??[]).map(r=>r.user_id)).size,cohorts:[...cohorts]};})():null;
+ const kc=content as {category?:string;playbook_ids?:string[];activity_keys?:string[]};
+ const playbooks=module==='knowledge'&&kc.playbook_ids?.length?(await c.admin.from('organization_playbooks').select('id,content').eq('organization_id',org).eq('state','published').in('id',kc.playbook_ids)).data??[]:[];
+ const activities=(module==='studio'?kc.activity_keys??[]:[]).map(k=>({key:k,a:findTrainingActivity(k)})).filter(x=>x.a);
  const credentialId=(content as {credential_id?:string}).credential_id;
  const credentialName=credentialId&&c.manager?(await orgCredentials(c)).find(x=>x.id===credentialId)?.name:undefined;
  const completers=credentialName&&published?await courseCompleters(c,item.id):new Set<string>();
@@ -70,6 +75,9 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {q.result==='correct'&&<p role="status">¡Correcto! Volverás a verla más adelante.</p>}{q.result==='incorrect'&&<p role="status">No era esa opción. La repasarás pronto.</p>}
   {content.starter&&c.editor&&<p role="note">Contenido inicial de Garciloga: revísalo y adáptalo a tu empresa antes de publicarlo.</p>}
   {item.review_due&&<p className="muted">Propietario: {name.get(item.owner_id??'')??'—'} · revisión programada: {item.review_due}{item.review_due<new Date().toISOString().slice(0,10)?' (vencida)':''}</p>}
+  {kc.category&&<p className="muted">Categoría: <Link prefetch={false} href={`${base}?cat=${encodeURIComponent(kc.category)}`}>{kc.category}</Link></p>}
+  {playbooks.length>0&&<p className="muted">Procesos relacionados: {playbooks.map(p=><Link prefetch={false} key={p.id} href={`/teams/${org}/playbooks/${p.id}`}>{(p.content as {title?:string})?.title??'Playbook'} </Link>)}</p>}
+  {activities.length>0&&<section className="card"><h2>Práctica del catálogo</h2><ul className="eco-list">{activities.map(x=><li key={x.key}><Link prefetch={false} href={activityHref(org,x.key)}>{x.a!.title}</Link></li>)}</ul></section>}
   {item.tags.length>0&&<p className="eco-chips">{item.tags.map(t=><Link prefetch={false} key={t} className="pill" href={`${base}?tag=${encodeURIComponent(t)}`}>{t}</Link>)}</p>}
   {item.competency_keys.length>0&&<p className="muted">Competencias: {item.competency_keys.join(', ')}</p>}
   {(prereq.data??[]).length>0&&<p className="muted">Prerrequisitos: {(prereq.data??[]).map(p=><Link prefetch={false} key={p.id} href={`/teams/${org}/eco/${p.module_key}/${p.id}`}>{p.title} </Link>)}</p>}
@@ -97,14 +105,15 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {rubric.length>0&&<section className="card eco-rubric"><h2>Criterios de evaluación</h2><p className="muted">Una persona responsable revisa tu entrega con estos criterios. No hay calificación automática.</p>
    <table><thead><tr><th scope="col">Criterio</th><th scope="col">Puntos</th><th scope="col">Qué se espera</th></tr></thead><tbody>{rubric.map(r=><tr key={r.name}><td>{r.name}</td><td>{r.max}</td><td>{r.descriptor}</td></tr>)}</tbody></table></section>}
 
-  {published&&!['guilds','pulse','launchpad'].includes(module)&&!(module==='partner'&&item.kind==='portal')&&<section className="card eco-progress" aria-label="Tu avance">
-   <h2>Tu avance</h2>
+  {published&&!['guilds','pulse','launchpad'].includes(module)&&!(module==='partner'&&item.kind==='portal')&&(module!=='live'||mySeatStatus==='attended')&&<section className="card eco-progress" aria-label="Tu avance">
+   <h2>{module==='live'?'Evaluación de la sesión':'Tu avance'}</h2>
    {progress?<p className="pill eco-ok">{progress.status==='completed'?'Completado':'En curso'}{progress.score!=null?` · ${progress.score}%`:''}</p>:<p className="muted">Aún no registras avance.</p>}
    {progress?.status!=='completed'&&<form method="post" action="/api/teams/eco" className="eco-inline">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="progress"/><input type="hidden" name="module" value={module}/><input type="hidden" name="item_id" value={item.id}/>
+    {module==='live'&&<label>¿Qué aplicarás de esta sesión y qué mejorarías?<textarea name="answer" rows={4} maxLength={8000} required/></label>}
     {rubric.length>0&&<label>Tu entrega<textarea name="answer" rows={6} maxLength={8000} required/></label>}
-    <button className="btn" name="status" value="completed" type="submit">{rubric.length?'Enviar entrega':'Marcar como completado'}</button>
-    {!rubric.length&&<button className="btn secondary" name="status" value="in_progress" type="submit">Lo estoy haciendo</button>}</form>}
+    <button className="btn" name="status" value="completed" type="submit">{module==='live'?'Enviar evaluación':rubric.length?'Enviar entrega':'Marcar como completado'}</button>
+    {!rubric.length&&module!=='live'&&<button className="btn secondary" name="status" value="in_progress" type="submit">Lo estoy haciendo</button>}</form>}
    {content.high_integrity&&<p role="note">Alta integridad: solo se acredita en línea y nunca desde la copia sin conexión.</p>}
    {c.modules.find(m=>m.key==='offline')?.enabled&&module!=='live'&&<Act org={org} action="offline_grant" module={module} item={item.id} label="Disponible sin conexión" secondary/>}
   </section>}

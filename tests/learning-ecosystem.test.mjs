@@ -182,3 +182,16 @@ test("guild thread search matches posts and replies, accent-insensitive", async 
   assert.deepEqual([...searchThreads(posts, "")].sort(), ["a", "c"]);
   assert.equal(searchThreads(posts, "inexistente").size, 0);
 });
+
+test("knowledge categories are bounded hierarchical paths with counted tree navigation", async () => {
+  const { categoryPath, categoryTree, inCategory, itemFieldsFromForm } = await import("../lib/eco/ecosystem.ts");
+  assert.equal(categoryPath(" Finanzas / Reembolsos/ Excepciones "), "Finanzas / Reembolsos / Excepciones");
+  assert.equal(categoryPath("a/b"), null); assert.equal(categoryPath("Uno/Dos/Tres/Cuatro/Cinco"), null); assert.equal(categoryPath(""), null);
+  const t = categoryTree(["Finanzas / Reembolsos", "Finanzas", "Soporte / SLA", null]);
+  assert.deepEqual(t.map(x => [x.path, x.depth, x.count]), [["Finanzas", 0, 2], ["Finanzas / Reembolsos", 1, 1], ["Soporte", 0, 1], ["Soporte / SLA", 1, 1]]);
+  assert.equal(inCategory("Finanzas / Reembolsos", "Finanzas"), true); assert.equal(inCategory("Finanzas2", "Finanzas"), false);
+  const k = itemFieldsFromForm("knowledge", "article", n => ({ title: "Política", category: "Finanzas/Reembolsos", playbook_ids: "00000000-0000-4000-8000-000000000001,x" })[n]);
+  assert.equal(k.content.category, "Finanzas / Reembolsos"); assert.deepEqual(k.content.playbook_ids, ["00000000-0000-4000-8000-000000000001"]);
+  const st = itemFieldsFromForm("studio", "lesson", n => ({ title: "Lección", activity_keys: "cs_case_1, BAD KEY, cs_case_1" })[n]);
+  assert.deepEqual(st.content.activity_keys, ["cs_case_1"]);
+});

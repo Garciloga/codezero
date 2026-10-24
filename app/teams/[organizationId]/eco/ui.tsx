@@ -51,6 +51,9 @@ export function ItemForm({org,module,kind,kinds,item,parents,teams,assets=[],cre
    <label>Cupo<input type="number" name="capacity" min={1} max={5000} defaultValue={item?.capacity??''}/></label>
    <label>Enlace de reunión externa (https, solo visible para inscritos)<input type="url" name="meeting_url" pattern="https://.*" defaultValue={item?.meeting_url??''}/></label></fieldset>}
   {module==='guilds'&&<label>Visibilidad<select name="visibility" defaultValue={c.visibility??'corporate'}><option value="corporate">Corporativa: toda la empresa</option><option value="private">Privada: solo miembros agregados</option><option value="public">Pública en la red Garciloga (solo owner o admin)</option></select></label>}
+  {module==='knowledge'&&<><label>Categoría (niveles separados por «/», p. ej. Finanzas / Reembolsos)<input name="category" maxLength={250} defaultValue={(c as {category?:string}).category??''}/></label>
+   <label>Procesos relacionados (identificadores de playbooks, separados por coma)<input name="playbook_ids" defaultValue={((c as {playbook_ids?:string[]}).playbook_ids??[]).join(', ')}/></label></>}
+  {module==='studio'&&<label>Actividades del catálogo de práctica (claves, separadas por coma)<input name="activity_keys" defaultValue={((c as {activity_keys?:string[]}).activity_keys??[]).join(', ')}/></label>}
   {module==='knowledge'&&<label>Fecha de revisión<input type="date" name="review_due" defaultValue={item?.review_due??''}/></label>}
   <details><summary>Audiencia, competencias y prerrequisitos</summary>
    <label>Audiencia<select name="audience" defaultValue={item?.audience??(module==='partner'?'partners':'employees')}><option value="employees">Personas de la empresa</option><option value="partners">Partners externos</option><option value="all">Ambos</option></select></label>
