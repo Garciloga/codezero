@@ -44,6 +44,8 @@ const RULES:Rule[]=[
  {match:/^public\.course_editorial_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
  {match:/^public\.workshops$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.(organization_playbooks|organization_weekly_league)$/,c:{domain:'learning',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.(eco_module_settings|eco_items|eco_item_versions|eco_assignments)$/,c:{domain:'learning',pii:'none',role:'truth',retention:R.company}},
+ {match:/^public\.(eco_progress|eco_sync_ops|eco_pulse_cards|eco_pulse_preferences|eco_session_seats|eco_portal_members|eco_launch_plans|eco_launch_tasks|eco_guild_members|eco_posts|eco_post_reports|eco_offline_grants|eco_assets|eco_portal_invites|eco_network_guild_members)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.organization_playbook_reads$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.organization_course_assignments$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.course_lesson_reads$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
