@@ -1,3 +1,3 @@
 # Último checkpoint
 
-[QA del PR #228](qa-228/CHECKPOINT.md). Sustituye el estado de QA pendiente local del ciclo 03; conserva bloqueos de login y Preview remotos.
+[QA remoto del PR #228](qa-228/CHECKPOINT.md): Auth real, Preview SHA a9dd2199 y WebKit comprobados. Ver evidencia de recorrido y continuación dirigida; incidencia de Avisos registrada.

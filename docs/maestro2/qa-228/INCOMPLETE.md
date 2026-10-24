@@ -139,7 +139,7 @@ Rama: feat/maestro2-academy-validation
 Último commit SHA: c61ed4b7336465ef7cda811fea1f660556e1d0c5
 Archivos modificados: lib/course-prerequisites.ts; lib/course-editorial.ts; lib/published-courses.ts; app/api/internal/academic/courses/route.ts; app/api/courses/read/route.ts; app/internal/academic/courses/[id]/page.tsx; app/courses/[slug]/page.tsx; catálogos de traducción; migración 20261025150001_academic_lesson_prerequisites.sql; tests/course-prerequisites*.mjs; docs/maestro2/cycle-03/.
 Última actividad completada: prerrequisitos de lectura versionados integrados con UI, revisión y PostgreSQL; guardado cerrado si falta migración.
-Resultado de las pruebas ejecutadas (QA actualizado): 19 controles reales en garciloga-qa PASS con rollback; 6 llamadas concurrentes, una fila, fixture eliminado; 9 escenarios Chromium/Next/PGlite con Auth sintético PASS, 12 comprobaciones de viewport. Login Auth remoto, Preview y WebKit bloqueados. Evidencia previa: consultas de la migración real en PGlite PASS; 3 pruebas de contrato y 4 de ruta PASS. Resultado final de suite y build en CHECKPOINT.md y evidence/. Primer pase global falló en 4 controles de traducción; corregidos. QA autenticado remoto no ejecutado.
+Resultado de las pruebas ejecutadas (QA actualizado): 19 controles reales en garciloga-qa PASS con rollback; 6 llamadas concurrentes, una fila, fixture eliminado; 9 escenarios Chromium/Next/PGlite con Auth sintético PASS, 12 comprobaciones de viewport. Auth real, Preview a9dd2199 y WebKit comprobados: siete escenarios aprobados en recorrido y caso de v2 cerrado en continuación dirigida. Limpieza de identidades/sesiones/cursos verificada; acceso temporal revocado. Ver REMOTE_QA.md. Evidencia previa: consultas de la migración real en PGlite PASS; 3 pruebas de contrato y 4 de ruta PASS. Resultado final de suite y build en CHECKPOINT.md y evidence/. Primer pase global falló en 4 controles de traducción; corregidos. QA autenticado remoto no ejecutado.
 Desarrollo completado: N/D
 QA completada: N/D
 Preparación total: N/D
@@ -148,16 +148,16 @@ Porcentaje restante: N/D
 Pendientes específicos:
 
 - Actividades todavía sin terminar: adjuntos privados, programas, historial completo, prerrequisitos entre cursos y aceptación integral del Builder.
-- Dependencias técnicas: Preview QA y credenciales de identidades de prueba habilitadas por canal seguro. Migración aplicada solo en QA; publicación controlada por Zona.
+- Dependencias técnicas: las identidades y la Preview de prueba ya se validaron; se eliminaron las identidades y se revocó el acceso temporal. Migración aplicada solo en QA; publicación controlada por Zona.
 - Errores detectados: manifiesto de traducciones y entidad HTML en texto nuevo, corregidos; no quedan fallos conocidos en la evidencia final indicada en checkpoint.
-- Validaciones necesarias: flujo con Auth real y Preview exacta, WebKit/dispositivo, idiomas y rollback de esquema. Concurrencia idempotente y asesor de QA ya ejecutados; pruebas remotas dejaron cero residuos.
+- Validaciones necesarias: dispositivo físico, idiomas visuales y rollback de esquema; faltantes funcionales integrales del Builder. Auth real, Preview y WebKit ya comprobados. Concurrencia idempotente y asesor de QA ya ejecutados; pruebas remotas dejaron cero residuos.
 - Decisiones que requieren autorización: publicación productiva; no activar módulos solo por compilar.
 
 Punto exacto donde se detuvo:
-Migración 20261025150001_academic_lesson_prerequisites.sql aplicada en garciloga-qa como 20261024004640; aceptación SQL/RPC/RLS remota aprobada. Falta login web real y Preview; no declarar QA remoto de navegador. El RPC solo acepta progreso de la misma persona y versión; no equivale a evaluación académica.
+Migración 20261025150001_academic_lesson_prerequisites.sql aplicada en garciloga-qa como 20261024004640; aceptación SQL/RPC/RLS remota aprobada. Login web real, Preview y WebKit comprobados según REMOTE_QA.md; no declarar una ejecución única limpia 8/8 ni certificación global. El RPC solo acepta progreso de la misma persona y versión; no equivale a evaluación académica.
 
 Siguiente acción ejecutable:
-No reaplicar la migración QA. Preparar Preview QA e identidades de prueba mediante configuración segura; repetir el recorrido con Supabase Auth real. ACL y constraint ya comprobados. Desarrollo independiente siguiente: inventariar y conectar adjuntos formativos privados al curso/versionado sin reutilizar tickets de soporte.
+No reaplicar la migración QA. Revisar evidencia remota y continuar adjuntos privados/programas. La Preview a9dd2199 y el recorrido con Auth real ya están comprobados; no recrear usuarios ni reaplicar migración innecesariamente. ACL y constraint ya comprobados. Desarrollo independiente siguiente: inventariar y conectar adjuntos formativos privados al curso/versionado sin reutilizar tickets de soporte.
 
 Condición para llegar al 100%:
 Todos los ocho requisitos del Builder y controles de integración, seguridad y publicación aprobados con evidencia. Este incremento implementa prerrequisitos internos de lectura, no completa por sí solo programas, adjuntos ni requisitos entre cursos.

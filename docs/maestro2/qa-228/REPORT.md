@@ -60,23 +60,12 @@ Total: 42. Terminadas verificadas con este denominador: 0; en desarrollo integra
 - PM1 completo no fue suministrado: conservar exclusiones explícitas de checkout USD, soporte, centro móvil, altas/bajas y BI operativo. Conciliar el documento original antes de asignar pesos compartidos.
 - Intervención humana: Apple Developer/firma y Mac para QA; PAC y datos fiscales; precios y contratos; presupuesto/proveedores; contacto institucional y materiales de marca. No se contrataron servicios.
 
-## Resultado del QA solicitado
+## Resultado actualizado del QA
 
-Fuente funcional: c61ed4b7; head inicial verificado 149e13f4. La aplicación no se modificó durante este QA.
+**Auth real, Preview del SHA a9dd2199 y WebKit comprobados.** Ver [REMOTE_QA.md](REMOTE_QA.md) y [remote-integration.json](remote-integration.json).
 
-- Migración aplicada exclusivamente en garciloga-qa, lfbviwinvgcydgcpfezp, registrada como 20261024004640 / pm2_academic_lesson_prerequisites_qa.
-- 19 controles reales SQL/RPC/RLS PASS: edición, stale hash, cuatro ojos, publicación, lecturas, aislamiento, versiones, archivo, constraint y rollback.
-- 6 llamadas simultáneas a la misma lectura PASS: una fila; curso sintético eliminado.
-- 9 escenarios de navegador Chromium PASS, con Next real y PostgreSQL PGlite real; Auth es sintético. Incluye 12 comprobaciones de desbordamiento (editor y curso en seis anchuras).
-- Cero cursos remotos sintéticos y cero usuarios Auth de este QA al terminar; 7 perfiles activos conservados.
-- Seguridad: validación CHECK habilitada, RPC invoker y ejecución de cliente denegada. Asesor antes/después sin diferencias: 70 avisos INFO de RLS sin política y 1 WARN de protección de contraseñas filtradas desactivada. El acceso editorial por servidor está cerrado para clientes; no se añaden políticas abiertas para silenciar avisos.
+Se mantienen los 19 controles SQL/RPC/RLS reales y seis llamadas concurrentes del QA anterior. Se añadieron ocho escenarios de navegador remoto con identidades descartables de Supabase QA: siete pasaron en el recorrido y el escenario de nueva versión se completó con una continuación dirigida, conservando el timeout original del arnés. No se declara una sola ejecución limpia 8/8.
 
-**Dictamen: QA de SQL/RLS remoto y recorrido local de navegador aprobado en su alcance. Aceptación web remota pendiente; no listo para certificar/desplegar integralmente.**
+Preview protegida READY: https://codezero-5hv4lw9xf-codezerov1.vercel.app. El acceso temporal se revocó. Verificación final: cero usuarios Auth, perfiles, sesiones y cursos del fixture; siete perfiles anteriores activos conservados. Producción sin cambios.
 
-Bloqueados/no ejecutados: login contra Supabase Auth real, Preview del SHA, WebKit (bibliotecas del host ausentes), QA visual EN/PT/FR, dispositivo móvil físico y rollback completo de esquema remoto. Las credenciales recuperables de una rama antigua eran un marcador inválido; claves sensibles actuales no son exportables por la conexión. No se restablecieron contraseñas ni se enviaron correos.
-
-Incidencias del arnés resueltas: referencia ambigua a content en el SQL de aceptación (se calificó con alias); diferencia 127.0.0.1/localhost en redirecciones locales que provocaba bloqueo CSP (se alineó el origen del navegador). Ninguna implicó cambiar la aplicación o relajar permisos.
-
-Evidencia: [remote-qa.json](evidence/remote-qa.json), [browser-result.json](evidence/browser-result.json), capturas [320 px](evidence/locked-320.png) y [1440 px](evidence/locked-1440.png). La suite global 1143/1143 y build del incremento se mantienen como evidencia del ciclo 03; no se presentan como reejecutados en este QA porque no cambió código de producto.
-
-Aviso de contraseñas: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection. Avisos RLS: https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy. No se modificaron políticas globales fuera del alcance.
+La aceptación se limita al incremento de prerrequisitos. iOS nativo, dispositivos físicos, QA multilingüe visual completo, rollback de esquema y módulos restantes no se certifican aquí. QA presenta tres tablas ausentes del módulo Avisos, documentadas para conciliación separada. Los porcentajes integrales de las 42 áreas permanecen N/D por requisitos funcionales pendientes; no se cuenta documentación como desarrollo.
