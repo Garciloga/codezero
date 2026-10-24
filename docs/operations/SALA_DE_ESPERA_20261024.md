@@ -31,6 +31,15 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 - **Siguiente paquete sugerido:** validar en navegador real con sesión/roles: escritorio 1280/1440/1920 (expanded/compact), Android 320/360/390/412, contraste claro/oscuro y teclado; luego corregir incidencias verificadas sin duplicar despliegues.
 - Los demás pendientes 5–12 siguen **sin cierre** y no se deben contar como desplegables.
 
+## Evidencia de desarrollo — ciclo adicional, 24/oct/2026
+
+- **PR #236 — bug de accesibilidad corregido:** el enlace `#content` ya no devuelve el recorrido a Inicio. Un test unitario y el smoke Chromium contemplan esta regresión. Revisión directa en V8 del JS de la rama: PASS; la suite Node y el navegador real siguen sin ejecutar.
+- **PR #236 — rutas productivas preservadas:** conciliación sobre el código de `main` para no perder las rutas absolutas `/recorrido/styles.css` y `/recorrido/app.mjs` del release #234.
+- **PR #237 — smoke Chromium añadido:** `node scripts/sala-espera-menu-browser-check.mjs` valida CSS real de la app con fixture sin autenticación: 320, 360, 390, 412, 1280, 1440 y 1920 px. Pendiente de ejecución; no equivale a E2E autenticada.
+- **CI bloqueada para #237:** CodeZero CI, Security y Evidence finalizaron en failure sin pasos ejecutados (0 por job). No usar estos fallos como evidencia de pruebas de producto ni repetir workflows sin recuperar runners.
+- **Cambio de base:** #236 y #237 divergen del `main` posterior al release #234. Integrar únicamente sus diferencias nuevas en la próxima Zona después de QA, nunca fusionar automáticamente el árbol previo.
+- **Estado:** #236 y #237 en **Sala de espera, NO-GO**. No cambia producción.
+
 ## Flujo obligatorio
 
 **Sala de espera → desarrollo/QA → validación de alcance y seguridad → PR nuevo de Zona de abordaje → aprobación explícita → producción.**
