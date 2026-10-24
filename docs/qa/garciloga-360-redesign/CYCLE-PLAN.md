@@ -10,10 +10,10 @@ Plan de trabajo revisable, no fecha ni garantía de aceptación al octavo ciclo.
 | 4 | Command: jerarquía/equipos, selección y analítica autorizada con alternativas accesibles | Terminado como incremento local; main #231 conciliado, aceptación integral pendiente |
 | 5 | Immersive: escenarios, rúbricas comprobables, evidencias y registro de progreso autorizado | Terminado como incremento local sobre cuatro escenarios existentes; ampliación/aceptación integral pendiente |
 | 6 | Android e iOS: densidad/tacto/áreas seguras, reutilización nativa y preparación de compilación | Incremento web validado localmente; compilación Android/iOS bloqueada por requisitos y aceptación física pendiente |
-| 7 | Consolidación visual, gestos/relaciones respaldadas, certificaciones/hitos y conexiones entre módulos | Pendiente |
+| 7 | Glass Enterprise priorizado por el propietario: sistema visual compartido y validación de temas; el alcance anterior de gestos/hitos/conexiones permanece pendiente | Incremento Glass implementado y validado localmente; aceptación integral pendiente |
 | 8 | Conciliación con Zona #76, regresión final, permisos/aislamiento, rendimiento y paquete de entrega | Pendiente; sin merge/despliegue automáticos |
 
-Al finalizar el ciclo 6 quedan **2 ciclos planificados** (7–8). No se presenta esta previsión como dos ciclos garantizados hasta producción. Los criterios de aceptación del prompt maestro siguen vigentes y el avance de cada módulo se reporta aparte.
+Al finalizar el ciclo 7 queda **1 ciclo planificado** (8). No se presenta esta previsión como un ciclo garantizado hasta producción. Los criterios de aceptación del prompt maestro siguen vigentes y el avance de cada módulo se reporta aparte.
 
 ## Formato obligatorio de cada reporte
 

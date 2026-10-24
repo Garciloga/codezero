@@ -1,4 +1,5 @@
 'use client';
+import GlassPanel from '../glass-panel';
 import {useState} from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -20,7 +21,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
  const personTeams=person?data.teams.filter(g=>person.teamIds.includes(g.id)).map(g=>g.name):[];
  const summary=commandSummary(filtered),teamsUnknown=data.errors.includes('teams')||data.errors.includes('members');
  const resetSelection=()=>{setPage(0);setSelected(null);};
- return <LocalizedContent><section className="card gx-org-command" aria-labelledby="org-command-title">
+ return <LocalizedContent><GlassPanel className="gx-org-command" aria-labelledby="org-command-title">
   <header><h2 id="org-command-title">Command de la organización</h2><p translate="no">{data.name}</p><p>Solo personas y equipos autorizados. La vista conserva las jefaturas registradas; explorar no modifica la organización.</p></header>
   {data.errors.length>0&&<p role="status" className="gx-command-notice">Hay fuentes no disponibles. Los indicadores afectados permanecen sin valor; recarga para reintentar.</p>}
   {data.people.some(p=>p.cycle)&&<p role="status" className="gx-command-notice">Hay vínculos jerárquicos que requieren revisión. Se conservan los registros y la lista accesible.</p>}
@@ -41,5 +42,5 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
   </>:<p>Selecciona una persona para consultar sus datos autorizados.</p>}</section>
   <p>Las conexiones muestran únicamente jefaturas registradas entre personas visibles en esta página. Los filtros no cambian la jerarquía ni conceden permisos.</p>
   <p>Consulta actualizada: <time dateTime={data.readAt}>{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(data.readAt))}</time></p>
- </section></LocalizedContent>;
+ </GlassPanel></LocalizedContent>;
 }

@@ -1,0 +1,14 @@
+(node:52425) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/position-curriculum.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS shared Glass surfaces, readable themes and functional Command at 320px
+PASS shared Glass surfaces, readable themes and functional Command at 360px
+PASS shared Glass surfaces, readable themes and functional Command at 390px
+PASS shared Glass surfaces, readable themes and functional Command at 412px
+PASS shared Glass surfaces, readable themes and functional Command at 1280px
+PASS principal learning, profile, tickets and certification views retain real controls in both themes
+PASS full effects are bounded; constrained hardware, save-data and high contrast remove blur
+PASS custom palette keeps exact opaque surfaces and support remains keyboard operable
+PASS local schedule crosses 08:00 and 19:00 and a manual selection overrides it without resizing
+PASS public pricing and authentication remain readable with support and zoom available
