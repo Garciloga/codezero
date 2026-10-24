@@ -1367,5 +1367,8 @@
   "Comunidad pública de otra organización. Comparte solo lo que puedas publicar fuera de tu empresa: nada de datos de clientes, personas o información interna.": "Public community from another organization. Only share what you could publish outside your company: no customer data, people or internal information.",
   "Reportado desde la red": "Reported from the network",
   "Pública en la red Garciloga (solo owner o admin)": "Public on the Garciloga network (owner or admin only)",
-  "Solo owner o admin pueden hacer pública una comunidad.": "Only an owner or admin can make a community public."
+  "Solo owner o admin pueden hacer pública una comunidad.": "Only an owner or admin can make a community public.",
+  "Buscar en la conversación": "Search the conversation",
+  "Buscar en publicaciones y respuestas": "Search posts and replies",
+  "Sin resultados en esta comunidad.": "No results in this community."
 }

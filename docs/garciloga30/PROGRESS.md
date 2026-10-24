@@ -13,11 +13,11 @@ Rama: `ccr-47f73d23-83o9fx` (sobre `main` @ `2532f81`). Sin despliegue, sin prod
 | 15 | Academy Live | 85 % | QA real; calendario unificado con `workshops` ya implementado (las tablas siguen separadas: talleres de plataforma vs. sesiones por organización) |
 | 26 | Language Pro | 75 % | Voz/pronunciación pendiente (sin servicio comprobado); nivel MCER orientativo ya calculado |
 | 27 | Offline | 75 % | QA en dispositivo; copia cifrada AES-GCM ya activa en web y en las WebView de Android/iOS |
-| 28 | Guilds | 85 % | QA real de comunidades de la red; búsqueda dentro de publicaciones |
+| 28 | Guilds | 90 % | Aplicar en QA la migración de comunidades de la red (búsqueda en hilos ya implementada) |
 
-Global ponderado: **87 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
+Global ponderado: **88 %**. Ningún módulo llega al 100 %: falta QA en Supabase real, E2E autenticado, revisión visual 320–412 px y móvil nativo (ver RELEASE_GATES.md).
 
-Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1175/1175 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 19 comprobaciones de aislamiento, permisos y flujos).
+Verificado en esta sesión: `tsc --noEmit` ✔ · `next build` ✔ · `npm test` 1176/1176 ✔ · `npm run test:database` ✔ (incluye `learning-ecosystem-db-check`, 19 comprobaciones de aislamiento, permisos y flujos).
 
 Conciliación: no hay PR abiertos que toquen `eco_*`. `workshops`, `organization_playbooks`, `organization_academies` y `/community` siguen intactos; su unificación con la capa `eco_*` queda para los prompts siguientes.
 

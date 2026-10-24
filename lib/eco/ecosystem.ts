@@ -189,3 +189,12 @@ export function aiRecommendation<T extends {id:string;kind:string;position_keys:
  const stage=diagnosticScore==null?"diagnóstico pendiente":diagnosticScore<50?"fundamentos":diagnosticScore<80?"práctica guiada":"casos avanzados";
  return {path,stage,cases:diagnosticScore!=null&&diagnosticScore>=50};
 }
+/** Búsqueda en conversaciones de Guilds: un hilo coincide si su publicación o alguna respuesta contiene todos los términos. */
+export function searchThreads<T extends {id:string;parent_id:string|null;title?:string|null;body:string}>(posts:readonly T[],query:string){
+ const norm=(s:string)=>s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+ const terms=norm(query).split(/\s+/).filter(t=>t.length>=2).slice(0,8);
+ if(!terms.length)return new Set(posts.filter(p=>!p.parent_id).map(p=>p.id));
+ const text=new Map<string,string>();
+ for(const p of posts){const root=p.parent_id??p.id;text.set(root,(text.get(root)??"")+" "+norm((p.title??"")+" "+p.body));}
+ return new Set([...text].filter(([,t])=>terms.every(x=>t.includes(x))).map(([id])=>id));
+}

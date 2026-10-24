@@ -173,3 +173,12 @@ test("rich text parses into safe blocks without raw HTML or unsafe links", async
   assert.ok(b[6].c.every(x => x.t === "text"));
   assert.match(b[6].c[0].v, /<script>/);
 });
+
+test("guild thread search matches posts and replies, accent-insensitive", async () => {
+  const { searchThreads } = await import("../lib/eco/ecosystem.ts");
+  const posts = [{ id: "a", parent_id: null, title: "Métricas de soporte", body: "¿Cuáles usan?" }, { id: "b", parent_id: "a", body: "Usamos CSAT y tiempo de respuesta" }, { id: "c", parent_id: null, title: "Onboarding", body: "Plantilla 30/60/90" }];
+  assert.deepEqual([...searchThreads(posts, "metricas csat")], ["a"]);
+  assert.deepEqual([...searchThreads(posts, "plantilla")], ["c"]);
+  assert.deepEqual([...searchThreads(posts, "")].sort(), ["a", "c"]);
+  assert.equal(searchThreads(posts, "inexistente").size, 0);
+});

@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../../components/localization/server';
-import {ecosystemEnabled,KIND_LABELS,STATE_LABELS,moduleInfo,type ItemState,type ModuleKey,type RubricCriterion} from '../../../../../../lib/eco/ecosystem';
+import {searchThreads,ecosystemEnabled,KIND_LABELS,STATE_LABELS,moduleInfo,type ItemState,type ModuleKey,type RubricCriterion} from '../../../../../../lib/eco/ecosystem';
 import {courseCompleters,ecoContext,ecoItem,ecoItems,orgCredentials,orgPeople,orgTeams,ownProgress} from '../../../../../../lib/eco/server';
 import {Act,Body,Flash,ItemForm} from '../../ui';
 export const dynamic='force-dynamic';
-type Q={done?:string;error?:string;result?:string;edit?:string};
+type Q={done?:string;error?:string;result?:string;edit?:string;q?:string};
 const when=(iso:string)=>new Date(iso).toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short',timeZone:'America/Mexico_City'});
 
 /** Detalle común de un elemento con las acciones propias de cada módulo. */
@@ -51,6 +51,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
  const credentialName=credentialId&&c.manager?(await orgCredentials(c)).find(x=>x.id===credentialId)?.name:undefined;
  const completers=credentialName&&published?await courseCompleters(c,item.id):new Set<string>();
  const visibleChildren=(children.data??[]).filter(ch=>c.editor||ch.state==='published');
+ const matches=searchThreads((posts.data??[]) as {id:string;parent_id:string|null;title:string|null;body:string}[],q.q??'');
  const myGuildRole=(guildMembers.data??[]).find(m=>m.user_id===c.user.id)?.role;
  const moderator=c.editor||myGuildRole==='moderator';
  const registered=(seats.data??[]).filter(s=>s.status!=='cancelled');
@@ -121,7 +122,9 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {module==='guilds'&&published&&<section className="card eco-guild" aria-label="Conversación">
    <p className="muted">{content.visibility==='private'?'Comunidad privada':'Comunidad corporativa'} · {(guildMembers.data??[]).length} miembros{myGuildRole?` · eres ${myGuildRole==='moderator'?'moderador(a)':'miembro'}`:''}</p>
    <div className="eco-row">{myGuildRole?<Act org={org} action="guild_leave" module={module} item={item.id} label="Salir" secondary/>:content.visibility!=='private'&&<Act org={org} action="guild_join" module={module} item={item.id} label="Unirme"/>}</div>
-   {(posts.data??[]).filter(p=>!p.parent_id&&(p.state==='visible'||moderator)).map(p=><article key={p.id} className="eco-post" data-state={p.state}>
+   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><button className="btn secondary" type="submit">Buscar</button></form>
+   {q.q&&!matches.size&&<p className="eco-empty">Sin resultados en esta comunidad.</p>}
+   {(posts.data??[]).filter(p=>!p.parent_id&&matches.has(p.id)&&(p.state==='visible'||moderator)).map(p=><article key={p.id} className="eco-post" data-state={p.state}>
     <h3>{p.title??'Publicación'}</h3><p className="muted">{name.get(p.author_id)??'Persona'} · {new Date(p.created_at).toLocaleDateString('es-MX')}{p.state==='hidden'?' · oculta':''}</p><Body text={p.body}/>
     {p.resource_url&&<p><a href={p.resource_url} target="_blank" rel="noopener noreferrer nofollow">Recurso</a></p>}
     <ul className="eco-replies">{(posts.data??[]).filter(r=>r.parent_id===p.id&&(r.state==='visible'||moderator)).map(r=><li key={r.id} data-state={r.state}><strong>{name.get(r.author_id)??'Persona'}:</strong> {r.body}

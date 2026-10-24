@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../../components/localization/server';
-import {ecosystemEnabled} from '../../../../../../lib/eco/ecosystem';
+import {ecosystemEnabled,searchThreads} from '../../../../../../lib/eco/ecosystem';
 import {ecoContext,ITEM_COLUMNS,orgPeople,type EcoItem} from '../../../../../../lib/eco/server';
 import {createServerSupabase} from '../../../../../../lib/supabase-server';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
@@ -13,7 +13,7 @@ export const dynamic='force-dynamic';
  * solo personas empleadas con Guilds activo la ven. No se exponen nombres de autores de otras empresas
  * ni datos de la organización dueña; la moderación la hace esa organización.
  */
-export default async function NetworkGuild({params,searchParams}:{params:Promise<{organizationId:string;guildId:string}>;searchParams:Promise<{done?:string;error?:string}>}){
+export default async function NetworkGuild({params,searchParams}:{params:Promise<{organizationId:string;guildId:string}>;searchParams:Promise<{done?:string;error?:string;q?:string}>}){
  const {organizationId:org,guildId}=await params;if(!ecosystemEnabled()||!isUuid(guildId))notFound();
  const c=await ecoContext(org);if(!c)redirect('/dashboard');
  if(c.partner||!c.modules.find(m=>m.key==='guilds')?.enabled)notFound();
@@ -31,6 +31,7 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
  const who=(p:{author_id:string;author_org:string})=>p.author_org===org?(name.get(p.author_id)??'Persona de tu organización'):'Persona de otra organización';
  const extra={view_org:org};
  const list=posts.data??[];
+ const matches=searchThreads(list,q.q??'');
  return <LocalizedContent><main className="wrap eco eco-item" data-module="guilds">
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={`/teams/${org}/eco/guilds`}>Guilds</Link></nav>
   <span className="pill">Comunidad de la red</span><h1>{guild.title}</h1>{guild.summary&&<p className="eco-lead">{guild.summary}</p>}
@@ -39,7 +40,9 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
   {(guild.content as {body?:string}).body&&<section className="card"><Body text={(guild.content as {body:string}).body}/></section>}
   <section className="card eco-guild" aria-label="Conversación">
    <div className="eco-row">{joined.data?<Act org={guild.organization_id} action="guild_leave" module="guilds" item={guild.id} extra={extra} label="Salir" secondary/>:<Act org={guild.organization_id} action="guild_join" module="guilds" item={guild.id} extra={extra} label="Unirme"/>}</div>
-   {list.filter(p=>!p.parent_id).map(p=><article key={p.id} className="eco-post"><h2>{p.title??'Publicación'}</h2><p className="muted">{who(p)} · {new Date(p.created_at).toLocaleDateString('es-MX')}</p><Body text={p.body}/>
+   <form className="eco-search" role="search" method="get"><label className="sr-only" htmlFor="eco-pq">Buscar en la conversación</label><input id="eco-pq" name="q" type="search" placeholder="Buscar en publicaciones y respuestas" defaultValue={q.q}/><button className="btn secondary" type="submit">Buscar</button></form>
+   {q.q&&!matches.size&&<p className="eco-empty">Sin resultados en esta comunidad.</p>}
+   {list.filter(p=>!p.parent_id&&matches.has(p.id)).map(p=><article key={p.id} className="eco-post"><h2>{p.title??'Publicación'}</h2><p className="muted">{who(p)} · {new Date(p.created_at).toLocaleDateString('es-MX')}</p><Body text={p.body}/>
     {p.resource_url&&<p><a href={p.resource_url} target="_blank" rel="noopener noreferrer nofollow">Recurso</a></p>}
     <ul className="eco-replies">{list.filter(r=>r.parent_id===p.id).map(r=><li key={r.id}><strong>{who(r)}:</strong> {r.body}</li>)}</ul>
     <div className="eco-row">
