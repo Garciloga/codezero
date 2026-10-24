@@ -46,3 +46,16 @@ Por unidad: principio, caso trabajado, cálculo con datos sintéticos independie
 - La asignación de cursos en sandbox (`DRAFT_COURSES`) sigue limitada a los 12 originales: ampliarla es una decisión del propietario.
 - Validación local: typecheck sin errores, `npm test` 1153/1153, `npm run build` correcto.
 - GitHub Actions no se ejecuta en `main` ni en el PR #231 (los jobs no arrancan; probable facturación/límite de gasto). Copia portable: `git bundle` y parche en el directorio temporal de la sesión.
+
+## Actualización 3 · aprobación del propietario e importación (zona de abordaje)
+- **2026-10-24 · aprobación del propietario:** el propietario aprobó la revisión académica de los 19 paquetes y las traducciones. Queda registrada como decisión del propietario, no como dictamen de un revisor académico independiente.
+- **Aclaración sobre traducciones:** lo aprobado son los 33 textos de interfaz y temario EN/PT/FR de esta sesión. El contenido de las lecciones y prácticas de los 19 paquetes sigue solo en español (`localeStates` = beta-pending): no existe traducción de esas unidades.
+- **Importación a Supabase (solo sandbox, sin aplicar):** `supabase/sandbox/migrations/20261024120000_draft_course_content_import.sql`
+  - Tablas versionadas `draft_course_versions` / `draft_course_units`; claves de respuesta en `draft_course_unit_keys`, sin acceso para alumnos.
+  - `import_draft_course_version`: idempotente por hash SHA-256; rechaza cambios bajo una versión existente.
+  - `approve_draft_course_version`: registra la aprobación; publicar sigue siendo un paso aparte y la base de datos lo impide sin aprobación.
+  - `rollback_draft_course_version`: elimina solo versiones no publicadas.
+  - Constructor de payload: `scripts/draft-course-import-payload.mjs` (19 cursos, 351 unidades).
+  - Prueba: `scripts/draft-course-import-db-check.mjs` (PGlite en memoria), 6/6 PASS, incluida en `npm run test:database`.
+- **Pendiente antes de producción:** al publicar, la lectura queda abierta a cualquier usuario autenticado. Falta limitarla por organización y plan, la interfaz del alumno, el flujo de entrega y revisión, y el QA en navegador y móvil.
+- **Estado: ZONA DE ABORDAJE.** Rama `ccr-d36c70b9-b10vg5`, PR #231 en borrador. No fusionar ni desplegar hasta que el propietario lo pida.
