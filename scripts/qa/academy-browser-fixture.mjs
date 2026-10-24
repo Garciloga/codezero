@@ -88,7 +88,7 @@ const server=http.createServer((req,res)=>{
 await new Promise(resolve=>server.listen(5495,'127.0.0.1',resolve));
 const allowed=['PATH','SYSTEMROOT','WINDIR','TEMP','TMP','HOME','USERPROFILE','COMSPEC','CI','HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','NODE_EXTRA_CA_CERTS','SSL_CERT_FILE'];
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>allowed.includes(k.toUpperCase())));
-Object.assign(env,{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:5495',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'validation-placeholder',SUPABASE_SECRET_KEY:'validation-placeholder',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3295',NEXT_TELEMETRY_DISABLED:'1',GARCILOGA_BUILD_CPUS:'2',CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_SANDBOX_PROJECT_REF:'local',GARCILOGA_INTERNAL_CENTER_ENABLED:'1',GARCILOGA_COURSE_EDITOR:'1',GARCILOGA_PUBLISHED_COURSES:'1'});
+Object.assign(env,{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:5495',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'validation-placeholder',SUPABASE_SECRET_KEY:'validation-placeholder',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3295',NEXT_TELEMETRY_DISABLED:'1',GARCILOGA_BUILD_CPUS:'2',CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_SANDBOX_PROJECT_REF:'local',CODEZERO_ROLE_TRAINING:'1',GARCILOGA_INTERNAL_CENTER_ENABLED:'1',GARCILOGA_COURSE_EDITOR:'1',GARCILOGA_PUBLISHED_COURSES:'1'});
 const run=args=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,args,{env,stdio:'inherit'});p.on('error',reject);p.on('exit',code=>code===0?resolve():reject(Error('QA child failed: '+code)));});
 try{
  if(process.env.PM2_QA_REUSE_BUILD!=='1'){await run(['scripts/localization-sections.mjs']);await run(['node_modules/next/dist/bin/next','build']);}

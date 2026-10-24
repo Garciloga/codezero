@@ -28,6 +28,7 @@ import "./mobile-layout-finance.css";
 import "./subtle-glass.css";
 import "./support-launcher.css";
 import "./skills-universe.css";
+import "./learning-route-map.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
