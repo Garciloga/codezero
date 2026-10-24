@@ -2,8 +2,7 @@ import {notFound,redirect} from "next/navigation";
 import Link from "next/link";
 import LocalizedContent from "../../components/localization/server";
 import {workspaceUser} from "../../../lib/workspace-server";
-import {workspaceSandboxEnabled} from "../../../lib/workspace-sandbox";
-import {draftCourseAssignmentsEnabled} from "../../../lib/draft-course-assignment-policy";
+import {draftCoursesActive} from "../../../lib/draft-course-assignment-policy";
 import {draftExpandedCurriculum} from "../../../lib/draft-expanded-curriculum";
 import {draftBranchPressure,draftBranchTrace,type DraftBranchChoice} from "../../../lib/draft-branch-scenarios";
 export const dynamic="force-dynamic";
@@ -12,7 +11,7 @@ type Assignment={id:string;course_key:string;competency:string;emphasis:string;o
 type Decision={id:string;assignment_id:string;level_number:number;unit_number:number;phase_number:number;revision:number;status:string;option_key:string};
 const indexOfDecision=(d:{level_number:number;unit_number:number;phase_number:number})=>(d.level_number-1)*18+(d.unit_number-1)*3+(d.phase_number-1);
 export default async function DraftProgress(){
- if(!workspaceSandboxEnabled()||!draftCourseAssignmentsEnabled())notFound();
+ if(!draftCoursesActive())notFound();
  const ctx=await workspaceUser();if(!ctx)redirect("/login");
  const [a,d]=await Promise.all([
   ctx.supabase.from("organization_course_assignment_drafts").select("id,course_key,competency,emphasis,organization_id").eq("user_id",ctx.user.id).eq("status","draft"),
@@ -21,7 +20,7 @@ export default async function DraftProgress(){
  if(a.error||d.error) return <LocalizedContent><main className="wrap"><h1>Práctica de decisiones · Borrador</h1><p>La base de pruebas no está preparada para cargar tus entregas.</p></main></LocalizedContent>;
  const assignments=(a.data??[]) as Assignment[],decisions=(d.data??[]) as Decision[];
  return <LocalizedContent><main className="wrap">
-  <header className="nav"><div><span className="pill">Solo sandbox · Borrador</span><h1>Decisiones, revisiones y evidencia</h1><p>Esta prueba guarda decisiones y revisiones en un entorno aislado. No acredita un curso, no cambia tus certificados ni sustituye las cinco prácticas por unidad.</p></div><Link prefetch={false} href="/dashboard" className="btn secondary">Ir al panel</Link></header>
+  <header className="nav"><div><span className="pill">Borrador · revisión humana</span><h1>Decisiones, revisiones y evidencia</h1><p>Aquí se guardan decisiones y revisiones de cursos en borrador. No acreditan un curso, no cambian tus certificados ni sustituyen las cinco prácticas por unidad.</p></div><Link prefetch={false} href="/dashboard" className="btn secondary">Ir al panel</Link></header>
   {assignments.length===0&&<section className="card"><p>No tienes asignaciones de prueba activas. Un responsable autorizado puede crear una desde tu ficha de empresa.</p></section>}
   {assignments.map(assignment=>{
    const steps=decisions.filter(x=>x.assignment_id===assignment.id),byPos=new Map(steps.map(x=>[indexOfDecision(x),x]));

@@ -1,0 +1,2479 @@
+{
+  "key": "industry_cases",
+  "title": "Casos especializados por setor",
+  "kind": "curriculum",
+  "status": "draft",
+  "language": "pt",
+  "localeStates": {
+    "es": "es",
+    "pt": "beta-owner-approved-no-native-review"
+  },
+  "edition": "2026-10-24 practical v1",
+  "sourceFile": "../../industry-cases.json",
+  "audience": "CS, Account Manager, KAM e Suporte",
+  "nonnegotiable": "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+  "reviewerOnly": true,
+  "unitsCount": 15,
+  "practicesCount": 75,
+  "gradingPolicy": {
+    "minScore100": 80,
+    "eachDimensionAtLeast4Scale": 3,
+    "criticalErrorsAllowed": 0,
+    "manualApproval": true,
+    "submissionAloneNeverUnlocks": true
+  },
+  "publicationGate": {
+    "enabled": false,
+    "requiresBackendAssessment": true,
+    "requiresEditorialAndPrivacyReview": true
+  },
+  "levels": [
+    {
+      "id": "industry_cases-p1",
+      "number": 1,
+      "title": "SaaS B2B",
+      "difficulty": "fundamentos aplicados",
+      "caseFacts": "Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias.",
+      "caseConflict": "Vendas propõe vender um módulo novo.",
+      "scenarioShock": "O cliente revela uma fusão que mudará seu stack.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 1 para o nível 2.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 80,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p1-u1",
+          "title": "Uso de licenças",
+          "objective": "Aplicar «Uso de licenças» ao caso «SaaS B2B» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "A utilização por licença é o primeiro sinal de valor em SaaS. Em «SaaS B2B» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 1: Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias. Conflito: Vendas propõe vender um módulo novo. Para «Uso de licenças», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente revela uma fusão que mudará seu stack. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"licencias\": 600, \"activas\": 290}. Fórmula: 100 × ativas / licenças. Valor de referência: 48.33 % utilização. Limite: Uso não é valor. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Uso de licenças». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Diagnóstico de adoção» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: confundir licenças vendidas com uso. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 1: Uso de licenças",
+              "Objetivo: Aplicar «Uso de licenças» ao caso «SaaS B2B» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Leitura do caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "licencias": 600,
+              "activas": 290
+            },
+            "formula": "100 × ativas / licenças",
+            "expected": 48.33,
+            "unit": "% utilização",
+            "limitations": "Uso não é valor.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Uso de licenças». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"licencias\": 600, \"activas\": 290}, calcule % utilização usando 100 × ativas / licenças; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Uso não é valor.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: Vendas propõe vender um módulo novo. Novo fato: O cliente revela uma fusão que mudará seu stack. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Diagnóstico de adoção» para «Uso de licenças» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Uso de licenças» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 48.33,
+            "unit": "% utilização",
+            "limitations": "Uso não é valor.",
+            "commonFailure": "confundir licenças vendidas com uso",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p1-u2",
+          "title": "Risco por fusão",
+          "objective": "Aplicar «Risco por fusão» ao caso «SaaS B2B» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Uma mudança corporativa exige mapear novos decisores e requisitos. Em «SaaS B2B» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 1: Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias. Conflito: Vendas propõe vender um módulo novo. Para «Risco por fusão», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente revela uma fusão que mudará seu stack. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"decisores_previos\": 4, \"decisores_confirmados\": 1}. Fórmula: 100 × confirmados / anteriores. Valor de referência: 25.0 % decisores confirmados. Limite: Novos decisores podem surgir. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Risco por fusão». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de conta pós-fusão» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: ignorar mudanças do cliente. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 2: Risco por fusão",
+              "Objetivo: Aplicar «Risco por fusão» ao caso «SaaS B2B» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Leitura do caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "decisores_previos": 4,
+              "decisores_confirmados": 1
+            },
+            "formula": "100 × confirmados / anteriores",
+            "expected": 25.0,
+            "unit": "% decisores confirmados",
+            "limitations": "Novos decisores podem surgir.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Risco por fusão». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"decisores_previos\": 4, \"decisores_confirmados\": 1}, calcule % decisores confirmados usando 100 × confirmados / anteriores; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Novos decisores podem surgir.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: Vendas propõe vender um módulo novo. Novo fato: O cliente revela uma fusão que mudará seu stack. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de conta pós-fusão» para «Risco por fusão» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Risco por fusão» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 25.0,
+            "unit": "% decisores confirmados",
+            "limitations": "Novos decisores podem surgir.",
+            "commonFailure": "ignorar mudanças do cliente",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p1-u3",
+          "title": "MRR em risco",
+          "objective": "Aplicar «MRR em risco» ao caso «SaaS B2B» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Quantifique o MRR em risco com cenários. Em «SaaS B2B» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 1: Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias. Conflito: Vendas propõe vender um módulo novo. Para «MRR em risco», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: O cliente revela uma fusão que mudará seu stack. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"mrr\": 180000, \"prob_perdida_pct\": 35}. Fórmula: MRR × probabilidade / 100. Valor de referência: 63000.0 MXN MRR esperado em risco. Limite: A probabilidade é uma premissa. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «MRR em risco». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Cenários de renovação» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: um único cenário. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 3: MRR em risco",
+              "Objetivo: Aplicar «MRR em risco» ao caso «SaaS B2B» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Leitura do caso inicial"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "mrr": 180000,
+              "prob_perdida_pct": 35
+            },
+            "formula": "MRR × probabilidade / 100",
+            "expected": 63000.0,
+            "unit": "MXN MRR esperado em risco",
+            "limitations": "A probabilidade é uma premissa.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p1-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Cliente SaaS com 600 licenças, 290 ativas; renovação em 120 dias. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «MRR em risco». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"mrr\": 180000, \"prob_perdida_pct\": 35}, calcule MXN MRR esperado em risco usando MRR × probabilidade / 100; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: A probabilidade é uma premissa.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: Vendas propõe vender um módulo novo. Novo fato: O cliente revela uma fusão que mudará seu stack. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Cenários de renovação» para «MRR em risco» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p1-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «MRR em risco» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 63000.0,
+            "unit": "MXN MRR esperado em risco",
+            "limitations": "A probabilidade é uma premissa.",
+            "commonFailure": "um único cenário",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p2",
+      "number": 2,
+      "title": "Fintech",
+      "difficulty": "operacional",
+      "caseFacts": "Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos.",
+      "caseConflict": "O suporte opera com SLA de 4 horas.",
+      "scenarioShock": "Um auditor do cliente pede evidências de mudanças.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 2 para o nível 3.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p2-u1",
+          "title": "SLA regulado",
+          "objective": "Aplicar «SLA regulado» ao caso «Fintech» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Compare compromissos contratuais com a capacidade real antes de aceitar. Em «Fintech» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 2: Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos. Conflito: O suporte opera com SLA de 4 horas. Para «SLA regulado», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Um auditor do cliente pede evidências de mudanças. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"tickets_criticos\": 20, \"respondidos_1h\": 13}. Fórmula: 100 × respondidos em 1 h / críticos. Valor de referência: 65.0 % cumprimento do SLA. Limite: Responder não é resolver. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «SLA regulado». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Lacuna de SLA» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: aceitar SLA sem capacidade. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 1: SLA regulado",
+              "Objetivo: Aplicar «SLA regulado» ao caso «Fintech» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tickets_criticos": 20,
+              "respondidos_1h": 13
+            },
+            "formula": "100 × respondidos em 1 h / críticos",
+            "expected": 65.0,
+            "unit": "% cumprimento do SLA",
+            "limitations": "Responder não é resolver.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «SLA regulado». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"tickets_criticos\": 20, \"respondidos_1h\": 13}, calcule % cumprimento do SLA usando 100 × respondidos em 1 h / críticos; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Responder não é resolver.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O suporte opera com SLA de 4 horas. Novo fato: Um auditor do cliente pede evidências de mudanças. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Lacuna de SLA» para «SLA regulado» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «SLA regulado» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 65.0,
+            "unit": "% cumprimento do SLA",
+            "limitations": "Responder não é resolver.",
+            "commonFailure": "aceitar SLA sem capacidade",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p2-u2",
+          "title": "Evidências de mudanças",
+          "objective": "Aplicar «Evidências de mudanças» ao caso «Fintech» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Cada mudança tem solicitação, aprovação, teste e implantação rastreáveis. Em «Fintech» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 2: Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos. Conflito: O suporte opera com SLA de 4 horas. Para «Evidências de mudanças», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Um auditor do cliente pede evidências de mudanças. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"cambios\": 50, \"con_segregacion\": 41}. Fórmula: 100 × com segregação / mudanças. Valor de referência: 82.0 % mudanças segregadas. Limite: Os requisitos exatos dependem do regulador. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Evidências de mudanças». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Pacote de evidências» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: a mesma pessoa aprovar e executar. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 2: Evidências de mudanças",
+              "Objetivo: Aplicar «Evidências de mudanças» ao caso «Fintech» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cambios": 50,
+              "con_segregacion": 41
+            },
+            "formula": "100 × com segregação / mudanças",
+            "expected": 82.0,
+            "unit": "% mudanças segregadas",
+            "limitations": "Os requisitos exatos dependem do regulador.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Evidências de mudanças». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"cambios\": 50, \"con_segregacion\": 41}, calcule % mudanças segregadas usando 100 × com segregação / mudanças; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Os requisitos exatos dependem do regulador.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O suporte opera com SLA de 4 horas. Novo fato: Um auditor do cliente pede evidências de mudanças. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Pacote de evidências» para «Evidências de mudanças» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Evidências de mudanças» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 82.0,
+            "unit": "% mudanças segregadas",
+            "limitations": "Os requisitos exatos dependem do regulador.",
+            "commonFailure": "a mesma pessoa aprovar e executar",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p2-u3",
+          "title": "Risco de concentração",
+          "objective": "Aplicar «Risco de concentração» ao caso «Fintech» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Em fintech um fornecedor crítico deve ter plano de saída. Em «Fintech» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 2: Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos. Conflito: O suporte opera com SLA de 4 horas. Para «Risco de concentração», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Um auditor do cliente pede evidências de mudanças. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"procesos_criticos\": 8, \"con_plan_salida\": 3}. Fórmula: 100 × com plano / críticos. Valor de referência: 37.5 % processos com plano de saída. Limite: Um plano não testado tem valor limitado. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Risco de concentração». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de continuidade» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: não ter plano de saída. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 3: Risco de concentração",
+              "Objetivo: Aplicar «Risco de concentração» ao caso «Fintech» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "procesos_criticos": 8,
+              "con_plan_salida": 3
+            },
+            "formula": "100 × com plano / críticos",
+            "expected": 37.5,
+            "unit": "% processos com plano de saída",
+            "limitations": "Um plano não testado tem valor limitado.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p2-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Cliente fintech exige rastreabilidade de mudanças e tempo de resposta de 1 hora para incidentes críticos. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Risco de concentração». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"procesos_criticos\": 8, \"con_plan_salida\": 3}, calcule % processos com plano de saída usando 100 × com plano / críticos; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Um plano não testado tem valor limitado.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O suporte opera com SLA de 4 horas. Novo fato: Um auditor do cliente pede evidências de mudanças. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de continuidade» para «Risco de concentração» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p2-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Risco de concentração» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 37.5,
+            "unit": "% processos com plano de saída",
+            "limitations": "Um plano não testado tem valor limitado.",
+            "commonFailure": "não ter plano de saída",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p3",
+      "number": 3,
+      "title": "Logística",
+      "difficulty": "análise especializada",
+      "caseFacts": "Operador logístico com 3 turnos; os erros sobem 40% no turno da noite.",
+      "caseConflict": "Operações culpa a ferramenta.",
+      "scenarioShock": "Descobre-se que o turno da noite não recebeu treinamento.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 3 para o nível 4.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 84,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p3-u1",
+          "title": "Erros por turno",
+          "objective": "Aplicar «Erros por turno» ao caso «Logística» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Compare taxas por turno com denominadores próprios. Em «Logística» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 3: Operador logístico com 3 turnos; os erros sobem 40% no turno da noite. Conflito: Operações culpa a ferramenta. Para «Erros por turno», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Descobre-se que o turno da noite não recebeu treinamento. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"errores_noche\": 84, \"envios_noche\": 3000, \"errores_dia\": 60, \"envios_dia\": 3000}. Fórmula: 100 × (taxa noite − taxa dia) / taxa dia. Valor de referência: 40.0 % excesso de erros noturnos. Limite: Volume e tipo de envio podem diferir. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Erros por turno». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Análise por turno» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: comparar contagens absolutas. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 1: Erros por turno",
+              "Objetivo: Aplicar «Erros por turno» ao caso «Logística» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_noche": 84,
+              "envios_noche": 3000,
+              "errores_dia": 60,
+              "envios_dia": 3000
+            },
+            "formula": "100 × (taxa noite − taxa dia) / taxa dia",
+            "expected": 40.0,
+            "unit": "% excesso de erros noturnos",
+            "limitations": "Volume e tipo de envio podem diferir.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Operador logístico com 3 turnos; os erros sobem 40% no turno da noite. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Erros por turno». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"errores_noche\": 84, \"envios_noche\": 3000, \"errores_dia\": 60, \"envios_dia\": 3000}, calcule % excesso de erros noturnos usando 100 × (taxa noite − taxa dia) / taxa dia; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Volume e tipo de envio podem diferir.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: Operações culpa a ferramenta. Novo fato: Descobre-se que o turno da noite não recebeu treinamento. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Análise por turno» para «Erros por turno» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Erros por turno» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% excesso de erros noturnos",
+            "limitations": "Volume e tipo de envio podem diferir.",
+            "commonFailure": "comparar contagens absolutas",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p3-u2",
+          "title": "Treinamento por turno",
+          "objective": "Aplicar «Treinamento por turno» ao caso «Logística» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "A adoção depende de treinamento acessível no horário do usuário. Em «Logística» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 3: Operador logístico com 3 turnos; os erros sobem 40% no turno da noite. Conflito: Operações culpa a ferramenta. Para «Treinamento por turno», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Descobre-se que o turno da noite não recebeu treinamento. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"personas_noche\": 45, \"capacitadas\": 12}. Fórmula: 100 × treinados / pessoas. Valor de referência: 26.67 % cobertura de treinamento. Limite: Assistir não é dominar. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Treinamento por turno». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de treinamento por turno» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: treinar apenas em horário comercial. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 2: Treinamento por turno",
+              "Objetivo: Aplicar «Treinamento por turno» ao caso «Logística» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "personas_noche": 45,
+              "capacitadas": 12
+            },
+            "formula": "100 × treinados / pessoas",
+            "expected": 26.67,
+            "unit": "% cobertura de treinamento",
+            "limitations": "Assistir não é dominar.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Operador logístico com 3 turnos; os erros sobem 40% no turno da noite. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Treinamento por turno». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"personas_noche\": 45, \"capacitadas\": 12}, calcule % cobertura de treinamento usando 100 × treinados / pessoas; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Assistir não é dominar.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: Operações culpa a ferramenta. Novo fato: Descobre-se que o turno da noite não recebeu treinamento. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de treinamento por turno» para «Treinamento por turno» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Treinamento por turno» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 26.67,
+            "unit": "% cobertura de treinamento",
+            "limitations": "Assistir não é dominar.",
+            "commonFailure": "treinar apenas em horário comercial",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p3-u3",
+          "title": "Custo operacional",
+          "objective": "Aplicar «Custo operacional» ao caso «Logística» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Traduza erros em custo para priorizar. Em «Logística» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 3: Operador logístico com 3 turnos; os erros sobem 40% no turno da noite. Conflito: Operações culpa a ferramenta. Para «Custo operacional», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Descobre-se que o turno da noite não recebeu treinamento. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"errores_exceso_mes\": 24, \"costo_error\": 950}. Fórmula: erros em excesso × custo × 12. Valor de referência: 273600 MXN por ano. Limite: O custo por erro é estimado. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Custo operacional». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Caso de negócio» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: priorizar sem custo. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 3: Custo operacional",
+              "Objetivo: Aplicar «Custo operacional» ao caso «Logística» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "errores_exceso_mes": 24,
+              "costo_error": 950
+            },
+            "formula": "erros em excesso × custo × 12",
+            "expected": 273600,
+            "unit": "MXN por ano",
+            "limitations": "O custo por erro é estimado.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p3-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Operador logístico com 3 turnos; os erros sobem 40% no turno da noite. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Custo operacional». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"errores_exceso_mes\": 24, \"costo_error\": 950}, calcule MXN por ano usando erros em excesso × custo × 12; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: O custo por erro é estimado.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: Operações culpa a ferramenta. Novo fato: Descobre-se que o turno da noite não recebeu treinamento. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Caso de negócio» para «Custo operacional» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p3-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Custo operacional» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 273600,
+            "unit": "MXN por ano",
+            "limitations": "O custo por erro é estimado.",
+            "commonFailure": "priorizar sem custo",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p4",
+      "number": 4,
+      "title": "Varejo",
+      "difficulty": "liderança",
+      "caseFacts": "Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume.",
+      "caseConflict": "O cliente pede para implantar uma funcionalidade nova em novembro.",
+      "scenarioShock": "Um piloto em 5 lojas mostra quedas de desempenho.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 4 para o nível 5.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 88,
+        "manualApproval": true,
+        "capstone": false
+      },
+      "units": [
+        {
+          "id": "industry_cases-p4-u1",
+          "title": "Sazonalidade",
+          "objective": "Aplicar «Sazonalidade» ao caso «Varejo» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Compare períodos equivalentes e planeje capacidade para os picos. Em «Varejo» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 4: Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume. Conflito: O cliente pede para implantar uma funcionalidade nova em novembro. Para «Sazonalidade», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Um piloto em 5 lojas mostra quedas de desempenho. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"volumen_base\": 40000, \"multiplicador\": 3}. Fórmula: volume base × multiplicador. Valor de referência: 120000 transações no pico. Limite: O multiplicador histórico pode mudar. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Sazonalidade». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Plano de capacidade» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: comparar novembro com setembro. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 1: Sazonalidade",
+              "Objetivo: Aplicar «Sazonalidade» ao caso «Varejo» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "volumen_base": 40000,
+              "multiplicador": 3
+            },
+            "formula": "volume base × multiplicador",
+            "expected": 120000,
+            "unit": "transações no pico",
+            "limitations": "O multiplicador histórico pode mudar.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Sazonalidade». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"volumen_base\": 40000, \"multiplicador\": 3}, calcule transações no pico usando volume base × multiplicador; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: O multiplicador histórico pode mudar.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O cliente pede para implantar uma funcionalidade nova em novembro. Novo fato: Um piloto em 5 lojas mostra quedas de desempenho. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Plano de capacidade» para «Sazonalidade» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Sazonalidade» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 120000,
+            "unit": "transações no pico",
+            "limitations": "O multiplicador histórico pode mudar.",
+            "commonFailure": "comparar novembro com setembro",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p4-u2",
+          "title": "Congelamento de mudanças",
+          "objective": "Aplicar «Congelamento de mudanças» ao caso «Varejo» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Na alta temporada limitam-se as mudanças não críticas. Em «Varejo» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 4: Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume. Conflito: O cliente pede para implantar uma funcionalidade nova em novembro. Para «Congelamento de mudanças», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Um piloto em 5 lojas mostra quedas de desempenho. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"dias_pico\": 45, \"dias_congelados\": 30}. Fórmula: 100 × congelados / pico. Valor de referência: 66.67 % do pico protegido. Limite: Exceções críticas devem ser definidas. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Congelamento de mudanças». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Calendário de mudanças» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: implantar no pico. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 2: Congelamento de mudanças",
+              "Objetivo: Aplicar «Congelamento de mudanças» ao caso «Varejo» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "dias_pico": 45,
+              "dias_congelados": 30
+            },
+            "formula": "100 × congelados / pico",
+            "expected": 66.67,
+            "unit": "% do pico protegido",
+            "limitations": "Exceções críticas devem ser definidas.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Congelamento de mudanças». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"dias_pico\": 45, \"dias_congelados\": 30}, calcule % do pico protegido usando 100 × congelados / pico; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Exceções críticas devem ser definidas.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O cliente pede para implantar uma funcionalidade nova em novembro. Novo fato: Um piloto em 5 lojas mostra quedas de desempenho. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Calendário de mudanças» para «Congelamento de mudanças» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Congelamento de mudanças» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 66.67,
+            "unit": "% do pico protegido",
+            "limitations": "Exceções críticas devem ser definidas.",
+            "commonFailure": "implantar no pico",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p4-u3",
+          "title": "Piloto e desempenho",
+          "objective": "Aplicar «Piloto e desempenho» ao caso «Varejo» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Um piloto com falhas obriga a pausar ou reduzir o escopo. Em «Varejo» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 4: Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume. Conflito: O cliente pede para implantar uma funcionalidade nova em novembro. Para «Piloto e desempenho», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Um piloto em 5 lojas mostra quedas de desempenho. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"tiendas_piloto\": 5, \"tiendas_con_falla\": 2}. Fórmula: 100 × com falha / piloto. Valor de referência: 40.0 % lojas com falha. Limite: Amostra pequena. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Piloto e desempenho». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Decisão sobre o piloto» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: escalar um piloto que falhou. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 3: Piloto e desempenho",
+              "Objetivo: Aplicar «Piloto e desempenho» ao caso «Varejo» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "tiendas_piloto": 5,
+              "tiendas_con_falla": 2
+            },
+            "formula": "100 × com falha / piloto",
+            "expected": 40.0,
+            "unit": "% lojas com falha",
+            "limitations": "Amostra pequena.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p4-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Rede de varejo com 80 lojas; a alta temporada de novembro triplica o volume. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Piloto e desempenho». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"tiendas_piloto\": 5, \"tiendas_con_falla\": 2}, calcule % lojas com falha usando 100 × com falha / piloto; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Amostra pequena.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: O cliente pede para implantar uma funcionalidade nova em novembro. Novo fato: Um piloto em 5 lojas mostra quedas de desempenho. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Decisão sobre o piloto» para «Piloto e desempenho» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p4-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Piloto e desempenho» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% lojas com falha",
+            "limitations": "Amostra pequena.",
+            "commonFailure": "escalar um piloto que falhou",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_cases-p5",
+      "number": 5,
+      "title": "Caso integrador multissetorial",
+      "difficulty": "defesa executiva",
+      "caseFacts": "Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2.",
+      "caseConflict": "A direção pede para atender todas igualmente.",
+      "scenarioShock": "Uma conta fintech relata um incidente regulatório.",
+      "continuity": {
+        "carry": "Manter hipótese, indicador, objeção e decisão do nível 5 para o nível 6.",
+        "mustShowVersionHistory": true
+      },
+      "assessment": {
+        "tasks": 8,
+        "passing": 90,
+        "manualApproval": true,
+        "capstone": true
+      },
+      "units": [
+        {
+          "id": "industry_cases-p5-u1",
+          "title": "Priorização por risco e valor",
+          "objective": "Aplicar «Priorização por risco e valor» ao caso «Caso integrador multissetorial» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Priorize com critérios explícitos e compartilhe o raciocínio. Em «Caso integrador multissetorial» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 5: Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2. Conflito: A direção pede para atender todas igualmente. Para «Priorização por risco e valor», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Uma conta fintech relata um incidente regulatório. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"cuentas\": 4, \"cuentas_priorizadas\": 2}. Fórmula: 100 × priorizadas / contas. Valor de referência: 50.0 % da carteira com atenção profunda. Limite: As demais exigem cobertura mínima. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Priorização por risco e valor». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Matriz de priorização» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: priorizar quem grita mais. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 1: Priorização por risco e valor",
+              "Objetivo: Aplicar «Priorização por risco e valor» ao caso «Caso integrador multissetorial» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "cuentas": 4,
+              "cuentas_priorizadas": 2
+            },
+            "formula": "100 × priorizadas / contas",
+            "expected": 50.0,
+            "unit": "% da carteira com atenção profunda",
+            "limitations": "As demais exigem cobertura mínima.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u1-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Priorização por risco e valor». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"cuentas\": 4, \"cuentas_priorizadas\": 2}, calcule % da carteira com atenção profunda usando 100 × priorizadas / contas; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: As demais exigem cobertura mínima.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: A direção pede para atender todas igualmente. Novo fato: Uma conta fintech relata um incidente regulatório. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Matriz de priorização» para «Priorização por risco e valor» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u1-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Priorização por risco e valor» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 50.0,
+            "unit": "% da carteira com atenção profunda",
+            "limitations": "As demais exigem cobertura mínima.",
+            "commonFailure": "priorizar quem grita mais",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p5-u2",
+          "title": "Adaptar playbooks",
+          "objective": "Aplicar «Adaptar playbooks» ao caso «Caso integrador multissetorial» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Um playbook é adaptado ao setor sem perder os controles comuns. Em «Caso integrador multissetorial» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 5: Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2. Conflito: A direção pede para atender todas igualmente. Para «Adaptar playbooks», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Uma conta fintech relata um incidente regulatório. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"pasos_comunes\": 10, \"pasos_adaptados\": 4}. Fórmula: 100 × adaptados / comuns. Valor de referência: 40.0 % adaptação. Limite: Adaptar não é omitir. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Adaptar playbooks». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Playbook por setor» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: aplicar o mesmo playbook a tudo. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 2: Adaptar playbooks",
+              "Objetivo: Aplicar «Adaptar playbooks» ao caso «Caso integrador multissetorial» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "pasos_comunes": 10,
+              "pasos_adaptados": 4
+            },
+            "formula": "100 × adaptados / comuns",
+            "expected": 40.0,
+            "unit": "% adaptação",
+            "limitations": "Adaptar não é omitir.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u2-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Adaptar playbooks». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"pasos_comunes\": 10, \"pasos_adaptados\": 4}, calcule % adaptação usando 100 × adaptados / comuns; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: Adaptar não é omitir.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: A direção pede para atender todas igualmente. Novo fato: Uma conta fintech relata um incidente regulatório. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Playbook por setor» para «Adaptar playbooks» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u2-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Adaptar playbooks» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 40.0,
+            "unit": "% adaptação",
+            "limitations": "Adaptar não é omitir.",
+            "commonFailure": "aplicar o mesmo playbook a tudo",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        },
+        {
+          "id": "industry_cases-p5-u3",
+          "title": "Defesa do plano de carteira",
+          "objective": "Aplicar «Defesa do plano de carteira» ao caso «Caso integrador multissetorial» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+          "reading": {
+            "principle": "Defenda o plano perante a direção com dados e riscos residuais. Em «Caso integrador multissetorial» essa ideia se aplica a fatos fictícios do dossiê: a qualidade é julgada por evidências e consequências, não pela segurança com que se escreve, e é revisada por uma pessoa diferente do autor.",
+            "workedCase": "Dossiê do nível 5: Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2. Conflito: A direção pede para atender todas igualmente. Para «Defesa do plano de carteira», separe fatos, hipóteses e evidências pendentes; proponha pelo menos dois caminhos distintos com custo e risco, e documente o que faria se chegasse esta nova informação: Uma conta fintech relata um incidente regulatório. Antes de escolher, explique que parte do problema você controla a partir da sua função e qual exige outra área ou um aprovador.",
+            "quantitativeReasoning": "Dados sintéticos independentes: {\"mrr_total\": 900000, \"mrr_priorizado\": 560000}. Fórmula: 100 × priorizado / total. Valor de referência: 62.22 % MRR coberto com atenção profunda. Limite: MRR não é o único critério. Declare período, denominador e fonte; o número informa a decisão, mas não a substitui.",
+            "procedure": "1. Defina a pergunta e o critério de aceitação de «Defesa do plano de carteira». 2. Liste quatro fatos com fonte fictícia e data. 3. Formule uma hipótese e uma alternativa. 4. Calcule o indicador mostrando fórmula e denominador. 5. Compare três opções com autoridade, custo e risco residual. 6. Desenhe um teste positivo e outro negativo. 7. Entregue «Apresentação da carteira» com histórico de versões. 8. Registre que evidência mudaria a decisão e quem deve aprovar a versão final, separando recomendação de autorização.",
+            "misconception": "Erro frequente: ocultar contas desatendidas. Também é incorreto tratar dados sintéticos como reais ou confundir um número com uma autorização. Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+            "prerequisites": [
+              "Unidade 3: Defesa do plano de carteira",
+              "Objetivo: Aplicar «Defesa do plano de carteira» ao caso «Caso integrador multissetorial» com evidência verificável, cálculo reproduzível e decisão dentro da autoridade da função.",
+              "Decisão documentada do nível anterior"
+            ]
+          },
+          "practiceDataset": {
+            "values": {
+              "mrr_total": 900000,
+              "mrr_priorizado": 560000
+            },
+            "formula": "100 × priorizado / total",
+            "expected": 62.22,
+            "unit": "% MRR coberto com atenção profunda",
+            "limitations": "MRR não é o único critério.",
+            "independentSyntheticDataset": true
+          },
+          "practices": [
+            {
+              "id": "industry_cases-p5-u3-e1",
+              "type": "evidence-audit",
+              "title": "Auditoria de evidências",
+              "task": "Carteira com contas SaaS, fintech, logística e varejo; recursos para atender em profundidade apenas 2. Extraia quatro fatos, duas hipóteses concorrentes, duas fontes faltantes e um dado que refutaria sua leitura de «Defesa do plano de carteira». Indique que dados você não pode usar por permissões e por quê.",
+              "required": [
+                "quatro fatos",
+                "duas hipóteses",
+                "fontes faltantes",
+                "dado refutador",
+                "permissões"
+              ],
+              "minWords": 200,
+              "mode": "investigação",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e2",
+              "type": "quantitative-reasoning",
+              "title": "Cálculo com limites",
+              "task": "Com {\"mrr_total\": 900000, \"mrr_priorizado\": 560000}, calcule % MRR coberto com atenção profunda usando 100 × priorizado / total; arredonde para duas casas decimais, declare o período e explique três conclusões que o número NÃO permite. Limite a considerar: MRR não é o único critério.",
+              "required": [
+                "fórmula",
+                "denominador",
+                "resultado",
+                "três inferências inválidas",
+                "verificação"
+              ],
+              "minWords": 200,
+              "mode": "cálculo",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e3",
+              "type": "decision-simulation",
+              "title": "Decisão com mudança de condições",
+              "task": "Conflito: A direção pede para atender todas igualmente. Novo fato: Uma conta fintech relata um incidente regulatório. Desenhe três respostas incompatíveis, compare efeitos em 7 e 30 dias, autoridade necessária e condição de pausa. Mantenha sua decisão anterior e explique o que você reabre.",
+              "required": [
+                "três alternativas",
+                "dois horizontes",
+                "autoridade",
+                "condição de pausa",
+                "histórico"
+              ],
+              "minWords": 280,
+              "mode": "decisões encadeadas",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e4",
+              "type": "professional-deliverable",
+              "title": "Entregável profissional",
+              "task": "Elabore «Apresentação da carteira» para «Defesa do plano de carteira» com fatos do dossiê: inclua responsável funcional, data, métrica, uma exceção e um teste negativo que torne visível uma falha antes que chegue ao cliente.",
+              "required": [
+                "entregável completo",
+                "responsável e data",
+                "métrica",
+                "exceção",
+                "teste negativo"
+              ],
+              "minWords": 300,
+              "mode": "artefato",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            },
+            {
+              "id": "industry_cases-p5-u3-e5",
+              "type": "adversarial-defense",
+              "title": "Defesa diante de objeções",
+              "task": "Defenda sua proposta sobre «Defesa do plano de carteira» diante de (a) quem paga, pelo custo; (b) um auditor, pela qualidade do dado; (c) uma pessoa afetada, por tratamento justo ou acessibilidade. Indique o que você corrige, o que não pode prometer e como medirá a eficácia.",
+              "required": [
+                "três objeções",
+                "critérios de teste",
+                "limites de autoridade",
+                "acompanhamento",
+                "revisão humana"
+              ],
+              "minWords": 320,
+              "mode": "defesa",
+              "requiresHumanReview": true,
+              "allowCompletionByAcknowledgement": false
+            }
+          ],
+          "instructor": {
+            "expectedValue": 62.22,
+            "unit": "% MRR coberto com atenção profunda",
+            "limitations": "MRR não é o único critério.",
+            "commonFailure": "ocultar contas desatendidas",
+            "rubric": [
+              {
+                "name": "precisão e fontes",
+                "weight": 20
+              },
+              {
+                "name": "alternativas e causalidade",
+                "weight": 20
+              },
+              {
+                "name": "cálculos e limites de inferência",
+                "weight": 20
+              },
+              {
+                "name": "ética, autorização e privacidade",
+                "weight": 20
+              },
+              {
+                "name": "entregável e defesa",
+                "weight": 20
+              }
+            ],
+            "criticalErrors": [
+              "Casos fictícios; não apresentar regulação setorial como assessoria jurídica nem usar dados reais de clientes.",
+              "fabricação de dados ou evidências",
+              "resposta de enchimento ou copiada",
+              "compromisso fora da autoridade"
+            ],
+            "humanReview": true
+          },
+          "publication": {
+            "enabled": false,
+            "passingScore100": 80,
+            "eachDimensionMin4Scale": 3,
+            "criticalErrorsAllowed": 0
+          }
+        }
+      ]
+    }
+  ]
+}

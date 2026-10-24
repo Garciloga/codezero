@@ -14,6 +14,8 @@ Todo lo de esta lista está programado y probado en sus ramas, pero **nada se ha
 
 7. `ccr-404b1519-jv02v3` (RV-4 · calidad y certificación del release): E2E con sesión sintética, regresión móvil 320–412 px, protocolo de Android físico y escáner de secretos limpio. Sin migraciones ni interruptores; solo cambia en producción el texto público de RV-4 en `/roadmap`. Detalle: `docs/qa/RV4_CALIDAD_CERTIFICACION_20261023.md`.
 
+8. PR #231 (`ccr-d36c70b9-b10vg5`): 19 cursos de práctica en borrador con acceso por empresa, entrega de prácticas y revisión humana; traducciones EN/PT/FR de los 7 cursos nuevos. Detalle: `docs/curriculum-drafts/2026-10/CIERRE_CONTENIDO_20261024.md`.
+
 Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-suggestions.json`, `lib/data-contract.ts`, `docs/localization-section-sizes.json`, `lib/localization/section.ts` y `scripts/localization-sections.mjs` (#194 y #196 agregan rutas al catálogo `focus`), y la línea de enlaces de `app/teams/[organizationId]/skills/page.tsx` (#195 y #196). Tras cada merge, regenerar con `node scripts/localization-sections.mjs` y correr `npm run build`.
 
 ## 2. Migraciones de Supabase (en este orden; primero QA con rollback)
@@ -31,6 +33,7 @@ Conflictos esperados: `app/layout.tsx` (imports de CSS), `lib/localization/*-sug
 | `20261024170000_succession_and_partners.sql` | #195 | B3.7 sucesión y miembros partner (redefine `save_company_academy` y `colleagues`) |
 | `20261024180000_impact_studies.sql` | #195 | B3.8 estudios de impacto |
 | `20261024190000_enterprise_api_keys.sql` | #197 | 5.4 llaves de la API de empresa |
+| `20261025160000_draft_courses_practice_flow.sql` | #231 | Cursos de práctica en borrador: asignaciones, versiones e importación, claves de respuesta privadas, entregas, revisión por unidad, traducciones y publicación con aprobación. Ya probada en QA (17/17) y sobre esquema limpio (`draft-course-production-migration-db-check.mjs`). |
 
 Todas son aditivas (no borran datos). Después de aplicarlas, actualizar `docs/data/production-permissions-*.json` con el inventario real.
 
@@ -45,12 +48,24 @@ Encender al desplegar:
 | `GARCILOGA_COURSE_EDITOR` | `1` | AC-07 editor de cursos (`/internal/academic/courses`) |
 | `GARCILOGA_WORKSHOPS` | `1` | AC-08 talleres (`/workshops` y `/internal/academic/workshops`) |
 | `GARCILOGA_PUBLIC_API` | `1` | 5.4 API de empresa (`/teams/[org]/api`, `/api/v1/assignments`). Encender solo si alguna empresa la va a usar. |
+| `GARCILOGA_DRAFT_COURSES_PRODUCTION` | `1` | #231 cursos de práctica en borrador: asignación desde la ficha de equipo, `/learn/draft-practice`, `/learn/draft-progress` y revisión del manager. Requiere también `CODEZERO_WORKSPACE_PRODUCTION=1`. |
 
 Verificar al desplegar (hoy solo aparecen en preview):
 
 - `CODEZERO_WORKSPACE_PRODUCTION=1` y `CODEZERO_ENVIRONMENT=production` en producción. Las pantallas de equipo, el guardado de práctica, el historial de repaso (AC-02/03) y los planes (B3.2) dependen de ellos. Si ya funcionan los equipos en producción, están definidos por otra vía; confirmarlo antes de dar por encendido AC-02/03.
 
 Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-05, UX-06, UX-09, UX-10, AC-01, AC-05/06 en `/role-skills`, B3.1, B3.2, B3.3, B3.4, B3.6, B3.7, B3.8, B3.5 (su tarea diaria corre en el ejecutor existente `/api/cron/ops`).
+
+### Contenido a importar tras la migración (#231)
+
+Con la clave secreta de producción en el entorno (`NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SECRET_KEY`):
+
+```
+node scripts/draft-course-import.mjs --project kwfzhpapvpdatdfwhouf            # simulación: 19 cursos, 351 unidades
+node scripts/draft-course-import.mjs --project kwfzhpapvpdatdfwhouf --apply --publish
+```
+
+Importa los 19 cursos con sus traducciones, registra la aprobación del propietario (2026-10-24) y publica. Es idempotente: repetirlo no duplica nada. Rollback de una versión no publicada: `rollback_draft_course_version(curso, versión)`.
 
 ## 4. Permisos a conceder tras desplegar
 
@@ -76,6 +91,8 @@ Sin interruptor (se encienden al integrar el código): identidad y contacto, UX-
 - Móvil 320–412 px y modo claro/oscuro en todo lo anterior.
 - RV-4: `/roadmap` muestra el nuevo estado de RV-4 en ES/EN/PT/FR. Con una cuenta de prueba autorizada, repetir sobre el SHA desplegado los recorridos A01–A09 de `tests/e2e/authenticated.spec.mjs` (entrar, contraseña errónea, recargar, perfil propio, `/admin` denegado/permitido, cerrar sesión y Atrás) y cerrar la aceptación `production-auth`.
 - RV-4: con el APK vigente en un teléfono Android real, llenar `docs/qa/android-physical/AAAA-MM-DD-modelo.json` desde la plantilla y validar con `node scripts/android-physical-evidence.mjs --check`.
+
+- #231: asignar un curso a una persona desde su ficha de equipo, abrir `/learn/draft-practice` con esa cuenta, entregar las 5 prácticas de la primera unidad, revisarla desde la cuenta del manager y comprobar que se abre la unidad 2. Repetir en inglés para un curso nuevo. Una cuenta sin asignación no debe ver ningún curso.
 
 ## 6. Pendientes conocidos
 
