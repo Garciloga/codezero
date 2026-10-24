@@ -6,7 +6,7 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 
 ## Pendientes trasladados desde Zona de abordaje
 
-- [x] 1. **Trasladada a Zona #234** la corrección «Recorrer 6 módulos» del PR #233. Movimiento de código completado; **QA, autorización y despliegue siguen pendientes**. No duplicar código en esta Sala.
+- [x] 1. **Corrección base del recorrido publicada en producción mediante #234 (fuente #233)**: rutas absolutas CSS/JS y navegación móvil. **Ampliación visual y pasos del recorrido #236 sigue en borrador**; QA física por cerrar.
 - [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio. **La base #232 ya se fusionó a main**, recorrido aislado #236 actualizado; **QA visual autenticada y aceptación pendiente**.
 - [ ] 3. Corregir contraste y legibilidad en modo claro. **Base #232 ya en main; refuerzo focalizado en [#237](https://github.com/Garciloga/codezero/pull/237)**. QA de contraste AA y validación visual pendientes.
 - [ ] 4. Mejorar densidad, orden y tipografía del menú. **Recorrido #236; menú autenticado móvil/rail accesible [#237](https://github.com/Garciloga/codezero/pull/237)**. QA multi-ancho/teclado/lector pendientes.
@@ -19,16 +19,21 @@ Este PR es un **borrador de planificación**. No es un candidato desplegable, no
 - [ ] 11. Revisar y activar, con aprobación, las banderas de módulos que siguen apagados.
 - [ ] 12. Corregir/validar advertencias de seguridad preexistentes: protección de contraseñas filtradas y permisos de RPC señalados en el checkpoint.
 
+## Zona de abordaje histórica
+
+- **Zona #234 fusionada y desplegada**, Vercel READY `dpl_5fyV21u74GB5GhDBsQY8E5mcWvHD`, SHA `32b0b18e`. No usarla como nueva zona de futuros despliegues; debe crearse un próximo PR limpio solo con código certificado.
+- QA visual autenticada en móvil real y WCAG del release histórico siguen siendo seguimiento, no motivo para repetir el mismo merge.
+
 ## Desarrollo en curso
 
-- **PR [#236 · Recorrido de seis módulos](https://github.com/Garciloga/codezero/pull/236)** — implementado en rama; validación lógica del módulo en V8 con DOM simulado PASS, recorrido 1/6–6/6 y retorno. Suite Node/TypeScript/Next y navegación real en dispositivos aún no ejecutadas; permanece DRAFT. No copiar a Zona #234.
+- **PR [#236 · Recorrido de seis módulos](https://github.com/Garciloga/codezero/pull/236)** — implementado en rama; validación lógica del módulo en V8 con DOM simulado PASS, recorrido 1/6–6/6 y retorno. Suite Node/TypeScript/Next y navegación real en dispositivos aún no ejecutadas; permanece DRAFT. No reintroducir la versión anterior ni copiar automáticamente a un release nuevo; #236 fue conciliado con las rutas absolutas ya publicadas de #233.
 - **PR [#237 · Menú y contraste complementario](https://github.com/Garciloga/codezero/pull/237)** — CSS nuevo, 4/4 contratos en V8 con archivos de rama y reemplazo de Node; aún faltan Node, build y QA visual. Complementa #232 ya incorporado a main. Se conserva en borrador.
 - **Siguiente paquete sugerido:** validar en navegador real con sesión/roles: escritorio 1280/1440/1920 (expanded/compact), Android 320/360/390/412, contraste claro/oscuro y teclado; luego corregir incidencias verificadas sin duplicar despliegues.
 - Los demás pendientes 5–12 siguen **sin cierre** y no se deben contar como desplegables.
 
 ## Flujo obligatorio
 
-**Sala de espera → desarrollo/QA → validación de alcance y seguridad → Zona de abordaje → aprobación explícita → producción.**
+**Sala de espera → desarrollo/QA → validación de alcance y seguridad → PR nuevo de Zona de abordaje → aprobación explícita → producción.**
 
 1. Cada pendiente conserva su código y evidencias en la rama o PR fuente. Esta lista **no mueve código de producto** ni borra implementaciones existentes.
 2. Antes de trasladar una solución a Zona, confirmar que no está ya en `main` ni en el despliegue de producción, y que no se duplica trabajo.
