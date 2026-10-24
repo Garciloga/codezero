@@ -62,6 +62,13 @@ try {
   assert.equal((await page.goto(origin + "/recorrido/index.html"))?.status(), 200);
   await page.locator("#content h1").waitFor();
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow");
+  assert.equal(await page.locator("#tour-progress").innerText(), "Módulo 1 de 6");
+  assert.equal(await page.locator("#tour-prev").isDisabled(), true);
+  await page.locator("#tour-next").click();
+  assert.equal(new URL(page.url()).hash, "#academia");
+  assert.equal(await page.locator("#tour-progress").innerText(), "Módulo 2 de 6");
+  await page.locator("#tour-prev").click();
+  assert.equal(new URL(page.url()).hash, "#inicio");
   for (const tab of ["inicio","academia","equipos","crm","finanzas","soporte"]) {
     await page.locator('.nav-item[data-route="' + tab + '"]').click();
     assert.equal(new URL(page.url()).hash, "#" + tab);
@@ -94,9 +101,22 @@ try {
   assert.match(await page.locator("#content").innerText(), /Vista no disponible para colaboradores/);
   assert.doesNotMatch(await page.locator("#content").innerText(), /Total hipotético/);
   console.log("PASS role scope and hidden financial data");
+  for (const width of [320, 360, 390, 412]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.locator(".demo-back-mobile").waitFor({ state: "visible" });
+    const snapshot = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+      steps: [...document.querySelectorAll(".nav-item")].map(node => {
+        const rect = node.getBoundingClientRect();
+        return { visible: rect.width > 0, height: rect.height };
+      }),
+    }));
+    assert.equal(snapshot.scroll <= snapshot.viewport, true, "sin overflow horizontal a " + width + "px");
+    assert.equal(snapshot.steps.length, 6, "seis rutas accesibles a " + width + "px");
+    assert.ok(snapshot.steps.every(step => step.visible && step.height >= 44), "botones táctiles >=44px a " + width + "px");
+  }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator(".demo-back-mobile").waitFor({ state: "visible" });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.locator(".demo-back-mobile").click();
   await page.waitForURL("**/experience-center/index.html");
   await page.locator('[data-tab="sim"]').click();
