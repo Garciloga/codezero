@@ -15,8 +15,12 @@
 .gx-support-panel nav :is(a,p){display:block;margin:0;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);overflow-wrap:anywhere;line-height:1.5}
 .gx-support-panel nav a{min-height:44px;box-sizing:border-box;color:var(--vivo-text);text-decoration:underline;text-underline-offset:3px}
 .gx-support-panel small{display:block;color:var(--vivo-muted);font-size:.875rem}
-/* Reserve scrollable room so the launcher never covers the final form action. */
-body:has(.gx-support){padding-bottom:calc(var(--support-size) + 2 * var(--support-gap))}
+/* Reserve scrollable room only on phones/tablets. On desktop the
+   support launcher is fixed and document-level padding adds an artificial
+   84px tail after the app shell, making the sidebar end above the viewport. */
+@media (max-width:900px){
+ body:has(.gx-support){padding-bottom:calc(var(--support-size) + 2 * var(--support-gap))}
+}
 @supports(backdrop-filter:blur(1px)){.gx-support-panel{background:color-mix(in srgb,var(--vivo-surface) 96%,transparent);backdrop-filter:blur(var(--gx-glass-blur,6px))}}
 @media(prefers-reduced-motion:reduce){.gx-support-trigger{transition:none;transform:none}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.gx-support-panel{background:var(--vivo-surface);backdrop-filter:none}.gx-support-trigger{box-shadow:none}}

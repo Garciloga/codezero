@@ -53,3 +53,12 @@ test('desktop Inicio ends after its last widget without stacked bottom padding',
   assert.match(css, /@media screen and \(min-width: 1100px\)/);
   assert.ok(!css.includes('html[data-design="vivo"] body { padding-bottom: 0'), 'global body must not lose safe-area padding');
 });
+
+test('fixed support launcher does not create a document-level desktop footer',()=>{
+  const supportCss=readFileSync(new URL('../app/support-launcher.css',import.meta.url),'utf8');
+  assert.match(supportCss,/\.gx-support-trigger\s*\{[^}]*position:fixed;/);
+  // The legacy unscoped body padding created an artificial 84px scroll tail.
+  assert.doesNotMatch(supportCss,/\nbody:has\(\.gx-support\)\s*\{padding-bottom:calc/);
+  assert.match(supportCss,/@media \(max-width:900px\)\s*\{\s*body:has\(\.gx-support\)\{padding-bottom:calc/);
+  assert.match(supportCss,/@media print\{[^}]*body:has\(\.gx-support\)\{padding-bottom:0\}/);
+});
