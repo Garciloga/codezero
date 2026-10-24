@@ -1,0 +1,36 @@
+# Sala de espera — Garciloga 360°
+
+**Registro de trabajo pendiente · corte del 24 de octubre de 2026.**
+
+Este PR es un **borrador de planificación**. No es un candidato desplegable, no reúne cambios de código para publicar y no debe fusionarse en producción. Conserva los pendientes que se retiraron de Zona de abordaje #234.
+
+## Pendientes trasladados desde Zona de abordaje
+
+- [ ] 1. Corregir la vista «Recorrer 6 módulos» reportada en Android.
+- [ ] 2. Ajustar el aprovechamiento del ancho y la escala en escritorio.
+- [ ] 3. Corregir contraste y legibilidad en modo claro.
+- [ ] 4. Mejorar densidad, orden y tipografía del menú.
+- [ ] 5. Certificar Android en dispositivo físico y publicar APK firmado con versión y SHA-256 verificados.
+- [ ] 6. Completar compilación, pruebas y futura distribución de iOS; aún no hay IPA publicada.
+- [ ] 7. Activar los 19 cursos de práctica (PR #231): migración de producción, importación, banderas y QA autenticado. El código del PR #231 **ya está desplegado**, pero la funcionalidad permanece desactivada.
+- [ ] 8. Completar aceptación E2E autenticada por rol, aislamiento y pruebas en navegador/Android.
+- [ ] 9. Validar externamente Stripe Test, CFDI/PAC y correo sin modificar Stripe Live sin autorización.
+- [ ] 10. Resolver el HTTP 503 del health de preview QA de la Zona histórica #76.
+- [ ] 11. Revisar y activar, con aprobación, las banderas de módulos que siguen apagados.
+- [ ] 12. Corregir/validar advertencias de seguridad preexistentes: protección de contraseñas filtradas y permisos de RPC señalados en el checkpoint.
+
+## Flujo obligatorio
+
+**Sala de espera → desarrollo/QA → validación de alcance y seguridad → Zona de abordaje → aprobación explícita → producción.**
+
+1. Cada pendiente conserva su código y evidencias en la rama o PR fuente. Esta lista **no mueve código de producto** ni borra implementaciones existentes.
+2. Antes de trasladar una solución a Zona, confirmar que no está ya en `main` ni en el despliegue de producción, y que no se duplica trabajo.
+3. Para entrar a Zona, requerir pruebas de la combinación exacta, dependencias y migraciones revisadas, accesibilidad/funcionamiento según corresponda, control de riesgo/rollback y aprobación de ingreso.
+4. **Solo Zona de abordaje** agrupa cambios que se publicarán en el próximo despliegue. Si ninguno está listo, permanecerá vacía.
+
+## Referencias de producción
+
+- Histórico #76 — release web fusionado y publicado el 24/oct/2026; no se vuelve a incluir.
+- #230 — transparencias integradas y desplegadas en código; no se vuelve a incluir.
+- #231 — 19 cursos integrados en código con activación pendiente; no duplicar código.
+- Checkpoint `docs/qa/garciloga-360-redesign/production-20261024/CHECKPOINT.md`.
