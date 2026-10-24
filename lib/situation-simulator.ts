@@ -1,6 +1,6 @@
 /**
  * Situation simulator (ai_simulator add-on) · guided preview.
- * Deterministic scenarios on fictitious Faro data: no AI provider, no storage, no billing.
+ * Deterministic scenarios on fictitious Faro data: no AI provider or billing; completed attempts use the existing private history.
  * Practice feedback only; never a performance rating, assessment or certificate.
  * Off unless GARCILOGA_SITUATION_SIMULATOR=1.
  */
@@ -103,7 +103,7 @@ export const SIMULATOR_SCENARIOS:SimulatorScenario[]=[
 export const SIMULATOR_COPY={
  title:'Simulador de situaciones',
  intro:'Practica decisiones de trabajo en situaciones realistas y recibe retroalimentación inmediata sobre cada elección.',
- notice:'Vista previa: práctica guiada con situaciones ficticias. No usa IA, no guarda tus respuestas y no es una evaluación ni una certificación.',
+ notice:'Vista previa: práctica guiada con situaciones ficticias. El resultado y las decisiones se guardan en tu historial privado de práctica; no acredita competencias ni genera certificados.',
  choose:'Elige una situación',
  start:'Comenzar',
  step:'Decisión {0} de {1}',
