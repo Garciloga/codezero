@@ -39,7 +39,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Trabajo que desea resolver el cliente». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Trabajo que desea resolver el cliente». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Trabajo que desea resolver el cliente» al caso del nivel 1 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 1",
               "Escenario central: Mapa de valor y adyacencias del cliente"
             ]
@@ -115,7 +115,7 @@
               "id": "cross_sell-l01-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Trabajo que desea resolver el cliente» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Trabajo que desea resolver el cliente» dentro del caso: Distribuidora Olmo usa facturación y soporte, paga 35.000 MXN al mes y quiere que sus 12 sucursales concilien pedidos. La compañía también dispone de un módulo de inventario, pero hay integraciones a medida pendientes. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -204,7 +204,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Complementariedad vs sustitución». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Complementariedad vs sustitución». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Complementariedad vs sustitución» al caso del nivel 1 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 1",
               "Escenario central: Mapa de valor y adyacencias del cliente"
             ]
@@ -280,7 +280,7 @@
               "id": "cross_sell-l01-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Complementariedad vs sustitución» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Complementariedad vs sustitución» dentro del caso: Distribuidora Olmo usa facturación y soporte, paga 35.000 MXN al mes y quiere que sus 12 sucursales concilien pedidos. La compañía también dispone de un módulo de inventario, pero hay integraciones a medida pendientes. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -369,7 +369,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Límites de consentimiento comercial». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Límites de consentimiento comercial». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Límites de consentimiento comercial» al caso del nivel 1 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 1",
               "Escenario central: Mapa de valor y adyacencias del cliente"
             ]
@@ -445,7 +445,7 @@
               "id": "cross_sell-l01-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Límites de consentimiento comercial» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Límites de consentimiento comercial» dentro del caso: Distribuidora Olmo usa facturación y soporte, paga 35.000 MXN al mes y quiere que sus 12 sucursales concilien pedidos. La compañía también dispone de un módulo de inventario, pero hay integraciones a medida pendientes. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -558,7 +558,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Preguntas sobre proceso y fricción». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Preguntas sobre proceso y fricción». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Preguntas sobre proceso y fricción» al caso del nivel 2 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 1",
               "Escenario central: Discovery multiactor sin venta prematura"
             ]
@@ -634,7 +634,7 @@
               "id": "cross_sell-l02-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Preguntas sobre proceso y fricción» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Preguntas sobre proceso y fricción» dentro del caso: Cooperativa Delta paga 28.000 MXN de MRR. Finanzas desea reducir 18 horas mensuales de conciliación; operaciones teme afectar procesos de almacén y TI tiene una ventana de cambio cada dos meses. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -723,7 +723,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Mapa de influenciadores y decisores». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Mapa de influenciadores y decisores». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Mapa de influenciadores y decisores» al caso del nivel 2 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 1",
               "Escenario central: Discovery multiactor sin venta prematura"
             ]
@@ -799,7 +799,7 @@
               "id": "cross_sell-l02-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Mapa de influenciadores y decisores» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Mapa de influenciadores y decisores» dentro del caso: Cooperativa Delta paga 28.000 MXN de MRR. Finanzas desea reducir 18 horas mensuales de conciliación; operaciones teme afectar procesos de almacén y TI tiene una ventana de cambio cada dos meses. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -888,7 +888,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Hipótesis confirmables con datos». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Hipótesis confirmables con datos». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Hipótesis confirmables con datos» al caso del nivel 2 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 1",
               "Escenario central: Discovery multiactor sin venta prematura"
             ]
@@ -964,7 +964,7 @@
               "id": "cross_sell-l02-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Hipótesis confirmables con datos» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Hipótesis confirmables con datos» dentro del caso: Cooperativa Delta paga 28.000 MXN de MRR. Finanzas desea reducir 18 horas mensuales de conciliación; operaciones teme afectar procesos de almacén y TI tiene una ventana de cambio cada dos meses. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -1077,7 +1077,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Valor incremental y propensión». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Valor incremental y propensión». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Valor incremental y propensión» al caso del nivel 3 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 2",
               "Escenario central: Priorización comercial y capacidad de entrega"
             ]
@@ -1153,7 +1153,7 @@
               "id": "cross_sell-l03-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Valor incremental y propensión» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Valor incremental y propensión» dentro del caso: Hay seis oportunidades: dos suman 180.000 MXN/año pero requieren equipo de integraciones por 60 días; otras cuatro suman 120.000 MXN/año y podrían activarse en 10 días. El equipo técnico solo tiene 100 horas libres. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -1242,7 +1242,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Capacidad de onboarding y dependencia». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Capacidad de onboarding y dependencia». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Capacidad de onboarding y dependencia» al caso del nivel 3 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 2",
               "Escenario central: Priorización comercial y capacidad de entrega"
             ]
@@ -1318,7 +1318,7 @@
               "id": "cross_sell-l03-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Capacidad de onboarding y dependencia» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Capacidad de onboarding y dependencia» dentro del caso: Hay seis oportunidades: dos suman 180.000 MXN/año pero requieren equipo de integraciones por 60 días; otras cuatro suman 120.000 MXN/año y podrían activarse en 10 días. El equipo técnico solo tiene 100 horas libres. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -1407,7 +1407,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Priorización por fit y confianza». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Priorización por fit y confianza». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Priorización por fit y confianza» al caso del nivel 3 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 2",
               "Escenario central: Priorización comercial y capacidad de entrega"
             ]
@@ -1483,7 +1483,7 @@
               "id": "cross_sell-l03-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Priorización por fit y confianza» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Priorización por fit y confianza» dentro del caso: Hay seis oportunidades: dos suman 180.000 MXN/año pero requieren equipo de integraciones por 60 días; otras cuatro suman 120.000 MXN/año y podrían activarse en 10 días. El equipo técnico solo tiene 100 horas libres. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -1596,7 +1596,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Diseño de piloto con hipótesis». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Diseño de piloto con hipótesis». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Diseño de piloto con hipótesis» al caso del nivel 4 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 3",
               "Escenario central: Prueba de valor conjunta"
             ]
@@ -1672,7 +1672,7 @@
               "id": "cross_sell-l04-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Diseño de piloto con hipótesis» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Diseño de piloto con hipótesis» dentro del caso: Olmo acepta un piloto de 14 días con una sucursal. Su base tiene 2.000 SKUs, 350 sin código consistente, y TI no autoriza exportaciones sin anonimizarlas. Comercial ya quiere contar 12 sucursales como venta ganada. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -1761,7 +1761,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Criterios de aceptación del comprador». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Criterios de aceptación del comprador». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Criterios de aceptación del comprador» al caso del nivel 4 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 3",
               "Escenario central: Prueba de valor conjunta"
             ]
@@ -1837,7 +1837,7 @@
               "id": "cross_sell-l04-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Criterios de aceptación del comprador» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Criterios de aceptación del comprador» dentro del caso: Olmo acepta un piloto de 14 días con una sucursal. Su base tiene 2.000 SKUs, 350 sin código consistente, y TI no autoriza exportaciones sin anonimizarlas. Comercial ya quiere contar 12 sucursales como venta ganada. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -1926,7 +1926,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Riesgos de seguridad y transferencia». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Riesgos de seguridad y transferencia». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Riesgos de seguridad y transferencia» al caso del nivel 4 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 3",
               "Escenario central: Prueba de valor conjunta"
             ]
@@ -2002,7 +2002,7 @@
               "id": "cross_sell-l04-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Riesgos de seguridad y transferencia» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Riesgos de seguridad y transferencia» dentro del caso: Olmo acepta un piloto de 14 días con una sucursal. Su base tiene 2.000 SKUs, 350 sin código consistente, y TI no autoriza exportaciones sin anonimizarlas. Comercial ya quiere contar 12 sucursales como venta ganada. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -2115,7 +2115,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Opciones escalonadas». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Opciones escalonadas». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Opciones escalonadas» al caso del nivel 5 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 4",
               "Escenario central: Propuesta comercial basada en evidencia"
             ]
@@ -2191,7 +2191,7 @@
               "id": "cross_sell-l05-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Opciones escalonadas» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Opciones escalonadas» dentro del caso: Un piloto redujo conciliaciones de 18 a 12 horas, pero se gastaron 30 horas iniciales en limpieza de datos y la automatización genera 2 % de discrepancias que requieren revisión. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -2280,7 +2280,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «ROI con supuestos y sensibilidad». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «ROI con supuestos y sensibilidad». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «ROI con supuestos y sensibilidad» al caso del nivel 5 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 4",
               "Escenario central: Propuesta comercial basada en evidencia"
             ]
@@ -2356,7 +2356,7 @@
               "id": "cross_sell-l05-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «ROI con supuestos y sensibilidad» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «ROI con supuestos y sensibilidad» dentro del caso: Un piloto redujo conciliaciones de 18 a 12 horas, pero se gastaron 30 horas iniciales en limpieza de datos y la automatización genera 2 % de discrepancias que requieren revisión. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -2445,7 +2445,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Responsabilidades y restricciones contractuales». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Responsabilidades y restricciones contractuales». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Responsabilidades y restricciones contractuales» al caso del nivel 5 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 4",
               "Escenario central: Propuesta comercial basada en evidencia"
             ]
@@ -2521,7 +2521,7 @@
               "id": "cross_sell-l05-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Responsabilidades y restricciones contractuales» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Responsabilidades y restricciones contractuales» dentro del caso: Un piloto redujo conciliaciones de 18 a 12 horas, pero se gastaron 30 horas iniciales en limpieza de datos y la automatización genera 2 % de discrepancias que requieren revisión. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -2634,7 +2634,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Tensiones precio/valor». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Tensiones precio/valor». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Tensiones precio/valor» al caso del nivel 6 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 5",
               "Escenario central: Objeciones, negociación y ética"
             ]
@@ -2710,7 +2710,7 @@
               "id": "cross_sell-l06-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Tensiones precio/valor» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Tensiones precio/valor» dentro del caso: Finanzas pide 25 % de descuento y cláusula de salida sin penalización; operaciones solicita horas de soporte adicionales. El margen estimado antes de concesiones es 19 % y el sponsor principal está de vacaciones. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -2799,7 +2799,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Obligaciones y concesiones». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Obligaciones y concesiones». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Obligaciones y concesiones» al caso del nivel 6 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 5",
               "Escenario central: Objeciones, negociación y ética"
             ]
@@ -2875,7 +2875,7 @@
               "id": "cross_sell-l06-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Obligaciones y concesiones» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Obligaciones y concesiones» dentro del caso: Finanzas pide 25 % de descuento y cláusula de salida sin penalización; operaciones solicita horas de soporte adicionales. El margen estimado antes de concesiones es 19 % y el sponsor principal está de vacaciones. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -2964,7 +2964,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Escucha y manejo de objeciones». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Escucha y manejo de objeciones». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Escucha y manejo de objeciones» al caso del nivel 6 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 5",
               "Escenario central: Objeciones, negociación y ética"
             ]
@@ -3040,7 +3040,7 @@
               "id": "cross_sell-l06-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Escucha y manejo de objeciones» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Escucha y manejo de objeciones» dentro del caso: Finanzas pide 25 % de descuento y cláusula de salida sin penalización; operaciones solicita horas de soporte adicionales. El margen estimado antes de concesiones es 19 % y el sponsor principal está de vacaciones. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -3153,7 +3153,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Definición de 'ganado' vs 'activado'». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Definición de 'ganado' vs 'activado'». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Definición de 'ganado' vs 'activado'» al caso del nivel 7 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 6",
               "Escenario central: Handoff y seguimiento de expansión cruzada"
             ]
@@ -3229,7 +3229,7 @@
               "id": "cross_sell-l07-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Definición de 'ganado' vs 'activado'» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Definición de 'ganado' vs 'activado'» dentro del caso: Olmo firma por tres sedes, pero solo una ha completado el inventario. El CSM nuevo recibe una orden por 12 sedes sin hitos, y el cliente cuestiona tres facturas. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -3318,7 +3318,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Plan de adopción y soporte». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Plan de adopción y soporte». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Plan de adopción y soporte» al caso del nivel 7 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 6",
               "Escenario central: Handoff y seguimiento de expansión cruzada"
             ]
@@ -3394,7 +3394,7 @@
               "id": "cross_sell-l07-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Plan de adopción y soporte» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Plan de adopción y soporte» dentro del caso: Olmo firma por tres sedes, pero solo una ha completado el inventario. El CSM nuevo recibe una orden por 12 sedes sin hitos, y el cliente cuestiona tres facturas. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -3483,7 +3483,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Seguimiento de valor y reversión». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Seguimiento de valor y reversión». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Seguimiento de valor y reversión» al caso del nivel 7 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 6",
               "Escenario central: Handoff y seguimiento de expansión cruzada"
             ]
@@ -3559,7 +3559,7 @@
               "id": "cross_sell-l07-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Seguimiento de valor y reversión» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Seguimiento de valor y reversión» dentro del caso: Olmo firma por tres sedes, pero solo una ha completado el inventario. El CSM nuevo recibe una orden por 12 sedes sin hitos, y el cliente cuestiona tres facturas. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -3672,7 +3672,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Cartera segmentada». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Cartera segmentada». Error concreto que debes detectar: atribuir ingresos al piloto antes de la compra. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Cartera segmentada» al caso del nivel 8 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 7",
               "Escenario central: Capstone de cross-sell responsable"
             ]
@@ -3748,7 +3748,7 @@
               "id": "cross_sell-l08-1-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Cartera segmentada» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Cartera segmentada» dentro del caso: Ocho clientes ficticios suman 5,5 M MXN ARR. Dos tienen seguridad pendiente, tres usan módulos básicos y los demás tienen onboarding atrasado. El equipo solo puede incorporar cuatro cuentas en los próximos 45 días. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -3837,7 +3837,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Plan de expansión y proceso». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Plan de expansión y proceso». Error concreto que debes detectar: ocultar costos de integración o datos de mala calidad. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Plan de expansión y proceso» al caso del nivel 8 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 7",
               "Escenario central: Capstone de cross-sell responsable"
             ]
@@ -3913,7 +3913,7 @@
               "id": "cross_sell-l08-2-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Plan de expansión y proceso» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Plan de expansión y proceso» dentro del caso: Ocho clientes ficticios suman 5,5 M MXN ARR. Dos tienen seguridad pendiente, tres usan módulos básicos y los demás tienen onboarding atrasado. El equipo solo puede incorporar cuatro cuentas en los próximos 45 días. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",
@@ -4002,7 +4002,7 @@
             "procedure": "1. Redacta la pregunta de negocio y el criterio de aceptación que se verá afectado por «Defensa ante comité comercial». 2. Extrae al menos cuatro observaciones con fuente y fecha ficticias, diferenciándolas de suposiciones. 3. Formula una hipótesis falsable y otra explicación alternativa. 4. Calcula o acota una métrica con denominador y periodo; si la información es insuficiente decláralo. 5. Propón tres opciones con consecuencias, autoridad, costes y riesgo residual. 6. Diseña una prueba normal y otra de uso indebido/fracaso. 7. Entrega un registro de decisión que permita a un revisor reproducir la recomendación y revertirla si cambian los datos.",
             "misconception": "Una respuesta aparentemente fluida no demuestra que dominas «Defensa ante comité comercial». Error concreto que debes detectar: prometer módulos o integraciones fuera del alcance autorizado. Tampoco basta con recitar un estándar, diseñar un dashboard sin datos verificables o presentar una estimación como resultado medido. Identifica qué cambiaría si la hipótesis principal fuese falsa y cómo afectarías a terceros bajo reglas de privacidad y autorización.",
             "prerequisites": [
-              "Objetivo de la unidad: undefined",
+              "Objetivo de la unidad: aplicar «Defensa ante comité comercial» al caso del nivel 8 con evidencia verificable",
               "Conocimientos arrastrados: decisión justificada de nivel 7",
               "Escenario central: Capstone de cross-sell responsable"
             ]
@@ -4078,7 +4078,7 @@
               "id": "cross_sell-l08-3-e4",
               "type": "professional-deliverable",
               "title": "Documento que puede revisar un manager",
-              "demand": "Produce un entregable para «Defensa ante comité comercial» dentro del caso: undefined Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
+              "demand": "Produce un entregable para «Defensa ante comité comercial» dentro del caso: Ocho clientes ficticios suman 5,5 M MXN ARR. Dos tienen seguridad pendiente, tres usan módulos básicos y los demás tienen onboarding atrasado. El equipo solo puede incorporar cuatro cuentas en los próximos 45 días. Diseña una tabla con seis campos (hecho, evidencia, responsable, criterio de éxito, fecha, condición de revisión); agrega dos muestras escritas y una prueba negativa que pueda revelar un fallo real. No uses datos personales auténticos.",
               "required": [
                 "plantilla y dos filas llenas",
                 "evidencia atribuible",

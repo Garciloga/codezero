@@ -60,4 +60,5 @@ export function draftExpandedCurriculum(courseId:string){
     project:i===7||i===14?{mandatory:true,review:"human",artifact:"Expediente integrador de "+topic+" con simulaciones encadenadas, evaluación de riesgos, rúbrica y defensa del historial"}:null
    };})};
 }
-export const DRAFT_EXPANSION_COUNTS={courses:DRAFT_PRACTICE_NAMES.length,levels:DRAFT_PRACTICE_NAMES.length*15,lessons:DRAFT_PRACTICE_NAMES.length*15*focus.length} as const;
+const EXPANDED=DRAFT_PRACTICE_NAMES.filter(c=>Object.prototype.hasOwnProperty.call(FIFTEEN_LEVEL_TOPICS,c.id.replaceAll("_","-"))).length;
+export const DRAFT_EXPANSION_COUNTS={courses:EXPANDED,levels:EXPANDED*15,lessons:EXPANDED*15*focus.length} as const;
