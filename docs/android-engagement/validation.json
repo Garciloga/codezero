@@ -104,7 +104,7 @@
     "published": false
   },
   "remoteSQLApplied": false,
-  "firebaseProjectCreated": false,
+  "firebaseProjectCreated": true,
   "physicalDeviceQA": false,
   "fullSuite": {
     "summary": [
@@ -154,5 +154,43 @@
     "projectCreated": false,
     "billingLinked": false,
     "productCodeChanged": false
+  },
+  "firebaseAndroidConfiguration": {
+    "projectId": "garciloga-b6685",
+    "projectNumber": "622545767368",
+    "appId": "1:622545767368:android:104b9ef1c7408ab6eb8efd",
+    "package": "com.garciloga.android",
+    "provisionedBy": "Owner on Windows; CLI screenshots and supplied SDK config",
+    "publicConfigImportedLocally": true,
+    "configTrackedInGit": false,
+    "googleAdminCredentialsAvailableHere": false,
+    "billingChangedByThisWork": false,
+    "billingPlanVerifiedRemotely": false
+  },
+  "firebaseConfiguredBuild": {
+    "apkBytes": 2707837,
+    "apkSha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd",
+    "firebaseValuesVerifiedInApk": true,
+    "lint": {
+      "Error": 0,
+      "Warning": 27
+    },
+    "result": "BUILD SUCCESSFUL",
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "published": false,
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "nodeFilesPassed": 2,
+    "buildConfigVerified": true,
+    "apkSignatureVerified": true,
+    "realFcmDeliveryTested": false,
+    "secretScan": {
+      "rawFindings": 2,
+      "reviewedFalsePositives": 2,
+      "unreviewed": 0,
+      "scope": "Updated documentation; public SHA-256 of prior and current development APK, allowlisted by exact hash. Configuration file excluded from Git."
+    }
   }
 }

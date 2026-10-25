@@ -61,7 +61,9 @@ No están en migraciones automáticas ni aplicados a Supabase. Hasta instalarlos
 
 ### Firebase sin facturación
 
-Isaac confirmó conectar el plugin oficial Firebase. En el reintento se verificaron Node 24.19.0, CLI oficial 15.34.1 y conexión al servidor oficial MCP por stdio con sus herramientas core. La CLI informa `No authorized accounts`: instalar el plugin no completó la autenticación de Google de este entorno. No hay proyecto creado ni facturación vinculada. Después de autorizar Google de forma privada en el mismo entorno: crear proyecto en Spark, no vincular cuenta de facturación, registrar `com.garciloga.android` y habilitar únicamente FCM necesario. No contratar Blaze, Functions, Storage ni Analytics para este frente.
+El propietario creó el proyecto **Garciloga**, ID `garciloga-b6685`, número público `622545767368`, y registró la app Android `com.garciloga.android`, App ID `1:622545767368:android:104b9ef1c7408ab6eb8efd`. Evidencia: capturas de CLI en su PC y configuración Android aportada, validada sin imprimir valores. No crear otro proyecto o app.
+
+La autenticación Google permanece en el PC del propietario; este entorno no dispone de sus credenciales administrativas. El CLI/MCP local responde, pero no puede administrar ese proyecto sin autorización propia. Esto no impide compilar Android con su configuración pública. No se vinculó facturación desde este frente ni se usaron APIs de facturación; el plan Spark sin facturación sigue siendo requisito, no una comprobación administrativa remota realizada aquí. No contratar Blaze, Functions, Storage ni Analytics para este frente.
 
 El script `node scripts/configure-android-firebase.mjs --input /ruta/privada/google-services.json --check` valida la configuración pública Android. Sin `--check` genera `mobile/android/fcm.local.properties`, ignorado por Git; Gradle reutiliza esas propiedades. Rechaza archivos de cuenta de servicio y no imprime valores. Las propiedades Gradle explícitas tienen prioridad.
 
@@ -73,7 +75,7 @@ El acta estructurada es `validation.json`; `baseline.json` conserva los 14 fallo
 
 Pendientes para publicar la versión nueva:
 
-- Conectar Firebase con Google y preparar proyecto Spark sin facturación; configurar emisor y probar FCM real, incluida app cerrada, permiso denegado, mute y token rotado.
+- Proyecto y app Android ya registrados; configuración pública importada localmente y excluida de Git. Falta configurar el emisor en secretos del backend autorizado, confirmar plan sin facturación y probar FCM real, incluida app cerrada, permiso denegado, mute y token rotado.
 - Convertir/revisar e instalar los borradores SQL únicamente en entorno dedicado y probar sesión propietaria, otra cuenta, dos dispositivos y revocación empresarial. No se hizo SQL remoto.
 - QA Galaxy S25 Ultra: modo avión, continuidad y conflictos, matar/reabrir/reiniciar, borrado solo de descargas, dos widgets, calendario opt-in/revocación, respuesta rápida, biometría, teclado y TalkBack. Falta la versión exacta Android/One UI, que se registrará durante QA.
 - Suite global completamente verde y build web integral. La validación histórica del commit 85aae74e fue 301 archivos PASS/14 FAIL, exactamente los mismos 14 de main; Turbopack compiló y el entorno falló capturando stdout de `tsc --showConfig`. No declarar este criterio cumplido.
@@ -94,4 +96,12 @@ No hay porcentaje ni ETA sin línea base de aceptación. Este frente no hizo mer
 
 CLI oficial 15.34.1 verificada; MCP conectado y tools/list devuelve herramientas oficiales de proyectos/aplicaciones. Se resolvieron rutas de caché/logs de solo lectura usando ubicaciones de tarea en /tmp, sin cambiar HOME ni editar configuración global del agente. No se invocó create_project, create_app, deploy o una API de facturación.
 
-Bloqueo actual comprobado: `login:list` devuelve `No authorized accounts`; no hay secretos ni identidad Google configurados en este entorno. Falta autenticación privada. Nunca solicitar códigos OAuth, tokens, claves privadas o contraseñas por el chat. No se volvió a ejecutar la suite: este reintento no cambia código de producto.
+Bloqueo comprobado en aquel reintento: `login:list` devuelve `No authorized accounts`; no hay secretos ni identidad Google configurados en este entorno. Falta autenticación privada. Nunca solicitar códigos OAuth, tokens, claves privadas o contraseñas por el chat. No se volvió a ejecutar la suite: este reintento no cambia código de producto.
+
+## Configuración real Android recibida · 25 octubre 2026
+
+`google-services.json` público del proyecto y app registrados por el propietario validado e importado a `mobile/android/fcm.local.properties` (excluido de Git, modo 0600). No se imprimió la API key ni se incorporó el archivo de configuración al repo. Los cuatro campos generados de BuildConfig coinciden con el archivo y están presentes en el DEX del APK. No se recibió una cuenta de servicio privada ni se autorizó la cuenta Google del propietario en este entorno.
+
+Compilación con configuración real: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` BUILD SUCCESSFUL, 10/10 pruebas nativas, lint 0 errores/27 advertencias. Dos archivos Node dirigidos (configuración pública y push) PASS; no se repitió la suite global ni TypeScript porque el código de producto no cambió. `aapt` confirma `com.garciloga.android` 1.3.0/code11 y apksigner verifica la firma local de desarrollo.
+
+APK local con Firebase: 2,707,837 bytes, SHA-256 `3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd`. No distribuido: sustituye únicamente el artefacto de validación local, nunca el APK aprobado público 1.2.0. Falta emisor del backend, entrega real FCM y puertas de publicación descritas arriba. Configurar una credencial de envío únicamente en el almacén de secretos del backend autorizado, nunca adjuntarla al chat o repo. No se cambió facturación ni se verificó administrativamente el plan remoto.
