@@ -22,11 +22,10 @@ class GarcilogaMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        // Local preferences also gate remote messages; disabling or muting applies to both channels.
-        if (!EngagementPreferences.allowed(this)) return
         // Data-only study pushes reuse the same local eligibility and response action.
         val studyKind = message.data["studyKind"]
         if (studyKind in listOf("daily", "risk", "calendar")) {
+            if (!EngagementPreferences.allowed(this)) return
             StudyReminderReceiver().onReceive(this, Intent(this, StudyReminderReceiver::class.java).putExtra("kind", studyKind))
             return
         }

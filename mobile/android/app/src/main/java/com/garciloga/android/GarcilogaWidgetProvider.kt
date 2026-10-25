@@ -28,9 +28,11 @@ class GarcilogaWidgetProvider : AppWidgetProvider() {
     private fun render(context: Context, manager: AppWidgetManager, ids: IntArray, summary: GarcilogaWidgetData.Summary?) {
         val cached = EngagementStore.read(context)
         val lessons = cached?.let { EngagementStore.lessons(it) }.orEmpty()
-        val next = lessons.firstOrNull { !it.optBoolean("completed") } ?: lessons.firstOrNull()
+        val resume = cached?.optJSONObject("account")?.optJSONArray("checkpoints")?.let { EngagementStore.objects(it) }?.maxByOrNull { it.optLong("sequence") }
+        val next = lessons.find { !it.optBoolean("completed") && it.optString("key") == resume?.optString("item") && EngagementStore.scope(it) == resume?.optString("scope") }
+            ?: lessons.firstOrNull { !it.optBoolean("completed") } ?: lessons.firstOrNull()
         val intent = Intent(context, EngagementActivity::class.java).apply {
-            next?.let { putExtra("lesson", it.getString("key")) }
+            next?.let { putExtra("lesson", EngagementStore.cacheKey(it)) }
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val open = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,7 +17,11 @@ require(garcilogaUrl.removePrefix("https://").substringBefore('/').isNotBlank())
 
 // PR #220 · M2: Firebase Cloud Messaging se configura por propiedades de Gradle (no secretas):
 // -PfcmProjectId=… -PfcmAppId=… -PfcmApiKey=… -PfcmSenderId=…  Sin ellas el push queda apagado.
-fun optionalProperty(name: String) = providers.gradleProperty(name).orElse("").get()
+val localFcm = Properties().apply {
+    val file = rootProject.file("fcm.local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+fun optionalProperty(name: String) = providers.gradleProperty(name).orElse(localFcm.getProperty(name, "")).get()
 val fcmProjectId = optionalProperty("fcmProjectId")
 val fcmAppId = optionalProperty("fcmAppId")
 val fcmApiKey = optionalProperty("fcmApiKey")

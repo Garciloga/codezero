@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="eng_title">Estudio sin conexión y recordatorios</string>
-    <string name="eng_privacy">Descarga las lecciones disponibles de tu puesto personal. Se cifran en este teléfono y vencen a los 7 días. El widget muestra tu racha de estudio, meta y siguiente lección. Las entregas se validan al reconectar; estudiar aquí no acredita automáticamente una competencia.</string>
+    <string name="eng_privacy">Tus lecciones, borradores, racha, meta y reflexiones se conservan en tu cuenta sin caducidad. Se sincronizan al conectar y quedan cifrados en este teléfono. Se incluyen las rutas personales y empresariales autorizadas. El permiso de calendario se solicita por separado; estudiar no acredita automáticamente una competencia.</string>
     <string name="eng_working">Comprobando conexión y cuenta…</string>
     <string name="eng_synced">Sincronizado</string>
     <string name="eng_network_error">No se pudo conectar o tu puesto no está disponible. Tus envíos siguen pendientes.</string>
@@ -15,9 +15,9 @@
     <string name="eng_review">Ver mi respuesta conservada</string>
     <string name="eng_discard">Descartar envío</string>
     <string name="eng_discard_confirm">¿Descartar este envío local? No se modificará lo que ya está en el servidor.</string>
-    <string name="eng_delete">Eliminar descargas y datos locales</string>
-    <string name="eng_delete_confirm">Se eliminarán las descargas, respuestas pendientes y racha local de este teléfono. ¿Continuar?</string>
-    <string name="eng_empty">No hay descargas vigentes. Inicia sesión y guarda un puesto en Mi ruta; después descarga con conexión.</string>
+    <string name="eng_delete">Eliminar solo las descargas</string>
+    <string name="eng_delete_confirm">Se eliminarán los materiales descargados de este teléfono. Tus borradores y reflexiones se conservan y los datos de la cuenta no se borran.</string>
+    <string name="eng_empty">Inicia sesión para recuperar tu cuenta y continuar donde lo dejaste. Puedes descargar los materiales autorizados para estudiar sin conexión.</string>
     <string name="eng_preferences">Preferencias de recordatorios</string>
     <string name="eng_enable">Activar notificaciones y recordatorios</string>
     <string name="eng_daily_time">Configurar hora de la meta diaria</string>
@@ -35,10 +35,19 @@
     <string name="eng_save">Guardar para sincronizar</string>
     <string name="eng_save_error">No se pudo guardar. Revisa el espacio disponible y la vigencia de la descarga.</string>
     <string name="eng_channel">Recordatorios de aprendizaje</string>
-    <string name="eng_question">En 30 segundos: ¿qué evidencia comprobarías antes de prometer un resultado? Responde aquí. Se guarda como reflexión local, sin calificación.</string>
+    <string name="eng_question">En 30 segundos: ¿qué evidencia comprobarías antes de prometer un resultado? Tu respuesta se conserva en tu cuenta, sin calificación.</string>
     <string name="eng_reply">Responder · 30 s</string>
     <string name="eng_risk_notice">Tu racha de estudio está en riesgo. Completa tu meta de hoy.</string>
     <string name="eng_calendar_notice">Tienes un evento en aproximadamente 1 hora. Repasa 2 minutos.</string>
     <string name="eng_daily_notice">Continúa tu aprendizaje y alcanza tu meta diaria.</string>
     <string name="eng_widget_stats">%1$d días · Hoy %2$d/%3$d</string>
+    <string name="eng_account_conflict">Hay otra versión más reciente en tu cuenta. Ambas respuestas se conservan. Puedes usar la versión de la cuenta o aplicar tus cambios después de revisarlos.</string>
+    <string name="eng_use_account">Usar versión de mi cuenta</string>
+    <string name="eng_use_local">Aplicar mis cambios</string>
+    <string name="eng_reflections">Mis reflexiones guardadas</string>
+    <string name="eng_more">Ver anteriores</string>
+    <string name="eng_resume">Continuar donde lo dejé</string>
+    <string name="eng_save_draft">Guardar borrador</string>
+    <string name="eng_mark_read">Marcar como leída</string>
+    <string name="eng_notification_permission">Permitir notificaciones en este teléfono</string>
 </resources>

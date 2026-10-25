@@ -24,54 +24,68 @@ La entrega pública de otro trabajo (#257, ya fusionado al iniciar esta continua
 
 - Se inspeccionaron main, las ramas Android, #153, #220, #257, Garciloga HQ, la ficha Android del Roadmap y el frente F12. #220 ya está integrado; #153 conserva historia anterior. No se fusionaron otras ramas ni se creó otra Zona. #76 se conserva intacto aunque GitHub ya lo registra archivado/fusionado.
 - Se reutiliza `GarcilogaWidgetProvider`, sus recursos, `StudyReminderReceiver`, el menú `NativeTools`, `GarcilogaMessagingService`, el adaptador FCM y `NativeBiometricGate`. El widget ya no hace red durante su actualización.
-- La cola web `mobile-sync-queue.ts` sigue dedicada a autoevaluaciones privadas (`PracticeProgress`), sin cambios. Las respuestas a lecciones del puesto tienen otro contrato y se conservan en el almacén nativo cifrado; el envío reutiliza `submit_position_practice`, su UUID idempotente, permisos y calificación de servidor. No hay otro motor académico ni otra tabla.
+- La cola web `mobile-sync-queue.ts` sigue dedicada a autoevaluaciones privadas (`PracticeProgress`), sin cambios. Las respuestas a lecciones del puesto tienen otro contrato y se conservan en el almacén nativo cifrado; el envío reutiliza `submit_position_practice`, su UUID idempotente, permisos y calificación de servidor. No hay otro motor de calificación. El nuevo diario de cuenta guarda continuidad y preferencias, separado de las tablas académicas existentes.
 - Entrada: Centro móvil → Herramientas Android → Estudio sin conexión y recordatorios. También desde el error offline existente y desde el widget. Se conserva el panel anterior de tres microlecciones públicas.
 
-## Alcance del código
+## Decisiones vigentes de Isaac · 25 octubre 2026
 
-### A · Estudio sin conexión
+Firebase nuevo sin facturación; pruebas con Samsung Galaxy S25 Ultra y cuenta propietaria; estado sincronizado por cuenta y recuperable en otro dispositivo; conservar microrespuestas; incluir personal y empresarial autorizado; sin caducidad automática; continuar en PR sin merge y publicar después de terminar y validar. Estas decisiones sustituyen el alcance inicial de caché de siete días y métricas solo locales.
 
-`GET /api/mobile/engagement` usa la sesión activa, puesto personal guardado, plan y prerrequisitos existentes. Solo descarga lecciones accesibles y sus ejercicios; no descarga exámenes, proyectos, respuestas correctas ni contenido de otra organización. ES principal; aplicaciones y títulos EN secundarios. La caché dura siete días y tiene límite de 8 MiB; la pantalla muestra espacio y permite borrarlo (con confirmación de pérdida de envíos pendientes).
+Personal usa el puesto guardado en el perfil y los cursos publicados disponibles en el catálogo existente. Empresarial usa el puesto de cada membresía activa y los cursos asignados a esa organización. No se inventó un catálogo empresarial distinto: se reutilizan permisos, contenido, versiones y prerrequisitos del servidor. Un contenido puede coincidir entre ambos contextos, con claves de caché separadas. Exámenes, proyectos y corrección formal conservan sus motores y condiciones existentes.
 
-El archivo del directorio privado sin respaldo está cifrado con AES-GCM y una clave AndroidKeyStore. Guardar un ejercicio genera un UUID que no cambia en reintentos; la cola se elimina solo tras un acuse con el mismo UUID. Hay estados descargado, pendiente y sincronizado. Sincronizado significa recibido, nunca competencia acreditada. Las respuestas se validan en línea con la RPC existente.
+## Código de esta continuación
 
-La red al volver a la app, el callback de conectividad y un JobScheduler persistente disparan la sincronización. El trabajo toma la sesión WebView en memoria, sin persistir otra credencial. Un cambio de cuenta o cierre de sesión purga el almacén; un contador impide que una respuesta anterior a la purga reinstale datos. Un fallo de transporte conserva la cola y permite reintento.
+### Estado permanente por cuenta
 
-Si cambia el contenido, el puesto o se observa trabajo más reciente del servidor, el envío queda bloqueado, conserva la respuesta y ofrece revisarla o descartarla. El usuario puede volver a la lección actual para preparar otra entrega. La comparación de revisión es optimista antes de la RPC; las entregas de servidor son registros anexados, no sobrescrituras. Falta una prueba concurrente real entre dispositivos; no declarar exclusión transaccional entre la lectura de revisión y otra entrega web.
+`GET /api/mobile/engagement` obtiene ámbitos autorizados y lecciones/ejercicios sin respuestas correctas. Agrega cursos editoriales publicados cuando su flag existente lo permite. Los cursos reutilizan `mark_course_lesson_read` y las prácticas del puesto `submit_position_practice`, sin otro motor de calificación. Los envíos vuelven a validar acceso y contenido al reconectar.
 
-### B · Widget existente ampliado
+Bóvedas AES-GCM por cuenta en el directorio privado sin respaldo, con AndroidKeyStore. Cerrar sesión oculta la cuenta y conserva trabajo cifrado pendiente; otra cuenta no lo muestra. El contador de sesión impide instalar respuestas de una sesión anterior. Borrar descargas elimina solo contenido recuperable, preservando borradores, cola y reflexiones. No hay TTL ni limpieza por antigüedad. El límite de seguridad del documento local/transporte es 8 MiB; superar capacidad produce error y conserva el archivo anterior, no lo elimina. No significa almacenamiento físico ilimitado.
 
-Dos diseños elegidos según el ancho, con cambio de tamaño: pequeño (2×2) y mediano. Racha de estudio local por cuenta/dispositivo, meta configurable y siguiente lección del último snapshot autorizado; tocar abre directamente la lección guardada. Sin datos personales si no hay descarga vigente. La racha cuenta prácticas guardadas/reflexiones locales; no inventa una racha histórica del servidor ni representa una nota. El consentimiento de descarga explica la información visible en el widget.
+`POST /api/mobile/engagement/state` acepta un diario UUID inmutable de actividad, preferencias, microrespuestas y puntos de continuación (respuestas parciales, borrador y posición). El servidor acumula una vez por UUID. Preferencias y borradores comparan revisión: un conflicto conserva el texto y ofrece usar la versión de la cuenta o reenviar la edición local contra la revisión actual. Los cambios dependientes esperan el acuse anterior; un conflicto bloquea la cadena completa hasta resolverlo. Se conserva el último borrador local al elegirlo. Las entregas académicas mantienen su política previa de contenido/revisión cambiada; no se afirma exclusión transaccional con otra entrega web concurrente.
 
-### C · Recordatorios y push
+La instantánea común alimenta racha, meta, preferencias y continuación en otro dispositivo. Historial de microrespuestas y versiones de borrador se conserva en el diario; la API pagina páginas de 100 registros. La interfaz muestra las reflexiones recientes y permite consultar las anteriores con red. El equipo nuevo obtiene lo ya sincronizado al iniciar sesión; un trabajo que sigue pendiente sin red permanece en su dispositivo original hasta que sincronice. Los permisos del sistema y el consentimiento de calendario se conceden en cada teléfono.
 
-Preferencias nativas: opt-in, horario de meta diaria, horario de racha en riesgo, meta de 1/2/3/5 prácticas, silencio de 24 horas, desactivar/reactivar y permiso Android 13+. Alarmas inexactas, sin permiso de alarma exacta; se restauran tras reinicio o cambio de zona horaria. Se evitan recordatorios si la meta ya está cumplida; racha en riesgo requiere actividad previa.
+### Widget y avisos
 
-Calendario: consentimiento propio más READ_CALENDAR del sistema; sin ambos no se consulta el proveedor. Consulta únicamente BEGIN/ALL_DAY para eventos cercanos, no títulos, asistentes ni descripciones; nada se envía al backend. Se deduplica por hora de inicio. El texto dice «evento», sin inferir que sea una demo. Revocar el permiso o el consentimiento detiene las consultas. Las reflexiones de 30 segundos se responden por RemoteInput, se guardan cifradas localmente y no se califican ni acreditan.
+Se amplían el widget pequeño/mediano y las pantallas existentes. Caché local, sin consultas de red desde el widget; racha/meta/continuación usan la instantánea de cuenta más cambios pendientes. El toque abre el borrador o siguiente lección descargada. Diseño B, ES principal y EN secundario; se conservan PT/FR del cliente existente.
 
-FCM existente pasa a mensajes de datos: los payloads con `notification` omiten el callback en segundo plano y podrían saltarse el silencio. El servicio aplica los controles locales también a avisos remotos; acepta `studyKind=daily|risk|calendar` con las mismas condiciones. Esto no configura un proveedor ni demuestra entrega remota. Los horarios inteligentes ya funcionan por alarmas locales en el código; el productor remoto de eventos diarios/racha no está conectado.
+Alarmas locales y push usan horarios de cuenta, meta cumplida, silencio, consentimiento y permiso Android 13+. El productor SQL añade avisos diarios/racha a la bandeja/outbox existente y el despachador existente vuelve a comprobar elegibilidad justo antes de FCM. Flag nuevo `GARCILOGA_MOBILE_STUDY_REMINDERS=1`, desactivado por defecto; no hay cron duplicado. Push FCM data-only, TTL de 15 minutos y deduplicación local con la alarma. Registrar consentimiento de estudio conserva otras categorías elegidas para esa instalación.
 
-La pantalla nueva usa opción B (verde pizarrón, coral y controles redondos), textos ES/EN y el bloqueo biométrico ya existente. El APK de desarrollo tiene fuente 1.3.0/code 11; nunca reemplaza el archivo aprobado 1.2.0.
+Calendario requiere consentimiento propio y READ_CALENDAR antes de cualquier consulta. Solo se leen horarios y condición de día completo; nada del calendario se envía al servidor. La microrespuesta de 30 segundos se guarda cifrada, entra en el diario y se conserva por cuenta, sin nota ni acreditación. Una respuesta de una notificación antigua no puede escribirse en otra cuenta.
 
-## Puertas pendientes
+## SQL e infraestructura: todavía sin activar
 
-- QA instalada en Android 13+ y Samsung: modo avión, volver a red, matar/reabrir proceso, reiniciar, dos cuentas, biometría, teclado, TalkBack, denegación/revocación de permisos, calendario sin consultas no autorizadas, respuesta rápida y ambos tamaños de widget.
-- E2E con sesión y datos aislados autorizados para descargar, enviar, reintentar el mismo UUID y cambiar la revisión desde otro cliente. No se ejecutó SQL remoto ni se escribieron datos en QA compartida.
-- Política empresarial si Isaac quiere ampliar descargas a puestos/entregables de una organización. Actualmente se usa exclusivamente el puesto personal guardado.
-- Decisión de producto para sincronizar racha/meta/reflexiones entre dispositivos. Ahora son locales y se identifican como tales.
-- Configuración Firebase y productor de recordatorios remotos, seguida de entrega FCM real. Los identificadores no secretos van en las propiedades Gradle `fcmProjectId`, `fcmAppId`, `fcmApiKey`, `fcmSenderId`; la credencial privada existente `FCM_SERVICE_ACCOUNT_JSON` debe configurarse como secreto del backend/entorno autorizado, nunca en chat ni en Gradle. No se habilitó el proveedor.
-- Firma de distribución comercial y prueba de compatibilidad de actualización cuando se solicite. Keystore y contraseñas solo en el equipo del propietario o secretos protegidos de CI, nunca en el repositorio/chat.
-- Suite existente completamente verde y build integral, según el acta de validación. `baseline.json` documenta los 14 archivos fallidos antes de F12; no se arreglaron otros frentes ni se escondieron fallos.
+`supabase/drafts/android-engagement/account_state.sql` y `study_reminders.sql` son borradores revisables, ejecutados únicamente en PostgreSQL local desechable mediante PGlite. Reutilizan perfiles, membresías y outbox existente; añaden almacenamiento que antes no existía para estado de cuenta. RLS de lectura propia, membresía activa y mutación solo mediante backend confiable. Sin caducidad ni cron de borrado. La revocación oculta contenido empresarial y conserva registros; no concede acceso perpetuo a material revocado. Borrar legalmente una cuenta sigue las reglas de la plataforma.
 
-No hay línea base de tareas aceptadas para calcular un porcentaje F12 ni una ETA. Ningún cambio de este frente está fusionado o publicado en producción. No se tocaron Stripe Live, cobros, SQL remoto, claves de firma ni PR #76.
+No están en migraciones automáticas ni aplicados a Supabase. Hasta instalarlos en un entorno aislado autorizado, los endpoints devuelven estado no disponible y esta continuación no funciona contra el backend publicado. No ejecutar en QA compartida. Hay que convertirlos en migraciones e instalar/configurar en un entorno dedicado antes del E2E.
 
-## Acta de validación · 25 octubre 2026
+### Firebase sin facturación
 
-- Android, JDK 17 / Gradle 8.13 / SDK y build-tools 36: `:app:lintDebug :app:assembleDebug :app:testDebugUnitTest` **BUILD SUCCESSFUL**. 6/6 pruebas JUnit/Robolectric PASS, incluidas denegación, consentimiento, consulta mínima de calendario y deduplicación. Lint: **0 errores**, 25 advertencias. Se corrigieron la guarda API de insets y los textos PT/FR que exigía el cliente existente, sin suprimir errores.
-- APK 1.3.0/code11 generado solo para validación local: 2686819 bytes, SHA-256 `e1a1aaa634421711cde5ec283db886c688e356188c0437b97f59ddf859e65dc4`. No se distribuye ni sustituye al aprobado 1.2.0. El certificado debug local difiere del aprobado: no intentar actualizar una instalación con otra firma.
-- `npm run typecheck`: PASS, salida 0. Pruebas nuevas de dominio 4/4 e integración HTTP 1/1 PASS con sesiones/RPC simuladas; pruebas del adaptador push 7/7 PASS. Seis archivos dirigidos PASS en la repetición final.
-- `npm test`: **301 archivos PASS, 14 FAIL**, de 315. Los 14 fallos son exactamente los de la línea base (299/313 antes del incremento); **cero archivos fallidos nuevos**. No se declara cumplido el criterio de suite existente íntegramente verde. Listado y límites en `baseline.json` y `validation.json`.
-- Build web: Turbopack compila el candidato; el proceso Next falla al capturar stdout de `tsc --showConfig` en este entorno. Typecheck separado PASS; no se declara build web integral ni despliegue.
-- Escáner detect-secrets 1.5.0 sobre cambios: dos falsos positivos documentales revisados por hash exacto (nombre de variable y SHA del commit), cero hallazgos sin revisar; lote de correcciones final sin hallazgos. Claves, keystores y APK generados fuera de Git o ignorados.
-- Las pruebas nativas usan un home escribible dentro de `build/`, con caché de Robolectric ignorada. El arreglo no cambia permisos productivos ni desactiva pruebas.
-- No se ejecutó QA con teléfono, sesión remota o FCM real; las pruebas de HTTP usan adaptadores aislados. No se activó proveedor, cron remoto, flag o migración.
+Isaac confirmó conectar el plugin oficial Firebase. El catálogo lo verifica instalado y ENABLED, pero sus herramientas y skills todavía no se exponen en esta sesión; se buscaron de nuevo sin encontrarlas. No hay proyecto creado ni acceso Google operativo comprobado desde este entorno. Cuando la sesión cargue la conexión propietaria: crear proyecto en Spark, no vincular cuenta de facturación, registrar `com.garciloga.android` y habilitar únicamente FCM necesario. No contratar Blaze, Functions, Storage ni Analytics para este frente.
+
+El script `node scripts/configure-android-firebase.mjs --input /ruta/privada/google-services.json --check` valida la configuración pública Android. Sin `--check` genera `mobile/android/fcm.local.properties`, ignorado por Git; Gradle reutiliza esas propiedades. Rechaza archivos de cuenta de servicio y no imprime valores. Las propiedades Gradle explícitas tienen prioridad.
+
+La credencial privada del emisor FCM se configura exclusivamente en el almacén de secretos del backend autorizado bajo la variable ya existente `FCM_SERVICE_ACCOUNT_JSON`; nunca en Android, chat o repo. Mantener apagados los flags hasta validar. La firma de distribución se configura en el equipo propietario/CI protegido, sin cambiar la firma del APK aprobado.
+
+## Validación y puertas de publicación
+
+El acta estructurada es `validation.json`; `baseline.json` conserva los 14 fallos anteriores a F12. No sumar ejecuciones históricas como si fueran una nueva corrida.
+
+Pendientes para publicar la versión nueva:
+
+- Conectar Firebase con Google y preparar proyecto Spark sin facturación; configurar emisor y probar FCM real, incluida app cerrada, permiso denegado, mute y token rotado.
+- Convertir/revisar e instalar los borradores SQL únicamente en entorno dedicado y probar sesión propietaria, otra cuenta, dos dispositivos y revocación empresarial. No se hizo SQL remoto.
+- QA Galaxy S25 Ultra: modo avión, continuidad y conflictos, matar/reabrir/reiniciar, borrado solo de descargas, dos widgets, calendario opt-in/revocación, respuesta rápida, biometría, teclado y TalkBack. Falta la versión exacta Android/One UI, que se registrará durante QA.
+- Suite global completamente verde y build web integral. La validación histórica del commit 85aae74e fue 301 archivos PASS/14 FAIL, exactamente los mismos 14 de main; Turbopack compiló y el entorno falló capturando stdout de `tsc --showConfig`. No declarar este criterio cumplido.
+- Firma y compatibilidad de actualización con instalación existente. El APK local 1.3.0/code11 es de desarrollo y no sustituye el 1.2.0 aprobado; no distribuirlo con un certificado incompatible.
+
+No hay porcentaje ni ETA sin línea base de aceptación. Este frente no hizo merges, despliegues, cobros, Stripe Live, SQL remoto, cambios a PR #76 ni a ramas ajenas. La autorización de publicación posterior queda vigente, condicionada a terminar y validar; no se publica por el mero hecho de compilar.
+
+## Acta local de esta continuación · 25 octubre 2026
+
+- Android JDK17/Gradle8.13/SDK36: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` BUILD SUCCESSFUL. 10/10 JUnit/Robolectric PASS, lint 0 errores/27 advertencias. Incluye cifrado real AES-GCM con proveedor de claves exclusivamente de prueba, aislamiento entre cuentas, cierre de sesión sin pérdida, acuses, conflictos encadenados y preservación de archivo ilegible.
+- APK local 1.3.0/code11: 2,707,660 bytes; SHA-256 `98a62038150b6dc68a206299be1c602cf8813ce5ddea422e639453fb05f146e9`. `aapt` confirma paquete y versión. No publicado, sin Firebase configurado, sin afirmar compatibilidad de firma con el aprobado.
+- Typecheck PASS (salida 0). Diez archivos dirigidos PASS: dominio, HTTP con sesiones/RPC simuladas, paquete personal/empresarial, SQL real en PGlite con RLS, productor de recordatorios, configuración Android pública, consentimiento push y revalidación antes de llamar al proveedor. No son E2E remotos.
+- Suite completa repetida: **308 archivos PASS / 14 FAIL de 322**. Comparación automática con `baseline.json`: exactamente los mismos 14 archivos, cero nuevos. El criterio de suite existente completamente verde sigue pendiente.
+- detect-secrets 1.5.0: dos hallazgos revisados: literal ficticio `not-a-key` del test que rechaza credenciales privadas y SHA-256 público del APK local; hashes exactos en el allowlist existente, cero hallazgos sin revisar. El manifiesto de hashes fue validado estructuralmente y excluido del escaneo de sus propios hashes.
+- Sin build web integral nuevo, CI certificado, teléfono físico, FCM real, proyecto Firebase creado, SQL remoto o despliegue. Firebase figura instalado/habilitado, pero sus herramientas no están cargadas en esta sesión. Detalles estructurados en `validation.json`; protocolo físico en `qa-s25-ultra.md`.

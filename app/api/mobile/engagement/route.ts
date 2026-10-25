@@ -1,43 +1,46 @@
-import {positionState} from '../../../../lib/position-server';
-import {positionProgram} from '../../../../lib/position-curriculum';
-import {hasCustomerSuccessCourse} from '../../../../lib/customer-success-course';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {mobileJson,reply} from '../../../../lib/mobile-api';
-import {downloadableLessons,OFFLINE_TTL,offlineSubmission,submissionConflict} from '../../../../lib/android-engagement';
-import {roleTrainingEnabled,roleTrainingSession} from '../../../../lib/role-training-server';
+import {offlineSubmission,offlineCourseRead,submissionConflict} from '../../../../lib/android-engagement';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {mobileToolboxPaused} from '../../../../lib/mobile-release';
+import {engagementBundle,positionDownload} from '../../../../lib/android-engagement-server';
 export const dynamic='force-dynamic';
-
-async function snapshot(locale:'es'|'en'){
- const state=await positionState(null);if(!state)return null;
- const program=positionProgram(state.position);if(!program)return null;
- const revisions=Object.fromEntries(state.submissions.filter(s=>s.key).map(s=>[s.key!,s.id]));
- const lessons=downloadableLessons(program,{...state.progress[program.key],completed:state.completed,attempted:new Set(),pendingReview:new Set(),entitled:hasCustomerSuccessCourse(state.session.profile)},locale,revisions);
- // Individual saved position only. Corporate content requires a separate retention policy.
- return {state,program,lessons};
-}
 export async function GET(req:Request){
  try{
-  if(!roleTrainingEnabled())return reply({error:'NOT_AVAILABLE'},404);
-  if(!await roleTrainingSession())return reply({error:'UNAUTHENTICATED'},401);
+  if(mobileToolboxPaused())return reply({error:'NOT_AVAILABLE'},404);
+  const session=await workspaceUser();if(!session)return reply({error:'UNAUTHENTICATED'},401);
   const locale=new URL(req.url).searchParams.get('lang')==='en'?'en':'es';
-  const data=await snapshot(locale);if(!data)return reply({error:'NOT_AVAILABLE'},404);
-  return reply({accountId:data.state.session.user.id,position:data.program.key,locale,downloadedAt:Date.now(),expiresAt:Date.now()+OFFLINE_TTL,lessons:data.lessons});
+  const account=await session.supabase.rpc('mobile_study_snapshot');if(account.error)return reply({error:'ACCOUNT_STATE_UNAVAILABLE'},503);
+  return reply({...await engagementBundle(session,locale),account:account.data});
  }catch{return reply({error:'UNAVAILABLE'},503);}
 }
 export async function POST(req:Request){
+ if(mobileToolboxPaused())return reply({error:'NOT_AVAILABLE'},404);
  const r=await mobileJson(req,'android-engagement',40,30000);if('error' in r)return r.error;
+ if(!r.body||typeof r.body!=='object'||Array.isArray(r.body))return reply({error:'INVALID_REQUEST'},400);
+ if(r.body.kind==='course'){
+  const read=offlineCourseRead(r.body);if(!read)return reply({error:'INVALID_REQUEST'},400);
+  if(read.accountId!==r.session.user.id)return reply({error:'ACCOUNT_CHANGED'},403);
+  const session=await workspaceUser();if(!session)return reply({error:'UNAUTHENTICATED'},401);
+  try{
+   const bundle=await engagementBundle(session,'es');
+   const lesson=bundle.lessons.find(l=>l.key===read.item&&l.organizationId===read.organizationId&&l.contentRevision===read.contentRevision);
+   if(!lesson)return reply({error:'ACCESS_OR_CONTENT_CHANGED'},409);
+   const saved=await createAdminSupabase().rpc('mark_course_lesson_read',{p_actor:r.session.user.id,p_version:read.versionId,p_module:read.module,p_lesson:read.lessonIndex});
+   return saved.error?reply({error:'ACCESS_OR_CONTENT_CHANGED'},409):reply({status:'synced',requestId:read.requestId});
+  }catch{return reply({error:'UNAVAILABLE'},503);}
+ }
  const input=offlineSubmission(r.body);if(!input)return reply({error:'INVALID_REQUEST'},400);
  if(input.accountId!==r.session.user.id)return reply({error:'ACCOUNT_CHANGED'},403);
  try{
-  const data=await snapshot('es');if(!data)return reply({error:'NOT_AVAILABLE'},404);
+  const org=input.organizationId??null;
+  const data=await positionDownload('es',org);if(!data)return reply({error:'ACCESS_CHANGED'},409);
   const prior=data.state.submissions.find(s=>s.id===input.requestId);
-  const lesson=data.lessons.find(l=>l.key===input.item);
-  if(!lesson)return reply({error:'ACCESS_CHANGED'},409);
+  const lesson=data.lessons.find(l=>l.key===input.item);if(!lesson)return reply({error:'ACCESS_CHANGED'},409);
   const conflict=submissionConflict(input,lesson,data.program.key,prior?{...prior,key:prior.key??''}:undefined);
   if(conflict)return reply({error:conflict},409);
   if(input.answers.length!==lesson.questions.length||input.answers.some((v,i)=>v>=lesson.questions[i].options.length))return reply({error:'INVALID_ANSWERS'},400);
-  // Reuse the existing idempotent, server-graded submission RPC; never accept an offline grade.
-  const {data:result,error}=await createAdminSupabase().rpc('submit_position_practice',{p_actor:r.session.user.id,p_activity_key:input.item,p_request:input.requestId,p_org:null,p_draft:input.draft,p_answers:input.answers,p_assistance:'guided'});
+  const {data:result,error}=await createAdminSupabase().rpc('submit_position_practice',{p_actor:r.session.user.id,p_activity_key:input.item,p_request:input.requestId,p_org:org,p_draft:input.draft,p_answers:input.answers,p_assistance:'guided'});
   if(error)return reply({error:'ACCESS_OR_PROGRESS_CHANGED'},409);
   return reply({status:'synced',result,requestId:input.requestId});
  }catch{return reply({error:'UNAVAILABLE'},503);}

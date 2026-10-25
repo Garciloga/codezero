@@ -347,6 +347,7 @@ class MainActivity : Activity() {
                 syncChromeWithPage(view, url)
                 CookieManager.getInstance().flush()
                 if (Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
+                else if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/inicio", "/mobile", "/positions")) EngagementSync.run(this@MainActivity, bootstrap = true)
             }
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.

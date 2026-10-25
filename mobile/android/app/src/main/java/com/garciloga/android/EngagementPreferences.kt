@@ -9,9 +9,28 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.CalendarContract
+import org.json.JSONObject
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 object EngagementPreferences {
     fun prefs(c: Context) = c.getSharedPreferences("garciloga.engagement.preferences", Context.MODE_PRIVATE)
+    fun export(c: Context): JSONObject {
+        val p = prefs(c)
+        return JSONObject().put("goal", goal(c)).put("timeZone", p.getString("timeZone", ZoneId.systemDefault().id))
+            .put("dailyHour", p.getInt("dailyHour", 18)).put("dailyMinute", p.getInt("dailyMinute", 0))
+            .put("riskHour", p.getInt("riskHour", 21)).put("riskMinute", p.getInt("riskMinute", 0))
+            .put("enabled", p.getBoolean("enabled", false)).put("mutedUntil", p.getLong("mutedUntil", 0))
+    }
+    fun restore(c: Context, data: JSONObject) {
+        val pending = EngagementStore.objects(data.optJSONArray("journal")).lastOrNull { it.optString("kind") == "settings" && data.optJSONObject("journalConflicts")?.has(it.getString("id")) != true }
+        val settings = pending?.optJSONObject("body")?.optJSONObject("settings") ?: data.optJSONObject("account")?.optJSONObject("settings") ?: return
+        prefs(c).edit().putInt("goal", settings.optInt("goal", 1)).putString("timeZone", settings.optString("timeZone", ZoneId.systemDefault().id))
+            .putInt("dailyHour", settings.optInt("dailyHour", 18)).putInt("dailyMinute", settings.optInt("dailyMinute", 0))
+            .putInt("riskHour", settings.optInt("riskHour", 21)).putInt("riskMinute", settings.optInt("riskMinute", 0))
+            .putBoolean("enabled", settings.optBoolean("enabled")).putLong("mutedUntil", settings.optLong("mutedUntil")).apply()
+        reschedule(c)
+    }
     fun goal(c: Context) = prefs(c).getInt("goal", 1).coerceIn(1, 5)
     fun permitted(c: Context) = (Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
         c.getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
@@ -24,7 +43,7 @@ object EngagementPreferences {
         for ((kind, hour) in listOf("daily" to 18, "risk" to 21)) {
             val pending = pending(c, kind); alarms.cancel(pending)
             if (prefs(c).getBoolean("enabled", false) && permitted(c)) {
-                val at = EngagementPolicy.nextTime(prefs(c).getInt(kind + "Hour", hour), prefs(c).getInt(kind + "Minute", 0))
+                val at = EngagementPolicy.nextTime(prefs(c).getInt(kind + "Hour", hour), prefs(c).getInt(kind + "Minute", 0), ZonedDateTime.now(try { ZoneId.of(prefs(c).getString("timeZone", ZoneId.systemDefault().id)) } catch (_: Exception) { ZoneId.systemDefault() }))
                 alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
             }
         }

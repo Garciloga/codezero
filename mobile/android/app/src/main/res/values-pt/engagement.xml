@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="eng_title">Estudo offline e lembretes</string>
-    <string name="eng_privacy">Baixe as lições disponíveis do seu cargo pessoal. Elas são criptografadas neste telefone e expiram após 7 dias. O widget mostra sua sequência de estudo, meta e próxima lição. As entregas são validadas ao reconectar; estudar aqui não certifica automaticamente uma competência.</string>
+    <string name="eng_privacy">Lições, rascunhos, sequência, meta e reflexões permanecem na sua conta sem expirar. São sincronizados ao conectar e criptografados neste telefone. Inclui rotas pessoais e empresariais autorizadas. A permissão de calendário é separada; estudar não certifica automaticamente competências.</string>
     <string name="eng_working">Verificando conexão e conta…</string>
     <string name="eng_synced">Sincronizado</string>
     <string name="eng_network_error">Não foi possível conectar ou seu cargo não está disponível. Suas entregas continuam pendentes.</string>
@@ -15,9 +15,9 @@
     <string name="eng_review">Ver minha resposta salva</string>
     <string name="eng_discard">Descartar entrega</string>
     <string name="eng_discard_confirm">Descartar esta entrega local? O trabalho já salvo no servidor será mantido.</string>
-    <string name="eng_delete">Excluir downloads e dados locais</string>
-    <string name="eng_delete_confirm">Isso excluirá downloads, respostas pendentes e a sequência local deste telefone. Continuar?</string>
-    <string name="eng_empty">Não há downloads válidos. Entre e salve um cargo em Minha rota; depois baixe com conexão.</string>
+    <string name="eng_delete">Remover apenas downloads</string>
+    <string name="eng_delete_confirm">Os materiais baixados serão removidos deste telefone. Rascunhos, reflexões e dados da conta serão mantidos.</string>
+    <string name="eng_empty">Entre para recuperar sua conta e continuar de onde parou. Baixe os materiais autorizados para estudar offline.</string>
     <string name="eng_preferences">Preferências de lembretes</string>
     <string name="eng_enable">Ativar notificações e lembretes</string>
     <string name="eng_daily_time">Configurar horário da meta diária</string>
@@ -35,10 +35,19 @@
     <string name="eng_save">Salvar para sincronizar</string>
     <string name="eng_save_error">Não foi possível salvar. Verifique o espaço e a validade do download.</string>
     <string name="eng_channel">Lembretes de aprendizagem</string>
-    <string name="eng_question">Em 30 segundos: que evidência você verificaria antes de prometer um resultado? Responda aqui. A reflexão é salva localmente, sem nota.</string>
+    <string name="eng_question">Em 30 segundos: que evidência verificaria antes de prometer um resultado? Sua resposta fica na conta, sem nota.</string>
     <string name="eng_reply">Responder · 30 s</string>
     <string name="eng_risk_notice">Sua sequência de estudo está em risco. Complete a meta de hoje.</string>
     <string name="eng_calendar_notice">Você tem um evento em aproximadamente 1 hora. Revise por 2 minutos.</string>
     <string name="eng_daily_notice">Continue aprendendo e alcance sua meta diária.</string>
     <string name="eng_widget_stats">%1$d dias · Hoje %2$d/%3$d</string>
+    <string name="eng_account_conflict">Sua conta possui uma versão mais recente. Ambas as respostas são preservadas. Use a versão da conta ou aplique suas mudanças após revisá-las.</string>
+    <string name="eng_use_account">Usar versão da conta</string>
+    <string name="eng_use_local">Aplicar minhas mudanças</string>
+    <string name="eng_reflections">Minhas reflexões salvas</string>
+    <string name="eng_more">Ver anteriores</string>
+    <string name="eng_resume">Continuar de onde parei</string>
+    <string name="eng_save_draft">Salvar rascunho</string>
+    <string name="eng_mark_read">Marcar como lida</string>
+    <string name="eng_notification_permission">Permitir notificações neste telefone</string>
 </resources>

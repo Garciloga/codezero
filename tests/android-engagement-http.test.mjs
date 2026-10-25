@@ -11,7 +11,9 @@ const program=POSITION_PROGRAMS.customer_success;
 const state=()=>active?{session:{user:{id:account},profile},position:program.key,submissions,completed:new Set(),progress:{[program.key]:{passed:new Set(),projects:new Set()}}}:null;
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 globalThis.__androidHttp={...domain,positionState:async()=>state(),positionProgram:key=>key===program.key?program:null,
- roleTrainingEnabled:()=>true,roleTrainingSession:async()=>active?{user:{id:account}}:null,
+ mobileToolboxPaused:()=>false,workspaceUser:async()=>active?{user:{id:account},supabase:{rpc:async()=>({data:{revision:0,settings:{},days:{},microAnswers:[],checkpoints:[]},error:null})}}:null,
+ engagementBundle:async()=>({accountId:account,scopes:[{organizationId:null,name:'Personal'}],lessons:domain.downloadableLessons(program,{passed:new Set(),projects:new Set(),completed:new Set(),attempted:new Set(),pendingReview:new Set(),entitled:true},'es',{}),position:program.key}),
+ positionDownload:async()=>({state:state(),program,lessons:domain.downloadableLessons(program,{passed:new Set(),projects:new Set(),completed:new Set(),attempted:new Set(),pendingReview:new Set(),entitled:true},'es',Object.fromEntries(submissions.map(s=>[s.key,s.id])))}),
  hasCustomerSuccessCourse:p=>p.plan_name==='pro',createAdminSupabase:()=>({rpc:async(name,args)=>{received.push({name,args});return {data:'saved',error:null}}}),reply,
  mobileJson:async req=>{
   if(req.headers.get('origin')!=='https://garciloga.test')return {error:reply({error:'INVALID_ORIGIN'},403)};

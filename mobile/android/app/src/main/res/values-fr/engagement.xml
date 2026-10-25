@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="eng_title">Étude hors connexion et rappels</string>
-    <string name="eng_privacy">Téléchargez les leçons disponibles pour votre poste personnel. Elles sont chiffrées sur ce téléphone et expirent après 7 jours. Le widget affiche votre série de jours, votre objectif et la prochaine leçon. Les travaux sont validés au retour de la connexion ; étudier ici ne certifie pas automatiquement une compétence.</string>
+    <string name="eng_privacy">Leçons, brouillons, série, objectif et réflexions restent dans votre compte sans expiration. Ils se synchronisent à la connexion et sont chiffrés sur ce téléphone. Les parcours personnels et professionnels autorisés sont inclus. Le calendrier exige une autorisation distincte ; étudier ne certifie pas automatiquement une compétence.</string>
     <string name="eng_working">Vérification de la connexion et du compte…</string>
     <string name="eng_synced">Synchronisé</string>
     <string name="eng_network_error">Connexion ou poste enregistré indisponible. Vos travaux restent en attente.</string>
@@ -15,9 +15,9 @@
     <string name="eng_review">Voir ma réponse conservée</string>
     <string name="eng_discard">Supprimer cet envoi</string>
     <string name="eng_discard_confirm">Supprimer cet envoi local ? Le travail déjà enregistré sur le serveur reste conservé.</string>
-    <string name="eng_delete">Supprimer les téléchargements et les données locales</string>
-    <string name="eng_delete_confirm">Les téléchargements, les réponses en attente et la série locale de ce téléphone seront supprimés. Continuer ?</string>
-    <string name="eng_empty">Aucun téléchargement valide. Connectez-vous et enregistrez un poste dans Mon parcours, puis téléchargez avec une connexion.</string>
+    <string name="eng_delete">Supprimer uniquement les téléchargements</string>
+    <string name="eng_delete_confirm">Les documents téléchargés seront supprimés de ce téléphone. Brouillons, réflexions et données du compte sont conservés.</string>
+    <string name="eng_empty">Connectez-vous pour retrouver votre compte et reprendre votre travail. Téléchargez les documents autorisés pour étudier hors connexion.</string>
     <string name="eng_preferences">Préférences des rappels</string>
     <string name="eng_enable">Activer les notifications et les rappels</string>
     <string name="eng_daily_time">Configurer l’heure de l’objectif quotidien</string>
@@ -35,10 +35,19 @@
     <string name="eng_save">Enregistrer pour synchroniser</string>
     <string name="eng_save_error">Enregistrement impossible. Vérifiez l’espace disponible et la validité du téléchargement.</string>
     <string name="eng_channel">Rappels d’apprentissage</string>
-    <string name="eng_question">En 30 secondes : quelle preuve vérifieriez-vous avant de promettre un résultat ? Répondez ici. Cette réflexion est conservée localement, sans note.</string>
+    <string name="eng_question">En 30 secondes : quelle preuve vérifieriez-vous avant de promettre un résultat ? Votre réponse est conservée dans votre compte, sans note.</string>
     <string name="eng_reply">Répondre · 30 s</string>
     <string name="eng_risk_notice">Votre série d’étude est en danger. Atteignez votre objectif du jour.</string>
     <string name="eng_calendar_notice">Vous avez un événement dans environ 1 heure. Révisez pendant 2 minutes.</string>
     <string name="eng_daily_notice">Poursuivez votre apprentissage et atteignez votre objectif quotidien.</string>
     <string name="eng_widget_stats">%1$d jours · Aujourd’hui %2$d/%3$d</string>
+    <string name="eng_account_conflict">Votre compte possède une version plus récente. Les deux réponses sont conservées. Utilisez la version du compte ou appliquez vos changements après vérification.</string>
+    <string name="eng_use_account">Utiliser la version du compte</string>
+    <string name="eng_use_local">Appliquer mes changements</string>
+    <string name="eng_reflections">Mes réflexions enregistrées</string>
+    <string name="eng_more">Voir les précédentes</string>
+    <string name="eng_resume">Reprendre mon travail</string>
+    <string name="eng_save_draft">Enregistrer le brouillon</string>
+    <string name="eng_mark_read">Marquer comme lue</string>
+    <string name="eng_notification_permission">Autoriser les notifications sur ce téléphone</string>
 </resources>

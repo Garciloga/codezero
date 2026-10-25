@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="eng_title">Offline study and reminders</string>
-    <string name="eng_privacy">Download the available lessons for your personal role. They are encrypted on this phone and expire after 7 days. The widget shows your study streak, goal and next lesson. Submissions are validated when connected; offline study does not automatically certify a competency.</string>
+    <string name="eng_privacy">Lessons, drafts, streak, goal and reflections stay in your account without expiry. They sync when connected and are encrypted on this phone. Authorized personal and company routes are included. Calendar permission is requested separately; study does not automatically certify competency.</string>
     <string name="eng_working">Checking connection and account…</string>
     <string name="eng_synced">Synced</string>
     <string name="eng_network_error">Connection or saved role unavailable. Your submissions remain pending.</string>
@@ -15,9 +15,9 @@
     <string name="eng_review">View my saved answer</string>
     <string name="eng_discard">Discard submission</string>
     <string name="eng_discard_confirm">Discard this local submission? Work already on the server will remain.</string>
-    <string name="eng_delete">Delete downloads and local data</string>
-    <string name="eng_delete_confirm">This removes downloads, pending answers and the local study streak on this phone. Continue?</string>
-    <string name="eng_empty">No current downloads. Sign in and save a role in My path, then download while connected.</string>
+    <string name="eng_delete">Remove downloads only</string>
+    <string name="eng_delete_confirm">Downloaded materials will be removed from this phone. Drafts, reflections and account data are kept.</string>
+    <string name="eng_empty">Sign in to restore your account and continue where you left off. Download authorized materials to study offline.</string>
     <string name="eng_preferences">Reminder preferences</string>
     <string name="eng_enable">Enable notifications and reminders</string>
     <string name="eng_daily_time">Set daily goal reminder time</string>
@@ -35,10 +35,19 @@
     <string name="eng_save">Save for sync</string>
     <string name="eng_save_error">Could not save. Check storage space and download expiry.</string>
     <string name="eng_channel">Learning reminders</string>
-    <string name="eng_question">In 30 seconds: what evidence would you check before promising a result? Reply here. Saved as a local reflection, without a grade.</string>
+    <string name="eng_question">In 30 seconds: what evidence would you check before promising a result? Your answer is kept in your account, without a grade.</string>
     <string name="eng_reply">Reply · 30 s</string>
     <string name="eng_risk_notice">Your study streak is at risk. Complete today’s goal.</string>
     <string name="eng_calendar_notice">You have an event in about 1 hour. Review for 2 minutes.</string>
     <string name="eng_daily_notice">Continue learning and reach your daily goal.</string>
     <string name="eng_widget_stats">%1$d days · Today %2$d/%3$d</string>
+    <string name="eng_account_conflict">Your account has a newer version. Both responses are kept. Use the account version or apply your changes after reviewing them.</string>
+    <string name="eng_use_account">Use my account version</string>
+    <string name="eng_use_local">Apply my changes</string>
+    <string name="eng_reflections">My saved reflections</string>
+    <string name="eng_more">View earlier entries</string>
+    <string name="eng_resume">Continue where I left off</string>
+    <string name="eng_save_draft">Save draft</string>
+    <string name="eng_mark_read">Mark as read</string>
+    <string name="eng_notification_permission">Allow notifications on this phone</string>
 </resources>
