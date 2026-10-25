@@ -14,3 +14,4 @@ export default function JobSearch(){return <LocalizedContent><main className="wr
   <section className="card public-section"><h2>Tu búsqueda es personal</h2><p>El módulo sirve para organizar tus propios procesos. No envía postulaciones automáticamente ni garantiza entrevistas, contratación o ingresos. El acceso de un equipo a sus competencias no concede acceso a tus registros personales de búsqueda.</p><p>Los datos de ofertas y estimaciones se deben verificar con la empresa antes de tomar decisiones.</p></section>
   <section className="public-close"><h2>Aprende para el puesto al que quieres llegar.</h2><Link prefetch={false} className="btn accent" href="/programas">Explorar programas por puesto</Link></section>
 </main></LocalizedContent>;}
+

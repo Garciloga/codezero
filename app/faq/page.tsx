@@ -8,6 +8,9 @@ import {publicMetadata} from "../../lib/public-metadata";
 export async function generateMetadata(){return translatedMetadata(publicMetadata("Preguntas frecuentes","Resuelve tus dudas sobre programas, precios, suscripciones, idiomas y privacidad.","/faq"));}
 
 const faqs = [
+  {q: "¿Qué es Garciloga y para quién es?", a: "Garciloga es una Workforce Development & Skills Intelligence Suite: formación por puesto y desarrollo de competencias para personas y equipos. El catálogo público reúne Customer Success, Onboarding, Account Manager, Customer Support, Tech Support, Key Account Manager, Product Specialist, Project Manager y Managers y Team Leads."},
+  {q: "¿Qué cambia entre una cuenta individual y un equipo?", a: "Individualmente eliges tu ruta y revisas tu aprendizaje. En equipos, integrantes y responsables trabajan dentro de los permisos de su organización. El acceso depende del plan y las funciones habilitadas."},
+  {q: "¿Dónde veo lo nuevo y lo que aún está en desarrollo?", a: "Novedades reúne mejoras publicadas. Próximamente explica los programas y herramientas en preparación. Un temario consultable o una muestra visual no habilitan por sí mismos compras ni certificaciones."},
   {
     q: "¿Necesito experiencia previa?",
     a: "No. Puedes comenzar con cualquiera de los programas publicados por puesto, como Customer Success, Soporte u Onboarding. Programación e integraciones son una ruta técnica opcional.",
@@ -54,7 +57,7 @@ const faqs = [
   },
   {
     q: "¿La aplicación Android ya está en una tienda?",
-    a: "No se anuncia distribución comercial en Google Play. Existe una versión de pruebas privadas de Android; iOS sigue en preparación. La experiencia web puede utilizarse en dispositivos móviles compatibles.",
+    a: "La APK Android 1.2.0 aprobada está disponible mediante descarga directa en /descargas. Todavía no hay publicación en Google Play ni App Store. La experiencia web puede utilizarse en dispositivos móviles compatibles.",
   },
   {
     q: "¿Dónde puedo pedir soporte o ejercer derechos de privacidad?",
@@ -96,4 +99,5 @@ export default async function FAQPage() {
     </main></LocalizedContent><PublicFooter/></div>
   );
 }
+
 
