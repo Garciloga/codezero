@@ -1,27 +1,118 @@
-/* Reuse approved Executive tokens and the subtle glass layer from #230. */
-:root{--support-gap:16px;--support-size:52px;--support-layer:130}
-.gx-support{color:var(--vivo-text);font-family:var(--fuente-cuerpo)}
-.gx-support-trigger{position:fixed;z-index:var(--support-layer);right:max(var(--support-gap),env(safe-area-inset-right,0px));bottom:calc(var(--support-gap) + max(var(--support-dock-height,0px),env(safe-area-inset-bottom,0px)));width:var(--support-size);height:var(--support-size);display:grid;place-items:center;border:1px solid #ffffff40;border-radius:50%;background:var(--ds-green-600,#09634d);color:#fff;box-shadow:var(--ds-elevation-3);cursor:pointer;transition:transform var(--ds-fast) var(--ds-ease)}
-.gx-support-trigger[hidden]{display:none}
-.gx-support-trigger:hover{transform:translateY(-2px)}
-.gx-support-trigger:active{transform:scale(.96)}
-.gx-support :is(button,a):focus-visible{outline:3px solid var(--ds-focus);outline-offset:3px}
-.gx-support-panel{position:fixed;inset:auto max(var(--support-gap),env(safe-area-inset-right,0px)) calc(var(--support-gap) + max(var(--support-dock-height,0px),env(safe-area-inset-bottom,0px))) auto;margin:0;padding:var(--ds-space-4);box-sizing:border-box;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - var(--support-dock-height,0px) - 40px);overflow:auto;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg);background:var(--vivo-surface);color:var(--vivo-text);box-shadow:var(--ds-elevation-4)}
-.gx-support-panel::backdrop{background:#04100b55}
-.gx-support-panel header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.gx-support-panel h2{font-size:1.25rem;margin:0}
-.gx-support-close{min-width:44px;min-height:44px;border:0;border-radius:var(--ds-radius-sm);background:transparent;color:inherit;font:inherit;font-size:1.75rem;cursor:pointer}
-.gx-support-panel nav{display:grid;gap:8px;margin-top:12px}
-.gx-support-panel nav :is(a,p){display:block;margin:0;padding:12px;border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-md);overflow-wrap:anywhere;line-height:1.5}
-.gx-support-panel nav a{min-height:44px;box-sizing:border-box;color:var(--vivo-text);text-decoration:underline;text-underline-offset:3px}
-.gx-support-panel small{display:block;color:var(--vivo-muted);font-size:.875rem}
-/* Reserve scrollable room only on phones/tablets. On desktop the
-   support launcher is fixed and document-level padding adds an artificial
-   84px tail after the app shell, making the sidebar end above the viewport. */
-@media (max-width:900px){
- body:has(.gx-support){padding-bottom:calc(var(--support-size) + 2 * var(--support-gap))}
+/* Garciloga 360° · help center: compact, legible and theme-aware.
+   Mobile dialogs stay above the bottom dock; no artificial page-height padding. */
+:root {--support-gap:16px;--support-size:52px;--support-layer:130}
+.gx-support {font-family:var(--fuente-cuerpo,var(--font-ui,system-ui));color:var(--vivo-text)}
+.gx-support-trigger {
+  position:fixed;z-index:var(--support-layer);
+  right:max(var(--support-gap),env(safe-area-inset-right,0px));
+  bottom:calc(var(--support-gap) + max(var(--support-dock-height,0px),env(safe-area-inset-bottom,0px)));
+  width:var(--support-size);height:var(--support-size);
+  display:grid;place-items:center;border:1px solid #ffffff45;
+  border-radius:18px;background:var(--vivo-primary,#075f48);color:#fff;
+  box-shadow:0 8px 28px #062b2050;cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease;
 }
-@supports(backdrop-filter:blur(1px)){.gx-support-panel{background:color-mix(in srgb,var(--vivo-surface) 96%,transparent);backdrop-filter:blur(var(--gx-glass-blur,6px))}}
-@media(prefers-reduced-motion:reduce){.gx-support-trigger{transition:none;transform:none}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.gx-support-panel{background:var(--vivo-surface);backdrop-filter:none}.gx-support-trigger{box-shadow:none}}
-@media print{.gx-support{display:none}body:has(.gx-support){padding-bottom:0}}
+.gx-support-trigger svg {width:25px;height:25px}
+.gx-support-trigger[hidden] {display:none}
+.gx-support-trigger:hover {transform:translateY(-2px);box-shadow:0 12px 34px #062b2060}
+.gx-support-trigger:active {transform:scale(.97)}
+.gx-support :is(button,a):focus-visible {outline:3px solid var(--ds-focus,#29bd89);outline-offset:3px}
+.gx-support-panel {
+  position:fixed;inset:auto max(var(--support-gap),env(safe-area-inset-right,0px))
+    calc(var(--support-gap) + max(var(--support-dock-height,0px),env(safe-area-inset-bottom,0px))) auto;
+  box-sizing:border-box;margin:0;padding:22px;
+  width:min(410px,calc(100vw - 32px));
+  max-height:calc(100dvh - var(--support-dock-height,0px) - 40px);
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  border:1px solid color-mix(in srgb,var(--vivo-text) 14%,transparent);
+  border-radius:24px;background:var(--vivo-surface,#fff);
+  color:var(--vivo-text,#102a22);
+  box-shadow:0 24px 70px #00190f3d;
+  line-height:1.4;text-align:left;
+}
+.gx-support-panel::backdrop {background:rgba(2,18,12,.52)}
+.gx-support-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gx-support-brand {display:flex;align-items:center;gap:12px;min-width:0}
+.gx-support-brand-icon {
+  width:44px;height:44px;flex:none;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--vivo-primary) 12%,var(--vivo-surface));
+  color:var(--vivo-primary);border-radius:14px;
+}
+.gx-support-eyebrow {margin:0 0 2px;color:var(--vivo-muted);font:700 10px/1.3 var(--fuente-cuerpo,inherit);letter-spacing:.12em}
+.gx-support-panel h2 {margin:0;font-family:var(--fuente-cuerpo,inherit);font-size:clamp(19px,5vw,23px);font-weight:750;line-height:1.18;letter-spacing:-.035em}
+.gx-support-close {
+  flex:none;display:grid;place-items:center;width:42px;height:42px;
+  border:1px solid color-mix(in srgb,var(--vivo-text) 13%,transparent);
+  background:color-mix(in srgb,var(--vivo-text) 4%,var(--vivo-surface));
+  color:var(--vivo-text);border-radius:13px;
+  font:400 27px/1 var(--fuente-cuerpo,inherit);cursor:pointer;
+}
+.gx-support-intro {margin:14px 0 18px;font-size:14px;line-height:1.5;color:var(--vivo-muted)}
+.gx-support-panel nav {display:block}
+.gx-support-main-actions {display:grid;gap:9px}
+.gx-support-action {
+  display:grid;grid-template-columns:40px minmax(0,1fr) 18px;
+  gap:11px;align-items:center;box-sizing:border-box;min-height:70px;padding:12px;
+  border:1px solid color-mix(in srgb,var(--vivo-text) 12%,transparent);
+  border-radius:16px;background:color-mix(in srgb,var(--vivo-text) 2%,var(--vivo-surface));
+  color:var(--vivo-text);text-decoration:none;transition:border-color .15s ease,background .15s ease,transform .15s ease;
+}
+.gx-support-action-primary {
+  border-color:color-mix(in srgb,var(--vivo-primary) 30%,transparent);
+  background:color-mix(in srgb,var(--vivo-primary) 9%,var(--vivo-surface));
+}
+.gx-support-action-icon {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--vivo-primary) 13%,var(--vivo-surface));color:var(--vivo-primary)}
+.gx-support-action-copy {display:grid;gap:4px;min-width:0}
+.gx-support-action strong {font-size:14px;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+.gx-support-action small {font-size:12px;line-height:1.35;color:var(--vivo-muted);font-weight:450}
+.gx-support-action-arrow {font-size:18px;color:var(--vivo-primary);font-weight:650}
+.gx-support-section-label {margin:20px 0 9px;font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--vivo-muted)}
+.gx-support-channels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gx-support-channel {
+  display:flex;flex-direction:column;gap:9px;align-items:flex-start;box-sizing:border-box;
+  min-width:0;min-height:104px;margin:0;padding:13px;
+  border:1px solid color-mix(in srgb,var(--vivo-text) 12%,transparent);
+  border-radius:16px;background:var(--vivo-surface);
+  color:var(--vivo-text);text-decoration:none;
+  transition:border-color .15s ease,background .15s ease;
+}
+.gx-support-channel-icon {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--vivo-primary) 11%,var(--vivo-surface));color:var(--vivo-primary)}
+.gx-support-channel-icon svg {width:18px;height:18px}
+.gx-support-channel > span:last-child {display:grid;gap:4px;width:100%;min-width:0}
+.gx-support-channel strong {font-size:12px;line-height:1.25;font-weight:750}
+.gx-support-channel small {font-size:11px;line-height:1.35;color:var(--vivo-muted)}
+.gx-support-email {display:block;overflow-wrap:anywhere;word-break:break-word}
+.gx-support-login {margin:0;padding:8px 12px;font-size:12px;color:var(--vivo-muted)}
+.gx-support-unavailable {opacity:.65}
+.gx-support-footnote {margin:16px 2px 0;font-size:11px;line-height:1.5;color:var(--vivo-muted)}
+@media(hover:hover) and (pointer:fine) {
+  .gx-support-action:hover,.gx-support-channel:hover {border-color:var(--vivo-primary);background:color-mix(in srgb,var(--vivo-primary) 7%,var(--vivo-surface))}
+  .gx-support-action:hover {transform:translateY(-1px)}
+}
+@media(max-width:900px) {
+  .gx-support-panel {max-height:calc(100dvh - var(--support-dock-height,0px) - max(48px,env(safe-area-inset-top,0px) + 28px))}
+}
+@media(max-width:480px) {
+  .gx-support-panel {
+    right:10px;bottom:calc(8px + max(var(--support-dock-height,0px),env(safe-area-inset-bottom,0px)));
+    width:calc(100vw - 20px);padding:18px;border-radius:21px;
+  }
+  .gx-support-channels {gap:8px}
+  .gx-support-channel {padding:11px;min-height:103px}
+}
+@media(max-width:350px) {
+  .gx-support-panel {padding:15px}
+  .gx-support-action {grid-template-columns:36px minmax(0,1fr) 16px;gap:8px}
+  .gx-support-action-icon {width:36px;height:36px}
+  .gx-support-channel {padding:9px}
+  .gx-support-channel strong {font-size:11px}
+  .gx-support-email {font-size:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .gx-support-trigger,.gx-support-action,.gx-support-channel {transition:none;transform:none}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+  .gx-support-panel {background:var(--vivo-surface);backdrop-filter:none;border-color:currentColor}
+  .gx-support-trigger {box-shadow:none}
+}
+@media print {.gx-support {display:none}}
