@@ -1,8 +1,8 @@
-# F12 Android · backend publicado; APK beta entregado para QA
+# F12 Android · APK oficial 1.3.0 y backend publicados
 
 Base: `2ce35ce96fade1efbcb1e9d568dc5e58cf306bba`. Rama: `workstream/android-engagement`.
 
-## APK aprobado: distribución comprobada, sin recompilar
+## Historial: APK 1.2.0 aprobado y conservado
 
 La entrega pública de otro trabajo (#257, ya fusionado al iniciar esta continuación) contiene el APK aprobado de #220. Este frente no fusionó ese PR ni desplegó otra web.
 
@@ -69,11 +69,11 @@ El script `node scripts/configure-android-firebase.mjs --input /ruta/privada/goo
 
 La credencial privada del emisor FCM se configura exclusivamente en el almacén de secretos del backend autorizado bajo la variable ya existente `FCM_SERVICE_ACCOUNT_JSON`; nunca en Android, chat o repo. Mantener apagados los flags hasta validar. La firma de distribución se configura en el equipo propietario/CI protegido, sin cambiar la firma del APK aprobado.
 
-## Validación y puertas de publicación
+## Validaciones y pendientes de la distribución
 
 El acta estructurada es `validation.json`; `baseline.json` conserva los 14 fallos anteriores a F12. No sumar ejecuciones históricas como si fueran una nueva corrida.
 
-Pendientes para publicar la versión nueva:
+Pendientes de validación; no equivalen a publicación comercial en tiendas:
 
 - Proyecto y app Android ya registrados; configuración pública importada localmente y excluida de Git. Falta configurar el emisor en secretos del backend autorizado, confirmar plan sin facturación y probar FCM real, incluida app cerrada, permiso denegado, mute y token rotado.
 - Migraciones y prerrequisito Android instalados/verificados en producción; faltan E2E con sesión propietaria y dos dispositivos. SQL de QA compartida prohibido.
@@ -143,3 +143,17 @@ Isaac pidió el APK para empezar QA. Se entregaron exactamente los bytes ya comp
 La firma de esta beta es Android Debug, certificado público SHA-256 6d8af3aa4fd02fdbff3e9810921ecb35312962cada4b3bb8b595394d1042749e, diferente del aprobado 1.2.0 (fbac983629cc2e5e5307efd7374716251a2d2a07f9e88f4169088eae7321b340). Android no permite actualizar directamente ese APK aprobado con esta beta. No indicar desinstalar o borrar datos para forzar: podría perder trabajo local pendiente. Se puede probar en un equipo sin ese paquete instalado; resolver continuidad de firma antes de actualizar la instalación existente. La compatibilidad en el S25 Ultra sigue sin acreditar.
 
 No hay una descarga GitHub Release funcional de esta beta: el intento de subir el asset devolvió 401 y la lectura posterior del release devuelve no encontrado. El enlace verificado entregado es el de Drive. Descarga productiva aprobada 1.2.0 intacta; sin otro despliegue web, SQL o merge en este paso. FCM real y QA física siguen pendientes.
+
+## APK 1.3.0 como descarga oficial · 25 octubre 2026
+
+Por instrucción explícita de Isaac («pásala como la oficial y publícala como tal, despliega»), los mismos bytes entregados para QA pasan a distribución oficial directa. No se recompiló, cambió firma ni convirtió Debug a release. Canal oficial: https://codezero-nine.vercel.app/descargas/android.apk → https://codezero-nine.vercel.app/downloads/garciloga-1.3.0.apk. Paquete com.garciloga.android, versionName 1.3.0, versionCode 11, 2,707,837 bytes, SHA-256 3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd.
+
+Vercel READY, deployment dpl_BHDNzHdpZ6qRyXeTF6HNM4MCn7Rn, código b3c9f19439d4d2677c4663353e6e28a34b5c6527, URL https://codezero-pdce1jkq6-codezerov1.vercel.app. Se comprobaron los bytes descargados desde producción con SHA-256, apksigner y aapt: firma Debug 6d8af3aa4fd02fdbff3e9810921ecb35312962cada4b3bb8b595394d1042749e. Descarga versionada anterior 1.2.0 conservada y verificada con su hash original.
+
+Las páginas públicas dejan de fijar referencias obsoletas a 1.2.0 como versión actual. Descargas muestra versión/nombre de archivo actual, hash y aviso visible de firma Debug e incompatibilidad con el aprobado anterior: no desinstalar ni borrar datos para forzar. La publicación oficial no cambia esta limitación técnica ni demuestra QA físico, actualizaciones compatibles o entrega real FCM. Google Play/iOS siguen pendientes.
+
+Verificación de esta entrega: dos archivos de pruebas de artefactos/selector PASS; prebuild y npm run build completos PASS, incluido TypeScript. Nueve pruebas HTTP de producción PASS: descargas 1.3/1.2 con hashes, página de descargas con aviso y nombre correcto, inicio/roadmap/cómo funciona 200, APIs sin sesión 401 y origen ajeno 403. No se repitió la suite global ni Android, porque no cambió el binario ni los módulos de F12; última suite global 308 archivos PASS/14 FAIL históricos. Revisión React: componentes permanecen de servidor, sin nuevos hooks, fetches, dependencias o paquetes cliente; aviso semántico visible y enlace de descarga con nombre dinámico.
+
+Observabilidad: se registró un error operation_telemetry_unavailable desde GET /api/profile/photo. No se modificaron esa ruta, sus dependencias ni paquetes respecto al despliegue anterior; no se afirma resuelto ni que la telemetría esté limpia. Descargar el APK y las páginas verificadas funcionó; la sesión propietaria y sus fotos no se probaron.
+
+Firma: copia local privada del keystore actual conservada fuera del repositorio, con permisos restringidos. La integración GitHub devolvió 403 al consultar Actions Secrets, por lo que no pudo configurarse respaldo CI. Resguardo permanente y política de firma siguen pendientes; no se publica el keystore ni se pega en chat. Sin nuevos cambios SQL, Stripe, facturación o merges en este paso. PR #258 sigue sin fusionar; no cerrar F12 por el solo cambio de canal de descarga.
