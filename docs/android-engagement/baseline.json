@@ -1,0 +1,23 @@
+{
+  "baseCommit": "2ce35ce96fade1efbcb1e9d568dc5e58cf306bba",
+  "command": "npm test",
+  "testFiles": 313,
+  "passedFiles": 299,
+  "failedFiles": [
+    "tests/android-pr153-integration.test.mjs",
+    "tests/brand-polish.test.mjs",
+    "tests/desktop-readability-20261024.test.mjs",
+    "tests/downloads-support-evidence.test.mjs",
+    "tests/f6-mobile-shell.test.mjs",
+    "tests/internal-browser-contract.test.mjs",
+    "tests/internal-expanded-a11y-contract.test.mjs",
+    "tests/internal-qa-session-target-contract.test.mjs",
+    "tests/localization-quality.test.mjs",
+    "tests/mobile-nav-breathing.test.mjs",
+    "tests/mobile-toolkit-contract.test.mjs",
+    "tests/notification-email-qa-rollback.test.mjs",
+    "tests/public-editorial-refresh.test.mjs",
+    "tests/rv4-release-quality.test.mjs"
+  ],
+  "note": "Measured before F12 code changes; file-level counts from this runtime, not a count of individual assertions."
+}

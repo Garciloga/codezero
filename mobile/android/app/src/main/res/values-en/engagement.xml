@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eng_title">Offline study and reminders</string>
+    <string name="eng_privacy">Download the available lessons for your personal role. They are encrypted on this phone and expire after 7 days. The widget shows your study streak, goal and next lesson. Submissions are validated when connected; offline study does not automatically certify a competency.</string>
+    <string name="eng_working">Checking connection and account…</string>
+    <string name="eng_synced">Synced</string>
+    <string name="eng_network_error">Connection or saved role unavailable. Your submissions remain pending.</string>
+    <string name="eng_download">Download or update my lessons</string>
+    <string name="eng_storage">Storage used: %1$d KB · Pending submissions: %2$d</string>
+    <string name="eng_stats">Study streak: %1$d days · Today: %2$d/%3$d</string>
+    <string name="eng_sync">Sync now</string>
+    <string name="eng_pending">Pending</string>
+    <string name="eng_downloaded">Downloaded</string>
+    <string name="eng_conflict">Conflict: the lesson, role or server work changed. Your answer is kept and will not overwrite newer work. Review it, discard this submission and open the current lesson to prepare another.</string>
+    <string name="eng_review">View my saved answer</string>
+    <string name="eng_discard">Discard submission</string>
+    <string name="eng_discard_confirm">Discard this local submission? Work already on the server will remain.</string>
+    <string name="eng_delete">Delete downloads and local data</string>
+    <string name="eng_delete_confirm">This removes downloads, pending answers and the local study streak on this phone. Continue?</string>
+    <string name="eng_empty">No current downloads. Sign in and save a role in My path, then download while connected.</string>
+    <string name="eng_preferences">Reminder preferences</string>
+    <string name="eng_enable">Enable notifications and reminders</string>
+    <string name="eng_daily_time">Set daily goal reminder time</string>
+    <string name="eng_risk_time">Set streak at risk reminder time</string>
+    <string name="eng_goal">Daily goal: %1$d practices</string>
+    <string name="eng_goal_title">Practices per day</string>
+    <string name="eng_mute">Mute for 24 hours</string>
+    <string name="eng_unmute">Unmute</string>
+    <string name="eng_muted">Notifications muted for 24 hours.</string>
+    <string name="eng_calendar">Allow reminders based on my calendar</string>
+    <string name="eng_calendar_consent">With your explicit permission, Garciloga checks only upcoming event times on this phone to suggest a review. It does not read titles, attendees or descriptions, or send events to a server. Revoke consent here or in Android Settings.</string>
+    <string name="eng_allow">Allow</string>
+    <string name="eng_open_web">Back to Mobile Center</string>
+    <string name="eng_draft">Choose an answer for each exercise and write your deliverable (at least 120 characters).</string>
+    <string name="eng_save">Save for sync</string>
+    <string name="eng_save_error">Could not save. Check storage space and download expiry.</string>
+    <string name="eng_channel">Learning reminders</string>
+    <string name="eng_question">In 30 seconds: what evidence would you check before promising a result? Reply here. Saved as a local reflection, without a grade.</string>
+    <string name="eng_reply">Reply · 30 s</string>
+    <string name="eng_risk_notice">Your study streak is at risk. Complete today’s goal.</string>
+    <string name="eng_calendar_notice">You have an event in about 1 hour. Review for 2 minutes.</string>
+    <string name="eng_daily_notice">Continue learning and reach your daily goal.</string>
+    <string name="eng_widget_stats">%1$d days · Today %2$d/%3$d</string>
+</resources>

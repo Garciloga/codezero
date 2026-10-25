@@ -30,8 +30,9 @@ export function pushText(category:string){return {title:"Garciloga",body:isPushC
 
 export function fcmMessage(token:string,category:string,href:string){
  const t=pushText(category);
- return {message:{token,notification:t,data:{href:safeHref(href),category:isPushCategory(category)?category:"news"},
-  android:{priority:"NORMAL",notification:{channel_id:"garciloga_notices",visibility:"PRIVATE",tag:category}}}};
+ // Data-only: background notification payloads bypass onMessageReceived and therefore local mute/opt-out.
+ return {message:{token,data:{href:safeHref(href),category:isPushCategory(category)?category:"news",title:t.title,body:t.body},
+  android:{priority:"NORMAL"}}};
 }
 export function apnsPayload(category:string,href:string){
  const t=pushText(category);

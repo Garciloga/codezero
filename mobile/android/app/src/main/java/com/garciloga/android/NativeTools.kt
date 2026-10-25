@@ -75,6 +75,7 @@ class NativeTools(
         popup.menu.add(0, 2, 1, R.string.print_page).isEnabled = trustedPage() && !busy()
         popup.menu.add(0, 3, 2, R.string.share_app_title)
         popup.menu.add(0, 4, 3, R.string.open_downloads)
+        popup.menu.add(0, 6, 5, R.string.eng_title)
         popup.menu.add(0, 5, 4, R.string.keep_awake).apply {
             isCheckable = true
             isChecked = activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
@@ -86,6 +87,7 @@ class NativeTools(
                 3 -> share()
                 4 -> try { activity.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }
                     catch (_: ActivityNotFoundException) { message(R.string.download_unavailable) }
+                6 -> activity.startActivity(Intent(activity, EngagementActivity::class.java))
                 5 -> {
                     val enable = !it.isChecked
                     if (enable) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
