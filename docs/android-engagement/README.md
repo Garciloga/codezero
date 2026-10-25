@@ -61,7 +61,7 @@ No están en migraciones automáticas ni aplicados a Supabase. Hasta instalarlos
 
 ### Firebase sin facturación
 
-Isaac confirmó conectar el plugin oficial Firebase. El catálogo lo verifica instalado y ENABLED, pero sus herramientas y skills todavía no se exponen en esta sesión; se buscaron de nuevo sin encontrarlas. No hay proyecto creado ni acceso Google operativo comprobado desde este entorno. Cuando la sesión cargue la conexión propietaria: crear proyecto en Spark, no vincular cuenta de facturación, registrar `com.garciloga.android` y habilitar únicamente FCM necesario. No contratar Blaze, Functions, Storage ni Analytics para este frente.
+Isaac confirmó conectar el plugin oficial Firebase. En el reintento se verificaron Node 24.19.0, CLI oficial 15.34.1 y conexión al servidor oficial MCP por stdio con sus herramientas core. La CLI informa `No authorized accounts`: instalar el plugin no completó la autenticación de Google de este entorno. No hay proyecto creado ni facturación vinculada. Después de autorizar Google de forma privada en el mismo entorno: crear proyecto en Spark, no vincular cuenta de facturación, registrar `com.garciloga.android` y habilitar únicamente FCM necesario. No contratar Blaze, Functions, Storage ni Analytics para este frente.
 
 El script `node scripts/configure-android-firebase.mjs --input /ruta/privada/google-services.json --check` valida la configuración pública Android. Sin `--check` genera `mobile/android/fcm.local.properties`, ignorado por Git; Gradle reutiliza esas propiedades. Rechaza archivos de cuenta de servicio y no imprime valores. Las propiedades Gradle explícitas tienen prioridad.
 
@@ -89,3 +89,9 @@ No hay porcentaje ni ETA sin línea base de aceptación. Este frente no hizo mer
 - Suite completa repetida: **308 archivos PASS / 14 FAIL de 322**. Comparación automática con `baseline.json`: exactamente los mismos 14 archivos, cero nuevos. El criterio de suite existente completamente verde sigue pendiente.
 - detect-secrets 1.5.0: dos hallazgos revisados: literal ficticio `not-a-key` del test que rechaza credenciales privadas y SHA-256 público del APK local; hashes exactos en el allowlist existente, cero hallazgos sin revisar. El manifiesto de hashes fue validado estructuralmente y excluido del escaneo de sus propios hashes.
 - Sin build web integral nuevo, CI certificado, teléfono físico, FCM real, proyecto Firebase creado, SQL remoto o despliegue. Firebase figura instalado/habilitado, pero sus herramientas no están cargadas en esta sesión. Detalles estructurados en `validation.json`; protocolo físico en `qa-s25-ultra.md`.
+
+## Reintento Firebase · 25 octubre 2026
+
+CLI oficial 15.34.1 verificada; MCP conectado y tools/list devuelve herramientas oficiales de proyectos/aplicaciones. Se resolvieron rutas de caché/logs de solo lectura usando ubicaciones de tarea en /tmp, sin cambiar HOME ni editar configuración global del agente. No se invocó create_project, create_app, deploy o una API de facturación.
+
+Bloqueo actual comprobado: `login:list` devuelve `No authorized accounts`; no hay secretos ni identidad Google configurados en este entorno. Falta autenticación privada. Nunca solicitar códigos OAuth, tokens, claves privadas o contraseñas por el chat. No se volvió a ejecutar la suite: este reintento no cambia código de producto.

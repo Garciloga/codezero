@@ -145,5 +145,14 @@
     "note": "Literal not-a-key sentinel in rejection test and public SHA-256 of the generated development APK. Hash-only allowlist structurally validated and excluded."
   },
   "firebasePluginInstalled": true,
-  "firebaseToolsAvailableInSession": false
+  "firebaseToolsAvailableInSession": true,
+  "firebaseRetry": {
+    "cliVersion": "15.34.1",
+    "nodeVersion": "24.19.0",
+    "officialMcpConnection": "PASS: stdio initialize and tools/list",
+    "googleAuthentication": "No authorized accounts",
+    "projectCreated": false,
+    "billingLinked": false,
+    "productCodeChanged": false
+  }
 }
