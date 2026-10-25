@@ -30,7 +30,7 @@ export default async function ProgramsIndex(){
  <p className="program-beta-notice" role="note">{curriculumCopy[locale].languageBeta}</p>
  {publicDiagnosticEnabled()&&<p className="program-diagnostic-link"><Link href="/diagnostico">¿No sabes por dónde empezar? Consulta el diagnóstico inicial disponible.</Link></p>}
  <PublicProgramExplorer programs={programs} locale={locale}/>
- <section className="editorial-section"><div className="editorial-heading"><h2>Los nueve programas, con sus contenidos reales</h2><p>Los niveles, lecciones, exámenes y proyectos se cuentan directamente desde el currículo del repositorio, no desde cifras de marketing.</p></div>
+ <section className="editorial-section"><div className="editorial-heading"><h2>Los nueve programas, con sus contenidos reales</h2><p>Consulta los niveles, lecciones y proyectos del temario de cada puesto. Las actividades disponibles se muestran en tu cuenta según la ruta y el plan.</p></div>
  <div className="editorial-program-grid">{published.map(entry=>{const p=POSITION_PROGRAMS[entry.key],n=positionProgramTotals(p),guide=PUBLIC_PROGRAM_GUIDE[entry.key];return <article className="card editorial-program" key={entry.key}>
  <p className="public-eyebrow">{guide.area}</p><h3>{entry.title}</h3><p>{guide.goal}</p><div className="editorial-stat-row"><span><strong>{n.levels}</strong> niveles</span><span><strong>{n.lessons}</strong> lecciones</span><span><strong>{n.projects}</strong> proyectos</span></div>
  <h4>Aprenderás sobre</h4><ul>{guide.topics.map(topic=><li key={topic}>{topic}</li>)}</ul>
@@ -42,3 +42,4 @@ export default async function ProgramsIndex(){
  <section className="card editorial-callout"><h2>¿Listo para comenzar a explorar?</h2><p>La cuenta Free permite conocer Garciloga con los límites vigentes. Una inscripción no garantiza la disponibilidad inmediata de todas las actividades de todos los temarios.</p><div className="public-actions"><Link className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link className="btn secondary" href="/roadmap">Ver próximas rutas</Link></div></section>
  <ProductOverview/></main></LocalizedContent>;
 }
+

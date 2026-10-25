@@ -60,7 +60,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
         </div>
       </div>
 
-      <section className="card"><h2>Guía para responsables de equipos</h2><p>Asignación desde el perfil, competencias, proyectos y preguntas frecuentes con procedimiento ilustrado.</p><Link className="btn secondary" href="/guides/companies">Abrir guía para empresas</Link></section>
+      <section className="card"><h2>Garciloga en Android</h2><p>Descarga la APK 1.2.0 aprobada desde el canal oficial. Si ya la tienes instalada, el contenido web conectado recibe las actualizaciones de la plataforma al recargar. Google Play e iOS siguen pendientes.</p><Link className="btn secondary" href="/descargas">Descargas e instrucciones</Link></section><section className="card"><h2>Guía para responsables de equipos</h2><p>Asignación desde el perfil, competencias, proyectos y preguntas frecuentes con procedimiento ilustrado.</p><Link className="btn secondary" href="/guides/companies">Abrir guía para empresas</Link></section>
 
       <section className="card">
         <form action="/help" method="get" style={{display:"flex",gap:10,flexWrap:"wrap"}}>
@@ -148,5 +148,6 @@ export default async function HelpPage({ searchParams }: PageProps) {
     </main><footer className="public-footer"><Link href="/news">Novedades</Link> · <Link href="/privacy">Privacidad</Link></footer></div></LocalizedContent>
   );
 }
+
 
 

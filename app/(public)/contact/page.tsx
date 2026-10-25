@@ -54,7 +54,8 @@ export default async function ContactPage({ searchParams }: {
           <Link prefetch={false} className="btn" href="/help/tickets">Crear ticket</Link>
         </article>
       </section>
-      <p className="muted">Para crear y consultar tickets necesitas iniciar sesión en Garciloga.</p>
+      <p className="muted">Para crear y consultar tickets necesitas iniciar sesión en Garciloga. Incluye el apartado afectado, tu versión de la app y los pasos para reproducir el problema; evita enviar contraseñas o datos de pago.</p>
     </main></LocalizedContent>
   );
 }
+

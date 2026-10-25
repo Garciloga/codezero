@@ -9,3 +9,4 @@ export async function GET() {
   response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
+
