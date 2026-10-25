@@ -64,3 +64,14 @@ La pantalla nueva usa opción B (verde pizarrón, coral y controles redondos), t
 - Suite existente completamente verde y build integral, según el acta de validación. `baseline.json` documenta los 14 archivos fallidos antes de F12; no se arreglaron otros frentes ni se escondieron fallos.
 
 No hay línea base de tareas aceptadas para calcular un porcentaje F12 ni una ETA. Ningún cambio de este frente está fusionado o publicado en producción. No se tocaron Stripe Live, cobros, SQL remoto, claves de firma ni PR #76.
+
+## Acta de validación · 25 octubre 2026
+
+- Android, JDK 17 / Gradle 8.13 / SDK y build-tools 36: `:app:lintDebug :app:assembleDebug :app:testDebugUnitTest` **BUILD SUCCESSFUL**. 6/6 pruebas JUnit/Robolectric PASS, incluidas denegación, consentimiento, consulta mínima de calendario y deduplicación. Lint: **0 errores**, 25 advertencias. Se corrigieron la guarda API de insets y los textos PT/FR que exigía el cliente existente, sin suprimir errores.
+- APK 1.3.0/code11 generado solo para validación local: 2686819 bytes, SHA-256 `e1a1aaa634421711cde5ec283db886c688e356188c0437b97f59ddf859e65dc4`. No se distribuye ni sustituye al aprobado 1.2.0. El certificado debug local difiere del aprobado: no intentar actualizar una instalación con otra firma.
+- `npm run typecheck`: PASS, salida 0. Pruebas nuevas de dominio 4/4 e integración HTTP 1/1 PASS con sesiones/RPC simuladas; pruebas del adaptador push 7/7 PASS. Seis archivos dirigidos PASS en la repetición final.
+- `npm test`: **301 archivos PASS, 14 FAIL**, de 315. Los 14 fallos son exactamente los de la línea base (299/313 antes del incremento); **cero archivos fallidos nuevos**. No se declara cumplido el criterio de suite existente íntegramente verde. Listado y límites en `baseline.json` y `validation.json`.
+- Build web: Turbopack compila el candidato; el proceso Next falla al capturar stdout de `tsc --showConfig` en este entorno. Typecheck separado PASS; no se declara build web integral ni despliegue.
+- Escáner detect-secrets 1.5.0 sobre cambios: dos falsos positivos documentales revisados por hash exacto (nombre de variable y SHA del commit), cero hallazgos sin revisar; lote de correcciones final sin hallazgos. Claves, keystores y APK generados fuera de Git o ignorados.
+- Las pruebas nativas usan un home escribible dentro de `build/`, con caché de Robolectric ignorada. El arreglo no cambia permisos productivos ni desactiva pruebas.
+- No se ejecutó QA con teléfono, sesión remota o FCM real; las pruebas de HTTP usan adaptadores aislados. No se activó proveedor, cron remoto, flag o migración.

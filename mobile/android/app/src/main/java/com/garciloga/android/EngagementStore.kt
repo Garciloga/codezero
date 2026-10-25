@@ -69,6 +69,7 @@ object EngagementStore {
     }
     @Synchronized fun clear(c: Context) {
         EngagementSyncJob.cancel(c)
+        c.getSystemService(android.app.NotificationManager::class.java).cancelAll()
         c.getSharedPreferences("garciloga.engagement.epoch", Context.MODE_PRIVATE).edit().putLong("epoch", generation(c) + 1).commit()
         file(c).delete()
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

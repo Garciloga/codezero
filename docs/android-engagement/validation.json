@@ -1,0 +1,77 @@
+{
+  "codeCommit": "fac65d07 + native validation fixes in PR #258",
+  "typecheck": "PASS: npm run typecheck exited 0",
+  "newDomainTests": {
+    "passed": 4,
+    "failed": 0
+  },
+  "httpIntegrationWithIsolatedAdapters": {
+    "passed": 1,
+    "failed": 0
+  },
+  "pushTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "fullSuiteSummary": [
+    "ℹ tests 315",
+    "ℹ suites 0",
+    "ℹ pass 301",
+    "ℹ fail 14",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 1137103.071867"
+  ],
+  "failedFiles": [
+    "tests/android-pr153-integration.test.mjs",
+    "tests/brand-polish.test.mjs",
+    "tests/desktop-readability-20261024.test.mjs",
+    "tests/downloads-support-evidence.test.mjs",
+    "tests/f6-mobile-shell.test.mjs",
+    "tests/internal-browser-contract.test.mjs",
+    "tests/internal-expanded-a11y-contract.test.mjs",
+    "tests/internal-qa-session-target-contract.test.mjs",
+    "tests/localization-quality.test.mjs",
+    "tests/mobile-nav-breathing.test.mjs",
+    "tests/mobile-toolkit-contract.test.mjs",
+    "tests/notification-email-qa-rollback.test.mjs",
+    "tests/public-editorial-refresh.test.mjs",
+    "tests/rv4-release-quality.test.mjs"
+  ],
+  "newFailingFiles": [],
+  "secretScan": {
+    "rawFindings": 2,
+    "reviewedFalsePositives": 2,
+    "unreviewed": 0,
+    "followupRawFindings": 0
+  },
+  "webBuild": "Turbopack compiled; failed capturing TypeScript --showConfig output. Standalone typecheck passed.",
+  "androidTests": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "framework": "JUnit + Robolectric API 33",
+    "result": "PASS"
+  },
+  "targetedNodeFiles": {
+    "passed": 6,
+    "failed": 0
+  },
+  "androidBuild": {
+    "result": "BUILD SUCCESSFUL",
+    "tasks": [
+      ":app:lintDebug",
+      ":app:assembleDebug",
+      ":app:testDebugUnitTest"
+    ],
+    "lint": {
+      "Error": 0,
+      "Warning": 25
+    },
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "published": false
+  }
+}

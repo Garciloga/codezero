@@ -79,3 +79,13 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }
+
+// Robolectric's resolver needs a writable home in sandboxed CI. Pass only non-secret network settings.
+tasks.withType<Test>().configureEach {
+    val testHome = layout.buildDirectory.dir("test-home").get().asFile
+    doFirst { testHome.mkdirs() }
+    systemProperty("user.home", testHome.absolutePath)
+    listOf("https.proxyHost", "https.proxyPort", "http.proxyHost", "http.proxyPort", "javax.net.ssl.trustStore").forEach { name ->
+        System.getProperty(name)?.let { value -> systemProperty(name, value) }
+    }
+}
