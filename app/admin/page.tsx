@@ -40,7 +40,8 @@ export default async function Admin({ searchParams }: PageProps) {
 
   const [
     { data: users },
-    { count: userCount },
+    { count: activeUserCount },
+    { count: activeExternalUserCount },
     { data: plans },
     { count: examAttempts },
     { count: projectSubmissions },
@@ -58,7 +59,8 @@ export default async function Admin({ searchParams }: PageProps) {
       .neq("role", "owner").is("deleted_at",null)
       .order("created_at", { ascending: false })
       .limit(100),
-    admin.from("profiles").select("*", { count: "exact", head: true }),
+    admin.from("profiles").select("*", { count: "exact", head: true }).is("deleted_at", null).eq("status", "active"),
+    admin.from("profiles").select("id", { count: "exact", head: true }).is("deleted_at", null).eq("status", "active").neq("role", "owner"),
     admin.from("plans").select("*").order("sort_order"),
     admin.from("exam_attempts").select("*", { count: "exact", head: true }),
     admin.from("project_submissions").select("*", { count: "exact", head: true }),
@@ -164,12 +166,13 @@ export default async function Admin({ searchParams }: PageProps) {
 
       <div className="grid grid4">
         <div className="card">
-          <div className="muted">Usuarios</div>
-          <div className="stat">{userCount ?? 0}</div>
+          <div className="muted">Usuarios activos</div>
+          <div className="stat">{activeUserCount ?? 0}</div>
         </div>
         <div className="card">
-          <div className="muted">Activos</div>
-          <div className="stat">{users?.filter((u) => u.status === "active").length ?? 0}</div>
+          <div className="muted">Cuentas externas activas</div>
+          <div className="stat">{activeExternalUserCount ?? 0}</div>
+          <p className="muted">No incluye al propietario.</p>
         </div>
         <div className="card">
           <div className="muted">Intentos de examen</div>
@@ -200,6 +203,7 @@ export default async function Admin({ searchParams }: PageProps) {
       )}
 
       <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
+      {operatorRole === "owner" && <p className="muted" style={{marginTop: 12, fontSize: "0.9rem"}}><a href="/admin/users/history">Consultar historial de cuentas eliminadas</a> · Disponible solo para el propietario.</p>}
 
       {!supportOpsDraftEnabled&&<div className="card" style={{ marginTop: 18 }}>
         <span className="pill">GARCILOGA SUPPORT</span>
