@@ -40,9 +40,7 @@ export default async function Admin({ searchParams }: PageProps) {
 
   const [
     { data: users },
-    { count: userCount },
     { count: activeUserCount },
-    { count: deletedUserCount },
     { data: plans },
     { count: examAttempts },
     { count: projectSubmissions },
@@ -60,9 +58,7 @@ export default async function Admin({ searchParams }: PageProps) {
       .neq("role", "owner").is("deleted_at",null)
       .order("created_at", { ascending: false })
       .limit(100),
-    admin.from("profiles").select("*", { count: "exact", head: true }),
     admin.from("profiles").select("*", { count: "exact", head: true }).is("deleted_at", null).eq("status", "active"),
-    admin.from("profiles").select("*", { count: "exact", head: true }).not("deleted_at", "is", null),
     admin.from("plans").select("*").order("sort_order"),
     admin.from("exam_attempts").select("*", { count: "exact", head: true }),
     admin.from("project_submissions").select("*", { count: "exact", head: true }),
@@ -168,13 +164,13 @@ export default async function Admin({ searchParams }: PageProps) {
 
       <div className="grid grid4">
         <div className="card">
-          <div className="muted">Usuarios registrados (histórico)</div>
-          <div className="stat">{userCount ?? 0}</div>
+          <div className="muted">Usuarios activos</div>
+          <div className="stat">{activeUserCount ?? 0}</div>
         </div>
         <div className="card">
-          <div className="muted">Cuentas activas (incluye propietario)</div>
-          <div className="stat">{activeUserCount ?? 0}</div>
-          <p className="muted">El listado inferior excluye al propietario.</p>
+          <div className="muted">Clientes individuales activos</div>
+          <div className="stat">{users?.filter((u) => u.status === "active").length ?? 0}</div>
+          <p className="muted">No incluye al propietario.</p>
         </div>
         <div className="card">
           <div className="muted">Intentos de examen</div>
@@ -185,12 +181,6 @@ export default async function Admin({ searchParams }: PageProps) {
           <div className="stat">{openSupportTickets ?? 0}</div>
         </div>
       </div>
-
-      <section className="card" aria-label="Estado de cuentas históricas" style={{ marginTop: 18 }}>
-        <h2>Estado de usuarios</h2>
-        <p>Registros históricos: {userCount ?? 0} · Activos: {activeUserCount ?? 0} · Eliminados: {deletedUserCount ?? 0}</p>
-        <p className="muted">Las cuentas eliminadas se conservan anonimizadas por trazabilidad y no aparecen en el listado de usuarios administrables. Los registros históricos no representan clientes activos.</p>
-      </section>
 
       {(failedWebhookEvents ?? 0) > 0 && (
         <div className="card" style={{ marginTop: 18 }}>
@@ -211,6 +201,7 @@ export default async function Admin({ searchParams }: PageProps) {
       )}
 
       <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
+      {operatorRole === "owner" && <p className="muted" style={{marginTop: 12, fontSize: "0.9rem"}}><a href="/admin/users/history">Consultar historial de cuentas eliminadas</a> · Disponible solo para el propietario.</p>}
 
       {!supportOpsDraftEnabled&&<div className="card" style={{ marginTop: 18 }}>
         <span className="pill">GARCILOGA SUPPORT</span>
