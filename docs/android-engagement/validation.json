@@ -192,5 +192,26 @@
       "unreviewed": 0,
       "scope": "Updated documentation; public SHA-256 of prior and current development APK, allowlisted by exact hash. Configuration file excluded from Git."
     }
+  },
+  "productionRequest": {
+    "authorizedByOwner": true,
+    "candidateCommit": "573b9d0e364b6e49603aed767bad5b794877359f",
+    "vercelTeam": "codezerov1",
+    "vercelProject": "codezero",
+    "publicDomain": "codezero-nine.vercel.app",
+    "observedProductionCommit": "2ce35ce96fade1efbcb1e9d568dc5e58cf306bba",
+    "pr258Draft": true,
+    "productionFcmCredentialFoundInMetadata": false,
+    "environmentValuesDecrypted": false,
+    "freshWebBuild": "prebuild checks PASS; Turbopack compiled successfully in 65s; TypeScript step failed: Could not parse output from TypeScript showConfig; exit 1",
+    "newDeploymentCreated": false,
+    "productionAliasesChanged": false,
+    "remoteSQLExecuted": false,
+    "blockers": [
+      "FCM sender credential missing in Vercel production; owner given private configuration steps",
+      "Account-state SQL remains draft and has not passed dedicated authenticated E2E or been applied",
+      "Web build has not passed completely; full-suite known 14 baseline failures remain unresolved",
+      "Physical-device QA and distribution signature/upgrade compatibility unverified"
+    ]
   }
 }

@@ -105,3 +105,13 @@ Bloqueo comprobado en aquel reintento: `login:list` devuelve `No authorized acco
 Compilación con configuración real: `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug` BUILD SUCCESSFUL, 10/10 pruebas nativas, lint 0 errores/27 advertencias. Dos archivos Node dirigidos (configuración pública y push) PASS; no se repitió la suite global ni TypeScript porque el código de producto no cambió. `aapt` confirma `com.garciloga.android` 1.3.0/code11 y apksigner verifica la firma local de desarrollo.
 
 APK local con Firebase: 2,707,837 bytes, SHA-256 `3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd`. No distribuido: sustituye únicamente el artefacto de validación local, nunca el APK aprobado público 1.2.0. Falta emisor del backend, entrega real FCM y puertas de publicación descritas arriba. Configurar una credencial de envío únicamente en el almacén de secretos del backend autorizado, nunca adjuntarla al chat o repo. No se cambió facturación ni se verificó administrativamente el plan remoto.
+
+## Petición de producción · 25 octubre 2026
+
+Autorización explícita de Isaac para desplegar recibida. Inspección autenticada confirma destino Vercel codezerov1/codezero, dominio codezero-nine.vercel.app, producción READY en 2ce35ce96fade1efbcb1e9d568dc5e58cf306bba y PR #258 aún DRAFT sin merge, candidato 573b9d0e. No se creó otro deployment ni se cambiaron alias.
+
+Variables consultadas solo como metadatos, sin descifrar valores: no figura FCM_SERVICE_ACCOUNT_JSON en producción. Se dieron al propietario pasos para una cuenta de servicio dedicada de envío y guardar el JSON únicamente como Secret de Vercel Production, nunca en chat/repo. No activar flags antes de verificar esquema y entrega real.
+
+Nuevo `npm run build`: prebuild PASS y Turbopack compila en 65s; vuelve a fallar al leer la salida de TypeScript --showConfig, salida 1. Se revirtió únicamente el archivo de tamaños generado por ese comando para no incluir cambios ajenos. No se repitió la suite completa ni se atribuye el fallo a un error TypeScript de producto.
+
+Publicación aún no ejecutada: faltan emisor FCM, migraciones definitivas y E2E aislado, build integral/suite verde y QA/firma compatibles del APK. La autorización de despliegue ya existe; estos son requisitos técnicos pendientes, no una nueva solicitud de permiso. Sin SQL remoto, Stripe Live, cobros, merges o cambios a #76.
