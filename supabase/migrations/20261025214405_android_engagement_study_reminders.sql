@@ -1,4 +1,4 @@
--- F12 DRAFT. Requires account_state.sql and the existing PR #220 mobile integrations.
+-- F12 study reminders. Requires android_engagement_account_state and the existing PR #220 mobile integrations.
 -- Creates no scheduler and performs no network call. The app worker remains gated off by default.
 alter table public.mobile_devices drop constraint if exists mobile_devices_push_categories_check;
 alter table public.mobile_devices add constraint mobile_devices_push_categories_check

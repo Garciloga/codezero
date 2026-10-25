@@ -9,11 +9,11 @@ test('durable account state: isolated PostgreSQL RLS, exact replay, conflicts, r
  try{
   await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
-   create table public.profiles(id uuid primary key,status text);create table public.organizations(id uuid primary key,active boolean);
+   create table public.profiles(id uuid primary key,status text,deleted_at timestamptz);create table public.organizations(id uuid primary key,active boolean);
    create table public.organization_memberships(user_id uuid,organization_id uuid,active boolean);
    grant usage on schema public,auth to authenticated,service_role;grant select on public.profiles,public.organizations,public.organization_memberships to authenticated,service_role;
-   insert into public.profiles values('${A}','active'),('${B}','active');insert into public.organizations values('${ORG}',true);insert into public.organization_memberships values('${A}','${ORG}',true);`);
-  await db.exec(readFileSync(new URL('../supabase/drafts/android-engagement/account_state.sql',import.meta.url),'utf8'));
+   insert into public.profiles(id,status) values('${A}','active'),('${B}','active');insert into public.organizations values('${ORG}',true);insert into public.organization_memberships values('${A}','${ORG}',true);`);
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261025214327_android_engagement_account_state.sql',import.meta.url),'utf8'));
   async function as(role,user,sql,args=[]){
    await db.exec(`begin;set local role ${role};set local "request.jwt.claim.sub"='${user}';`);
    try{const result=await db.query(sql,args);await db.exec('commit');return result.rows;}catch(e){await db.exec('rollback');throw e;}
@@ -47,5 +47,7 @@ test('durable account state: isolated PostgreSQL RLS, exact replay, conflicts, r
   assert.equal((await as('authenticated',B,'select * from mobile_study_journal')).length,0);
   await assert.rejects(as('authenticated',A,'delete from mobile_study_journal'));
   await assert.rejects(as('anon',A,'select public.mobile_study_snapshot()'));
+  await db.exec(`update profiles set deleted_at=now() where id='${A}'`);
+  await assert.rejects(snap(),/FORBIDDEN/);await assert.rejects(apply([event(18,'reflection',{text:'Blocked after soft deletion'})]),/FORBIDDEN/);
  }finally{await db.close();}
 });

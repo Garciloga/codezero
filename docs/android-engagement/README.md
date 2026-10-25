@@ -53,11 +53,11 @@ Alarmas locales y push usan horarios de cuenta, meta cumplida, silencio, consent
 
 Calendario requiere consentimiento propio y READ_CALENDAR antes de cualquier consulta. Solo se leen horarios y condición de día completo; nada del calendario se envía al servidor. La microrespuesta de 30 segundos se guarda cifrada, entra en el diario y se conserva por cuenta, sin nota ni acreditación. Una respuesta de una notificación antigua no puede escribirse en otra cuenta.
 
-## SQL e infraestructura: todavía sin activar
+## SQL e infraestructura: preparación de producción
 
-`supabase/drafts/android-engagement/account_state.sql` y `study_reminders.sql` son borradores revisables, ejecutados únicamente en PostgreSQL local desechable mediante PGlite. Reutilizan perfiles, membresías y outbox existente; añaden almacenamiento que antes no existía para estado de cuenta. RLS de lectura propia, membresía activa y mutación solo mediante backend confiable. Sin caducidad ni cron de borrado. La revocación oculta contenido empresarial y conserva registros; no concede acceso perpetuo a material revocado. Borrar legalmente una cuenta sigue las reglas de la plataforma.
+Los borradores se promovieron sin duplicar SQL a `20261025214327_android_engagement_account_state.sql` y `20261025214405_android_engagement_study_reminders.sql`, nombres generados por el CLI oficial 2.122.0. Requieren la migración Android existente `20261025150000_mobile_server_integrations.sql` de #220, reutilizada sin cambios. La producción inspeccionada aún no tenía esas tablas móviles.
 
-No están en migraciones automáticas ni aplicados a Supabase. Hasta instalarlos en un entorno aislado autorizado, los endpoints devuelven estado no disponible y esta continuación no funciona contra el backend publicado. No ejecutar en QA compartida. Hay que convertirlos en migraciones e instalar/configurar en un entorno dedicado antes del E2E.
+Las pruebas locales aplican las migraciones definitivas; la de recordatorios instala el prerrequisito real y ejercita el trigger y outbox completos. RLS, UUID, conflictos, retención, revocación y borrado lógico de cuenta verificados. La cuenta borrada lógicamente tampoco puede leer/escribir el estado retenido. No se ejecuta SQL en QA compartida. El entorno local conserva su protección contra aplicar automáticamente todas las migraciones históricas.
 
 ### Firebase sin facturación
 
@@ -76,7 +76,7 @@ El acta estructurada es `validation.json`; `baseline.json` conserva los 14 fallo
 Pendientes para publicar la versión nueva:
 
 - Proyecto y app Android ya registrados; configuración pública importada localmente y excluida de Git. Falta configurar el emisor en secretos del backend autorizado, confirmar plan sin facturación y probar FCM real, incluida app cerrada, permiso denegado, mute y token rotado.
-- Convertir/revisar e instalar los borradores SQL únicamente en entorno dedicado y probar sesión propietaria, otra cuenta, dos dispositivos y revocación empresarial. No se hizo SQL remoto.
+- Migraciones definitivas y prerrequisito Android probados en PostgreSQL local; finalizar instalación/verificación de producción y E2E con cuentas/dispositivos. SQL de QA compartida prohibido.
 - QA Galaxy S25 Ultra: modo avión, continuidad y conflictos, matar/reabrir/reiniciar, borrado solo de descargas, dos widgets, calendario opt-in/revocación, respuesta rápida, biometría, teclado y TalkBack. Falta la versión exacta Android/One UI, que se registrará durante QA.
 - Suite global completamente verde y build web integral. La validación histórica del commit 85aae74e fue 301 archivos PASS/14 FAIL, exactamente los mismos 14 de main; Turbopack compiló y el entorno falló capturando stdout de `tsc --showConfig`. No declarar este criterio cumplido.
 - Firma y compatibilidad de actualización con instalación existente. El APK local 1.3.0/code11 es de desarrollo y no sustituye el 1.2.0 aprobado; no distribuirlo con un certificado incompatible.
@@ -115,3 +115,11 @@ Variables consultadas solo como metadatos, sin descifrar valores: no figura FCM_
 Nuevo `npm run build`: prebuild PASS y Turbopack compila en 65s; vuelve a fallar al leer la salida de TypeScript --showConfig, salida 1. Se revirtió únicamente el archivo de tamaños generado por ese comando para no incluir cambios ajenos. No se repitió la suite completa ni se atribuye el fallo a un error TypeScript de producto.
 
 Publicación aún no ejecutada: faltan emisor FCM, migraciones definitivas y E2E aislado, build integral/suite verde y QA/firma compatibles del APK. La autorización de despliegue ya existe; estos son requisitos técnicos pendientes, no una nueva solicitud de permiso. Sin SQL remoto, Stripe Live, cobros, merges o cambios a #76.
+
+## Continuación tras configurar el emisor · 25 octubre 2026
+
+FCM_SERVICE_ACCOUNT_JSON confirmado como Sensitive solo para Production mediante metadatos Vercel, sin descifrar su valor. El proyecto de producción Supabase se confirmó con los scripts públicos del sitio (kwfzhpapvpdatdfwhouf), distinto a garciloga-qa. Se consultaron únicamente metadatos de tablas, claves y programación del runner en producción: faltan tablas móviles, existen claves y dependencias necesarias; garciloga-ops-runner activo cada cinco minutos. Tres avisos de seguridad previos se conservan como línea base, sin atribuirlos a F12.
+
+El fallo del build local se reprodujo con spawnSync: proceso sale 0 pero stdout vacío. Next 16.4 documenta experimental.useTypeScriptCli=false para usar la API de TypeScript instalada; esta opción mantiene la comprobación de tipos, sin ignoreBuildErrors. Con ese ajuste, npm run build completo PASS (prebuild, Turbopack, TypeScript y generación de páginas).
+
+Dos archivos de pruebas SQL definitivas PASS y cinco recorridos de la migración móvil existente PASS. Suite global nueva en curso: no reutilizar los resultados históricos como si fueran de esta ejecución. La autorización de producción está vigente; la instalación física y firma del APK siguen siendo una entrega distinta de la web/backend.

@@ -27,7 +27,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { experimental: { cpus: 2 } } : {}),
+  experimental: {
+    // Keep type checking enabled through the compiler API; this runtime loses child-process stdout.
+    useTypeScriptCli: false,
+    ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { cpus: 2 } : {}),
+  },
   async headers() {
     const codeRuntime = codeRuntimeConfiguration(process.env);
     const privateHeaders = [

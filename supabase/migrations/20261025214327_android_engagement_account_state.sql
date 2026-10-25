@@ -1,4 +1,4 @@
--- F12 DRAFT: reviewed/tested locally only. No expiry, pruning job or remote execution.
+-- F12 account continuity: additive, account-owned state. No expiry, pruning job or remote execution.
 -- Reuses profiles, organization membership, mobile_devices, inbox and the existing push outbox.
 create table public.mobile_study_accounts (
  user_id uuid primary key references public.profiles(id) on delete cascade,
@@ -32,7 +32,7 @@ grant all on public.mobile_study_accounts,public.mobile_study_journal,public.mob
 grant usage,select on sequence public.mobile_study_journal_sequence_seq to service_role;
 -- Invoker helper: membership is checked under the reader's RLS, never by trusting JWT user_metadata.
 create function public.mobile_study_scope(p_user uuid,p_scope text) returns boolean language sql stable security invoker set search_path='' as $$
- select exists(select 1 from public.profiles p where p.id=p_user and p.status='active') and
+ select exists(select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null) and
  (p_scope='personal' or exists(select 1 from public.organization_memberships m join public.organizations o on o.id=m.organization_id
   where m.user_id=p_user and m.organization_id::text=p_scope and m.active and o.active))
 $$;
