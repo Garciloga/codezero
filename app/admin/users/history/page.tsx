@@ -50,7 +50,7 @@ export default async function HistoricalUsersPage({ searchParams }: HistoryPageP
   const page = Math.min(requestedPage, totalPages);
   const { data: records, error } = await admin
     .from("profiles")
-    .select("id,full_name,role,status,plan_name,created_at,deleted_at")
+    .select("id,status,plan_name,created_at,deleted_at")
     .not("deleted_at", "is", null)
     .order("deleted_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -80,7 +80,7 @@ export default async function HistoricalUsersPage({ searchParams }: HistoryPageP
               {records.map((record) => (
                 <article key={record.id} className="admin-user">
                   <div>
-                    <h3>{record.full_name && record.full_name !== "Usuario eliminado" ? record.full_name : "Usuario eliminado"}</h3>
+                    <h3>Usuario eliminado</h3>
                     <dl>
                       <div><dt>Alta</dt><dd>{displayDate(record.created_at)}</dd></div>
                       <div><dt>Eliminación</dt><dd>{displayDate(record.deleted_at)}</dd></div>
