@@ -2,6 +2,7 @@ import {DASHBOARD_WIDGET_LABELS as WIDGETS} from '../../lib/localization/dashboa
 import ReadingResume from "../components/reading-resume";
 import './inicio.css';
 import Link from 'next/link';
+import {Suspense} from 'react';
 import {redirect} from 'next/navigation';
 import type {Metadata} from 'next';
 import LocalizedContent from '../components/localization/server';
@@ -56,10 +57,12 @@ function roadmapItems() {
 }
 
 export default async function Inicio({searchParams}: PageProps) {
-  const {data: {user}} = await getServerUser();
+  // Independent session, navigation and locale reads should not serialize the
+  // entire first paint on Android. Authorization checks remain server-side.
+  const [{data:{user}},params,account,{locale:pageLocale},translate] = await Promise.all([
+    getServerUser(),searchParams,accountNavigation(),localeContext(),serverTranslator(),
+  ]);
   if (!user) redirect('/login');
-  const params = await searchParams;
-  const account = await accountNavigation();
   if(!account||account.profile?.status!=='active')redirect('/profile');
   const org = account?.organization ?? null;
   const platformRole = account?.profile?.role ?? null;
@@ -70,8 +73,6 @@ export default async function Inicio({searchParams}: PageProps) {
   });
   const view = resolveHomeView(params.vista ?? 'alumno', views);
   const now = new Date();
-  const pageLocale=(await localeContext()).locale;
-  const translate=await serverTranslator();
   const firstName = account?.profile?.full_name?.trim().split(/\s+/)[0] || 'de nuevo';
   const hello = greeting(now);
   const dateLabel = new Intl.DateTimeFormat(pageLocale, {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Mexico_City'}).format(now);
@@ -85,18 +86,15 @@ export default async function Inicio({searchParams}: PageProps) {
   let content: React.ReactNode = null;
 
   if (view === 'alumno') {
-    // Independent reads run together: reduce dashboard time-to-first-byte.
-    const [data, insight] = await Promise.all([
-      studentData(user.id, orgId, firstName, hello, dateLabel),
-      loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters),
-    ]);
-    content = <><StudentHome translate={translate} data={data} evidence={<><ReadingResume userId={user.id}/><EvidencePanel accountKey={user.id} data={insight} view="alumno" filters={filters} base={base} locale={pageLocale} extraWidgets={[
-      ...(data.academic===undefined?[]:[
-        {id:'academic',title:WIDGETS.academic,content:<LearningMetrics data={data.academic}/>},
-        {id:'recent',title:WIDGETS.recent,content:<RecentLearning data={data.academic} locale={pageLocale}/>},
-      ]),
-      ...(data.courses?[{id:'courses',title:WIDGETS.courses,content:<PublishedCourseSummary data={data.courses}/>}]:[]),
-    ]}/></>}/></>;
+    // Start heavier insight reads immediately, but stream their UI separately:
+    // today's route and progress do not wait for analytics to finish.
+    const insightPromise=loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters);
+    const data=await studentData(user.id, orgId, firstName, hello, dateLabel);
+    content=<StudentHome translate={translate} data={data} evidence={
+      <Suspense fallback={<section className="gx-panel" role="status" aria-live="polite"><p>Cargando el análisis de tu progreso…</p></section>}>
+        <StudentInsightPanel insightPromise={insightPromise} data={data} userId={user.id} filters={filters} base={base} locale={pageLocale}/>
+      </Suspense>
+    }/>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
     const insight=team?await loadHomeInsights(orgId,'team',team.people.filter(p=>p.user_id!==user.id).map(p=>({...p,learning_position_key:null})),filters):null;
@@ -148,6 +146,23 @@ export default async function Inicio({searchParams}: PageProps) {
       </main>
     </LocalizedContent>
   );
+}
+
+async function StudentInsightPanel({insightPromise,data,userId,filters,base,locale}:{
+  insightPromise:Promise<HomeInsights>;data:StudentHomeData;userId:string;filters:HomeFilters;base:string;
+  locale:'es'|'en'|'pt'|'fr';
+}){
+  // An analytics outage should not replace the whole learning home.
+  let insight:HomeInsights;
+  try {insight=await insightPromise;}
+  catch {return <p className="inicio-empty">El análisis está temporalmente no disponible. Tu ruta y avance siguen accesibles.</p>;}
+  return <><ReadingResume userId={userId}/><EvidencePanel accountKey={userId} data={insight} view="alumno" filters={filters} base={base} locale={locale} extraWidgets={[
+    ...(data.academic===undefined?[]:[
+      {id:'academic',title:WIDGETS.academic,content:<LearningMetrics data={data.academic}/>},
+      {id:'recent',title:WIDGETS.recent,content:<RecentLearning data={data.academic} locale={locale}/>},
+    ]),
+    ...(data.courses?[{id:'courses',title:WIDGETS.courses,content:<PublishedCourseSummary data={data.courses}/>}]:[]),
+  ]}/></>;
 }
 
 function toTeamPeople(people: NonNullable<Awaited<ReturnType<typeof organizationView>>>['people'],insight:HomeInsights): TeamPerson[] {

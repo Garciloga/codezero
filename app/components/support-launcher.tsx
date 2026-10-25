@@ -39,36 +39,89 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
     function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(update);}
     const fullscreen=()=>{dialog.current?.close();setOpen(false);setHost(document.fullscreenElement??document.body);schedule();};
     setHost(document.fullscreenElement??document.body);
-    // Observe structure/visibility, not text or keystrokes; no network or polling.
+    // Only observe modal visibility. Class and child-list changes on the whole
+    // dashboard were scheduling layout reads during normal React rendering.
     const observer=new MutationObserver(schedule);
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','aria-modal','hidden','class']});
+    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','aria-modal','hidden']});
+    document.addEventListener('toggle',schedule,true);
     document.addEventListener('focusin',schedule);
     document.addEventListener('focusout',schedule);
     document.addEventListener('fullscreenchange',fullscreen);
     window.addEventListener('resize',schedule);
     window.visualViewport?.addEventListener('resize',schedule);
     schedule();
-    return ()=>{observer.disconnect();size.disconnect();cancelAnimationFrame(frame);document.removeEventListener('focusin',schedule);document.removeEventListener('focusout',schedule);document.removeEventListener('fullscreenchange',fullscreen);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);};
+    return ()=>{observer.disconnect();size.disconnect();cancelAnimationFrame(frame);document.removeEventListener('toggle',schedule,true);document.removeEventListener('focusin',schedule);document.removeEventListener('focusout',schedule);document.removeEventListener('fullscreenchange',fullscreen);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);};
   },[]);
 
   useEffect(()=>{dialog.current?.close();setOpen(false);},[path]);
   const close=()=>{dialog.current?.close();setOpen(false);trigger.current?.focus({preventScroll:true});};
   if(!host)return null;
-  return createPortal(<div className="gx-support" style={{'--support-dock-height':`${dockHeight}px`} as React.CSSProperties}>
+  return createPortal(<div className="gx-support" style={{'--support-dock-height':String(dockHeight)+'px'} as React.CSSProperties}>
     <button ref={trigger} type="button" className="gx-support-trigger" aria-label={words.title} title={words.title}
       aria-haspopup="dialog" aria-expanded={open} aria-controls="garciloga-support-panel" hidden={obstructed}
-      onClick={()=>{dialog.current?.showModal();setOpen(true);}}>
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12H3v6h4v-6H4Zm16 0h1v6h-4v-6h3Zm0 6v1a2 2 0 0 1-2 2h-5"/></svg>
+      onClick={()=>{if(!dialog.current?.open){dialog.current?.showModal();setOpen(true);}}}>
+      <SupportIcon kind="help"/>
     </button>
     <dialog ref={dialog} id="garciloga-support-panel" className="gx-support-panel" aria-labelledby="garciloga-support-title"
-      onClose={()=>setOpen(false)} onClick={event=>{if(event.target===event.currentTarget){const r=event.currentTarget.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}}}>
-      <header><h2 id="garciloga-support-title">{words.title}</h2><button type="button" className="gx-support-close" autoFocus aria-label={words.close} onClick={close}>×</button></header>
+      aria-describedby="garciloga-support-intro"
+      onClose={()=>setOpen(false)} onClick={event=>{
+        if(event.target===event.currentTarget){
+          const r=event.currentTarget.getBoundingClientRect();
+          if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();
+        }
+      }}>
+      <header className="gx-support-header">
+        <div className="gx-support-brand">
+          <span className="gx-support-brand-icon"><SupportIcon kind="help"/></span>
+          <div>
+            <p className="gx-support-eyebrow">{words.eyebrow}</p>
+            <h2 id="garciloga-support-title">{words.title}</h2>
+          </div>
+        </div>
+        <button type="button" className="gx-support-close" autoFocus aria-label={words.close} onClick={close}>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <p className="gx-support-intro" id="garciloga-support-intro">{words.intro}</p>
       <nav aria-label={words.title}>
-        <Link prefetch={false} href={authenticated?'/help/tickets':'/login?next=%2Fhelp%2Ftickets'} onClick={close}>{words.ticket}</Link>
-        {authenticated?<Link prefetch={false} href="/help/tickets" onClick={close}>{words.history}</Link>:<p>{words.login}</p>}
-        {contact.whatsappHref?<a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" onClick={close}>{words.whatsapp}</a>:<p>{words.whatsapp}<small>{words.missing}</small></p>}
-        {contact.emailHref?<a href={contact.emailHref} onClick={close}>{words.email}<small translate="no">{contact.email}</small></a>:<p>{words.email}<small>{words.missing}</small></p>}
+        <div className="gx-support-main-actions">
+          <Link prefetch={false} href={authenticated?'/help/tickets':'/login?next=%2Fhelp%2Ftickets'} className="gx-support-action gx-support-action-primary" onClick={close}>
+            <span className="gx-support-action-icon"><SupportIcon kind="ticket"/></span>
+            <span className="gx-support-action-copy"><strong>{words.ticket}</strong><small>{words.ticketDetail}</small></span>
+            <span className="gx-support-action-arrow" aria-hidden="true">→</span>
+          </Link>
+          {authenticated?
+            <Link prefetch={false} href="/help/tickets" className="gx-support-action" onClick={close}>
+              <span className="gx-support-action-icon"><SupportIcon kind="history"/></span>
+              <span className="gx-support-action-copy"><strong>{words.history}</strong><small>{words.historyDetail}</small></span>
+              <span className="gx-support-action-arrow" aria-hidden="true">→</span>
+            </Link>:
+            <p className="gx-support-login">{words.login}</p>}
+        </div>
+        <p className="gx-support-section-label">{words.otherChannels}</p>
+        <div className="gx-support-channels">
+          {contact.whatsappHref?
+            <a className="gx-support-channel" href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" onClick={close}>
+              <span className="gx-support-channel-icon"><SupportIcon kind="whatsapp"/></span><span><strong>{words.whatsapp}</strong><small>{words.whatsappDetail}</small></span>
+            </a>:
+            <p className="gx-support-channel gx-support-unavailable"><span className="gx-support-channel-icon"><SupportIcon kind="whatsapp"/></span><span><strong>{words.whatsapp}</strong><small>{words.missing}</small></span></p>}
+          {contact.emailHref?
+            <a className="gx-support-channel" href={contact.emailHref} title={contact.email??undefined} aria-label={words.email+': '+contact.email} onClick={close}>
+              <span className="gx-support-channel-icon"><SupportIcon kind="email"/></span><span><strong>{words.email}</strong><small className="gx-support-email" translate="no">{contact.email}</small></span>
+            </a>:
+            <p className="gx-support-channel gx-support-unavailable"><span className="gx-support-channel-icon"><SupportIcon kind="email"/></span><span><strong>{words.email}</strong><small>{words.missing}</small></span></p>}
+        </div>
       </nav>
+      <p className="gx-support-footnote">{words.footnote}</p>
     </dialog>
   </div>,host);
+}
+
+function SupportIcon({kind}:{kind:'help'|'ticket'|'history'|'whatsapp'|'email'}){
+  const common={width:22,height:22,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round' as const,strokeLinejoin:'round' as const,'aria-hidden':true as const};
+  if(kind==='help')return <svg {...common}><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 12H3v6h4v-6H4Zm16 0h1v6h-4v-6h3Zm0 6v1a2 2 0 0 1-2 2h-5"/></svg>;
+  if(kind==='ticket')return <svg {...common}><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M12 5v14" strokeDasharray="2 3"/></svg>;
+  if(kind==='history')return <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>;
+  if(kind==='whatsapp')return <svg {...common}><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.4 2.8 2.2 4.5 5 5.3l1.2-1.2 1.7.9c-.2 1.2-1.3 2-2.8 1.8-3.2-.6-5.5-2.7-6.2-5.9-.2-1 .6-2.3 1.3-2.4l.8 1.6Z"/></svg>;
+  return <svg {...common}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>;
 }
