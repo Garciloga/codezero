@@ -1,4 +1,4 @@
-# F12 Android · entrega de desarrollo, sin merge
+# F12 Android · backend publicado; APK nuevo en validación
 
 Base: `2ce35ce96fade1efbcb1e9d568dc5e58cf306bba`. Rama: `workstream/android-engagement`.
 
@@ -55,7 +55,7 @@ Calendario requiere consentimiento propio y READ_CALENDAR antes de cualquier con
 
 ## SQL e infraestructura: preparación de producción
 
-Los borradores se promovieron sin duplicar SQL a `20261025214327_android_engagement_account_state.sql` y `20261025214405_android_engagement_study_reminders.sql`, nombres generados por el CLI oficial 2.122.0. Requieren la migración Android existente `20261025150000_mobile_server_integrations.sql` de #220, reutilizada sin cambios. La producción inspeccionada aún no tenía esas tablas móviles.
+Los borradores se promovieron sin duplicar SQL a `20261025214327_android_engagement_account_state.sql` y `20261025214405_android_engagement_study_reminders.sql`, nombres generados por el CLI oficial 2.122.0. Requieren la migración Android existente `20261025150000_mobile_server_integrations.sql` de #220, reutilizada sin cambios. El preflight detectó que faltaban esas tablas; las tres migraciones ya se instalaron en producción.
 
 Las pruebas locales aplican las migraciones definitivas; la de recordatorios instala el prerrequisito real y ejercita el trigger y outbox completos. RLS, UUID, conflictos, retención, revocación y borrado lógico de cuenta verificados. La cuenta borrada lógicamente tampoco puede leer/escribir el estado retenido. No se ejecuta SQL en QA compartida. El entorno local conserva su protección contra aplicar automáticamente todas las migraciones históricas.
 
@@ -76,12 +76,12 @@ El acta estructurada es `validation.json`; `baseline.json` conserva los 14 fallo
 Pendientes para publicar la versión nueva:
 
 - Proyecto y app Android ya registrados; configuración pública importada localmente y excluida de Git. Falta configurar el emisor en secretos del backend autorizado, confirmar plan sin facturación y probar FCM real, incluida app cerrada, permiso denegado, mute y token rotado.
-- Migraciones definitivas y prerrequisito Android probados en PostgreSQL local; finalizar instalación/verificación de producción y E2E con cuentas/dispositivos. SQL de QA compartida prohibido.
+- Migraciones y prerrequisito Android instalados/verificados en producción; faltan E2E con sesión propietaria y dos dispositivos. SQL de QA compartida prohibido.
 - QA Galaxy S25 Ultra: modo avión, continuidad y conflictos, matar/reabrir/reiniciar, borrado solo de descargas, dos widgets, calendario opt-in/revocación, respuesta rápida, biometría, teclado y TalkBack. Falta la versión exacta Android/One UI, que se registrará durante QA.
 - Suite global completamente verde y build web integral. La validación histórica del commit 85aae74e fue 301 archivos PASS/14 FAIL, exactamente los mismos 14 de main; Turbopack compiló y el entorno falló capturando stdout de `tsc --showConfig`. No declarar este criterio cumplido.
 - Firma y compatibilidad de actualización con instalación existente. El APK local 1.3.0/code11 es de desarrollo y no sustituye el 1.2.0 aprobado; no distribuirlo con un certificado incompatible.
 
-No hay porcentaje ni ETA sin línea base de aceptación. Este frente no hizo merges, despliegues, cobros, Stripe Live, SQL remoto, cambios a PR #76 ni a ramas ajenas. La autorización de publicación posterior queda vigente, condicionada a terminar y validar; no se publica por el mero hecho de compilar.
+No hay porcentaje ni ETA sin línea base de aceptación. Este frente no hizo merges, cobros, Stripe Live, cambios a PR #76 ni a ramas ajenas. Bajo la autorización posterior se aplicaron exclusivamente las migraciones Android de producción y se desplegó el backend; no se ejecutó SQL en QA compartida. La publicación web/backend se distingue de la firma, distribución y QA del APK nuevo.
 
 ## Acta local de esta continuación · 25 octubre 2026
 
@@ -122,4 +122,16 @@ FCM_SERVICE_ACCOUNT_JSON confirmado como Sensitive solo para Production mediante
 
 El fallo del build local se reprodujo con spawnSync: proceso sale 0 pero stdout vacío. Next 16.4 documenta experimental.useTypeScriptCli=false para usar la API de TypeScript instalada; esta opción mantiene la comprobación de tipos, sin ignoreBuildErrors. Con ese ajuste, npm run build completo PASS (prebuild, Turbopack, TypeScript y generación de páginas).
 
-Dos archivos de pruebas SQL definitivas PASS y cinco recorridos de la migración móvil existente PASS. Suite global nueva en curso: no reutilizar los resultados históricos como si fueran de esta ejecución. La autorización de producción está vigente; la instalación física y firma del APK siguen siendo una entrega distinta de la web/backend.
+Dos archivos de pruebas SQL definitivas PASS y cinco recorridos de la migración móvil existente PASS. Suite global final repetida: 308 archivos PASS/14 FAIL de 322; exactamente los mismos 14 de la línea base, sin nuevos. La autorización de producción está vigente; la instalación física y firma del APK siguen siendo una entrega distinta de la web/backend.
+
+## Producción web/backend comprobada · 25 octubre 2026
+
+- Dominio: https://codezero-nine.vercel.app. Vercel READY, deployment `dpl_J89UEtXHsBAb33GUyXXsM4SagEwR`, URL de build https://codezero-q54xofvzd-codezerov1.vercel.app, fuente `c375144c143d50bebbc541e7ea632d3a29825806` en workstream/android-engagement. No merge de #258 ni ramas ajenas.
+- Se aplicaron solo las tres migraciones Android al proyecto codezero confirmado por el cliente público. Versiones reales en historial: 20261025215040 mobile_server_integrations; 20261025215047 android_engagement_account_state; 20261025215053 android_engagement_study_reminders. Se mantienen los nombres de archivo generados localmente y este mapeo; no ejecutar db push masivo de migraciones históricas. QA compartida garciloga-qa intacta.
+- RLS activado en las seis tablas de dispositivos/colas/estado; anon sin SELECT, clientes sin INSERT directo, escritura de diario solo backend. Snapshot no ejecutable por anon. Prueba del productor sin cuentas inscritas devuelve 0. Runner existente activo cada cinco minutos. Avisos de seguridad del proveedor sin nuevos tipos frente a la línea base (un INFO y dos WARN previos).
+- FCM_SERVICE_ACCOUNT_JSON presente como Sensitive solo Production, sin descifrar. Flags de push y recordatorios activados. Pausa móvil previa de Production pasó de 1 a 0 para esta publicación; Preview queda pausado. Se mantienen opt-in por cuenta/categoría, permisos del sistema, mute y comprobaciones de meta/horario. No se afirma validación de la clave o entrega real FCM.
+- Ocho comprobaciones HTTP PASS: inicio/login 200; GET de engagement/state sin sesión 401; POST de origen ajeno 403; POST de origen propio sin sesión 401; registro push sin sesión 401; descarga del aprobado 200 y mismo SHA-256. Sin errores/fatales en los logs consultados para este deployment (ventana 15 minutos), no una garantía de ausencia futura de errores.
+- Build web local y remoto completos PASS, sin desactivar TypeScript. La primera suite tras promover migraciones detectó un nuevo fallo real de inventario de datos: resuelto clasificando explícitamente las tres tablas y probando retención, sensibilidad y protección del diario. Cuatro archivos dirigidos PASS. Suite final repetida: **308 archivos PASS / 14 FAIL de 322**, exactamente los mismos 14 de la línea base; cero nuevos. Los fallos históricos no se declaran resueltos.
+- APK 1.3.0/code11 aún sin distribuir, firma comercial/actualización compatible y QA S25 Ultra pendientes. El APK público sigue 1.2.0/code9 con hash aprobado. No confundir despliegue de web/backend con actualización del binario instalado. F12 continúa abierto hasta comprobar cuentas, dos dispositivos y entrega FCM real.
+
+Cierre de observación: dos trabajos push.dispatch completados en producción; no se afirma que hayan enviado un mensaje real. La suite final confirma que el fallo de clasificación quedó resuelto y permanecen únicamente los 14 archivos históricos. F12 no está cerrado comercialmente.
