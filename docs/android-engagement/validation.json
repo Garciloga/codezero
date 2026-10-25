@@ -1,5 +1,5 @@
 {
-  "scope": "F12 web/backend deployed; APK 1.3 not distributed",
+  "scope": "F12 backend deployed; APK 1.3 delivered privately for QA, no compatible upgrade validated",
   "previousValidation": {
     "codeCommit": "fac65d07 + native validation fixes in PR #258",
     "typecheck": "PASS: npm run typecheck exited 0",
@@ -366,5 +366,22 @@
       "Web build has not passed completely; full-suite known 14 baseline failures remain unresolved",
       "Physical-device QA and distribution signature/upgrade compatibility unverified"
     ]
+  },
+  "qaApkDelivery": {
+    "authorizedByOwner": true,
+    "versionName": "1.3.0",
+    "versionCode": 11,
+    "package": "com.garciloga.android",
+    "driveFileId": "1-kYMKkpsN0M7e-49gX7eP2A1NRZQ94RP",
+    "url": "https://drive.google.com/file/d/1-kYMKkpsN0M7e-49gX7eP2A1NRZQ94RP/view?usp=drivesdk",
+    "bytes": 2707837,
+    "sha256": "3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd",
+    "driveMetadataVerified": true,
+    "downloadedReadbackHashVerified": true,
+    "signature": "Android Debug",
+    "certificateSha256": "6d8af3aa4fd02fdbff3e9810921ecb35312962cada4b3bb8b595394d1042749e",
+    "compatibleUpdateOfApproved120": false,
+    "commercialRelease": false,
+    "approvedPublicApkReplaced": false
   }
 }

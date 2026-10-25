@@ -1,4 +1,4 @@
-# F12 Android · backend publicado; APK nuevo en validación
+# F12 Android · backend publicado; APK beta entregado para QA
 
 Base: `2ce35ce96fade1efbcb1e9d568dc5e58cf306bba`. Rama: `workstream/android-engagement`.
 
@@ -135,3 +135,11 @@ Dos archivos de pruebas SQL definitivas PASS y cinco recorridos de la migración
 - APK 1.3.0/code11 aún sin distribuir, firma comercial/actualización compatible y QA S25 Ultra pendientes. El APK público sigue 1.2.0/code9 con hash aprobado. No confundir despliegue de web/backend con actualización del binario instalado. F12 continúa abierto hasta comprobar cuentas, dos dispositivos y entrega FCM real.
 
 Cierre de observación: dos trabajos push.dispatch completados en producción; no se afirma que hayan enviado un mensaje real. La suite final confirma que el fallo de clasificación quedó resuelto y permanecen únicamente los 14 archivos históricos. F12 no está cerrado comercialmente.
+
+## APK 1.3.0 entregado para pruebas · 25 octubre 2026
+
+Isaac pidió el APK para empezar QA. Se entregaron exactamente los bytes ya compilados con Firebase, sin recompilar ni reemplazar el aprobado: [Garciloga 1.3.0 F12 QA en Drive](https://drive.google.com/file/d/1-kYMKkpsN0M7e-49gX7eP2A1NRZQ94RP/view?usp=drivesdk) y [SHA-256](https://drive.google.com/file/d/1WjkAIl8J9lTbBX3_I9Xn2HtxsBo_f3a4/view?usp=drivesdk). Archivo privado en el Drive conectado del propietario, no una publicación comercial. Se verificó su metadata y se volvió a descargar mediante el conector: 2,707,837 bytes, paquete com.garciloga.android, 1.3.0/code11 y SHA-256 3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd coincidentes.
+
+La firma de esta beta es Android Debug, certificado público SHA-256 6d8af3aa4fd02fdbff3e9810921ecb35312962cada4b3bb8b595394d1042749e, diferente del aprobado 1.2.0 (fbac983629cc2e5e5307efd7374716251a2d2a07f9e88f4169088eae7321b340). Android no permite actualizar directamente ese APK aprobado con esta beta. No indicar desinstalar o borrar datos para forzar: podría perder trabajo local pendiente. Se puede probar en un equipo sin ese paquete instalado; resolver continuidad de firma antes de actualizar la instalación existente. La compatibilidad en el S25 Ultra sigue sin acreditar.
+
+No hay una descarga GitHub Release funcional de esta beta: el intento de subir el asset devolvió 401 y la lectura posterior del release devuelve no encontrado. El enlace verificado entregado es el de Drive. Descarga productiva aprobada 1.2.0 intacta; sin otro despliegue web, SQL o merge en este paso. FCM real y QA física siguen pendientes.
