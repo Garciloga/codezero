@@ -50,3 +50,93 @@ html[data-design="vivo"] .public-news .editorial-news-grid{grid-template-columns
 @media(max-width:850px){html[data-design="vivo"] .editorial-step-grid,html[data-design="vivo"] .editorial-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-design="vivo"] .editorial-scenario{grid-template-columns:1fr}}
 @media(max-width:600px){html[data-design="vivo"] .editorial-page{gap:28px}html[data-design="vivo"] .editorial-program-grid,html[data-design="vivo"] .editorial-step-grid,html[data-design="vivo"] .editorial-feature-grid,html[data-design="vivo"] .public-news .editorial-news-grid{grid-template-columns:minmax(0,1fr)}html[data-design="vivo"] .editorial-hero{border-radius:22px;padding:22px 18px}html[data-design="vivo"] .editorial-hero h1{font-size:clamp(1.95rem,8vw,2.7rem)}html[data-design="vivo"] .editorial-page .editorial-detail-preview ul{grid-template-columns:minmax(0,1fr)}html[data-design="vivo"] .editorial-page .public-actions .btn{width:100%}html[data-design="vivo"] .editorial-home-bridge>.btn{width:100%}html[data-design="vivo"] .editorial-scenario{padding:18px}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .editorial-page *{scroll-behavior:auto!important}}
+
+
+/* /programas · prevent implicit grid min-content from extending past the
+   Android viewport. Hero elements need a shrinkable track instead of the
+   browser's automatic min-width; clipping the page alone hides the problem. */
+html[data-design="vivo"] .public-site .editorial-page.program-catalog {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+html[data-design="vivo"] .public-site .program-catalog > * {
+  min-width:0;
+  max-width:100%;
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero > * {
+  min-width:0;
+  max-width:100%;
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero :is(h1,.editorial-lead,.editorial-disclaimer) {
+  white-space:normal;
+  overflow-wrap:break-word;
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero .pill {
+  display:inline-flex;
+  justify-self:start;
+  width:auto;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero .public-actions {
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero .public-actions .btn {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+html[data-design="vivo"] .public-site .program-catalog .editorial-hero .editorial-disclaimer {
+  color:var(--vivo-sidebar-text,#e7f4ec);
+  opacity:.86;
+}
+@media(max-width:767px) {
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero {
+    padding:clamp(16px,4vw,22px);
+    gap:14px;
+  }
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero h1 {
+    font-size:clamp(1.85rem,7.5vw,2.35rem);
+    line-height:1.1;
+    letter-spacing:-.035em;
+  }
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero .editorial-lead {
+    font-size:clamp(.95rem,3.8vw,1.06rem);
+    line-height:1.55;
+  }
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero .pill {
+    font-size:clamp(.79rem,3.3vw,.9rem);
+  }
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero .public-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    margin:6px 0 0;
+  }
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero .public-actions .btn {
+    width:100%;
+    min-height:48px;
+    padding:11px 14px;
+    font-size:clamp(.9rem,3.8vw,1rem);
+    line-height:1.4;
+    text-align:center;
+  }
+  html[data-design="vivo"] .public-site .program-catalog .editorial-hero .editorial-disclaimer {
+    font-size:clamp(.8rem,3.3vw,.9rem);
+    line-height:1.5;
+  }
+}
