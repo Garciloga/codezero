@@ -3,6 +3,7 @@ import { createScenario, activePeople, deactivatePerson, assignCourse, moveOppor
 const $ = selector => document.querySelector(selector);
 const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
 const labels = { inicio: "Inicio", academia: "Academia", equipos: "Equipos y licencias", crm: "CRM", finanzas: "Finanzas", soporte: "Soporte" };
+const tourOrder = Object.keys(labels);
 export function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
@@ -184,6 +185,19 @@ function render() {
     else button.removeAttribute("aria-current");
   }
   $("#content").innerHTML = renderers[route]();
+  const currentStep = tourOrder.indexOf(route);
+  const previous = $("#tour-prev");
+  const next = $("#tour-next");
+  const progress = $("#tour-progress");
+  if (previous) {
+    previous.disabled = currentStep === 0;
+    previous.textContent = currentStep ? "← " + labels[tourOrder[currentStep - 1]] : "← Anterior";
+  }
+  if (next) {
+    next.disabled = currentStep === tourOrder.length - 1;
+    next.textContent = next.disabled ? "Recorrido completo ✓" : "Siguiente: " + labels[tourOrder[currentStep + 1]] + " →";
+  }
+  if (progress) progress.textContent = "Módulo " + (currentStep + 1) + " de " + tourOrder.length;
 }
 
 function navigate(destination) {
@@ -195,12 +209,18 @@ function navigate(destination) {
   note("");
   render();
   $("#content").focus();
+  $("#content").scrollIntoView?.({ block: "start" });
 }
 
 document.addEventListener("click", (event) => {
   const el = event.target.closest("button");
   if (!el) return;
   if (el.dataset.route) return navigate(el.dataset.route);
+  if (el.id === "tour-prev" || el.id === "tour-next") {
+    const step = tourOrder.indexOf(route) + (el.id === "tour-next" ? 1 : -1);
+    if (step >= 0 && step < tourOrder.length) navigate(tourOrder[step]);
+    return;
+  }
   if (el.id === "reset") {
     state = createScenario();
     unitPrice = 199;
@@ -300,6 +320,12 @@ $("#role-switch").addEventListener("change", (event) => {
 
 function syncLocation() {
   const destination = location.hash.slice(1);
+  // A keyboard skip-link targets #content, not a learning module.
+  // Keep the active module intact instead of resetting the tour to Inicio.
+  if (destination === "content") {
+    $("#content").focus();
+    return;
+  }
   route = Object.hasOwn(labels, destination) ? destination : "inicio";
   note("");
   render();

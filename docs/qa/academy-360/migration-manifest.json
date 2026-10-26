@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "7b275689a58f8c9115003afa77c753740b4dd5e1",
+  "migrations": [
+    {
+      "version": "20261026090000",
+      "path": "supabase/migrations/20261026090000_learning_ecosystem_360.sql",
+      "sha256": "652fa67268ef5bf1ce307f11543bfd6205bb01716603bcfedab89c446fdc58c0"
+    },
+    {
+      "version": "20261026100000",
+      "path": "supabase/migrations/20261026100000_learning_ecosystem_automation.sql",
+      "sha256": "870f8c4307e273b6ac3a78140c77c503b8e37dbc4306aeafef8d130c8e0eee23"
+    },
+    {
+      "version": "20261026110000",
+      "path": "supabase/migrations/20261026110000_learning_ecosystem_assets.sql",
+      "sha256": "746773e21a0652e233604a428b4e4fb3b497a0bb3ef1709a87139ee3d2ede9dc"
+    },
+    {
+      "version": "20261026120000",
+      "path": "supabase/migrations/20261026120000_learning_ecosystem_credentials.sql",
+      "sha256": "7fff2cfa8559e21f5571008fa6bd1adcb42e9358fa297a8dbdb6318fad43c898"
+    },
+    {
+      "version": "20261026130000",
+      "path": "supabase/migrations/20261026130000_learning_ecosystem_partner_invites.sql",
+      "sha256": "88206e3cd2ff457aebed3baa91e8e8a8924c2a8d0313b243477ac1e28a8cae2b"
+    },
+    {
+      "version": "20261026140000",
+      "path": "supabase/migrations/20261026140000_learning_ecosystem_public_guilds.sql",
+      "sha256": "225823c16689be6a3e320e3061b086b9b1215db29c7e95b09952a57caa110dd1"
+    },
+    {
+      "version": "20261026150000",
+      "path": "supabase/migrations/20261026150000_learning_ecosystem_pulse_live.sql",
+      "sha256": "7d41fa406f7e03485824f450c9d63a9be9a7a884a3bb87427685217fbd6549ab"
+    }
+  ]
+}
