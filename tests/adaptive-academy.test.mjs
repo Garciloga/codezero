@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {competencyProfile,DEFAULT_JOB_PROFILES} from '../lib/competency-matrix.ts';
+import {competencySignals} from '../lib/detroid/progress.ts';
+import {recommend,eligibleActivities,closureStatus,DETROID_ACTIVITY_LINKS} from '../lib/adaptive-academy.ts';
+
+const now='2026-10-26T12:00:00Z',at=new Date(now);
+const cs=DEFAULT_JOB_PROFILES.find(p=>p.position_key==='customer_success');
+const ev=(id,key,score,o={})=>({id,user_id:'u',organization_id:null,activity_key:'a-'+id,independent_key:'case-'+id,kind:'deliverable',competency_scores:{[key]:score},assistance:'independent',review_source:'manager',observed_at:'2026-10-01T00:00:00Z',critical_errors:[],...o});
+const live=(activityKey,o={})=>({activityKey,title:activityKey,href:'/courses/'+activityKey,state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr'],...o});
+const links=[
+ {activityKey:'diag-course',kind:'course',competencies:['diagnosis'],rubricVersion:1},
+ {activityKey:'plan-course',kind:'course',competencies:['planning'],rubricVersion:1},
+ {activityKey:'comm-course',kind:'course',competencies:['communication'],rubricVersion:1},
+ {activityKey:'data-course',kind:'course',competencies:['data'],rubricVersion:1},
+ ...DETROID_ACTIVITY_LINKS,
+];
+const catalog=[live('diag-course'),live('plan-course'),live('comm-course'),live('data-course'),live('detroid:account-in-risk:v1',{href:'/detroid'})];
+const base=(evidence=[],o={})=>({profile:competencyProfile(evidence,cs,at),links,catalog,locale:'es',now,...o});
+
+test('never proposes drafts, locked, unauthorized, untranslated or external activities',()=>{
+ const bad=[live('diag-course',{state:'draft'}),live('plan-course',{entitled:false}),live('comm-course',{authorized:false}),live('data-course',{locales:['en']}),live('detroid:account-in-risk:v1',{href:'//evil.example'})];
+ assert.deepEqual(eligibleActivities(links,bad,'es'),[]);
+ assert.deepEqual(recommend(base([],{catalog:bad})),[]);
+});
+test('at most three, one per competency and activity, each fully explained',()=>{
+ const recs=recommend(base());
+ assert.equal(recs.length,3);
+ assert.equal(new Set(recs.map(r=>r.targetCompetency)).size,3);
+ assert.equal(new Set(recs.map(r=>r.activity.key)).size,3);
+ for(const r of recs){assert.ok(r.reasonCodes.length);assert.ok(r.objective.level>=1);assert.equal(r.closure.reviewed,true);assert.equal(r.state,'proposed');}
+ // No data is unknown, not low performance.
+ assert.ok(recs.every(r=>r.reasonCodes.includes('insufficient_evidence')&&r.uncertainty==='insufficient'&&!r.reasonCodes.includes('observed_gap')));
+});
+test('deterministic and idempotent',()=>{
+ assert.deepEqual(recommend(base()),recommend(base()));
+ assert.match(recommend(base())[0].id,/^rec_[0-9a-z]+$/);
+});
+test('accepted plan action wins and uses the agreed activity',()=>{
+ const recs=recommend(base([],{goals:[{key:'data',target:2,source:'organization',planId:'p1',activity:'data-course'}]}));
+ assert.equal(recs[0].targetCompetency,'data');assert.equal(recs[0].activity.key,'data-course');
+ assert.deepEqual(recs[0].reasonCodes.slice(0,1),['accepted_plan_action']);assert.equal(recs[0].objective.source,'organization');
+});
+test('dismissed pairs are skipped until their date; completed courses are not repeated',()=>{
+ const recs=recommend(base([],{dismissed:[{activityKey:'diag-course',competency:'diagnosis',until:null}],completed:['plan-course']}));
+ assert.ok(!recs.some(r=>r.activity.key==='diag-course'||r.activity.key==='plan-course'));
+ const expired=recommend(base([],{dismissed:[{activityKey:'diag-course',competency:'diagnosis',until:'2026-01-01T00:00:00Z'}]}));
+ assert.ok(expired.some(r=>r.activity.key==='diag-course'));
+});
+test('Detroid decision → recommendation → reevaluation in a different case closes it',()=>{
+ // Three reviewed cases for planning at level 2 (expected 3): observed gap, evidence-backed.
+ const evidence=[ev('1','planning',2),ev('2','planning',2),ev('3','planning',2,{independent_key:'detroid:account-in-risk'})];
+ const signals=competencySignals(['detroid:account-in-risk','b','c'].map((caseId,i)=>({id:'d'+(i+1),competency:'planning',caseId,observedAt:'2026-10-20T00:00:00Z',level:2,review:'reviewed',assistance:'independent'})),[{competency:'planning',expected:3}],now);
+ const recs=recommend(base(evidence,{detroid:signals,links:links.filter(l=>l.competencies.includes('planning')),catalog}));
+ const r=recs.find(r=>r.targetCompetency==='planning');assert.ok(r);
+ assert.deepEqual(r.reasonCodes,['observed_gap','detroid_needs_practice']);
+ assert.equal(r.activity.key,'plan-course'); // the already-used Detroid case is never offered for reevaluation
+ assert.ok(r.evidenceRefs.includes('d1')&&r.evidenceRefs.includes('1'));
+ assert.equal(r.closure.minLevel,3);assert.ok(r.closure.differentCaseFrom.includes('detroid:account-in-risk'));
+ const same={id:'x',competency:'planning',independentKey:'detroid:account-in-risk',level:4,reviewed:true,observedAt:'2026-11-01T00:00:00Z'};
+ assert.equal(closureStatus(r,[same]).state,'open');
+ assert.equal(closureStatus(r,[{...same,id:'y',independentKey:'case-new',reviewed:false}]).state,'review_pending');
+ assert.equal(closureStatus(r,[{...same,id:'z',independentKey:'case-new',level:2}]).state,'reinforce');
+ assert.deepEqual(closureStatus(r,[{...same,id:'w',independentKey:'case-new'}]),{state:'closed',evidenceId:'w'});
+ assert.equal(closureStatus(r,[{...same,id:'old',independentKey:'case-new',observedAt:'2026-10-01T00:00:00Z'}]).state,'open');
+});
+test('demonstrated competency suggests transfer to a new Detroid case, reinforcement for stale evidence',()=>{
+ const solo=[{activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis'],rubricVersion:1,caseId:'detroid:account-in-risk'},links[0]];
+ const strong=[1,2,3].map(i=>ev('s'+i,'diagnosis',3));
+ const recs=recommend(base(strong,{links:solo,profile:competencyProfile(strong,{...cs,expected:{...cs.expected,diagnosis:3}},at)}));
+ const t=recs.find(r=>r.targetCompetency==='diagnosis');
+ assert.deepEqual(t.reasonCodes,['transfer_to_new_case']);assert.equal(t.activity.kind,'detroid_case');assert.equal(t.requiresReview,true);
+ const old=[1,2,3].map(i=>ev('o'+i,'diagnosis',3,{observed_at:'2026-01-01T00:00:00Z'}));
+ const stale=recommend(base(old,{links:solo}));
+ assert.ok(stale.find(r=>r.targetCompetency==='diagnosis').reasonCodes.includes('reinforcement_due'));
+});
+test('no eligible activity yields no proposal rather than a broken link',()=>{
+ assert.deepEqual(recommend(base([],{links:[],catalog:[]})),[]);
+ assert.throws(()=>recommend(base([],{now:'nope'})),/INVALID_DATE/);
+});

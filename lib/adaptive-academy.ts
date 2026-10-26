@@ -1,0 +1,116 @@
+/**
+ * B3 · Academia adaptativa (E2). Deterministic, explainable recommender: same input → same output.
+ * Pure contract; the server adapter must supply only records authorized for the active context.
+ * A recommendation is a proposal, never an assignment, a level, a certificate or a performance label.
+ * Missing evidence means "unknown", never deficiency. The AI tutor is not a dependency.
+ */
+import {COMPETENCIES,type CompetencyKey} from './competency-matrix.ts';
+import type {competencyProfile} from './competency-matrix.ts';
+import type {competencySignals} from './detroid/progress.ts';
+
+export type ActivityKind='course'|'detroid_case'|'practice'|'deliverable';
+/** Editorial link: which competencies an activity can produce evidence for, and under which rubric. */
+export type ActivityLink={activityKey:string;kind:ActivityKind;competencies:CompetencyKey[];rubricVersion:number;caseId?:string};
+/** Live catalog row resolved by the server: publication, plan, authorization and locale are checked there. */
+export type CatalogActivity={activityKey:string;title:string;href:string;state:'published'|'draft'|'in_review'|'archived'|'disabled';entitled:boolean;authorized:boolean;locales:string[]};
+export type Goal={key:CompetencyKey;target:number;source:'personal'|'organization';planId:string;activity?:string};
+export type RecommendationInput={
+ profile:ReturnType<typeof competencyProfile>;
+ detroid?:ReturnType<typeof competencySignals>;
+ links:readonly ActivityLink[];catalog:readonly CatalogActivity[];
+ goals?:readonly Goal[];completed?:readonly string[];inProgress?:readonly string[];
+ /** activityKey|competency pairs the person dismissed or postponed until a date. */
+ dismissed?:readonly {activityKey:string;competency:CompetencyKey;until:string|null}[];
+ locale:string;now:string;
+};
+export type ReasonCode='accepted_plan_action'|'insufficient_evidence'|'observed_gap'|'critical_error'|'detroid_needs_practice'|'review_pending'|'reinforcement_due'|'transfer_to_new_case'|'personal_goal'|'organization_goal';
+export type Recommendation={
+ id:string;priority:number;targetCompetency:CompetencyKey;reasonCodes:ReasonCode[];
+ activity:{key:string;kind:ActivityKind;title:string;href:string;rubricVersion:number;caseId:string|null};
+ evidenceRefs:string[];objective:{level:number;source:'role_profile'|'personal'|'organization'|'evidence'};
+ closure:{minLevel:number;reviewed:true;differentCaseFrom:string[];after:string};
+ uncertainty:'low'|'medium'|'insufficient';requiresReview:boolean;state:'proposed';
+};
+const MAX=3,DAY=86400000,STALE=180*DAY;
+const RANK:Record<ReasonCode,number>={accepted_plan_action:0,critical_error:1,insufficient_evidence:2,observed_gap:3,detroid_needs_practice:4,organization_goal:5,personal_goal:6,reinforcement_due:7,review_pending:8,transfer_to_new_case:9};
+const hash=(s:string)=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
+const keys=Object.keys(COMPETENCIES) as CompetencyKey[];
+
+/** Only published, entitled, authorized and translated activities may ever be proposed. */
+export function eligibleActivities(links:readonly ActivityLink[],catalog:readonly CatalogActivity[],locale:string){
+ const live=new Map(catalog.filter(a=>a.state==='published'&&a.entitled&&a.authorized&&a.locales.includes(locale)&&/^\/(?!\/)/.test(a.href)).map(a=>[a.activityKey,a]));
+ return links.filter(l=>live.has(l.activityKey)&&l.competencies.length>0&&l.competencies.every(k=>k in COMPETENCIES)&&Number.isInteger(l.rubricVersion)&&l.rubricVersion>=1).map(l=>({link:l,activity:live.get(l.activityKey)!}));
+}
+
+export function recommend(input:RecommendationInput):Recommendation[]{
+ const now=Date.parse(input.now);if(!Number.isFinite(now))throw Error('INVALID_DATE');
+ const completed=new Set(input.completed??[]),active=new Set(input.inProgress??[]);
+ const muted=new Set((input.dismissed??[]).filter(d=>d.until===null||Date.parse(d.until)>now).map(d=>d.activityKey+'|'+d.competency));
+ const pool=eligibleActivities(input.links,input.catalog,input.locale);
+ const byKey=new Map(input.profile.competencies.map(c=>[c.key as CompetencyKey,c]));
+ const detroid=new Map((input.detroid??[]).map(s=>[s.competency,s]));
+ const goals=new Map<CompetencyKey,Goal>();
+ for(const g of [...(input.goals??[])].sort((a,b)=>a.source===b.source?a.planId.localeCompare(b.planId):a.source==='organization'?-1:1))if(g.key in COMPETENCIES&&!goals.has(g.key))goals.set(g.key,g);
+ const candidates:{reasons:ReasonCode[];key:CompetencyKey;objective:Recommendation['objective'];refs:string[];usedCases:string[];uncertainty:Recommendation['uncertainty'];preferred?:string}[]=[];
+ for(const key of keys){
+  const c=byKey.get(key);if(!c)continue;
+  const reasons:ReasonCode[]=[],signal=detroid.get(key),goal=goals.get(key);
+  const latest=c.evidence.reduce((m,e)=>Math.max(m,Date.parse(e.observed_at)||0),0);
+  const target=Math.max(c.expected??0,goal?.target??0);
+  if(goal?.activity&&!completed.has(goal.activity))reasons.push('accepted_plan_action');
+  if(c.criticalErrors.length)reasons.push('critical_error');
+  if(c.count<3)reasons.push('insufficient_evidence');
+  else if(target>0&&c.level<target)reasons.push('observed_gap');
+  if(signal?.status==='needs_practice')reasons.push('detroid_needs_practice');
+  if(signal&&signal.pending>0)reasons.push('review_pending');
+  if(goal)reasons.push(goal.source==='organization'?'organization_goal':'personal_goal');
+  if(c.count>=3&&latest&&now-latest>STALE)reasons.push('reinforcement_due');
+  if(c.count>=3&&target>0&&c.level>=target&&!reasons.length)reasons.push('transfer_to_new_case');
+  // Only goals, gaps or missing evidence that matter for this context produce proposals.
+  if(!reasons.length||(reasons.length===1&&reasons[0]==='insufficient_evidence'&&!target&&!signal))continue;
+  if(reasons.every(r=>r==='review_pending'))continue; // waiting on a human reviewer, not on the learner
+  // Reviewed Detroid evidence reaches the canonical history with independent_key = caseId (B2 adapter).
+  const usedCases=[...new Set(c.evidence.map(e=>e.independent_key))].sort();
+  candidates.push({reasons:[...reasons].sort((a,b)=>RANK[a]-RANK[b]),key,refs:[...c.evidence.map(e=>e.id),...(signal?.evidenceIds??[])].slice(0,10),usedCases,
+   objective:{level:Math.max(1,Math.min(4,reasons.includes('transfer_to_new_case')?c.level:target||1)),source:goal?goal.source:c.expected?'role_profile':'evidence'},
+   uncertainty:c.count<3?'insufficient':c.count<5?'medium':'low',preferred:reasons.includes('accepted_plan_action')?goal!.activity:undefined});
+ }
+ candidates.sort((a,b)=>RANK[a.reasons[0]]-RANK[b.reasons[0]]||b.reasons.length-a.reasons.length||a.key.localeCompare(b.key));
+ const out:Recommendation[]=[],usedActivities=new Set<string>();
+ for(const cand of candidates){
+  if(out.length>=MAX)break;
+  const options=pool.filter(p=>p.link.competencies.includes(cand.key)&&!usedActivities.has(p.link.activityKey)&&!muted.has(p.link.activityKey+'|'+cand.key)
+   &&!(completed.has(p.link.activityKey)&&p.link.kind!=='detroid_case')
+   // Reevaluation must happen in a different case: never reuse an independent case already counted.
+   &&!(p.link.caseId&&cand.usedCases.includes(p.link.caseId)));
+  const order=(kind:ActivityKind)=>cand.reasons[0]==='transfer_to_new_case'||cand.reasons[0]==='reinforcement_due'?['detroid_case','deliverable','practice','course'].indexOf(kind):['course','practice','detroid_case','deliverable'].indexOf(kind);
+  options.sort((a,b)=>Number(b.link.activityKey===cand.preferred)-Number(a.link.activityKey===cand.preferred)||Number(active.has(b.link.activityKey))-Number(active.has(a.link.activityKey))||order(a.link.kind)-order(b.link.kind)||a.link.competencies.length-b.link.competencies.length||a.link.activityKey.localeCompare(b.link.activityKey));
+  const pick=options[0];if(!pick)continue; // no real activity → no proposal, never a broken link
+  usedActivities.add(pick.link.activityKey);
+  const requiresReview=pick.link.kind!=='course';
+  out.push({id:'rec_'+hash([cand.key,pick.link.activityKey,pick.link.rubricVersion,cand.reasons.join(','),cand.refs.join(',')].join('|')),priority:out.length+1,targetCompetency:cand.key,reasonCodes:cand.reasons,
+   activity:{key:pick.link.activityKey,kind:pick.link.kind,title:pick.activity.title,href:pick.activity.href,rubricVersion:pick.link.rubricVersion,caseId:pick.link.caseId??null},
+   evidenceRefs:cand.refs,objective:cand.objective,
+   closure:{minLevel:cand.objective.level,reviewed:true,differentCaseFrom:cand.usedCases,after:input.now},
+   uncertainty:cand.uncertainty,requiresReview,state:'proposed'});
+ }
+ return out;
+}
+
+export type ClosureEvidence={id:string;competency:string;independentKey:string;level:number;reviewed:boolean;observedAt:string};
+/** Closes only with new reviewed evidence, in a different case, after the proposal, at the objective level.
+ * Reading a course alone never closes a recommendation. */
+export function closureStatus(rec:Recommendation,evidence:readonly ClosureEvidence[]){
+ const after=Date.parse(rec.closure.after);
+ const fresh=evidence.filter(e=>e.competency===rec.targetCompetency&&Date.parse(e.observedAt)>after&&!rec.closure.differentCaseFrom.includes(e.independentKey));
+ const met=fresh.filter(e=>e.reviewed&&e.level>=rec.closure.minLevel).sort((a,b)=>a.observedAt.localeCompare(b.observedAt)||a.id.localeCompare(b.id));
+ if(met.length)return {state:'closed' as const,evidenceId:met[0].id};
+ if(fresh.some(e=>!e.reviewed))return {state:'review_pending' as const,evidenceId:null};
+ if(fresh.some(e=>e.reviewed))return {state:'reinforce' as const,evidenceId:null};
+ return {state:'open' as const,evidenceId:null};
+}
+
+/** Editorial links for activities that exist in code today. Course links must be added after editorial review. */
+export const DETROID_ACTIVITY_LINKS:ActivityLink[]=[
+ {activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis','communication','planning'],rubricVersion:1,caseId:'detroid:account-in-risk'},
+];

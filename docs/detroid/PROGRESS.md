@@ -38,3 +38,20 @@ Persistencia: contrato AttemptRepository con INSERT IF ABSENT y compareAndSwap; 
 Verificación: node --test tests/detroid-*.test.mjs, **19/19 PASS** (13 anteriores y seis nuevas). Incluye reanudación desde nueva instancia de servicio sobre el mismo repositorio, carrera entre dos decisiones, idempotencia, revocación, acceso cruzado y renombrado. No se ejecutó build/typecheck completo, SQL ni navegador. Instalación de dependencia para pruebas PostgreSQL local bloqueada por HTTP 403 del registro npm.
 
 **Estimación global actual: 5% (+2 puntos frente a 3%)**. D2 avanzó parcialmente; ningún bloque D1–D14 completo. El 3% anterior es histórico. Pendiente: adaptadores de persistencia/identidad, transacciones y pruebas reales SQL, endpoints y árbol visual. Sin despliegue.
+
+## B3 · Academia adaptativa (E2) · contrato del recomendador · 26 octubre 2026
+**Estado: PARCIAL — Desarrollado y probado como contrato puro; NO integrado a superficies ni servidor.**
+
+Implementado `lib/adaptive-academy.ts` sobre las fuentes existentes (sin tablas nuevas ni motor paralelo): lee `competencyProfile` (niveles canónicos de `competency-matrix`), señales Detroid de `progress.competencySignals` y metas de planes (`development-plan`). Política determinista y explicable: acción de plan aceptada → error crítico → evidencia insuficiente → brecha observada con evidencia revisada → práctica Detroid → metas de organización/personales → refuerzo (>180 días) → transferencia a caso nuevo. Máximo 3 propuestas, una por competencia y por actividad, cada una con `reasonCodes`, actividad, `evidenceRefs`, objetivo, criterio de cierre, incertidumbre y `requiresReview`. ID estable por hash (recomputación idempotente). `state:'proposed'`: nunca asigna, acredita ni etiqueta desempeño.
+
+Elegibilidad (`eligibleActivities`): solo `published` + `entitled` + `authorized` + idioma disponible + ruta interna; borradores, bloqueadas por plan, no autorizadas, sin traducción o enlaces externos se descartan. Sin actividad elegible no hay propuesta (no hay enlaces rotos). Descartes/posposiciones respetados; cursos completados no se repiten.
+
+Ciclo Detroid → recomendación → reevaluación: `closureStatus` cierra solo con evidencia **revisada**, posterior a la propuesta, en un **caso distinto** a los ya contados y al nivel objetivo; distingue `open`, `review_pending`, `reinforce` y `closed`. Leer un curso nunca cierra una recomendación.
+
+Vínculos editoriales: `DETROID_ACTIVITY_LINKS` registra solo el capítulo jugable (`account-in-risk` v1). Los cursos publicados no declaran competencias hoy: sus vínculos requieren revisión editorial antes de existir (bloqueo editorial, no técnico).
+
+QA: `node --test tests/adaptive-academy.test.mjs` **8/8 PASS**; Detroid + B3 56/56 PASS; `tsc --noEmit` PASS; `npm test` 1793 PASS / 4 FAIL — los mismos 4 fallan sin este cambio (isotipo, menú compacto, traducciones, CTA Android), no atribuibles a B3. NOT RUN: build Next, SQL/RLS, E2E, navegador, Android.
+
+Pendiente B3: adaptador servidor (catálogo publicado + entitlements + asignaciones + sesión), persistencia de aceptación/descarte con auditoría, UI en /inicio, /learn y /detroid con "por qué" e ignorar/posponer, textos ES/EN/PT/FR de `reasonCodes`, vínculos curso→competencia revisados, adaptador B2 que escriba evidencia Detroid revisada con `independent_key = caseId`.
+
+**Estimación global: se mantiene en 16%.** Contrato probado sin integración funcional de usuario; no se suma avance hasta conectar servidor y superficie.
