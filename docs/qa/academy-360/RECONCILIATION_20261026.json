@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "mergedPR": 261,
+  "mainMergeCommit": "65540705506a2a143b3fb2779e53dfcddd9c86fd",
+  "deploymentCommit": "1bc19364bc365067bd421cdf53a567e4f0a61d01",
+  "scope": {
+    "excluded": [
+      "finance",
+      "email",
+      "ios"
+    ],
+    "activated": false,
+    "fullBackupRestored": false
+  },
+  "environments": [
+    {
+      "project": "lfbviwinvgcydgcpfezp",
+      "role": "qa",
+      "migrations": [
+        {
+          "version": "20261026084733",
+          "name": "academy_reconciliation_network_attendance_no_email"
+        }
+      ],
+      "usersBefore": 7,
+      "usersAfter": 7,
+      "storageObjectsBefore": 0,
+      "storageObjectsAfter": 0,
+      "newDraftCourses": 19,
+      "newDraftUnits": 351,
+      "newDraftsPublished": 0,
+      "unitsTotal": 353,
+      "privateKeysTotal": 353,
+      "modulesEnabled": 0,
+      "ecoDailyEnabled": false,
+      "contentHashesMatch": true,
+      "preservedQaSmoke": true,
+      "securityWarningsBefore": [
+        {
+          "name": "auth_leaked_password_protection",
+          "count": 1
+        }
+      ],
+      "securityWarningsAfter": [
+        {
+          "name": "auth_leaked_password_protection",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "project": "kwfzhpapvpdatdfwhouf",
+      "role": "production",
+      "migrations": [
+        {
+          "version": "20261026085005",
+          "name": "draft_courses_practice_flow_reviewed_no_activation"
+        },
+        {
+          "version": "20261026085019",
+          "name": "academy_ecosystem_reviewed_network_attendance_no_email"
+        }
+      ],
+      "usersBefore": 4,
+      "usersAfter": 4,
+      "storageObjectsBefore": 2,
+      "storageObjectsAfter": 2,
+      "newDraftCourses": 19,
+      "newDraftUnits": 351,
+      "newDraftsPublished": 0,
+      "unitsTotal": 351,
+      "privateKeysTotal": 351,
+      "modulesEnabled": 0,
+      "ecoDailyEnabled": false,
+      "contentHashesMatch": true,
+      "preservedQaSmoke": false,
+      "securityWarningsBefore": [
+        {
+          "name": "authenticated_security_definer_function_executable",
+          "count": 1
+        },
+        {
+          "name": "auth_leaked_password_protection",
+          "count": 1
+        }
+      ],
+      "securityWarningsAfter": [
+        {
+          "name": "authenticated_security_definer_function_executable",
+          "count": 1
+        },
+        {
+          "name": "auth_leaked_password_protection",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "schemaComparison": {
+    "tablesEqual": true,
+    "functionsEqual": true,
+    "excludedTable": "eco_portal_invites (pre-existing QA only; email-dependent invitation migration omitted)",
+    "excludedFunctions": [
+      "eco_invite_partner",
+      "eco_apply_portal_invites"
+    ]
+  }
+}
