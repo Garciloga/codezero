@@ -43,6 +43,7 @@ export async function POST(req:Request){
  if(action==='team')result=await admin.rpc('configure_company_team',{p_org:org,p_actor:session.user.id,p_team:nullable('team_id'),p_name:String(form.get('name')??'').trim(),p_user:nullable('user_id'),p_member:form.get('member')==='1',p_view:form.get('can_view')==='1',p_invite:form.get('can_invite')==='1'});
  else if(action==='revoke')result=await admin.rpc('revoke_company_invitation',{p_org:org,p_actor:session.user.id,p_invite:nullable('invitation_id')});
  else if(action==='brand_permission')result=await admin.rpc('set_company_brand_permission',{p_org:org,p_actor:session.user.id,p_target:nullable('user_id'),p_enabled:form.get('enabled')==='1'});
+ else if(action==='detroid_leader_access'){const access=String(form.get('access')??'');if(!['none','view','review'].includes(access))return new Response(null,{status:400});result=await admin.rpc('set_detroid_leader_access',{p_org:org,p_actor:session.user.id,p_access:access});}
  else return new Response(null,{status:400});
  }catch{return new Response(null,{status:400});}
  return NextResponse.redirect(new URL(`/teams/${org}/settings?result=${result.error?'failed':'saved'}`,process.env.NEXT_PUBLIC_APP_URL??req.url),303);

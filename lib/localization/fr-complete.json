@@ -1696,5 +1696,12 @@
   "Pospuesta": "Reportée",
   "Ignorada": "Ignorée",
   "Volver a mostrar": "Afficher de nouveau",
-  "Una renovación con baja adopción": "Un renouvellement à faible adoption"
+  "Una renovación con baja adopción": "Un renouvellement à faible adoption",
+  "Visibilidad de Detroid para líderes": "Visibilité de Detroid pour les responsables",
+  "Decide si gerentes y supervisores ven los casos Detroid de las personas a su cargo. Dueño y Admin siempre pueden revisarlos; nadie ve datos personales fuera de la compañía. Cada cambio queda en la bitácora.": "Décidez si les managers et superviseurs voient les cas Detroid des personnes qu’ils encadrent. Le propriétaire et l’Admin peuvent toujours les réviser ; personne ne voit de données personnelles hors de l’entreprise. Chaque modification est journalisée.",
+  "Acceso de líderes": "Accès des responsables",
+  "Sin acceso (predeterminado)": "Aucun accès (par défaut)",
+  "Pueden ver entregas y resultados": "Peuvent voir les livrables et les résultats",
+  "Pueden ver y revisar": "Peuvent voir et réviser",
+  "Guardar visibilidad": "Enregistrer la visibilité"
 }

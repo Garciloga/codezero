@@ -1696,5 +1696,12 @@
   "Pospuesta",
   "Ignorada",
   "Volver a mostrar",
-  "Una renovación con baja adopción"
+  "Una renovación con baja adopción",
+  "Visibilidad de Detroid para líderes",
+  "Decide si gerentes y supervisores ven los casos Detroid de las personas a su cargo. Dueño y Admin siempre pueden revisarlos; nadie ve datos personales fuera de la compañía. Cada cambio queda en la bitácora.",
+  "Acceso de líderes",
+  "Sin acceso (predeterminado)",
+  "Pueden ver entregas y resultados",
+  "Pueden ver y revisar",
+  "Guardar visibilidad"
 ]

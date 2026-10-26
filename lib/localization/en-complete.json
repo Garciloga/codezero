@@ -1696,5 +1696,12 @@
   "Pospuesta": "Postponed",
   "Ignorada": "Dismissed",
   "Volver a mostrar": "Show again",
-  "Una renovación con baja adopción": "A renewal with low adoption"
+  "Una renovación con baja adopción": "A renewal with low adoption",
+  "Visibilidad de Detroid para líderes": "Detroid visibility for leaders",
+  "Decide si gerentes y supervisores ven los casos Detroid de las personas a su cargo. Dueño y Admin siempre pueden revisarlos; nadie ve datos personales fuera de la compañía. Cada cambio queda en la bitácora.": "Decide whether managers and supervisors see the Detroid cases of the people they lead. Owner and Admin can always review them; no one sees personal data outside the company. Every change is logged.",
+  "Acceso de líderes": "Leader access",
+  "Sin acceso (predeterminado)": "No access (default)",
+  "Pueden ver entregas y resultados": "Can view submissions and results",
+  "Pueden ver y revisar": "Can view and review",
+  "Guardar visibilidad": "Save visibility"
 }

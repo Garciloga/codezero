@@ -115,3 +115,8 @@ test('review status comes from the server; unreadable sources are unknown, never
  assert.match(server,/eq\('user_id',actor\.id\)\.eq\('answers->0->>detroid_candidate',key\)/);
  assert.doesNotMatch(player,/setReviewRequested/);assert.match(player,/attempt\.review==='pending_human_review'/);
 });
+test('leader visibility: only owner/admin UI, server-validated values, restrictive SQL and review guard',()=>{
+ const page=readFileSync(new URL('../app/teams/[organizationId]/settings/page.tsx',import.meta.url),'utf8'),route=readFileSync(new URL('../app/api/company/manage/route.ts',import.meta.url),'utf8'),sql=readFileSync(new URL('../supabase/local_qa_drafts/detroid_leader_visibility.DRAFT.sql',import.meta.url),'utf8');
+ assert.match(page,/session\.manager&&detroidAccess&&/);assert.match(route,/\['none','view','review'\]\.includes\(access\)/);assert.match(route,/p_actor:session\.user\.id/);
+ assert.match(sql,/default 'none'/);assert.equal((sql.match(/as restrictive for select/g)??[]).length,2);assert.match(sql,/DETROID_REVIEW_NOT_ALLOWED/);assert.match(sql,/detroid_leader_access_changed/);
+});
