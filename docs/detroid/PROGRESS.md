@@ -79,3 +79,6 @@ QA: tests/adaptive-academy 10/10 PASS; `tsc --noEmit` PASS; `npm test` 1795 PASS
 QA: PGlite 3/3 PASS (propias/idempotencia, suplantación, organización ajena o inactiva, fechas y valores inválidos, inmutabilidad, aislamiento); adaptive-academy 12/12 PASS; `tsc` PASS; `npm test` 1800 PASS / 4 FAIL preexistentes. NOT RUN: Supabase QA, advisors, E2E, navegador, build.
 
 **Estimación global: se mantiene en 16%.**
+
+### B3 · restaurar sugerencias ocultas · 26 octubre 2026
+`hiddenView` (puro) lista hasta 10 sugerencias ignoradas/pospuestas vigentes cuya actividad sigue publicada y autorizada; el widget de /inicio las muestra en "Sugerencias ocultas" con "Volver a mostrar" (evento `restored`, mismo endpoint, mismo `request_id` por render). Sin la tabla instalada no aparece. QA: adaptive-academy 13/13 PASS, `tsc` PASS, `npm test` 1801 PASS / 4 FAIL preexistentes. NOT RUN: navegador, E2E, Supabase QA. Estimación global: 16% sin cambio.

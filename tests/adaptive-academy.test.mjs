@@ -102,7 +102,7 @@ test('/inicio wires B3 behind its own flag without replacing existing widgets',(
 import {activeFeedback,parseFeedbackForm} from '../lib/adaptive-academy.ts';
 test('feedback: latest event wins, postponements expire, restore unmutes',()=>{
  const row=(id,action,created_at,until=null,activity_key='course:a:v2')=>({id,activity_key,competency:'planning',action,until,created_at});
- assert.deepEqual(activeFeedback([row(1,'dismissed','2026-10-01T00:00:00Z')],now),[{activityKey:'course:a:v2',competency:'planning',until:null}]);
+ assert.deepEqual(activeFeedback([row(1,'dismissed','2026-10-01T00:00:00Z')],now),[{activityKey:'course:a:v2',competency:'planning',until:null,recommendationId:null}]);
  assert.deepEqual(activeFeedback([row(1,'dismissed','2026-10-01T00:00:00Z'),row(2,'restored','2026-10-02T00:00:00Z')],now),[]);
  assert.deepEqual(activeFeedback([row(3,'postponed','2026-10-01T00:00:00Z','2026-10-08T00:00:00Z')],now),[]);
  assert.equal(activeFeedback([row(4,'postponed','2026-10-25T00:00:00Z','2026-11-01T00:00:00Z')],now).length,1);
@@ -116,4 +116,11 @@ test('feedback form is strict and postponement length is fixed by the server',()
  const p=parseFeedbackForm(f,new Date(now));assert.equal(p.until,'2026-11-02T12:00:00.000Z');assert.equal(p.organization_id,null);
  assert.equal(parseFeedbackForm({...f,action:'dismissed'},new Date(now)).until,null);
  for(const bad of [{action:'accepted'},{competency:'leadership'},{request_id:'1'},{recommendation_id:'<x>'},{organization_id:'nope'},{activity_key:'https://x'}])assert.equal(parseFeedbackForm({...f,...bad},new Date(now)),null);
+});
+
+import {hiddenView} from '../lib/adaptive-academy.ts';
+test('hidden list: restorable only while the activity is live, never more than ten',()=>{
+ const muted=[{activityKey:'diag-course',competency:'diagnosis',until:null,recommendationId:'rec_a'},{activityKey:'gone',competency:'data',until:null,recommendationId:'rec_b'},{activityKey:'plan-course',competency:'planning',until:'2026-11-01T00:00:00Z',recommendationId:null}];
+ assert.deepEqual(hiddenView(muted,catalog),[{activityKey:'diag-course',competency:'diagnosis',title:'diag-course',until:null,recommendationId:'rec_a'}]);
+ assert.deepEqual(hiddenView(muted,[live('diag-course',{state:'archived'})]),[]);
 });

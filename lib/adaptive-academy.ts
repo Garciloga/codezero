@@ -152,13 +152,19 @@ export function assembleSources(input:{userId:string;organizationId:string|null;
  return {links,catalog,completed,inProgress,goals};
 }
 
-export type FeedbackRow={activity_key:string;competency:string;action:'dismissed'|'postponed'|'restored';until:string|null;created_at:string;id:number};
+export type FeedbackRow={recommendation_id?:string;activity_key:string;competency:string;action:'dismissed'|'postponed'|'restored';until:string|null;created_at:string;id:number};
 /** Latest event per activity|competency wins; restored or expired postponements are not muted. */
 export function activeFeedback(rows:readonly FeedbackRow[],now:string){
  const latest=new Map<string,FeedbackRow>();
  for(const r of [...rows].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id-b.id))latest.set(r.activity_key+'|'+r.competency,r);
  return [...latest.values()].filter(r=>r.competency in COMPETENCIES&&(r.action==='dismissed'||(r.action==='postponed'&&r.until!==null&&Date.parse(r.until)>Date.parse(now))))
-  .map(r=>({activityKey:r.activity_key,competency:r.competency as CompetencyKey,until:r.action==='dismissed'?null:r.until}));
+  .map(r=>({activityKey:r.activity_key,competency:r.competency as CompetencyKey,until:r.action==='dismissed'?null:r.until,recommendationId:r.recommendation_id??null}));
+}
+/** Hidden items the person can restore; only activities still live in the catalog are listed. */
+export function hiddenView(muted:ReturnType<typeof activeFeedback>,catalog:readonly CatalogActivity[]){
+ const live=new Map(catalog.filter(a=>a.state==='published'&&a.entitled&&a.authorized).map(a=>[a.activityKey,a]));
+ return muted.filter(m=>live.has(m.activityKey)&&m.recommendationId).sort((a,b)=>a.activityKey.localeCompare(b.activityKey)||a.competency.localeCompare(b.competency)).slice(0,10)
+  .map(m=>({activityKey:m.activityKey,competency:m.competency,title:live.get(m.activityKey)!.title,until:m.until,recommendationId:m.recommendationId!}));
 }
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
