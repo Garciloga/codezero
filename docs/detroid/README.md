@@ -3,7 +3,7 @@ Fecha: 26 de octubre de 2026.
 Estado: especificación para implementación. Este PR no implementa ni habilita funcionalidades de producto.
 
 ## Objetivo
-Conectar decisiones, consecuencias, evidencias, evolución de competencias, recomendaciones y seguimiento. Explorar desarrollo entre puestos, inicialmente Customer Success → Account Manager, mediante prácticas observables y revisión humana. Marca pública: Garciloga. Nombre del PR: detroid.
+Conectar decisiones, consecuencias, evidencias, evolución de competencias, recomendaciones y seguimiento. Explorar desarrollo entre puestos, entre todos los puestos del catálogo, con Customer Success → Account Manager como caso inicial de validación, mediante prácticas observables y revisión humana. Marca pública: Garciloga. Nombre del PR: detroid.
 
 ## Experiencia visual solicitada
 Referencia aportada por el propietario: 80789.jpg, diagrama ramificado con recorrido destacado, alternativas atenuadas, finales y controles de desplazamiento/zoom. Usar una composición original coherente con Garciloga; no reutilizar imágenes ni personajes del videojuego.
@@ -70,11 +70,11 @@ Reproducir y puntuar decisiones en servidor; validar transición legal y estado 
 Migraciones y flags con rollback; no activar producción en este PR de planificación. Los nombres son contratos propuestos, sujetos a reconciliación con el esquema real.
 
 ## Lotes de implementación
-- [ ] D1: contratos, rúbricas, permisos y escenarios CS/AM.
+- [ ] D1: catálogo transversal, contratos, rúbricas, permisos y escenarios, empezando por CS/AM.
 - [ ] D2: motor ramificado persistente e idempotente con replay.
 - [ ] D3: árbol interactivo y alternativa accesible móvil/escritorio.
 - [ ] D4: perfil vivo, historial, mapas de calor y recomendaciones.
-- [ ] D5: exploración CS → AM con cobertura y revisión humana.
+- [ ] D5: red de desarrollo entre puestos y casos puente con cobertura y revisión humana.
 - [ ] D6: avisos individual/equipo, seguimiento y reevaluación.
 - [ ] D7: verificación integral, documentación y preparación para zona de abordaje.
 
@@ -141,6 +141,57 @@ Ejemplo de formato, nunca resultado precargado: “Hay señales para explorar Ac
 - [ ] Recorrido completo CS → AM validado antes de extenderlo a más puestos.
 - [ ] Registrar indicadores con denominadores y periodos: comprensión del razonamiento mediante debrief revisado; mejora sostenida en casos nuevos comparables; acciones de apoyo del líder completadas y reevaluadas.
 - [ ] Reportar datos insuficientes y no presentar indicadores de éxito como resultados reales hasta contar con evidencia.
+
+## Alcance transversal y diseño visual aprobado
+Aprobación del propietario: incluir en detroid la propuesta de todos los puestos y el boceto visual mostrado en esta conversación. Esta aprobación define diseño y alcance, no acredita implementación.
+
+### Red de puestos (D1, D5)
+El motor debe admitir todos los puestos del catálogo de Garciloga desde su arquitectura. CS → AM es un caso inicial de validación, no el límite del producto. Reconciliar primero claves y disponibilidad con el catálogo real.
+- Clientes y cuentas: Customer Support, Onboarding, Customer Success, Account Manager y Key Account Manager.
+- Tecnología y soluciones: Technical Support L1/L2/L3, Developer, Solutions Engineer e Implementation Specialist.
+- Comercial: SDR/BDR, Account Executive, Pre-sales y Account Manager.
+- Proyectos, producto y operaciones: Project Manager, Product Specialist, Product Operations y Business Analyst.
+- Liderazgo: Team Lead y gestión por especialidad.
+Una posición puede pertenecer a varias familias sin duplicar su identidad.
+Añadir al alcance editorial, comprobando antes si ya existe: Customer Success Operations, Revenue Operations, Implementation Specialist, Solutions Engineer, Business Analyst, Data Analyst/BI, QA/Software Tester, Product Operations, Customer Education/Enablement y Renewals Specialist.
+Cada incorporación requiere perfil de competencias, niveles esperados, rúbricas, casos, evidencia mínima y estado de publicación. No presentarla como disponible por aparecer en esta lista.
+
+### Conexiones entre posiciones
+- Movimientos laterales, especialización y liderazgo; permitir exploración en ambos sentidos, sin suponer que la preparación es simétrica.
+- Reutilizar evidencia transferible pertinente; solicitar casos puente para competencias específicas del destino.
+- Separar interés, preparación demostrada, brechas y falta de evaluación.
+- No habilitar todas las conexiones por similitud de nombres ni como un grafo completo sin evidencia.
+- Publicar cada conexión cuando tenga cobertura, rúbricas y casos suficientes.
+- Team leader: selector de puesto destino con evidencia relevante y formación pendiente de cada miembro autorizado, sin ranking automático ni decisiones de promoción.
+- Ejemplos de exploración: Support → QA/Technical Support por diagnóstico y reproducción; Support → Onboarding/Customer Education por enseñanza; Support → CS por gestión de valor; coordinación transversal → Project Management.
+- Mapa con puesto actual, destinos explorables y destinos que requieren desarrollo; cada enlace explica evidencia, brechas y siguiente caso.
+
+### Composición de interfaz aprobada (D3–D4)
+Referencia: boceto conceptual generado en esta conversación, encabezado Garciloga, caso “una cuenta en riesgo”, fondo azul marino, conectores cian y paneles de competencias. Sus datos son ficticios. La especificación textual de esta sección es normativa; no copiar errores de texto, numeración o alineación del boceto.
+Escritorio:
+1. Cabecera con contexto individual/team leader y navegación por casos/puestos/equipo. El selector solo muestra contextos realmente autorizados.
+2. Área central dominante: árbol ramificado, ruta tomada destacada en cian, alternativas atenuadas y consecuencias con etiquetas. No depender solo del color.
+3. Detalle de nodo: “¿Qué demuestra?”, competencias observadas, información usada, justificación, consecuencias y refuerzo sugerido.
+4. Panel derecho: “Puestos para explorar”, con “Ver evidencias y brechas” y “Completar caso puente”. Los cuatro puestos del boceto son ejemplos; usar el catálogo y evidencia reales, no tarjetas fijas ni afinidad precargada.
+5. Panel inferior: mapa de calor de competencias del equipo. Una celda abre la evidencia y enfoca la decisión correspondiente.
+6. Controles de zoom, desplazamiento, ajustar vista, volver al nodo actual y leyenda.
+Individual: sustituir el mapa de empleados por competencias propias × casos/periodos; no enviar datos de compañeros al cliente.
+Móvil: pestañas Árbol / Puestos / Competencias, recorrido por etapas y panel de detalle accesible; mantener zoom y desplazamiento contenidos en el visor, sin desbordamiento horizontal de página.
+Estilo: azul marino y cian como dirección aprobada de modo oscuro, verde azulado para fortalezas, ámbar para práctica y gris para falta de evidencia; adaptar al modo claro y temas existentes con contraste verificable.
+Representar consecuencias según condiciones del caso: escalar no siempre es malo ni investigar siempre basta. Las rutas del boceto no son reglas universales de evaluación.
+La exploración alternativa posterior a una evaluación debe identificarse como simulación, sin sobrescribir el recorrido original ni revelar respuestas durante el intento.
+
+### Criterios adicionales
+- [ ] Catálogo existente reconciliado y nuevas posiciones identificadas sin duplicados.
+- [ ] Motor y navegación funcionan entre familias, no solo CS/AM.
+- [ ] Cada conexión publicada tiene casos puente, rúbrica y explicación de cobertura.
+- [ ] Selector del líder respeta alcance de equipo y no crea rankings automáticos.
+- [ ] Diseño central/derecha/inferior implementado y conectado a evidencias reales.
+- [ ] Individual muestra exclusivamente sus datos en las tres vistas.
+- [ ] Celda → evidencia → nodo mantiene contexto y permisos.
+- [ ] Estados vacío, carga, error, sin evidencia y revisión pendiente son explícitos.
+- [ ] Datos ficticios del boceto nunca se presentan como resultados reales.
+- [ ] Revisión visual escritorio/móvil y accesibilidad realizada antes de declarar diseño terminado.
 
 ## Estado de este PR
 Solo alcance y criterios registrados. Desarrollo funcional, pruebas de ejecución y despliegue pendientes. Mantener como borrador y separado de la zona de abordaje hasta completar controles.
