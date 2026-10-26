@@ -1,6 +1,20 @@
 # Detroid · entrega técnica del 26 octubre 2026
 
-## Corte vigente · formulario y estado de entrega, bloque 16
+## Corte vigente · prácticas sugeridas en el análisis, bloque 17
+
+Base de código: 51a1d5c216e09cebe16b1106766d25456c9901a9, PR #262. Alcance base D1–D14: **25% estimado**; ampliado: **N/D**. D4 parcial: propuestas de práctica implementadas; asignación, aceptación, persistencia, seguimiento y reevaluación con caso nuevo siguen pendientes. Ningún D/epic completo.
+
+El debrief autorizado del intento terminado genera hasta tres prácticas con reglas explícitas para account-in-risk v1. Cada tarjeta contiene decisión/justificación de origen, motivo factual, objetivo y criterio para llevar al entregable/revisión. Las reglas proponen verificar alcance, sostener valor comercial, comprobar recuperación o hacer verificable el riesgo según las opciones elegidas. El orden sigue las decisiones; no se infieren brechas, rasgos o niveles desde las métricas. Otros escenarios/versiones sin mapa devuelven cero propuestas. El intento incompleto sigue rechazándose.
+
+La UI ES/EN/PT/FR abre la exploración temporal existente desde la secuencia de origen y conserva la revisión original. La API vuelve a autorizar la apertura. Las tarjetas indican que son sugerencias: explorar no asigna tareas, marca cierres, escribe un plan ni genera evidencia independiente. El criterio de cierre es una propuesta para revisión humana, no una validación automática. La actualización de revisión/conflicto y la pérdida de acceso siguen el flujo de análisis existente. No se recomiendan cursos, matrículas o casos no disponibles.
+
+Se mantiene el registro narrativo y las reglas en el servidor: el cliente recibe únicamente las tarjetas elegidas después de completar el caso, con su misma revisión. Un validador pequeño rechaza tarjetas con IDs duplicados, fuentes inexistentes, más de tres propuestas, estados completados o concesión de evidencia. Los textos/razonamientos se renderizan escapados. Las propuestas no se añaden a journey ni a las alternativas simuladas.
+
+Validación ejecutada: npm run typecheck **PASS**; suite conjunta Detroid + competency-matrix + training-plans + enfoque-experience + f6-mobile-shell **134/134 PASS**; npm run build **PASS**, incluidos TypeScript y **225/225 páginas estáticas**. No se repitió npm test global. Las cinco pruebas nuevas recorren todas las rutas del primer caso, comprueban forks legales, idempotencia y caso/versiones sin mapa, SSR en cuatro idiomas con escape de texto, objetivo/criterio/aviso, selección del punto de partida y rechazo de respuestas de análisis inválidas. El modo --bundle-only del script QA compila el player/análisis/formulario/tarjetas reales y comprueba exclusión de narrativa futura, rúbrica y reglas/textos de prácticas (**3 comprobaciones PASS**, navegador **NOT RUN**). Se amplió el guion Chromium para la tarjeta, pero la interacción sigue pendiente por el bloqueo de sockets documentado en el bloque anterior; no se solicitó de nuevo acceso de red. No se atribuyen al bloque las 186 comprobaciones históricas.
+
+Sin cambios SQL, instalación remota, despliegue, producción, flags, Stripe ni APK. Las pruebas PostgreSQL de regresión usan PGlite y sesiones HTTP simuladas; no acreditan Auth/Supabase remoto o concurrencia en dos conexiones. El inventario focal conserva sus observaciones remotas anteriores. Siguiente: QA de navegador permitida, reconciliación main/migraciones y ciclo persistente de plan/seguimiento con permisos antes de activación.
+
+## Corte anterior · formulario y estado de entrega, bloque 16
 
 Base de código: d3d459f664d02031a1ea0ad89a50b5c73bffb0ea, PR #262. Alcance base D1–D14: **24% estimado**; ampliado: **N/D** hasta completar B0. Ningún D/epic completo. El corte anterior de 22% queda como histórico.
 

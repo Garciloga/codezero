@@ -7,6 +7,7 @@ import type {ExplorationInput} from '../../lib/detroid/retrospective';
 import type {Command} from '../../lib/detroid/engine';
 import {DetroidRequestError,readDebrief,requestExploration,type AttemptJourney,type DebriefView,type ExplorationView,type FlowProblem} from '../../lib/detroid/client';
 import DetroidJourney from './detroid-journey';
+import DetroidPracticeActions from './detroid-practice-actions';
 
 type Job={kind:'debrief'}|{kind:'branch';input:ExplorationInput};
 export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{attempt:AttemptJourney;locale:Locale;copy:DetroidCopy;onAccessLost:()=>void}){
@@ -36,6 +37,7 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
    if(kind==='access')onAccessLost();
   }finally{clearTimeout(timer);if(controller.current===abort){flight.current=false;setBusy(false);}}
  }
+ function practice(sequence:number){setFork(sequence);void run({kind:'branch',input:{forkSequence:sequence,commands:[]}});}
  function open(){void run({kind:'branch',input:{forkSequence:fork,commands:[]}});}
  function step(event:FormEvent){
   event.preventDefault();if(!branch)return;
@@ -57,6 +59,7 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
    <h3>{a.effects}</h3>{summary.observedEffects.length?<ul>{summary.observedEffects.map(effect=><li key={effect.key}>{t.journey.cause} {effect.causeSequence}: {summary.decisions.find(node=>node.decision?.sequence===effect.causeSequence)?.decision?.label}. {Object.entries(effect.delta).map(([key,value])=>`${metric(key)} ${value>0?'+':''}${value}`).join(', ')}</li>)}</ul>:<p>{a.noEffects}</p>}
    <p>{t.assistance}: {t.guided} {summary.assistance.guided}; {t.independent} {summary.assistance.independent}.</p>
   </section>}
+  {summary&&<DetroidPracticeActions actions={summary.practiceActions} decisions={summary.decisions} copy={t.practice} disabled={blocked} onExplore={practice}/>}
   <h3>{a.explore}</h3><p>{a.temporary}</p>
   <label htmlFor={ids+'-fork'}>{a.fork}</label><select id={ids+'-fork'} disabled={blocked} value={fork} onChange={event=>{close();setFork(Number(event.target.value));}}>{attempt.nodes.filter(node=>node.decision).map(node=><option key={node.id} value={node.decision!.sequence}>{node.decision!.sequence} · {node.title}</option>)}</select>
   <button type="button" disabled={blocked} onClick={open}>{a.open}</button>

@@ -2,6 +2,7 @@ import type {Journey,ExplorationInput,debrief,explore} from './retrospective';
 import type {WriteRequest} from './http';
 import type {Locale} from '../localization/shared';
 import type {AcademicEvidenceInput,AcademicEvidenceStatus} from './academic-evidence';
+import {validPracticeActions} from './practice-action-contract.ts';
 import {validAcademicReceipt} from './academic-receipt.ts';
 export type AttemptJourney=Journey&{id:string;revision:number;company:string};
 export type DebriefView=ReturnType<typeof debrief>&{id:string;revision:number};
@@ -42,7 +43,7 @@ function sameRevision(value:{id:string;revision:number},id:string,revision:numbe
 export async function readDebrief(id:string,revision:number,locale:Locale,signal?:AbortSignal,fetcher:Fetcher=fetch):Promise<DebriefView>{
  const response=await fetcher('/api/detroid?'+new URLSearchParams({id,view:'debrief',locale}),{cache:'no-store',credentials:'same-origin',signal});
  await check(response);const value=await response.json();
- if(!value||value.requiresReview!==true||!Array.isArray(value.decisions)||!Array.isArray(value.metrics)||!Array.isArray(value.observedEffects))throw new DetroidRequestError('retry');
+ if(!value||value.requiresReview!==true||!Array.isArray(value.decisions)||!Array.isArray(value.metrics)||!Array.isArray(value.observedEffects)||!validPracticeActions(value.practiceActions,value.decisions))throw new DetroidRequestError('retry');
  sameRevision(value,id,revision);return value;
 }
 /** The server rebuilds this branch without writing to the evaluated attempt. */

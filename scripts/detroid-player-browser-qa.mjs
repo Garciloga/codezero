@@ -30,9 +30,9 @@ try{
   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
- for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts']]){
+ for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts']]){
   let source=await readFile(join(root,path),'utf8');
-  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'");
+  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'");
   await writeFile(join(folder,name+'.cjs'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText);
  }
  await writeFile(join(folder,'entry.cjs'),`const React=require('react');const {createRoot}=require('react-dom/client');const Player=require('./player.cjs').default;createRoot(document.getElementById('root')).render(React.createElement(Player,window.fixture));`);
@@ -40,6 +40,9 @@ try{
  const bundle=await readFile(join(folder,'bundle.js'),'utf8');
  check(!bundle.includes('Validate the diagnosis')&&!bundle.includes('sourceRubric'),'Browser excludes grading rubric');
  check(!bundle.includes('The customer wants a resolution date'),'Browser bundle excludes future narrative registry');
+ check(!bundle.includes('Comprobar antes de comprometer')&&!bundle.includes('Verify before committing'),'Browser excludes practice selection rules and narrative registry');
+ if(process.argv.includes('--bundle-only'))console.log(JSON.stringify({status:'PASS',mode:'bundle-only',checks,browser:'NOT RUN',artifacts:folder}));
+ else {
  const css=(await Promise.all(['detroid-player','detroid-journey'].map(name=>readFile(join(root,'app/components/'+name+'.css'),'utf8')))).join('\n');
  browser=await chromium.launch({headless:true,executablePath:process.env.DETROID_CHROMIUM??'/usr/bin/chromium'});
  const context=await browser.newContext({viewport:{width:390,height:844}});
@@ -130,7 +133,12 @@ try{
  await analysis.getByRole('button',{name:a.load,exact:true}).click();
  await expect(analysis.getByRole('table',{name:t.journey.metrics,exact:true})).toBeVisible();checks++;
  await expect(analysis.getByRole('heading',{name:a.metrics,exact:true})).toBeFocused();checks++;
- check((await analysis.getByRole('list').textContent()).includes('1'),'Analysis links delayed effects to causal decision');
+ check((await analysis.getByRole('list').first().textContent()).includes('1'),'Analysis links delayed effects to causal decision');
+ await expect(analysis.getByRole('heading',{name:t.practice.title,exact:true})).toBeVisible();checks++;
+ await analysis.getByRole('button',{name:t.practice.explore+' · 1',exact:true}).click();
+ await expect(analysis.locator('.detroid-journey')).toBeVisible();checks++;
+ check((await analysis.locator('select').first().inputValue())==='1','Practice opens its source fork');
+ await analysis.getByRole('button',{name:a.close,exact:true}).click();
  await analysis.getByRole('button',{name:a.open,exact:true}).click();
  await expect(analysis.locator('.detroid-journey')).toBeVisible();checks++;
  check(await analysis.getByRole('radio',{name:'Prometer una fecha inmediata para tranquilizar al cliente',exact:true}).count()===0,'First alternative must differ from evaluated choice');
@@ -192,6 +200,7 @@ try{
  check(await page.locator('.detroid-journey').count()===0,'Access loss removes private journey');
  check(errors.length===0,'No browser runtime errors: '+errors.join(', '));
  console.log(JSON.stringify({status:'PASS',checks,locales:['es','en','pt','fr'],store:'disposable PGlite',identity:'simulated',artifacts:folder}));
+ }
 }catch(error){
  console.error('QA artifacts: '+folder);
  if(activePage){await activePage.screenshot({path:join(folder,'failure.png'),fullPage:true}).catch(()=>{});await writeFile(join(folder,'failure.html'),await activePage.content());}

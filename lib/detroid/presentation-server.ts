@@ -1,4 +1,5 @@
 import 'server-only';
+import {presentPracticeActions} from './practice-actions.ts';
 import type {Locale} from '../localization/shared';
 import type {Journey,JourneyNode,debrief,explore} from './retrospective';
 /** Narrative translations stay on the server. Shipping this registry to a client
@@ -32,7 +33,7 @@ export function presentJourney<T extends Journey>(path:T,locale:Locale):T{
 export function presentDebrief<T extends ReturnType<typeof debrief>>(data:T,locale:Locale):T{
  if(locale==='es')return structuredClone(data);
  const texts=textFor(data.scenario,data.version,locale);
- return {...data,decisions:data.decisions.map(texts.node)};
+ return {...data,decisions:data.decisions.map(texts.node),practiceActions:presentPracticeActions(data.practiceActions,locale)};
 }
 export function presentExploration<T extends ReturnType<typeof explore>>(data:T,locale:Locale):T{
  return {...data,journey:presentJourney(data.journey,locale)};

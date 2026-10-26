@@ -1,3 +1,4 @@
+import {practiceActions} from './practice-actions.ts';
 import {decide, learnerView, replay, type Command, type Metrics, type Scenario} from './engine.ts';
 
 export type ObservedEffect = {key:string; causeSequence:number; observedSequence:number; delta:Metrics};
@@ -43,6 +44,7 @@ export function debrief(scenario:Scenario,commands:Command[]) {
  const path=journey(scenario,commands);
  return {scenario:state.scenario,version:state.version,requiresReview:true as const,
   decisions:path.nodes.filter(node=>node.decision!==null),
+  practiceActions:practiceActions(path),
   metrics:Object.entries(scenario.initial).map(([metric,before])=>({metric,before,after:state.metrics[metric],change:state.metrics[metric]-before})),
   // Effects whose condition was never reached have no observed outcome to report.
   observedEffects:path.nodes.flatMap(node=>node.decision?.effects??[]),

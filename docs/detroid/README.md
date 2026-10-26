@@ -1,6 +1,6 @@
 # detroid · Perfil vivo y decisiones profesionales
 Fecha: 26 de octubre de 2026.
-Estado: alcance aprobado e implementación parcial en la rama detroid. Incluye motor, recorrido/análisis/alternativas, API personal sandbox, página/formulario y componentes canónicos de competencias con procedencia en las superficies existentes. Inventario focal en [B0-RECONCILIATION-20261026.md](./B0-RECONCILIATION-20261026.md). Estado y límites actuales en [PROGRESS.md](./PROGRESS.md); sin despliegue de este PR.
+Estado: alcance aprobado e implementación parcial en la rama detroid. Incluye motor, recorrido/análisis/alternativas, API personal sandbox, página/formulario y componentes canónicos de competencias con procedencia en las superficies existentes. El análisis también propone prácticas vinculadas a las decisiones recorridas, con objetivo y criterio de revisión, sin asignarlas ni marcarlas completadas. Inventario focal en [B0-RECONCILIATION-20261026.md](./B0-RECONCILIATION-20261026.md). Estado y límites actuales en [PROGRESS.md](./PROGRESS.md); sin despliegue de este PR.
 
 ## Roadmap de integración transversal · 26 octubre 2026
 
