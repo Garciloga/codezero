@@ -1,10 +1,13 @@
 -- Candidate only: exercised in disposable PostgreSQL, NOT a production migration.
--- Personal attempts first. Corporate naming/leader permissions need a separate
--- reconciled policy; corporate contexts fail closed in this adapter.
+-- Personal attempts (organization_id null) and company attempts. A company attempt is readable/writable
+-- only while its owner is an active member of an active organization; leaders' visibility is governed
+-- separately by detroid_leader_visibility.DRAFT.sql. No FK so personal-only fixtures still load; the
+-- membership check is late-bound (plpgsql) and runs only for company attempts.
 create schema if not exists codezero_private;
 create table codezero_private.detroid_attempts (
  id text primary key check(id ~ '^[a-zA-Z0-9_-]{1,100}$'),
  owner_id uuid not null references public.profiles(id),
+ organization_id uuid,
  scenario_id text not null check(scenario_id ~ '^[a-zA-Z0-9_-]{1,100}$'),
  scenario_version integer not null check(scenario_version > 0),
  company text not null check(char_length(btrim(company)) between 1 and 80 and company !~ '[[:cntrl:]<>]'),
@@ -20,6 +23,16 @@ grant usage on schema codezero_private to service_role;
 grant select,insert,update on codezero_private.detroid_attempts to service_role;
 -- No client policies: writes require engine replay in the trusted application.
 
+create function codezero_private.detroid_member(p_actor uuid,p_org uuid) returns boolean
+language plpgsql stable security invoker set search_path='' as $$
+begin
+ if p_org is null then return true;end if;
+ return exists(select 1 from public.organization_memberships m join public.organizations o on o.id=m.organization_id
+  where m.organization_id=p_org and m.user_id=p_actor and m.active and o.active);
+end $$;
+revoke all on function codezero_private.detroid_member(uuid,uuid) from public,anon,authenticated;
+grant execute on function codezero_private.detroid_member(uuid,uuid) to service_role;
+
 create function public.detroid_attempt_store(p_actor uuid,p_action text,p_id text,p_expected bigint default null,p_attempt jsonb default null)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
@@ -33,12 +46,13 @@ begin
  if p_id is null or p_id !~ '^[a-zA-Z0-9_-]{1,100}$' then raise exception 'INVALID_ID'; end if;
  if p_action='read' then
   select * into saved from codezero_private.detroid_attempts where id=p_id and owner_id=p_actor;
+  if found and not codezero_private.detroid_member(p_actor,saved.organization_id) then raise exception 'FORBIDDEN' using errcode='42501'; end if;
   if not found then return jsonb_build_object('applied',false,'attempt',null); end if;
  elsif p_action in ('insert','compare_and_swap') then
   if p_attempt is null or jsonb_typeof(p_attempt)<>'object'
    or p_attempt->>'id' is distinct from p_id
    or p_attempt->>'ownerId' is distinct from p_actor::text
-   or p_attempt->'organizationId' is distinct from 'null'::jsonb
+   or not (p_attempt->'organizationId'='null'::jsonb or (jsonb_typeof(p_attempt->'organizationId')='string' and p_attempt->>'organizationId' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))
    or jsonb_typeof(p_attempt->'commands') is distinct from 'array'
    or jsonb_typeof(p_attempt->'company') is distinct from 'string'
    or jsonb_typeof(p_attempt->'revision') is distinct from 'number'
@@ -46,13 +60,16 @@ begin
   next_commands=p_attempt->'commands';
   if p_action='insert' then
    if p_attempt->>'revision'<>'0' or next_commands<>'[]'::jsonb then raise exception 'INVALID_INITIAL_ATTEMPT'; end if;
-   insert into codezero_private.detroid_attempts(id,owner_id,scenario_id,scenario_version,company)
-   values(p_id,p_actor,p_attempt->>'scenarioId',(p_attempt->>'scenarioVersion')::integer,p_attempt->>'company')
+   if not codezero_private.detroid_member(p_actor,(p_attempt->>'organizationId')::uuid) then raise exception 'FORBIDDEN' using errcode='42501'; end if;
+   insert into codezero_private.detroid_attempts(id,owner_id,organization_id,scenario_id,scenario_version,company)
+   values(p_id,p_actor,(p_attempt->>'organizationId')::uuid,p_attempt->>'scenarioId',(p_attempt->>'scenarioVersion')::integer,p_attempt->>'company')
    on conflict(id) do nothing returning * into saved;
    applied=found;
    if not applied then return jsonb_build_object('applied',false,'attempt',null); end if;
   else
    select * into saved from codezero_private.detroid_attempts where id=p_id and owner_id=p_actor for update;
+   if found and not codezero_private.detroid_member(p_actor,saved.organization_id) then raise exception 'FORBIDDEN' using errcode='42501'; end if;
+   if found and (p_attempt->>'organizationId')::uuid is distinct from saved.organization_id then raise exception 'IMMUTABLE_ATTEMPT'; end if;
    if not found or saved.revision is distinct from p_expected then return jsonb_build_object('applied',false,'attempt',null); end if;
    if p_attempt->>'scenarioId' is distinct from saved.scenario_id
     or (p_attempt->>'scenarioVersion')::integer is distinct from saved.scenario_version
@@ -71,7 +88,7 @@ begin
  else raise exception 'INVALID_ACTION';
  end if;
  return jsonb_build_object('applied',applied,'attempt',jsonb_build_object(
-  'id',saved.id,'ownerId',saved.owner_id,'organizationId',null,'scenarioId',saved.scenario_id,
+  'id',saved.id,'ownerId',saved.owner_id,'organizationId',saved.organization_id,'scenarioId',saved.scenario_id,
   'scenarioVersion',saved.scenario_version,'company',saved.company,'revision',saved.revision,'commands',saved.commands));
 end;
 $$;
@@ -90,9 +107,9 @@ begin
   or (p_before_at is not null and not isfinite(p_before_at))
   or (p_before_id is not null and p_before_id !~ '^[a-zA-Z0-9_-]{1,100}$') then raise exception 'INVALID_ATTEMPT_CURSOR';end if;
  with page as (
-  select id,scenario_id,scenario_version,company,revision,created_at,updated_at
+  select id,organization_id,scenario_id,scenario_version,company,revision,created_at,updated_at
   from codezero_private.detroid_attempts
-  where owner_id=p_actor and (p_before_at is null or (created_at,id)<(p_before_at,p_before_id))
+  where owner_id=p_actor and codezero_private.detroid_member(p_actor,organization_id) and (p_before_at is null or (created_at,id)<(p_before_at,p_before_id))
   order by created_at desc,id desc limit 11
  ), numbered as (select *,row_number() over(order by created_at desc,id desc) n from page)
  select coalesce(jsonb_agg(jsonb_build_object('id',id,'scenarioId',scenario_id,'scenarioVersion',scenario_version,'company',company,'revision',revision,

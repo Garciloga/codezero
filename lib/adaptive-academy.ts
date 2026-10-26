@@ -143,7 +143,7 @@ export function assembleSources(input:{userId:string;organizationId:string|null;
  }
  // Both CS→AM cases can be started from /detroid; titles stay Spanish here and are localized by the page.
  if(input.detroid){const titles:Record<string,string>={'detroid:account-in-risk:v1':'Una cuenta en riesgo','detroid:renewal-scope:v1':'Una renovación con baja adopción'};
-  for(const l of DETROID_ACTIVITY_LINKS){links.push(l);catalog.push({activityKey:l.activityKey,title:titles[l.activityKey],href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}}
+  for(const l of DETROID_ACTIVITY_LINKS){links.push(l);catalog.push({activityKey:l.activityKey,title:titles[l.activityKey],href:input.organizationId?'/detroid?organization_id='+encodeURIComponent(input.organizationId):'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}}
  const goals:Goal[]=[];
  for(const p of [...input.plans].sort((a,b)=>a.id.localeCompare(b.id))){
   if(p.user_id!==input.userId||p.organization_id!==input.organizationId||p.state!=='accepted'||!Array.isArray(p.goals))continue;

@@ -9,7 +9,7 @@ import {validAcademicReceipt} from './academic-receipt.ts';
  * ownership, revision and catalog; delegates submission/review to Academia. */
 export function supabaseAcademicEvidence(client:Pick<SupabaseClient,'rpc'>){
   return async(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>=>{
-    if(!actor.active||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+    if(!actor.active||attempt.ownerId!==actor.id)throw Error('FORBIDDEN');
     if(!decodeAcademicEvidence(input))throw Error('INVALID_EVIDENCE_SUBMISSION');
     const {data,error}=await client.rpc('submit_detroid_case_evidence',{
       p_actor:actor.id,p_attempt:attempt.id,p_expected:attempt.revision,
@@ -27,7 +27,7 @@ export function supabaseAcademicEvidence(client:Pick<SupabaseClient,'rpc'>){
 }
 export function supabaseAcademicEvidenceReader(client:Pick<SupabaseClient,'rpc'>){
  return async(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>=>{
-  if(!actor.active||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+  if(!actor.active||attempt.ownerId!==actor.id)throw Error('FORBIDDEN');
   const {data,error}=await client.rpc('read_detroid_case_evidence',{p_actor:actor.id,p_attempt:attempt.id});
   if(error)throw Error(error.code==='42501'?'FORBIDDEN':'ACADEMIC_SUBMISSION_UNAVAILABLE');
   if(data===null)return null;
@@ -38,7 +38,7 @@ export function supabaseAcademicEvidenceReader(client:Pick<SupabaseClient,'rpc'>
 
 export function supabaseAcademicFeedbackReader(client:Pick<SupabaseClient,'rpc'>){
  return async(actor:Actor,attempt:Attempt,before:string|null):Promise<AcademicFeedback|null>=>{
-  if(!actor.active||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+  if(!actor.active||attempt.ownerId!==actor.id)throw Error('FORBIDDEN');
   const cursor=before===null?null:feedbackCursor(before);
   if(before!==null&&!cursor)throw Error('INVALID_FEEDBACK_CURSOR');
   const {data,error}=await client.rpc('read_detroid_case_feedback',{p_actor:actor.id,p_attempt:attempt.id,p_before_at:cursor?.at??null,p_before_id:cursor?.id??null});

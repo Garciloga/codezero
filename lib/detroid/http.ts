@@ -12,14 +12,21 @@ function command(value:unknown):value is Command{
   &&['independent','guided'].includes(String(value.assistance));
 }
 export type WriteRequest=
- |{action:'start';id:string;company:string;scenario?:string}
+ |{action:'start';id:string;company:string;scenario?:string;organizationId?:string}
  |{action:'submit';id:string;revision:number;command:Command}
  |{action:'rename';id:string;revision:number;company:string}
  |{action:'explore';id:string;forkSequence:number;commands:Command[]}
  |{action:'submit_evidence';id:string;revision:number;submission:AcademicEvidenceInput};
 export function decodeWrite(value:unknown):WriteRequest|null{
  if(!object(value)||!attemptId(value.id))return null;
- if(value.action==='start'&&(exact(value,['action','id','company'])||(exact(value,['action','id','company','scenario'])&&attemptId(value.scenario)))&&typeof value.company==='string')return value as WriteRequest;
+ if(value.action==='start'&&typeof value.company==='string'){
+  // Optional case id and company context; the server decides both against its registry and live membership.
+  const extra=Object.keys(value).filter(k=>!['action','id','company'].includes(k));
+  if(extra.some(k=>!['scenario','organizationId'].includes(k)))return null;
+  if('scenario' in value&&!attemptId(value.scenario))return null;
+  if('organizationId' in value&&!(typeof value.organizationId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.organizationId)))return null;
+  return value as WriteRequest;
+ }
  if(value.action==='explore'&&exact(value,['action','id','forkSequence','commands'])&&Number.isSafeInteger(value.forkSequence)&&Number(value.forkSequence)>0&&Array.isArray(value.commands)&&value.commands.length<=50&&value.commands.every(command))return value as WriteRequest;
  if(!Number.isSafeInteger(value.revision)||Number(value.revision)<0)return null;
  if(value.action==='submit_evidence'&&exact(value,['action','id','revision','submission'])){

@@ -7,14 +7,14 @@ import {PGlite} from '@electric-sql/pglite';
 import {loadTs} from './helpers/load-typescript.mjs';
 import {attemptService} from '../lib/detroid/attempt-service.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
-const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
+const {supabaseAttemptRepository,personalAttemptAccess,ownerContextAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
 const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
 const sql=await readFile(new URL('../supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql',import.meta.url),'utf8');
 const initial={id:'attempt-1',ownerId:owner,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:1,company:'Horizonte',revision:0,commands:[]};
 const command={requestId:'r1',node:'request',choice:'promise',reason:'Revisé los compromisos y sus impactos.',confidence:70,assistance:'independent'};
 async function fixture(path){
  const db=new PGlite(path);
- await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.profiles(id uuid primary key,status text not null);grant select,update on public.profiles to service_role;insert into public.profiles values('${owner}','active'),('${other}','active');`);
+ await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.profiles(id uuid primary key,status text not null);grant select,update on public.profiles to service_role;create table public.organizations(id uuid primary key,active boolean not null);create table public.organization_memberships(organization_id uuid,user_id uuid,active boolean not null,primary key(organization_id,user_id));grant select,update on public.organizations,public.organization_memberships to service_role;insert into public.organizations values('33333333-3333-4333-8333-333333333333',true);insert into public.organization_memberships values('33333333-3333-4333-8333-333333333333','${owner}',true);insert into public.profiles values('${owner}','active'),('${other}','active');`);
  await db.exec(sql);return db;
 }
 function client(db){return {async rpc(name,args){
@@ -78,7 +78,15 @@ test('RPC and private table deny client roles; service operations enforce actor 
   await db.exec('set role service_role');await store(db,owner,'insert');
   assert.equal((await store(db,other,'read')).attempt,null);
   assert.equal((await store(db,other,'compare_and_swap',{...initial,ownerId:other,revision:1,company:'Ajena'},0)).applied,false);
-  await assert.rejects(store(db,owner,'insert',{...initial,id:'corporate',organizationId:other}),/INVALID_ATTEMPT/);
+  // Company context: never a malformed id, never without live active membership; membership loss closes it.
+  const org='33333333-3333-4333-8333-333333333333';
+  await assert.rejects(store(db,owner,'insert',{...initial,id:'corporate-bad',organizationId:'not-a-uuid'}),/INVALID_ATTEMPT/);
+  await assert.rejects(store(db,other,'insert',{...initial,id:'corporate-x',ownerId:other,organizationId:org}),/FORBIDDEN/);
+  assert.equal((await store(db,owner,'insert',{...initial,id:'corporate',organizationId:org})).attempt.organizationId,org);
+  await assert.rejects(store(db,owner,'compare_and_swap',{...initial,id:'corporate',organizationId:null,revision:1,company:'Movida'},0),/IMMUTABLE_ATTEMPT/);
+  await db.exec('reset role');await db.query('update public.organization_memberships set active=false');await db.exec('set role service_role');
+  await assert.rejects(store(db,owner,'read',{...initial,id:'corporate'}),/FORBIDDEN/);
+  assert.equal((await store(db,owner,'read')).attempt.organizationId,null);
   await db.exec('reset role');await db.query('update public.profiles set status=$1 where id=$2',['inactive',owner]);
   await db.exec('set role service_role');await assert.rejects(store(db,owner,'read'),/FORBIDDEN/);
   await assert.rejects(store(db,owner,'compare_and_swap',{...initial,revision:1,company:'Otra'},0),/FORBIDDEN/);
@@ -88,9 +96,14 @@ test('RPC and private table deny client roles; service operations enforce actor 
 test('adapter never trusts corporate context, a different actor or malformed RPC replies',async()=>{
  let calls=0;const repository=supabaseAttemptRepository({async rpc(){calls++;return {data:{applied:true,attempt:{...initial,ownerId:other}},error:null};}},owner);
  await assert.rejects(repository.insert({...initial,ownerId:other}),/CONTEXT_UNSUPPORTED/);
- await assert.rejects(repository.insert({...initial,organizationId:other}),/CONTEXT_UNSUPPORTED/);assert.equal(calls,0);
+ await assert.rejects(repository.insert({...initial,organizationId:'not-a-uuid'}),/CONTEXT_UNSUPPORTED/);assert.equal(calls,0);
  await assert.rejects(repository.read(initial.id),/INVALID_STORE_RESPONSE/);
  assert.deepEqual(await personalAttemptAccess({id:owner,active:true},{...initial,organizationId:other}),{read:false,decide:false,configure:false});
+ // Company access only for the owner and only for organizations in the live membership set.
+ const access=ownerContextAccess(new Set(['33333333-3333-4333-8333-333333333333']));
+ assert.deepEqual(await access({id:owner,active:true},{...initial,organizationId:'33333333-3333-4333-8333-333333333333'}),{read:true,decide:true,configure:true});
+ assert.deepEqual(await access({id:owner,active:true},{...initial,organizationId:other}),{read:false,decide:false,configure:false});
+ assert.deepEqual(await access({id:other,active:true},{...initial,organizationId:'33333333-3333-4333-8333-333333333333'}),{read:false,decide:false,configure:false});
 });
 
 test('HTTP handlers run the real service and SQL store: save, retry, resume, conflict, review and revoke',async()=>{

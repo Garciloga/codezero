@@ -45,7 +45,9 @@ export async function POST(req:Request){
    case 'start':{
     // Only the server registry decides which case and version start; unknown ids are rejected.
     const scenario=input.scenario===undefined?FIRST_CHAPTER:playableCase(input.scenario);if(!scenario)return privateJson({error:'INVALID_REQUEST'},400);
-    return privateJson(await service.start(actor,{id:input.id,company:input.company,organizationId:null,scenarioId:scenario.id,scenarioVersion:scenario.version}),201);
+    // Company context only for an organization the actor is an active member of right now.
+    const organizationId=input.organizationId??null;if(organizationId!==null&&!session.memberOf?.has(organizationId))return privateJson({error:'FORBIDDEN'},403);
+    return privateJson(await service.start(actor,{id:input.id,company:input.company,organizationId,scenarioId:scenario.id,scenarioVersion:scenario.version}),201);
    }
    case 'submit':return privateJson(await service.submit(actor,input.id,input.revision,input.command));
    case 'rename':return privateJson(await service.rename(actor,input.id,input.revision,input.company));

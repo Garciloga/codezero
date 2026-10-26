@@ -107,7 +107,7 @@ export function attemptService(deps:Dependencies){
   },
   async feedback(actor:Actor,id:string,before:string|null=null){
    const {attempt,scenario}=await load(actor,id);
-   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(attempt.ownerId!==actor.id)throw Error('FORBIDDEN');
    if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
    if(before!==null&&!feedbackCursor(before))throw Error('INVALID_FEEDBACK_CURSOR');
    if(!deps.readFeedback)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
@@ -115,14 +115,14 @@ export function attemptService(deps:Dependencies){
   },
   async submission(actor:Actor,id:string){
    const {attempt,scenario}=await load(actor,id);
-   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(attempt.ownerId!==actor.id)throw Error('FORBIDDEN');
    if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
    if(!deps.readEvidence)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
    return {id:attempt.id,revision:attempt.revision,receipt:await deps.readEvidence(actor,attempt)};
   },
   async submitEvidence(actor:Actor,id:string,expectedRevision:number,input:AcademicEvidenceInput){
    const {attempt,access,scenario}=await load(actor,id);
-   if(!access.decide||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!access.decide||attempt.ownerId!==actor.id)throw Error('FORBIDDEN');
    if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
    const clean=decodeAcademicEvidence(input);if(!clean)throw Error('INVALID_EVIDENCE_SUBMISSION');
    if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');

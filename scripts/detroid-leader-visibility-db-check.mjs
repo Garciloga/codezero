@@ -84,5 +84,26 @@ try{
   await db.query('select public.review_training_practice($1,$2,$3,$4,$5)',[leader,id(701),Object.fromEntries(comps.map(c=>[c,3])),feedback,[]]);
   assert.equal(Number((await db.query('select count(*) n from public.learning_evidence_history where submission_id=$1',[id(701)])).rows[0].n),1);
  });
+ await check('company attempt → shared academic submission under the organization → leader policy applies',async()=>{
+  await set(owner,'none');
+  const commands=[['request','investigate'],['findings','ask'],['coordination','scope'],['commitment','check'],['review','recover']].map(([node,choice],i)=>({requestId:'c'+i,node,choice,reason:'Reviso los datos y el compromiso con el cliente.',confidence:60,assistance:'independent'}));
+  const attempt={id:'company-1',ownerId:learner,organizationId:org,scenarioId:'account-in-risk',scenarioVersion:1,company:'Horizonte',revision:0,commands:[]};
+  const call=(action,a,expected=null)=>db.query('select public.detroid_attempt_store($1,$2,$3,$4,$5) r',[learner,action,a.id,expected,a]).then(x=>x.rows[0].r);
+  assert.equal((await call('insert',attempt)).attempt.organizationId,org);
+  for(let i=0;i<commands.length;i++)await call('compare_and_swap',{...attempt,revision:i+1,commands:commands.slice(0,i+1)},i);
+  // Not a member of org: cannot even start a company attempt there.
+  await assert.rejects(()=>db.query('select public.detroid_attempt_store($1,$2,$3,$4,$5)',[id(4),'insert','company-x',null,{...attempt,id:'company-x',ownerId:id(4)}]),/FORBIDDEN/);
+  const text='Investigué uso e historial, acordé objetivo y responsable con el cliente, condicioné la fecha a capacidad y comprobaré la recuperación en dos semanas.';
+  await db.query('select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6)',[learner,'company-1',5,id(800),text,'independent']);
+  const row=(await db.query('select organization_id from public.learning_practice_submissions where id=$1',[id(800)])).rows[0];assert.equal(row.organization_id,org);
+  assert.ok(!(await visible(leader)).includes(id(800)));
+  await set(owner,'view');assert.ok((await visible(leader)).includes(id(800)));
+  await assert.rejects(()=>db.query('select public.review_training_practice($1,$2,$3,$4,$5)',[leader,id(800),{diagnosis:3,planning:3,communication:3},feedback,[]]),/DETROID_REVIEW_NOT_ALLOWED/);
+  await set(owner,'review');await db.query('select public.review_training_practice($1,$2,$3,$4,$5)',[leader,id(800),{diagnosis:3,planning:3,communication:3},feedback,[]]);
+  const fb=(await db.query('select public.read_detroid_case_feedback($1,$2) r',[learner,'company-1'])).rows[0].r;assert.equal(fb.submissionId,id(800));assert.equal(fb.reviews.length,1); // learner reads the company-context review
+  // Leaving the organization closes the company attempt for its owner too.
+  await db.query("update public.organization_memberships set active=false where organization_id=$1 and user_id=$2",[org,learner]);
+  await assert.rejects(()=>call('read',attempt),/FORBIDDEN/);
+ });
  console.log(checks+' database checks passed');
 }finally{await db.close();}

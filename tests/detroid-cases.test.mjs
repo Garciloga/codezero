@@ -55,3 +55,15 @@ test('leader visibility: only owner/admin UI, server-validated values, restricti
  assert.match(page,/session\.manager&&detroidAccess&&/);assert.match(route,/\['none','view','review'\]\.includes\(access\)/);assert.match(route,/p_actor:session\.user\.id/);
  assert.match(sql,/default 'none'/);assert.equal((sql.match(/as restrictive for select/g)??[]).length,2);assert.match(sql,/DETROID_REVIEW_NOT_ALLOWED/);assert.doesNotMatch(sql,/'detroid:%'/);
 });
+test('company context: wire accepts only a UUID; the route starts it only for a live membership',async()=>{
+ const org='33333333-3333-4333-8333-333333333333';
+ assert.equal(decodeWrite({action:'start',id:'a',company:'X',organizationId:org}).organizationId,org);
+ for(const bad of [{organizationId:'other'},{organizationId:123},{ownerId:'x'}])assert.equal(decodeWrite({action:'start',id:'a',company:'X',...bad}),null);
+ let started=null;
+ const service={start:async(_a,input)=>(started=input,{id:input.id})};
+ const routes=loadTs('app/api/detroid/route.ts',{'../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>({actor:{id:'u',active:true},service,memberOf:new Set([org])})},'../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})}});
+ const post=body=>routes.POST(new Request('https://qa.example.test/api/detroid',{method:'POST',headers:{origin:'https://qa.example.test','content-type':'application/json'},body:JSON.stringify(body)}));
+ assert.equal((await post({action:'start',id:'a1',company:'X',organizationId:'44444444-4444-4444-8444-444444444444'})).status,403);assert.equal(started,null);
+ assert.equal((await post({action:'start',id:'a2',company:'X',organizationId:org})).status,201);assert.equal(started.organizationId,org);
+ assert.equal((await post({action:'start',id:'a3',company:'X'})).status,201);assert.equal(started.organizationId,null);
+});

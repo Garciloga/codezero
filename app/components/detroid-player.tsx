@@ -11,7 +11,7 @@ import DetroidSubmission from './detroid-submission';
 import DetroidAttempts from './detroid-attempts';
 import './detroid-player.css';
 
-export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy}){
+export default function DetroidPlayer({initial,locale,copy:t,organizationId=null}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;organizationId?:string|null}){
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
  const [choice,setChoice]=useState(''),[reason,setReason]=useState(''),[confidence,setConfidence]=useState('50'),[assistance,setAssistance]=useState<'independent'|'guided'>('independent');
  const [pending,setPending]=useState<WriteRequest|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null),[confirmed,setConfirmed]=useState(false);
@@ -46,7 +46,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
   }finally{clearTimeout(timer);if(controller.current===abort){setBusy(false);flight.current=false;}}
  }
  function send(input:WriteRequest){if(flight.current)return;setPending(input);void run(input);}
- function start(event:FormEvent){event.preventDefault();send({action:'start',id:crypto.randomUUID(),company,scenario});}
+ function start(event:FormEvent){event.preventDefault();send({action:'start',id:crypto.randomUUID(),company,scenario,...(organizationId?{organizationId}:{})});}
  function submit(event:FormEvent){
   event.preventDefault();if(!attempt)return;
   send({action:'submit',id:attempt.id,revision:attempt.revision,command:{requestId:crypto.randomUUID(),node:attempt.current,choice,reason,confidence:Number(confidence),assistance}});

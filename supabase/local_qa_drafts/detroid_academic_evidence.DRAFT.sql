@@ -1,5 +1,7 @@
 -- Candidate for isolated QA only. Not installed remotely or a release migration.
--- Reuses academic submissions, human review and evidence history. Personal only.
+-- Reuses academic submissions, human review and evidence history. Personal and company attempts; a company
+-- attempt submits under its organization (submit_training_practice rechecks membership) so the leader
+-- visibility policy applies to it.
 insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active)
 values('detroid-cs-am-renewal-adoption','customer_success','Detroid · propuesta de renovación con evidencia',
  'deliverable',array['diagnosis','planning','communication'],'competency-rubric-v1',true)
@@ -34,6 +36,7 @@ begin
   or p_assistance is null or p_assistance not in ('guided','independent') then raise exception 'INVALID_EVIDENCE_SUBMISSION';end if;
  select * into source from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor for update;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
+ if not codezero_private.detroid_member(p_actor,source.organization_id) then raise exception 'FORBIDDEN' using errcode='42501';end if;
  -- Lock ordering matches submit_training_practice (request advisory lock, then
  -- submission). The attempt row serializes distinct requests for the same case.
  perform pg_advisory_xact_lock(hashtextextended(p_request::text,0));
@@ -56,7 +59,7 @@ begin
   select * into activity from public.learning_activity_catalog where content_key='detroid-cs-am-renewal-adoption' for share;
   if not found or not activity.active or activity.kind<>'deliverable' or activity.version<>'competency-rubric-v1'
    or activity.competencies is distinct from array['diagnosis','planning','communication']::text[] then raise exception 'DETROID_ACTIVITY_UNAVAILABLE';end if;
-  perform public.submit_training_practice(p_actor,activity.id,p_request,null,p_draft,
+  perform public.submit_training_practice(p_actor,activity.id,p_request,source.organization_id,p_draft,
    '{"diagnosis":0,"planning":0,"communication":0}'::jsonb,p_assistance,'[]'::jsonb,'[]'::jsonb,null);
   insert into codezero_private.detroid_academic_submissions(submission_id,attempt_id,owner_id,source_revision,source_commands,scenario_id,scenario_version,activity_key,observation_mapping_version)
   values(p_request,p_attempt,p_actor,source.revision,source.commands,source.scenario_id,source.scenario_version,activity.content_key,'detroid-cs-am-observations-v1') returning * into link;
@@ -75,7 +78,7 @@ declare link codezero_private.detroid_academic_submissions%rowtype;
 begin
  perform 1 from public.profiles where id=p_actor and status='active' for share;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
- perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor;
+ perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor and codezero_private.detroid_member(p_actor,organization_id);
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
  select * into link from codezero_private.detroid_academic_submissions where attempt_id=p_attempt and owner_id=p_actor;
  if not found then return null;end if;
@@ -94,7 +97,7 @@ declare link codezero_private.detroid_academic_submissions%rowtype; entries json
 begin
  perform 1 from public.profiles where id=p_actor and status='active';
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
- perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor;
+ perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor and codezero_private.detroid_member(p_actor,organization_id);
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
  if (p_before_at is null) <> (p_before_id is null) or (p_before_at is not null and not isfinite(p_before_at)) then raise exception 'INVALID_FEEDBACK_CURSOR';end if;
  select * into link from codezero_private.detroid_academic_submissions where attempt_id=p_attempt and owner_id=p_actor;
@@ -102,7 +105,8 @@ begin
  with page as (
   select id,observed_at,review_source,feedback,assistance,critical_errors,rubric_version
   from public.learning_evidence_history
-  where submission_id=link.submission_id and user_id=p_actor and organization_id is null
+  where submission_id=link.submission_id and user_id=p_actor
+   and organization_id is not distinct from (select organization_id from codezero_private.detroid_attempts where id=link.attempt_id)
    and activity_key=link.activity_key and review_source in ('manager','admin')
    and (p_before_at is null or (observed_at,id)<(p_before_at,p_before_id))
   order by observed_at desc,id desc limit 11
