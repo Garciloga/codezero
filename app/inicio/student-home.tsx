@@ -5,6 +5,7 @@ import Radar from './radar';
 import FocusHome from './focus-home';
 import type {DashboardLearning,DashboardCourses} from '../../lib/dashboard-learning';
 
+import type {HomeRecommendations} from '../../lib/adaptive-academy-server';
 export type StudentHomeData = {
   name: string;
   greeting: string;
@@ -23,6 +24,7 @@ export type StudentHomeData = {
   academic?:DashboardLearning;
   courses?:DashboardCourses|null;
   evidenceUnavailable?:boolean;
+  recommendations?:HomeRecommendations|null;
 };
 
 const LEVELS = ['Sin evidencia suficiente', 'Reconoce', 'Aplica con apoyo', 'Aplica solo', 'Sostiene'];

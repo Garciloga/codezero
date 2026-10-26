@@ -78,3 +78,23 @@ test('no eligible activity yields no proposal rather than a broken link',()=>{
  assert.deepEqual(recommend(base([],{links:[],catalog:[]})),[]);
  assert.throws(()=>recommend(base([],{now:'nope'})),/INVALID_DATE/);
 });
+
+import {assembleSources} from '../lib/adaptive-academy.ts';
+import {readFileSync} from 'node:fs';
+const course=(slug,o={})=>({courseId:'c-'+slug,slug,versionId:'v-'+slug,version:2,title:slug,lessons:2,...o});
+test('server sources: only live assignments of the active organization link courses to competencies',()=>{
+ const s=assembleSources({userId:'u',organizationId:'org',detroid:false,courses:[course('a'),course('b'),course('c')],
+  assignments:[{course_id:'c-a',competency:'planning',organization_id:'org',revoked_at:null},{course_id:'c-b',competency:'data',organization_id:'other',revoked_at:null},{course_id:'c-c',competency:'data',organization_id:'org',revoked_at:'2026-10-01'},{course_id:'c-x',competency:'data',organization_id:'org',revoked_at:null},{course_id:'c-a',competency:'bogus',organization_id:'org',revoked_at:null}],
+  reads:[{version_id:'v-a',module_index:0,lesson_index:0},{version_id:'v-a',module_index:0,lesson_index:0}],
+  plans:[{id:'p',organization_id:'org',user_id:'u',state:'accepted',goals:[{key:'planning',target:3,activity:'course:a:v2'},{key:'data',target:2,activity:'free text'}]},{id:'q',organization_id:'org',user_id:'u',state:'proposed',goals:[{key:'technical',target:2}]},{id:'r',organization_id:'org',user_id:'other',state:'accepted',goals:[{key:'technical',target:2}]}]});
+ assert.deepEqual(s.links.map(l=>[l.activityKey,l.competencies]),[['course:a:v2',['planning']]]);
+ assert.deepEqual(s.inProgress,['course:a:v2']);assert.deepEqual(s.completed,[]);
+ assert.deepEqual(s.goals.map(g=>[g.key,g.activity]),[['planning','course:a:v2'],['data',undefined]]);
+ const personal=assembleSources({userId:'u',organizationId:null,detroid:true,courses:[course('a')],assignments:[{course_id:'c-a',competency:'planning',organization_id:'org',revoked_at:null}],reads:[],plans:[]});
+ assert.deepEqual(personal.links.map(l=>l.activityKey),['detroid:account-in-risk:v1']);
+});
+test('/inicio wires B3 behind its own flag without replacing existing widgets',()=>{
+ const page=readFileSync(new URL('../app/inicio/page.tsx',import.meta.url),'utf8'),server=readFileSync(new URL('../lib/adaptive-academy-server.ts',import.meta.url),'utf8');
+ assert.match(server,/GARCILOGA_ADAPTIVE_ACADEMY==='1'/);assert.match(server,/^import 'server-only'/);
+ assert.match(page,/loadHomeRecommendations\(userId,orgId,reviewed/);assert.match(page,/PublishedCourseSummary/);
+});

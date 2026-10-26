@@ -114,3 +114,40 @@ export function closureStatus(rec:Recommendation,evidence:readonly ClosureEviden
 export const DETROID_ACTIVITY_LINKS:ActivityLink[]=[
  {activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis','communication','planning'],rubricVersion:1,caseId:'detroid:account-in-risk'},
 ];
+
+export type CourseSource={courseId:string;slug:string;versionId:string;version:number;title:string;lessons:number};
+export type AssignmentSource={course_id:string;competency:string;organization_id:string;revoked_at:string|null};
+export type ReadSource={version_id:string;module_index:number;lesson_index:number};
+export type PlanSource={id:string;organization_id:string;user_id:string;state:string;goals:unknown};
+/** Pure assembler for the server adapter. Course→competency links come only from live, unrevoked
+ * assignments made in the active organization: that is the reviewed editorial decision we have today. */
+export function assembleSources(input:{userId:string;organizationId:string|null;courses:readonly CourseSource[];assignments:readonly AssignmentSource[];reads:readonly ReadSource[];plans:readonly PlanSource[];detroid:boolean}){
+ const links:ActivityLink[]=[],catalog:CatalogActivity[]=[],completed:string[]=[],inProgress:string[]=[];
+ const byCourse=new Map(input.courses.map(c=>[c.courseId,c]));
+ const competenciesByCourse=new Map<string,Set<CompetencyKey>>();
+ for(const a of input.assignments){
+  if(!input.organizationId||a.organization_id!==input.organizationId||a.revoked_at||!byCourse.has(a.course_id)||!(a.competency in COMPETENCIES))continue;
+  if(!competenciesByCourse.has(a.course_id))competenciesByCourse.set(a.course_id,new Set());
+  competenciesByCourse.get(a.course_id)!.add(a.competency as CompetencyKey);
+ }
+ for(const [id,set] of [...competenciesByCourse].sort((a,b)=>a[0].localeCompare(b[0]))){
+  const c=byCourse.get(id)!,key='course:'+c.slug+':v'+c.version;
+  links.push({activityKey:key,kind:'course',competencies:[...set].sort(),rubricVersion:c.version});
+  // Published course content has no locale field; editorial source language is Spanish.
+  catalog.push({activityKey:key,title:c.title,href:'/courses/'+encodeURIComponent(c.slug),state:'published',entitled:true,authorized:true,locales:['es']});
+  const read=new Set(input.reads.filter(r=>r.version_id===c.versionId).map(r=>r.module_index+':'+r.lesson_index)).size;
+  if(c.lessons>0&&read>=c.lessons)completed.push(key);else if(read>0)inProgress.push(key);
+ }
+ if(input.detroid){links.push(...DETROID_ACTIVITY_LINKS);catalog.push({activityKey:DETROID_ACTIVITY_LINKS[0].activityKey,title:'Una cuenta en riesgo',href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}
+ const goals:Goal[]=[];
+ for(const p of [...input.plans].sort((a,b)=>a.id.localeCompare(b.id))){
+  if(p.user_id!==input.userId||p.organization_id!==input.organizationId||p.state!=='accepted'||!Array.isArray(p.goals))continue;
+  for(const g of p.goals as {key?:unknown;target?:unknown;activity?:unknown}[]){
+   if(!g||typeof g.key!=='string'||!(g.key in COMPETENCIES)||!Number.isInteger(g.target)||Number(g.target)<1||Number(g.target)>4)continue;
+   // Plan activity is free text (≤120 chars); it only names a recommendation when it matches a live activity key.
+   const activity=typeof g.activity==='string'&&catalog.some(c=>c.activityKey===g.activity)?g.activity:undefined;
+   goals.push({key:g.key as CompetencyKey,target:Number(g.target),source:'organization',planId:p.id,activity});
+  }
+ }
+ return {links,catalog,completed,inProgress,goals};
+}

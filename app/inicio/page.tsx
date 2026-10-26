@@ -30,7 +30,8 @@ import {competencyProfile} from '../../lib/competency-matrix';
 import ActivationReturn from '../components/activation-return';
 import {learningDashboardSnapshot,dashboardCompetencySummary} from '../../lib/dashboard-learning';
 import {loadDashboardCourses} from '../../lib/dashboard-courses-server';
-import {LearningMetrics,RecentLearning,PublishedCourseSummary} from './learning-widgets';
+import {LearningMetrics,RecentLearning,PublishedCourseSummary,RecommendedActions} from './learning-widgets';
+import {loadHomeRecommendations} from '../../lib/adaptive-academy-server';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -161,6 +162,7 @@ async function StudentInsightPanel({insightPromise,data,userId,filters,base,loca
       {id:'academic',title:WIDGETS.academic,content:<LearningMetrics data={data.academic}/>},
       {id:'recent',title:WIDGETS.recent,content:<RecentLearning data={data.academic} locale={locale}/>},
     ]),
+    ...(data.recommendations?[{id:'next-steps',title:WIDGETS.nextSteps,content:<RecommendedActions data={data.recommendations}/>}]:[]),
     ...(data.courses?[{id:'courses',title:WIDGETS.courses,content:<PublishedCourseSummary data={data.courses}/>}]:[]),
   ]}/></>;
 }
@@ -226,6 +228,9 @@ async function studentData(userId: string, orgId: string | null, name: string, h
 
   const trainingData=state?.person??(training?await optional(()=>trainingPerson(userId,orgId),null):null);
   const summary=trainingData?competencyProfile(trainingData.evidence.filter(e=>e.review_source!=='self'),trainingData.profile):null;
+  const reviewed=trainingData?trainingData.evidence.filter(e=>e.review_source!=='self'):[];
+  // Same reviewed evidence as the competency summary above: one source for both widgets.
+  const recommendations=await optional(()=>loadHomeRecommendations(userId,orgId,reviewed,trainingData?.profile??null,locale),null);
   const competencies = summary?.competencies.map(c => ({name: c.name, level: c.level, expected: c.expected, count: c.count})) ?? [];
   const measured=dashboardCompetencySummary(summary?.competencies??null);
   const strengths = measured?.strengths ?? [];
@@ -254,6 +259,7 @@ async function studentData(userId: string, orgId: string | null, name: string, h
     academic:training?learningDashboardSnapshot(program,state&&program?state.progress[program.key]:null,state?.submissions??[],state?.person.evidence??[],locale,orgId):undefined,
     courses,
     evidenceUnavailable:summary===null,
+    recommendations,
   };
 }
 

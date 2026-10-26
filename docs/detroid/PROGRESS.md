@@ -55,3 +55,15 @@ QA: `node --test tests/adaptive-academy.test.mjs` **8/8 PASS**; Detroid + B3 56/
 Pendiente B3: adaptador servidor (catálogo publicado + entitlements + asignaciones + sesión), persistencia de aceptación/descarte con auditoría, UI en /inicio, /learn y /detroid con "por qué" e ignorar/posponer, textos ES/EN/PT/FR de `reasonCodes`, vínculos curso→competencia revisados, adaptador B2 que escriba evidencia Detroid revisada con `independent_key = caseId`.
 
 **Estimación global: se mantiene en 16%.** Contrato probado sin integración funcional de usuario; no se suma avance hasta conectar servidor y superficie.
+
+### B3 · conexión a servidor y /inicio · 26 octubre 2026
+**Estado: PARCIAL — Integrado detrás de bandera OFF (`GARCILOGA_ADAPTIVE_ACADEMY=1`); no activado ni desplegado.**
+
+- `lib/adaptive-academy-server.ts` (`server-only`): solo contexto propio. Catálogo = `listPublishedCourses` (publicado, no archivado, revalidado). Vínculo curso→competencia = asignaciones vivas (`organization_course_assignments`, sin `revoked_at`) de la organización activa; planes `learning_development_plans` aceptados; lecturas `course_lesson_reads`. Todo con cliente de sesión (RLS existente). Detroid solo si `detroidEnabled()`. Si alguna fuente falla: estado `unavailable` y nada se propone (evita prioridades equivocadas). Evidencia = el mismo conjunto revisado que ya usa el resumen de competencias de /inicio (una sola fuente).
+- `assembleSources` (puro, probado): descarta otras organizaciones, asignaciones revocadas, cursos no publicados y claves de competencia inválidas; la actividad de un plan solo se usa si coincide con una actividad viva.
+- /inicio (alumno): widget "Siguientes pasos recomendados" en el panel de widgets existente, con motivo, objetivo, criterio de cierre, revisión humana e incertidumbre; aviso explícito de que no son asignaciones ni calificaciones. Si el análisis falla no bloquea el resto. Textos registrados en EN/PT/FR.
+- Límites conocidos: contenido de curso sin campo de idioma → cursos solo elegibles en `es`; sin personas en contexto personal no hay vínculos de curso (solo Detroid); descartar/posponer no se persiste aún (no hay tabla); evidencia Detroid revisada depende de B2 y de instalar el almacén DRAFT.
+
+QA: tests/adaptive-academy 10/10 PASS; `tsc --noEmit` PASS; `npm test` 1795 PASS / 4 FAIL, los mismos 4 que fallan en la base (las cadenas sin traducir que restan son preexistentes de Detroid/campaña). NOT RUN: build Next, consultas reales bajo RLS en Supabase QA, E2E autenticado, navegador/responsive, Android.
+
+**Estimación global: se mantiene en 16%** hasta verificar el recorrido autenticado contra una base QA.
