@@ -15,7 +15,7 @@ export async function GET(req:Request){
   const params=new URL(req.url).searchParams,id=params.get('id'),view=params.get('view')??'resume',locale=params.get('locale')??'es';
   if(!attemptId(id)||!validLocale(locale)||params.getAll('id').length!==1||params.getAll('view').length>1||params.getAll('locale').length>1||[...params.keys()].some(key=>!['id','view','locale'].includes(key))||!['resume','journey','history','debrief'].includes(view))return privateJson({error:'INVALID_REQUEST'},400);
   const {service,actor}=session;
-  if(view==='journey')return privateJson(presentJourney(await service.journey(actor,id),locale));
+  if(view==='journey')return privateJson(presentJourney(await session.journeyWithReview(id),locale));
   return privateJson(await service[view as 'resume'|'history'|'debrief'](actor,id));
  }catch(error){return failure(error);}
 }

@@ -1,7 +1,8 @@
 import type {Journey} from './retrospective';
 import type {WriteRequest} from './http';
 import type {Locale} from '../localization/shared';
-export type AttemptJourney=Journey&{id:string;revision:number;company:string};
+import type {ReviewStatus} from './evidence';
+export type AttemptJourney=Journey&{id:string;revision:number;company:string;review?:ReviewStatus};
 export type FlowProblem='access'|'conflict'|'invalid'|'retry';
 export class DetroidRequestError extends Error {
  problem:FlowProblem;

@@ -25,8 +25,9 @@ try{
  await db.exec('set role service_role');
  const client={async rpc(_name,args){try{return {data:(await db.query('select public.detroid_attempt_store($1,$2,$3,$4,$5) as result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt])).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code}};}}};
  const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true});
+ const journeyWithReview=async id=>{const path=await service.journey(actor,id);return {...path,review:'not_requested'};};
  const handlers=loadTs('app/api/detroid/route.ts',{
-  '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
+  '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service,journeyWithReview}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
  for(const [name,path] of [['player','app/components/detroid-player.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts']]){
@@ -49,7 +50,7 @@ try{
    if(drop&&method==='POST'&&JSON.parse(body).action==='submit'){drop=false;await route.abort('failed');return;}
    await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});return;
   }
-  const id=url.searchParams.get('attempt'),initial=id?presentJourney(await service.journey(actor,id),locale):null;
+  const id=url.searchParams.get('attempt'),initial=id?presentJourney(await journeyWithReview(id),locale):null;
   const fixture={initial,locale,copy:detroidCopy(locale)};
   const data=JSON.stringify(fixture).replaceAll('<','\\u003c');
   await route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;margin:0;color:#142535;background:#fff}${css}</style></head><body><main id="root"></main><script>window.fixture=${data}</script><script src="/bundle.js"></script></body></html>`});

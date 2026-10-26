@@ -69,6 +69,14 @@ export function latestReviewPerCandidate<T extends {source_ref:string;observed_a
  return [...m.values()];
 }
 export {COMPETENCIES};
+/** Review state shown to the participant, read from the server. 'unknown' means the source could not be
+ * read (e.g. table not installed): the page then keeps the request button, which the server dedups. */
+export type ReviewStatus='not_requested'|'pending_human_review'|'reviewed'|'unknown';
+export function reviewStatus(submission:{id:string}|null|undefined,reviewedCount:number|null|undefined):ReviewStatus{
+ if(submission===undefined||reviewedCount===undefined||(submission&&reviewedCount===null))return 'unknown';
+ if(!submission)return 'not_requested';
+ return Number(reviewedCount)>0?'reviewed':'pending_human_review';
+}
 /** Text the existing review screens show: decisions and the participant's own reasons, no scores. */
 export function draftForReview(scenario:Scenario,c:EvidenceCandidate){
  const scenes=new Map(scenario.nodes.map(n=>[n.id,n]));

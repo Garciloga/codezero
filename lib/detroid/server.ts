@@ -5,7 +5,7 @@ import {createAdminSupabase} from '../admin';
 import {attemptService} from './attempt-service';
 import {supabaseAttemptRepository,personalAttemptAccess} from './supabase-attempt-repository';
 import {FIRST_CHAPTER,playableCase} from './campaign';
-import {draftForReview,evidenceCandidate} from './evidence';
+import {draftForReview,evidenceCandidate,reviewStatus,type ReviewStatus} from './evidence';
 import {randomUUID} from 'node:crypto';
 
 /** Initial API is sandbox-only until corporate policy and release are reconciled. */
@@ -35,5 +35,21 @@ export async function personalDetroidSession(){
   if(error)throw Error(error.code==='42501'?'FORBIDDEN':error.message==='STALE_CANDIDATE'?'REVISION_CONFLICT':'REVIEW_UNAVAILABLE');
   return {state:'pending_human_review' as const};
  }
- return {actor,service,requestReview};
+ /** Same candidate key as submit_detroid_review: one key per attempt revision. Own rows only. */
+ async function reviewState(id:string,revision:number):Promise<ReviewStatus>{
+  try{
+   const key=`detroid:${id}:r${revision}`;
+   const sub=await admin.from('learning_practice_submissions').select('id').eq('user_id',actor.id).eq('answers->0->>detroid_candidate',key).maybeSingle();
+   if(sub.error)return reviewStatus(undefined,undefined);
+   if(!sub.data)return reviewStatus(null,0);
+   const done=await admin.from('learning_evidence_history').select('id',{count:'exact',head:true}).eq('submission_id',sub.data.id).in('review_source',['manager','admin']);
+   return reviewStatus(sub.data,done.error?null:done.count??0);
+  }catch{return 'unknown';}
+ }
+ /** Journey projection plus the server-side review state for finished attempts. */
+ async function journeyWithReview(id:string){
+  const path=await service.journey(actor,id);
+  return {...path,review:path.finished?await reviewState(path.id,path.revision):'not_requested' as ReviewStatus};
+ }
+ return {actor,service,requestReview,journeyWithReview};
 }

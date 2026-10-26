@@ -100,3 +100,14 @@ test('request_review wire carries only id and revision; the server rebuilds the 
  const server=readFileSync(new URL('../lib/detroid/server.ts',import.meta.url),'utf8');
  assert.match(server,/await service\.resume\(actor,id\);[\s\S]*evidenceCandidate\(scenario,attempt/);assert.match(server,/submit_detroid_review/);
 });
+import {reviewStatus} from '../lib/detroid/evidence.ts';
+test('review status comes from the server; unreadable sources are unknown, never "not requested"',()=>{
+ assert.equal(reviewStatus(null,0),'not_requested');
+ assert.equal(reviewStatus({id:'s'},0),'pending_human_review');
+ assert.equal(reviewStatus({id:'s'},2),'reviewed');
+ assert.equal(reviewStatus(undefined,undefined),'unknown');
+ assert.equal(reviewStatus({id:'s'},null),'unknown');
+ const server=readFileSync(new URL('../lib/detroid/server.ts',import.meta.url),'utf8'),player=readFileSync(new URL('../app/components/detroid-player.tsx',import.meta.url),'utf8');
+ assert.match(server,/eq\('user_id',actor\.id\)\.eq\('answers->0->>detroid_candidate',key\)/);
+ assert.doesNotMatch(player,/setReviewRequested/);assert.match(player,/attempt\.review==='pending_human_review'/);
+});

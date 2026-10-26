@@ -30,8 +30,10 @@ try{
  const reviews=[];
  const repository=supabaseAttemptRepository(client,owner);
  async function requestReview(id,revision){await service.resume(actor,id);const attempt=await repository.read(id);if(attempt.revision!==revision)throw Error('REVISION_CONFLICT');const candidate=evidenceCandidate(playableCase(attempt.scenarioId,attempt.scenarioVersion),attempt,new Date().toISOString());if(!reviews.some(r=>r.candidate.key===candidate.key))reviews.push({candidate,draft:draftForReview(RENEWAL_CASE,candidate)});return {state:'pending_human_review'};}
+ // Mirrors server.ts: state comes from the queued candidate for this exact attempt revision.
+ const journeyWithReview=async id=>{const path=await service.journey(actor,id);const queued=reviews.find(r=>r.candidate.key==='detroid:'+id+':r'+path.revision);return {...path,review:path.finished?(queued?(queued.reviewed?'reviewed':'pending_human_review'):'not_requested'):'not_requested'};};
  const handlers=loadTs('app/api/detroid/route.ts',{
-  '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service,requestReview}:null},
+  '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service,requestReview,journeyWithReview}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
  for(const [name,path] of [['player','app/components/detroid-player.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts']]){
@@ -55,7 +57,7 @@ try{
    if(drop&&method==='POST'&&JSON.parse(body).action==='submit'){drop=false;await route.abort('failed');return;}
    await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});return;
   }
-  const id=url.searchParams.get('attempt'),initial=id?presentJourney(await service.journey(actor,id),locale):null;
+  const id=url.searchParams.get('attempt'),initial=id?presentJourney(await journeyWithReview(id),locale):null;
   const fixture={initial,locale,copy:detroidCopy(locale)};
   const data=JSON.stringify(fixture).replaceAll('<','\\u003c');
   await route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;margin:0;color:#142535;background:#fff}${css}</style></head><body><main id="root"></main><script>window.fixture=${data}</script><script src="/bundle.js"></script></body></html>`});
@@ -107,6 +109,11 @@ try{
   await handlers.POST(new Request('https://detroid.example.test/api/detroid',{method:'POST',headers:{'content-type':'application/json',origin:'https://detroid.example.test','sec-fetch-site':'same-origin'},body:JSON.stringify(last)}));
   check(reviews.length===before+1,'Repeated review request is idempotent: '+locale);
   await page.reload();await expect(page.getByRole('heading',{name:t.complete,exact:true})).toBeVisible();checks++;
+  // Fixed: after a reload the server state is shown, not the request button.
+  await expect(page.getByText(t.reviewRequested,{exact:true})).toBeVisible();checks++;
+  check(await page.getByRole('button',{name:t.requestReview,exact:true}).count()===0,'Reload keeps review state from the server: '+locale);
+  reviews.at(-1).reviewed=true;await page.reload();
+  await expect(page.getByText(t.reviewed,{exact:true})).toBeVisible();checks++;
   if(locale==='es')await page.screenshot({path:join(folder,'renewal-complete-es.png'),fullPage:true});
  }
  const stale=detroidCopy('es');locale='es';
