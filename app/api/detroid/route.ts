@@ -36,6 +36,7 @@ export async function POST(req:Request){
    case 'start':return privateJson(await service.start(actor,{id:input.id,company:input.company,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:FIRST_CHAPTER.version}),201);
    case 'submit':return privateJson(await service.submit(actor,input.id,input.revision,input.command));
    case 'rename':return privateJson(await service.rename(actor,input.id,input.revision,input.company));
+   case 'submit_evidence':return privateJson(await service.submitEvidence(actor,input.id,input.revision,input.submission));
    case 'explore':return privateJson(presentExploration(await service.explore(actor,input.id,{forkSequence:input.forkSequence,commands:input.commands}),locale));
   }
  }catch(error){return failure(error);}

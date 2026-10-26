@@ -1,6 +1,7 @@
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
 import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
+import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
 
 /** Server orchestration only. The adapter resolves Actor from a verified session,
  * access from live memberships, and immutable scenarios from a trusted registry.
@@ -24,6 +25,7 @@ export interface Dependencies {
  allowExploration?(actor:Actor,attempt:Attempt):Promise<boolean>;
  /** Trusted correspondence only; no mapping means no evidence proposal. */
  evidenceMapping?(id:string,version:number):Promise<EvidenceMapping|null>;
+ submitEvidence?(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>;
 }
 export function attemptService(deps:Dependencies){
  const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
@@ -86,6 +88,15 @@ export function attemptService(deps:Dependencies){
    const mapping=await deps.evidenceMapping?.(attempt.scenarioId,attempt.scenarioVersion);
    if(!mapping)throw Error('EVIDENCE_MAPPING_UNAVAILABLE');
    return proposeDecisionEvidence(attempt,scenario,mapping);
+  },
+  async submitEvidence(actor:Actor,id:string,expectedRevision:number,input:AcademicEvidenceInput){
+   const {attempt,access,scenario}=await load(actor,id);
+   if(!access.decide||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   const clean=decodeAcademicEvidence(input);if(!clean)throw Error('INVALID_EVIDENCE_SUBMISSION');
+   if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
+   if(!deps.submitEvidence)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   return deps.submitEvidence(actor,attempt,clean);
   },
   async explore(actor:Actor,id:string,input:ExplorationInput){
    const {attempt,access,scenario}=await load(actor,id);
