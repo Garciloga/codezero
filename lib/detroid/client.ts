@@ -1,6 +1,8 @@
 import type {Journey,ExplorationInput,debrief,explore} from './retrospective';
 import type {WriteRequest} from './http';
 import type {Locale} from '../localization/shared';
+import type {AcademicEvidenceInput,AcademicEvidenceStatus} from './academic-evidence';
+import {validAcademicReceipt} from './academic-receipt.ts';
 export type AttemptJourney=Journey&{id:string;revision:number;company:string};
 export type DebriefView=ReturnType<typeof debrief>&{id:string;revision:number};
 export type ExplorationView=ReturnType<typeof explore>&{id:string;revision:number};
@@ -49,4 +51,32 @@ export async function requestExploration(id:string,revision:number,input:Explora
  await check(response);const value=await response.json();
  if(!value||value.kind!=='exploration'||value.grantsIndependentEvidence!==false||value.forkSequence!==input.forkSequence||!value.journey||!Array.isArray(value.journey.nodes)||!value.journey.nodes.length||!Array.isArray(value.journey.choices)||!(value.comparison===null||Array.isArray(value.comparison)))throw new DetroidRequestError('retry');
  sameRevision(value,id,revision);return value;
+}
+export async function readSubmission(id:string,revision:number,signal?:AbortSignal,fetcher:Fetcher=fetch):Promise<AcademicEvidenceStatus>{
+ const response=await fetcher('/api/detroid?'+new URLSearchParams({id,view:'submission'}),{cache:'no-store',credentials:'same-origin',signal});
+ await check(response);const value=await response.json();
+ if(!value||value.id!==id||!Number.isSafeInteger(value.revision)||!Object.hasOwn(value,'receipt'))throw new DetroidRequestError('retry');
+ if(value.revision<revision)throw new DetroidRequestError('conflict');
+ if(value.receipt!==null){
+  if(!validAcademicReceipt(value.receipt,id)||value.receipt.sourceRevision>value.revision)throw new DetroidRequestError('retry');
+ }else if(value.revision!==revision)throw new DetroidRequestError('conflict');
+ return value;
+}
+export async function sendSubmission(id:string,revision:number,submission:AcademicEvidenceInput,signal?:AbortSignal,fetcher:Fetcher=fetch){
+ const body=JSON.stringify({action:'submit_evidence',id,revision,submission});
+ if([...submission.draft.trim()].length<120||[...submission.draft].length>24000||new TextEncoder().encode(body).byteLength>32000)throw new DetroidRequestError('invalid');
+ const response=await fetcher('/api/detroid',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json'},body,signal});
+ let conflict:string|null=null;
+ if(response.status===409){
+  conflict=(await response.json())?.error??null;
+  if(!['DETROID_ALREADY_SUBMITTED','REVISION_CONFLICT','REQUEST_CONFLICT'].includes(conflict??''))await check(response);
+ }else{
+  await check(response);const receipt=await response.json();
+  if(!validAcademicReceipt(receipt,id)||receipt.submissionId!==submission.requestId||receipt.sourceRevision!==revision)throw new DetroidRequestError('retry');
+ }
+ const status=await readSubmission(id,revision,signal,fetcher);
+ if(!status.receipt)throw new DetroidRequestError(conflict?'conflict':'retry');
+ const own=status.receipt.submissionId===submission.requestId&&status.receipt.sourceRevision===revision;
+ if(!conflict&&!own)throw new DetroidRequestError('retry');
+ return {status,outcome:own&&conflict!=='REQUEST_CONFLICT'?'submitted' as const:'existing' as const};
 }

@@ -1,6 +1,20 @@
 # Detroid · entrega técnica del 26 octubre 2026
 
-## Corte vigente · inventario focal y consumidores B1
+## Corte vigente · formulario y estado de entrega, bloque 16
+
+Base de código: d3d459f664d02031a1ea0ad89a50b5c73bffb0ea, PR #262. Alcance base D1–D14: **24% estimado**; ampliado: **N/D** hasta completar B0. Ningún D/epic completo. El corte anterior de 22% queda como histórico.
+
+DetroidSubmission aparece al terminar el caso, antes del análisis. Primero consulta el estado autorizado; solo permite redactar tras una respuesta válida sin entrega. Ofrece propuesta y ayuda declarada en ES/EN/PT/FR. La petición queda congelada con UUID, revisión y borrador ante una respuesta perdida; confirma desde lectura posterior del recibo. Los conflictos consultan el recibo existente sin atribuir al borrador actual la entrega de otra pestaña. Un cambio de revisión sin recibo requiere recarga y conserva el texto para copiar. La longitud se verifica por puntos de código y por el límite JSON UTF-8 de 32000 bytes. El borrador permanece únicamente en memoria de la pestaña; no es almacenamiento offline ni recuperación tras recarga.
+
+GET view=submission revalida sesión, acceso al intento y propiedad personal; responde private/no-store. La RPC candidata comprueba perfil activo y propietario, devuelve solo recibo o null y consulta el historial académico existente para distinguir pendiente de revisión registrada. No devuelve propuesta ni puntajes. Una revisión registrada no significa aprobación ni concede por sí misma competencia/certificado. El fallo del servicio/RPC no se convierte en ausencia de entrega. La revisión puede consultarse aunque se haya renombrado después el intento; el recibo conserva su revisión original. Acceso revocado retira los datos privados de la interfaz. El validador puro del recibo evita importar la rúbrica en el cliente.
+
+Validación ejecutada sobre el parche: npm run typecheck **PASS**; suite conjunta Detroid + competency-matrix + training-plans + enfoque-experience + f6-mobile-shell **129/129 PASS**; npm run build **PASS**, incluidos TypeScript y **225/225 páginas estáticas**. Se añadieron siete escenarios: estado ausente/pendiente/revisado tras renombrar, privacidad y permisos SQL, RPC no disponible/malformada, GET privado real bajo sesión simulada, reintento cliente exacto, conciliación de conflictos y límites Unicode/readback. SQL y handlers se probaron con PGlite, sin Supabase/JWT remoto ni conexiones independientes. No se repitió npm test global.
+
+Se amplió scripts/detroid-player-browser-qa.mjs para cubrir entregas en otra pestaña, copia del borrador, revisión y respuesta perdida con PostgreSQL real local. El bundle se compiló y comprobó sin narrativa futura ni rúbrica. **La ejecución Chromium del nuevo flujo no se completó**: el sandbox bloqueó setsockopt en su arranque (Operation not permitted). El intento posterior con permisos adicionales se canceló antes de iniciar. Las 186 comprobaciones del corte anterior siguen siendo históricas; no se atribuyen al formulario nuevo. Pendiente QA de interacción y accesibilidad en navegador.
+
+Inventario focal regenerado con los hashes de las fuentes actuales, conservando las observaciones QA/pins anteriores; no constituye una nueva observación remota. SQL sigue en local_qa_drafts, sin instalar; no hubo despliegue, producción, flags, Stripe ni APK. Siguiente: comprobar el formulario en navegador permitido, reconciliar main/migraciones y validar instalación QA, Auth y aislamiento reales.
+
+## Corte anterior · inventario focal y consumidores B1
 
 Base reconciliada: c9f602d36e3e2985e9b7af0c602ffc2cfd1eee9a, incluidos el lector con sesión, los candidatos y el enlace académico B2 concurrentes. Main fijado para el inventario: f180d12e5f82db9bd58bc4ab7e40c28c6e1ca0a2. No se fusionaron main ni migraciones. Alcance base D1–D14: **22% estimado**; ampliado: **N/D**. Ningún D/epic completo.
 

@@ -232,15 +232,15 @@
     },
     {
       "path": "lib/detroid/academic-evidence.ts",
-      "sha256": "ab4acfa0491348ee803e3ba0e93e3ab67f2d078456fead4d8d7fcc6f29d75a7c",
-      "gitBlob": "ba210653d503c9baeefa371ba31d477bf22c5a18",
+      "sha256": "3a0a431c7acb122f1b18de7616294943c2d3c2bb508ccba7831419aa2ddef0c8",
+      "gitBlob": "3b6f13885f1105ead8be96e5228ebc95f5630e2e",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
     {
       "path": "lib/detroid/attempt-service.ts",
-      "sha256": "53608e634a5b8557f3b09da37c76d1e82458b81e4dc9d6b2febdb26a6eab383f",
-      "gitBlob": "8d0d8b5c60b06f7c5a6857a121f2c12ee0acf9ac",
+      "sha256": "07b9338b78edf6d8360beafa870e791b8580b9e42146013e98ed789641e2e06d",
+      "gitBlob": "aed2e3a38380b4b3e0f9416594cbb6a5e1b7bd92",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
@@ -274,15 +274,15 @@
     },
     {
       "path": "lib/detroid/server.ts",
-      "sha256": "ab855e6dfbea7c241c1da7e28c97e30f578063a34079dbee6eed37031500d1d9",
-      "gitBlob": "ab7ffc141047127842124e3659107aa1650780c7",
+      "sha256": "c2b72b50558575488be9fadd397011dbc40432d895f6e90dbc8c9be6fa44d0f6",
+      "gitBlob": "e04117331c141955ce1d44207933c463d3d89bea",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
     {
       "path": "lib/detroid/supabase-academic-evidence.ts",
-      "sha256": "7599f4c5ca43520f067f9fd71bd8426124083ed81c5a222f9d4d73c98142f9c0",
-      "gitBlob": "8815056e30925afbb1b4cf1d66a0e5981668692a",
+      "sha256": "13a7d0fb0446f122e5ed5516ad017c6333c3241c14423cae7be90d5fc7ef4b09",
+      "gitBlob": "4aea677e9d3b169994bc79e54a576743749c7a11",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
@@ -386,8 +386,8 @@
     },
     {
       "path": "supabase/local_qa_drafts/detroid_academic_evidence.DRAFT.sql",
-      "sha256": "f84d78b0db9154cebf07095e1077f2586fcd0cf2204f7585de9159fa07e57211",
-      "gitBlob": "d7bf50e07e5c7d0f55f6d1dfd10ef4a6bf0c4239",
+      "sha256": "28f1fbe8d20e8c8d7543b21981e61b4c71334183e0d6afb6ba64e277dc3c6f3e",
+      "gitBlob": "3f88305e941bd3d3690f5cdf1112d7ad035972f4",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },

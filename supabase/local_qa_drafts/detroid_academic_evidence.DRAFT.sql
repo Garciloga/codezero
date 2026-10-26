@@ -67,3 +67,21 @@ end;
 $$;
 revoke all on function public.submit_detroid_case_evidence(uuid,text,bigint,uuid,text,text) from public,anon,authenticated;
 grant execute on function public.submit_detroid_case_evidence(uuid,text,bigint,uuid,text,text) to service_role;
+
+-- Status lookup is a private read, not a retry of a write with a guessed UUID.
+create function public.read_detroid_case_evidence(p_actor uuid,p_attempt text)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare link codezero_private.detroid_academic_submissions%rowtype;
+begin
+ perform 1 from public.profiles where id=p_actor and status='active' for share;
+ if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
+ perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor;
+ if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
+ select * into link from codezero_private.detroid_academic_submissions where attempt_id=p_attempt and owner_id=p_actor;
+ if not found then return null;end if;
+ return jsonb_build_object('submissionId',link.submission_id,'attemptId',link.attempt_id,'sourceRevision',link.source_revision,
+  'submittedAt',link.submitted_at,'reviewState',case when exists(select 1 from public.learning_evidence_history where submission_id=link.submission_id and review_source in ('manager','admin')) then 'reviewed' else 'pending_human_review' end,'activityKey',link.activity_key);
+end;
+$$;
+revoke all on function public.read_detroid_case_evidence(uuid,text) from public,anon,authenticated;
+grant execute on function public.read_detroid_case_evidence(uuid,text) to service_role;

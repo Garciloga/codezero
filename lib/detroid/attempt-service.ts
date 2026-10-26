@@ -26,6 +26,7 @@ export interface Dependencies {
  /** Trusted correspondence only; no mapping means no evidence proposal. */
  evidenceMapping?(id:string,version:number):Promise<EvidenceMapping|null>;
  submitEvidence?(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>;
+ readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
 }
 export function attemptService(deps:Dependencies){
  const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
@@ -88,6 +89,13 @@ export function attemptService(deps:Dependencies){
    const mapping=await deps.evidenceMapping?.(attempt.scenarioId,attempt.scenarioVersion);
    if(!mapping)throw Error('EVIDENCE_MAPPING_UNAVAILABLE');
    return proposeDecisionEvidence(attempt,scenario,mapping);
+  },
+  async submission(actor:Actor,id:string){
+   const {attempt,scenario}=await load(actor,id);
+   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
+   if(!deps.readEvidence)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   return {id:attempt.id,revision:attempt.revision,receipt:await deps.readEvidence(actor,attempt)};
   },
   async submitEvidence(actor:Actor,id:string,expectedRevision:number,input:AcademicEvidenceInput){
    const {attempt,access,scenario}=await load(actor,id);

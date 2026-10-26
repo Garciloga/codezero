@@ -11,14 +11,14 @@ import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {DETROID_CASE_ACTIVITY,decodeAcademicEvidence} from '../lib/detroid/academic-evidence.ts';
 import {competencyProfile} from '../lib/competency-matrix.ts';
 const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
-const {supabaseAcademicEvidence}=loadTs('lib/detroid/supabase-academic-evidence.ts');
+const {supabaseAcademicEvidence,supabaseAcademicEvidenceReader}=loadTs('lib/detroid/supabase-academic-evidence.ts');
 const request='44444444-4444-4444-8444-444444444444';
 const input={requestId:request,draft:'Mi propuesta distingue los hechos de las hipótesis. Verificaré la adopción y el objetivo con el cliente antes de comprometer fechas. Acordaré responsables, capacidad y una próxima comprobación del resultado.',assistance:'independent'};
 function client(db){return {async rpc(name,args){
- const statements={detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]]};
+ const statements={read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]],detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]]};
  try{const [sql,values]=statements[name];return {data:(await db.query(sql,values)).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code,message:error.message}};}
 }};}
-function service(db){return attemptService({repository:supabaseAttemptRepository(client(db),owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,submitEvidence:supabaseAcademicEvidence(client(db))});}
+function service(db){return attemptService({repository:supabaseAttemptRepository(client(db),owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,submitEvidence:supabaseAcademicEvidence(client(db)),readEvidence:supabaseAcademicEvidenceReader(client(db))});}
 const actor={id:owner,active:true};
 async function finished(db,id='attempt-1'){
  const s=service(db);await s.start(actor,{id,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:1,company:'Faro simulado'});
@@ -133,5 +133,43 @@ test('HTTP handler → service → PostgreSQL saves evidence, rejects forged inp
   assert.equal((await post({...body,submission:{...input,draft:input.draft+' Cambié la propuesta.'}})).status,409);
   await db.exec('reset role');await db.query('update public.profiles set status=$1 where id=$2',['inactive',owner]);await db.exec('set role service_role');
   assert.equal((await post()).status,403);
+ }finally{await db.close();}
+});
+
+test('status reads no delivery, pending and reviewed without exposing drafts; rename retains source revision',async()=>{
+ const db=await academicDatabase();try{
+  const s=await finished(db);
+  assert.deepEqual(await s.submission(actor,'attempt-1'),{id:'attempt-1',revision:3,receipt:null});
+  await s.submitEvidence(actor,'attempt-1',3,input);
+  const pending=await s.submission(actor,'attempt-1');assert.equal(pending.receipt.reviewState,'pending_human_review');
+  assert.deepEqual(Object.keys(pending.receipt).sort(),['activityKey','attemptId','reviewState','sourceRevision','submissionId','submittedAt'].sort());
+  await review(db);await s.rename(actor,'attempt-1',3,'Nueva empresa');
+  const reviewed=await s.submission(actor,'attempt-1');assert.equal(reviewed.revision,4);assert.equal(reviewed.receipt.sourceRevision,3);assert.equal(reviewed.receipt.reviewState,'reviewed');
+  await assert.rejects(()=>db.query('select public.read_detroid_case_evidence($1,$2)',[outsider,'attempt-1']),/FORBIDDEN/);
+  await db.exec('reset role');
+  for(const role of ['anon','authenticated']){
+   await db.exec('set role '+role);await assert.rejects(()=>db.query('select public.read_detroid_case_evidence($1,$2)',[owner,'attempt-1']),e=>e.code==='42501');await db.exec('reset role');
+  }
+  await db.query('update public.profiles set status=$1 where id=$2',['inactive',owner]);await db.exec('set role service_role');
+  await assert.rejects(()=>s.submission(actor,'attempt-1'),/FORBIDDEN/);
+ }finally{await db.close();}
+});
+test('unavailable RPC and malformed status fail closed instead of returning an empty receipt',async()=>{
+ for(const result of [{data:null,error:{code:'42883'}},{data:{submissionId:request},error:null}]){
+  const read=supabaseAcademicEvidenceReader({rpc:async()=>result});
+  await assert.rejects(()=>read(actor,{id:'attempt-1',ownerId:owner,organizationId:null,revision:3}),/ACADEMIC_SUBMISSION_UNAVAILABLE|INVALID_ACADEMIC_RECEIPT/);
+ }
+});
+test('status HTTP read uses the authorized service and private no-store responses',async()=>{
+ const db=await academicDatabase();try{
+  const s=await finished(db);let signed=true;
+  const routes=loadTs('app/api/detroid/route.ts',{
+   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service:s}:null},
+   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
+  });
+  const get=()=>routes.GET(new Request('https://qa.example.test/api/detroid?id=attempt-1&view=submission'));
+  const response=await get();assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');assert.equal((await response.json()).receipt,null);
+  await s.submitEvidence(actor,'attempt-1',3,input);assert.equal((await (await get()).json()).receipt.submissionId,request);
+  signed=false;assert.equal((await get()).status,401);
  }finally{await db.close();}
 });

@@ -8,35 +8,37 @@ import ts from 'typescript';
 import webpackPackage from 'next/dist/compiled/webpack/webpack.js';
 import {chromium} from 'playwright';
 import {expect} from '@playwright/test';
-import {PGlite} from '@electric-sql/pglite';
+import {academicDatabase,owner,reviewer} from '../tests/helpers/detroid-academic-db.mjs';
 import {loadTs} from '../tests/helpers/load-typescript.mjs';
 import {attemptService} from '../lib/detroid/attempt-service.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {detroidCopy} from '../lib/localization/detroid.ts';
 const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
 const {presentJourney}=loadTs('lib/detroid/presentation-server.ts');
+const {supabaseAcademicEvidence,supabaseAcademicEvidenceReader}=loadTs('lib/detroid/supabase-academic-evidence.ts');
 const root=resolve(import.meta.dirname,'..'),folder=await mkdtemp(join(tmpdir(),'detroid-player-qa-'));
-const db=new PGlite(),owner='11111111-1111-4111-8111-111111111111',actor={id:owner,active:true};
-let browser,activePage,signed=true,locale='es',drop=false,dropExplore=false;const requests=[],errors=[];let checks=0;
+const db=await academicDatabase(),actor={id:owner,active:true};
+let browser,activePage,signed=true,locale='es',drop=false,dropExplore=false,dropEvidence=false;const requests=[],errors=[];let checks=0;
 const check=(condition,message)=>{if(!condition)throw Error(message);checks++;};
 try{
- await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.profiles(id uuid primary key,status text);grant select,update on public.profiles to service_role;insert into public.profiles values('${owner}','active');`);
- await db.exec(await readFile(join(root,'supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql'),'utf8'));
- await db.exec('set role service_role');
- const client={async rpc(_name,args){try{return {data:(await db.query('select public.detroid_attempt_store($1,$2,$3,$4,$5) as result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt])).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code}};}}};
- const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true});
+ const client={async rpc(name,args){
+  const queries={detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]],read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]]};
+  try{const [sql,values]=queries[name];return {data:(await db.query(sql,values)).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code}};}
+ }};
+ const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true,submitEvidence:supabaseAcademicEvidence(client),readEvidence:supabaseAcademicEvidenceReader(client)});
  const handlers=loadTs('app/api/detroid/route.ts',{
   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
- for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts']]){
+ for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts']]){
   let source=await readFile(join(root,path),'utf8');
-  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'");
+  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'");
   await writeFile(join(folder,name+'.cjs'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText);
  }
  await writeFile(join(folder,'entry.cjs'),`const React=require('react');const {createRoot}=require('react-dom/client');const Player=require('./player.cjs').default;createRoot(document.getElementById('root')).render(React.createElement(Player,window.fixture));`);
  await new Promise((accept,reject)=>webpackPackage.webpack({mode:'production',target:'web',entry:join(folder,'entry.cjs'),output:{path:folder,filename:'bundle.js'},resolve:{modules:[join(root,'node_modules')]},optimization:{minimize:false}},(error,stats)=>error||stats?.hasErrors()?reject(error??Error(stats.toString({all:false,errors:true}))):accept()));
  const bundle=await readFile(join(folder,'bundle.js'),'utf8');
+ check(!bundle.includes('Validate the diagnosis')&&!bundle.includes('sourceRubric'),'Browser excludes grading rubric');
  check(!bundle.includes('The customer wants a resolution date'),'Browser bundle excludes future narrative registry');
  const css=(await Promise.all(['detroid-player','detroid-journey'].map(name=>readFile(join(root,'app/components/'+name+'.css'),'utf8')))).join('\n');
  browser=await chromium.launch({headless:true,executablePath:process.env.DETROID_CHROMIUM??'/usr/bin/chromium'});
@@ -47,6 +49,7 @@ try{
    const method=request.method(),body=request.postData();if(method==='POST')requests.push(JSON.parse(body));
    const response=await handlers[method](new Request(url,{method,headers:await request.allHeaders(),...(method==='POST'?{body}:{})}));
    if(drop&&method==='POST'&&JSON.parse(body).action==='submit'){drop=false;await route.abort('failed');return;}
+   if(dropEvidence&&method==='POST'&&JSON.parse(body).action==='submit_evidence'){dropEvidence=false;await route.abort('failed');return;}
    if(dropExplore&&method==='POST'&&JSON.parse(body).action==='explore'){dropExplore=false;await route.abort('failed');return;}
    await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});return;
   }
@@ -94,6 +97,34 @@ try{
  await page.locator('summary').filter({hasText:t.company}).click();await page.getByLabel(t.company,{exact:true}).fill('Compañía Horizonte');
  await page.getByRole('button',{name:t.rename,exact:true}).click();await expect(page.locator('.detroid-journey header strong')).toHaveText('Compañía Horizonte');checks++;
  check((await service.history(actor,id)).events.length===3,'Rename preserves decision history');
+ const c=t.submission;
+ await page.getByRole('button',{name:c.prepare,exact:true}).click();
+ await expect(page.getByLabel(c.draft,{exact:true})).toBeVisible();checks++;
+ const academicDraft='La propuesta distingue hechos e hipótesis. Antes de renovar comprobaremos adopción y objetivos con el cliente, acordaremos responsables y capacidad y revisaremos los riesgos y los próximos pasos con evidencia verificable.';
+ await page.getByLabel(c.draft,{exact:true}).fill(academicDraft);
+ // Another tab delivers first. This tab must retain its unsent draft.
+ const otherRequest='66666666-6666-4666-8666-666666666666';
+ const current=await service.journey(actor,id);
+ await service.submitEvidence(actor,id,current.revision,{requestId:otherRequest,draft:academicDraft+' Otra pestaña.',assistance:'guided'});
+ await page.getByRole('button',{name:c.send,exact:true}).click();
+ await expect(page.getByText(c.existing,{exact:true})).toBeVisible();checks++;
+ await expect(page.getByLabel(c.copyDraft,{exact:true})).toHaveValue(academicDraft);checks++;
+ await page.reload();await page.getByRole('button',{name:c.prepare,exact:true}).click();
+ await expect(page.getByText(c.pending,{exact:true})).toBeVisible();checks++;
+ await db.query('select public.review_training_practice($1,$2,$3,$4,$5,$6,$7,$8,$9)',[reviewer,otherRequest,{diagnosis:3,planning:3,communication:3},'La propuesta distingue hechos y riesgos y acuerda responsables y comprobaciones suficientes para una revisión humana.',[],null,'independent',null,'approve']);
+ await page.getByRole('button',{name:c.refresh,exact:true}).click();await expect(page.getByText(c.reviewed,{exact:true})).toBeVisible();checks++;
+ await expect(page.getByText(c.notApproval,{exact:true})).toBeVisible();checks++;
+ // A fresh case exercises an acknowledgment lost after PostgreSQL commits.
+ const lostId='academic-lost';await service.start(actor,{id:lostId,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:1,company:'Caso de reintento'});
+ for(const [i,[node,choice]]of [['request','promise'],['commitment','check'],['review','recover']].entries())await service.submit(actor,lostId,i,{requestId:'lost-'+i,node,choice,reason:'Reviso el alcance y sus riesgos antes de comprometerme.',confidence:70,assistance:'independent'});
+ await second.goto('https://detroid.example.test/detroid?attempt='+lostId);
+ await second.getByRole('button',{name:c.prepare,exact:true}).click();await second.getByLabel(c.draft,{exact:true}).fill(academicDraft);dropEvidence=true;
+ await second.getByRole('button',{name:c.send,exact:true}).click();await expect(second.getByRole('alert')).toHaveText(c.failed);checks++;
+ await expect(second.getByLabel(c.copyDraft,{exact:true})).toHaveValue(academicDraft);checks++;
+ await second.getByRole('button',{name:c.retry,exact:true}).click();await expect(second.getByText(c.recorded,{exact:true})).toBeVisible();checks++;
+ const sent=requests.filter(value=>value.action==='submit_evidence'&&value.id===lostId);
+ check(sent.length===2&&JSON.stringify(sent[0])===JSON.stringify(sent[1]),'Academic retry preserves exact request and draft');
+ check((await db.query('select count(*)::int n from codezero_private.detroid_academic_submissions where attempt_id=$1',[lostId])).rows[0].n===1,'Academic retry produces one source link');
  const analysis=page.locator('.detroid-analysis'),a=t.analysis;
  const beforeExploration=await supabaseAttemptRepository(client,owner).read(id);
  await analysis.getByRole('button',{name:a.load,exact:true}).click();

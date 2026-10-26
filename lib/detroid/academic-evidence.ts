@@ -1,7 +1,8 @@
 import type {CompetencyKey} from '../competency-matrix.ts';
+import {DETROID_ACADEMIC_ACTIVITY_KEY} from './academic-receipt.ts';
 
 export const DETROID_CASE_ACTIVITY = {
-  key:'detroid-cs-am-renewal-adoption',title:'Detroid · propuesta de renovación con evidencia',
+  key:DETROID_ACADEMIC_ACTIVITY_KEY,title:'Detroid · propuesta de renovación con evidencia',
   kind:'deliverable' as const,competencies:['diagnosis','planning','communication'] as CompetencyKey[],
   sourceRubric:['Caso simulado CS → AM. No representa desempeño laboral real.'],
   rubric:[
@@ -13,6 +14,7 @@ export const DETROID_CASE_ACTIVITY = {
 };
 export type AcademicEvidenceInput = {requestId:string;draft:string;assistance:'guided'|'independent'};
 export type AcademicEvidenceReceipt = {submissionId:string;attemptId:string;sourceRevision:number;submittedAt:string;reviewState:'pending_human_review'|'reviewed';activityKey:string};
+export type AcademicEvidenceStatus = {id:string;revision:number;receipt:AcademicEvidenceReceipt|null};
 export function decodeAcademicEvidence(value:unknown):AcademicEvidenceInput|null {
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const v=value as Record<string,unknown>;
