@@ -1,0 +1,141 @@
+# Frente 4 · Inteligencia profesional y empresarial (G3 · G2 · G6 · G13 · G17)
+
+Fecha: 26 octubre 2026 · Rama: `work/detroid-262-intelligence` (base `detroid` @ `fd8be3c`, PR #262 OPEN/DRAFT).
+Sin merge a `detroid` ni a producción. Sin SQL, tablas, endpoints, flags, despliegues ni datos remotos.
+
+Estados usados: **especificado / implementado / probado (local) / desplegado**. Nada de este frente está desplegado.
+
+## 1. Auditoría inicial — qué ya existía (no se recreó)
+
+| Pieza | Estado encontrado | Decisión F4 |
+| --- | --- | --- |
+| `lib/competency-matrix.ts` | 10 claves canónicas, niveles 0–4, `summarizeCompetency`, perfiles por puesto, regla de independencia y revisión humana. | **Sin tocar el cálculo.** Solo se añaden metadatos versionados (`COMPETENCY_DEFINITIONS_VERSION`, `LEVEL_SEMANTICS`, `isCompetencyKey`). |
+| `lib/detroid/competency-view.ts` | Contrato canónico v1 (scope, deduplicación por id, `validatedLevel`, `coverageState`, `sourceRefs`). | Extendido de forma aditiva a **v2** (ver §8). |
+| `lib/detroid/evidence-candidates.ts` | Candidatos `pending_human_review` desde decisiones terminadas; `independentKey` por familia de caso. | Reutilizado tal cual (pasaporte, laboratorio). |
+| `lib/detroid/evidence-mapping.ts` | Correspondencia editorial del capítulo CS→AM. | Añadido registro `DETROID_EVIDENCE_MAPPINGS` y `detroidNodeProvenance`. |
+| `lib/role-training-reader.ts` / `-server.ts` | Lector con sesión RLS, membresía activa, `learning_evidence_history`, vista canónica. | Reutilizado; **sin cambios**. |
+| `lib/professional-passport.ts` + `/pasaporte` | `passportStatus`, habilidades, proyectos revisados, `/portfolio`, `/certificates`, procedencia canónica. | Extendido (historial, etapas, evolución, casos, experiencias Detroid); `passportStatus` intacto. |
+| `lib/development-plan.ts` | Metas 1–3 por plan, estados `proposed/accepted/commented`. | Reutilizado: solo planes **aceptados** alimentan recomendaciones. |
+| `lib/home-insights.ts` | Filas autorizadas por miembro, brechas medidas (≥3 evidencias), línea de tiempo. | No duplicado: G13 opera sobre vistas canónicas y **solo agrega** (sin filas por persona). |
+| `lib/role-training-content.ts` (`suggestedUnits`) | Sugerencia estática de 3 unidades por competencia. | Sustituible por el recomendador; `suggestedUnits` se conserva en `CompetencyPanel`/`SkillsUniverse`. |
+| `lib/career-guidance.ts` (26 dimensiones) | Preferencias/afinidades exploratorias. | Relación editorial `related_preference`/`no_equivalent`, `grantsLevel:false`. **No se equiparan.** |
+| 19 cursos / 351 unidades (PR #263) | `DRAFT_COURSES`, borradores. | Catalogados como `draft`: auditables, **nunca recomendados**. |
+| `app/components/enterprise/competency-*` | `competency-map`, `competency-panel`, `competency-provenance`. | Se añaden `competency-recommendations` y `competency-history`; los existentes no cambian. |
+
+Duplicados detectados y evitados: segunda matriz de habilidades (se usa registro sobre la canónica); segundo cálculo de nivel (todo pasa por `competencyProfile`/`canonicalCompetencyView`); lógica propia de "último registro por caso" (el pasaporte usa la evidencia retenida por `summarizeCompetency`); `ASSIGNABLE_COMPETENCIES` (ya duplica las claves en el dominio de asignaciones, fuera de F4: se señala, no se toca); segundo motor de escenarios para el laboratorio (se reutiliza `validateEvidenceMapping`).
+
+## 2. Bloques entregados
+
+### Bloque G3 · Mapa universal (P1, prioridad 1)
+
+- **Subfunciones:** definiciones versionadas y semántica 0–4; correspondencias versionadas actividad→competencia (477 vínculos: role training, rutas profesionales, casos semanales, drills Lote 5, nodos Detroid); procedencia por nodo Detroid (`scenario@version#node`, criterio, rúbrica); competencias por puesto; relaciones transferibles entre puestos; cantidad y diversidad de evidencia; estados `no_data / unreviewed / pending_review / reviewed`; comparación por fecha y contexto; lecturas `as-of`; relación no equivalente con preferencias de carrera.
+- **Archivos:** `lib/competency-matrix.ts` (aditivo), `lib/competency-registry.ts` (nuevo), `lib/detroid/competency-view.ts`, `lib/detroid/evidence-mapping.ts`.
+- **Reglas:** prácticas (`role_skill_drill`) y decisiones Detroid (`detroid_node`) **no pueden** declararse fuente de historial canónico (`PRACTICE_CANNOT_FEED_HISTORY`). Una revisión humana del mismo caso sustituye al registro propio (`awaitingReview` = 0). Comparar requiere mismo contexto, versión de perfil y definiciones; un nivel ausente nunca es cero; una baja se presenta como cambio de evidencia, no juicio de desempeño.
+- **Progreso propio G3:** ~55 %. **Pendiente real:** traducción de descripciones de definiciones a EN/PT/FR, registro editorial persistente de correspondencias (F2), adaptador de cursos editoriales publicados (no tienen vínculo de competencia hoy), decisión editorial firmada de la tabla de dimensiones de carrera.
+
+### Bloque G2 · Academia adaptativa
+
+- **Subfunciones:** recomendador determinista y explicable (`lib/learning-recommendations.ts`), adaptador del catálogo real (`lib/learning-recommendation-catalog.ts`), lector de servidor (`lib/learning-recommendations-reader.ts`), panel en `/competencies`.
+- **Orden (roadmap E2.2):** reevaluación vencida (caso distinto, base revisada ≥30 días) → meta de plan aceptado → evidencia insuficiente para el objetivo → brecha observada con revisión → diversificar casos → inicio exploratorio (sin perfil ni datos).
+- **Elegibilidad (excluye y audita):** `not_published` (borradores #263, casos semanales futuros, módulo desactivado), `not_entitled` (rutas no comunes sin plan Pro/Enterprise/rol owner-admin, mismo gate que `/role-training`; usuario inactivo ⇒ solo tronco común), `already_completed`, `awaiting_review`, `already_assigned`, `dismissed`, `snoozed`, `prerequisite_pending`, `no_competency_link`.
+- **Garantías:** máx. 3; una por competencia (sin consejos contradictorios); cada actividad una vez; si la competencia tiene revisión humana pendiente se suprime más práctica; objetivo cumplido no se refuerza; un ejercicio no se propone para brechas >1; `isAssignment:false`, `changesLevels:false`; incertidumbre `low/medium/insufficient`; aviso de idioma en vez de ocultar contenido solo en español.
+- **Controles:** ignorar / posponer 7 días en el dispositivo (clave por versión + usuario + contexto). **No** se sincroniza con la organización. Persistencia durable = solicitud a F2 (§7).
+- **Progreso propio G2:** ~40 %. **Pendiente:** controles durables, catálogo editorial publicado (`published-courses-server`) con vínculos de competencia, superficie en `/inicio` y Android, informe para líder autorizado.
+
+### Bloque G6 · Pasaporte profesional
+
+- **Subfunciones:** etapas `practice / provisional / reviewed` por registro; historial autorizado con `superseded` (corrección) y `reevaluationOf`; evolución mensual de nivel validado (lecturas `as-of` canónicas); afirmación del pasaporte (`validated / pending_review / in_practice / no_data`); casos y entregables revisados únicos por caso independiente; experiencias Detroid agregadas por familia de caso (`practice_pending_review`, `grantsValidatedCompetency:false`, `grantsCertificate:false`); comparación por rúbrica/fecha vía `compareCompetencyViews`; competencias transferibles vía registro.
+- **Archivos:** `lib/professional-passport.ts`, `app/components/enterprise/competency-history.tsx`, `app/pasaporte/page.tsx` (una sección adicional, mismo snapshot y mismo reloj que la procedencia ⇒ paridad con `/competencies`).
+- **No se conceden diplomas ni certificados** por simulaciones; `certificates` sigue separado.
+- **Exportación (solo propuesta, NO implementada):** PDF/JSON generado bajo demanda por la persona titular; alcance elegido (competencias, periodo, contexto); token opaco de un solo propósito, almacenado como hash, con caducidad corta (≤30 días) y revocación inmediata; verificación en servidor con sesión o token, nunca URL pública indexable; registro de auditoría de emisión/acceso/revocación; revocación automática al perder membresía o cambiar de organización; nunca historial corporativo a terceros por defecto; firma criptográfica solo tras modelo de amenaza. Requiere tabla y endpoint ⇒ F2.
+- **Progreso propio G6:** ~45 %. **Pendiente:** consumir experiencias Detroid reales (requiere lector autorizado de intentos de F2), exportación, comparación visual por rúbrica en UI (F3 para Detroid).
+
+### Bloque G13 · Gemelo digital de competencias (desacoplado)
+
+- **Subfunciones:** `teamCoverage` (denominadores, objetivo cumplido, brecha revisada, evidencia insuficiente, revisión pendiente, lectura no disponible, cotas `lower/upper` de cobertura), supresión de poblaciones `< 5` (mínimo no reducible por parámetro ni filtro), rechazo de vistas de otro contexto (`CROSS_CONTEXT_VIEW`), exclusión de inactivos, `coverageEvolution`, `hypotheticalCoverage` etiquetado (`isPrediction:false`, acotado a personas alcanzables).
+- **Archivo:** `lib/competency-coverage.ts`. Sin filas por persona, sin ranking, `disclaimer: training_coverage_not_productivity`.
+- **Progreso propio G13:** ~25 %. **Pendiente:** lector autorizado de vistas por equipo (reutilizar permisos/filtros de `home-insights-server`), supresión complementaria entre segmentos, UI empresarial, invalidación de caché al cambiar membresía.
+
+### Bloque G17 · Laboratorio corporativo (dominio)
+
+- **Subfunciones:** plantilla de caso por puesto (`LabCaseTemplate`) validada contra el escenario (`validateEvidenceMapping`), puestos existentes y criterios de revisión humana 1:1 con los criterios de la rúbrica; `templatesForPosition`; `proposeLabAssignments` (propuestas, `requiresLeaderApproval`, orden neutral por id, omite inactivos, otro tenant, repetición de familia ya revisada y revisión pendiente); `participantEvaluationPlan` (una revisión por participante y criterio; resultado compartido no atribuible); `coachingSuggestions`.
+- **Archivo:** `lib/corporate-lab.ts`. Motor narrativo (F1), API/persistencia (F2) y UI (F3) fuera de alcance.
+- **Progreso propio G17:** ~20 %. **Pendiente:** catálogo de plantillas aprobado editorialmente, persistencia de propuestas/revisiones (F2), seguimiento de aprendizaje post-caso.
+
+## 3. Archivos modificados
+
+Modificados: `lib/competency-matrix.ts`, `lib/detroid/competency-view.ts`, `lib/detroid/evidence-mapping.ts`, `lib/professional-passport.ts`, `lib/localization/competency-provenance.ts`, `app/competencies/page.tsx`, `app/pasaporte/page.tsx`.
+Nuevos: `lib/competency-registry.ts`, `lib/learning-recommendations.ts`, `lib/learning-recommendation-catalog.ts`, `lib/learning-recommendations-reader.ts`, `lib/competency-coverage.ts`, `lib/corporate-lab.ts`, `app/components/enterprise/competency-recommendations.tsx`, `app/components/enterprise/competency-history.tsx`, `tests/f4-*.test.mjs` (4), este documento.
+No tocados: servicio de intentos, API, motor puro, React de Detroid, SQL, rutas de revisión académica (F2), `role-training-reader/server`.
+
+## 4. Distinción obligatoria en todos los contratos
+
+| Concepto | Dónde vive | Puede cambiar un nivel |
+| --- | --- | --- |
+| Evidencia provisional | `evidenceStage = provisional`, candidatos Detroid `pending_human_review` | No |
+| Evidencia revisada | `evidenceStage = reviewed` (manager/admin sin error crítico) | Solo vía regla canónica |
+| Nivel validado | `validatedLevel` de `canonicalCompetencyView` | Es el resultado de la regla |
+| Recomendación | `recommendLearning` (`state: proposed`, `isAssignment:false`) | No |
+| Asignación | Tablas existentes (`learning_assignments`), decisión humana | No |
+| Resultado hipotético | `hypotheticalCoverage` (`kind: hypothetical`, `isPrediction:false`) | No |
+
+## 5. Contrato de lectura publicado para F3 (vistas compartidas con Detroid)
+
+`canonicalCompetencyView` **contractVersion 2** (aditivo sobre v1; campos v1 sin cambios):
+
+```ts
+{ contractVersion: 2; context; profileVersion; definitionsVersion: 'competency-definitions-v1'; readAt;
+  competencies: Array<v1Row & {
+    reviewState: 'no_data'|'unreviewed'|'pending_review'|'reviewed';
+    evidenceDiversity: { activities; kinds: EvidenceKind[]; humanReviewed; independentAssistance; awaitingReview; withCriticalErrors };
+  }> }
+```
+
+Además: `compareCompetencyViews(before, after)`, `competencyViewsAsOf(...)`, `detroidNodeProvenance()`, `passportDetroidExperiences(proposals)`. F3 presenta; no recalcula ni infiere niveles desde decisiones.
+
+## 6. Contratos necesarios de otros frentes
+
+- **F2 (API/persistencia):** (a) controles durables de recomendaciones (`dismissed/snoozed`, por usuario+contexto, auditoría, sin visibilidad para la organización); (b) lector autorizado de intentos terminados + mapping para alimentar `passportDetroidExperiences` en `/pasaporte`; (c) exportación privada y revocable del pasaporte (§G6); (d) persistencia de propuestas de laboratorio, revisiones por participante y resultado compartido; (e) lectura por equipo de vistas canónicas bajo RLS del líder para G13.
+- **F1 (motor narrativo):** nuevas versiones de escenario deben registrar su `EvidenceMapping` en `DETROID_EVIDENCE_MAPPINGS` (una entrada por versión).
+- **F3 (UI Detroid):** consumir el contrato v2 y las experiencias Detroid con etiqueta "práctica · revisión pendiente".
+- **Editorial:** vínculos de competencia para cursos editoriales publicados; firma de la tabla de dimensiones de carrera.
+
+## 7. QA ejecutado (local, rama `work/detroid-262-intelligence`)
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npx tsc --noEmit` (typecheck) | **PASS** (exit 0) |
+| `node --test tests/f4-*.test.mjs` (4 archivos nuevos) | **38/38 PASS** |
+| `node --test tests/f4-*.test.mjs tests/detroid-*.test.mjs tests/enfoque-experience.test.mjs tests/localization-quality.test.mjs` | 180/181; el único fallo es preexistente (abajo) |
+| `npm test` (suite global, estado final) | **1907/1911**; 4 fallos **preexistentes** (abajo) |
+| `npm run build` (prebuild con sus suites + Next build) | **PASS**: TypeScript OK, 225/225 páginas estáticas |
+
+Cobertura de los casos pedidos: consistencia del perfil (paridad exacta con `competencyProfile`); no duplicación de evidencia (ids duplicados, payload conflictivo, repeticiones del mismo caso); revisión corregida (sustitución self→manager, `superseded`); cambio de organización (comparación `different_context`, vistas de otro tenant rechazadas en G13/G17); usuario inactivo (sin entitlement ⇒ solo tronco común; miembros inactivos fuera de G13/G17); datos insuficientes (`no_data`, inicio exploratorio, nunca `0/4`); cursos no publicados (19 borradores excluidos, casos semanales futuros, módulo desactivado); recomendaciones contradictorias (una por competencia, supresión por revisión pendiente y objetivo cumplido); repetición de casos (no suma independencia; familia ya revisada no se propone); diversidad de evidencia; aislamiento multiempresa; historial y procedencia (nodo Detroid versionado, timeline, as-of); regresión del pasaporte (`passportStatus` y secciones existentes).
+
+No ejecutado: Chromium/E2E, Auth/JWT/RLS remoto, advisors SQL, Android. No se declara validez de esos ámbitos.
+
+## 8. Resultados
+
+Fallos preexistentes, reproducidos idénticos en un worktree limpio de `origin/detroid` (`fd8be3c`) sin cambios de F4:
+
+1. `brand-polish` · isotipo aprobado.
+2. `desktop-readability-20261024` · menú compacto.
+3. `localization-quality` · cadenas sin traducir en `app/decisions/page.tsx`, `lib/detroid/{academic-evidence,campaign,practice-actions,presentation-server}.ts` (base Detroid). La primera corrida de F4 añadía 12 cadenas propias (`LEVEL_SEMANTICS`); se convirtieron a códigos y la auditoría ya no reporta archivos de F4.
+4. `public-editorial-refresh` · CTA QA Android.
+
+Intermitente: `detroid-academic-evidence` "feedback pagination…" (`REVIEW_CONFLICT`) falló en la base y en la primera corrida global de F4; pasó en la corrida final. No se atribuye a F4 ni se declara resuelto.
+
+`docs/localization-section-sizes.json` lo regenera el prebuild (`scripts/localization-sections.mjs`) por las cadenas nuevas de F4; en la base no hay deriva.
+
+## 9. Progreso propio de F4
+
+| Epic | Implementado + probado local | Estimación propia |
+| --- | --- | --- |
+| G3 Mapa universal | Registro, correspondencias, procedencia por nodo, estados, diversidad, comparación as-of | ~55 % |
+| G2 Academia adaptativa | Recomendador, catálogo real con gates, lector RLS, panel con ignorar/posponer local | ~40 % |
+| G6 Pasaporte | Historial, etapas, evolución, casos, experiencias Detroid (dominio), sección en `/pasaporte` | ~45 % |
+| G13 Gemelo | Modelo agregado, supresión, evolución, hipotético (dominio, sin UI) | ~25 % |
+| G17 Laboratorio | Plantillas, criterios, propuestas, evaluación diferenciada, acompañamiento (dominio) | ~20 % |
+| **F4 global (ponderado G3 > G2/G6 > G13/G17)** | | **~40 %** |
+
+Estimaciones propias sin denominador validado externamente; no suman al 27 % D1–D14 del PR #262 ni lo modifican.

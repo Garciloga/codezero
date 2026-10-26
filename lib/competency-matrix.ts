@@ -90,3 +90,15 @@ export function competencyProfile(evidence:CompetencyEvidence[],profile:JobProfi
   '¿Qué error o supuesto cambiaste y cómo comprobarás el resultado en tu siguiente intento?',
  ]};
 }
+/** G3 · Versioned semantics of the canonical keys and 0–4 levels above. Additive
+ * metadata only: summarizeCompetency and its thresholds are unchanged. */
+export const COMPETENCY_DEFINITIONS_VERSION = 'competency-definitions-v1' as const;
+export const LEVEL_SEMANTICS = [
+ // 0 is missing evidence, never demonstrated inability. Every level >= 1 needs three valid independent cases.
+ {level:0,meaning:'insufficient_evidence',requires:[]},
+ {level:1,meaning:'recognizes',requires:['three_independent_cases_score_1']},
+ {level:2,meaning:'applies_with_support',requires:['three_independent_cases_score_1','non_self_reviewed_non_exercise_score_2']},
+ {level:3,meaning:'applies_independently',requires:['three_independent_cases_score_1','human_reviewed_independent_non_exercise_score_3']},
+ {level:4,meaning:'sustains',requires:['three_independent_cases_score_1','admin_reviewed_capstone','sustained_reevaluation_30_days']},
+] as const;
+export const isCompetencyKey=(value:unknown):value is CompetencyKey=>typeof value==='string'&&Object.hasOwn(COMPETENCIES,value);
