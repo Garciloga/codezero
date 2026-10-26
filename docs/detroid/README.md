@@ -265,5 +265,93 @@ Validar primero una etapa completa con toda la profundidad, sin reducir el alcan
 - [ ] Notificación de cierre llega únicamente al destinatario autorizado.
 - [ ] Resultados y contenido ficticios identificados; no se declara funcionalidad disponible antes de validación y despliegue.
 
+## Nuevas capacidades y adaptación integral de Garciloga · alcance aprobado
+Solicitud del propietario: incorporar todas las propuestas siguientes y adaptar plataforma web, app, presentación de información y avances a esta experiencia. Esta sección amplía el alcance; no acredita cambios de producto ni autoriza por sí sola un despliegue.
+
+### Aprendizaje profundo
+- Bitácora: conservar información conocida, supuestos, justificación y resultado esperado al decidir; contrastar después con consecuencias observadas. Versionar correcciones y vincular cada entrada al evento original.
+- Sala de análisis al cierre de etapa: reconstruir momentos importantes, causas y consecuencias; acordar como máximo tres acciones con criterio de seguimiento.
+- “¿Qué habría pasado si…?”: crear una rama de exploración posterior separada del intento evaluado, comparar costes/riesgos/resultados y no sobrescribir progreso ni otorgar evidencia independiente por repetir.
+- Perspectiva desde otro puesto: experimentar una situación desde otro rol con responsabilidades, información y prioridades distintas; usar rúbrica del rol correspondiente, sin comparar puntuaciones no equivalentes.
+- Misiones colaborativas: participantes autorizados asumen roles distintos en una empresa simulada, acuerdan compromisos y producen resultados interdependientes. Separar contribución individual, ayuda recibida y resultado colectivo.
+- Eventos inesperados: presupuesto, ausencia o información nueva bajo reglas/versiones trazables. Evaluar respuesta y recuperación; no penalizar por la ocurrencia aleatoria fuera del control del participante.
+- Portafolio: entregables revisados, decisiones y aprendizaje respaldados por evidencia, con visibilidad y exportación por contexto; diferenciar práctica, revisión y certificación existente.
+- Editor de campañas: administradores autorizados configuran objetivos, sector y casos mediante plantillas revisadas. Borrador, validación, publicación y versiones inmutables; editar no cambia intentos iniciados. Comprobar nodos inalcanzables, condiciones inválidas, finales y rúbricas antes de publicar.
+- Explicación de recomendaciones: por qué aparece, evidencias favorables, contradicciones, falta de cobertura y siguiente caso. Permitir aportar contexto y solicitar revisión.
+- Vista de dependencias: información requerida, responsables, compromisos y bloqueos entre participantes, con conexiones a decisiones causales. Separar resultados colectivos de atribuciones individuales.
+
+Prioridad editorial: sala de análisis, alternativas y perspectivas primero; colaboración y editor en lotes posteriores dentro del alcance, sin omitirlos del plan.
+Colaboración requiere invitación/aceptación, permisos activos, turnos o reglas de concurrencia, plazos con pausa, manejo de desconexión/abandono y reasignación auditada; no bloquear indefinidamente al resto del grupo.
+
+### Adaptación transversal de web y app
+Detroid debe integrarse como experiencia de aprendizaje conectada al resto de Garciloga, con una fuente común de datos y reglas. Evitar un módulo aislado con contadores diferentes.
+| Superficie | Adaptación requerida |
+| --- | --- |
+| Inicio individual | Continuar capítulo, siguiente acción, cambios de competencias, pendientes de revisión y resumen de campaña |
+| Inicio de líder/empresa | Avance del equipo, cobertura de evidencias, apoyos recomendados, bloqueos y cierres de etapa dentro de alcance autorizado |
+| Academia y rutas | Vincular lecciones, ejercicios, exámenes, proyectos y casos puente con competencias y etapas; mantener acceso a aprendizaje existente |
+| Perfil profesional | Historial, intereses, autonomía, evidencias, fortalezas/brechas y exploración de puestos con procedencia |
+| Competencias | Mapas de calor, tendencias y niveles; abrir evidencia y nodo causal desde cualquier resumen |
+| Campañas y árbol | Etapas, capítulos, minimapa, bitácora, consecuencias, revisión y exploración posterior |
+| Equipos y organización | Asignación, seguimiento, dependencias, revisiones, planes de refuerzo y colaboración según permisos |
+| Reportes y exportaciones | Mismas definiciones, periodos, contexto y versiones que la pantalla; incluir cobertura, estado de revisión y fecha |
+| Notificaciones | Cambios relevantes, cierre de etapa, apoyos, revisión y compromisos; deduplicación y destino correcto |
+| Portafolio y certificados | Vincular evidencias revisadas; no equiparar terminar campaña o explorar ramas con certificación |
+| App Android | Paridad funcional según permisos, navegación táctil por etapas, enlaces a nodos, guardado/reanudación y accesibilidad |
+| Sitio público, ayuda y novedades | Explicar el nuevo enfoque y cómo leer avances; distinguir previsto de disponible hasta despliegue verificado |
+| Configuración | Nombre de empresa simulada, preferencias, contexto individual/corporativo y configuración autorizada de campañas |
+
+### Contrato único de avance
+Mantener separados y claramente definidos:
+1. Campaña: capítulos/etapas completados sobre los aplicables en su versión.
+2. Exploración: alternativas visitadas sobre las explorables, sin exigir totalidad.
+3. Aprendizaje académico: progreso de cursos existentes según sus reglas.
+4. Competencias: nivel demostrado por evidencia/rúbrica, nunca porcentaje de pantallas vistas.
+5. Evidencia: cobertura, diversidad, revisión pendiente y suficiencia por competencia/puesto.
+6. Plan de desarrollo: acciones cumplidas y reevaluadas frente a objetivos.
+7. Equipo: agregar únicamente participantes elegibles, indicando denominador y datos faltantes; no hacer ranking global.
+No inventar un porcentaje general mezclando escalas incompatibles. Mostrar “sin evidencia” y “sin asignación” en vez de 0% de capacidad. Definir ventanas, actualización y versiones comunes para todos los consumidores.
+Los datos históricos conservan su significado: no reinterpretar exámenes antiguos como decisiones registradas ni fabricar nodos retrospectivos.
+
+### Continuidad, diseño y acceso
+- API y reglas compartidas para web/app; fuentes canónicas reutilizando esquema existente donde corresponda.
+- Mismo estado al iniciar desde otro dispositivo; control de versión y conflictos, idempotencia y confirmación de guardado.
+- Si no hay conexión, informar claramente del estado de guardado; no simular sincronización. Cualquier cola offline requiere diseño explícito y resolución de conflictos.
+- Enlaces profundos a etapa, decisión, recomendación y evidencia con autorización en servidor.
+- Diseño coherente en modo claro/oscuro y temas; textos legibles, gestos alternativos con botones, navegación accesible y reducción de movimiento.
+- Localización ES/EN/PT/FR respetando los estados beta existentes; no mostrar claves técnicas ni mezclar idiomas.
+- Permisos individual/empresa/equipo también al exportar, notificar, colaborar o compartir portafolio.
+- Reutilizar flujos de soporte y ayuda para explicar niveles, falta de datos y solicitud de revisión.
+
+### Migración e implementación
+- Inventariar pantallas, consumidores, tablas, permisos y métricas existentes antes de modificar.
+- Adaptar por lotes con flags, compatibilidad de datos y reversión; preservar aprendizaje, compras, permisos e historial existentes.
+- Mapear explícitamente evidencias anteriores utilizables, su procedencia y límites; no alterar resultados sin registro.
+- Mantener zona de abordaje única cuando el trabajo esté listo; detroid sigue siendo el PR de desarrollo hasta reconciliación.
+- Registrar entregables y estado real por superficie: especificado, implementado, probado y desplegado.
+- D8: bitácora, sala de análisis, alternativas, perspectivas y portafolio.
+- D9: misiones colaborativas y dependencias.
+- D10: editor versionado y validación editorial.
+- D11: adaptación transversal de navegación, paneles, métricas, reportes, notificaciones y app.
+- D12: migración, pruebas de paridad, rendimiento y preparación de release.
+D8–D12 amplían D1–D7; completar una etapa de referencia de extremo a extremo antes de extender contenido. No declarar terminado el conjunto solo por completar el árbol.
+
+### Criterios de aceptación adicionales
+- [ ] Bitácora y exploración alternativa conservan intacto el intento evaluado.
+- [ ] Sala de análisis y recomendaciones muestran motivos, incertidumbre y siguiente acción verificable.
+- [ ] Perspectivas diferentes aplican información/responsabilidades/rúbricas correctas.
+- [ ] Misiones colaborativas soportan concurrencia, abandono y reasignación sin duplicar evidencia ni atribuir a todos el trabajo de una persona.
+- [ ] Eventos inesperados son reproducibles por versión/semilla/evento y se evalúa la respuesta, no el azar.
+- [ ] Editor no publica escenarios inválidos ni modifica evaluaciones en curso.
+- [ ] Portafolio respeta permisos, contexto, revisión y exportación.
+- [ ] Misma cuenta/contexto/versión/fecha muestra los mismos avances en inicio, perfil, competencias, equipo, reportes y app.
+- [ ] Ausencia de datos y revisión pendiente no se presentan como deficiencia ni trabajo completado.
+- [ ] Reanudar en web/app preserva decisiones y muestra conflictos de forma explícita.
+- [ ] Pruebas de regresión de academia, acceso, suscripción y navegación existentes.
+- [ ] Pruebas individual, líder y administrador; revocación y separación entre organizaciones.
+- [ ] Revisión móvil 320/360/390/412 px, escritorio, accesibilidad, idiomas y temas.
+- [ ] Ayuda/novedades/sitio público describen solo disponibilidad verificada.
+- [ ] Documentar código, pruebas y despliegue por separado; no publicar cifras ficticias de avance.
+
 ## Estado de este PR
 Solo alcance y criterios registrados. Desarrollo funcional, pruebas de ejecución y despliegue pendientes. Mantener como borrador y separado de la zona de abordaje hasta completar controles.
