@@ -5,7 +5,7 @@ import {boundedJson} from '../../../lib/bounded-json';
 import {trustedWorkspaceMutation} from '../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../lib/rate-limit';
 import {validLocale} from '../../../lib/localization/shared';
-import {presentJourney} from '../../../lib/detroid/presentation-server';
+import {presentJourney,presentDebrief,presentExploration} from '../../../lib/detroid/presentation-server';
 
 export const dynamic='force-dynamic';
 export async function GET(req:Request){
@@ -16,13 +16,16 @@ export async function GET(req:Request){
   if(!attemptId(id)||!validLocale(locale)||params.getAll('id').length!==1||params.getAll('view').length>1||params.getAll('locale').length>1||[...params.keys()].some(key=>!['id','view','locale'].includes(key))||!['resume','journey','history','debrief'].includes(view))return privateJson({error:'INVALID_REQUEST'},400);
   const {service,actor}=session;
   if(view==='journey')return privateJson(presentJourney(await service.journey(actor,id),locale));
-  return privateJson(await service[view as 'resume'|'history'|'debrief'](actor,id));
+  if(view==='debrief')return privateJson(presentDebrief(await service.debrief(actor,id),locale));
+  return privateJson(await service[view as 'resume'|'history'](actor,id));
  }catch(error){return failure(error);}
 }
 export async function POST(req:Request){
  if(!detroidEnabled())return privateJson({error:'NOT_FOUND'},404);
  if(!trustedWorkspaceMutation(req))return privateJson({error:'FORBIDDEN'},403);
  if(req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')return privateJson({error:'INVALID_CONTENT_TYPE'},415);
+ const params=new URL(req.url).searchParams,locale=params.get('locale')??'es';
+ if(!validLocale(locale)||params.getAll('locale').length>1||[...params.keys()].some(key=>key!=='locale'))return privateJson({error:'INVALID_REQUEST'},400);
  try{
   const session=await personalDetroidSession();if(!session)return privateJson({error:'UNAUTHENTICATED'},401);
   const rate=await consumeRateLimit('detroid:'+session.actor.id,60,600);if(!rate.allowed)return privateJson({error:'RATE_LIMITED'},429);
@@ -33,7 +36,7 @@ export async function POST(req:Request){
    case 'start':return privateJson(await service.start(actor,{id:input.id,company:input.company,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:FIRST_CHAPTER.version}),201);
    case 'submit':return privateJson(await service.submit(actor,input.id,input.revision,input.command));
    case 'rename':return privateJson(await service.rename(actor,input.id,input.revision,input.company));
-   case 'explore':return privateJson(await service.explore(actor,input.id,{forkSequence:input.forkSequence,commands:input.commands}));
+   case 'explore':return privateJson(presentExploration(await service.explore(actor,input.id,{forkSequence:input.forkSequence,commands:input.commands}),locale));
   }
  }catch(error){return failure(error);}
 }

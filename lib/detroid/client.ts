@@ -1,7 +1,9 @@
-import type {Journey} from './retrospective';
+import type {Journey,ExplorationInput,debrief,explore} from './retrospective';
 import type {WriteRequest} from './http';
 import type {Locale} from '../localization/shared';
 export type AttemptJourney=Journey&{id:string;revision:number;company:string};
+export type DebriefView=ReturnType<typeof debrief>&{id:string;revision:number};
+export type ExplorationView=ReturnType<typeof explore>&{id:string;revision:number};
 export type FlowProblem='access'|'conflict'|'invalid'|'retry';
 export class DetroidRequestError extends Error {
  problem:FlowProblem;
@@ -30,4 +32,21 @@ export async function writeAndRead(input:WriteRequest,locale:Locale,signal?:Abor
   const error=await response.json();if(error?.error!=='ATTEMPT_EXISTS')await check(response);
  }else await check(response);
  return readJourney(input.id,locale,signal,fetcher);
+}
+function sameRevision(value:{id:string;revision:number},id:string,revision:number){
+ if(value.id!==id||!Number.isSafeInteger(value.revision))throw new DetroidRequestError('retry');
+ if(value.revision!==revision)throw new DetroidRequestError('conflict');
+}
+export async function readDebrief(id:string,revision:number,locale:Locale,signal?:AbortSignal,fetcher:Fetcher=fetch):Promise<DebriefView>{
+ const response=await fetcher('/api/detroid?'+new URLSearchParams({id,view:'debrief',locale}),{cache:'no-store',credentials:'same-origin',signal});
+ await check(response);const value=await response.json();
+ if(!value||value.requiresReview!==true||!Array.isArray(value.decisions)||!Array.isArray(value.metrics)||!Array.isArray(value.observedEffects))throw new DetroidRequestError('retry');
+ sameRevision(value,id,revision);return value;
+}
+/** The server rebuilds this branch without writing to the evaluated attempt. */
+export async function requestExploration(id:string,revision:number,input:ExplorationInput,locale:Locale,signal?:AbortSignal,fetcher:Fetcher=fetch):Promise<ExplorationView>{
+ const response=await fetcher('/api/detroid?'+new URLSearchParams({locale}),{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'explore',id,...input}),signal});
+ await check(response);const value=await response.json();
+ if(!value||value.kind!=='exploration'||value.grantsIndependentEvidence!==false||value.forkSequence!==input.forkSequence||!value.journey||!Array.isArray(value.journey.nodes)||!value.journey.nodes.length||!Array.isArray(value.journey.choices)||!(value.comparison===null||Array.isArray(value.comparison)))throw new DetroidRequestError('retry');
+ sameRevision(value,id,revision);return value;
 }

@@ -1,6 +1,28 @@
 # Detroid · entrega técnica del 26 octubre 2026
 
-## Corte vigente · página y continuidad, bloques 7–8
+## Corte vigente · análisis y alternativas, bloques 9–10
+
+Base de código: 31f8a20d3bd9b995ba8133b0af0185dcc07819b6. Antes de publicar se integraron los commits documentales hasta f367b7f037f8a37cb63c9b2cc553a1830c21c9a6 y el lector canónico de competencias de 0a8b552438a390421552f8ba8c96286e464b042e. Se preservaron sus archivos y se volvieron a ejecutar TypeScript y la suite conjunta. El lector no está conectado a esta UI y su integración no sustituye B0/B1 completos. Estimación del alcance base D1–D14 al cierre: **20%** (18% al conectar análisis; 20% con exploración y comparación). Avance global ampliado con G3/G2/G6/G13/G17: **N/D hasta B0**. Ningún D1–D14 completo. Los cortes siguientes son históricos.
+
+La sala de análisis aparece después de completar el capítulo y carga el debrief autorizado: métricas simuladas antes/después, consecuencias diferidas con decisión causal y uso de ayudas. Mantiene el requisito de revisión; no calcula competencias validadas ni recomienda promociones. Todavía no registra planes de acción o revisiones humanas.
+
+La exploración permite elegir una decisión recorrida, abrir sus opciones permitidas y probar una alternativa diferente. Cada paso se reconstruye en servidor sobre el prefijo original. Solo al terminar la rama se comparan resultados finales. La rama es temporal, se pierde al cerrar/recargar y no escribe en el intento ni genera evidencia independiente. Su cierre devuelve la vista original, sin operación de restauración en base de datos.
+
+`GET view=debrief` y `POST action=explore` se presentan en ES/EN/PT/FR en el servidor. POST acepta `?locale=es|en|pt|fr`, rechazando parámetros desconocidos, duplicados o locales no admitidos. No se envía el registro narrativo al bundle cliente. Cada respuesta de análisis/exploración debe corresponder al mismo ID y revisión original; una diferencia descarta la vista desactualizada y exige recarga. Los errores de sesión retiran todos los datos privados. El reintento de una exploración conserva el cuerpo y los IDs originales de esa petición.
+
+| Comando | Resultado actual | Límite |
+| --- | --- | --- |
+| `node --test --test-isolation=none tests/detroid-*.test.mjs` | 61/61 PASS | 52 casos de Detroid/análisis y 9 del lector concurrente; identidad simulada en HTTP/SQL. |
+| `npm run typecheck` | PASS | Proyecto completo. |
+| `node scripts/detroid-player-browser-qa.mjs` | 186 comprobaciones PASS | Chromium → handlers → servicio → PGlite; sin login ni Supabase remoto reales. |
+| `npm run build` | FAIL | Turbopack compiló en 55 s; permanece `Could not parse output from TypeScript's --showConfig.` Sin ignorar verificaciones. |
+| `git diff --check` | PASS | Parche comprobado. |
+
+La prueba de navegador carga el análisis, abre una rama sin comparación prematura, descarta una respuesta después de calcularla y reintenta el cuerpo exacto, completa la alternativa y verifica la diferencia de capacidad simulada de +15 del fixture. Comprueba que todos los campos del registro persistido original quedan idénticos, que cerrar descarta la alternativa, que un renombrado desde otra pestaña invalida el análisis y que perder acceso retira los datos. Repite debrief/preview en cuatro idiomas. Mantiene las comprobaciones previas del player en cinco anchos y dos temas; el análisis y la rama se inspeccionaron visualmente en móvil. No certifica un barrido completo de la sala de análisis en todos los anchos/temas ni lectores de pantalla.
+
+Revisión React: carga por acción, sin solicitudes en efectos; limpieza de abortos; exclusión de envíos simultáneos; foco en encabezados al recibir resultados; formularios y tablas semánticos; narrativas y reglas de puntuación solo en servidor. Persisten los límites de instalación QA, autenticación real, permisos corporativos, build completo, estado entre capítulos y contenido restante.
+
+## Corte anterior · página y continuidad, bloques 7–8
 
 Base de estos bloques: 79cb9ae0aac2e1582dff56a360b5650f85b89322. Estimación de alcance al cierre: **16%** (14% al conectar página/formulario; 16% al verificar continuidad e idiomas). Ningún D1–D14 completo. Las secciones siguientes con 12%/41 pruebas corresponden al corte anterior.
 

@@ -17,7 +17,7 @@ const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supa
 const {presentJourney}=loadTs('lib/detroid/presentation-server.ts');
 const root=resolve(import.meta.dirname,'..'),folder=await mkdtemp(join(tmpdir(),'detroid-player-qa-'));
 const db=new PGlite(),owner='11111111-1111-4111-8111-111111111111',actor={id:owner,active:true};
-let browser,activePage,signed=true,locale='es',drop=false;const requests=[],errors=[];let checks=0;
+let browser,activePage,signed=true,locale='es',drop=false,dropExplore=false;const requests=[],errors=[];let checks=0;
 const check=(condition,message)=>{if(!condition)throw Error(message);checks++;};
 try{
  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.profiles(id uuid primary key,status text);grant select,update on public.profiles to service_role;insert into public.profiles values('${owner}','active');`);
@@ -29,9 +29,9 @@ try{
   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
- for(const [name,path] of [['player','app/components/detroid-player.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts']]){
+ for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts']]){
   let source=await readFile(join(root,path),'utf8');
-  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'");
+  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'");
   await writeFile(join(folder,name+'.cjs'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText);
  }
  await writeFile(join(folder,'entry.cjs'),`const React=require('react');const {createRoot}=require('react-dom/client');const Player=require('./player.cjs').default;createRoot(document.getElementById('root')).render(React.createElement(Player,window.fixture));`);
@@ -47,6 +47,7 @@ try{
    const method=request.method(),body=request.postData();if(method==='POST')requests.push(JSON.parse(body));
    const response=await handlers[method](new Request(url,{method,headers:await request.allHeaders(),...(method==='POST'?{body}:{})}));
    if(drop&&method==='POST'&&JSON.parse(body).action==='submit'){drop=false;await route.abort('failed');return;}
+   if(dropExplore&&method==='POST'&&JSON.parse(body).action==='explore'){dropExplore=false;await route.abort('failed');return;}
    await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});return;
   }
   const id=url.searchParams.get('attempt'),initial=id?presentJourney(await service.journey(actor,id),locale):null;
@@ -93,6 +94,44 @@ try{
  await page.locator('summary').filter({hasText:t.company}).click();await page.getByLabel(t.company,{exact:true}).fill('Compañía Horizonte');
  await page.getByRole('button',{name:t.rename,exact:true}).click();await expect(page.locator('.detroid-journey header strong')).toHaveText('Compañía Horizonte');checks++;
  check((await service.history(actor,id)).events.length===3,'Rename preserves decision history');
+ const analysis=page.locator('.detroid-analysis'),a=t.analysis;
+ const beforeExploration=await supabaseAttemptRepository(client,owner).read(id);
+ await analysis.getByRole('button',{name:a.load,exact:true}).click();
+ await expect(analysis.getByRole('table',{name:t.journey.metrics,exact:true})).toBeVisible();checks++;
+ await expect(analysis.getByRole('heading',{name:a.metrics,exact:true})).toBeFocused();checks++;
+ check((await analysis.getByRole('list').textContent()).includes('1'),'Analysis links delayed effects to causal decision');
+ await analysis.getByRole('button',{name:a.open,exact:true}).click();
+ await expect(analysis.locator('.detroid-journey')).toBeVisible();checks++;
+ check(await analysis.getByRole('radio',{name:'Prometer una fecha inmediata para tranquilizar al cliente',exact:true}).count()===0,'First alternative must differ from evaluated choice');
+ check(await analysis.getByRole('table',{name:a.comparison,exact:true}).count()===0,'Incomplete branch has no final comparison');
+ async function tryChoice(label){
+  await analysis.getByRole('radio',{name:label,exact:true}).check();await analysis.getByLabel(t.reason,{exact:true}).fill('Exploro una alternativa sin modificar el intento.');
+  await analysis.getByRole('button',{name:a.step,exact:true}).click();
+ }
+ dropExplore=true;
+ await tryChoice('Consultar uso, historial y responsables antes de comprometer una fecha');
+ await expect(analysis.getByRole('alert')).toHaveText(a.retryNotice);checks++;
+ await analysis.getByRole('button',{name:t.retry,exact:true}).click();
+ await expect(analysis.getByRole('radio',{name:'Proponer una sesión de formación y validar después su pertinencia',exact:true})).toBeEnabled();checks++;
+ const explorations=requests.filter(value=>value.action==='explore'&&value.commands.length===1);
+ check(JSON.stringify(explorations[0])===JSON.stringify(explorations[1]),'Lost exploration reply retries exact branch commands');
+ await tryChoice('Proponer una sesión de formación y validar después su pertinencia');
+ await expect(analysis.getByRole('radio',{name:'Revisar capacidad y acordar una fecha condicionada a la verificación',exact:true})).toBeEnabled();
+ await tryChoice('Revisar capacidad y acordar una fecha condicionada a la verificación');
+ await expect(analysis.getByRole('radio',{name:'Mantener el plan y documentar el riesgo pendiente',exact:true})).toBeEnabled();
+ await tryChoice('Mantener el plan y documentar el riesgo pendiente');
+ const comparison=analysis.getByRole('table',{name:a.comparison,exact:true});await expect(comparison).toBeVisible();checks++;
+ await expect(comparison.getByRole('row').filter({hasText:'Capacidad'})).toContainText('+15');checks++;
+ check(JSON.stringify(await supabaseAttemptRepository(client,owner).read(id))===JSON.stringify(beforeExploration),'Completed comparison leaves every stored field unchanged');
+ await analysis.getByRole('button',{name:a.close,exact:true}).click();
+ check(await analysis.getByRole('table',{name:a.comparison,exact:true}).count()===0,'Closing discards temporary branch');
+ await service.rename(actor,id,beforeExploration.revision,'Empresa renombrada en otra pestaña');
+ await analysis.getByRole('button',{name:a.load,exact:true}).click();await expect(analysis.getByRole('alert')).toHaveText(a.conflict);checks++;
+ check(await analysis.getByRole('table').count()===0,'Different original revision clears stale analysis');
+ await analysis.getByRole('link',{name:t.reload,exact:true}).click();await expect(page.locator('.detroid-journey header strong').first()).toHaveText('Empresa renombrada en otra pestaña');checks++;
+ signed=false;await page.locator('.detroid-analysis').getByRole('button',{name:a.load,exact:true}).click();
+ await expect(page.getByRole('alert')).toHaveText(t.access);checks++;
+ check(await page.locator('.detroid-journey').count()===0,'Access loss in analysis clears all private journey data');signed=true;
  await second.close();
  for(const nextLocale of ['es','en','pt','fr']){
   locale=nextLocale;const copy=detroidCopy(locale);
@@ -106,10 +145,18 @@ try{
    check(await page.getByRole('button',{name:copy.save,exact:true}).isEnabled(),'Decision form available: '+locale);
    check(await page.locator('.detroid-player > a').evaluate(element=>getComputedStyle(element).color)===(theme==='dark'?'rgb(97, 217, 228)':'rgb(8, 126, 139)'),'Theme-aware link contrast: '+locale+'/'+theme);
   }
+  await page.goto('https://detroid.example.test/detroid?attempt='+id);
+  const localizedAnalysis=page.locator('.detroid-analysis');
+  await localizedAnalysis.getByRole('button',{name:copy.analysis.load,exact:true}).click();
+  await expect(localizedAnalysis.getByRole('table',{name:copy.journey.metrics,exact:true})).toBeVisible();checks++;
+  await localizedAnalysis.getByRole('button',{name:copy.analysis.open,exact:true}).click();
+  await expect(localizedAnalysis.getByRole('radio').first()).toBeEnabled();checks++;
+  check(await localizedAnalysis.locator('.detroid-journey .detroid-path li').count()===1,'Translated preview exposes only fork scene');
+  check(await localizedAnalysis.getByRole('table',{name:copy.analysis.comparison,exact:true}).count()===0,'Translated preview withholds comparison');
  }
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:join(folder,'player-mobile.png'),fullPage:true});
  const last=detroidCopy(locale);signed=false;
- await page.getByRole('radio').first().check();await page.getByLabel(last.reason,{exact:true}).fill('Esta explicación no debe guardarse sin acceso.');await page.getByRole('button',{name:last.save,exact:true}).click();
+ await page.locator('.detroid-analysis').getByRole('button',{name:last.analysis.load,exact:true}).click();
  await expect(page.getByRole('alert')).toHaveText(last.access);checks++;
  check(await page.locator('.detroid-journey').count()===0,'Access loss removes private journey');
  check(errors.length===0,'No browser runtime errors: '+errors.join(', '));

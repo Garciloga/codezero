@@ -1,6 +1,6 @@
 import 'server-only';
 import type {Locale} from '../localization/shared';
-import type {Journey} from './retrospective';
+import type {Journey,JourneyNode,debrief,explore} from './retrospective';
 /** Narrative translations stay on the server. Shipping this registry to a client
  * would reveal scenes the participant has not reached. */
 const translations={
@@ -17,10 +17,23 @@ const translations={
   choices:{'request.investigate':'Consulter l’utilisation, l’historique et les responsables avant de fixer une date','request.promise':'Promettre une date immédiate pour rassurer le client','request.escalate':'Signaler l’impact et demander de l’aide pour valider le périmètre','findings.ask':'Interroger le nouveau responsable et vérifier son objectif','findings.training':'Proposer une formation et vérifier sa pertinence ensuite','coordination.scope':'Convenir de l’objectif, du responsable et de la vérification avant de fixer le délai','coordination.discount':'Demander l’autorisation d’une remise temporaire','commitment.check':'Vérifier la capacité et convenir d’une date sous réserve de vérification','commitment.expand':'Proposer une extension maintenant et traiter l’adoption ensuite','review.recover':'Reconnaître les écarts, renégocier et définir une vérification','review.maintain':'Maintenir le plan et documenter le risque restant'},
  },
 } satisfies Record<Exclude<Locale,'es'>,{titles:Record<string,string>;choices:Record<string,string>}>;
-export function presentJourney<T extends Journey>(path:T,locale:Locale):T{
- if(locale==='es')return structuredClone(path);
- if(path.scenario!=='account-in-risk'||path.version!==1)throw Error('SCENARIO_UNAVAILABLE');
+function textFor(scenario:string,version:number,locale:Exclude<Locale,'es'>){
+ if(scenario!=='account-in-risk'||version!==1)throw Error('SCENARIO_UNAVAILABLE');
  const texts=translations[locale],title=(id:string)=>{const value=(texts.titles as Record<string,string>)[id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
  const choice=(node:string,id:string)=>{const value=(texts.choices as Record<string,string>)[node+'.'+id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
- return {...path,nodes:path.nodes.map(node=>({...node,title:title(node.id),decision:node.decision?{...node.decision,label:choice(node.id,node.decision.choice)}:null})),choices:path.choices.map(option=>({...option,label:choice(path.current,option.id)}))};
+ const node=(value:JourneyNode):JourneyNode=>({...value,title:title(value.id),decision:value.decision?{...value.decision,label:choice(value.id,value.decision.choice)}:null});
+ return {node,choice};
+}
+export function presentJourney<T extends Journey>(path:T,locale:Locale):T{
+ if(locale==='es')return structuredClone(path);
+ const texts=textFor(path.scenario,path.version,locale);
+ return {...path,nodes:path.nodes.map(texts.node),choices:path.choices.map(option=>({...option,label:texts.choice(path.current,option.id)}))};
+}
+export function presentDebrief<T extends ReturnType<typeof debrief>>(data:T,locale:Locale):T{
+ if(locale==='es')return structuredClone(data);
+ const texts=textFor(data.scenario,data.version,locale);
+ return {...data,decisions:data.decisions.map(texts.node)};
+}
+export function presentExploration<T extends ReturnType<typeof explore>>(data:T,locale:Locale):T{
+ return {...data,journey:presentJourney(data.journey,locale)};
 }

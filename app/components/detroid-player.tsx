@@ -6,6 +6,7 @@ import type {DetroidCopy} from '../../lib/localization/detroid';
 import type {WriteRequest} from '../../lib/detroid/http';
 import {DetroidRequestError,readJourney,writeAndRead,type AttemptJourney,type FlowProblem} from '../../lib/detroid/client';
 import DetroidJourney from './detroid-journey';
+import DetroidAnalysis from './detroid-analysis';
 import './detroid-player.css';
 
 export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy}){
@@ -55,7 +56,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
-   {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
+   {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p><DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={()=>{setAttempt(null);setReason('');setCompany('');setChoice('');setProblem('access');}}/></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>
     {attempt.choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={prefix+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
     <label htmlFor={prefix+'-reason'}>{t.reason}</label><textarea id={prefix+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} required minLength={10} maxLength={4000}/>

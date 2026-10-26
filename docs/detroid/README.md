@@ -1,6 +1,6 @@
 # detroid · Perfil vivo y decisiones profesionales
 Fecha: 26 de octubre de 2026.
-Estado: alcance aprobado e implementación parcial en la rama detroid. Motor, servicio, recorrido, análisis, exploración, persistencia candidata, API personal sandbox y página/formulario en cuatro idiomas implementados. Estado y límites actuales en [PROGRESS.md](./PROGRESS.md); no disponible en producción.
+Estado: alcance aprobado e implementación parcial en la rama detroid. Motor, servicio, recorrido, sala de análisis y exploración visual de alternativas, persistencia candidata, API personal sandbox y página/formulario en cuatro idiomas implementados. Estado y límites actuales en [PROGRESS.md](./PROGRESS.md); no disponible en producción.
 
 ## Roadmap de integración transversal · 26 octubre 2026
 
@@ -429,4 +429,4 @@ No declarar soporte nativo por completar la vista web o el contenedor Android.
 - [ ] Estados especificado/implementado/probado/desplegado registrados por widget; no informar todo el catálogo como disponible por publicar algunos.
 
 ## Estado de este PR
-Implementación parcial, con validación local de motor, servicio, HTTP/SQL, página y formulario. La aprobación de QA, formación y contenido por el propietario permite desarrollar; no sustituye los resultados técnicos registrados. La página /detroid y la API solo admiten intentos personales y requieren activación explícita en sandbox; el adaptador SQL es un borrador probado localmente, sin instalación remota. El visor está conectado al formulario, con reanudación, conflictos y textos ES/EN/PT/FR. La exploración alternativa aún se ofrece solo mediante API. Consultar [avance](./PROGRESS.md) y [validación reproducible](./VALIDATION-20261026.md). Mantener el PR como borrador hasta reconciliar el alcance completo.
+Implementación parcial, con validación local de motor, servicio, HTTP/SQL, página, formulario, sala de análisis y comparación. La aprobación de QA, formación y contenido por el propietario permite desarrollar; no sustituye los resultados técnicos registrados. La página /detroid y la API solo admiten intentos personales y requieren activación explícita en sandbox; el adaptador SQL es un borrador probado localmente, sin instalación remota. El visor está conectado al formulario, con reanudación, conflictos y textos ES/EN/PT/FR. Al terminar se puede analizar el intento y explorar una rama temporal sin modificar su historial ni generar evidencia independiente. Consultar [avance](./PROGRESS.md) y [validación reproducible](./VALIDATION-20261026.md). Mantener el PR como borrador hasta reconciliar el alcance completo.
