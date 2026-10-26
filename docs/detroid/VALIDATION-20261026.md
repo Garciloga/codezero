@@ -1,6 +1,20 @@
 # Detroid · entrega técnica del 26 octubre 2026
 
-## Corte vigente · análisis y alternativas, bloques 9–10
+## Corte vigente · inventario focal y consumidores B1
+
+Base reconciliada: c9f602d36e3e2985e9b7af0c602ffc2cfd1eee9a, incluidos el lector con sesión, los candidatos y el enlace académico B2 concurrentes. Main fijado para el inventario: f180d12e5f82db9bd58bc4ab7e40c28c6e1ca0a2. No se fusionaron main ni migraciones. Alcance base D1–D14: **22% estimado**; ampliado: **N/D**. Ningún D/epic completo.
+
+El inventario B0 focal cubre 33 archivos, diez claves canónicas, cinco epics, doce pins de main y metadatos de cuatro tablas en garciloga-qa, con sus políticas observadas. No leyó filas de personas, no alteró esquemas y no certifica Auth/JWT/RLS de usuario. La tabla candidata de intentos sigue sin instalar en esa QA. B0 integral permanece pendiente; consultar B0-RECONCILIATION-20261026.md y los tres JSON de referencia.
+
+Se añadió CompetencyProvenance, componente de servidor usado por /competencies y /pasaporte. Consume training.competencyView sin nuevas consultas ni cálculos; muestra nivel validado separado del provisional, ausencia de evidencia, expectativa, conteos, revisión humana y enlaces al historial privado existente. /competencies pasa el summary ya calculado al panel anterior para conservar fecha/perfil. El pasaporte deja de imprimir nivel validado 0/4 si el valor canónico es null. Traducciones ES/EN/PT/FR; no nueva superficie pública ni exportación.
+
+Validación conjunta ejecutada: `npm run typecheck` PASS; `node --test --test-isolation=none tests/detroid-*.test.mjs tests/competency-matrix.test.mjs tests/training-plans.test.mjs tests/enfoque-experience.test.mjs tests/f6-mobile-shell.test.mjs` **122/122 PASS**. Incluye 12 pruebas de candidatos, nueve del enlace académico B2 concurrente y cuatro SSR nuevas de procedencia: desconocido sin 0/4, revisión/fechas, exclusión de otro contexto, pendiente sin nivel y cuatro idiomas/enlaces locales. No es la suite npm test global ni un login real. El panel nuevo no tiene QA de navegador/lector físico en este bloque; las 186 comprobaciones del player son históricas.
+
+Build: **npm run build PASS**, también en la repetición conjunta tras integrar los candidatos concurrentes: compilación, comprobación de tipos y 225/225 páginas estáticas. Se usa la API JavaScript de TypeScript mediante experimental.useTypeScriptCli=false, documentada en el Next instalado 16.4.2 y compatible con TypeScript 5.9.3. No se usa ignoreBuildErrors ni se modifican paquetes o tsconfig. Se mantiene el ajuste condicional de cpus. Esto supera el fallo histórico de captura de tsc --showConfig; no acredita sesiones ni servicios remotos.
+
+Sin despliegue, flags, producción, SQL remoto, Stripe ni APK. Siguiente: reconciliar los 18 archivos de main pendientes, completar permisos/publicación/ventanas y validar persistencia/auth real antes de preparar release. No insertar candidatos Detroid como evidencia académica ni conceder competencias por decisiones simuladas.
+
+## Corte anterior · análisis y alternativas, bloques 9–10
 
 Base de código: 31f8a20d3bd9b995ba8133b0af0185dcc07819b6. Antes de publicar se integraron los commits documentales hasta f367b7f037f8a37cb63c9b2cc553a1830c21c9a6 y el lector canónico de competencias de 0a8b552438a390421552f8ba8c96286e464b042e. Se preservaron sus archivos y se volvieron a ejecutar TypeScript y la suite conjunta. El lector no está conectado a esta UI y su integración no sustituye B0/B1 completos. Estimación del alcance base D1–D14 al cierre: **20%** (18% al conectar análisis; 20% con exploración y comparación). Avance global ampliado con G3/G2/G6/G13/G17: **N/D hasta B0**. Ningún D1–D14 completo. Los cortes siguientes son históricos.
 

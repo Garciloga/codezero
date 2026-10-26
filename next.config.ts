@@ -27,7 +27,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { experimental: { cpus: 2 } } : {}),
+  // The installed TypeScript 5 compiler supports Next's programmatic checker.
+  // Keep build-time checking enabled without depending on captured tsc stdout.
+  experimental: { useTypeScriptCli: false, ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { cpus: 2 } : {}) },
   async headers() {
     const codeRuntime = codeRuntimeConfiguration(process.env);
     const privateHeaders = [
