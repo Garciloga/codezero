@@ -38,3 +38,23 @@ export const FIRST_CHAPTER: Scenario = {
     {id:'close',title:'Cierre: explica qué investigaste, qué compromiso cambiaste y cómo comprobarías el resultado. Requiere revisión.',terminal:true,choices:[]},
   ],
 };
+/** Second CS→AM case, used for reevaluation in a *different* case. Same engine, fictional data. */
+export const RENEWAL_CASE: Scenario = {
+  id:'renewal-scope',version:1,start:'brief',initial:{trust:55,capacity:50,budget:100,risk:30},
+  nodes:[
+    {id:'brief',title:'La renovación vence en tres semanas. Ventas pide ampliar el contrato; el cliente reporta baja adopción en un área.',choices:[
+      {id:'evidence',label:'Revisar adopción por área y objetivos firmados antes de la reunión',next:'meeting',delta:{capacity:-5,risk:-5}},
+      {id:'pitch',label:'Llevar directamente la propuesta de ampliación',next:'meeting',delta:{trust:-5},later:[{at:'terms',delta:{trust:-10,risk:15}}]},
+    ]},
+    {id:'meeting',title:'El cliente pide un descuento y duda del valor para el área con baja adopción.',choices:[
+      {id:'plan',label:'Proponer un plan de adopción con responsables y fecha de verificación',next:'terms',delta:{capacity:-10,trust:10,risk:-5}},
+      {id:'discount',label:'Conceder el descuento para asegurar la firma',next:'terms',delta:{budget:-20,trust:5}},
+      {id:'defer',label:'Posponer la conversación hasta después de la renovación',next:'terms',delta:{risk:10}},
+    ]},
+    {id:'terms',title:'Debes acordar condiciones. Soporte confirma capacidad limitada el próximo mes.',choices:[
+      {id:'conditional',label:'Renovar con alcance actual y ampliación condicionada a la adopción verificada',next:'close',delta:{risk:-10,budget:5}},
+      {id:'full',label:'Firmar la ampliación completa con entrega inmediata',next:'close',delta:{budget:15,capacity:-25,risk:15}},
+    ]},
+    {id:'close',title:'Cierre: explica los acuerdos, el riesgo que aceptaste y cómo comprobarás la adopción. Requiere revisión.',terminal:true,choices:[]},
+  ],
+};

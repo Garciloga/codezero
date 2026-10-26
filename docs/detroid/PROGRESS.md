@@ -82,3 +82,18 @@ QA: PGlite 3/3 PASS (propias/idempotencia, suplantación, organización ajena o 
 
 ### B3 · restaurar sugerencias ocultas · 26 octubre 2026
 `hiddenView` (puro) lista hasta 10 sugerencias ignoradas/pospuestas vigentes cuya actividad sigue publicada y autorizada; el widget de /inicio las muestra en "Sugerencias ocultas" con "Volver a mostrar" (evento `restored`, mismo endpoint, mismo `request_id` por render). Sin la tabla instalada no aparece. QA: adaptive-academy 13/13 PASS, `tsc` PASS, `npm test` 1801 PASS / 4 FAIL preexistentes. NOT RUN: navegador, E2E, Supabase QA. Estimación global: 16% sin cambio.
+
+## B2 · Detroid → evidencia revisada → recomendación → reevaluación · 26 octubre 2026
+**Estado: PARCIAL — contratos puros desarrollados y probados de extremo a extremo; sin persistencia, sin UI de revisión, sin instalación.**
+
+- `lib/detroid/evidence.ts`: rúbricas versionadas por escenario (`detroid-account-in-risk-r1`, `detroid-renewal-scope-r1`) con observaciones por decisión (apoya/preocupa + código) que orientan al revisor y **no son puntajes**. `evidenceCandidate`: solo de un intento terminado, versión y rúbrica conocidas; reproduce el motor en servidor, conserva justificaciones, confianza y ayuda; estado `pending_human_review`, sin nivel. `reviewedEvidence`: prohíbe autorrevisión, limita puntajes a las competencias de la rúbrica (0–4, máx. 3), exige retroalimentación ≥40 caracteres y errores críticos de la lista existente; produce el formato canónico `CompetencyEvidence` con `independent_key = caseId` (repetir el caso no suma independencia) y fecha de observación del intento. Correcciones: la última revisión por candidato prevalece, el historial se conserva.
+- `RENEWAL_CASE` (`renewal-scope` v1): segundo caso CS→AM con información incompleta, decisiones ramificadas y consecuencia diferida, usado para reevaluar en un caso **distinto**. Motor listo; aún no se puede iniciar desde /detroid, por eso no se recomienda en /inicio (sin enlaces rotos).
+- Prueba integral: recorrido del capítulo 1 → candidato → revisión nivel 2 en planeación → perfil canónico nivel 2 (<3 esperado) → B3 propone `renewal-scope` (nunca el caso ya contado) → recorrido del caso 2 → revisión nivel 3 → recomendación `closed` → perfil sube a nivel 3 con 4 evidencias.
+
+**Bloqueo de esquema (decisión necesaria):** `learning_evidence_history` exige `submission_id` → `learning_practice_submissions`. Opciones: (a) registrar cada envío Detroid como `learning_practice_submissions` con actividad de catálogo `detroid:*` y reutilizar la RPC de revisión existente; (b) tabla puente de revisiones Detroid unida en lectura. Recomendación técnica: (a), reutiliza revisión, RLS y lectores actuales sin lector paralelo; requiere reconciliar `learning_activity_catalog` y validar con advisors en QA.
+
+Pendiente B2: persistencia según la decisión anterior, cola/pantalla de revisión para líder autorizado, `renewal-scope` jugable en /detroid (selector de caso y resolver de servidor), textos ES/EN/PT/FR del caso 2, entregable escrito de cierre.
+
+QA: detroid-evidence 4/4 PASS; `tsc` PASS; `npm test` 1805 PASS / 4 FAIL preexistentes. NOT RUN: SQL, Supabase QA, navegador, E2E, Android.
+
+**Estimación global: 16% → 17% (+1).** Justificación: entregables B2 verificados por prueba —evidencia provisional desde decisiones, revisión humana con reglas, segundo caso ejecutable por el motor y ciclo de reevaluación cerrado en código—; se cuenta solo un punto porque nada es aún usable por personas (sin persistencia ni UI de revisión).

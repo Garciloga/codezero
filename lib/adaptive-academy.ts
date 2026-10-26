@@ -113,6 +113,7 @@ export function closureStatus(rec:Recommendation,evidence:readonly ClosureEviden
 /** Editorial links for activities that exist in code today. Course links must be added after editorial review. */
 export const DETROID_ACTIVITY_LINKS:ActivityLink[]=[
  {activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis','communication','planning'],rubricVersion:1,caseId:'detroid:account-in-risk'},
+ {activityKey:'detroid:renewal-scope:v1',kind:'detroid_case',competencies:['planning','communication','negotiation'],rubricVersion:1,caseId:'detroid:renewal-scope'},
 ];
 
 export type CourseSource={courseId:string;slug:string;versionId:string;version:number;title:string;lessons:number};
@@ -138,7 +139,8 @@ export function assembleSources(input:{userId:string;organizationId:string|null;
   const read=new Set(input.reads.filter(r=>r.version_id===c.versionId).map(r=>r.module_index+':'+r.lesson_index)).size;
   if(c.lessons>0&&read>=c.lessons)completed.push(key);else if(read>0)inProgress.push(key);
  }
- if(input.detroid){links.push(...DETROID_ACTIVITY_LINKS);catalog.push({activityKey:DETROID_ACTIVITY_LINKS[0].activityKey,title:'Una cuenta en riesgo',href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}
+ // Only the case /detroid can start today is linked; renewal-scope is engine-ready but not yet playable in the page.
+ if(input.detroid){links.push(DETROID_ACTIVITY_LINKS[0]);catalog.push({activityKey:DETROID_ACTIVITY_LINKS[0].activityKey,title:'Una cuenta en riesgo',href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}
  const goals:Goal[]=[];
  for(const p of [...input.plans].sort((a,b)=>a.id.localeCompare(b.id))){
   if(p.user_id!==input.userId||p.organization_id!==input.organizationId||p.state!=='accepted'||!Array.isArray(p.goals))continue;

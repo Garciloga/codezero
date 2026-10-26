@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateScenario} from '../lib/detroid/engine.ts';
+import {FIRST_CHAPTER,RENEWAL_CASE} from '../lib/detroid/campaign.ts';
+import {evidenceCandidate,reviewedEvidence,latestReviewPerCandidate,RUBRICS,DETROID_CASES} from '../lib/detroid/evidence.ts';
+import {competencyProfile,DEFAULT_JOB_PROFILES} from '../lib/competency-matrix.ts';
+import {recommend,closureStatus,DETROID_ACTIVITY_LINKS} from '../lib/adaptive-academy.ts';
+
+const user='11111111-1111-4111-8111-111111111111',lead='22222222-2222-4222-8222-222222222222',org='33333333-3333-4333-8333-333333333333';
+const cmd=(i,node,choice,assistance='independent')=>({requestId:'r'+i,node,choice,reason:'Revisé los datos disponibles y los compromisos del cliente.',confidence:60,assistance});
+const attempt=(scenario,commands,id='a1')=>({id,ownerId:user,organizationId:org,scenarioId:scenario.id,scenarioVersion:scenario.version,company:'Horizonte',revision:commands.length,commands});
+const path1=[cmd(1,'request','investigate'),cmd(2,'findings','ask'),cmd(3,'coordination','scope'),cmd(4,'commitment','check'),cmd(5,'review','recover')];
+const path2=[cmd(1,'brief','evidence'),cmd(2,'meeting','plan'),cmd(3,'terms','conditional')];
+const feedback='Diagnóstico sólido; el plan carece de una verificación medible del resultado.';
+const review=(id,scores,o={})=>({id,reviewerId:lead,reviewerRole:'manager',scores,criticalErrors:[],feedback,reviewedAt:'2026-10-21T00:00:00Z',...o});
+
+test('both CS→AM cases are valid scenarios and every rubric observation references a real choice',()=>{
+ for(const s of DETROID_CASES){validateScenario(s);const r=RUBRICS.find(r=>r.scenarioId===s.id);
+  for(const k of Object.keys(r.observations)){const [n,c]=k.split(':');assert.ok(s.nodes.find(x=>x.id===n)?.choices.some(x=>x.id===c),k);}
+  for(const obs of Object.values(r.observations).flat())assert.ok(r.competencies.includes(obs.competency));}
+ assert.notEqual(RUBRICS[0].caseId,RUBRICS[1].caseId);
+});
+test('unfinished or mismatched attempts produce no candidate; candidates carry no level',()=>{
+ assert.throws(()=>evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1.slice(0,2)),'2026-10-20T00:00:00Z'),/ATTEMPT_NOT_FINISHED/);
+ assert.throws(()=>evidenceCandidate(RENEWAL_CASE,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z'),/SCENARIO_MISMATCH/);
+ const c=evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z');
+ assert.equal(c.reviewState,'pending_human_review');assert.equal(c.independentKey,'detroid:account-in-risk');
+ assert.ok(!('level' in c)&&!('competency_scores' in c));assert.equal(c.decisions.length,5);
+ assert.deepEqual(c.decisions[0].observations,[{competency:'diagnosis',signal:'supports',code:'checks_before_committing'}]);
+ assert.deepEqual(evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z'),c);
+ assert.equal(evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,[cmd(1,'request','investigate','guided'),...path1.slice(1)]),'2026-10-20T00:00:00Z').assistance,'guided');
+});
+test('review rules: no self review, rubric competencies only, real feedback, allowed errors',()=>{
+ const c=evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z');
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{reviewerId:user})),/SELF_REVIEW/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{negotiation:3})),/INVALID_SCORES/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:5})),/INVALID_SCORES/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{feedback:'ok'})),/INVALID_FEEDBACK/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{criticalErrors:['rude']})),/INVALID_ERRORS/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{reviewedAt:'2026-10-01T00:00:00Z'})),/INVALID_DATE/);
+ const e=reviewedEvidence(c,review('e',{planning:2,diagnosis:3}));
+ assert.equal(e.independent_key,'detroid:account-in-risk');assert.equal(e.review_source,'manager');assert.equal(e.observed_at,'2026-10-20T00:00:00Z');
+ // Corrections: latest review per candidate wins; replaying the case adds no independent coverage.
+ const fix={...reviewedEvidence(c,review('f',{planning:3},{reviewedAt:'2026-10-22T00:00:00Z'})),reviewed_at:'2026-10-22T00:00:00Z'};
+ assert.deepEqual(latestReviewPerCandidate([{...e,reviewed_at:'2026-10-21T00:00:00Z'},fix]).map(r=>r.id),['f']);
+});
+test('end to end: decision → provisional → review → profile → recommendation → reevaluation in another case',()=>{
+ const base=DEFAULT_JOB_PROFILES.find(p=>p.position_key==='customer_success');
+ // Isolate planning: other competencies have no expectation in this fixture.
+ const cs={...base,expected:Object.fromEntries(Object.keys(base.expected).map(k=>[k,k==='planning'?3:0]))};
+ // Two earlier reviewed course deliverables plus one reviewed Detroid case for planning.
+ const prior=['x','y'].map(k=>({id:k,user_id:user,organization_id:org,activity_key:'course-'+k,independent_key:'course-'+k,kind:'deliverable',competency_scores:{planning:2},assistance:'independent',review_source:'manager',observed_at:'2026-10-10T00:00:00Z',critical_errors:[]}));
+ const c1=evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z');
+ const e1=reviewedEvidence(c1,review('e1',{planning:2}));
+ const now='2026-10-26T12:00:00Z',at=new Date(now);
+ const profile=competencyProfile([...prior,e1],cs,at);
+ assert.equal(profile.competencies.find(c=>c.key==='planning').level,2);
+ const catalog=DETROID_ACTIVITY_LINKS.map(l=>({activityKey:l.activityKey,title:l.activityKey,href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es']}));
+ const recs=recommend({profile,links:DETROID_ACTIVITY_LINKS,catalog,locale:'es',now});
+ const r=recs.find(r=>r.targetCompetency==='planning');
+ assert.ok(r.reasonCodes.includes('observed_gap'));
+ assert.equal(r.activity.key,'detroid:renewal-scope:v1'); // never the case already counted
+ assert.ok(r.evidenceRefs.includes('e1'));
+ const c2=evidenceCandidate(RENEWAL_CASE,attempt(RENEWAL_CASE,path2,'a2'),'2026-11-05T00:00:00Z');
+ const e2=reviewedEvidence(c2,review('e2',{planning:3,negotiation:3},{reviewedAt:'2026-11-06T00:00:00Z',reevaluationOf:'e1'}));
+ assert.deepEqual(closureStatus(r,[{id:e2.id,competency:'planning',independentKey:e2.independent_key,level:3,reviewed:true,observedAt:e2.observed_at}]),{state:'closed',evidenceId:'e2'});
+ const after=competencyProfile([...prior,e1,e2],cs,new Date('2026-11-07T00:00:00Z')).competencies.find(c=>c.key==='planning');
+ assert.equal(after.count,4);assert.equal(after.level,3);
+});
