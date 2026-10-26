@@ -1,5 +1,6 @@
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
+import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
 
 /** Server orchestration only. The adapter resolves Actor from a verified session,
  * access from live memberships, and immutable scenarios from a trusted registry.
@@ -21,6 +22,8 @@ export interface Dependencies {
  scenario(id:string,version:number):Promise<Scenario|null>;
  /** Trusted scenario policy. Default deny, never bind this to client JSON. */
  allowExploration?(actor:Actor,attempt:Attempt):Promise<boolean>;
+ /** Trusted correspondence only; no mapping means no evidence proposal. */
+ evidenceMapping?(id:string,version:number):Promise<EvidenceMapping|null>;
 }
 export function attemptService(deps:Dependencies){
  const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
@@ -77,6 +80,13 @@ export function attemptService(deps:Dependencies){
    const {attempt,scenario}=await load(actor,id);
    return {id:attempt.id,revision:attempt.revision,...debrief(scenario,attempt.commands)};
   },
+  async evidenceCandidates(actor:Actor,id:string,expectedRevision:number){
+   const {attempt,scenario}=await load(actor,id);
+   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   const mapping=await deps.evidenceMapping?.(attempt.scenarioId,attempt.scenarioVersion);
+   if(!mapping)throw Error('EVIDENCE_MAPPING_UNAVAILABLE');
+   return proposeDecisionEvidence(attempt,scenario,mapping);
+  },
   async explore(actor:Actor,id:string,input:ExplorationInput){
    const {attempt,access,scenario}=await load(actor,id);
    if(!access.decide)throw Error('FORBIDDEN');
@@ -85,3 +95,4 @@ export function attemptService(deps:Dependencies){
   },
  };
 }
+
