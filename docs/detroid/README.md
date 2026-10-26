@@ -92,5 +92,55 @@ Migraciones y flags con rollback; no activar producción en este PR de planifica
 - [ ] Pruebas de motor, permisos, persistencia, deduplicación y dos recorridos completos (individual/equipo).
 - [ ] Verificar activación/configuración real antes de declarar disponible. Separar código terminado, pruebas y despliegue.
 
+## Ampliación aprobada · profundidad y robustez
+Estas incorporaciones complementan los requisitos anteriores y forman parte del alcance pendiente de implementación.
+
+### Simulación y criterio profesional (D1–D2)
+- Descubrimiento activo: permitir consultar métricas, investigar antecedentes y preguntar a actores antes de decidir. Registrar información disponible, consultada y utilizada; evaluar pertinencia según rúbrica, no cantidad de clics.
+- Varias alternativas defendibles: admitir soluciones justificadas distintas, con compromisos entre relación, margen, riesgo y capacidad. Evitar una puntuación universal fuera de contexto.
+- Consecuencias diferidas: enlazar cada efecto posterior con sus decisiones causales; diferenciar consecuencia inmediata, acumulada y pendiente.
+- Actores con objetivos diferentes: cliente, Finanzas, Soporte y Dirección. Incluir negociación, coordinación y comunicación con restricciones explícitas.
+- Recuperación: medir detección del error, reconocimiento del impacto, corrección y comprobación. Conservar la decisión original y la recuperación como evidencias separadas.
+- Confianza declarada: registrar qué tan segura está la persona antes de recibir retroalimentación. Contrastar con resultados para orientar investigación, apoyo o autonomía; mantenerla separada de la confianza estadística de la evidencia y no usarla como diagnóstico de personalidad.
+- Transferencia: casos equivalentes con industria, cliente y condiciones diferentes. Identificar primer intento, repetición, ayudas y dificultad; no atribuir dominio a memorización.
+
+### Recorrido profundo Customer Success → Account Manager (D1, D5)
+Construir primero un recorrido completo, con motor reutilizable para otros puestos:
+1. Detectar expansión mientras se atiende un problema de adopción.
+2. Decidir si ofrecerla ahora o demostrar valor primero.
+3. Negociar renovación sin recurrir automáticamente al descuento.
+4. Identificar al decisor y elaborar una propuesta económica.
+5. Sustentar un pronóstico comercial con hechos verificables.
+Salida: señales de preparación demostrada, competencias transferibles, brechas, dimensiones pendientes, interés declarado y siguiente práctica. Presentarlas por separado. Una sugerencia de exploración no implica aptitud laboral definitiva.
+Ejemplo de formato, nunca resultado precargado: “Hay señales para explorar Account Management por [evidencias]. Refuerza [competencias]. Completa [casos/entregable] y revisa el resultado con [responsable autorizado]”.
+
+### Tres vistas conectadas y comparación (D3–D4)
+- Árbol del caso: decisión, información conocida en ese momento, justificación y consecuencias.
+- Mapa de competencias: evidencias, evolución y objetivos; cada celda enlaza al nodo que la sustenta.
+- Mapa de desarrollo entre puestos: competencias transferibles, brechas y recorrido de exploración.
+- Mantener contexto de persona, organización, intento y permisos al navegar entre vistas.
+- Comparar intentos: qué cambió, qué ayuda se utilizó y si la mejora se sostuvo en un caso nuevo; señalar diferencias de dificultad o rúbrica que impidan comparación directa.
+
+### Calidad de evaluación y trazabilidad (D1, D4, D7)
+- Validar que cada caso y rúbrica midan las competencias declaradas. Registrar ambigüedades y desacuerdos entre revisores para revisión editorial.
+- Versiones inmutables de escenario y rúbrica por intento; conservar procedencia de toda conclusión.
+- No mezclar resultados de dificultades distintas sin indicarlo y sin una regla de comparabilidad validada.
+- Corrección de evaluación mediante registro auditable, recalculando perfil y recomendaciones afectadas; conservar versiones previas y marcar conclusiones sustituidas.
+- Separar primer intento, práctica repetida y desempeño asistido. La repetición no incrementa artificialmente diversidad o confianza.
+- Evaluar si las recomendaciones se asocian con mejoras posteriores en casos nuevos; no afirmar causalidad solo por comparar antes/después.
+
+### Verificación adicional y medidas de éxito (D7)
+- [ ] Consultar información modifica las opciones/conocimiento del escenario y queda trazado sin filtrar soluciones futuras.
+- [ ] Dos alternativas defendibles reciben evaluación coherente con su contexto y justificación.
+- [ ] Un efecto diferido permite volver a la decisión que lo causó.
+- [ ] Actores con objetivos contrapuestos y recuperación de errores cuentan con rúbricas explícitas.
+- [ ] Confianza declarada, nivel demostrado y suficiencia de evidencia aparecen separados.
+- [ ] Las tres vistas enlazan la misma evidencia sin ampliar permisos.
+- [ ] Comparación entre intentos distingue ayuda, dificultad, versión y familiaridad con el caso.
+- [ ] Corregir una revisión recalcula conclusiones afectadas sin destruir el historial.
+- [ ] Recorrido completo CS → AM validado antes de extenderlo a más puestos.
+- [ ] Registrar indicadores con denominadores y periodos: comprensión del razonamiento mediante debrief revisado; mejora sostenida en casos nuevos comparables; acciones de apoyo del líder completadas y reevaluadas.
+- [ ] Reportar datos insuficientes y no presentar indicadores de éxito como resultados reales hasta contar con evidencia.
+
 ## Estado de este PR
 Solo alcance y criterios registrados. Desarrollo funcional, pruebas de ejecución y despliegue pendientes. Mantener como borrador y separado de la zona de abordaje hasta completar controles.
