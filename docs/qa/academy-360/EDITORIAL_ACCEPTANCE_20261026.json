@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "ownerStatement": "Validación integral y revisión editorial correcta y aprobada",
+  "editorial": {
+    "status": "approved_by_owner",
+    "versions": [
+      {
+        "course_key": "ai_at_work",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "df429d9840f4aa39165111c9b1cada73f875f765cb0544f6ac3142fbe62db755",
+        "unit_count": 15
+      },
+      {
+        "course_key": "candidate_assessment",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "fb7c1efb6f024e2641cc5423a2413540473e54de8f0a3f90d2713b9e6f0c53a5",
+        "unit_count": 15
+      },
+      {
+        "course_key": "cross_sell",
+        "version": "2026-10-10 practice v2",
+        "content_hash": "2ca6524cd55be83c0303e4f6dec98d61a0a85046a78c3e23ba124d4f432fda2e",
+        "unit_count": 24
+      },
+      {
+        "course_key": "difficult_conversations",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "1cc94d392f999bf042af8fa6b71d26f7cd2162ddc06f9c232a7a2158cc4665f0",
+        "unit_count": 15
+      },
+      {
+        "course_key": "discovery_objections",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "f83b49b1a145aef7c54a25d27fc69f6714ddce5226ba672528cf258bfa838cb5",
+        "unit_count": 15
+      },
+      {
+        "course_key": "employability",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "4ca06e8d102259501f20630ef6bec5f65fd404e2b57d418069a99f6f12371eb9",
+        "unit_count": 15
+      },
+      {
+        "course_key": "forecast_pipeline",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "e65e1e16e68ffc2fbc3b51716446126fa82e4ffc114c0cc943c793e4466fa28b",
+        "unit_count": 15
+      },
+      {
+        "course_key": "grc_advanced",
+        "version": "2026-10-10 practice v2",
+        "content_hash": "48cb5bcb0e2993cae97262d11ebb80cc50bf1ae6a7f3f8559806098a88368b16",
+        "unit_count": 45
+      },
+      {
+        "course_key": "incident_crisis",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "9eb0ade5447a99ec8401d19d082f89a78ea402b93c215b40d8b3ff63dc76f7dd",
+        "unit_count": 15
+      },
+      {
+        "course_key": "industry_cases",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "2d296e3a2e8fada7965d2bf8c668081f39c9039712ba09050d2b06ca4d504f00",
+        "unit_count": 15
+      },
+      {
+        "course_key": "manager_toolkit",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "d036a0dabb6ca3bc18e76288e21e5f5861ac2235a2f0d60c4ab1f84208293c5b",
+        "unit_count": 15
+      },
+      {
+        "course_key": "metrics_lab",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "d0949c666c330127c18642951785740eeba4ba0a47b88b45df5f7ac1de5f0b0d",
+        "unit_count": 15
+      },
+      {
+        "course_key": "onboarding_30_60_90",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "6110809314e5b7523f815594ec6e753df9df5ea145a548251fa2682b0be880ad",
+        "unit_count": 15
+      },
+      {
+        "course_key": "professional_languages",
+        "version": "2026-10-10 practical v2",
+        "content_hash": "87df924b1683a4e99db469e6f7247077ebda07978c47e14d8d61b42feab35ce1",
+        "unit_count": 15
+      },
+      {
+        "course_key": "professional_writing",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "8bdd6a9e0fefa4e55e6b600e947e26f29c70bc628d766d4f74579037a60eb4e0",
+        "unit_count": 15
+      },
+      {
+        "course_key": "qbr_executive",
+        "version": "2026-10-24 practical v1",
+        "content_hash": "f56ea760b08bc14b96c82cafdc5d7bf29a7d3fbb60f2aff8e268ed5b5bf24c62",
+        "unit_count": 15
+      },
+      {
+        "course_key": "red_flags",
+        "version": "2026-10-10 practice v2",
+        "content_hash": "34203afa57667c1027190e0f63a5cd4cf78d74558f14c87c4bdd2cc227f5a961",
+        "unit_count": 24
+      },
+      {
+        "course_key": "retention",
+        "version": "2026-10-10 practice v2",
+        "content_hash": "0ba66bcb6a523a9d392b47b2e393b2b04ab60e421cbcb61d3e705180a5d15d38",
+        "unit_count": 24
+      },
+      {
+        "course_key": "upsell",
+        "version": "2026-10-10 practice v2",
+        "content_hash": "8177085af0ee009f520fa55fd6cc6f808f168be1de1d91d9cec381c6318f1e85",
+        "unit_count": 24
+      }
+    ],
+    "environments": [
+      "lfbviwinvgcydgcpfezp",
+      "kwfzhpapvpdatdfwhouf"
+    ],
+    "approvedCourses": 19,
+    "units": 351,
+    "newPublications": 0
+  },
+  "technical": {
+    "fullAcceptance": "pending",
+    "localDatabaseChecks": {
+      "status": "passed",
+      "checks": 49
+    },
+    "syntheticBrowserCases": {
+      "status": "passed",
+      "passed": 34,
+      "failed": 0
+    },
+    "realQaSql": {
+      "status": "passed",
+      "checks": [
+        "manager assigns only within scope",
+        "unpublished practice denied",
+        "owner approval permits publication inside rolled-back transaction",
+        "skipped unit denied",
+        "other learner cannot submit",
+        "all five practices submitted",
+        "self review denied",
+        "foreign company reviewer denied",
+        "critical error requires changes",
+        "resubmission and independent approval unlock next unit",
+        "assigned authenticated learner sees 15 units",
+        "answer keys denied",
+        "direct client RPC denied",
+        "unassigned learner sees no content or submissions",
+        "cross company review isolation"
+      ],
+      "rolledBack": true,
+      "fixtureUsersRemaining": 0,
+      "fixtureOrganizationsRemaining": 0,
+      "qaUsersAfter": 7
+    },
+    "translationAudit": {
+      "status": "technical-pass",
+      "sources": 393,
+      "values": 1179,
+      "nativeReviewEvidence": false
+    },
+    "productionHealth": {
+      "status": 200,
+      "database": true
+    }
+  },
+  "remaining": [
+    "real authenticated E2E on deployed application",
+    "QA preview administrative credential",
+    "12 courses / 246 units without EN/PT/FR",
+    "integral Auth/Storage restore",
+    "physical Android acceptance"
+  ],
+  "excluded": [
+    "finance",
+    "email",
+    "ios"
+  ],
+  "activated": false
+}
