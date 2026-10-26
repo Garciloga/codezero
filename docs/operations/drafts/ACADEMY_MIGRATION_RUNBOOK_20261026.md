@@ -2,7 +2,7 @@
 
 26 octubre 2026. Preparación para la dependencia 2 del plan de Sala #260 y dependencias 1/4 de #235. Candidato inspeccionado: Zona #254, SHA `7b275689a58f8c9115003afa77c753740b4dd5e1`.
 
-**Estado: preparado para ensayo, no ensayado en Supabase QA.** No autoriza aplicar SQL, activar flags ni desplegar. El verificador incluido solo lee archivos locales y un historial suministrado: no conecta con ninguna base.
+**Estado actualizado: ensayo transaccional incremental aprobado en Supabase QA; restauración integral pendiente.** El detalle está en `docs/qa/academy-360/QA_REHEARSAL_20261026.md`: 11 aserciones DDL y 12 grupos de comportamiento pasaron al aplicar/revertir los dos archivos pendientes. No se instalaron migraciones permanentemente. No autoriza SQL productivo, activar flags ni desplegar. El verificador de inventario sigue siendo exclusivamente local.
 
 ## 1. Fijar el candidato y revisar historial
 

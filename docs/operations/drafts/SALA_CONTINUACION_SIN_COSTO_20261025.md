@@ -29,6 +29,8 @@ Validación local: cuatro pruebas funcionales con `node tests/release-certificat
 
 ### Avance del 26 octubre
 
+Ensayo solicitado después de preparar el runbook: `garciloga-qa` PostgreSQL 17.11, dos archivos pendientes aplicados y revertidos en transacciones; 11 aserciones DDL + 12 grupos de comportamiento aprobados. Identidades y organizaciones ficticias eliminadas por rollback, fingerprint de funciones restaurado. Evidencia y límites en `docs/qa/academy-360/QA_REHEARSAL_20261026.md`. La restauración de backup, reconciliación de historial y E2E Auth/web permanecen pendientes; no se instaló ni activó el lote.
+
 Dependencia 2 preparada en `ACADEMY_MIGRATION_RUNBOOK_20261026.md`: inventario de siete migraciones de #254 fijado por SHA-256, checker local `scripts/academy-migration-preflight.mjs`, ensayo de aplicación/restauración y contención de automatizaciones. Siete pruebas funcionales nuevas aprobadas; cuatro de certificación siguen aprobadas. El CLI se verificó con bytes del candidato e historial sintético, sin conexión a Supabase. El ensayo remoto y E2E siguen pendientes; no marcar la dependencia como cerrada.
 
 Este incremento modifica únicamente la certificación y su documentación; no añade una función de producto. Mantenerlo en rama Draft independiente para revisión, sin incorporar automáticamente a #254. #235 continúa como planificación; los incrementos #236/#237/#245/#252 no se reconstruyen ni duplican.
