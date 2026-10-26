@@ -1,0 +1,551 @@
+{
+  "format": 1,
+  "date": "2026-10-26",
+  "timezone": "America/Mexico_City",
+  "reference": {
+    "main": "f180d12e5f82db9bd58bc4ab7e40c28c6e1ca0a2",
+    "detroidBase": "c9f602d36e3e2985e9b7af0c602ffc2cfd1eee9a",
+    "mergeBase": "65540705506a2a143b3fb2779e53dfcddd9c86fd",
+    "mainExclusiveCommits": 8,
+    "detroidExclusiveCommits": 17,
+    "mainOnlyFiles": [
+      {
+        "path": "app/api/teams/eco/route.ts",
+        "status": "modified"
+      },
+      {
+        "path": "app/teams/[organizationId]/eco/[module]/page.tsx",
+        "status": "modified"
+      },
+      {
+        "path": "docs/qa/academy-360/EDITORIAL_ACCEPTANCE_20261026.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/qa/academy-360/EDITORIAL_ACCEPTANCE_20261026.md",
+        "status": "added"
+      },
+      {
+        "path": "docs/qa/academy-360/PRODUCTION_ACCEPTANCE_20261026.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/qa/academy-360/PRODUCTION_ACCEPTANCE_20261026.md",
+        "status": "added"
+      },
+      {
+        "path": "docs/qa/academy-360/RECONCILIATION_20261026.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/qa/academy-360/RECONCILIATION_20261026.md",
+        "status": "added"
+      },
+      {
+        "path": "docs/qa/academy-360/reconciliation-source-hashes.json",
+        "status": "added"
+      },
+      {
+        "path": "scripts/academy-reconciliation-plan.mjs",
+        "status": "added"
+      },
+      {
+        "path": "scripts/qa/draft-course-editorial-acceptance.sql",
+        "status": "added"
+      },
+      {
+        "path": "scripts/qa/production-academy-e2e.mjs",
+        "status": "added"
+      },
+      {
+        "path": "scripts/qa/production-real-session-check.mjs",
+        "status": "added"
+      },
+      {
+        "path": "scripts/sql/academy-reconciliation-assertions.sql",
+        "status": "added"
+      },
+      {
+        "path": "scripts/sql/course-reconciliation-assertions.sql",
+        "status": "added"
+      },
+      {
+        "path": "supabase/migrations/20261026150001_academy_automation_schedule_disabled.sql",
+        "status": "added"
+      },
+      {
+        "path": "supabase/migrations/20261026150002_academy_live_attendance_partner_revocation_no_email.sql",
+        "status": "added"
+      },
+      {
+        "path": "tests/academy-pulse-installed-schema.test.mjs",
+        "status": "added"
+      }
+    ],
+    "mainMerged": false
+  },
+  "canonical": {
+    "contractVersion": 1,
+    "keys": [
+      "communication",
+      "diagnosis",
+      "data",
+      "prioritization",
+      "documentation",
+      "deescalation",
+      "negotiation",
+      "planning",
+      "technical",
+      "collaboration"
+    ],
+    "model": "lib/competency-matrix.ts",
+    "history": "public.learning_evidence_history",
+    "profile": "public.learning_job_profiles"
+  },
+  "domains": [
+    {
+      "epic": "G3",
+      "decision": "extend canonical competency model; never merge career preferences into validated levels",
+      "sources": [
+        "lib/competency-matrix.ts",
+        "lib/detroid/competency-view.ts",
+        "lib/detroid/evidence-candidates.ts",
+        "lib/detroid/evidence-mapping.ts",
+        "lib/role-training-reader.ts",
+        "lib/role-training-server.ts",
+        "lib/role-training-policy.ts",
+        "lib/workspace-session.ts",
+        "lib/workspace-sandbox.ts",
+        "lib/workspace-pages.ts",
+        "next.config.ts",
+        "app/competencies/page.tsx"
+      ]
+    },
+    {
+      "epic": "G2",
+      "decision": "reuse published academic catalog, eligibility and existing plans; no recommendation or assignment created by this inventory",
+      "sources": [
+        "lib/development-plan.ts",
+        "lib/role-training-content.ts",
+        "lib/position-curriculum.ts",
+        "app/role-training/page.tsx",
+        "app/role-training/review/page.tsx",
+        "lib/detroid/academic-evidence.ts",
+        "lib/detroid/supabase-academic-evidence.ts",
+        "supabase/local_qa_drafts/detroid_academic_evidence.DRAFT.sql"
+      ]
+    },
+    {
+      "epic": "G6",
+      "decision": "extend existing private passport; preserve certification and opt-in portfolio rules",
+      "sources": [
+        "lib/professional-passport.ts",
+        "app/pasaporte/page.tsx",
+        "app/portfolio/page.tsx",
+        "app/components/enterprise/competency-provenance.tsx"
+      ]
+    },
+    {
+      "epic": "G13",
+      "decision": "reuse scoped training reader and home insights; team projection remains unimplemented",
+      "sources": [
+        "lib/home-insights.ts",
+        "lib/career-guidance.ts",
+        "lib/organization-server.ts"
+      ]
+    },
+    {
+      "epic": "G17",
+      "decision": "reuse Detroid engine; corporate editor, permissions and collaboration remain unimplemented",
+      "sources": [
+        "lib/detroid/engine.ts",
+        "lib/detroid/attempt-service.ts",
+        "lib/detroid/server.ts",
+        "lib/detroid/supabase-attempt-repository.ts",
+        "supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/role-training/review/route.ts",
+      "sha256": "f5efb65032b1a2c4cf623ab032cb6cb90c5eb7cf79478f35763932b99763f22e",
+      "gitBlob": "88d0854b1e9ee2d161a654ab6ad3b0b068041e43",
+      "mainBlob": "88d0854b1e9ee2d161a654ab6ad3b0b068041e43",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "app/competencies/page.tsx",
+      "sha256": "0255708805dfd5745c9447e3a7f754b3a53c29327e81d9cbba79578f313ead5e",
+      "gitBlob": "0eaa5bb667e4686ca05a90f97563452c5492da3e",
+      "mainBlob": "edd9265a8e3da8d89208a5d4280480bda1873e9d",
+      "mainRelation": "different_review_required"
+    },
+    {
+      "path": "app/components/enterprise/competency-provenance.tsx",
+      "sha256": "2857b5db5d42b155d2c83322d2033dfbc654dfa3ca247356e9618327607fe135",
+      "gitBlob": "1cd1f24c8d3ac8dadacd2e0fe52c43cd34a512e4",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "app/pasaporte/page.tsx",
+      "sha256": "41099c33598647664d8a202b1d135b390d794530820e01229d94e7dd441a943d",
+      "gitBlob": "073c6efb4aaec2cbf98949639d32c22d787149e2",
+      "mainBlob": "9ff479afdaeddd3442e8c9a5fadfb4d68bf661df",
+      "mainRelation": "different_review_required"
+    },
+    {
+      "path": "app/portfolio/page.tsx",
+      "sha256": "b48389559080911d4f08741d1970fcb5603b486ac432784d708385b9f9f20f96",
+      "gitBlob": "1b6e1dc9911139570f4c2272f70cb507754b4e29",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "app/role-training/page.tsx",
+      "sha256": "2fcd6c09e263a29a1f769a6dde37a72d4f34f45472955ca052aaf235a31ab18d",
+      "gitBlob": "2c21b5e74326703ab575fd3ed6fcf6b420b6d987",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "app/role-training/review/page.tsx",
+      "sha256": "dae6b5bc5291cfbf01497cb73a501cbf6fca153821efe99d6770c32e9794451b",
+      "gitBlob": "dc1129f5fa698f0d31d3fbece24a4aa7492aa848",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/career-guidance.ts",
+      "sha256": "3aef22897b47f07498b61bbd71771e52fb8c21f5da9ae18e3d69f5c0e519f5e1",
+      "gitBlob": "6258b2b1c6a4ddd30b156f39409d7a2cf3d597d6",
+      "mainBlob": "6258b2b1c6a4ddd30b156f39409d7a2cf3d597d6",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "lib/competency-matrix.ts",
+      "sha256": "1da15cc10d114ee06931ca7f51aad51afc5c0f44bf3c3419401b7dde51c5aa17",
+      "gitBlob": "39eb221e45f25908d657839e0b36bbbe2bd1e4b4",
+      "mainBlob": "7e57ef39b53dde4f8ace2dea13c8d7afc112bf65",
+      "mainRelation": "different_review_required"
+    },
+    {
+      "path": "lib/detroid/academic-evidence.ts",
+      "sha256": "3a0a431c7acb122f1b18de7616294943c2d3c2bb508ccba7831419aa2ddef0c8",
+      "gitBlob": "3b6f13885f1105ead8be96e5228ebc95f5630e2e",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/attempt-service.ts",
+      "sha256": "d1d1963c1637e7f8bbedf1934370634d67cc966225801e6526a16ff3816944ae",
+      "gitBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/competency-view.ts",
+      "sha256": "9c18a60dedae1b1ea5d47630646cb132f1662f28fb8536c5366111dc03a29e41",
+      "gitBlob": "1864a04e59f6b85c03b2bff10728886ecfe760fa",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/engine.ts",
+      "sha256": "0b464356eb95c7914b2037dae6c9306a936ebc67bc223e52776e5786bd4354e6",
+      "gitBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/evidence-candidates.ts",
+      "sha256": "513445028a44b6b135d07e0a65c678e6db72d0edf030bd7648f35d09e25858f9",
+      "gitBlob": "81eb1615a57f3bb377fcd056ded41233605f1b12",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/evidence-mapping.ts",
+      "sha256": "0a769d56e60eb3cd5c5c09da36ca3dae64d837a0144a642cba9f0bd094e5200a",
+      "gitBlob": "a38dc5a072545e5ef2799755b8300aaf36760e98",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/server.ts",
+      "sha256": "129b6692d0f764b2982506fe8cd87e798409f4cfef4add34c09cee1bacb24999",
+      "gitBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/supabase-academic-evidence.ts",
+      "sha256": "58a09ca7bce440f4c1c324503703c9db2452770c77fd3c7f9b7b6be9cf4b7e98",
+      "gitBlob": "26a11d652fb8b2ef1defca9f5642899bc7fcb244",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/detroid/supabase-attempt-repository.ts",
+      "sha256": "f9055203de6fc65092634df5f64e55f387f58fdcce844977c501d0caa8943bf9",
+      "gitBlob": "9f5c77cf8d43ae008355fc142bcc6f0e579e9113",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/development-plan.ts",
+      "sha256": "814e88e73a5be05c559f120b5f0354a7ac7f310608838ff3ae6b81a869d787de",
+      "gitBlob": "a24f21388547b7317864cfbd8765697a7a3d01af",
+      "mainBlob": "a24f21388547b7317864cfbd8765697a7a3d01af",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "lib/home-insights.ts",
+      "sha256": "c1e46b4934abf0fd2619ac38e654f9c543c5eac3a7022e1d86ed64f0dcc3ff02",
+      "gitBlob": "1bd22fdc5519ea3f7804ed609f270a3d57204d78",
+      "mainBlob": "1bd22fdc5519ea3f7804ed609f270a3d57204d78",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "lib/organization-server.ts",
+      "sha256": "2d634083d1b929646886296bef52605e961600e1a229a549ac89a8c7172c4306",
+      "gitBlob": "8c3fa10c161300e39a69149543e8749f6352ac92",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/position-curriculum.ts",
+      "sha256": "041c2ea8cf33845aa08508d31674293852e87738c7538364b047d07675c26422",
+      "gitBlob": "9288d2b26486da15f73813c7a3e798f008ab44bc",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/professional-passport.ts",
+      "sha256": "fed01bd4d95be2866f46382c069421a5a8280ebd4d1a05aabe6cdf73cf86e646",
+      "gitBlob": "f5c132d3fde2ee871d6ea5f237a39b3d0d48e466",
+      "mainBlob": "f5c132d3fde2ee871d6ea5f237a39b3d0d48e466",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "lib/role-training-content.ts",
+      "sha256": "6aad62ead1933751554431a2f84d299604213ae3173d9a7b5aae512f9b3ed6b3",
+      "gitBlob": "5c4a7130b1e63918d4f1f53ce32126a09c6cb083",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/role-training-policy.ts",
+      "sha256": "98705fd935e1b2a8228ba94e1c4d097a0290813ceb241b2a7fa665482a556971",
+      "gitBlob": "bc543fd7577730a10a7212f76d8d04f5993f5d98",
+      "mainBlob": "bc543fd7577730a10a7212f76d8d04f5993f5d98",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "lib/role-training-reader.ts",
+      "sha256": "8afee3f0fcb739f1f50d614d27ce6d58c1fea9cba400d67565b1fd8eff20ead6",
+      "gitBlob": "37b82078034060b92aa4b5b8fbe17aa4b6814ee1",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/role-training-server.ts",
+      "sha256": "4aba913e5b909d3239f9b7057991992f0c4770f76a624c6f7e228280b74082cb",
+      "gitBlob": "dccaa0fc352d9703651727af7add86c03de1101c",
+      "mainBlob": "877c943f1261f982dca12ec565ac28096bd37124",
+      "mainRelation": "different_review_required"
+    },
+    {
+      "path": "lib/workspace-pages.ts",
+      "sha256": "d18acbb2df89434df853820c5c28506b8713adc4490a4c9a68dde774dfe88aeb",
+      "gitBlob": "e7abc044aa80924257698cec82216511e7299fed",
+      "mainBlob": "e7abc044aa80924257698cec82216511e7299fed",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "lib/workspace-sandbox.ts",
+      "sha256": "47d1a14c9f50d5a1e03257ebfec55ae6918608809c29ad3cba4f41d995f329f1",
+      "gitBlob": "9af5a8055f9e008182eb4fc541ef2d48f1043259",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "lib/workspace-session.ts",
+      "sha256": "336ce50423e8162e4d1dc45c496d6494dff871433303135afa4505cb558bd760",
+      "gitBlob": "7a45674c9a8bab71be760933c7039d5c6c0248c7",
+      "mainBlob": "7a45674c9a8bab71be760933c7039d5c6c0248c7",
+      "mainRelation": "identical"
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "714ba9731dd0455590522547dd6863562efba432244766c34089cf42131ca0c2",
+      "gitBlob": "7a93900a1ddd1e3c36c47db45f2c60fa5e2286c5",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "supabase/local_qa_drafts/detroid_academic_evidence.DRAFT.sql",
+      "sha256": "15b51802a7235d49cf3631f9a2a61ecee79a858599b5fa361c88b422385b1ba0",
+      "gitBlob": "228fb7b412119af9f5c055823a229a6b516c015b",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    },
+    {
+      "path": "supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql",
+      "sha256": "12a80a4dd21ab7b18d375f6d8ff762f0d1ee411c652228dc86ffe5731b430b4e",
+      "gitBlob": "d0f2c0b23af655de2e8633eb667cc6350c80f86b",
+      "mainBlob": null,
+      "mainRelation": "not_pinned"
+    }
+  ],
+  "qaObservation": {
+    "project": {
+      "id": "lfbviwinvgcydgcpfezp",
+      "name": "garciloga-qa"
+    },
+    "date": "2026-10-26",
+    "metadataOnly": true,
+    "tables": [
+      {
+        "schema": "codezero_private",
+        "name": "organization_access",
+        "rls": true,
+        "columns": [
+          "organization_id",
+          "viewer_id",
+          "target_id",
+          "can_manage"
+        ]
+      },
+      {
+        "schema": "public",
+        "name": "learning_evidence_history",
+        "rls": true,
+        "columns": [
+          "id",
+          "submission_id",
+          "user_id",
+          "organization_id",
+          "activity_key",
+          "independent_key",
+          "kind",
+          "competency_scores",
+          "assistance",
+          "review_source",
+          "reviewed_by",
+          "observed_at",
+          "reevaluation_of",
+          "critical_errors",
+          "feedback",
+          "rubric_version",
+          "approval_submission_id"
+        ]
+      },
+      {
+        "schema": "public",
+        "name": "learning_job_profiles",
+        "rls": true,
+        "columns": [
+          "position_key",
+          "version",
+          "weights",
+          "expected",
+          "created_by",
+          "created_at"
+        ]
+      },
+      {
+        "schema": "public",
+        "name": "organization_memberships",
+        "rls": true,
+        "columns": [
+          "organization_id",
+          "user_id",
+          "display_name",
+          "role",
+          "reports_to",
+          "active",
+          "learning_position_key",
+          "job_title",
+          "can_brand",
+          "member_kind",
+          "last_activated_at"
+        ]
+      }
+    ],
+    "policies": [
+      {
+        "schema": "codezero_private",
+        "table": "organization_access",
+        "name": "departure_access",
+        "command": "SELECT"
+      },
+      {
+        "schema": "codezero_private",
+        "table": "organization_access",
+        "name": "qa_org_access_own",
+        "command": "SELECT"
+      },
+      {
+        "schema": "public",
+        "table": "learning_evidence_history",
+        "name": "scheduled_departure_cutoff",
+        "command": "ALL"
+      },
+      {
+        "schema": "public",
+        "table": "learning_evidence_history",
+        "name": "training_history_read",
+        "command": "SELECT"
+      },
+      {
+        "schema": "public",
+        "table": "learning_job_profiles",
+        "name": "training_profiles_read",
+        "command": "SELECT"
+      },
+      {
+        "schema": "public",
+        "table": "organization_memberships",
+        "name": "qa_org_membership_read",
+        "command": "SELECT"
+      },
+      {
+        "schema": "public",
+        "table": "organization_memberships",
+        "name": "scheduled_departure_cutoff",
+        "command": "ALL"
+      },
+      {
+        "schema": "public",
+        "table": "organizations",
+        "name": "qa_org_read",
+        "command": "SELECT"
+      },
+      {
+        "schema": "public",
+        "table": "organizations",
+        "name": "scheduled_departure_cutoff",
+        "command": "SELECT"
+      }
+    ],
+    "detroidAttemptsInstalled": false
+  },
+  "boundaries": [
+    "authenticated session and existing RLS are mandatory",
+    "personal and corporate evidence remain separate",
+    "simulation outcomes never grant a validated level or certificate",
+    "source IDs are private links, not public exports",
+    "QA metadata is not a real JWT or tenant test"
+  ],
+  "unresolved": [
+    "reconcile main-only changes and migrations before release",
+    "inventory actual publication and commercial access per activity",
+    "validate two companies and session revocation with real Auth/RLS",
+    "install and verify the candidate Detroid persistence in dedicated QA",
+    "decompose the expanded deliverable denominator; no percentage computed here"
+  ],
+  "progressComputed": false,
+  "status": "B0_FOCAL_INVENTORY_ONLY"
+}

@@ -1,5 +1,9 @@
+import {attemptListCursor,type AttemptListPage,type PersonalAttempts} from './attempt-list.ts';
+import {feedbackCursor,type AcademicFeedback} from './academic-feedback.ts';
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
+import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
+import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
 
 /** Server orchestration only. The adapter resolves Actor from a verified session,
  * access from live memberships, and immutable scenarios from a trusted registry.
@@ -21,6 +25,12 @@ export interface Dependencies {
  scenario(id:string,version:number):Promise<Scenario|null>;
  /** Trusted scenario policy. Default deny, never bind this to client JSON. */
  allowExploration?(actor:Actor,attempt:Attempt):Promise<boolean>;
+ /** Trusted correspondence only; no mapping means no evidence proposal. */
+ evidenceMapping?(id:string,version:number):Promise<EvidenceMapping|null>;
+ submitEvidence?(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>;
+ listAttempts?(actor:Actor,before:string|null):Promise<AttemptListPage>;
+ readFeedback?(actor:Actor,attempt:Attempt,before:string|null):Promise<AcademicFeedback|null>;
+ readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
 }
 export function attemptService(deps:Dependencies){
  const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
@@ -43,6 +53,17 @@ export function attemptService(deps:Dependencies){
    validateScenario(scenario);
    if(!await deps.repository.insert(attempt))throw Error('ATTEMPT_EXISTS');
    return view(attempt,scenario);
+  },
+  async attempts(actor:Actor,before:string|null=null):Promise<PersonalAttempts>{
+   active(actor);
+   if(before!==null&&!attemptListCursor(before))throw Error('INVALID_ATTEMPT_CURSOR');
+   if(!deps.listAttempts)throw Error('ATTEMPT_LIST_UNAVAILABLE');
+   const page=await deps.listAttempts(actor,before);
+   const attempts=await Promise.all(page.attempts.map(async item=>{
+    const scenario=await deps.scenario(item.scenarioId,item.scenarioVersion);
+    return {...item,available:!!scenario&&scenario.id===item.scenarioId&&scenario.version===item.scenarioVersion};
+   }));
+   return {...page,attempts};
   },
   async resume(actor:Actor,id:string){const {attempt,scenario}=await load(actor,id);return view(attempt,scenario);},
   async submit(actor:Actor,id:string,expectedRevision:number,command:Command){
@@ -76,6 +97,37 @@ export function attemptService(deps:Dependencies){
   async debrief(actor:Actor,id:string){
    const {attempt,scenario}=await load(actor,id);
    return {id:attempt.id,revision:attempt.revision,...debrief(scenario,attempt.commands)};
+  },
+  async evidenceCandidates(actor:Actor,id:string,expectedRevision:number){
+   const {attempt,scenario}=await load(actor,id);
+   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   const mapping=await deps.evidenceMapping?.(attempt.scenarioId,attempt.scenarioVersion);
+   if(!mapping)throw Error('EVIDENCE_MAPPING_UNAVAILABLE');
+   return proposeDecisionEvidence(attempt,scenario,mapping);
+  },
+  async feedback(actor:Actor,id:string,before:string|null=null){
+   const {attempt,scenario}=await load(actor,id);
+   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
+   if(before!==null&&!feedbackCursor(before))throw Error('INVALID_FEEDBACK_CURSOR');
+   if(!deps.readFeedback)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   return {id:attempt.id,revision:attempt.revision,feedback:await deps.readFeedback(actor,attempt,before)};
+  },
+  async submission(actor:Actor,id:string){
+   const {attempt,scenario}=await load(actor,id);
+   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
+   if(!deps.readEvidence)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   return {id:attempt.id,revision:attempt.revision,receipt:await deps.readEvidence(actor,attempt)};
+  },
+  async submitEvidence(actor:Actor,id:string,expectedRevision:number,input:AcademicEvidenceInput){
+   const {attempt,access,scenario}=await load(actor,id);
+   if(!access.decide||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   const clean=decodeAcademicEvidence(input);if(!clean)throw Error('INVALID_EVIDENCE_SUBMISSION');
+   if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
+   if(!deps.submitEvidence)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   return deps.submitEvidence(actor,attempt,clean);
   },
   async explore(actor:Actor,id:string,input:ExplorationInput){
    const {attempt,access,scenario}=await load(actor,id);

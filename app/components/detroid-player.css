@@ -14,3 +14,10 @@
 @media(prefers-color-scheme:dark){.detroid-player{--detroid-link:#61d9e4}}
 [data-theme=dark] .detroid-player,.dark .detroid-player{--detroid-link:#61d9e4}
 [data-theme=light] .detroid-player{--detroid-link:#087e8b}
+.detroid-analysis{margin-block:1.5rem;min-width:0;border-top:1px solid #718996;padding-block:1rem}
+.detroid-analysis>button{margin:.5rem .5rem .5rem 0}
+.detroid-analysis>select{display:block;margin-block:.75rem}
+.detroid-table{overflow:auto;overscroll-behavior:contain;max-width:100%;margin-block:1rem}
+.detroid-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.detroid-table th,.detroid-table td{padding:.65rem;border:1px solid #718996;text-align:start}
+.detroid-table caption{text-align:start;font-weight:700;margin-block:.5rem}

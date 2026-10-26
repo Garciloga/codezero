@@ -49,15 +49,15 @@ test('dismissed pairs are skipped until their date; completed courses are not re
 });
 test('Detroid decision → recommendation → reevaluation in a different case closes it',()=>{
  // Three reviewed cases for planning at level 2 (expected 3): observed gap, evidence-backed.
- const evidence=[ev('1','planning',2),ev('2','planning',2),ev('3','planning',2,{independent_key:'detroid:account-in-risk'})];
- const signals=competencySignals(['detroid:account-in-risk','b','c'].map((caseId,i)=>({id:'d'+(i+1),competency:'planning',caseId,observedAt:'2026-10-20T00:00:00Z',level:2,review:'reviewed',assistance:'independent'})),[{competency:'planning',expected:3}],now);
+ const evidence=[ev('1','planning',2),ev('2','planning',2),ev('3','planning',2,{independent_key:'detroid-cs-am-renewal-adoption'})];
+ const signals=competencySignals(['detroid-cs-am-renewal-adoption','b','c'].map((caseId,i)=>({id:'d'+(i+1),competency:'planning',caseId,observedAt:'2026-10-20T00:00:00Z',level:2,review:'reviewed',assistance:'independent'})),[{competency:'planning',expected:3}],now);
  const recs=recommend(base(evidence,{detroid:signals,links:links.filter(l=>l.competencies.includes('planning')),catalog}));
  const r=recs.find(r=>r.targetCompetency==='planning');assert.ok(r);
  assert.deepEqual(r.reasonCodes,['observed_gap','detroid_needs_practice']);
  assert.equal(r.activity.key,'plan-course'); // the already-used Detroid case is never offered for reevaluation
  assert.ok(r.evidenceRefs.includes('d1')&&r.evidenceRefs.includes('1'));
- assert.equal(r.closure.minLevel,3);assert.ok(r.closure.differentCaseFrom.includes('detroid:account-in-risk'));
- const same={id:'x',competency:'planning',independentKey:'detroid:account-in-risk',level:4,reviewed:true,observedAt:'2026-11-01T00:00:00Z'};
+ assert.equal(r.closure.minLevel,3);assert.ok(r.closure.differentCaseFrom.includes('detroid-cs-am-renewal-adoption'));
+ const same={id:'x',competency:'planning',independentKey:'detroid-cs-am-renewal-adoption',level:4,reviewed:true,observedAt:'2026-11-01T00:00:00Z'};
  assert.equal(closureStatus(r,[same]).state,'open');
  assert.equal(closureStatus(r,[{...same,id:'y',independentKey:'case-new',reviewed:false}]).state,'review_pending');
  assert.equal(closureStatus(r,[{...same,id:'z',independentKey:'case-new',level:2}]).state,'reinforce');
@@ -65,7 +65,7 @@ test('Detroid decision → recommendation → reevaluation in a different case c
  assert.equal(closureStatus(r,[{...same,id:'old',independentKey:'case-new',observedAt:'2026-10-01T00:00:00Z'}]).state,'open');
 });
 test('demonstrated competency suggests transfer to a new Detroid case, reinforcement for stale evidence',()=>{
- const solo=[{activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis'],rubricVersion:1,caseId:'detroid:account-in-risk'},links[0]];
+ const solo=[{activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis'],rubricVersion:1,caseId:'detroid-cs-am-renewal-adoption'},links[0]];
  const strong=[1,2,3].map(i=>ev('s'+i,'diagnosis',3));
  const recs=recommend(base(strong,{links:solo,profile:competencyProfile(strong,{...cs,expected:{...cs.expected,diagnosis:3}},at)}));
  const t=recs.find(r=>r.targetCompetency==='diagnosis');

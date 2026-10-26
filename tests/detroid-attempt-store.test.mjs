@@ -116,9 +116,17 @@ test('HTTP handlers run the real service and SQL store: save, retry, resume, con
   assert.equal((await post({action:'rename',id:initial.id,revision:0,company:'Otra'})).status,409);
   const wire=JSON.stringify(await (await get('journey')).json());assert.ok(!wire.includes('later'));assert.ok(!wire.includes('findings'));
   assert.equal((await get('debrief')).status,409);
+  assert.equal((await post({action:'explore',id:initial.id,forkSequence:1,commands:[]})).status,409);
   for(const [revision,node,choice] of [[1,'commitment','check'],[2,'review','recover']])assert.equal((await post({action:'submit',id:initial.id,revision,command:{...command,requestId:'r'+(revision+1),node,choice}})).status,200);
   assert.equal((await (await get('debrief')).json()).observedEffects[0].causeSequence,1);
   const branch=await post({action:'explore',id:initial.id,forkSequence:1,commands:[]});assert.equal(branch.status,200);assert.equal((await branch.json()).grantsIndependentEvidence,false);
+  const before=await store(db,owner,'read');
+  const localized=await routes.POST(new Request('https://qa.example.test/api/detroid?locale=fr',{method:'POST',headers:{origin:'https://qa.example.test','content-type':'application/json'},body:JSON.stringify({action:'explore',id:initial.id,forkSequence:1,commands:[]})}));
+  assert.equal(localized.status,200);const localizedBranch=await localized.json();
+  assert.match(localizedBranch.journey.nodes[0].title,/Le client demande/);assert.equal(localizedBranch.journey.nodes.length,1);assert.equal(localizedBranch.comparison,null);
+  assert.deepEqual(await store(db,owner,'read'),before);
+  const invalidLocale=await routes.POST(new Request('https://qa.example.test/api/detroid?locale=zz',{method:'POST',headers:{origin:'https://qa.example.test','content-type':'application/json'},body:JSON.stringify({action:'explore',id:initial.id,forkSequence:1,commands:[]})}));
+  assert.equal(invalidLocale.status,400);
   assert.equal((await (await get()).json()).revision,3);
   actorId=other;assert.equal((await get()).status,404);actorId=owner;
   rate=false;assert.equal((await post({action:'rename',id:initial.id,revision:3,company:'Otra'})).status,429);rate=true;

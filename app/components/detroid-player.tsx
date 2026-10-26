@@ -6,15 +6,22 @@ import type {DetroidCopy} from '../../lib/localization/detroid';
 import type {WriteRequest} from '../../lib/detroid/http';
 import {DetroidRequestError,readJourney,writeAndRead,type AttemptJourney,type FlowProblem} from '../../lib/detroid/client';
 import DetroidJourney from './detroid-journey';
+import DetroidAnalysis from './detroid-analysis';
+import DetroidSubmission from './detroid-submission';
+import DetroidAttempts from './detroid-attempts';
 import './detroid-player.css';
 
 export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy}){
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
  const [choice,setChoice]=useState(''),[reason,setReason]=useState(''),[confidence,setConfidence]=useState('50'),[assistance,setAssistance]=useState<'independent'|'guided'>('independent');
  const [pending,setPending]=useState<WriteRequest|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null),[confirmed,setConfirmed]=useState(false);
- const [needsReload,setNeedsReload]=useState(false),[closing,setClosing]=useState(''),[scenario,setScenario]=useState<keyof DetroidCopy['cases']>('account-in-risk');
+ const [needsReload,setNeedsReload]=useState(false),[scenario,setScenario]=useState<keyof DetroidCopy['cases']>('account-in-risk');
  const flight=useRef(false),controller=useRef<AbortController|null>(null),form=useRef<HTMLFormElement>(null),completeHeading=useRef<HTMLHeadingElement>(null),prefix=useId();
  useEffect(()=>()=>{const active=controller.current;controller.current=null;active?.abort();},[]);
+ function loseAccess(){
+  const active=controller.current;controller.current=null;active?.abort();flight.current=false;
+  setBusy(false);setAttempt(null);setPending(null);setReason('');setChoice('');setCompany('');setConfirmed(false);setNeedsReload(false);setProblem('access');
+ }
  const blocked=busy||pending!==null||needsReload||problem==='access';
  async function run(input:WriteRequest|null){
   if(flight.current)return;
@@ -23,6 +30,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
   const timer=setTimeout(()=>abort.abort(),20000);
   try{
    const next=input?await writeAndRead(input,locale,abort.signal):await readJourney(attempt!.id,locale,abort.signal);
+   if(controller.current!==abort)return;
    setAttempt(next);setCompany(next.company);setPending(null);setChoice('');setNeedsReload(false);
    if(input?.action==='submit')setReason('');
    setConfirmed(input!==null);
@@ -34,7 +42,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
    const kind=error instanceof DetroidRequestError?error.problem:'retry';setProblem(kind);
    if(kind==='conflict'||(input===null&&kind==='retry'))setNeedsReload(true);
    if(kind!=='retry')setPending(null);
-   if(kind==='access'){setAttempt(null);setReason('');setChoice('');setCompany('');}
+   if(kind==='access')loseAccess();
   }finally{clearTimeout(timer);if(controller.current===abort){setBusy(false);flight.current=false;}}
  }
  function send(input:WriteRequest){if(flight.current)return;setPending(input);void run(input);}
@@ -47,6 +55,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
  if(problem==='access')return <section className="detroid-player"><p role="alert">{t.access}</p><a href="/login">{t.login}</a></section>;
  return <section className="detroid-player" lang={locale} aria-busy={busy}>
   <header><h1>{attempt&&attempt.scenario in t.cases?t.cases[attempt.scenario as keyof DetroidCopy['cases']]:t.heading}</h1><p>{t.intro}</p></header>
+  <DetroidAttempts currentId={attempt?.id??null} locale={locale} copy={t.attempts} onAccessLost={loseAccess}/>
   <p role="status" aria-live="polite">{busy?t.saving:confirmed?t.saved:''}</p>
   {message&&<p role="alert">{message}</p>}
   {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{t.retry}</button>}
@@ -55,7 +64,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
-   {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p>{attempt.review==='pending_human_review'||attempt.review==='reviewed'?<p role="status">{attempt.review==='reviewed'?t.reviewed:t.reviewRequested}</p>:<form onSubmit={event=>{event.preventDefault();send({action:'request_review',id:attempt.id,revision:attempt.revision,closing});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-closing'}>{t.closing}</label><p id={prefix+'-closing-hint'}>{t.closingHint}</p><textarea id={prefix+'-closing'} aria-describedby={prefix+'-closing-hint'} value={closing} onChange={event=>setClosing(event.target.value)} required minLength={120} maxLength={6000}/><button type="submit">{t.requestReview}</button></fieldset></form>}</section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
+   {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p>{/* Academic submission exists only for the case with an approved evidence mapping (account-in-risk v1). */}{attempt.scenario==='account-in-risk'&&<DetroidSubmission key={attempt.id} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/>}<DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>
     {attempt.choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={prefix+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
     <label htmlFor={prefix+'-reason'}>{t.reason}</label><textarea id={prefix+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} required minLength={10} maxLength={4000}/>

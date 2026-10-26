@@ -1,0 +1,275 @@
+{
+  "date": "2026-10-26",
+  "timezone": "America/Mexico_City",
+  "project": {
+    "id": "lfbviwinvgcydgcpfezp",
+    "name": "garciloga-qa"
+  },
+  "scope": "catalog metadata only; no user records, JWT tests or schema writes",
+  "tables": [
+    {
+      "schema_name": "codezero_private",
+      "table_name": "organization_access",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "organization_id",
+          "type": "uuid"
+        },
+        {
+          "name": "viewer_id",
+          "type": "uuid"
+        },
+        {
+          "name": "target_id",
+          "type": "uuid"
+        },
+        {
+          "name": "can_manage",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "schema_name": "public",
+      "table_name": "learning_evidence_history",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "organization_id",
+          "type": "uuid"
+        },
+        {
+          "name": "activity_key",
+          "type": "text"
+        },
+        {
+          "name": "independent_key",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text"
+        },
+        {
+          "name": "competency_scores",
+          "type": "jsonb"
+        },
+        {
+          "name": "assistance",
+          "type": "text"
+        },
+        {
+          "name": "review_source",
+          "type": "text"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid"
+        },
+        {
+          "name": "observed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "reevaluation_of",
+          "type": "uuid"
+        },
+        {
+          "name": "critical_errors",
+          "type": "text[]"
+        },
+        {
+          "name": "feedback",
+          "type": "text"
+        },
+        {
+          "name": "rubric_version",
+          "type": "text"
+        },
+        {
+          "name": "approval_submission_id",
+          "type": "uuid"
+        }
+      ]
+    },
+    {
+      "schema_name": "public",
+      "table_name": "learning_job_profiles",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "position_key",
+          "type": "text"
+        },
+        {
+          "name": "version",
+          "type": "integer"
+        },
+        {
+          "name": "weights",
+          "type": "jsonb"
+        },
+        {
+          "name": "expected",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_by",
+          "type": "uuid"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    },
+    {
+      "schema_name": "public",
+      "table_name": "organization_memberships",
+      "rls_enabled": true,
+      "columns": [
+        {
+          "name": "organization_id",
+          "type": "uuid"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "display_name",
+          "type": "text"
+        },
+        {
+          "name": "role",
+          "type": "text"
+        },
+        {
+          "name": "reports_to",
+          "type": "uuid"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "learning_position_key",
+          "type": "text"
+        },
+        {
+          "name": "job_title",
+          "type": "text"
+        },
+        {
+          "name": "can_brand",
+          "type": "boolean"
+        },
+        {
+          "name": "member_kind",
+          "type": "text"
+        },
+        {
+          "name": "last_activated_at",
+          "type": "timestamp with time zone"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "schemaname": "codezero_private",
+      "tablename": "organization_access",
+      "policyname": "departure_access",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "codezero_private.departure_access_allowed(organization_id)",
+      "with_check": null
+    },
+    {
+      "schemaname": "codezero_private",
+      "tablename": "organization_access",
+      "policyname": "qa_org_access_own",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((viewer_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.status = 'active'::account_status)))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "learning_evidence_history",
+      "policyname": "scheduled_departure_cutoff",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "codezero_private.departure_access_allowed(organization_id)",
+      "with_check": "codezero_private.departure_access_allowed(organization_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "learning_evidence_history",
+      "policyname": "training_history_read",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM codezero_private.organization_access a\n  WHERE ((a.organization_id = learning_evidence_history.organization_id) AND (a.target_id = learning_evidence_history.user_id) AND (a.viewer_id = ( SELECT auth.uid() AS uid))))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "learning_job_profiles",
+      "policyname": "training_profiles_read",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "true",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "organization_memberships",
+      "policyname": "qa_org_membership_read",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(active AND (EXISTS ( SELECT 1\n   FROM codezero_private.organization_access a\n  WHERE ((a.organization_id = organization_memberships.organization_id) AND (a.viewer_id = ( SELECT auth.uid() AS uid)) AND (a.target_id = organization_memberships.user_id)))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "organization_memberships",
+      "policyname": "scheduled_departure_cutoff",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "codezero_private.departure_access_allowed(organization_id)",
+      "with_check": "codezero_private.departure_access_allowed(organization_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "organizations",
+      "policyname": "qa_org_read",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(active AND (EXISTS ( SELECT 1\n   FROM codezero_private.organization_access a\n  WHERE ((a.organization_id = organizations.id) AND (a.viewer_id = ( SELECT auth.uid() AS uid))))))",
+      "with_check": null
+    },
+    {
+      "schemaname": "public",
+      "tablename": "organizations",
+      "policyname": "scheduled_departure_cutoff",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "codezero_private.departure_access_allowed(id)",
+      "with_check": null
+    }
+  ],
+  "detroidAttemptsInstalled": false
+}

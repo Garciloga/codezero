@@ -6,7 +6,7 @@
 --   review leaders may also review them (still requires can_manage, never self-review).
 -- Owners/admins of the organization and platform admins are not affected. Personal (organization_id
 -- null) data is never visible to leaders. Existing policies are untouched: the new ones are RESTRICTIVE.
--- Requires: role-training migrations and detroid_review_submissions.DRAFT.sql.
+-- Requires: role-training migrations and detroid_academic_evidence.DRAFT.sql (Detroid catalog keys start with 'detroid').
 create table codezero_private.organization_detroid_policy (
  organization_id uuid primary key references public.organizations(id) on delete cascade,
  leader_access text not null default 'none' check(leader_access in ('none','view','review')),
@@ -33,7 +33,7 @@ grant execute on function codezero_private.detroid_leader_access(uuid,uuid,uuid)
 
 create function codezero_private.is_detroid_activity(p_activity bigint) returns boolean
 language sql stable security definer set search_path='' as $$
- select exists(select 1 from public.learning_activity_catalog where id=p_activity and content_key like 'detroid:%')
+ select exists(select 1 from public.learning_activity_catalog where id=p_activity and content_key like 'detroid%')
 $$;
 revoke all on function codezero_private.is_detroid_activity(bigint) from public,anon;
 grant execute on function codezero_private.is_detroid_activity(bigint) to authenticated,service_role;
@@ -42,14 +42,14 @@ create policy detroid_leader_submissions on public.learning_practice_submissions
  user_id=(select auth.uid()) or not codezero_private.is_detroid_activity(activity_id)
  or codezero_private.detroid_leader_access(organization_id,(select auth.uid()),user_id) in ('view','review'));
 create policy detroid_leader_history on public.learning_evidence_history as restrictive for select to authenticated using(
- user_id=(select auth.uid()) or activity_key not like 'detroid:%'
+ user_id=(select auth.uid()) or activity_key not like 'detroid%'
  or codezero_private.detroid_leader_access(organization_id,(select auth.uid()),user_id) in ('view','review'));
 
 -- Review guard: the shared review RPC writes reviewed_by; a Detroid review by someone who is not the
 -- organization's owner/admin requires leader_access='review' (can_manage is still checked by the RPC).
 create function codezero_private.detroid_review_guard() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if new.activity_key like 'detroid:%' and new.review_source in ('manager','admin') then
+ if new.activity_key like 'detroid%' and new.review_source in ('manager','admin') then
   if new.reviewed_by is null or new.reviewed_by=new.user_id then raise exception 'SELF_REVIEW_FORBIDDEN';end if;
   if new.organization_id is not null and codezero_private.detroid_leader_access(new.organization_id,new.reviewed_by,new.user_id)<>'review' then raise exception 'DETROID_REVIEW_NOT_ALLOWED' using errcode='42501';end if;
  end if;

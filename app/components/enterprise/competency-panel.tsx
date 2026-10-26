@@ -8,8 +8,8 @@ import Link from 'next/link';
 function EvidenceReferences({records}:{records:CompetencyEvidence[]}){
  return <LocalizedContent>{records.length?<ul>{records.slice(0,3).map(e=><li key={e.id}><a href={'#evidence-'+e.id}>{e.activity_key} · {e.observed_at.slice(0,10)} · {e.approval_submission_id?'Flujo configurado':e.review_source}</a></li>)}</ul>:<p>Sin registros para esta competencia.</p>}</LocalizedContent>;
 }
-export default async function CompetencyPanel({evidence,profile,org,userId,canAssign=false}:{evidence:CompetencyEvidence[];profile:JobProfile|null;org:string|null;userId:string;canAssign?:boolean}){
- const s=competencyProfile(evidence,profile);
+export default async function CompetencyPanel({evidence,profile,org,userId,canAssign=false,summary}:{evidence:CompetencyEvidence[];profile:JobProfile|null;org:string|null;userId:string;canAssign?:boolean;summary?:ReturnType<typeof competencyProfile>}){
+ const s=summary??competencyProfile(evidence,profile);
  const plans=org?await (await createServerSupabase()).from('learning_development_plans').select('goals,due_at,state').eq('organization_id',org).eq('user_id',userId):null;
  if(plans?.error)throw Error('DEVELOPMENT_PLAN_UNAVAILABLE');
  const activeGoals=(plans?.data??[]).filter(p=>Date.parse(p.due_at)>=Date.now()).flatMap(p=>(p.goals as DevelopmentPlan['goals']));

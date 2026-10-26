@@ -1,9 +1,10 @@
 import 'server-only';
+import {presentPracticeActions} from './practice-actions.ts';
 import type {Locale} from '../localization/shared';
-import type {Journey} from './retrospective';
+import type {Journey,JourneyNode,debrief,explore} from './retrospective';
 /** Narrative translations stay on the server. Shipping this registry to a client
  * would reveal scenes the participant has not reached. */
-const accountInRisk={
+const translations={
  en:{
   titles:{request:'The customer wants a resolution date before renewing. The scope is still unknown.',findings:'Usage dropped after a change of ownership; no technical fault has been confirmed.',coordination:'Support needs an example; the customer needs to regain value. Team capacity is limited.',commitment:'You need to communicate a commitment. The date depends on confirming capacity and scope.',review:'It is time to review the commitment. Compare resources, risks and trust with the initial state.',close:'Wrap-up: explain what you investigated, which commitment you changed and how you would verify the outcome. Review required.'},
   choices:{'request.investigate':'Check usage, history and owners before committing to a date','request.promise':'Promise an immediate date to reassure the customer','request.escalate':'Escalate the impact and ask for help to validate scope','findings.ask':'Interview the new owner and verify their objective','findings.training':'Propose a training session and validate its relevance afterwards','coordination.scope':'Agree on the objective, owner and verification before setting a deadline','coordination.discount':'Request approval for a discount as a temporary measure','commitment.check':'Check capacity and agree on a date conditional on verification','commitment.expand':'Present an expansion now and address adoption later','review.recover':'Acknowledge deviations, renegotiate and define a verification step','review.maintain':'Keep the plan and document the outstanding risk'},
@@ -26,11 +27,24 @@ const renewalScope={
  fr:{titles:{brief:'Le renouvellement arrive à échéance dans trois semaines. Les ventes veulent étendre le contrat ; le client signale une faible adoption dans un service.',meeting:'Le client demande une remise et doute de la valeur pour le service à faible adoption.',terms:'Vous devez convenir des conditions. Le support confirme une capacité limitée le mois prochain.',close:'Bilan : expliquez les accords, le risque accepté et comment vous vérifierez l’adoption. Révision requise.'},
   choices:{'brief.evidence':'Examiner l’adoption par service et les objectifs signés avant la réunion','brief.pitch':'Présenter directement la proposition d’extension','meeting.plan':'Proposer un plan d’adoption avec responsables et date de vérification','meeting.discount':'Accorder la remise pour obtenir la signature','meeting.defer':'Reporter la discussion après le renouvellement','terms.conditional':'Renouveler le périmètre actuel avec une extension conditionnée à l’adoption vérifiée','terms.full':'Signer l’extension complète avec livraison immédiate'}},
 } satisfies Texts;
-const translations:Record<string,Texts>={'account-in-risk:1':accountInRisk,'renewal-scope:1':renewalScope};
+const registry:Record<string,Texts>={'account-in-risk:1':translations,'renewal-scope:1':renewalScope};
+function textFor(scenario:string,version:number,locale:Exclude<Locale,'es'>){
+ const set=registry[scenario+':'+version];if(!set)throw Error('SCENARIO_UNAVAILABLE');
+ const texts=set[locale],title=(id:string)=>{const value=(texts.titles as Record<string,string>)[id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
+ const choice=(node:string,id:string)=>{const value=(texts.choices as Record<string,string>)[node+'.'+id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
+ const node=(value:JourneyNode):JourneyNode=>({...value,title:title(value.id),decision:value.decision?{...value.decision,label:choice(value.id,value.decision.choice)}:null});
+ return {node,choice};
+}
 export function presentJourney<T extends Journey>(path:T,locale:Locale):T{
  if(locale==='es')return structuredClone(path);
- const registry=translations[path.scenario+':'+path.version];if(!registry)throw Error('SCENARIO_UNAVAILABLE');
- const texts=registry[locale],title=(id:string)=>{const value=(texts.titles as Record<string,string>)[id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
- const choice=(node:string,id:string)=>{const value=(texts.choices as Record<string,string>)[node+'.'+id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
- return {...path,nodes:path.nodes.map(node=>({...node,title:title(node.id),decision:node.decision?{...node.decision,label:choice(node.id,node.decision.choice)}:null})),choices:path.choices.map(option=>({...option,label:choice(path.current,option.id)}))};
+ const texts=textFor(path.scenario,path.version,locale);
+ return {...path,nodes:path.nodes.map(texts.node),choices:path.choices.map(option=>({...option,label:texts.choice(path.current,option.id)}))};
+}
+export function presentDebrief<T extends ReturnType<typeof debrief>>(data:T,locale:Locale):T{
+ if(locale==='es')return structuredClone(data);
+ const texts=textFor(data.scenario,data.version,locale);
+ return {...data,decisions:data.decisions.map(texts.node),practiceActions:presentPracticeActions(data.practiceActions,locale)};
+}
+export function presentExploration<T extends ReturnType<typeof explore>>(data:T,locale:Locale):T{
+ return {...data,journey:presentJourney(data.journey,locale)};
 }

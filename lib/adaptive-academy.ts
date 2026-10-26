@@ -110,9 +110,11 @@ export function closureStatus(rec:Recommendation,evidence:readonly ClosureEviden
  return {state:'open' as const,evidenceId:null};
 }
 
-/** Editorial links for activities that exist in code today. Course links must be added after editorial review. */
+/** Editorial links for activities that exist in code today. caseId equals the independent_key the shared review
+ * writes (the catalog content_key), so a reviewed case is never offered again for reevaluation.
+ * renewal-scope has no academic activity yet: it can be recommended for practice, not reviewed. */
 export const DETROID_ACTIVITY_LINKS:ActivityLink[]=[
- {activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis','communication','planning'],rubricVersion:1,caseId:'detroid:account-in-risk'},
+ {activityKey:'detroid:account-in-risk:v1',kind:'detroid_case',competencies:['diagnosis','communication','planning'],rubricVersion:1,caseId:'detroid-cs-am-renewal-adoption'},
  {activityKey:'detroid:renewal-scope:v1',kind:'detroid_case',competencies:['planning','communication','negotiation'],rubricVersion:1,caseId:'detroid:renewal-scope'},
 ];
 

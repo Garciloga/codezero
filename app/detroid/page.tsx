@@ -15,7 +15,7 @@ export default async function DetroidPage({searchParams}:{searchParams:Promise<R
  const {locale}=await localeContext();
  let initial=null;
  if(params.attempt){
-  try{initial=presentJourney(await session.journeyWithReview(params.attempt as string),locale);}
+  try{initial=presentJourney(await session.service.journey(session.actor,params.attempt as string),locale);}
   catch(error){if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();throw error;}
  }
  return <main className="wrap"><DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} locale={locale} copy={detroidCopy(locale)}/></main>;
