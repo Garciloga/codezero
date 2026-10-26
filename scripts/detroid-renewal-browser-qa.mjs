@@ -29,7 +29,7 @@ try{
  const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async(id,version)=>playableCase(id,version),allowExploration:async()=>false});
  const reviews=[];
  const repository=supabaseAttemptRepository(client,owner);
- async function requestReview(id,revision){await service.resume(actor,id);const attempt=await repository.read(id);if(attempt.revision!==revision)throw Error('REVISION_CONFLICT');const candidate=evidenceCandidate(playableCase(attempt.scenarioId,attempt.scenarioVersion),attempt,new Date().toISOString());if(!reviews.some(r=>r.candidate.key===candidate.key))reviews.push({candidate,draft:draftForReview(RENEWAL_CASE,candidate)});return {state:'pending_human_review'};}
+ async function requestReview(id,revision,closing){await service.resume(actor,id);const attempt=await repository.read(id);if(attempt.revision!==revision)throw Error('REVISION_CONFLICT');const candidate=evidenceCandidate(playableCase(attempt.scenarioId,attempt.scenarioVersion),attempt,new Date().toISOString());if(!reviews.some(r=>r.candidate.key===candidate.key))reviews.push({candidate,draft:draftForReview(RENEWAL_CASE,candidate,closing)});return {state:'pending_human_review'};}
  // Mirrors server.ts: state comes from the queued candidate for this exact attempt revision.
  const journeyWithReview=async id=>{const path=await service.journey(actor,id);const queued=reviews.find(r=>r.candidate.key==='detroid:'+id+':r'+path.revision);return {...path,review:path.finished?(queued?(queued.reviewed?'reviewed':'pending_human_review'):'not_requested'):'not_requested'};};
  const handlers=loadTs('app/api/detroid/route.ts',{
@@ -98,11 +98,16 @@ try{
    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No page overflow: '+locale+'/'+width+'/'+theme);
   }
   const before=reviews.length;
+  await page.getByLabel(t.closing,{exact:true}).fill('corto');await page.getByRole('button',{name:t.requestReview,exact:true}).click();
+  check(reviews.length===before,'Short closing deliverable is blocked before sending: '+locale);
+  const closingText='Acordé renovar el alcance actual y condicionar la ampliación a la adopción verificada; acepto el riesgo de capacidad y lo compruebo en 30 días con el responsable.';
+  await page.getByLabel(t.closing,{exact:true}).fill(closingText);
   await page.getByRole('button',{name:t.requestReview,exact:true}).click();
   await expect(page.getByText(t.reviewRequested,{exact:true})).toBeVisible();checks++;
   check(await page.getByRole('button',{name:t.requestReview,exact:true}).count()===0,'Review button replaced by status: '+locale);
   check(reviews.length===before+1,'One review candidate per attempt: '+locale);
-  const last=requests.at(-1);check(last.action==='request_review'&&Object.keys(last).sort().join()==='action,id,revision','Review request carries only id and revision');
+  const last=requests.at(-1);check(last.action==='request_review'&&Object.keys(last).sort().join()==='action,closing,id,revision','Review request carries only id, revision and the closing text');
+  check(reviews.at(-1).draft.includes('Entregable de cierre:\n'+closingText),'Reviewer receives the closing deliverable');
   const c=reviews.at(-1).candidate;check(c.caseId==='detroid:renewal-scope'&&c.reviewState==='pending_human_review'&&!('competency_scores' in c),'Candidate is provisional and has no level');
   check(c.decisions.map(d=>d.choice).join()===path.map(p=>p[1]).join(),'Candidate mirrors stored decisions');
   // Replaying the same click (e.g. lost response) never queues a second candidate.
@@ -120,7 +125,7 @@ try{
  await page.goto('https://detroid.example.test/detroid');await page.getByLabel(stale.caseChoice,{exact:true}).selectOption('renewal-scope');
  await page.getByRole('button',{name:stale.start,exact:true}).click();await expect(page.locator('p[role="status"]')).toHaveText(stale.saved);checks++;
  const open=new URL(page.url()).searchParams.get('attempt');
- const early=await handlers.POST(new Request('https://detroid.example.test/api/detroid',{method:'POST',headers:{'content-type':'application/json',origin:'https://detroid.example.test','sec-fetch-site':'same-origin'},body:JSON.stringify({action:'request_review',id:open,revision:0})}));
+ const early=await handlers.POST(new Request('https://detroid.example.test/api/detroid',{method:'POST',headers:{'content-type':'application/json',origin:'https://detroid.example.test','sec-fetch-site':'same-origin'},body:JSON.stringify({action:'request_review',id:open,revision:0,closing:'Explicación suficientemente larga para pasar la validación del formulario y comprobar que el servidor rechaza un intento sin terminar.'})}));
  check(early.status===409,'Unfinished attempt cannot be sent for review (got '+early.status+')');
  const forged=await handlers.POST(new Request('https://detroid.example.test/api/detroid',{method:'POST',headers:{'content-type':'application/json',origin:'https://detroid.example.test','sec-fetch-site':'same-origin'},body:JSON.stringify({action:'start',id:'forged-1',company:'X',scenario:'unknown-case'})}));
  check(forged.status===400,'Unknown case rejected');

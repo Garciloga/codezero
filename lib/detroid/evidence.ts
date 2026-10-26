@@ -78,8 +78,8 @@ export function reviewStatus(submission:{id:string}|null|undefined,reviewedCount
  return Number(reviewedCount)>0?'reviewed':'pending_human_review';
 }
 /** Text the existing review screens show: decisions and the participant's own reasons, no scores. */
-export function draftForReview(scenario:Scenario,c:EvidenceCandidate){
+export function draftForReview(scenario:Scenario,c:EvidenceCandidate,closing=''){
  const scenes=new Map(scenario.nodes.map(n=>[n.id,n]));
  return c.decisions.map(d=>{const scene=scenes.get(d.node)!,choice=scene.choices.find(x=>x.id===d.choice)!;
-  return `${d.sequence}. ${scene.title}\nDecisión: ${choice.label}\nJustificación: ${d.reason}\nSeguridad declarada: ${d.confidence}/100 · ${d.assistance==='guided'?'Con ayuda':'Sin ayuda'}`;}).join('\n\n').slice(0,24000);
+  return `${d.sequence}. ${scene.title}\nDecisión: ${choice.label}\nJustificación: ${d.reason}\nSeguridad declarada: ${d.confidence}/100 · ${d.assistance==='guided'?'Con ayuda':'Sin ayuda'}`;}).join('\n\n').concat(closing.trim()?`\n\nEntregable de cierre:\n${closing.trim()}`:'').slice(0,24000);
 }

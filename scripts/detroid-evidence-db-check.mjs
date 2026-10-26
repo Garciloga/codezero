@@ -42,7 +42,7 @@ try{
  const attempt=(aid,scenario,commands,owner=learner)=>({id:aid,ownerId:owner,organizationId:null,scenarioId:scenario.id,scenarioVersion:scenario.version,company:'Horizonte',revision:commands.length,commands});
  const store=a=>db.query('insert into codezero_private.detroid_attempts(id,owner_id,scenario_id,scenario_version,company,revision,commands) values($1,$2,$3,$4,$5,$6,$7)',[a.id,a.ownerId,a.scenarioId,a.scenarioVersion,a.company,a.revision,JSON.stringify(a.commands)]);
  const a1=attempt('att-1',FIRST_CHAPTER,path1);await store(a1);
- const c1=evidenceCandidate(FIRST_CHAPTER,a1,'2026-10-20T00:00:00Z');const draft=draftForReview(FIRST_CHAPTER,c1);
+ const c1=evidenceCandidate(FIRST_CHAPTER,a1,'2026-10-20T00:00:00Z');const draft=draftForReview(FIRST_CHAPTER,c1,'Investigué uso e historial, acordé objetivo y responsable con el cliente, condicioné la fecha a capacidad y comprobaré la recuperación en dos semanas.');
  const submit=(actor,request,candidate=c1,text=draft)=>db.query('select public.submit_detroid_review($1,$2,$3,$4) id',[actor,request,candidate,text]).then(r=>r.rows[0].id);
  const count=async t=>Number((await db.query('select count(*) n from '+t)).rows[0].n);
  await check('finished attempt becomes one submission with no self or auto evidence; retry is idempotent',async()=>{

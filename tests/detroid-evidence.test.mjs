@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateScenario} from '../lib/detroid/engine.ts';
 import {FIRST_CHAPTER,RENEWAL_CASE} from '../lib/detroid/campaign.ts';
-import {evidenceCandidate,reviewedEvidence,latestReviewPerCandidate,RUBRICS,DETROID_CASES} from '../lib/detroid/evidence.ts';
+import {evidenceCandidate,reviewedEvidence,latestReviewPerCandidate,draftForReview,RUBRICS,DETROID_CASES} from '../lib/detroid/evidence.ts';
 import {competencyProfile,DEFAULT_JOB_PROFILES} from '../lib/competency-matrix.ts';
 import {recommend,closureStatus,DETROID_ACTIVITY_LINKS} from '../lib/adaptive-academy.ts';
 
@@ -95,7 +95,11 @@ test('every renewal-scope scene and choice is translated server-side; case names
  for(const l of ['es','en','pt','fr'])assert.deepEqual(Object.keys(detroidCopy(l).cases),['account-in-risk','renewal-scope']);
 });
 test('request_review wire carries only id and revision; the server rebuilds the candidate',()=>{
- assert.deepEqual(decodeWrite({action:'request_review',id:'a',revision:5}),{action:'request_review',id:'a',revision:5});
+ const closing='Acordé renovar el alcance actual y condicionar la ampliación a la adopción verificada; acepto el riesgo de capacidad y lo compruebo en 30 días.';
+ assert.deepEqual(decodeWrite({action:'request_review',id:'a',revision:5,closing}),{action:'request_review',id:'a',revision:5,closing});
+ for(const c of [undefined,'corto','x'.repeat(6001),closing+'\u0007'])assert.equal(decodeWrite({action:'request_review',id:'a',revision:5,closing:c}),null);
+ const cand=evidenceCandidate(RENEWAL_CASE,attempt(RENEWAL_CASE,path2),'2026-10-20T00:00:00Z');
+ assert.match(draftForReview(RENEWAL_CASE,cand,closing),/Entregable de cierre:\nAcordé renovar/);
  for(const bad of [{action:'request_review',id:'a',revision:5,candidate:{}},{action:'request_review',id:'a',revision:-1},{action:'request_review',id:'a',revision:5,scores:{planning:4}}])assert.equal(decodeWrite(bad),null);
  const server=readFileSync(new URL('../lib/detroid/server.ts',import.meta.url),'utf8');
  assert.match(server,/await service\.resume\(actor,id\);[\s\S]*evidenceCandidate\(scenario,attempt/);assert.match(server,/submit_detroid_review/);

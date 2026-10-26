@@ -25,13 +25,13 @@ export async function personalDetroidSession(){
  });
  /** B2 (a): send a finished attempt to the existing practice review queue. Authorization runs through
   * the service first; the candidate is rebuilt here from the stored commands, never from the client. */
- async function requestReview(id:string,revision:number){
+ async function requestReview(id:string,revision:number,closing:string){
   await service.resume(actor,id);
   const attempt=await repository.read(id);if(!attempt)throw Error('NOT_FOUND');
   if(attempt.revision!==revision)throw Error('REVISION_CONFLICT');
   const scenario=playableCase(attempt.scenarioId,attempt.scenarioVersion);if(!scenario)throw Error('SCENARIO_UNAVAILABLE');
   const candidate=evidenceCandidate(scenario,attempt,new Date().toISOString());
-  const {error}=await admin.rpc('submit_detroid_review',{p_actor:actor.id,p_request:randomUUID(),p_candidate:candidate,p_draft:draftForReview(scenario,candidate)});
+  const {error}=await admin.rpc('submit_detroid_review',{p_actor:actor.id,p_request:randomUUID(),p_candidate:candidate,p_draft:draftForReview(scenario,candidate,closing)});
   if(error)throw Error(error.code==='42501'?'FORBIDDEN':error.message==='STALE_CANDIDATE'?'REVISION_CONFLICT':'REVIEW_UNAVAILABLE');
   return {state:'pending_human_review' as const};
  }
