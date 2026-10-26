@@ -1,6 +1,14 @@
 # Detroid · entrega técnica del 26 octubre 2026
 
-## Corte vigente · recuperación de intentos personales, bloque 19
+## Corte vigente · núcleo candidato de comparación, bloque 20
+
+Base: 303d2952bed830ac377823eca03838ff1739c68a. Se prepararon saved-comparison.ts y ocho escenarios de prueba, sin enlazarlos al servicio/API/UI. Comparación pura por replay de dos intentos distintos y terminados del mismo escenario/versionado, alineando por nodo y conservando secuencias, ayuda y justificaciones. Repetir el caso no genera evidencia independiente. La autenticación, política, propiedad personal de ambos y comprobación de revisiones deben implementarse en el futuro servicio; el módulo no es un límite de autorización.
+
+**Pruebas, TypeScript y build del candidato: NOT RUN.** El ejecutor se desconectó y luego confirmó que no existe un entorno utilizable; el contexto lo marca unavailable. GitHub permanece accesible. Los resultados 148/148 y 225/225 siguientes son del bloque 19, no del candidato nuevo. Contrato, límites, ocho escenarios preparados y comandos pendientes en [COMPARISON-CANDIDATE-20261026.md](./COMPARISON-CANDIDATE-20261026.md).
+
+**Avance base conservado: 27%; ampliado N/D.** Sin incremento por código no validado. No se alteraron archivos de ejecución existentes, SQL, API/UI, flags, producción ni despliegue. Pendiente recuperar un entorno, ejecutar las pruebas y completar autorización/presentación antes de conectar el flujo.
+
+## Corte anterior validado · recuperación de intentos personales, bloque 19
 
 Base de código: 84fdce56700558583a153a0c0571127f96f80b67, PR #262. Alcance base D1–D14: **27% estimado**; ampliado: **N/D**. D2/D8 parciales: se puede buscar y abrir un intento personal guardado sin conservar su URL. Ningún D/epic completo. Sin despliegue ni habilitación para usuarios.
 

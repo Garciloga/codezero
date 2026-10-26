@@ -26,6 +26,8 @@
 
 | 19 · Recuperación de intentos personales | 27% base estimado; ampliado N/D | Índice privado con metadatos propios, diez por página, orden estable por creación/ID y reanudación mediante nueva autorización. ES/EN/PT/FR, error distinto de lista vacía y versiones no disponibles sin enlace. Se invalida el guardado en vuelo al perder acceso. SQL DRAFT; pruebas y límites en VALIDATION-20261026.md. |
 
+| 20 · Núcleo candidato de comparación | 27% base conservado; ampliado N/D | Proyección pura y ocho escenarios preparados para comparar intentos terminados del mismo caso/versionado. No conectados a API/UI; pruebas, TypeScript y build NOT RUN por entorno no utilizable. No suma avance hasta validación. Ver COMPARISON-CANDIDATE-20261026.md. |
+
 Integración concurrente preservada: lector canónico parcial B1 de 0a8b552, sin conexión a la sala de análisis ni implementación completa del epic. Tras incorporarlo, TypeScript PASS y suite conjunta **61/61 PASS** (52 anteriores + 9 del lector). El porcentaje ampliado sigue N/D hasta descomponer B0.
 
 El fallo histórico de captura de tsc --showConfig se superó con experimental.useTypeScriptCli=false, opción documentada para usar la API de TypeScript 5.9. No se deshabilitaron comprobaciones ni se ignoraron errores. La fuente canónica y los niveles se conservan. Detalle de comandos, build, límites y siguientes gates en [VALIDATION-20261026.md](./VALIDATION-20261026.md) y [B0-RECONCILIATION-20261026.md](./B0-RECONCILIATION-20261026.md).
