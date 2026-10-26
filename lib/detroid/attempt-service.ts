@@ -1,3 +1,4 @@
+import {feedbackCursor,type AcademicFeedback} from './academic-feedback.ts';
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
 import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
@@ -26,6 +27,7 @@ export interface Dependencies {
  /** Trusted correspondence only; no mapping means no evidence proposal. */
  evidenceMapping?(id:string,version:number):Promise<EvidenceMapping|null>;
  submitEvidence?(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>;
+ readFeedback?(actor:Actor,attempt:Attempt,before:string|null):Promise<AcademicFeedback|null>;
  readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
 }
 export function attemptService(deps:Dependencies){
@@ -89,6 +91,14 @@ export function attemptService(deps:Dependencies){
    const mapping=await deps.evidenceMapping?.(attempt.scenarioId,attempt.scenarioVersion);
    if(!mapping)throw Error('EVIDENCE_MAPPING_UNAVAILABLE');
    return proposeDecisionEvidence(attempt,scenario,mapping);
+  },
+  async feedback(actor:Actor,id:string,before:string|null=null){
+   const {attempt,scenario}=await load(actor,id);
+   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
+   if(before!==null&&!feedbackCursor(before))throw Error('INVALID_FEEDBACK_CURSOR');
+   if(!deps.readFeedback)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   return {id:attempt.id,revision:attempt.revision,feedback:await deps.readFeedback(actor,attempt,before)};
   },
   async submission(actor:Actor,id:string){
    const {attempt,scenario}=await load(actor,id);

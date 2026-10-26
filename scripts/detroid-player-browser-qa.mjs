@@ -15,24 +15,24 @@ import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {detroidCopy} from '../lib/localization/detroid.ts';
 const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
 const {presentJourney}=loadTs('lib/detroid/presentation-server.ts');
-const {supabaseAcademicEvidence,supabaseAcademicEvidenceReader}=loadTs('lib/detroid/supabase-academic-evidence.ts');
+const {supabaseAcademicEvidence,supabaseAcademicEvidenceReader,supabaseAcademicFeedbackReader}=loadTs('lib/detroid/supabase-academic-evidence.ts');
 const root=resolve(import.meta.dirname,'..'),folder=await mkdtemp(join(tmpdir(),'detroid-player-qa-'));
 const db=await academicDatabase(),actor={id:owner,active:true};
 let browser,activePage,signed=true,locale='es',drop=false,dropExplore=false,dropEvidence=false;const requests=[],errors=[];let checks=0;
 const check=(condition,message)=>{if(!condition)throw Error(message);checks++;};
 try{
  const client={async rpc(name,args){
-  const queries={detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]],read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]]};
+  const queries={read_detroid_case_feedback:['select public.read_detroid_case_feedback($1,$2,$3,$4) result',[args.p_actor,args.p_attempt,args.p_before_at,args.p_before_id]],detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]],read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]]};
   try{const [sql,values]=queries[name];return {data:(await db.query(sql,values)).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code}};}
  }};
- const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true,submitEvidence:supabaseAcademicEvidence(client),readEvidence:supabaseAcademicEvidenceReader(client)});
+ const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true,submitEvidence:supabaseAcademicEvidence(client),readEvidence:supabaseAcademicEvidenceReader(client),readFeedback:supabaseAcademicFeedbackReader(client)});
  const handlers=loadTs('app/api/detroid/route.ts',{
   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
- for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts']]){
+ for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts'],['feedback','app/components/detroid-feedback.tsx'],['feedback-records','app/components/detroid-feedback-records.tsx'],['feedback-contract','lib/detroid/academic-feedback.ts']]){
   let source=await readFile(join(root,path),'utf8');
-  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'");
+  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'").replace("'./detroid-feedback'","'./feedback.cjs'").replace("'./detroid-feedback-records'","'./feedback-records.cjs'").replace("'./academic-feedback.ts'","'./feedback-contract.cjs'");
   await writeFile(join(folder,name+'.cjs'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText);
  }
  await writeFile(join(folder,'entry.cjs'),`const React=require('react');const {createRoot}=require('react-dom/client');const Player=require('./player.cjs').default;createRoot(document.getElementById('root')).render(React.createElement(Player,window.fixture));`);
@@ -117,6 +117,9 @@ try{
  await db.query('select public.review_training_practice($1,$2,$3,$4,$5,$6,$7,$8,$9)',[reviewer,otherRequest,{diagnosis:3,planning:3,communication:3},'La propuesta distingue hechos y riesgos y acuerda responsables y comprobaciones suficientes para una revisión humana.',[],null,'independent',null,'approve']);
  await page.getByRole('button',{name:c.refresh,exact:true}).click();await expect(page.getByText(c.reviewed,{exact:true})).toBeVisible();checks++;
  await expect(page.getByText(c.notApproval,{exact:true})).toBeVisible();checks++;
+ await page.getByRole('button',{name:t.feedback.load,exact:true}).click();
+ await expect(page.getByText(t.feedback.current,{exact:true})).toBeVisible();checks++;
+ await expect(page.getByText('La propuesta distingue hechos y riesgos y acuerda responsables y comprobaciones suficientes para una revisión humana.',{exact:true})).toBeVisible();checks++;
  // A fresh case exercises an acknowledgment lost after PostgreSQL commits.
  const lostId='academic-lost';await service.start(actor,{id:lostId,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:1,company:'Caso de reintento'});
  for(const [i,[node,choice]]of [['request','promise'],['commitment','check'],['review','recover']].entries())await service.submit(actor,lostId,i,{requestId:'lost-'+i,node,choice,reason:'Reviso el alcance y sus riesgos antes de comprometerme.',confidence:70,assistance:'independent'});

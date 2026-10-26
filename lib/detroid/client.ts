@@ -1,7 +1,8 @@
 import type {Journey,ExplorationInput,debrief,explore} from './retrospective';
 import type {WriteRequest} from './http';
 import type {Locale} from '../localization/shared';
-import type {AcademicEvidenceInput,AcademicEvidenceStatus} from './academic-evidence';
+import type {AcademicEvidenceInput,AcademicEvidenceStatus,AcademicEvidenceReceipt} from './academic-evidence';
+import {feedbackCursor,validAcademicFeedback,type AcademicFeedback} from './academic-feedback.ts';
 import {validPracticeActions} from './practice-action-contract.ts';
 import {validAcademicReceipt} from './academic-receipt.ts';
 export type AttemptJourney=Journey&{id:string;revision:number;company:string};
@@ -80,4 +81,16 @@ export async function sendSubmission(id:string,revision:number,submission:Academ
  const own=status.receipt.submissionId===submission.requestId&&status.receipt.sourceRevision===revision;
  if(!conflict&&!own)throw new DetroidRequestError('retry');
  return {status,outcome:own&&conflict!=='REQUEST_CONFLICT'?'submitted' as const:'existing' as const};
+}
+
+export async function readFeedback(id:string,revision:number,receipt:AcademicEvidenceReceipt,before:string|null,signal?:AbortSignal,fetcher:Fetcher=fetch):Promise<AcademicFeedback>{
+ if(before!==null&&!feedbackCursor(before))throw new DetroidRequestError('invalid');
+ const params=new URLSearchParams({id,view:'feedback'});if(before!==null)params.set('before',before);
+ const response=await fetcher('/api/detroid?'+params,{cache:'no-store',credentials:'same-origin',signal});
+ await check(response);const value=await response.json();
+ if(!value||value.id!==id||!Number.isSafeInteger(value.revision))throw new DetroidRequestError('retry');
+ if(value.revision<revision)throw new DetroidRequestError('conflict');
+ const data=value.feedback;
+ if(!validAcademicFeedback(data,id)||data.submissionId!==receipt.submissionId||data.sourceRevision!==receipt.sourceRevision||data.sourceRevision>value.revision||data.nextCursor!==null&&data.nextCursor===before||receipt.reviewState==='reviewed'&&before===null&&!data.reviews.length)throw new DetroidRequestError('retry');
+ return data;
 }

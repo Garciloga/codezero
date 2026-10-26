@@ -1,4 +1,5 @@
 import 'server-only';
+import {feedbackCursor,validAcademicFeedback,type AcademicFeedback} from './academic-feedback.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Actor,Attempt} from './attempt-service';
 import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
@@ -31,6 +32,19 @@ export function supabaseAcademicEvidenceReader(client:Pick<SupabaseClient,'rpc'>
   if(error)throw Error(error.code==='42501'?'FORBIDDEN':'ACADEMIC_SUBMISSION_UNAVAILABLE');
   if(data===null)return null;
   if(!validAcademicReceipt(data,attempt.id)||data.sourceRevision>attempt.revision)throw Error('INVALID_ACADEMIC_RECEIPT');
+  return data;
+ };
+}
+
+export function supabaseAcademicFeedbackReader(client:Pick<SupabaseClient,'rpc'>){
+ return async(actor:Actor,attempt:Attempt,before:string|null):Promise<AcademicFeedback|null>=>{
+  if(!actor.active||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+  const cursor=before===null?null:feedbackCursor(before);
+  if(before!==null&&!cursor)throw Error('INVALID_FEEDBACK_CURSOR');
+  const {data,error}=await client.rpc('read_detroid_case_feedback',{p_actor:actor.id,p_attempt:attempt.id,p_before_at:cursor?.at??null,p_before_id:cursor?.id??null});
+  if(error)throw Error(error.code==='42501'?'FORBIDDEN':'ACADEMIC_SUBMISSION_UNAVAILABLE');
+  if(data===null)return null;
+  if(!validAcademicFeedback(data,attempt.id)||data.sourceRevision>attempt.revision||data.nextCursor!==null&&data.nextCursor===before)throw Error('INVALID_ACADEMIC_FEEDBACK');
   return data;
  };
 }

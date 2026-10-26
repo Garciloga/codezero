@@ -1,3 +1,4 @@
+import {feedbackCursor} from '../../../lib/detroid/academic-feedback';
 import {detroidEnabled,personalDetroidSession} from '../../../lib/detroid/server';
 import {attemptId,decodeWrite,privateJson,failure} from '../../../lib/detroid/http';
 import {FIRST_CHAPTER} from '../../../lib/detroid/campaign';
@@ -13,10 +14,12 @@ export async function GET(req:Request){
  try{
   const session=await personalDetroidSession();if(!session)return privateJson({error:'UNAUTHENTICATED'},401);
   const params=new URL(req.url).searchParams,id=params.get('id'),view=params.get('view')??'resume',locale=params.get('locale')??'es';
-  if(!attemptId(id)||!validLocale(locale)||params.getAll('id').length!==1||params.getAll('view').length>1||params.getAll('locale').length>1||[...params.keys()].some(key=>!['id','view','locale'].includes(key))||!['resume','journey','history','debrief','submission'].includes(view))return privateJson({error:'INVALID_REQUEST'},400);
+  if(!attemptId(id)||!validLocale(locale)||params.getAll('id').length!==1||params.getAll('view').length>1||params.getAll('locale').length>1||[...params.keys()].some(key=>!(view==='feedback'?['id','view','locale','before']:['id','view','locale']).includes(key))||!['resume','journey','history','debrief','submission','feedback'].includes(view))return privateJson({error:'INVALID_REQUEST'},400);
+  if(view==='feedback'&&(params.getAll('before').length>1||params.has('before')&&!feedbackCursor(params.get('before'))))return privateJson({error:'INVALID_REQUEST'},400);
   const {service,actor}=session;
   if(view==='journey')return privateJson(presentJourney(await service.journey(actor,id),locale));
   if(view==='debrief')return privateJson(presentDebrief(await service.debrief(actor,id),locale));
+  if(view==='feedback')return privateJson(await service.feedback(actor,id,params.get('before')));
   if(view==='submission')return privateJson(await service.submission(actor,id));
   return privateJson(await service[view as 'resume'|'history'](actor,id));
  }catch(error){return failure(error);}
