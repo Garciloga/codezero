@@ -7,10 +7,7 @@ export const COMPETENCY_CONTRACT_VERSION = 1 as const;
  * identity, live membership and permission on every request; this is not RLS.
  * Keep original evidence and the existing rubric calculation unchanged.
  */
-export function canonicalCompetencyView(
-  evidence: CompetencyEvidence[], scope: EvidenceScope,
-  profile: JobProfile | null, now = new Date(),
-) {
+export function scopedCompetencyEvidence(evidence: CompetencyEvidence[], scope: EvidenceScope, now = new Date()) {
   if (!scope.userId.trim() || (scope.organizationId !== null && !scope.organizationId.trim())) throw Error('INVALID_EVIDENCE_SCOPE');
   if (!Number.isFinite(now.getTime())) throw Error('INVALID_READ_TIME');
   const scoped = evidence.filter(e => e.user_id === scope.userId && e.organization_id === scope.organizationId);
@@ -22,7 +19,14 @@ export function canonicalCompetencyView(
     if (previous && JSON.stringify(previous) !== JSON.stringify(e)) throw Error('CONFLICTING_EVIDENCE_ID');
     byId.set(e.id, e);
   }
-  const eligible = [...byId.values()].filter(e => Number.isFinite(Date.parse(e.observed_at)) && Date.parse(e.observed_at) <= now.getTime());
+  return [...byId.values()].filter(e => Number.isFinite(Date.parse(e.observed_at)) && Date.parse(e.observed_at) <= now.getTime());
+}
+
+export function canonicalCompetencyView(
+  evidence: CompetencyEvidence[], scope: EvidenceScope,
+  profile: JobProfile | null, now = new Date(),
+) {
+  const eligible = scopedCompetencyEvidence(evidence, scope, now);
   const legacy = competencyProfile(eligible, profile, now);
   return {
     contractVersion: COMPETENCY_CONTRACT_VERSION,

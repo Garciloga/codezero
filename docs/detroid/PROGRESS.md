@@ -12,6 +12,7 @@
 | 8 · Continuidad, idiomas y accesibilidad | 16% | Confirmación tras readback, reintento idéntico ante respuesta perdida, conflictos entre pestañas sin sobrescribir historial, borrador retenido y retirada de datos al perder acceso. Interfaz/escenas ES/EN/PT/FR; narrativa futura solo en servidor. 48/48 pruebas Detroid, 14/14 regresiones y 152 comprobaciones Chromium contra handlers/servicio/PGlite con identidad simulada. |
 | 9 · Sala de análisis | 18% | Después del cierre: indicadores antes/después, efectos diferidos y decisión causal, ayudas utilizadas y revisión requerida. Debrief localizado en servidor; comprobación de revisión original antes de mostrar resultados. |
 | 10 · Exploración y comparación | 20% | Seleccionar punto de partida, probar otra decisión, recorrer la alternativa y comparar finales simulados. Sin escrituras ni evidencia independiente; preview sin consecuencias futuras, reintento exacto, conflictos y retirada de datos al perder acceso. Suite final 52/52 y 186 comprobaciones Chromium. |
+| 11 · Lectura canónica en servidor B1 parcial | 20% base conservado; ampliado N/D | trainingPerson entrega vista y resumen con contexto/perfil/fecha comunes; membresía/organización activas, deduplicación y errores sin falso cero. 21/21 pruebas focales con transporte simulado; no RLS/Auth remoto ni build/typecheck nuevos. B0 focal contrastado con main; reconciliación completa pendiente. Ver B1-SERVER-READER-20261026.md. |
 
 Integración concurrente preservada: lector canónico parcial B1 de 0a8b552, sin conexión a la sala de análisis ni implementación completa del epic. Tras incorporarlo, TypeScript PASS y suite conjunta **61/61 PASS** (52 anteriores + 9 del lector). El porcentaje ampliado sigue N/D hasta descomponer B0.
 
@@ -42,3 +43,4 @@ Persistencia: contrato AttemptRepository con INSERT IF ABSENT y compareAndSwap; 
 Verificación: node --test tests/detroid-*.test.mjs, **19/19 PASS** (13 anteriores y seis nuevas). Incluye reanudación desde nueva instancia de servicio sobre el mismo repositorio, carrera entre dos decisiones, idempotencia, revocación, acceso cruzado y renombrado. No se ejecutó build/typecheck completo, SQL ni navegador. Instalación de dependencia para pruebas PostgreSQL local bloqueada por HTTP 403 del registro npm.
 
 **Estimación global actual: 5% (+2 puntos frente a 3%)**. D2 avanzó parcialmente; ningún bloque D1–D14 completo. El 3% anterior es histórico. Pendiente: adaptadores de persistencia/identidad, transacciones y pruebas reales SQL, endpoints y árbol visual. Sin despliegue.
+
