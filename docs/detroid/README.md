@@ -193,5 +193,77 @@ La exploración alternativa posterior a una evaluación debe identificarse como 
 - [ ] Datos ficticios del boceto nunca se presentan como resultados reales.
 - [ ] Revisión visual escritorio/móvil y accesibilidad realizada antes de declarar diseño terminado.
 
+## Campaña extensa por etapas y empresa personalizable · ampliación aprobada
+### Dimensión y ritmo
+Objetivo editorial inicial sujeto a validación de uso: ocho etapas, tres capítulos por etapa (24 capítulos), sesiones de 20–35 minutos y 8–14 horas de recorrido principal. Entre 120 y 192 decisiones significativas por recorrido, con cientos de nodos totales al incluir alternativas, investigaciones, consecuencias y finales. Estas cifras son metas de diseño, no contenido ya creado ni duración garantizada.
+Permitir completar a lo largo de varias semanas según ritmo, guardar en cada decisión y continuar en otro dispositivo. Extender por profundidad del trabajo, no por esperas artificiales, clics repetitivos ni obligación de recorrer todas las alternativas.
+Cada etapa entrega retroalimentación, actualización del perfil y siguiente paso. El usuario obtiene valor antes de terminar la campaña.
+
+### Ocho etapas, tres capítulos cada una
+| Etapa | Propósito | Evidencia |
+| --- | --- | --- |
+| 1. Comprender | Información incompleta, actores y objetivos | Preguntas, investigación y comprensión |
+| 2. Diagnosticar | Síntomas e hipótesis alternativas | Análisis y comprobación |
+| 3. Priorizar | Solicitudes y recursos limitados | Impacto, criterio y organización |
+| 4. Ejecutar | Solución y entregable | Aplicación, calidad y autonomía |
+| 5. Coordinar | Dependencias, desacuerdos y compromisos | Comunicación, negociación y colaboración |
+| 6. Afrontar consecuencias | Impactos de elecciones anteriores | Recuperación, responsabilidad y adaptación |
+| 7. Explorar otros puestos | Casos puente entre especialidades | Competencias transferibles y brechas específicas |
+| 8. Integrar y demostrar | Proyecto final y caso nuevo | Consistencia y transferencia |
+
+### Historia persistente y ramificación
+Una empresa simulada conserva clientes, proyectos, actores, recursos y objetivos entre capítulos. Una promesa sin consultar capacidad puede producir sobrecarga más adelante y requerir renegociación; documentar una causa puede facilitar una solución futura.
+Modelar consecuencias inmediatas, acumuladas y diferidas con enlaces causales visibles. Permitir ramificaciones y convergencias conservando diferencias de presupuesto, confianza, información, capacidad y compromisos. No crear copias exponenciales de capítulos ni borrar estado al converger.
+Registrar causas de cada transición y mantener replay determinista bajo versiones inmutables. Los eventos pendientes se aplican una sola vez al alcanzar su condición, incluso tras recarga/reanudación.
+Mezclar investigación, interpretación de métricas, priorización, conversación, construcción de entregables, decisiones con incertidumbre, recuperación y reflexión. Entregables complejos requieren rúbrica y revisión; no aprobarlos solo por elegir una opción.
+
+### Visor extenso
+Tres niveles: campaña completa (etapas/conexiones/finales), capítulo (decisiones e investigación) y decisión (contexto/razonamiento/impacto).
+Añadir minimapa, ubicación actual, filtros por competencia/puesto/intento/fecha, indicadores de recuperación y relaciones entre capítulos. Conservar la dirección visual aprobada.
+Mostrar por separado avance de campaña, alternativas exploradas y competencias demostradas. El 100% explorado no certifica dominio.
+Durante evaluación ocultar soluciones y consecuencias futuras también en las respuestas del servidor, no solo visualmente. Al finalizar, abrir únicamente alternativas permitidas.
+Para cientos de nodos: carga progresiva por capítulo, renderizado de elementos visibles, agrupación por nivel de zoom y alternativa textual accesible. Verificar rendimiento con el tamaño objetivo y dispositivos móviles.
+
+### Analítica longitudinal
+Observar investigación utilizada, discriminación entre síntomas/causas, priorización, reconocimiento de costes/riesgos, ayudas, recuperación y transferencia a contextos nuevos.
+Permitir alternar mapas entre nivel, evolución, autonomía, suficiencia de evidencia y refuerzo. Toda conclusión enlaza ejemplos y fechas.
+No interpretar rapidez como capacidad: conservar tiempos solo con finalidad definida y sin penalizar pausas o necesidades de accesibilidad.
+Núcleo compartido más capítulos especializados para todas las familias. Una decisión abre una hipótesis; recomendar exploraciones solo con cobertura suficiente y separando interés declarado.
+
+### Modos
+Aprendizaje: ayuda, experimentación, explicaciones y nuevos intentos identificados.
+Demostración: caso nuevo, ayudas registradas y primer recorrido preservado para revisión.
+Ambos alimentan historial diferenciados. Al finalizar etapa, resumen para usuario individual o líder autorizado: cambio observado, evidencia, apoyo y seguimiento.
+
+### Nombre de la empresa simulada
+Requisito del propietario: la empresa contratante o el usuario individual puede nombrar la empresa que analiza para aumentar inmersión y sensación de control.
+- Individual: propietario de la campaña define y edita su nombre.
+- Equipo: administrador o líder con permiso explícito de configuración define el nombre compartido de la campaña; participantes sin ese permiso no lo cambian.
+- Nombre sugerido inicial, edición opcional al comenzar y desde configuración. Aplicarlo a cabecera, casos, comunicaciones ficticias, entregables y reportes de esa campaña.
+- Mostrar una etiqueta discreta “Empresa simulada” para distinguir el entorno ficticio de la organización contratante y de acciones reales.
+- Personalizar el nombre no modifica membresías, razón social, facturación ni datos de organizaciones reales.
+- La sensación de control se apoya en decisiones que realmente alteran recursos, prioridades y consecuencias simuladas; no inventar cambios en sistemas externos.
+- Persistir nombre por campaña/contexto y registrar cambios; snapshots históricos conservan el nombre mostrado al emitir entregables. Renombrar no reinicia progreso ni altera puntuaciones.
+- Validar en servidor texto de 1–80 caracteres tras trim, soportar acentos, rechazar controles y representar como texto escapado. No usarlo como HTML, instrucción ejecutable, clave de autorización ni identificador técnico.
+- Evitar nombres personales obligatorios y datos confidenciales en la configuración. No exigir nombre legal.
+- Usar una variable de plantilla de nombre, nunca búsqueda/reemplazo global; comprobar consistencia en idiomas y evitar filtración entre campañas.
+Extensión futura opcional: sector y objetivos configurables, con versionado del escenario si alteran dificultad; no asumir su implementación por habilitar el nombre.
+
+### Lotes y aceptación ampliada
+D1 incluye arquitectura editorial de 24 capítulos, estados persistentes y plantilla de empresa; D2 incorpora eventos diferidos y checkpoints; D3 incorpora zoom semántico/minimapa; D4 analítica longitudinal; D5 casos puente; D6 cierres de etapa; D7 rendimiento, permisos y validación de duración.
+Validar primero una etapa completa con toda la profundidad, sin reducir el alcance final aprobado.
+- [ ] Inventario de ocho etapas/24 capítulos con competencias, nodos, decisiones, entregables y finales por versión.
+- [ ] Duración observada en piloto documentada frente a metas; sin tiempos artificiales.
+- [ ] Consecuencia entre capítulos y convergencia preservan estado y causa.
+- [ ] Guardado/reanudación multidispositivo no duplica eventos ni pierde decisiones.
+- [ ] Modos aprendizaje/demostración no confunden práctica con evidencia independiente.
+- [ ] Avance, exploración y dominio aparecen separados.
+- [ ] Visor probado con cientos de nodos y anchos móviles definidos.
+- [ ] Nombre individual y compartido persiste y se refleja en todas las plantillas previstas.
+- [ ] Renombrar preserva progreso/historial y no cambia organización real.
+- [ ] Permisos de configuración, aislamiento entre campañas, acentos, entradas vacías y escape de HTML verificados.
+- [ ] Notificación de cierre llega únicamente al destinatario autorizado.
+- [ ] Resultados y contenido ficticios identificados; no se declara funcionalidad disponible antes de validación y despliegue.
+
 ## Estado de este PR
 Solo alcance y criterios registrados. Desarrollo funcional, pruebas de ejecución y despliegue pendientes. Mantener como borrador y separado de la zona de abordaje hasta completar controles.
