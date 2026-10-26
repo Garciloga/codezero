@@ -37,13 +37,22 @@ try{
  }
  let checks=0;
  const check=(condition,message)=>{if(!condition)throw Error(message);checks++;};
- for(const width of [320,360,390,412,1280])for(const theme of ['light','dark']){
+ for(const width of [320,360,390,412,480,960,1440])for(const theme of ['light','dark']){
   await page.setViewportSize({width,height:900});await openFixture('complete');
   await page.getByRole('heading',{name:'Mi recorrido'}).waitFor();
   await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflow at '+width+'/'+theme);
   const view=page.locator('.detroid-viewport');
   check(await view.evaluate(element=>element.scrollWidth>element.clientWidth)||width===1280,'Journey scroll stays inside viewport');
+  const overview=page.locator('.detroid-overview');
+  check(await overview.getByRole('button').count()===4,'Overview contains authorized nodes only');
+  await overview.getByRole('button').first().click();
+  check(await page.locator('.detroid-path button').first().evaluate(element=>element===document.activeElement),'Overview focuses corresponding node');
+  await page.keyboard.press('End');
+  check(await page.locator('.detroid-path button').last().evaluate(element=>element===document.activeElement),'End focuses last known node');
+  await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');
+  check(await page.locator('.detroid-path button').nth(1).evaluate(element=>element===document.activeElement),'Arrow navigation updates focus');
+  check(await page.locator('.detroid-detail').evaluate(detail=>{const view=document.querySelector('.detroid-viewport');return innerWidth>=960?detail.getBoundingClientRect().left>view.getBoundingClientRect().left:detail.getBoundingClientRect().top>=view.getBoundingClientRect().bottom;}),'Responsive details placement');
   await page.getByRole('button',{name:'Acercar',exact:true}).click();
   check((await page.locator('output').textContent())==='125%','Zoom updates');
   await page.getByRole('button',{name:'Alejar',exact:true}).click();
@@ -60,10 +69,13 @@ try{
  await openFixture('active');await page.getByRole('heading',{name:'Mi recorrido'}).waitFor();
  check((await page.locator('.detroid-path li').count())===2,'Active journey contains only known nodes');
  check(!(await page.locator('body').textContent()).includes('Llegó la revisión'),'Future scene stays absent');
+ check(await page.locator('.detroid-overview button').count()===2,'Overview excludes future nodes');
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:join(folder,'mobile.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:900});await openFixture('complete');await page.getByRole('heading',{name:'Mi recorrido'}).waitFor();
+ await page.screenshot({path:join(folder,'desktop.png'),fullPage:true});
  check(errors.length===0,'Browser runtime errors: '+errors.join(', '));
- console.log(JSON.stringify({status:'PASS',checks,viewports:[320,360,390,412,1280],themes:['light','dark'],fixture:'isolated component; simulated data',artifacts:folder}));
+ console.log(JSON.stringify({status:'PASS',checks,viewports:[320,360,390,412,480,960,1440],themes:['light','dark'],fixture:'isolated component; simulated data',artifacts:folder}));
 }catch(error){console.error('Detroid journey QA failed. Artifacts: '+folder);throw error;}
 finally{await browser?.close();if(process.env.DETROID_QA_CLEAN==='1')await rm(folder,{recursive:true,force:true});}
