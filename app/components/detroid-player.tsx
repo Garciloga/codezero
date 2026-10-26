@@ -12,7 +12,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
  const [choice,setChoice]=useState(''),[reason,setReason]=useState(''),[confidence,setConfidence]=useState('50'),[assistance,setAssistance]=useState<'independent'|'guided'>('independent');
  const [pending,setPending]=useState<WriteRequest|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null),[confirmed,setConfirmed]=useState(false);
- const [needsReload,setNeedsReload]=useState(false);
+ const [needsReload,setNeedsReload]=useState(false),[scenario,setScenario]=useState<keyof DetroidCopy['cases']>('account-in-risk');
  const flight=useRef(false),controller=useRef<AbortController|null>(null),form=useRef<HTMLFormElement>(null),completeHeading=useRef<HTMLHeadingElement>(null),prefix=useId();
  useEffect(()=>()=>{const active=controller.current;controller.current=null;active?.abort();},[]);
  const blocked=busy||pending!==null||needsReload||problem==='access';
@@ -38,7 +38,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
   }finally{clearTimeout(timer);if(controller.current===abort){setBusy(false);flight.current=false;}}
  }
  function send(input:WriteRequest){if(flight.current)return;setPending(input);void run(input);}
- function start(event:FormEvent){event.preventDefault();send({action:'start',id:crypto.randomUUID(),company});}
+ function start(event:FormEvent){event.preventDefault();send({action:'start',id:crypto.randomUUID(),company,scenario});}
  function submit(event:FormEvent){
   event.preventDefault();if(!attempt)return;
   send({action:'submit',id:attempt.id,revision:attempt.revision,command:{requestId:crypto.randomUUID(),node:attempt.current,choice,reason,confidence:Number(confidence),assistance}});
@@ -46,12 +46,12 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
  const message=problem==='retry'?t.retryNotice:problem==='conflict'?t.conflict:problem==='access'?t.access:problem==='invalid'?t.invalid:null;
  if(problem==='access')return <section className="detroid-player"><p role="alert">{t.access}</p><a href="/login">{t.login}</a></section>;
  return <section className="detroid-player" lang={locale} aria-busy={busy}>
-  <header><h1>{t.heading}</h1><p>{t.intro}</p></header>
+  <header><h1>{attempt&&attempt.scenario in t.cases?t.cases[attempt.scenario as keyof DetroidCopy['cases']]:t.heading}</h1><p>{t.intro}</p></header>
   <p role="status" aria-live="polite">{busy?t.saving:confirmed?t.saved:''}</p>
   {message&&<p role="alert">{message}</p>}
   {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{t.retry}</button>}
   {needsReload&&attempt&&!busy&&<button type="button" onClick={()=>void run(null)}>{t.reload}</button>}
-  {!attempt?<form onSubmit={start}><fieldset disabled={blocked}><legend>{t.start}</legend><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.start}</button></fieldset></form>:<>
+  {!attempt?<form onSubmit={start}><fieldset disabled={blocked}><legend>{t.start}</legend><label htmlFor={prefix+'-case'}>{t.caseChoice}</label><select id={prefix+'-case'} value={scenario} onChange={event=>setScenario(event.target.value as keyof DetroidCopy['cases'])}>{(Object.keys(t.cases) as (keyof DetroidCopy['cases'])[]).map(id=><option key={id} value={id}>{t.cases[id]}</option>)}</select><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.start}</button></fieldset></form>:<>
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>

@@ -58,3 +58,6 @@ export const RENEWAL_CASE: Scenario = {
     {id:'close',title:'Cierre: explica los acuerdos, el riesgo que aceptaste y cómo comprobarás la adopción. Requiere revisión.',terminal:true,choices:[]},
   ],
 };
+/** Cases a person can start from /detroid. Adding one here requires its rubric and translations. */
+export const PLAYABLE_CASES=[FIRST_CHAPTER,RENEWAL_CASE] as const;
+export const playableCase=(id:unknown,version?:number)=>PLAYABLE_CASES.find(s=>s.id===id&&(version===undefined||s.version===version))??null;

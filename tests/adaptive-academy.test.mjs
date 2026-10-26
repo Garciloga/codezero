@@ -91,7 +91,7 @@ test('server sources: only live assignments of the active organization link cour
  assert.deepEqual(s.inProgress,['course:a:v2']);assert.deepEqual(s.completed,[]);
  assert.deepEqual(s.goals.map(g=>[g.key,g.activity]),[['planning','course:a:v2'],['data',undefined]]);
  const personal=assembleSources({userId:'u',organizationId:null,detroid:true,courses:[course('a')],assignments:[{course_id:'c-a',competency:'planning',organization_id:'org',revoked_at:null}],reads:[],plans:[]});
- assert.deepEqual(personal.links.map(l=>l.activityKey),['detroid:account-in-risk:v1']);
+ assert.deepEqual(personal.links.map(l=>l.activityKey),['detroid:account-in-risk:v1','detroid:renewal-scope:v1']);
 });
 test('/inicio wires B3 behind its own flag without replacing existing widgets',()=>{
  const page=readFileSync(new URL('../app/inicio/page.tsx',import.meta.url),'utf8'),server=readFileSync(new URL('../lib/adaptive-academy-server.ts',import.meta.url),'utf8');

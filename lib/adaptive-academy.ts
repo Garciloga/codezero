@@ -139,8 +139,9 @@ export function assembleSources(input:{userId:string;organizationId:string|null;
   const read=new Set(input.reads.filter(r=>r.version_id===c.versionId).map(r=>r.module_index+':'+r.lesson_index)).size;
   if(c.lessons>0&&read>=c.lessons)completed.push(key);else if(read>0)inProgress.push(key);
  }
- // Only the case /detroid can start today is linked; renewal-scope is engine-ready but not yet playable in the page.
- if(input.detroid){links.push(DETROID_ACTIVITY_LINKS[0]);catalog.push({activityKey:DETROID_ACTIVITY_LINKS[0].activityKey,title:'Una cuenta en riesgo',href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}
+ // Both CS→AM cases can be started from /detroid; titles stay Spanish here and are localized by the page.
+ if(input.detroid){const titles:Record<string,string>={'detroid:account-in-risk:v1':'Una cuenta en riesgo','detroid:renewal-scope:v1':'Una renovación con baja adopción'};
+  for(const l of DETROID_ACTIVITY_LINKS){links.push(l);catalog.push({activityKey:l.activityKey,title:titles[l.activityKey],href:'/detroid',state:'published',entitled:true,authorized:true,locales:['es','en','pt','fr']});}}
  const goals:Goal[]=[];
  for(const p of [...input.plans].sort((a,b)=>a.id.localeCompare(b.id))){
   if(p.user_id!==input.userId||p.organization_id!==input.organizationId||p.state!=='accepted'||!Array.isArray(p.goals))continue;

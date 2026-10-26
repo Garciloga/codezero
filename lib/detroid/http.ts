@@ -11,13 +11,13 @@ function command(value:unknown):value is Command{
   &&['independent','guided'].includes(String(value.assistance));
 }
 export type WriteRequest=
- |{action:'start';id:string;company:string}
+ |{action:'start';id:string;company:string;scenario?:string}
  |{action:'submit';id:string;revision:number;command:Command}
  |{action:'rename';id:string;revision:number;company:string}
  |{action:'explore';id:string;forkSequence:number;commands:Command[]};
 export function decodeWrite(value:unknown):WriteRequest|null{
  if(!object(value)||!attemptId(value.id))return null;
- if(value.action==='start'&&exact(value,['action','id','company'])&&typeof value.company==='string')return value as WriteRequest;
+ if(value.action==='start'&&(exact(value,['action','id','company'])||(exact(value,['action','id','company','scenario'])&&attemptId(value.scenario)))&&typeof value.company==='string')return value as WriteRequest;
  if(value.action==='explore'&&exact(value,['action','id','forkSequence','commands'])&&Number.isSafeInteger(value.forkSequence)&&Number(value.forkSequence)>0&&Array.isArray(value.commands)&&value.commands.length<=50&&value.commands.every(command))return value as WriteRequest;
  if(!Number.isSafeInteger(value.revision)||Number(value.revision)<0)return null;
  if(value.action==='submit'&&exact(value,['action','id','revision','command'])&&command(value.command))return value as WriteRequest;

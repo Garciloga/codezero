@@ -67,3 +67,29 @@ test('end to end: decision → provisional → review → profile → recommenda
  const after=competencyProfile([...prior,e1,e2],cs,new Date('2026-11-07T00:00:00Z')).competencies.find(c=>c.key==='planning');
  assert.equal(after.count,4);assert.equal(after.level,3);
 });
+
+import {decodeWrite} from '../lib/detroid/http.ts';
+import {playableCase,PLAYABLE_CASES} from '../lib/detroid/campaign.ts';
+import {journey} from '../lib/detroid/retrospective.ts';
+import {loadTs} from './helpers/load-typescript.mjs';
+import {detroidCopy} from '../lib/localization/detroid.ts';
+import {readFileSync} from 'node:fs';
+test('renewal-scope is startable only through the server registry',()=>{
+ assert.equal(decodeWrite({action:'start',id:'a',company:'X',scenario:'renewal-scope'}).scenario,'renewal-scope');
+ assert.equal(decodeWrite({action:'start',id:'a',company:'X',scenario:'../x'}),null);
+ assert.equal(decodeWrite({action:'start',id:'a',company:'X',scenario:'renewal-scope',version:9}),null);
+ assert.equal(playableCase('renewal-scope').id,'renewal-scope');assert.equal(playableCase('unknown'),null);assert.equal(playableCase('renewal-scope',2),null);
+ const route=readFileSync(new URL('../app/api/detroid/route.ts',import.meta.url),'utf8');
+ assert.match(route,/playableCase\(input\.scenario\)/);assert.doesNotMatch(route,/scenarioVersion:input/);
+ for(const s of PLAYABLE_CASES)assert.ok(RUBRICS.some(r=>r.scenarioId===s.id&&r.scenarioVersion===s.version),s.id);
+});
+test('every renewal-scope scene and choice is translated server-side; case names in four locales',()=>{
+ const {presentJourney}=loadTs('lib/detroid/presentation-server.ts');
+ const paths=[[cmd(1,'brief','pitch'),cmd(2,'meeting','discount'),cmd(3,'terms','full')],[cmd(1,'brief','evidence'),cmd(2,'meeting','defer'),cmd(3,'terms','conditional')],[cmd(1,'brief','evidence'),cmd(2,'meeting','plan')]];
+ for(const locale of ['en','pt','fr'])for(const p of paths)for(let i=0;i<=p.length;i++){
+  const view=presentJourney(journey(RENEWAL_CASE,p.slice(0,i)),locale);
+  for(const n of view.nodes){assert.ok(n.title&&!RENEWAL_CASE.nodes.some(x=>x.title===n.title),locale+n.id);}
+  for(const c of view.choices)assert.ok(!RENEWAL_CASE.nodes.flatMap(x=>x.choices).some(x=>x.label===c.label),locale+c.id);
+ }
+ for(const l of ['es','en','pt','fr'])assert.deepEqual(Object.keys(detroidCopy(l).cases),['account-in-risk','renewal-scope']);
+});

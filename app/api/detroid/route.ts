@@ -1,6 +1,6 @@
 import {detroidEnabled,personalDetroidSession} from '../../../lib/detroid/server';
 import {attemptId,decodeWrite,privateJson,failure} from '../../../lib/detroid/http';
-import {FIRST_CHAPTER} from '../../../lib/detroid/campaign';
+import {FIRST_CHAPTER,playableCase} from '../../../lib/detroid/campaign';
 import {boundedJson} from '../../../lib/bounded-json';
 import {trustedWorkspaceMutation} from '../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../lib/rate-limit';
@@ -30,7 +30,11 @@ export async function POST(req:Request){
   const input=decodeWrite(body);if(!input)return privateJson({error:'INVALID_REQUEST'},400);
   const {service,actor}=session;
   switch(input.action){
-   case 'start':return privateJson(await service.start(actor,{id:input.id,company:input.company,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:FIRST_CHAPTER.version}),201);
+   case 'start':{
+    // Only the server registry decides which case and version start; unknown ids are rejected.
+    const scenario=input.scenario===undefined?FIRST_CHAPTER:playableCase(input.scenario);if(!scenario)return privateJson({error:'INVALID_REQUEST'},400);
+    return privateJson(await service.start(actor,{id:input.id,company:input.company,organizationId:null,scenarioId:scenario.id,scenarioVersion:scenario.version}),201);
+   }
    case 'submit':return privateJson(await service.submit(actor,input.id,input.revision,input.command));
    case 'rename':return privateJson(await service.rename(actor,input.id,input.revision,input.company));
    case 'explore':return privateJson(await service.explore(actor,input.id,{forkSequence:input.forkSequence,commands:input.commands}));
