@@ -87,3 +87,13 @@ test('finite replay values cannot overflow into an invalid JSON metric differenc
  const high={...low,id:'right',commands:[command('start','high')]};
  assert.throws(()=>compareSavedAttempts(extreme,low,high),/COMPARISON_OVERFLOW/);
 });
+
+test('comparison explicitly retains each decision order and reports separate reason and confidence changes',()=>{
+ const changed=alternative.map(c=>({...c,confidence:25,reason:'Otra justificación con la misma ayuda declarada.'}));
+ const result=compareSavedAttempts(scenario,source('left'),source('right',changed));
+ assert.deepEqual(result.decisionOrder.left,original.map(c=>c.node));assert.deepEqual(result.decisionOrder.right,alternative.map(c=>c.node));
+ const row=result.decisions.find(r=>r.node==='commitment');
+ assert.equal(row.choiceChanged,false);assert.equal(row.assistanceChanged,false);assert.equal(row.reasonChanged,true);assert.equal(row.confidenceDifference,-40);
+ const oneSide=result.decisions.find(r=>r.node==='findings');assert.equal(oneSide.reasonChanged,null);assert.equal(oneSide.confidenceDifference,null);
+ for(const invalid of [null,{},source('x',original,{commands:null})])assert.throws(()=>compareSavedAttempts(scenario,invalid,source('right')),/INVALID_COMPARISON/);
+});

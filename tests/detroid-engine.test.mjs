@@ -48,3 +48,17 @@ test('replay never mutates scenario or input history',()=>{
  const state=replay(scenario,commands);state.metrics.trust=-999;
  assert.equal(JSON.stringify(scenario),before);assert.equal(JSON.stringify(commands),saved);assert.equal(replay(scenario,commands).metrics.trust,60);
 });
+
+test('validator handles maximum legal graph depth without recursive stack overflow',()=>{
+ const nodes=Array.from({length:5000},(_,i)=>({id:'n'+i,title:'Paso '+i,terminal:i===4999,choices:i===4999?[]:[{id:'next',label:'Continuar',next:'n'+(i+1),delta:{}}]}));
+ validateScenario({id:'deep',version:1,start:'n0',initial:{},nodes});
+ nodes[4998].choices[0].next='n0';assert.throws(()=>validateScenario({id:'deep',version:1,start:'n0',initial:{},nodes}),/SCENARIO_CYCLE/);
+});
+test('malformed replay inputs and over-complex editorial data fail with bounded domain errors',()=>{
+ for(const value of [null,{},'commands'])assert.throws(()=>replay(scenario,value),/INVALID_COMMANDS/);
+ assert.throws(()=>replay(scenario,[null]),/INVALID_COMMAND/);
+ const copy=structuredClone(scenario);copy.nodes[0].choices[0].later=Array(33).fill({at:'close',delta:{}});
+ assert.throws(()=>validateScenario(copy),/INVALID_EFFECT/);
+ copy.nodes[0].choices[0].later=[];copy.nodes[0].choices=Array.from({length:33},(_,i)=>({...copy.nodes[0].choices[0],id:'c'+i}));
+ assert.throws(()=>validateScenario(copy),/INVALID_NODE/);
+});
