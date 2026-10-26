@@ -2,6 +2,10 @@
 Fecha: 26 de octubre de 2026.
 Estado: alcance aprobado e implementación parcial en la rama detroid. Motor, servicio, recorrido, análisis, exploración, persistencia candidata, API personal sandbox y página/formulario en cuatro idiomas implementados. Estado y límites actuales en [PROGRESS.md](./PROGRESS.md); no disponible en producción.
 
+## Roadmap de integración transversal · 26 octubre 2026
+
+Plan técnico aprobado para incorporar sin duplicidades **G3 mapa universal de competencias, G2 Academia adaptativa, G6 pasaporte profesional, G13 gemelo digital de competencias y G17 laboratorio corporativo**. Contratos, lotes B0–B7, dependencias D1–D14, gates de QA y límites en [INTEGRATION-ROADMAP-20261026.md](./INTEGRATION-ROADMAP-20261026.md). **Solo planificación: no se declara desarrollo de los cinco epics ni despliegue.**
+
 ## Objetivo
 Conectar decisiones, consecuencias, evidencias, evolución de competencias, recomendaciones y seguimiento. Explorar desarrollo entre puestos, entre todos los puestos del catálogo, con Customer Success → Account Manager como caso inicial de validación, mediante prácticas observables y revisión humana. Marca pública: Garciloga. Nombre del PR: detroid.
 
