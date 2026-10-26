@@ -353,5 +353,76 @@ D8–D12 amplían D1–D7; completar una etapa de referencia de extremo a extrem
 - [ ] Ayuda/novedades/sitio público describen solo disponibilidad verificada.
 - [ ] Documentar código, pruebas y despliegue por separado; no publicar cifras ficticias de avance.
 
+## Widgets funcionales de Garciloga · incorporación aprobada
+Integrar en detroid un inicio configurable por cuenta, puesto y campaña. Cada widget debe explicar qué ocurre, por qué y qué acción permite realizar. Alcance documental; no implica widgets ya implementados.
+
+### Catálogo
+| Widget | Función | Audiencia |
+| --- | --- | --- |
+| Continuar mi historia | Capítulo, último compromiso y reanudación exacta | Todos |
+| Mi siguiente mejor acción | Hasta tres prioridades justificadas de práctica, investigación, entrega o revisión | Todos |
+| Miniárbol de decisiones | Recorrido reciente y acceso al árbol completo | Todos |
+| Estado de mi empresa simulada | Presupuesto, capacidad, confianza y objetivos del escenario | Todos |
+| Consecuencias por atender | Efectos conocidos, compromisos y recuperación; no revelar eventos futuros | Todos |
+| Mi evolución | Cambios de competencias, refuerzo y falta de evidencia | Todos |
+| Radar de autonomía | Evidencia de resolución independiente y apoyos necesarios | Usuario y líder autorizado |
+| Explorar otro puesto | Motivos, brechas y siguiente caso puente | Usuario y líder autorizado |
+| Bitácora rápida | Registrar hipótesis, dudas y motivos | Todos |
+| Objetivos de la semana | Metas, fechas y evidencia necesaria | Todos |
+| Entregas y revisiones | Pendientes, comentarios y correcciones | Todos según permisos |
+| Mi portafolio | Entregables revisados y competencias respaldadas | Todos según permisos |
+| Equipo que necesita apoyo | Dificultades persistentes, evidencia y apoyo recomendado | Líder autorizado |
+| Mapa de cobertura del equipo | Fortalezas y necesidades de desarrollo | Líder autorizado |
+| Dependencias y bloqueos | Información esperada, compromisos y resolución | Equipo y líder según alcance |
+| Preparar mi próxima 1:1 | Avances, preguntas y acuerdos con evidencia | Usuario y líder autorizado |
+| Centro de campañas | Asignaciones, versiones y publicación | Administrador autorizado |
+| Calidad de las evaluaciones | Ambigüedades, pendientes y desacuerdos entre revisores | Administrador autorizado |
+| Lo que cambió por tu decisión | Estado anterior/posterior y vínculo causal | Todos según contexto |
+| Pon a prueba tu hipótesis | Investigación o caso para reducir incertidumbre | Todos |
+| Mira desde otro puesto | Perspectiva de otra función y sus responsabilidades | Todos según acceso |
+
+“Todos” no amplía permisos: cada consulta y acción conserva contexto individual/organización/campaña y alcance real. No trasladar evidencia personal a un equipo mediante personalización.
+
+### Personalización y disposiciones iniciales
+- Reordenar, ocultar, añadir y fijar favoritos; tamaños pequeño, mediano y grande según contenido.
+- Guardar preferencias por usuario/contexto con sincronización web/app, restaurar disposición inicial y alternativa accesible a arrastrar.
+- Individual: Continuar mi historia, Mi siguiente mejor acción, Estado de mi empresa simulada, Mi evolución, Objetivos de la semana, Explorar otro puesto.
+- Líder: Resumen de campañas del equipo (variante de Centro de campañas sin permisos de publicación), Equipo que necesita apoyo, Mapa de cobertura, Dependencias y bloqueos, Entregas por revisar, Próximas 1:1.
+- Administrador: configuración inicial centrada en campañas, publicación, calidad y revisiones; no asumir acceso global a datos de empleados.
+- Mostrar seis widgets inicialmente y catálogo adicional; no saturar la pantalla móvil.
+- Móvil: tarjetas compactas y detalle al tocar; mantener orden y preferencias sin forzar el mismo número de columnas que escritorio.
+
+### Contrato común
+Cada widget incluye título, contexto, fecha de actualización, procedencia y acción principal pertinente.
+Estados explícitos: cargando, vacío, sin evidencia, sin asignación, error, información desactualizada y sin permiso.
+Consumir las fuentes canónicas de avance definidas en este documento; no crear contadores paralelos ni rankings globales.
+Las recomendaciones muestran motivos y cobertura. Los cambios simulados se identifican como tales y no representan resultados financieros o laborales reales.
+Ningún widget muestra soluciones, alternativas ocultas ni efectos futuros de evaluaciones activas.
+Usar carga progresiva y consultas compartidas; un widget con error no bloquea el resto del inicio. Validar caché por contexto/permisos y revocación.
+Acciones mediante servidor con autorización, confirmación de guardado e idempotencia cuando corresponda; enlaces profundos a evidencia, decisión, campaña o revisión.
+Accesibilidad por teclado/lector, contraste, reducción de movimiento, ES/EN/PT/FR según disponibilidad y modo claro/oscuro.
+
+### Widgets nativos de pantalla de inicio Android
+Bloque independiente de las tarjetas internas: Continuar, Objetivos y Pendientes.
+Implementación nativa específica, tamaños admitidos, actualización compatible con límites del sistema y fecha de actualización visible.
+Contenido discreto por defecto, sin nombres de empleados, mapas de calor, valoraciones ni detalles sensibles del equipo.
+Tocar abre el destino correcto y valida sesión/permisos; limpiar datos al cerrar sesión, cambiar cuenta o revocar acceso. No mostrar caché de otra cuenta.
+No declarar soporte nativo por completar la vista web o el contenedor Android.
+
+### Lotes y aceptación
+- D13: catálogo, preferencias y widgets internos integrados con D11.
+- D14: widgets nativos Android y verificación del ciclo de sesión.
+- [ ] Catálogo completo registrado con audiencia, fuentes, acción y estados.
+- [ ] Disposiciones iniciales de individual/líder/administrador implementadas según autorización.
+- [ ] Personalización persiste, se restaura y puede operarse sin arrastrar.
+- [ ] Mismos indicadores/contexto coinciden con perfil, campaña, reportes y app.
+- [ ] Ningún widget revela evidencia ajena ni consecuencias futuras ocultas.
+- [ ] Cambio de cuenta/organización, revocación y cierre de sesión invalidan caché.
+- [ ] Fallos parciales no bloquean inicio y datos antiguos se identifican.
+- [ ] Acciones enlazan a destinos reales, autorizados y accesibles.
+- [ ] Widgets internos verificados en móvil/escritorio, temas e idiomas.
+- [ ] Widgets nativos probados en Android con sesión expirada y actualización diferida.
+- [ ] Estados especificado/implementado/probado/desplegado registrados por widget; no informar todo el catálogo como disponible por publicar algunos.
+
 ## Estado de este PR
 Solo alcance y criterios registrados. Desarrollo funcional, pruebas de ejecución y despliegue pendientes. Mantener como borrador y separado de la zona de abordaje hasta completar controles.
