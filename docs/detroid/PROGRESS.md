@@ -1,5 +1,18 @@
 # Detroid · avance de implementación
 
+**Corte vigente · 26 octubre 2026: estimación global de desarrollo 12%.** Los porcentajes inferiores corresponden a cortes históricos. Es una aproximación de alcance D1–D14, no una medición de pruebas ni disponibilidad. Ningún D completo: hay componentes implementados de D1/D2/D3/D4/D7/D8 y la mayoría de integraciones siguen pendientes. No se calcula por archivos o líneas. La confianza de esta estimación es limitada mientras los lotes no se descompongan en un denominador de entregables acordado.
+
+| Bloque entregado | Estimación al cierre | Alcance y evidencia |
+| --- | --- | --- |
+| 3 · Recorrido y análisis | 7% | Proyección sin nodos futuros, consecuencias observadas con causa, debrief y exploración posterior separada; servicio vuelve a comprobar permisos. 28 pruebas Node al cierre. |
+| 4 · Visor reutilizable | 8% | Zoom, desplazamiento contenido, selección, regreso al punto actual, enlace causal y alternativa textual. 32 pruebas incluyendo SSR; después, 73 comprobaciones Chromium en cinco anchos y dos temas. No conectado a una página de producto. |
+| 5 · Persistencia personal candidata | 10% | Adaptador Supabase y RPC privada, INSERT único/CAS, historial sin reescritura, control de perfil activo y aislamiento. Cinco pruebas PostgreSQL PGlite, incluida reapertura desde disco. SQL DRAFT, no instalado remotamente. |
+| 6 · API personal sandbox | 12% | Crear, guardar, reanudar, renombrar, recorrido, historial, análisis y exploración. Sesión existente, origen, límites, validación estricta y respuestas sin caché. Suite final 41/41 con recorrido HTTP → servicio → PostgreSQL bajo sesión simulada. |
+
+TypeScript completo PASS tras corregir seis diagnósticos anteriores de estrechamiento en engine.ts. Next compila con Turbopack pero el build completo FAIL al capturar la salida de TypeScript --showConfig; no se deshabilitaron verificaciones. Detalle de comandos, límites, script visual y siguientes gates en [VALIDATION-20261026.md](./VALIDATION-20261026.md).
+
+**Pendientes principales:** migración definitiva tras reconciliación/advisors, instalación QA dedicada, autenticación HTTP real y transacciones concurrentes en conexiones independientes; permisos corporativos/líder/configuración; página y formulario de decisiones; persistencia/versionado de escenarios y registro auditable de renombrados; estado entre capítulos y los 23 capítulos restantes; competencias canónicas/mapas/revisión; avisos, portafolio, colaboración/editor, integración transversal, widgets y Android. No confundir la reapertura de PGlite con sincronización multidispositivo real ni el visor de ruta con el árbol completo/minimapa. No hay cambios productivos ni disponibilidad nueva para usuarios.
+
 ## Bloque de arranque · motor y contratos de avance
 Código implementado: motor determinista de decisiones con replay, validación de escenarios, consecuencias diferidas con causa, idempotencia, proyección del nodo actual sin revelar ramas futuras y validación del nombre de empresa simulada. Incluye primer capítulo ejecutable por el motor y estructura editorial de ocho etapas/24 capítulos; los otros 23 capítulos no son jugables todavía.
 

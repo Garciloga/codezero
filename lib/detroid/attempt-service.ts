@@ -1,4 +1,5 @@
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
+import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
 
 /** Server orchestration only. The adapter resolves Actor from a verified session,
  * access from live memberships, and immutable scenarios from a trusted registry.
@@ -18,6 +19,8 @@ export interface Dependencies {
  /** Recheck current organization membership and active team scope on every call. */
  access(actor:Actor,attempt:Attempt):Promise<Access>;
  scenario(id:string,version:number):Promise<Scenario|null>;
+ /** Trusted scenario policy. Default deny, never bind this to client JSON. */
+ allowExploration?(actor:Actor,attempt:Attempt):Promise<boolean>;
 }
 export function attemptService(deps:Dependencies){
  const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
@@ -65,6 +68,20 @@ export function attemptService(deps:Dependencies){
    const {attempt,scenario}=await load(actor,id);
    // Visited decisions only, never pending consequences or the full scenario graph.
    return {id:attempt.id,revision:attempt.revision,events:replay(scenario,attempt.commands).events};
+  },
+  async journey(actor:Actor,id:string){
+   const {attempt,scenario}=await load(actor,id);
+   return {id:attempt.id,revision:attempt.revision,company:attempt.company,...journey(scenario,attempt.commands)};
+  },
+  async debrief(actor:Actor,id:string){
+   const {attempt,scenario}=await load(actor,id);
+   return {id:attempt.id,revision:attempt.revision,...debrief(scenario,attempt.commands)};
+  },
+  async explore(actor:Actor,id:string,input:ExplorationInput){
+   const {attempt,access,scenario}=await load(actor,id);
+   if(!access.decide)throw Error('FORBIDDEN');
+   const allowed=await deps.allowExploration?.(actor,attempt)??false;
+   return {id:attempt.id,revision:attempt.revision,...explore(scenario,attempt.commands,input,allowed)};
   },
  };
 }

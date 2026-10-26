@@ -9,7 +9,7 @@ export type Scenario = { id: string; version: number; start: string; initial: Me
 export type Command = { requestId: string; node: string; choice: string; reason: string; confidence: number; assistance: 'independent'|'guided' };
 export type Event = Command & { sequence: number; before: Metrics; after: Metrics; triggered: string[] };
 export type State = { scenario: string; version: number; node: string; metrics: Metrics; events: Event[]; pending: (Effect & { cause: number; key: string })[]; finished: boolean };
-const fail = (message: string): never => { throw new Error(message); };
+function fail(message: string): never { throw new Error(message); }
 const id = (v: unknown): v is string => typeof v === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(v);
 function metricMap(value: Metrics, keys?: Set<string>) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('INVALID_METRICS');

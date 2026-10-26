@@ -1,6 +1,6 @@
 # detroid · Perfil vivo y decisiones profesionales
 Fecha: 26 de octubre de 2026.
-Estado: especificación para implementación. Este PR no implementa ni habilita funcionalidades de producto.
+Estado: alcance aprobado e implementación parcial en la rama detroid. Motor, servicio, proyección de recorrido, análisis, exploración, visor reutilizable, persistencia candidata y API personal sandbox implementados. Estado y límites actuales en [PROGRESS.md](./PROGRESS.md); no disponible en producción.
 
 ## Objetivo
 Conectar decisiones, consecuencias, evidencias, evolución de competencias, recomendaciones y seguimiento. Explorar desarrollo entre puestos, entre todos los puestos del catálogo, con Customer Success → Account Manager como caso inicial de validación, mediante prácticas observables y revisión humana. Marca pública: Garciloga. Nombre del PR: detroid.
@@ -425,4 +425,4 @@ No declarar soporte nativo por completar la vista web o el contenedor Android.
 - [ ] Estados especificado/implementado/probado/desplegado registrados por widget; no informar todo el catálogo como disponible por publicar algunos.
 
 ## Estado de este PR
-Solo alcance y criterios registrados. Desarrollo funcional, pruebas de ejecución y despliegue pendientes. Mantener como borrador y separado de la zona de abordaje hasta completar controles.
+Implementación parcial, con validación local de motor, servicio, HTTP/SQL y componente visual. La aprobación de QA, formación y contenido por el propietario permite desarrollar; no sustituye los resultados técnicos registrados. La API inicial solo admite intentos personales y requiere activación explícita en sandbox; el adaptador SQL es un borrador probado localmente, sin instalación remota. El visor aún no está conectado a una página de producto. Consultar [avance](./PROGRESS.md) y [validación reproducible](./VALIDATION-20261026.md). Mantener el PR como borrador hasta reconciliar el alcance completo.

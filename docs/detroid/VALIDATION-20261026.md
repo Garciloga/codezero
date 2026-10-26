@@ -1,0 +1,55 @@
+# Detroid · entrega técnica del 26 octubre 2026
+
+Base comprobada: PR #262, rama detroid, SHA 21b9b223b96e10aea57ef588b327dd4b1dfc80ab. Node 24.19.0, TypeScript 5.9.3, Next 16.4.2. Dependencias instaladas desde el lockfile, sin cambios de paquetes.
+
+## Verificación ejecutada
+
+| Comando | Resultado | Límite |
+| --- | --- | --- |
+| `node --test --test-isolation=none tests/detroid-*.test.mjs` | 41/41 PASS | 19 originales y 22 nuevas; no son pruebas de usuarios reales. Se usa isolation=none para observar los casos individuales: el aislamiento por procesos de este ejecutor solo devuelve el estado de cada archivo. |
+| `npm run typecheck` | PASS | Proyecto completo. La línea base tenía seis TS18048 en engine.ts; se cambió el helper que lanza errores a declaración de función con retorno never, sin cambiar las decisiones. |
+| `npm run build` | FAIL | Prebuild y compilación Turbopack completan; Next falla en `Could not parse output from TypeScript's --showConfig.` No es build completo aprobado. |
+| `node scripts/detroid-journey-browser-qa.mjs` | 73 comprobaciones PASS | Chromium local, componente aislado con datos simulados, cinco anchos × dos temas; no prueba página autenticada, Android ni RLS remoto. |
+| `git diff --check` | PASS | Sin errores de espacios del parche. |
+
+El diagnóstico del build aisló que `node node_modules/typescript/bin/tsc --showConfig` devuelve JSON válido, mientras `runTypeScriptCli` de Next termina con código 0 y stdout vacío en este ejecutor. No se modificó Next, tsconfig ni se ignoraron errores para aparentar una compilación completa.
+
+## Datos, permisos y concurrencia
+
+`supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql` es un candidato, NO una migración instalada. Se probó el SQL exacto en PostgreSQL PGlite desechable, con roles anon/authenticated/service_role y fixtures mínimos de profiles. El caso sobre disco cierra la base, crea una instancia nueva y reconstruye el intento por replay; un reintento no agrega una decisión.
+
+La tabla privada tiene RLS y no concede acceso a clientes; solo service_role puede ejecutar la RPC con SECURITY INVOKER/search_path vacío. El actor se fija en el servidor desde workspaceUser/getUser; la RPC verifica y bloquea el perfil activo en cada operación. CAS bloquea la fila y exige revisión exacta, identidad/escenario inmutables y comandos anexados sin reescritura. Clientes no pueden enviar puntuaciones o resultados calculados.
+
+Las carreras probadas son peticiones rivales serializadas por PGlite; falta validar concurrencia con dos conexiones PostgreSQL reales. No se certifica el esquema completo de Supabase, sus advisors, JWT de cuentas reales ni aislamiento corporativo. El adaptador inicial rechaza contextos corporativos; no habilita acceso de líderes por analogía.
+
+La exploración requiere política confiable y finalización del intento; usa una copia del prefijo y no escribe en el repositorio ni concede evidencia independiente. Las comparaciones solo aparecen si la rama alternativa también termina. La proyección activa no contiene nodos no recorridos, puntuaciones de opciones ni consecuencias pendientes. El debrief enlaza consecuencias ya observadas con su decisión causal, sin afirmar niveles de competencia validados.
+
+## API y activación de QA
+
+`/api/detroid` requiere `CODEZERO_DETROID=1` y workspaceSandboxEnabled: entorno sandbox, proyecto/ref permitidos y nunca VERCEL_ENV=production. La sesión se obtiene con la infraestructura existente; no se aceptan actor, organización, versión o métricas desde el cliente. El escenario inicial lo elige el servidor. No se cambiaron flags, credenciales ni datos remotos.
+
+GET: `?id=<attempt>&view=resume|journey|history|debrief` (resume por defecto).
+
+POST application/json desde el mismo origen:
+
+```json
+{"action":"start","id":"<UUID generado una sola vez>","company":"Horizonte"}
+```
+
+```json
+{"action":"submit","id":"<attempt>","revision":0,"command":{"requestId":"<UUID estable para este envío>","node":"request","choice":"investigate","reason":"Revisé el uso y el cambio de responsables.","confidence":70,"assistance":"independent"}}
+```
+
+Otras acciones: rename con id/revision/company; explore con id/forkSequence/commands. Un array vacío abre las opciones del punto autorizado sin revelar sucesores. La escritura limita cuerpo a 32 KB y consumo por cuenta; 409 indica conflicto que debe recargarse, nunca sobrescribirse. Las respuestas personales son private/no-store. Los errores de BD no se publican.
+
+La prueba de handlers ejecuta Request/Response reales, servicio y SQL reales, con sesión y rate limit simulados. Cubre inicio, guardado, retry, reanudación, revisión antigua, historial seguro, análisis, exploración, cuenta ajena, origen, rate limit y perfil desactivado. No se afirma un login HTTP real ni un despliegue por esta prueba.
+
+## Visor
+
+DetroidJourney recibe únicamente la proyección autorizada, nombre y textos localizados del padre. No importa escenarios completos. Incluye scroll contenido, zoom 50–200%, ajuste dentro de ese rango, selección y enlace a causa, vuelta al punto actual con foco y lista textual accesible. No es aún el árbol completo de campaña, minimapa o visor de cientos de nodos. El renderizado escapa nombres y razonamientos.
+
+El script QA usa webpack incluido con Next, React y TypeScript instalados; genera una fixture temporal y la renderiza en memoria en Chromium, sin navegar archivos ni consultar servicios. Comprueba 320/360/390/412/1280 px, claro/oscuro, ausencia de desbordamiento de página, controles, causas, foco, texto y ausencia de nodos futuros. Produce captura y bundle en una carpeta temporal indicada al terminar. En contenedores puede requerir el permiso de sockets del ejecutor para iniciar Chromium. Las etiquetas/locales provienen del padre; falta integrarlas con los catálogos reales y validar lectores de pantalla y todos los temas de Garciloga.
+
+## Siguiente bloque
+
+Reconciliar el candidato con el esquema completo, crear la migración mediante CLI, ejecutar advisors y QA dedicada; cerrar permisos corporativos y revisión histórica de nombres. Después conectar página/formulario al API, probar sesión real y dos dispositivos, resolver build completo y continuar la primera etapa de referencia. Estimación de alcance actual: 12%; no implica disponibilidad comercial.

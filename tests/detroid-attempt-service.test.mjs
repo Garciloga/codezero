@@ -53,3 +53,24 @@ test('reject unknown versions and cross-organization starts',async()=>{
  const f=fixture();await assert.rejects(f.service.start(f.actor,{...f.input,scenarioVersion:2}),/SCENARIO_UNAVAILABLE/);
  await assert.rejects(f.service.start(f.actor,{...f.input,organizationId:'org-b'}),/FORBIDDEN/);assert.equal(f.rows.size,0);
 });
+test('journey, debrief and exploration preserve the record and recheck live access',async()=>{
+ const f=fixture(),input={...f.input,organizationId:'org-a'};
+ f.deps.allowExploration=async()=>true;
+ await f.service.start(f.actor,input);
+ await assert.rejects(f.service.debrief(f.actor,input.id),/ATTEMPT_NOT_FINISHED/);
+ for(const [revision,command] of [f.command,{...f.command,requestId:'r2',node:'commitment',choice:'check'},{...f.command,requestId:'r3',node:'review',choice:'recover'}].entries())await f.service.submit(f.actor,input.id,revision,command);
+ const saved=structuredClone(f.rows.get(input.id)),leader={id:'leader',active:true};
+ assert.equal((await f.service.debrief(leader,input.id)).observedEffects[0].causeSequence,1);
+ await assert.rejects(f.service.explore(leader,input.id,{forkSequence:1,commands:[]}),/FORBIDDEN/);
+ const branch=await f.service.explore(f.actor,input.id,{forkSequence:1,commands:[]});
+ assert.equal(branch.kind,'exploration');assert.equal(branch.revision,3);assert.equal(branch.grantsIndependentEvidence,false);
+ assert.deepEqual(f.rows.get(input.id),saved);
+ f.revoke();
+ for(const method of ['journey','debrief'])await assert.rejects(f.service[method](leader,input.id),/NOT_FOUND/);
+ await assert.rejects(f.service.explore(f.actor,input.id,{forkSequence:1,commands:[]}),/NOT_FOUND/);
+});
+test('exploration policy defaults to deny even for the owner of a finished attempt',async()=>{
+ const f=fixture();await f.service.start(f.actor,f.input);
+ for(const [revision,command] of [f.command,{...f.command,requestId:'r2',node:'commitment',choice:'check'},{...f.command,requestId:'r3',node:'review',choice:'recover'}].entries())await f.service.submit(f.actor,f.input.id,revision,command);
+ await assert.rejects(f.service.explore(f.actor,f.input.id,{forkSequence:1,commands:[]}),/EXPLORATION_FORBIDDEN/);
+});
