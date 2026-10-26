@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
+import {renderMobileTabs} from './helpers/render-mobile-tabs.mjs';
 
 const root=new URL("../", import.meta.url);
 const file=path=>readFileSync(fileURLToPath(new URL(path,root)),"utf8");
@@ -57,13 +58,17 @@ test("Mobile toolkit has no insecure JS-to-native bridge or background private c
   assert.match(ui,/La foto permanece local/);
 });
 
-test("Authenticated Inicio links to new mobile toolkit without introducing fifth tab",()=>{
+test("Authenticated Inicio links to mobile toolkit while five tabs retain course and route access",()=>{
   const home=file("app/inicio/focus-home.tsx");
   const css=file("app/adaptive-workspace-mobile-20261023.css");
   const tabs=file("app/components/mobile-tabs.tsx");
   assert.match(home,/href="\/mobile"/);
   assert.match(css,/\.gx-mobile-hub-entry/);
-  assert.match(tabs,/const paths=\["\/inicio\?vista=alumno","\/practicar","\/pasaporte","\/profile"\]/);
+  const html=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,orgId:'00000000-0000-4000-8000-000000000001'});
+  assert.equal((html.match(/<a /g)??[]).length,5);
+  assert.match(html,/href="\/courses"/);
+  assert.match(html,/href="\/positions\?organization_id=00000000-0000-4000-8000-000000000001"/);
+  assert.match(html,/href="\/community"/);
 });
 
 test("Pocket Coach uses current account-scoped self-practice with honest fallback",()=>{

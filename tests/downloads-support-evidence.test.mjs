@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {getAndroidApkRelease} from "../lib/mobile-downloads.mjs";
+import {APPROVED_ANDROID_RELEASE} from '../lib/android-approved-release.mjs';
 import {SUPPORT_MODULES,isSupportModule,supportModuleLabel} from "../lib/support-modules.mjs";
 const source = p => readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const env = {GARCILOGA_ANDROID_APK_PUBLISHED:"1",GARCILOGA_ANDROID_APK_URL:"https://example.org/releases/garciloga.apk",
  GARCILOGA_ANDROID_APK_VERSION:"1.0.4",GARCILOGA_ANDROID_APK_SHA256:"a".repeat(64)};
-test("Android download is fail-closed without explicit release, TLS, version and hash", () => {
-  assert.equal(getAndroidApkRelease({}),null);
+test("Android uses the owner-approved fallback; explicit releases still require TLS, version and hash", () => {
+  assert.deepEqual(getAndroidApkRelease({}),APPROVED_ANDROID_RELEASE);
   assert.deepEqual(getAndroidApkRelease(env),{url:env.GARCILOGA_ANDROID_APK_URL,version:"1.0.4",sha256:"a".repeat(64)});
   for(const changes of [{GARCILOGA_ANDROID_APK_PUBLISHED:"0"},{GARCILOGA_ANDROID_APK_URL:"http://example.org/a.apk"},{GARCILOGA_ANDROID_APK_URL:"https://user:pass@example.org/a.apk"},
     {GARCILOGA_ANDROID_APK_SHA256:"invalid"},{GARCILOGA_ANDROID_APK_VERSION:"debug"}]) {

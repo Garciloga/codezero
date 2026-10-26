@@ -39,7 +39,14 @@ test("Official vector logos and localized tools are part of the unified PR",()=>
  for(const file of files){
   const content=read("mobile/android/app/src/main/res/drawable/"+file);
   assert.match(content,/<vector/);
-  assert.match(content,/#65D9B1/);
+  assert.match(content,/android:pathData="[^"]+"/);
+  if(file==='ic_launcher_foreground.xml'){
+   assert.match(content,/#65E7AC/);
+   assert.match(content,/#00604B/);
+  }else{
+   assert.match(content,/#65D9B1/);
+   assert.match(content,/#F1F6F3/);
+  }
  }
  for(const locale of ["values","values-en","values-fr","values-pt"]){
   const xml=read("mobile/android/app/src/main/res/"+locale+"/strings.xml");

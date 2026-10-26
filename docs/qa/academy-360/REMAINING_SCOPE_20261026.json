@@ -1,0 +1,85 @@
+{
+  "date": "2026-10-26",
+  "baseCommit": "53f7a3237230ab9f3b28eda81819f570391591e0",
+  "scopeExclusions": [
+    "finance",
+    "email",
+    "ios"
+  ],
+  "unitTestFiles": 97,
+  "unitTestFilesPassed": 97,
+  "syntheticBrowserCases": 34,
+  "realQaAuthPostgrestChecks": 13,
+  "realQaFixtureAccountsRemoved": 2,
+  "qaUsersBefore": 7,
+  "qaUsersAfter": 7,
+  "pgliteChecks": {
+    "courseImport": 7,
+    "coursePractice": 8,
+    "courseMigration": 4,
+    "courseAssignment": 12,
+    "academicActivity": 10,
+    "peopleDevelopment": 8
+  },
+  "courseInventory": {
+    "courses": 19,
+    "units": 351,
+    "translatedCoursesEnPtFr": 7,
+    "untranslatedCoursesEnPtFr": 12
+  },
+  "localPostgres17Restore": {
+    "versions": 19,
+    "units": 351,
+    "private_keys": 351,
+    "rls_tables": 3,
+    "content_hash": "e8ba1cbc43646f70ade7c1f7cb32fe64",
+    "key_hash": "a12d5504d6061d78aff80e297594cee1"
+  },
+  "localPostgres17RestoreMatched": true,
+  "fullSupabaseAuthStorageRestore": false,
+  "newSourceTranslations": 120,
+  "newLocaleValues": 360,
+  "authoredOccurrencesAudited": 10855,
+  "missingTranslations": 0,
+  "academyTranslationInventory": 393,
+  "academyLocaleValues": 1179,
+  "nativeEditorialAccepted": false,
+  "physicalAndroidAccepted": false,
+  "androidBuild": {
+    "state": "assembled-debug-and-lint-passed",
+    "version": "1.2.1",
+    "variant": "debug",
+    "sha256": "c7520de9cee3b69af60df1a489fce7f968889f4b7a7a901c0582d28dafa8fcf6",
+    "bytes": 2570641,
+    "target": "https://codezero-dhh2ux7g2-codezerov1.vercel.app",
+    "lint": {
+      "Warning": 16
+    },
+    "commercialSigning": false,
+    "physicalDeviceAccepted": false,
+    "adbInventoryVerified": false,
+    "approvedDownloadChanged": false
+  },
+  "productionDeploymentAuthorized": false,
+  "localPostgres17RestoreAcl": {
+    "scope": "local PostgreSQL course fixture, data + ACL + RLS",
+    "status": "passed",
+    "snapshot": {
+      "units": 351,
+      "keyHash": "a12d5504d6061d78aff80e297594cee1",
+      "unitHash": "e8ba1cbc43646f70ade7c1f7cb32fe64",
+      "versions": 19,
+      "rlsTables": 3,
+      "privateKeys": 351,
+      "privateKeysReadable": false,
+      "privilegedRpcExecutable": [
+        false,
+        false,
+        false
+      ]
+    },
+    "unpublishedRowsVisible": 0,
+    "fullSupabaseAuthStorageRestore": false,
+    "externalServicesCalled": false
+  }
+}

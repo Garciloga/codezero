@@ -9,7 +9,7 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
     .replace(/^import[^\n]+\n/, "").replace(/^export /gm, "");
   const callbacks = {};
   const elements = {};
-  for (const key of ["#content", "#breadcrumb", "#flash", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title", "#invite-name", "#invite-team", "#roster-file"]) {
+  for (const key of ["#content", "#breadcrumb", "#flash", "#tour-prev", "#tour-next", "#tour-progress", "#role-switch", "#assign-to", "#reason-p7", "#price", "#ticket-title", "#invite-name", "#invite-team", "#roster-file"]) {
     elements[key] = { innerHTML: "", textContent: "", value: "", focus() { callbacks.lastFocused = key; }, addEventListener(type, callback) { callbacks[key + ":" + type] = callback; } };
   }
   elements["#role-switch"].value = "Administrador";
@@ -41,9 +41,23 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   const action = (type, id) => click({ dataset: { action: type, id } });
 
   assert.match(elements["#content"].innerHTML, /Tu organización está en movimiento/);
+  assert.equal(elements["#tour-progress"].textContent, "Módulo 1 de 6");
+  assert.equal(elements["#tour-prev"].disabled, true);
+  click({ id: "tour-next", dataset: {} });
+  assert.equal(runtime.route(), "academia");
+  assert.equal(elements["#tour-progress"].textContent, "Módulo 2 de 6");
+  click({ id: "tour-prev", dataset: {} });
+  assert.equal(runtime.route(), "inicio");
+  assert.equal(elements["#tour-prev"].disabled, true);
   navigate("academia");
   assert.equal(runtime.route(), "academia");
   assert.equal(location.hash, "#academia");
+  assert.equal(callbacks.lastFocused, "#content");
+  // The keyboard skip link #content may update the URL hash; it must not
+  // reset the selected module or any simulated operation.
+  location.hash = "#content";
+  callbacks["window:hashchange"]();
+  assert.equal(runtime.route(), "academia");
   assert.equal(callbacks.lastFocused, "#content");
   location.hash = "#inicio";
   callbacks["window:popstate"]();
@@ -109,6 +123,8 @@ test("recorrido visual: seis módulos funcionales sin backend", async () => {
   assert.match(elements["#content"].innerHTML, /812/);
 
   navigate("soporte");
+  assert.equal(elements["#tour-progress"].textContent, "Módulo 6 de 6");
+  assert.equal(elements["#tour-next"].disabled, true);
   let prevented = false;
   callbacks.submit({ target: { id: "ticket-form" }, preventDefault() { prevented = true; } });
   assert.equal(prevented, true);
