@@ -4,16 +4,19 @@ import {FIRST_CHAPTER} from '../../../lib/detroid/campaign';
 import {boundedJson} from '../../../lib/bounded-json';
 import {trustedWorkspaceMutation} from '../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../lib/rate-limit';
+import {validLocale} from '../../../lib/localization/shared';
+import {presentJourney} from '../../../lib/detroid/presentation-server';
 
 export const dynamic='force-dynamic';
 export async function GET(req:Request){
  if(!detroidEnabled())return privateJson({error:'NOT_FOUND'},404);
  try{
   const session=await personalDetroidSession();if(!session)return privateJson({error:'UNAUTHENTICATED'},401);
-  const params=new URL(req.url).searchParams,id=params.get('id'),view=params.get('view')??'resume';
-  if(!attemptId(id)||params.getAll('id').length!==1||params.getAll('view').length>1||[...params.keys()].some(key=>!['id','view'].includes(key))||!['resume','journey','history','debrief'].includes(view))return privateJson({error:'INVALID_REQUEST'},400);
+  const params=new URL(req.url).searchParams,id=params.get('id'),view=params.get('view')??'resume',locale=params.get('locale')??'es';
+  if(!attemptId(id)||!validLocale(locale)||params.getAll('id').length!==1||params.getAll('view').length>1||params.getAll('locale').length>1||[...params.keys()].some(key=>!['id','view','locale'].includes(key))||!['resume','journey','history','debrief'].includes(view))return privateJson({error:'INVALID_REQUEST'},400);
   const {service,actor}=session;
-  return privateJson(await service[view as 'resume'|'journey'|'history'|'debrief'](actor,id));
+  if(view==='journey')return privateJson(presentJourney(await service.journey(actor,id),locale));
+  return privateJson(await service[view as 'resume'|'history'|'debrief'](actor,id));
  }catch(error){return failure(error);}
 }
 export async function POST(req:Request){

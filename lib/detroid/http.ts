@@ -10,7 +10,7 @@ function command(value:unknown):value is Command{
   &&Number.isInteger(value.confidence)&&Number(value.confidence)>=0&&Number(value.confidence)<=100
   &&['independent','guided'].includes(String(value.assistance));
 }
-type WriteRequest=
+export type WriteRequest=
  |{action:'start';id:string;company:string}
  |{action:'submit';id:string;revision:number;command:Command}
  |{action:'rename';id:string;revision:number;company:string}
