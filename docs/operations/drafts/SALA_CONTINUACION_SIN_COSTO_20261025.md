@@ -27,6 +27,10 @@ Validación local: cuatro pruebas funcionales con `node tests/release-certificat
 
 ## Integración y reversión
 
+### Avance del 26 octubre
+
+Dependencia 2 preparada en `ACADEMY_MIGRATION_RUNBOOK_20261026.md`: inventario de siete migraciones de #254 fijado por SHA-256, checker local `scripts/academy-migration-preflight.mjs`, ensayo de aplicación/restauración y contención de automatizaciones. Siete pruebas funcionales nuevas aprobadas; cuatro de certificación siguen aprobadas. El CLI se verificó con bytes del candidato e historial sintético, sin conexión a Supabase. El ensayo remoto y E2E siguen pendientes; no marcar la dependencia como cerrada.
+
 Este incremento modifica únicamente la certificación y su documentación; no añade una función de producto. Mantenerlo en rama Draft independiente para revisión, sin incorporar automáticamente a #254. #235 continúa como planificación; los incrementos #236/#237/#245/#252 no se reconstruyen ni duplican.
 
 Para revertir este incremento, revertir su commit en la rama de desarrollo. No requiere migraciones ni modificación de flags. Producción, pagos, correo, firma y distribución no forman parte de esta entrega.
