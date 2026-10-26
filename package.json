@@ -25,7 +25,11 @@
     "release:certify": "node scripts/certify-release.mjs",
     "test:eco-mobile": "node scripts/eco-mobile-layout-check.mjs",
     "test:launchpad": "node --test tests/recorrido.test.mjs tests/recorrido-ui.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs tests/inicio-legibility-20261024.test.mjs tests/learning-ecosystem.test.mjs",
-    "test:review": "node --test tests/recorrido.test.mjs tests/recorrido-ui.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs tests/inicio-legibility-20261024.test.mjs tests/learning-ecosystem.test.mjs tests/release-certification.test.mjs tests/academy-migration-preflight.test.mjs"
+    "test:review": "node --test tests/recorrido.test.mjs tests/recorrido-ui.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs tests/inicio-legibility-20261024.test.mjs tests/learning-ecosystem.test.mjs tests/release-certification.test.mjs tests/academy-migration-preflight.test.mjs",
+    "test:review:scope": "node scripts/review-scope-tests.mjs",
+    "test:review:auth": "playwright test --config=playwright.review.config.mjs",
+    "test:review:database": "node scripts/draft-course-import-db-check.mjs && node scripts/draft-course-practice-db-check.mjs && node scripts/draft-course-production-migration-db-check.mjs && node scripts/draft-course-assignment-db-check.mjs && node scripts/academic-activity-db-check.mjs && node scripts/people-development-db-check.mjs",
+    "test:review:restore": "node scripts/review-course-restore.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

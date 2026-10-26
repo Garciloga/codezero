@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {renderMobileTabs} from './helpers/render-mobile-tabs.mjs';
 
 const css=fs.readFileSync(new URL('../app/mobile-nav-breathing-20261022.css',import.meta.url),'utf8');
 const layout=fs.readFileSync(new URL('../app/layout.tsx',import.meta.url),'utf8');
@@ -14,9 +15,11 @@ test('mobile nav groups remain scrollable, accessible and separated without hidi
   assert.match(css,/min-height: 46px/);
   assert.doesNotMatch(css,/display:\s*none[^;]*;\s*\/\* hide navigation/i);
 });
-test('bottom nav has four equal targets and preserves native system insets',()=>{
-  assert.match(css,/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
+test('bottom nav keeps five reachable targets and preserves native system insets',()=>{
   assert.match(css,/min-height: 60px/);
   assert.match(css,/data-native-insets="true"/);
-  assert.match(tabs,/const paths=\["\/inicio\?vista=alumno","\/practicar","\/pasaporte","\/profile"\]/);
+  const html=renderMobileTabs({pathname:'/community'});
+  assert.equal((html.match(/<a /g)??[]).length,5);
+  assert.match(html,/href="\/community"[^>]*aria-current="page"/);
+  assert.match(html,/href="\/profile"/);
 });
