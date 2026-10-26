@@ -1,6 +1,22 @@
 # Detroid · entrega técnica del 26 octubre 2026
 
-## Corte vigente · devolución humana y correcciones, bloque 18
+## Corte vigente · recuperación de intentos personales, bloque 19
+
+Base de código: 84fdce56700558583a153a0c0571127f96f80b67, PR #262. Alcance base D1–D14: **27% estimado**; ampliado: **N/D**. D2/D8 parciales: se puede buscar y abrir un intento personal guardado sin conservar su URL. Ningún D/epic completo. Sin despliegue ni habilitación para usuarios.
+
+GET view=attempts deriva la persona exclusivamente de la sesión activa; rechaza ID de persona/organización/intento y parámetros desconocidos. La RPC candidata SECURITY INVOKER, con search_path vacío y EXECUTE solo para service_role, comprueba perfil activo y filtra por propietario. Devuelve únicamente ID de intento/escenario/versión, nombre de empresa simulada, revisión y fechas de creación/guardado: no carga ni devuelve comandos, justificaciones, métricas, evidencia o propietarios. El servicio consulta el registro confiable para marcar disponibilidad de la versión sin enviar contenido del escenario.
+
+El índice candidato (owner_id,created_at DESC,id DESC) permite consultar diez filas por página y una adicional para continuidad. Cursor por fecha de creación e ID, preservando microsegundos y empates. Renombrar o guardar decisiones solo modifica updated_at, por lo que no mueve el límite de paginación. Los intentos creados después de una consulta aparecen al actualizar la primera página. La lista no estima progreso ni finalización desde comandos parciales.
+
+La UI ES/EN/PT/FR permite consultar, actualizar y ver intentos anteriores; distingue consulta fallida de una página vacía confirmada, indica el intento abierto y no enlaza versiones no disponibles. Las fechas se presentan en America/Mexico_City. Los enlaces internos vuelven a pasar por la página y la autorización del intento completo. La consulta no inicia casos automáticamente; mantiene aviso de copiar borradores antes de cambiar de intento. No añade almacenamiento local ni promete sincronización offline. Al perder acceso se limpia todo el player y se invalida su petición en vuelo; una respuesta tardía ya no puede reinstalar el intento retirado.
+
+Validación ejecutada: suite conjunta Detroid + competency-matrix + training-plans + enfoque-experience + f6-mobile-shell **148/148 PASS**; npm run build **PASS**, incluidos TypeScript sobre el parche final y **225/225 páginas estáticas**. npm run typecheck también pasó durante la implementación; no se repitió npm test global. Seis escenarios nuevos cubren metadatos sin texto privado, reanudación por servicio nuevo con nueva comprobación de perfil, paginación con fechas empatadas/microsegundos tras renombrado y alta intermedia, aislamiento entre propietarios, RPC denegada a roles cliente, versiones desconocidas, endpoint privado y rechazo de selectores, contrato cliente/reintento/cursor circular/error distinto de vacío y SSR localizado con escape de nombres/enlaces locales. PGlite y sesión HTTP simulada; no Auth/JWT/Supabase remoto ni concurrencia en conexiones independientes.
+
+QA --bundle-only compila componentes reales del player/índice/análisis/entrega/devolución con **3 comprobaciones PASS** de exclusión de narrativa futura, rúbrica y reglas de prácticas. El guion Chromium se amplió para abrir el mismo intento desde la lista sin guardar su enlace. Navegador **NOT RUN** por la restricción de sockets documentada antes, sin nueva solicitud de permisos; tampoco se certifica el caso de revocación con respuesta tardía en navegador. Las 186 comprobaciones históricas no corresponden al índice nuevo.
+
+El SQL sigue en local_qa_drafts, sin tablas nuevas ni migración/instalación remota; añade un índice y una lectura privada. El inventario focal se regenera con hashes locales y conserva pins/metadatos QA anteriores. No se ejecutaron advisors remotos. Sin despliegue, producción, flags, Stripe ni APK. Pendientes permisos corporativos, planes persistentes, 23 capítulos, reconciliación main/migraciones, navegador y validación Auth/aislamiento reales antes de activación.
+
+## Corte anterior · devolución humana y correcciones, bloque 18
 
 Base de código: 678c790aa90914e6801ddb11e87b65c8a71eb7e2, PR #262. Alcance base D1–D14: **26% estimado**; ampliado: **N/D**. Seguimiento académico parcial: el participante ya puede consultar la devolución de su entregable y revisiones anteriores. Los planes existentes requieren organización y metas de competencia; no se reutilizaron como planes personales ni se creó un modelo paralelo. Persistencia, aceptación y seguimiento de planes siguen pendientes. Ningún D/epic completo.
 

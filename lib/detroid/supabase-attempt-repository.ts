@@ -1,4 +1,5 @@
 import 'server-only';
+import {attemptListCursor,validAttemptList,type AttemptListPage} from './attempt-list.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Attempt,AttemptRepository,Actor,Access} from './attempt-service';
 
@@ -28,4 +29,17 @@ export function supabaseAttemptRepository(client:Pick<SupabaseClient,'rpc'>,acto
 export async function personalAttemptAccess(actor:Actor,attempt:Attempt):Promise<Access>{
  const own=actor.active&&actor.id===attempt.ownerId&&attempt.organizationId===null;
  return {read:own,decide:own,configure:own};
+}
+
+/** Separate metadata read: listing never loads or returns the command history. */
+export function supabaseAttemptLister(client:Pick<SupabaseClient,'rpc'>){
+ return async(actor:Actor,before:string|null):Promise<AttemptListPage>=>{
+  if(!actor.active||!actor.id)throw Error('FORBIDDEN');
+  const cursor=before===null?null:attemptListCursor(before);
+  if(before!==null&&!cursor)throw Error('INVALID_ATTEMPT_CURSOR');
+  const {data,error}=await client.rpc('list_detroid_attempts',{p_actor:actor.id,p_before_at:cursor?.at??null,p_before_id:cursor?.id??null});
+  if(error)throw Error(error.code==='42501'?'FORBIDDEN':'ATTEMPT_LIST_UNAVAILABLE');
+  if(!validAttemptList(data)||data.nextCursor!==null&&data.nextCursor===before)throw Error('INVALID_ATTEMPT_LIST');
+  return data;
+ };
 }

@@ -1,3 +1,4 @@
+import {attemptListCursor,type AttemptListPage,type PersonalAttempts} from './attempt-list.ts';
 import {feedbackCursor,type AcademicFeedback} from './academic-feedback.ts';
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
@@ -27,6 +28,7 @@ export interface Dependencies {
  /** Trusted correspondence only; no mapping means no evidence proposal. */
  evidenceMapping?(id:string,version:number):Promise<EvidenceMapping|null>;
  submitEvidence?(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>;
+ listAttempts?(actor:Actor,before:string|null):Promise<AttemptListPage>;
  readFeedback?(actor:Actor,attempt:Attempt,before:string|null):Promise<AcademicFeedback|null>;
  readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
 }
@@ -51,6 +53,17 @@ export function attemptService(deps:Dependencies){
    validateScenario(scenario);
    if(!await deps.repository.insert(attempt))throw Error('ATTEMPT_EXISTS');
    return view(attempt,scenario);
+  },
+  async attempts(actor:Actor,before:string|null=null):Promise<PersonalAttempts>{
+   active(actor);
+   if(before!==null&&!attemptListCursor(before))throw Error('INVALID_ATTEMPT_CURSOR');
+   if(!deps.listAttempts)throw Error('ATTEMPT_LIST_UNAVAILABLE');
+   const page=await deps.listAttempts(actor,before);
+   const attempts=await Promise.all(page.attempts.map(async item=>{
+    const scenario=await deps.scenario(item.scenarioId,item.scenarioVersion);
+    return {...item,available:!!scenario&&scenario.id===item.scenarioId&&scenario.version===item.scenarioVersion};
+   }));
+   return {...page,attempts};
   },
   async resume(actor:Actor,id:string){const {attempt,scenario}=await load(actor,id);return view(attempt,scenario);},
   async submit(actor:Actor,id:string,expectedRevision:number,command:Command){

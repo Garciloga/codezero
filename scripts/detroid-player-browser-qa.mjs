@@ -13,7 +13,7 @@ import {loadTs} from '../tests/helpers/load-typescript.mjs';
 import {attemptService} from '../lib/detroid/attempt-service.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {detroidCopy} from '../lib/localization/detroid.ts';
-const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
+const {supabaseAttemptRepository,personalAttemptAccess,supabaseAttemptLister}=loadTs('lib/detroid/supabase-attempt-repository.ts');
 const {presentJourney}=loadTs('lib/detroid/presentation-server.ts');
 const {supabaseAcademicEvidence,supabaseAcademicEvidenceReader,supabaseAcademicFeedbackReader}=loadTs('lib/detroid/supabase-academic-evidence.ts');
 const root=resolve(import.meta.dirname,'..'),folder=await mkdtemp(join(tmpdir(),'detroid-player-qa-'));
@@ -22,17 +22,17 @@ let browser,activePage,signed=true,locale='es',drop=false,dropExplore=false,drop
 const check=(condition,message)=>{if(!condition)throw Error(message);checks++;};
 try{
  const client={async rpc(name,args){
-  const queries={read_detroid_case_feedback:['select public.read_detroid_case_feedback($1,$2,$3,$4) result',[args.p_actor,args.p_attempt,args.p_before_at,args.p_before_id]],detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]],read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]]};
+  const queries={list_detroid_attempts:['select public.list_detroid_attempts($1,$2,$3) result',[args.p_actor,args.p_before_at,args.p_before_id]],read_detroid_case_feedback:['select public.read_detroid_case_feedback($1,$2,$3,$4) result',[args.p_actor,args.p_attempt,args.p_before_at,args.p_before_id]],detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]],read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]]};
   try{const [sql,values]=queries[name];return {data:(await db.query(sql,values)).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code}};}
  }};
- const service=attemptService({repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true,submitEvidence:supabaseAcademicEvidence(client),readEvidence:supabaseAcademicEvidenceReader(client),readFeedback:supabaseAcademicFeedbackReader(client)});
+ const service=attemptService({listAttempts:supabaseAttemptLister(client),repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true,submitEvidence:supabaseAcademicEvidence(client),readEvidence:supabaseAcademicEvidenceReader(client),readFeedback:supabaseAcademicFeedbackReader(client)});
  const handlers=loadTs('app/api/detroid/route.ts',{
   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
- for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts'],['feedback','app/components/detroid-feedback.tsx'],['feedback-records','app/components/detroid-feedback-records.tsx'],['feedback-contract','lib/detroid/academic-feedback.ts']]){
+ for(const [name,path] of [['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts'],['feedback','app/components/detroid-feedback.tsx'],['feedback-records','app/components/detroid-feedback-records.tsx'],['feedback-contract','lib/detroid/academic-feedback.ts'],['attempts','app/components/detroid-attempts.tsx'],['attempt-records','app/components/detroid-attempt-records.tsx'],['attempt-list','lib/detroid/attempt-list.ts']]){
   let source=await readFile(join(root,path),'utf8');
-  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'").replace("'./detroid-feedback'","'./feedback.cjs'").replace("'./detroid-feedback-records'","'./feedback-records.cjs'").replace("'./academic-feedback.ts'","'./feedback-contract.cjs'");
+  source=source.replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'").replace("'./detroid-feedback'","'./feedback.cjs'").replace("'./detroid-feedback-records'","'./feedback-records.cjs'").replace("'./academic-feedback.ts'","'./feedback-contract.cjs'").replace("'./detroid-attempts'","'./attempts.cjs'").replace("'./detroid-attempt-records'","'./attempt-records.cjs'").replace("'./attempt-list.ts'","'./attempt-list.cjs'");
   await writeFile(join(folder,name+'.cjs'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText);
  }
  await writeFile(join(folder,'entry.cjs'),`const React=require('react');const {createRoot}=require('react-dom/client');const Player=require('./player.cjs').default;createRoot(document.getElementById('root')).render(React.createElement(Player,window.fixture));`);
@@ -100,6 +100,12 @@ try{
  await page.locator('summary').filter({hasText:t.company}).click();await page.getByLabel(t.company,{exact:true}).fill('Compañía Horizonte');
  await page.getByRole('button',{name:t.rename,exact:true}).click();await expect(page.locator('.detroid-journey header strong')).toHaveText('Compañía Horizonte');checks++;
  check((await service.history(actor,id)).events.length===3,'Rename preserves decision history');
+ await page.goto('https://detroid.example.test/detroid');
+ await page.getByRole('button',{name:t.attempts.load,exact:true}).click();
+ await expect(page.getByRole('link',{name:t.attempts.open+' · Compañía Horizonte',exact:true})).toBeVisible();checks++;
+ await page.getByRole('link',{name:t.attempts.open+' · Compañía Horizonte',exact:true}).click();
+ await expect(page.getByRole('heading',{name:t.complete,exact:true})).toBeVisible();checks++;
+ check(new URL(page.url()).searchParams.get('attempt')===id,'Private index recovers the same saved attempt');
  const c=t.submission;
  await page.getByRole('button',{name:c.prepare,exact:true}).click();
  await expect(page.getByLabel(c.draft,{exact:true})).toBeVisible();checks++;

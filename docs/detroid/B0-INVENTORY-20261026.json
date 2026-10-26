@@ -239,8 +239,8 @@
     },
     {
       "path": "lib/detroid/attempt-service.ts",
-      "sha256": "6d977a32579e872cf87b6e526d0a6af9af9e8ae23075e6be99e5839b03b813bc",
-      "gitBlob": "4f797f7b7005dbda216c9214c135663c84430805",
+      "sha256": "d1d1963c1637e7f8bbedf1934370634d67cc966225801e6526a16ff3816944ae",
+      "gitBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
@@ -274,8 +274,8 @@
     },
     {
       "path": "lib/detroid/server.ts",
-      "sha256": "0b44691d2f9d998acf4423046ce43776579a5604c7cbd8b2b7910c7c0cef6a99",
-      "gitBlob": "3159e04fa1ff0d86bebbc63e12cea4fe675ae503",
+      "sha256": "129b6692d0f764b2982506fe8cd87e798409f4cfef4add34c09cee1bacb24999",
+      "gitBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
@@ -288,8 +288,8 @@
     },
     {
       "path": "lib/detroid/supabase-attempt-repository.ts",
-      "sha256": "d3675245eab164e826e30bf9e559044daa1004d83ce127a356fdf6a99b3981a6",
-      "gitBlob": "f605345bdecee33af349519967f4c755d8ff9e6c",
+      "sha256": "f9055203de6fc65092634df5f64e55f387f58fdcce844977c501d0caa8943bf9",
+      "gitBlob": "9f5c77cf8d43ae008355fc142bcc6f0e579e9113",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     },
@@ -393,8 +393,8 @@
     },
     {
       "path": "supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql",
-      "sha256": "ccd2f15043d2996c2a082f1e8505ea165193b29ef76830723304fd31b9ad7d5f",
-      "gitBlob": "8b14468f64bb519785d5af1e95c5b3ba099dd2a0",
+      "sha256": "12a80a4dd21ab7b18d375f6d8ff762f0d1ee411c652228dc86ffe5731b430b4e",
+      "gitBlob": "d0f2c0b23af655de2e8633eb667cc6350c80f86b",
       "mainBlob": null,
       "mainRelation": "not_pinned"
     }

@@ -3,7 +3,7 @@ import {workspaceSandboxEnabled} from '../workspace-sandbox';
 import {workspaceUser} from '../workspace-server';
 import {createAdminSupabase} from '../admin';
 import {attemptService} from './attempt-service';
-import {supabaseAttemptRepository,personalAttemptAccess} from './supabase-attempt-repository';
+import {supabaseAttemptRepository,personalAttemptAccess,supabaseAttemptLister} from './supabase-attempt-repository';
 import {FIRST_CHAPTER} from './campaign';
 import {FIRST_CHAPTER_EVIDENCE_MAPPING} from './evidence-mapping';
 import {roleTrainingEnabled} from '../role-training-policy';
@@ -18,6 +18,7 @@ export async function personalDetroidSession(){
  const session=await workspaceUser();if(!session)return null;
  const actor={id:session.user.id,active:true};
  const service=attemptService({
+  listAttempts:supabaseAttemptLister(createAdminSupabase()),
   repository:supabaseAttemptRepository(createAdminSupabase(),actor.id),access:personalAttemptAccess,
   scenario:async(id,version)=>id===FIRST_CHAPTER.id&&version===FIRST_CHAPTER.version?structuredClone(FIRST_CHAPTER):null,
   evidenceMapping:async(id,version)=>id===FIRST_CHAPTER_EVIDENCE_MAPPING.scenarioId&&version===FIRST_CHAPTER_EVIDENCE_MAPPING.scenarioVersion?structuredClone(FIRST_CHAPTER_EVIDENCE_MAPPING):null,

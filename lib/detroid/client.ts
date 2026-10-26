@@ -1,3 +1,4 @@
+import {attemptListCursor,validAttemptList,type PersonalAttempts} from './attempt-list.ts';
 import type {Journey,ExplorationInput,debrief,explore} from './retrospective';
 import type {WriteRequest} from './http';
 import type {Locale} from '../localization/shared';
@@ -93,4 +94,14 @@ export async function readFeedback(id:string,revision:number,receipt:AcademicEvi
  const data=value.feedback;
  if(!validAcademicFeedback(data,id)||data.submissionId!==receipt.submissionId||data.sourceRevision!==receipt.sourceRevision||data.sourceRevision>value.revision||data.nextCursor!==null&&data.nextCursor===before||receipt.reviewState==='reviewed'&&before===null&&!data.reviews.length)throw new DetroidRequestError('retry');
  return data;
+}
+
+/** Only metadata; following a resume link authorizes the full attempt afresh. */
+export async function readAttempts(before:string|null,signal?:AbortSignal,fetcher:Fetcher=fetch):Promise<PersonalAttempts>{
+ if(before!==null&&!attemptListCursor(before))throw new DetroidRequestError('invalid');
+ const params=new URLSearchParams({view:'attempts'});if(before!==null)params.set('before',before);
+ const response=await fetcher('/api/detroid?'+params,{cache:'no-store',credentials:'same-origin',signal});
+ await check(response);const value=await response.json();
+ if(!validAttemptList(value,true)||value.nextCursor!==null&&value.nextCursor===before)throw new DetroidRequestError('retry');
+ return value;
 }

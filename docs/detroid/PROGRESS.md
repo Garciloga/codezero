@@ -1,6 +1,6 @@
 # Detroid · avance de implementación
 
-**Corte vigente · 26 octubre 2026: estimación de desarrollo del alcance base D1–D14: 26%. Avance global del alcance ampliado: N/D.** El roadmap transversal y los componentes B1 concurrentes se conservan; B0 debe completar la reconciliación y descomponer el denominador ampliado antes de calcular su porcentaje. Los porcentajes de esta tabla corresponden al alcance base y los inferiores son cortes históricos. Son aproximaciones, no mediciones de pruebas ni disponibilidad. Ningún D completo: hay componentes implementados de D1/D2/D3/D4/D7/D8/D11 y la mayoría de integraciones siguen pendientes. No se calcula por archivos o líneas.
+**Corte vigente · 26 octubre 2026: estimación de desarrollo del alcance base D1–D14: 27%. Avance global del alcance ampliado: N/D.** El roadmap transversal y los componentes B1 concurrentes se conservan; B0 debe completar la reconciliación y descomponer el denominador ampliado antes de calcular su porcentaje. Los porcentajes de esta tabla corresponden al alcance base y los inferiores son cortes históricos. Son aproximaciones, no mediciones de pruebas ni disponibilidad. Ningún D completo: hay componentes implementados de D1/D2/D3/D4/D7/D8/D11 y la mayoría de integraciones siguen pendientes. No se calcula por archivos o líneas.
 
 | Bloque entregado | Estimación al cierre | Alcance y evidencia |
 | --- | --- | --- |
@@ -23,6 +23,8 @@
 | 17 · Prácticas sugeridas en el análisis | 25% base estimado; ampliado N/D | Hasta tres propuestas factuales del caso v1, con decisión de origen, objetivo y criterio para revisión, ES/EN/PT/FR. Abren la alternativa en su punto de partida mediante el servicio autorizado existente. Sin asignaciones, persistencia de plan ni cierre automático. Ver VALIDATION-20261026.md para pruebas y límites. |
 
 | 18 · Devolución humana y correcciones | 26% base estimado; ampliado N/D | Lectura personal de comentarios, autonomía observada, observaciones críticas y versión de rúbrica desde el historial académico existente, ES/EN/PT/FR. Diez revisiones por página con cursor por fecha/UUID y conservación de microsegundos; revisión actual diferenciada de anteriores. SQL DRAFT, sin tablas ni escritura nuevas. QA y límites en VALIDATION-20261026.md. |
+
+| 19 · Recuperación de intentos personales | 27% base estimado; ampliado N/D | Índice privado con metadatos propios, diez por página, orden estable por creación/ID y reanudación mediante nueva autorización. ES/EN/PT/FR, error distinto de lista vacía y versiones no disponibles sin enlace. Se invalida el guardado en vuelo al perder acceso. SQL DRAFT; pruebas y límites en VALIDATION-20261026.md. |
 
 Integración concurrente preservada: lector canónico parcial B1 de 0a8b552, sin conexión a la sala de análisis ni implementación completa del epic. Tras incorporarlo, TypeScript PASS y suite conjunta **61/61 PASS** (52 anteriores + 9 del lector). El porcentaje ampliado sigue N/D hasta descomponer B0.
 
