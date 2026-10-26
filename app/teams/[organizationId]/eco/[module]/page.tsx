@@ -42,7 +42,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  let panel:React.ReactNode=null;
  if(module==='pulse'){
   const [cards,prefs]=await Promise.all([c.admin.from('eco_pulse_cards').select('item_id,due_on,last_reviewed_at').eq('organization_id',org).eq('user_id',c.user.id),
-   c.admin.from('eco_pulse_preferences').select('daily_goal,reminder_hour,email_reminder').eq('user_id',c.user.id).maybeSingle()]);
+   c.admin.from('eco_pulse_preferences').select('daily_goal,reminder_hour').eq('user_id',c.user.id).maybeSingle()]);
   const goal=prefs.data?.daily_goal??3,pub=items.filter(i=>i.state==='published');
   const queue=pulseQueue(pub,cards.data??[],goal);const streak=studyStreak((cards.data??[]).map(x=>x.last_reviewed_at).filter(Boolean) as string[]);
   panel=<section className="card eco-pulse" aria-label="Tu práctica de hoy"><h2>Tu práctica de hoy</h2>
@@ -52,9 +52,8 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
     <form method="post" action="/api/teams/eco" className="eco-inline"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="pulse_prefs"/>
      <label>Meta diaria<input type="number" name="daily_goal" min={1} max={20} defaultValue={goal}/></label>
      <label>Hora del recordatorio (0–23, vacío = sin recordatorio)<input type="number" name="reminder_hour" min={0} max={23} defaultValue={prefs.data?.reminder_hour??''}/></label>
-     <label className="eco-check"><input type="checkbox" name="email_reminder" defaultChecked={Boolean(prefs.data?.email_reminder)}/> Recibir también el recordatorio por correo</label>
      <button className="btn secondary" type="submit">Guardar</button></form>
-    <p className="muted">El recordatorio llega como aviso en la app (y como notificación en tu teléfono si la activaste) a la hora elegida (UTC); el correo es opcional.</p></details>
+    </details>
    <p className="muted">Pulse complementa la microformación académica y Pocket Coach existentes: aquí solo viven las microlecciones propias de tu empresa.</p></section>;
  }
  if(module==='launchpad'){
