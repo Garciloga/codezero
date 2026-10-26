@@ -12,3 +12,14 @@ Estado D1 parcial, D2 parcial, D4 parcial; D3 y D5–D14 pendientes. Ningún blo
 Pendiente inmediato: repositorio local completo para compilación, persistencia transaccional y autorización del servidor; después interfaz de árbol y continuidad web/app. Las funciones puras no son un límite de seguridad: el adaptador de servidor debe comprobar contexto y permisos, cargar la versión de escenario confiable y persistir comandos con restricciones transaccionales.
 
 No se ha desplegado ni modificado la experiencia de producción. La aprobación de contenido/QA por el propietario permite implementar; no representa pruebas técnicas ejecutadas.
+
+## Bloque 2 · servicio de intentos y concurrencia
+Implementado attempt-service.ts: crear intento con versión confiable de escenario, reanudar por replay, guardar comandos mediante contrato de actualización atómica por revisión, reintentos idempotentes, cambiar nombre sin reiniciar y leer solo eventos recorridos. Proyecta opciones actuales sin publicar consecuencias futuras.
+
+Permisos delegados a un proveedor de acceso vivo, obligatorio por operación: actor activo, lectura, decisión y configuración separadas. La prueba demuestra lectura de líder sin decisión/configuración y revocación. El proveedor real de membresías/RLS aún debe implementarse; estas pruebas no certifican autorización de producción.
+
+Persistencia: contrato AttemptRepository con INSERT IF ABSENT y compareAndSwap; probado con repositorio en memoria de aislamiento por clonación y concurrencia. NO es persistencia durable, no hay tablas nuevas ni conexión Supabase. El adaptador debe implementar atomicidad real, versiones inmutables y revalidación de alcance en la transacción. No usar un repositorio en memoria en producción.
+
+Verificación: node --test tests/detroid-*.test.mjs, **19/19 PASS** (13 anteriores y seis nuevas). Incluye reanudación desde nueva instancia de servicio sobre el mismo repositorio, carrera entre dos decisiones, idempotencia, revocación, acceso cruzado y renombrado. No se ejecutó build/typecheck completo, SQL ni navegador. Instalación de dependencia para pruebas PostgreSQL local bloqueada por HTTP 403 del registro npm.
+
+**Estimación global actual: 5% (+2 puntos frente a 3%)**. D2 avanzó parcialmente; ningún bloque D1–D14 completo. El 3% anterior es histórico. Pendiente: adaptadores de persistencia/identidad, transacciones y pruebas reales SQL, endpoints y árbol visual. Sin despliegue.

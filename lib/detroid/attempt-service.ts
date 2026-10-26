@@ -1,0 +1,70 @@
+import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
+
+/** Server orchestration only. The adapter resolves Actor from a verified session,
+ * access from live memberships, and immutable scenarios from a trusted registry.
+ * Never construct these dependencies from request JSON. */
+export type Actor = {id:string;active:boolean};
+export type Attempt = {id:string;ownerId:string;organizationId:string|null;scenarioId:string;scenarioVersion:number;company:string;revision:number;commands:Command[]};
+export type Access = {read:boolean;decide:boolean;configure:boolean};
+export interface AttemptRepository {
+ read(id:string):Promise<Attempt|null>;
+ /** Must be atomic INSERT IF ABSENT; true only when inserted. */
+ insert(attempt:Attempt):Promise<boolean>;
+ /** Atomic UPDATE WHERE revision=expected. Never last-write-wins. */
+ compareAndSwap(id:string,expected:number,next:Attempt):Promise<boolean>;
+}
+export interface Dependencies {
+ repository:AttemptRepository;
+ /** Recheck current organization membership and active team scope on every call. */
+ access(actor:Actor,attempt:Attempt):Promise<Access>;
+ scenario(id:string,version:number):Promise<Scenario|null>;
+}
+export function attemptService(deps:Dependencies){
+ const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
+ async function load(actor:Actor,id:string){
+  active(actor);const attempt=await deps.repository.read(id);if(!attempt)throw Error('NOT_FOUND');
+  const access=await deps.access(actor,attempt);if(!access.read)throw Error('NOT_FOUND');
+  const scenario=await deps.scenario(attempt.scenarioId,attempt.scenarioVersion);
+  if(!scenario||scenario.id!==attempt.scenarioId||scenario.version!==attempt.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+  return {attempt,access,scenario};
+ }
+ const view=(attempt:Attempt,scenario:Scenario)=>({id:attempt.id,company:attempt.company,organizationId:attempt.organizationId,revision:attempt.revision,...learnerView(scenario,attempt.commands)});
+ return {
+  async start(actor:Actor,input:{id:string;organizationId:string|null;scenarioId:string;scenarioVersion:number;company:unknown}){
+   active(actor);
+   if(!/^[a-zA-Z0-9_-]{1,100}$/.test(input.id))throw Error('INVALID_ID');
+   const attempt:Attempt={id:input.id,ownerId:actor.id,organizationId:input.organizationId,scenarioId:input.scenarioId,scenarioVersion:input.scenarioVersion,company:companyName(input.company),revision:0,commands:[]};
+   const access=await deps.access(actor,attempt);if(!access.read||!access.decide||!access.configure)throw Error('FORBIDDEN');
+   const scenario=await deps.scenario(input.scenarioId,input.scenarioVersion);
+   if(!scenario||scenario.id!==input.scenarioId||scenario.version!==input.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+   validateScenario(scenario);
+   if(!await deps.repository.insert(attempt))throw Error('ATTEMPT_EXISTS');
+   return view(attempt,scenario);
+  },
+  async resume(actor:Actor,id:string){const {attempt,scenario}=await load(actor,id);return view(attempt,scenario);},
+  async submit(actor:Actor,id:string,expectedRevision:number,command:Command){
+   const {attempt,access,scenario}=await load(actor,id);if(!access.decide)throw Error('FORBIDDEN');
+   const nextState=decide(scenario,attempt.commands,command);
+   // Matching replay returns the currently committed projection even on a stale retry.
+   if(nextState.events.length===attempt.commands.length)return view(attempt,scenario);
+   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   const event=nextState.events.at(-1)!;
+   const clean:Command={requestId:event.requestId,node:event.node,choice:event.choice,reason:event.reason,confidence:event.confidence,assistance:event.assistance};
+   const next={...attempt,revision:attempt.revision+1,commands:[...attempt.commands,clean]};
+   if(!await deps.repository.compareAndSwap(id,attempt.revision,next))throw Error('REVISION_CONFLICT');
+   return view(next,scenario);
+  },
+  async rename(actor:Actor,id:string,expectedRevision:number,name:unknown){
+   const {attempt,access,scenario}=await load(actor,id);if(!access.configure)throw Error('FORBIDDEN');
+   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   const next={...attempt,company:companyName(name),revision:attempt.revision+1};
+   if(!await deps.repository.compareAndSwap(id,attempt.revision,next))throw Error('REVISION_CONFLICT');
+   return view(next,scenario);
+  },
+  async history(actor:Actor,id:string){
+   const {attempt,scenario}=await load(actor,id);
+   // Visited decisions only, never pending consequences or the full scenario graph.
+   return {id:attempt.id,revision:attempt.revision,events:replay(scenario,attempt.commands).events};
+  },
+ };
+}
