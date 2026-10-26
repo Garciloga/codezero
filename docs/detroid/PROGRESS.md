@@ -67,3 +67,15 @@ Pendiente B3: adaptador servidor (catálogo publicado + entitlements + asignacio
 QA: tests/adaptive-academy 10/10 PASS; `tsc --noEmit` PASS; `npm test` 1795 PASS / 4 FAIL, los mismos 4 que fallan en la base (las cadenas sin traducir que restan son preexistentes de Detroid/campaña). NOT RUN: build Next, consultas reales bajo RLS en Supabase QA, E2E autenticado, navegador/responsive, Android.
 
 **Estimación global: se mantiene en 16%** hasta verificar el recorrido autenticado contra una base QA.
+
+### B3 · tabla de descartes/posposiciones · 26 octubre 2026
+**Estado: Desarrollado y probado en PostgreSQL desechable (PGlite). SQL DRAFT — NO aplicado en Supabase QA ni producción.**
+
+- `supabase/local_qa_drafts/learning_recommendation_feedback.DRAFT.sql`: `public.learning_recommendation_feedback`, solo inserción (sin UPDATE/DELETE), estado actual = último evento por actividad|competencia. RLS: la persona solo lee/escribe sus filas; filas de organización solo con membresía activa (al perderla dejan de verse, sin borrarse). `until` obligatorio para posponer, futuro y ≤ 90 días; `created_at` no falsificable; `unique(user_id,request_id)` absorbe reintentos. Reversión: `drop table`, sin dependencias.
+- `POST /api/learning-recommendations` (bandera B3 obligatoria, origen confiable, sin sesión de soporte, límite 30/10 min, formulario acotado y estricto, posponer fijo a 7 días en servidor). Escribe con cliente de sesión: RLS decide identidad y organización.
+- Adaptador: lee eventos del contexto activo; si la tabla no existe todavía, las propuestas siguen y los botones se ocultan. Widget /inicio: "Ignorar" y "Posponer 7 días" con `request_id` fijo por render. Textos EN/PT/FR registrados.
+- Pendiente: interfaz para ver/restaurar descartados (la API ya acepta `restored`); instalación en QA tras revisar advisors; E2E autenticado.
+
+QA: PGlite 3/3 PASS (propias/idempotencia, suplantación, organización ajena o inactiva, fechas y valores inválidos, inmutabilidad, aislamiento); adaptive-academy 12/12 PASS; `tsc` PASS; `npm test` 1800 PASS / 4 FAIL preexistentes. NOT RUN: Supabase QA, advisors, E2E, navegador, build.
+
+**Estimación global: se mantiene en 16%.**

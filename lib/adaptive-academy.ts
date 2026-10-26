@@ -151,3 +151,21 @@ export function assembleSources(input:{userId:string;organizationId:string|null;
  }
  return {links,catalog,completed,inProgress,goals};
 }
+
+export type FeedbackRow={activity_key:string;competency:string;action:'dismissed'|'postponed'|'restored';until:string|null;created_at:string;id:number};
+/** Latest event per activity|competency wins; restored or expired postponements are not muted. */
+export function activeFeedback(rows:readonly FeedbackRow[],now:string){
+ const latest=new Map<string,FeedbackRow>();
+ for(const r of [...rows].sort((a,b)=>a.created_at.localeCompare(b.created_at)||a.id-b.id))latest.set(r.activity_key+'|'+r.competency,r);
+ return [...latest.values()].filter(r=>r.competency in COMPETENCIES&&(r.action==='dismissed'||(r.action==='postponed'&&r.until!==null&&Date.parse(r.until)>Date.parse(now))))
+  .map(r=>({activityKey:r.activity_key,competency:r.competency as CompetencyKey,until:r.action==='dismissed'?null:r.until}));
+}
+
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** Strict form contract for /api/learning-recommendations; postponement is fixed at 7 days server-side. */
+export function parseFeedbackForm(f:Record<string,unknown>,now:Date){
+ const s=(k:string)=>typeof f[k]==='string'?f[k] as string:'';
+ const action=s('action'),org=s('organization_id');
+ if(!UUID.test(s('request_id'))||!/^rec_[0-9a-z]{1,13}$/.test(s('recommendation_id'))||!/^[a-z0-9:_-]{3,140}$/.test(s('activity_key'))||!(s('competency') in COMPETENCIES)||!['dismissed','postponed','restored'].includes(action)||(org&&!UUID.test(org)))return null;
+ return {request_id:s('request_id'),recommendation_id:s('recommendation_id'),activity_key:s('activity_key'),competency:s('competency') as CompetencyKey,action:action as FeedbackRow['action'],organization_id:org||null,until:action==='postponed'?new Date(now.getTime()+7*DAY).toISOString():null};
+}

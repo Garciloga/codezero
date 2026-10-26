@@ -1689,5 +1689,7 @@
   "Requiere evidencia revisada en un caso distinto.": "Requires reviewed evidence in a different case.",
   "Requiere revisión humana.": "Requires human review.",
   "Hay poca evidencia: es una sugerencia exploratoria.": "There is little evidence: this is an exploratory suggestion.",
-  "Una cuenta en riesgo": "An account at risk"
+  "Una cuenta en riesgo": "An account at risk",
+  "Ignorar": "Dismiss",
+  "Posponer 7 días": "Postpone 7 days"
 }

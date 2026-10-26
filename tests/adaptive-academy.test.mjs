@@ -98,3 +98,22 @@ test('/inicio wires B3 behind its own flag without replacing existing widgets',(
  assert.match(server,/GARCILOGA_ADAPTIVE_ACADEMY==='1'/);assert.match(server,/^import 'server-only'/);
  assert.match(page,/loadHomeRecommendations\(userId,orgId,reviewed/);assert.match(page,/PublishedCourseSummary/);
 });
+
+import {activeFeedback,parseFeedbackForm} from '../lib/adaptive-academy.ts';
+test('feedback: latest event wins, postponements expire, restore unmutes',()=>{
+ const row=(id,action,created_at,until=null,activity_key='course:a:v2')=>({id,activity_key,competency:'planning',action,until,created_at});
+ assert.deepEqual(activeFeedback([row(1,'dismissed','2026-10-01T00:00:00Z')],now),[{activityKey:'course:a:v2',competency:'planning',until:null}]);
+ assert.deepEqual(activeFeedback([row(1,'dismissed','2026-10-01T00:00:00Z'),row(2,'restored','2026-10-02T00:00:00Z')],now),[]);
+ assert.deepEqual(activeFeedback([row(3,'postponed','2026-10-01T00:00:00Z','2026-10-08T00:00:00Z')],now),[]);
+ assert.equal(activeFeedback([row(4,'postponed','2026-10-25T00:00:00Z','2026-11-01T00:00:00Z')],now).length,1);
+ // A dismissed recommendation disappears from the next computation.
+ const first=recommend(base())[0];
+ const after=recommend(base([],{dismissed:activeFeedback([row(5,'dismissed','2026-10-25T00:00:00Z',null,first.activity.key)].map(r=>({...r,competency:first.targetCompetency})),now)}));
+ assert.ok(!after.some(r=>r.activity.key===first.activity.key&&r.targetCompetency===first.targetCompetency));
+});
+test('feedback form is strict and postponement length is fixed by the server',()=>{
+ const f={request_id:'aaaaaaaa-aaaa-4aaa-8aaa-000000000001',recommendation_id:'rec_abc',activity_key:'course:a:v2',competency:'planning',action:'postponed',organization_id:''};
+ const p=parseFeedbackForm(f,new Date(now));assert.equal(p.until,'2026-11-02T12:00:00.000Z');assert.equal(p.organization_id,null);
+ assert.equal(parseFeedbackForm({...f,action:'dismissed'},new Date(now)).until,null);
+ for(const bad of [{action:'accepted'},{competency:'leadership'},{request_id:'1'},{recommendation_id:'<x>'},{organization_id:'nope'},{activity_key:'https://x'}])assert.equal(parseFeedbackForm({...f,...bad},new Date(now)),null);
+});
