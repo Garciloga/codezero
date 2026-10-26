@@ -21,10 +21,18 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
  const event=node?.decision;
  const status=(value:Journey['nodes'][number]['status'])=>value==='current'?t.current:value==='completed'?t.completed:t.visited;
  const label=(metric:string)=>t.metricNames[metric]??t.unknownMetric;
+ const selectNode=(id:string,focus=false)=>{
+  setSelected(id);
+  const box=viewport.current;
+  const button=box?.querySelector<HTMLButtonElement>(`[data-node-index="${journey.nodes.findIndex(item=>item.id===id)}"]`);
+  if(button&&box){
+   if(focus)button.focus({preventScroll:true});
+   const rect=button.getBoundingClientRect(),parent=box.getBoundingClientRect();
+   box.scrollBy({left:rect.left-parent.left-box.clientWidth/2+rect.width/2,top:0,behavior:'instant'});
+  }
+ };
  const center=()=>{
-  setSelected(journey.current);current.current?.focus({preventScroll:true});
-  const button=current.current,box=viewport.current;
-  if(button&&box){const rect=button.getBoundingClientRect(),parent=box.getBoundingClientRect();box.scrollBy({left:rect.left-parent.left-box.clientWidth/2+rect.width/2,top:0,behavior:'instant'});}
+  selectNode(journey.current,true);
  };
  const fit=()=>{const width=viewport.current?.clientWidth??320;setZoom(Math.max(0.5,Math.min(1,(width-32)/Math.max(1,journey.nodes.length*240))));};
  return <section className="detroid-journey" aria-labelledby={heading} lang={lang}>
@@ -35,10 +43,21 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
    <button type="button" onClick={()=>setZoom(value=>Math.min(2,value+0.25))} disabled={zoom>=2}>{t.zoomIn}</button>
    <button type="button" onClick={fit}>{t.fit}</button><button type="button" onClick={center}>{t.back}</button>
   </div>
+  <nav className="detroid-overview" aria-label={t.title+' · '+t.text}>
+   <ol>{journey.nodes.map((item,index)=><li key={item.id}><button type="button" aria-label={`${index+1} · ${status(item.status)}: ${item.title}`} aria-pressed={item.id===node?.id} aria-controls={detail} onClick={()=>selectNode(item.id,true)}><span aria-hidden="true">{index+1}</span><span>{item.title}</span></button></li>)}</ol>
+  </nav>
+  <div className="detroid-workspace">
   <div className="detroid-viewport" ref={viewport} tabIndex={0} aria-label={t.title}>
    <ol className="detroid-path" style={{fontSize:`${zoom}rem`}}>
     {journey.nodes.map((item,index)=><li key={item.id}>
-     <button type="button" ref={item.id===journey.current?current:undefined} aria-current={item.id===journey.current?'step':undefined} aria-pressed={item.id===node?.id} aria-controls={detail} onClick={()=>setSelected(item.id)}>
+     <button type="button" ref={item.id===journey.current?current:undefined} aria-current={item.id===journey.current?'step':undefined} aria-pressed={item.id===node?.id} aria-controls={detail} data-node-index={index} onClick={()=>setSelected(item.id)} onKeyDown={event=>{
+       const direction=getComputedStyle(event.currentTarget).direction==='rtl'?-1:1;
+       const offset=event.key==='ArrowRight'?direction:event.key==='ArrowLeft'?-direction:0;
+       const target=event.key==='Home'?0:event.key==='End'?journey.nodes.length-1:index+offset;
+       if(offset||event.key==='Home'||event.key==='End'){
+        event.preventDefault();selectNode(journey.nodes[Math.max(0,Math.min(journey.nodes.length-1,target))].id,true);
+       }
+      }}>
       <span>{index+1} · {status(item.status)}</span><strong>{item.title}</strong>{item.decision&&<span>{item.decision.label}</span>}
      </button>
     </li>)}
@@ -48,9 +67,10 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
    <h3>{t.details}</h3><p>{node?.title}</p>
    {event?<><p><strong>{event.label}</strong></p><p>{t.reason}: {event.reason}</p><p>{t.confidence}: {event.confidence}% · {event.assistance==='guided'?t.guided:t.independent}</p>
     <h4>{t.metrics}</h4><dl>{Object.entries(event.before).map(([metric,before])=><div key={metric}><dt>{label(metric)}</dt><dd>{before} → {event.after[metric]}</dd></div>)}</dl>
-    {event.effects.map(effect=><p key={effect.key}><button type="button" onClick={()=>setSelected(journey.nodes.find(item=>item.decision?.sequence===effect.causeSequence)?.id??journey.current)}>{t.cause} {effect.causeSequence}</button>: {Object.entries(effect.delta).map(([metric,delta])=>`${label(metric)} ${delta>0?'+':''}${delta}`).join(', ')}</p>)}
+    {event.effects.map(effect=><p key={effect.key}><button type="button" onClick={()=>selectNode(journey.nodes.find(item=>item.decision?.sequence===effect.causeSequence)?.id??journey.current,true)}>{t.cause} {effect.causeSequence}</button>: {Object.entries(effect.delta).map(([metric,delta])=>`${label(metric)} ${delta>0?'+':''}${delta}`).join(', ')}</p>)}
    </>:<p>{journey.finished?t.completed:t.current}</p>}
    {node?.id===journey.current&&journey.choices.length>0&&<><h4>{t.known}</h4><ul>{journey.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul></>}
+  </div>
   </div>
   <details><summary>{t.text}</summary><ol>{journey.nodes.map(item=><li key={item.id}>{status(item.status)}: {item.title}{item.decision&&<> — {item.decision.label}. {t.reason}: {item.decision.reason}</>}</li>)}</ol></details>
   {!journey.edges.length&&<p>{t.empty}</p>}{journey.finished&&<p>{t.review}</p>}

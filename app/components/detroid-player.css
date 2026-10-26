@@ -21,3 +21,12 @@
 .detroid-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .detroid-table th,.detroid-table td{padding:.65rem;border:1px solid #718996;text-align:start}
 .detroid-table caption{text-align:start;font-weight:700;margin-block:.5rem}
+.detroid-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-block:1rem}
+.detroid-widgets article{border:1px solid #718996;border-radius:.75rem;padding:1rem;min-width:0}
+.detroid-widgets h2{font-size:1.1rem;margin:0 0 .5rem}.detroid-widgets p:last-child{margin-bottom:0}
+.detroid-connection{border-inline-start:3px solid var(--detroid-link);padding:.5rem .75rem;font-size:.95rem}
+.detroid-connection[data-offline=true]{border:2px solid currentColor;border-radius:.5rem}
+.detroid-shortcuts{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem}
+.detroid-shortcuts a{display:flex;align-items:center;min-height:44px;padding:.5rem .75rem;box-sizing:border-box;border:1px solid #718996;border-radius:.5rem}
+.detroid-anchor{scroll-margin-block-start:6rem;min-width:0}
+@media(max-width:600px){.detroid-widgets{grid-template-columns:minmax(0,1fr)}.detroid-shortcuts a{flex:1 1 auto;justify-content:center}}

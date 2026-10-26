@@ -19,3 +19,18 @@
 [data-theme=dark] .detroid-journey,.dark .detroid-journey{--detroid-surface:#102134;--detroid-ink:#edf7fa;--detroid-accent:#61d9e4}
 [data-theme=light] .detroid-journey{--detroid-surface:#fff;--detroid-ink:#142535;--detroid-accent:#087e8b}
 @media(max-width:420px){.detroid-detail{padding:.5rem}.detroid-controls button{flex:1 1 auto}}
+/* Overview is derived only from authorized, visited nodes, never campaign totals. */
+.detroid-overview ol{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1rem}
+.detroid-overview li{min-width:0;max-width:100%}
+.detroid-overview button{display:flex;align-items:center;gap:.5rem;max-width:100%;text-align:start}
+.detroid-overview button>span:first-child{display:grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;border:1px solid currentColor;font-variant-numeric:tabular-nums}
+.detroid-overview button[aria-pressed=true]{border-color:var(--detroid-accent);box-shadow:inset 0 -3px var(--detroid-accent)}
+.detroid-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start;min-width:0}
+.detroid-workspace .detroid-detail{margin:0;min-width:0;background:color-mix(in srgb,var(--detroid-accent) 7%,var(--detroid-surface));border-radius:.5rem}
+.detroid-detail h3{margin-top:0}
+.detroid-viewport{overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+.detroid-path button{font-size:max(1em,1rem);transition:border-color .15s,box-shadow .15s}
+@media(min-width:960px){.detroid-workspace{grid-template-columns:minmax(0,1.6fr) minmax(16rem,1fr)}}
+@media(max-width:600px){.detroid-overview li{flex:1 1 44px}.detroid-overview button{width:100%;justify-content:center}.detroid-overview button>span+span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.detroid-path li{width:13.5rem}.detroid-path{gap:1.5rem}}
+@media(prefers-reduced-motion:reduce){.detroid-journey *{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:601px){.detroid-overview li{flex:1 1 8rem;max-width:16rem}.detroid-overview button{width:100%}.detroid-overview button>span+span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
