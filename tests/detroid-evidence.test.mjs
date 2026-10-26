@@ -34,14 +34,15 @@ test('review rules: no self review, rubric competencies only, real feedback, all
  const c=evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z');
  assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{reviewerId:user})),/SELF_REVIEW/);
  assert.throws(()=>reviewedEvidence(c,review('e',{negotiation:3})),/INVALID_SCORES/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2})),/INVALID_SCORES/); // partial scoring rejected like the SQL rule
  assert.throws(()=>reviewedEvidence(c,review('e',{planning:5})),/INVALID_SCORES/);
- assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{feedback:'ok'})),/INVALID_FEEDBACK/);
- assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{criticalErrors:['rude']})),/INVALID_ERRORS/);
- assert.throws(()=>reviewedEvidence(c,review('e',{planning:2},{reviewedAt:'2026-10-01T00:00:00Z'})),/INVALID_DATE/);
- const e=reviewedEvidence(c,review('e',{planning:2,diagnosis:3}));
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2,diagnosis:3,communication:3},{feedback:'ok'})),/INVALID_FEEDBACK/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2,diagnosis:3,communication:3},{criticalErrors:['rude']})),/INVALID_ERRORS/);
+ assert.throws(()=>reviewedEvidence(c,review('e',{planning:2,diagnosis:3,communication:3},{reviewedAt:'2026-10-01T00:00:00Z'})),/INVALID_DATE/);
+ const e=reviewedEvidence(c,review('e',{planning:2,diagnosis:3,communication:3}));
  assert.equal(e.independent_key,'detroid:account-in-risk');assert.equal(e.review_source,'manager');assert.equal(e.observed_at,'2026-10-20T00:00:00Z');
  // Corrections: latest review per candidate wins; replaying the case adds no independent coverage.
- const fix={...reviewedEvidence(c,review('f',{planning:3},{reviewedAt:'2026-10-22T00:00:00Z'})),reviewed_at:'2026-10-22T00:00:00Z'};
+ const fix={...reviewedEvidence(c,review('f',{planning:3,diagnosis:3,communication:3},{reviewedAt:'2026-10-22T00:00:00Z'})),reviewed_at:'2026-10-22T00:00:00Z'};
  assert.deepEqual(latestReviewPerCandidate([{...e,reviewed_at:'2026-10-21T00:00:00Z'},fix]).map(r=>r.id),['f']);
 });
 test('end to end: decision → provisional → review → profile → recommendation → reevaluation in another case',()=>{
@@ -51,7 +52,7 @@ test('end to end: decision → provisional → review → profile → recommenda
  // Two earlier reviewed course deliverables plus one reviewed Detroid case for planning.
  const prior=['x','y'].map(k=>({id:k,user_id:user,organization_id:org,activity_key:'course-'+k,independent_key:'course-'+k,kind:'deliverable',competency_scores:{planning:2},assistance:'independent',review_source:'manager',observed_at:'2026-10-10T00:00:00Z',critical_errors:[]}));
  const c1=evidenceCandidate(FIRST_CHAPTER,attempt(FIRST_CHAPTER,path1),'2026-10-20T00:00:00Z');
- const e1=reviewedEvidence(c1,review('e1',{planning:2}));
+ const e1=reviewedEvidence(c1,review('e1',{planning:2,diagnosis:3,communication:3}));
  const now='2026-10-26T12:00:00Z',at=new Date(now);
  const profile=competencyProfile([...prior,e1],cs,at);
  assert.equal(profile.competencies.find(c=>c.key==='planning').level,2);
@@ -62,7 +63,7 @@ test('end to end: decision → provisional → review → profile → recommenda
  assert.equal(r.activity.key,'detroid:renewal-scope:v1'); // never the case already counted
  assert.ok(r.evidenceRefs.includes('e1'));
  const c2=evidenceCandidate(RENEWAL_CASE,attempt(RENEWAL_CASE,path2,'a2'),'2026-11-05T00:00:00Z');
- const e2=reviewedEvidence(c2,review('e2',{planning:3,negotiation:3},{reviewedAt:'2026-11-06T00:00:00Z',reevaluationOf:'e1'}));
+ const e2=reviewedEvidence(c2,review('e2',{planning:3,negotiation:3,communication:3},{reviewedAt:'2026-11-06T00:00:00Z',reevaluationOf:'e1'}));
  assert.deepEqual(closureStatus(r,[{id:e2.id,competency:'planning',independentKey:e2.independent_key,level:3,reviewed:true,observedAt:e2.observed_at}]),{state:'closed',evidenceId:'e2'});
  const after=competencyProfile([...prior,e1,e2],cs,new Date('2026-11-07T00:00:00Z')).competencies.find(c=>c.key==='planning');
  assert.equal(after.count,4);assert.equal(after.level,3);
@@ -92,4 +93,10 @@ test('every renewal-scope scene and choice is translated server-side; case names
   for(const c of view.choices)assert.ok(!RENEWAL_CASE.nodes.flatMap(x=>x.choices).some(x=>x.label===c.label),locale+c.id);
  }
  for(const l of ['es','en','pt','fr'])assert.deepEqual(Object.keys(detroidCopy(l).cases),['account-in-risk','renewal-scope']);
+});
+test('request_review wire carries only id and revision; the server rebuilds the candidate',()=>{
+ assert.deepEqual(decodeWrite({action:'request_review',id:'a',revision:5}),{action:'request_review',id:'a',revision:5});
+ for(const bad of [{action:'request_review',id:'a',revision:5,candidate:{}},{action:'request_review',id:'a',revision:-1},{action:'request_review',id:'a',revision:5,scores:{planning:4}}])assert.equal(decodeWrite(bad),null);
+ const server=readFileSync(new URL('../lib/detroid/server.ts',import.meta.url),'utf8');
+ assert.match(server,/await service\.resume\(actor,id\);[\s\S]*evidenceCandidate\(scenario,attempt/);assert.match(server,/submit_detroid_review/);
 });

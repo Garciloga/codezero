@@ -12,7 +12,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
  const [choice,setChoice]=useState(''),[reason,setReason]=useState(''),[confidence,setConfidence]=useState('50'),[assistance,setAssistance]=useState<'independent'|'guided'>('independent');
  const [pending,setPending]=useState<WriteRequest|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null),[confirmed,setConfirmed]=useState(false);
- const [needsReload,setNeedsReload]=useState(false),[scenario,setScenario]=useState<keyof DetroidCopy['cases']>('account-in-risk');
+ const [needsReload,setNeedsReload]=useState(false),[reviewRequested,setReviewRequested]=useState(false),[scenario,setScenario]=useState<keyof DetroidCopy['cases']>('account-in-risk');
  const flight=useRef(false),controller=useRef<AbortController|null>(null),form=useRef<HTMLFormElement>(null),completeHeading=useRef<HTMLHeadingElement>(null),prefix=useId();
  useEffect(()=>()=>{const active=controller.current;controller.current=null;active?.abort();},[]);
  const blocked=busy||pending!==null||needsReload||problem==='access';
@@ -25,7 +25,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
    const next=input?await writeAndRead(input,locale,abort.signal):await readJourney(attempt!.id,locale,abort.signal);
    setAttempt(next);setCompany(next.company);setPending(null);setChoice('');setNeedsReload(false);
    if(input?.action==='submit')setReason('');
-   setConfirmed(input!==null);
+   setConfirmed(input!==null);if(input?.action==='request_review')setReviewRequested(true);
    const url=new URL(window.location.href);url.searchParams.set('attempt',next.id);window.history.replaceState(window.history.state,'',url.pathname+url.search);
    // Announce and focus the next decision only after the authorized readback.
    if(input?.action!=='rename')requestAnimationFrame(()=>next.finished?completeHeading.current?.focus():form.current?.querySelector<HTMLElement>('legend')?.focus());
@@ -55,7 +55,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
-   {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
+   {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p>{reviewRequested?<p role="status">{t.reviewRequested}</p>:<button type="button" disabled={blocked} onClick={()=>send({action:'request_review',id:attempt.id,revision:attempt.revision})}>{t.requestReview}</button>}</section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>
     {attempt.choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={prefix+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
     <label htmlFor={prefix+'-reason'}>{t.reason}</label><textarea id={prefix+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} required minLength={10} maxLength={4000}/>

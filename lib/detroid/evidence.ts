@@ -53,11 +53,12 @@ export type Review={id:string;reviewerId:string;reviewerRole:'manager'|'admin';s
  * rubric's competencies; the record keeps the observation date of the attempt, not the review date. */
 export function reviewedEvidence(c:EvidenceCandidate,r:Review):CompetencyEvidence&{rubric_version:string;reviewed_by:string;source:'detroid';source_ref:string}{
  if(r.reviewerId===c.subjectUserId)throw Error('SELF_REVIEW_FORBIDDEN');
- if(!validScores(r.scores)||Object.keys(r.scores).some(k=>!c.competencies.includes(k as CompetencyKey)))throw Error('INVALID_SCORES');
+ // Same rule as review_training_practice: every rubric competency is scored, nothing else.
+ if(!validScores(r.scores)||Object.keys(r.scores).length!==c.competencies.length||Object.keys(r.scores).some(k=>!c.competencies.includes(k as CompetencyKey)))throw Error('INVALID_SCORES');
  const feedback=r.feedback.trim();if(feedback.length<40||feedback.length>6000)throw Error('INVALID_FEEDBACK');
  if(!Array.isArray(r.criticalErrors)||new Set(r.criticalErrors).size!==r.criticalErrors.length||r.criticalErrors.some(e=>!(CRITICAL_ERRORS as readonly string[]).includes(e)))throw Error('INVALID_ERRORS');
  if(!Number.isFinite(Date.parse(r.reviewedAt))||Date.parse(r.reviewedAt)<Date.parse(c.observedAt))throw Error('INVALID_DATE');
- return {id:r.id,user_id:c.subjectUserId,organization_id:c.organizationId,activity_key:`detroid:${c.scenarioId}:v${c.scenarioVersion}`,independent_key:c.independentKey,
+ return {id:r.id,user_id:c.subjectUserId,organization_id:c.organizationId,activity_key:c.caseId,independent_key:c.independentKey,
   kind:'deliverable',competency_scores:{...r.scores},assistance:c.assistance,review_source:r.reviewerRole,observed_at:c.observedAt,reevaluation_of:r.reevaluationOf??null,
   critical_errors:[...r.criticalErrors],feedback,rubric_version:c.rubricVersion,reviewed_by:r.reviewerId,source:'detroid',source_ref:c.key};
 }
@@ -68,3 +69,9 @@ export function latestReviewPerCandidate<T extends {source_ref:string;observed_a
  return [...m.values()];
 }
 export {COMPETENCIES};
+/** Text the existing review screens show: decisions and the participant's own reasons, no scores. */
+export function draftForReview(scenario:Scenario,c:EvidenceCandidate){
+ const scenes=new Map(scenario.nodes.map(n=>[n.id,n]));
+ return c.decisions.map(d=>{const scene=scenes.get(d.node)!,choice=scene.choices.find(x=>x.id===d.choice)!;
+  return `${d.sequence}. ${scene.title}\nDecisión: ${choice.label}\nJustificación: ${d.reason}\nSeguridad declarada: ${d.confidence}/100 · ${d.assistance==='guided'?'Con ayuda':'Sin ayuda'}`;}).join('\n\n').slice(0,24000);
+}
