@@ -1,67 +1,72 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validComparison, comparisonPage, COMPARISON_PAGE_SIZE} from './comparison-projection.ts';
+import {validComparison,comparisonPage,COMPARISON_PAGE_SIZE} from './comparison-projection.ts';
+import {comparisonFixture} from './comparison-fixture.mjs';
 
-const attempt = (id, revision) => ({id, revision});
-const decision = (sequence, choice, assistance = 'independent') => ({sequence, choice, label:'Choice '+choice, reason:'Reason', confidence:65, assistance});
-const fixture = () => ({
-  kind:'saved_attempt_comparison', scenario:'chapter-01', version:1,
-  left:attempt('left',2), right:attempt('right',4),
-  basis:'same_scenario_version', sameCase:true, requiresReview:true, grantsIndependentEvidence:false,
-  decisions:[
-    {node:'intro',title:'Intro',left:decision(1,'a'),right:decision(1,'b','guided'),choiceChanged:true,assistanceChanged:true},
-    {node:'fork',title:'Fork',left:decision(2,'c'),right:null,choiceChanged:null,assistanceChanged:null},
-    {node:'other',title:'Other',left:null,right:decision(2,'d'),choiceChanged:null,assistanceChanged:null}
-  ],
-  metrics:[{metric:'trust',left:10,right:15,difference:5},{metric:'risk',left:20,right:12,difference:-8}],
-  assistance:{left:{guided:0,independent:2},right:{guided:1,independent:2}}
+test('accepts only the redacted presentation contract',()=>{
+  assert.equal(validComparison(comparisonFixture()),true);
 });
-test('allows two distinct authorized projection references from the same scenario/version', () => {
-  assert.equal(validComparison(fixture()), true);
+test('rejects legacy unredacted comparison with private reasons',()=>{
+  const x=comparisonFixture();
+  x.kind='saved_attempt_comparison';
+  assert.equal(validComparison(x),false);
 });
-test('rejects same ID, bad revision, incomplete comparison policy and wrong basis', () => {
-  for(const patch of [
-    {right:attempt('left',4)}, {left:attempt('left',-1)}, {grantsIndependentEvidence:true},
-    {requiresReview:false}, {sameCase:false}, {basis:'cross_version'}, {version:0}
-  ]) assert.equal(validComparison({...fixture(),...patch}), false);
+test('rejects private text extra keys at top, decision, node and consequence',()=>{
+  const a=comparisonFixture();a.nodes[0].left.reason='private';assert.equal(validComparison(a),false);
+  const b=comparisonFixture();b.nodes[0].reason='private';assert.equal(validComparison(b),false);
+  const c=comparisonFixture();c.reason='private';assert.equal(validComparison(c),false);
+  const d=comparisonFixture();d.nodes[0].consequences.left.reason='private';assert.equal(validComparison(d),false);
 });
-test('unvisited nodes remain null, not a changed decision', () => {
-  const c=fixture();
-  assert.equal(c.decisions[1].right,null);
-  assert.equal(c.decisions[1].choiceChanged,null);
-  assert.equal(validComparison(c),true);
-  c.decisions[1].choiceChanged=true;
-  assert.equal(validComparison(c),false);
+test('requires explicit reasonTextIncluded false and simulation-policy flags',()=>{
+  const x=comparisonFixture();x.reasonTextIncluded=true;assert.equal(validComparison(x),false);
+  const y=comparisonFixture();y.outcomesAreSimulated=false;assert.equal(validComparison(y),false);
+  const z=comparisonFixture();z.grantsIndependentEvidence=true;assert.equal(validComparison(z),false);
 });
-test('compares decisions by node; own sequence numbers need not match', () => {
-  const c=fixture(); c.decisions[0].right.sequence=3;
-  assert.equal(validComparison(c),true);
+test('validates both IDs and revisions of saved attempts',()=>{
+  const x=comparisonFixture();x.right.id=x.left.id;assert.equal(validComparison(x),false);
+  const y=comparisonFixture();y.right.revision=-1;assert.equal(validComparison(y),false);
 });
-test('rejects false change flags, corrupted side data and duplicate node IDs', () => {
-  const badFlags=fixture();badFlags.decisions[0].choiceChanged=false;assert.equal(validComparison(badFlags),false);
-  const badConfidence=fixture();badConfidence.decisions[0].left.confidence=101;assert.equal(validComparison(badConfidence),false);
-  const duplicate=fixture();duplicate.decisions.push({...duplicate.decisions[0]});assert.equal(validComparison(duplicate),false);
+test('allows one-sided visited branches but no false changed-value claims',()=>{
+  const x=comparisonFixture();
+  const row=x.nodes[0];row.presence='left_only';row.right=null;
+  row.consequences.right=null;
+  row.differences={choiceChanged:null,reasonChanged:null,confidenceDelta:null,sequenceDelta:null,assistanceChanged:null};
+  x.summary={sharedNodes:0,leftOnlyNodes:1,rightOnlyNodes:0,changedChoices:0,changedReasons:0,changedAssistance:0};
+  assert.equal(validComparison(x),true);
+  x.nodes[0].differences.reasonChanged=true;assert.equal(validComparison(x),false);
 });
-test('simulated metric arithmetic and finite quantities are required', () => {
-  for(const diff of [Infinity, 999, NaN]) {
-    const c=fixture();c.metrics[0].difference=diff;assert.equal(validComparison(c),false);
+test('checks descriptive change counters, not made-up mastery levels',()=>{
+  const x=comparisonFixture();x.summary.changedChoices=0;assert.equal(validComparison(x),false);
+  const y=comparisonFixture();y.summary.mastery=4;assert.equal(validComparison(y),false);
+});
+test('checks choice, assistance, confidence and sequence deltas',()=>{
+  for(const key of ['choiceChanged','assistanceChanged','confidenceDelta','sequenceDelta']){
+    const x=comparisonFixture();x.nodes[0].differences[key]=key==='confidenceDelta'?10:
+      key==='sequenceDelta'?4:key==='assistanceChanged'?true:false;
+    assert.equal(validComparison(x),false,key);
   }
-  const c=fixture();c.assistance.left.guided=-1;assert.equal(validComparison(c),false);
 });
-test('bounded decision pages preserve first, last and empty states', () => {
-  const rows=Array.from({length:31},(_,index)=>({...fixture().decisions[0],node:'n'+index}));
+test('accepts observed deferred deltas, but rejects malformed or sensitive ones',()=>{
+  const x=comparisonFixture();x.nodes[0].consequences.left.observedDeferred=[
+    {observedSequence:4,node:'step_four',delta:{engagement:-1}},
+  ];
+  assert.equal(validComparison(x),true);
+  x.nodes[0].consequences.left.observedDeferred[0].userId='private';
+  assert.equal(validComparison(x),false);
+});
+test('rejects nonfinite metrics and wrong difference arithmetic',()=>{
+  const x=comparisonFixture();x.metrics[0].difference=999;assert.equal(validComparison(x),false);
+  const y=comparisonFixture();y.metrics[0].left=NaN;assert.equal(validComparison(y),false);
+});
+test('limits visible pages even for a large synthetic history',()=>{
+  const rows=Array.from({length:10000},(_,i)=>({...comparisonFixture().nodes[0],node:'step_'+i}));
   assert.equal(comparisonPage(rows,0).rows.length,COMPARISON_PAGE_SIZE);
-  assert.deepEqual([comparisonPage(rows,999).start,comparisonPage(rows,999).rows.length],[30,1]);
-  assert.deepEqual([comparisonPage([],0).pageCount,comparisonPage([],0).rows.length],[1,0]);
+  assert.equal(comparisonPage(rows,9999).rows.length,4);
+  assert.equal(comparisonPage(rows,Infinity).page,0);
 });
-test('non-finite page numbers cannot trigger a giant render',()=>{
-  const rows=Array.from({length:10000},(_,index)=>({...fixture().decisions[0],node:'n'+index}));
-  for(const page of [Infinity,NaN,-2,1e20]) assert.ok(comparisonPage(rows,page).rows.length<=COMPARISON_PAGE_SIZE);
-});
-test('malformed nested records fail closed instead of throwing',()=>{
-  for (const malformed of [
-    {...fixture(),assistance:{left:null,right:{guided:1,independent:1}}},
-    {...fixture(),decisions:[{...fixture().decisions[0],left:undefined}]},
-    {...fixture(),left:{revision:1}},
-  ]) assert.doesNotThrow(()=>{assert.equal(validComparison(malformed),false)});
+test('invalid nested values fail without throwing',()=>{
+  for(const bad of [null,{}, {...comparisonFixture(),summary:null},
+    {...comparisonFixture(),nodes:[null]},{...comparisonFixture(),assistance:{left:null,right:null}}]){
+    assert.doesNotThrow(()=>assert.equal(validComparison(bad),false));
+  }
 });
