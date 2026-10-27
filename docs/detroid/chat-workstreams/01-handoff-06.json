@@ -6,7 +6,7 @@
   "repository": "Garciloga/codezero",
   "source": {
     "branch": "feat/detroid-chat-01-motor",
-    "commit": "4764b095555c226989ca91105fb8a46c47d46f21"
+    "commit": "ea1b090ad3701d36a2dde236d64fca4b63e7e8c3"
   },
   "destination": {
     "branch": "feat/detroid-chat-06-integracion",
@@ -17,11 +17,11 @@
     "commit": "fd8be3ca651be71040e143ce688a525cc404cf45"
   },
   "proof": {
-    "method": "Non-truncated GitHub recursive tree blobs at pinned source/base/destination SHAs",
-    "changed": 34,
+    "method": "SHA-exact recursive GitHub trees at untruncated pinned commits",
+    "changed": 36,
     "same": 20,
-    "missing": 10,
-    "divergent": 4,
+    "missing": 11,
+    "divergent": 5,
     "CI": "NOT_VERIFIED",
     "runtime": "NOT_VERIFIED",
     "rls": "NOT_VERIFIED",
@@ -30,13 +30,13 @@
   "missing": [
     {
       "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
-      "from": "0c73e027f8b8c44383ca5e34f963b54098958a84",
+      "from": "63ec84e4a2ff09476ed520be544028a94020c508",
       "action": "PRESERVE_AS_PROVENANCE_ONLY",
       "reason": "This frozen manifest is not a source artifact for runtime integration."
     },
     {
       "path": "docs/detroid/chat-workstreams/01-motor.md",
-      "from": "8572b203cf3ff89b06b3f58c9e24c5ca44025b78",
+      "from": "56254db15d804a340905a224a182c961a495bc85",
       "action": "COPY_AS_REPORT",
       "reason": "Handoff provenance and original tests"
     },
@@ -77,6 +77,12 @@
       "reason": "Offline synthetic-git QA for companion gate."
     },
     {
+      "path": "tests/detroid-legacy-exploration-access.test.mjs",
+      "from": "98eb37b3d89665b2f9870ca1f80b086996935fc8",
+      "action": "IMPORT_WITH_LEGACY_AUTH_FIX",
+      "reason": "13 regression tests use completed FIRST_CHAPTER and the original attemptService; red 2/13 before, green 13/13 after the fix with local auxiliary stubs."
+    },
+    {
       "path": "tests/detroid-private-boundary-matrix.test.mjs",
       "from": "c24bbde260e60de2c6b75aee474f365a948ea178",
       "action": "IMPORT_AFTER_REVIEW",
@@ -90,6 +96,13 @@
     }
   ],
   "different": [
+    {
+      "path": "lib/detroid/attempt-service.ts",
+      "from": "f7fb12c083ea09dcee56754a34daddfcd90348ad",
+      "action": "RECONCILE_LEGACY_EXPLORE_AUTH",
+      "reason": "Existing live exploration route must revalidate read, decide, actor and stored snapshot after asynchronous allowExploration policy. Keep original route shape.",
+      "destination": "dfb69b45c796862bad9573f39b07b33186fb01db"
+    },
     {
       "path": "lib/detroid/causal-audit-service.ts",
       "from": "620c0906fb168acc89f6fa87ae071d91345a1bc6",
