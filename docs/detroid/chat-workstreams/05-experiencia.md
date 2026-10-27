@@ -582,3 +582,53 @@ La combinación de `lib/detroid/engine.ts` y `lib/detroid/retrospective.ts` admi
 En la rama de integración del **Frente 6**, reconciliar las fuentes exactas y validar que todo `Journey` emitido por el motor tenga decisiones enumeradas desde 1, nodo final actual y aristas coherentes. Ejecutar `public-experience-causality.test.mjs` y `public-experience.test.mjs` junto a los E2E de decisiones con efectos inmediatos y diferidos. No enviar `Scenario` ni el objeto persistido bruto al cliente. La razón textual del intento propio sigue disponible solo al actor explícitamente autorizado, con lectura servidor `no-store`, identidad, permisos, RLS y aislamiento de caché. No usar `RenderLease` como sustituto de autenticación.
 
 **Avance global Detroid:** 27% de referencia, no incrementado por pruebas focales. Candidato de código, **NO integrado, certificado ni desplegado**.
+
+
+## Bloque 14 · Supresión de asignaciones pequeñas antes de RSC (27/10/2026)
+
+**Alcance:** exclusivamente `feat/detroid-chat-05-experiencia` (base `fd8be3ca651be71040e143ce688a525cc404cf45`), archivos `app/components/detroid/experience/**` y esta bitácora. PR principal #262 **DRAFT**, sin merge ni deploy. **Comercial: Prisma; implementación: Detroid.**
+
+### Hallazgo
+
+En el panel empresarial de Prisma, `ScenarioSummary.assignmentCount` podía contener `1`, `2`, `3` o `4` y `enterprise-dashboard.tsx` lo mostraba sin supresión. Aunque el validador existente protegía la tasa agregada, no se había aplicado la misma minimización a este recuento de asignaciones potencialmente identificable. El Frente 4 especifica supresión para grupos `n<5` y complementaria. **No confundir** `CampaignSummary.scenarioCount`, un recuento de contenido, con número de personas.
+
+### Código escrito
+
+- **Nuevo** `enterprise-public.ts`: `publicEnterpriseView` recibe el agregado *ya autorizado* y validado, clona por lista blanca su contenido y lo valida nuevamente antes de ser serializado a un componente cliente. `publicAssignmentCount` sustituye por `null` los valores 1–4 y los valores no válidos; preserva cero y valores >=5 que provengan de una fuente permitida. No altera snapshots originales, ni genera métricas, ni consulta remotamente.
+- **Nuevo** `enterprise-public.test.mjs` con diez pruebas: supresión 1–4, preservación de 0/5/10, invalidaciones, recuento de escenarios distinto del de personas, inmutabilidad, copia independiente, rechazo de metadatos privados no previstos, estados revocados, privacidad/supresión y validez de salida.
+- **Modificado** `experience-surface.tsx`: al salir de `gateExperienceViews`, ejecuta `publicEnterpriseView(safe.enterprise)` antes de JSX; pasa a `DetroidEnterpriseDashboard` únicamente `view={publicEnterprise}` y usa su estado en la key.
+- **Nuevo** `enterprise-surface.test.mjs`: cuatro comprobaciones de límites de servidor y origen de props.
+- **Corregido** `surface-contract.test.mjs`: la expectativa antigua `view={safe.enterprise}` es ahora inválida y se actualizó para exigir `view={publicEnterprise}` y prohibir el objeto bruto.
+
+### Pruebas realmente ejecutadas (fuentes exactas)
+
+Se recuperaron los archivos desde GitHub, se reconstruyeron localmente en `/mnt/data/detroid_front5_block14/`, se confirmó `git hash-object` de cada archivo y se ejecutó:
+
+```bash
+node --experimental-strip-types --test \
+  enterprise-public.test.mjs enterprise-surface.test.mjs surface-contract.test.mjs
+
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions enterprise-public.ts
+```
+
+**Resultado:** `PASS 22/22; FAIL 0`; typecheck focal `PASS`, Node `v22.16.0`, TypeScript `5.8.3`. Pruebas actuales cubren la proyección junto al validador real de agregados, además de inspección estática del Server Component. Todos los hashes locales de los archivos ejecutados coinciden con los archivos de GitHub:
+
+| Archivo | Blob SHA |
+|---|---|
+| `aggregate-privacy.ts` | `5214875556562c73af2a3d47dcaef1b6becf438e` |
+| `enterprise-projection.ts` | `3a67a06a09e7b758566911b621af7f0bb8144147` |
+| `enterprise-public.ts` | `a4bae77baf9f4249b5717493547c00daa2fa6254` |
+| `enterprise-public.test.mjs` | `bf5dd3861702a9938fb6283045c30c51343b58f7` |
+| `experience-surface.tsx` | `69d111c93f98a8f47813d2508d5823fe6a7de382` |
+| `enterprise-surface.test.mjs` | `88b7629dcc06d96400eaedaa49870a08df8ece35` |
+| `surface-contract.test.mjs` | `d1ca2752c19727a70be26530c71518223fab2908` |
+
+### Condiciones de integración para Frente 4 y Frente 6
+
+- La supresión de 1–4 asignaciones se efectúa antes de la serialización RSC y no debe omitirse al implementar nuevas rutas, GraphQL, APIs o widgets que devuelvan el agregado bruto.
+- La política de servidor debe decidir correctamente si `assignmentCount` representa personas únicas o eventos, y aplicar supresión en todas las celdas superpuestas, cohortes, periodos, tablas, comparaciones y consultas sucesivas. El frontend no puede impedir ataques por diferencias entre consultas.
+- El servidor debe garantizar actor, membresía, autorización, tenant, grants, snapshot, auditoría, RLS y `no-store`; los flags `privacyChecked` y `complementarySuppressionChecked` no prueban por sí mismos ninguna protección.
+- El campo `null` no distingue `desconocido` de `suprimido`, y la UI actual usa la traducción `unknown`; definir semántica explícita desde Frente 4/6 si se desea una etiqueta específica para privacidad.
+- **NOT RUN:** typecheck/build completo de Next/React en checkout íntegro, tests navegador, API, permisos reales, QA Android y reconciliación de las seis ramas. Los 22 PASS son focales, **no** certificación global. Avance Detroid de referencia **27%**, sin aumento no validado.
