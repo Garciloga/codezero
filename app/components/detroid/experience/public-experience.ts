@@ -102,14 +102,15 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
  if(input.goals!==undefined&&input.goals!==null){
   if(!Array.isArray(input.goals)||input.goals.length>100)return {kind:'denied'};
   const ids=new Set<string>();
-  out.goals=[];
+  const publicGoals:NonNullable<Extract<ExperienceView,{kind:'ready'}>['goals']>[number][]=[];
   for(const g of input.goals){
    if(!own(g)||g.source!=='authorized_plan'||!id(g.id)||ids.has(g.id)||
       !label(g.title,500)||!['unknown','pending','in_progress','completed'].includes(String(g.status)))
      return {kind:'denied'};
    ids.add(g.id);
-   out.goals.push({id:g.id,title:g.title,status:g.status as 'unknown'|'pending'|'in_progress'|'completed',source:'authorized_plan'});
+   publicGoals.push({id:g.id,title:g.title,status:g.status as 'unknown'|'pending'|'in_progress'|'completed',source:'authorized_plan'});
   }
+  out.goals=publicGoals;
  }
  return out;
 }
