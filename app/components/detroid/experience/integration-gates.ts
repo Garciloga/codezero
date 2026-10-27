@@ -1,10 +1,10 @@
-import type {ExperienceView} from './contracts';
-import type {CompetencyView} from './competency-projection';
-import {validCanonicalCompetencySnapshot} from './competency-projection';
-import type {ComparisonView} from './comparison-projection';
-import {validComparison} from './comparison-projection';
-import type {EnterpriseAnalyticsView} from './enterprise-projection';
-import {validEnterpriseSnapshot} from './enterprise-projection';
+import type {ExperienceView} from './contracts.ts';
+import type {CompetencyView} from './competency-projection.ts';
+import {validCanonicalCompetencySnapshot} from './competency-projection.ts';
+import type {ComparisonView} from './comparison-projection.ts';
+import {validComparison} from './comparison-projection.ts';
+import type {EnterpriseAnalyticsView} from './enterprise-projection.ts';
+import {validEnterpriseSnapshot} from './enterprise-projection.ts';
 
 export type ExpectedAttempt = {id: string; revision: number};
 export type ExpectedComparisonPair = {left: ExpectedAttempt; right: ExpectedAttempt};
