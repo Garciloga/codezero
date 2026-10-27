@@ -202,3 +202,16 @@ La inspección adversaria detectó que el chequeo anterior solo verificaba integ
 - **Ejecución focalizada actual:** `node --experimental-strip-types --test tests/detroid-enterprise-integrity-gate.test.mjs` → **30/30 PASS**; `tsc --noEmit -p tsconfig.json` → **PASS** del espejo TypeScript acotado. Se tuvo que ajustar el contrato de prueba mínimo de `EvaluationSubmission.review` para incluir `reviewerId`, que sí existe en el archivo real del repositorio; el cambio del espejo no forma parte del repositorio Git.
 - SHA Git de implementación publicada y probada: `9aa90add1e7a6829ea1258a35c3e899d5994b850`. SHA de pruebas: `7933e6f88f96d8aa02e24969d046d1bf7e06f248`; ambos se contrastaron con los blobs del repositorio.
 - El total documental acumulado es **125 pruebas focalizadas diseñadas**; **solo 30 se ejecutaron en este ciclo**. No es certificación de CI, E2E, transacciones SQL ni aislamiento RLS real. Sin cambios a `detroid`, `main`, PR #262, Stripe, Supabase remoto ni producción.
+
+
+## Cierre de la brecha de resultados históricos en auditoría
+
+**Corrección adicional en la misma rama:** el evento `EvaluationAudit` de `lib/detroid/enterprise/evaluation.ts` registra ahora obligatoriamente el campo `reviewOutcome: 'reviewed' | 'needs_changes' | null`. En los eventos `submit` vale `null`; en los eventos `review` se deriva de la decisión validada del revisor, no de un estado calculado por el cliente. Se conserva junto al mismo write de journal, audit y requestId definido por el contrato transaccional.
+
+`lib/detroid/enterprise/integrity-gate.ts` valida el orden de entregas/revisiones y el resultado de cada revisión: un nuevo `submit` solo puede seguir a `reviewOutcome='needs_changes'`. Rechaza aprobaciones seguidas de reenvío, conclusiones anteriores omitidas, resultados en eventos submit y desacuerdos entre revisión final y registro histórico.
+
+Las **4 regresiones adicionales** se añaden a `tests/detroid-enterprise-integrity-gate.test.mjs`: hay **34/34 PASS** en el entorno focalizado local. Comprobación `tsc --noEmit -p /mnt/data/detroid_f4_security/tsconfig.json`: **PASS**, con interfaces reducidas que reproducen los tipos de las dependencias del repositorio. SHA del verificador `8c37dafb9fb22b15b9b666503f949d10a05053c4`; SHA de su test `35e1c6b99dd9bdca4c67cbedf12698fe998339f8`. Los hashes coinciden con el código ejecutado localmente.
+
+La limitación declarada en la sección anterior sobre **ausencia del resultado de revisión histórica** queda resuelta en el contrato TypeScript **para registros creados con la nueva estructura**. En infraestructura real habrá que crear un esquema/versionado de eventos compatible; los registros antiguos sin `reviewOutcome` deben migrarse con evidencia o bloquearse, nunca inventar resultados. RLS, SQL transaccional y migraciones reales **siguen BLOCKED / NOT RUN**.
+
+Total acumulado de casos focalizados definidos: **129**. En el ciclo presente se ejecutaron **34 pruebas del verificador**, no las 129 juntas. No se corrió la suite integral ni un entorno QA remoto. No se modificó `detroid`, `main`, el PR #262 ni producción.
