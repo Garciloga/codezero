@@ -226,3 +226,22 @@ Total acumulado de casos focalizados definidos: **131** (incluye dos regresiones
 - **Totales documentales:** 131 pruebas anteriores definidas + 12 de la política + 2 del servicio = **145 pruebas focalizadas definidas** en el Frente 4. No equivale a 145 pruebas ejecutadas juntas ni a CI completa; solo **64 se ejecutaron en este ciclo**.
 - **Bloqueos inalterados:** adaptadores PostgreSQL transaccionales, roles y RLS en Supabase, prueba de revocación dentro de la transacción, ejecución completa contra archivos/dependencias reales, reconciliación entre frentes, integración de UI y despliegue. No hubo cambios en `detroid`, `main`, PR #262, Supabase remoto, Stripe o producción.
 - **Avance global Detroid:** mantener 27% hasta certificar integración.
+
+
+## Endurecimiento de revocación durante lecturas asincrónicas
+
+**Hallazgo:** las vistas de equipos y evaluaciones realizaban la autorización antes de lecturas remotas, pero podían devolver el resultado sin comprobar que el permiso seguía vigente. Un cambio de membresía o rol producido durante esas lecturas crea una ventana de exposición. La analítica ya ejecutaba revalidación previa a devolver el agregado; ahora las vistas corporativas aplican una pauta equivalente.
+
+- `lib/detroid/enterprise/read-guard.ts`: `readWithFreshAuthorization(before, load, after)`, helper de solo lectura que niega la respuesta si la segunda autorización falla. La función no confiere permisos ni modifica el motor.
+- `lib/detroid/enterprise/team-simulation.ts`: `authorizedRead()` valida acceso antes de consultar, recupera el journal y el escenario, y vuelve a consultar permisos/membresía y pertenencia a la asignación antes de devolver los datos. `contributions()` exige un último permiso explícito `read` justo antes de entregar un registro de atribución individual.
+- `lib/detroid/enterprise/evaluation.ts`: `view()` verifica membresía activa o permiso `review` antes de cargar equipos y evaluaciones; tras la consulta, revalida el permiso y la condición de participante. La revocación intermedia bloquea la respuesta.
+- Pruebas **realmente ejecutadas**: `tests/detroid-enterprise-read-guard.test.mjs` → **8/8 PASS**, `tsc --noEmit -p /mnt/data/f4-read-guard/tsconfig.json` → PASS. Blobs idénticos en GitHub y entorno de prueba local: helper `816c0bfd632352167b008dc532431144508276fd`, prueba `e3fe09d853a5401ecba181fb1b6bf0d4dade2bbd`.
+- Pruebas de regresión **escritas pero NO ejecutadas**: se añadieron tres al servicio completo de equipos (`detroid-enterprise-team-simulation.test.mjs`) y tres al servicio completo de evaluaciones (`detroid-enterprise-evaluation.test.mjs`). Verifican revocación de participantes, administradores y revisores durante una lectura, así como el permiso final para historial de contribuciones.
+- Se reejecutaron localmente las suites focalizadas disponibles: integridad 34/34, linaje 18/18, visibilidad 12/12 y read-guard 8/8; **72/72 PASS en cuatro entornos de dependencias reconstruidas**. Las cuatro comprobaciones aisladas de TypeScript pasaron. **No son 72 pruebas del repositorio completo en una única compilación**.
+- Total de pruebas focalizadas documentadas en Frente 4: **159 definidas** (145 anteriores + 8 de helper + 6 de regresión de servicio); 6 nuevas de servicio siguen pendientes de ejecución, junto con las regresiones de servicio previas.
+
+### Límite de garantía pendiente para Frente 6
+
+Reautorizar tras un `await` reduce la ventana de divulgación, pero **no establece una instantánea transaccional ni sustituye RLS**. Un adaptador real debe leer filas con políticas RLS de organización/equipo/actor, comprobar pertenencia activa sin confiar en claims obsoletos y devolver datos desde un snapshot consistente. Persisten amenazas de revocación exactamente posterior a la comprobación, carrera entre lecturas, consultas administrativas sin autorización de detalle y datos heredados sin esquema de revisión histórica. No se ha creado ni aplicado SQL remoto.
+
+**Control de cambios:** solo archivos de `lib/detroid/enterprise/`, `tests/detroid-enterprise-*.test.mjs` y este documento, en `feat/detroid-chat-04-corporativo`. No fusionar con `detroid`, ni desplegar. Avance global Detroid: **27% sin incremento hasta certificación**.
