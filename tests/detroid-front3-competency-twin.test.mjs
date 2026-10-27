@@ -7,7 +7,7 @@ const viewer={actorUserId:'u1',subjectUserId:'u1',organizationId:'org-a',
   canInspectOwnDevelopment:true};
 const row=(key)=>({key,name:COMPETENCIES[key],canonicalValidatedLevel:key==='diagnosis'?3:null,
   requiredLevel:key==='diagnosis'?4:null,independentCaseCount:key==='diagnosis'?3:0,
-  canonicalEvidence:key==='diagnosis'?[{evidenceId:'e1'}]:[],
+  canonicalEvidence:key==='diagnosis'?[{evidenceId:'e1'},{evidenceId:'e2'},{evidenceId:'e3'}]:[],
   detroid:{pendingReview:key==='planning'?1:0,contributesToValidatedLevel:false}});
 const step=(id,competencies=['planning'],patch={})=>({
   activityId:id,publishedVersion:1,kind:'practice',source:'role_training',
@@ -211,4 +211,16 @@ test('G23: a provisional level 2 does not constitute an independently reviewed g
  assert.equal(baseline.measuredGap,null);
  assert.equal(baseline.minimumCaseCountShortfall,0);
  assert.equal(twin.measuredPerformance,false);
+});
+test('G24: independent case count cannot exceed canonical passport evidence references',()=>{
+ const f=fixture(),row=f.passport.competencies.find(r=>r.key==='planning');
+ row.independentCaseCount=2;
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
+});
+test('G25: duplicate and blank passport evidence identifiers cannot inflate the twin',()=>{
+ const f=fixture(),row=f.passport.competencies.find(r=>r.key==='diagnosis');
+ row.canonicalEvidence=[{evidenceId:'same'},{evidenceId:'same'},{evidenceId:'unique'}];
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
+ row.canonicalEvidence=[{evidenceId:'e1'},{evidenceId:' '},{evidenceId:'e3'}];
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
 });
