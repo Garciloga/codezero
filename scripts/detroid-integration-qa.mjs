@@ -63,7 +63,7 @@ const results=[];
 function execute(label,command,params,timeout){
  const start=Date.now();
  const run=spawnSync(command,params,{cwd:root,encoding:'utf8',timeout,maxBuffer:40*1024*1024,
-  env:{...process.env,NODE_ENV:'test',CODEZERO_DETROID:'0'}});
+  env:{...process.env,NODE_ENV:label==='build'?'production':'test',CODEZERO_DETROID:'0'}});
  const log=(run.stdout??'')+(run.stderr??'');
  writeFileSync(join(dir,label+'.log'),log);
  const status=run.error?.code==='ENOENT'?'BLOCKED':run.status===0?'PASS':'FAIL';
