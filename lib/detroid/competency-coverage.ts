@@ -3,6 +3,11 @@ import type {canonicalCompetencyView} from './competency-view.ts';
 import type {DecisionSignalScope} from './decision-signals.ts';
 import type {ReviewedCompetencyLink} from './reviewed-competency-links.ts';
 export type CoverageState='sufficient'|'incomplete'|'pending_review'|'no_evidence';
+const isTimestamp=(value:unknown):value is string=>
+ typeof value==='string'&&
+ /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)&&
+ !value.startsWith('0000')&&Number.isFinite(Date.parse(value))&&
+ new Date(value).toISOString().slice(0,19)===value.slice(0,19);
 type CanonicalView=ReturnType<typeof canonicalCompetencyView>;
 
 /** Pure coverage/read model. Caller must supply authorized, freshly read snapshots.
@@ -14,7 +19,8 @@ export function diagnoseCompetencyCoverage(
   ||(scope.organizationId===null?(view?.context?.kind!=='individual'||view.context.id!==null)
    :(view?.context?.kind!=='organization'||view.context.id!==scope.organizationId)))throw Error('FORBIDDEN');
  if(!view||!Array.isArray(view.competencies)||!Array.isArray(links)||
-   view.contractVersion!==1)throw Error('INVALID_CANONICAL_VIEW');
+   view.contractVersion!==1||!isTimestamp(view.readAt))
+   throw Error('INVALID_CANONICAL_VIEW');
  const candidateKeys=new Set<string>();
  for(const link of links){
   if(!link||link.subjectUserId!==scope.userId||link.organizationId!==scope.organizationId)
@@ -31,9 +37,19 @@ export function diagnoseCompetencyCoverage(
  const keys=new Set<string>();
  for(const row of view.competencies){
   if(!row||!Object.hasOwn(COMPETENCIES,row.key)||keys.has(row.key)||
-    !Array.isArray(row.sourceRefs)||!Number.isSafeInteger(row.independentCaseCount)||
-    row.independentCaseCount<0||!Number.isSafeInteger(row.evidenceCount)||
-    row.evidenceCount<0)throw Error('INVALID_CANONICAL_VIEW');
+    row.name!==COMPETENCIES[row.key as CompetencyKey]||
+    !Array.isArray(row.sourceRefs)||
+    row.sourceRefs.some(ref=>typeof ref!=='string'||!ref.trim())||
+    new Set(row.sourceRefs).size!==row.sourceRefs.length||
+    !Number.isSafeInteger(row.independentCaseCount)||row.independentCaseCount<0||
+    !Number.isSafeInteger(row.evidenceCount)||row.evidenceCount<0||
+    row.evidenceCount!==row.sourceRefs.length||
+    row.independentCaseCount>row.evidenceCount||
+    (row.lastReviewedAt!==null&&(!isTimestamp(row.lastReviewedAt)||
+      Date.parse(row.lastReviewedAt)>Date.parse(view.readAt)))||
+    (row.validatedLevel!==null&&row.validatedLevel>=3&&
+      (row.independentCaseCount<3||row.lastReviewedAt===null)))
+    throw Error('INVALID_CANONICAL_VIEW');
   keys.add(row.key);
  }
  if(keys.size!==Object.keys(COMPETENCIES).length)throw Error('INVALID_CANONICAL_VIEW');
