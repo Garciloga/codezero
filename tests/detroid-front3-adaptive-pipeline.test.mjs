@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {COMPETENCIES} from '../lib/competency-matrix.ts';
+import {planAdaptiveAcademy} from '../lib/detroid/adaptive-learning-pipeline.ts';
+
+const AT='2026-10-26T20:00:00.000Z',now=new Date(AT);
+const scope={subjectUserId:'u1',organizationId:'org-1',canRecommend:true};
+const competencies=Object.keys(COMPETENCIES).map(key=>({
+ key,state:key==='diagnosis'?'sufficient':'no_evidence',
+ validatedLevel:key==='diagnosis'?2:null,
+ requiredLevel:key==='diagnosis'?3:null,
+ belowTargetOnReviewedEvidence:key==='diagnosis'?true:null,
+ sourceRefs:key==='diagnosis'?['academic-1']:[],
+}));
+const item=id=>({id,title:id,source:'role_training',kind:'practice',
+  publication:'published',featureEnabled:true,version:1,
+  competencies:['diagnosis'],prerequisiteIds:[],availableFrom:null,availableUntil:null,
+  access:{subjectUserId:'u1',organizationId:'org-1',
+    canView:true,canStart:true,entitlementActive:true,enrollment:'not_required'}});
+const event=(id,state)=>({activityId:id,subjectUserId:'u1',organizationId:'org-1',
+  publishedVersion:1,revision:1,changedAt:AT,state,canRevise:state==='needs_revision'});
+function input(){
+ const ids=[...Array.from({length:15},(_,i)=>'a'+String(i).padStart(2,'0')),'z-resume'];
+ return {scope,coverage:{contractVersion:1,context:{kind:'organization',id:'org-1'},
+   canonicalProfileVersion:1,readAt:AT,competencies},
+  catalog:{subjectUserId:'u1',organizationId:'org-1',
+   complete:true,checkedAt:AT,revision:'cat-1',
+   items:ids.map(item),completedItemIds:[]},
+  history:{subjectUserId:'u1',organizationId:'org-1',
+   complete:true,checkedAt:AT,revision:'hist-1',
+   events:[event('z-resume','started')]},
+  goals:[],now};
+}
+test('D/E integration: previously started activity beyond first ten suggestions is still resumed',()=>{
+ const x=planAdaptiveAcademy(input());
+ assert.equal(x.nextSteps[0].activityId,'z-resume');
+ assert.equal(x.nextSteps[0].action,'resume');
+ assert.equal(x.nextSteps.length,3);
+ assert.equal(x.nextSteps[0].awardsCompetency,false);
+ assert.equal(x.nextSteps[0].enrollsUser,false);
+});
+test('D/E integration: correction after human review outranks resumed activity',()=>{
+ const x=input();
+ x.history.events.push(event('a14','needs_revision'));
+ const result=planAdaptiveAcademy(x);
+ assert.deepEqual(result.nextSteps.slice(0,2).map(s=>[s.activityId,s.action]),
+  [['a14','revise'],['z-resume','resume']]);
+});
+test('D/E integration: activity revoked in catalog is never restored from its started history',()=>{
+ const x=input();
+ x.catalog.items=x.catalog.items.map(y=>y.id==='z-resume'?
+  {...y,access:{...y.access,canStart:false}}:y);
+ const result=planAdaptiveAcademy(x);
+ assert.equal(result.nextSteps.some(s=>s.activityId==='z-resume'),false);
+});
+test('D/E integration: different catalog/coverage cut fails before showing learning',()=>{
+ const x=input();x.coverage.readAt='2026-10-26T19:59:59.000Z';
+ assert.throws(()=>planAdaptiveAcademy(x),/INCONSISTENT_RECOMMENDATION_READ/);
+});
+test('D/E integration: different history/catalog cut fails before showing learning',()=>{
+ const x=input();x.history.checkedAt='2026-10-26T19:59:59.000Z';
+ assert.throws(()=>planAdaptiveAcademy(x),/INCONSISTENT_ACADEMIC_READ/);
+});
