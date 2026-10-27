@@ -464,3 +464,22 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **Ejecución aislada repetida en este bloque:** A–C **27/27 PASS**, D **41/41 PASS**, E **45/45 PASS**, F **27/27 PASS**; **140 PASS, 0 FAIL** usando código real del conector GitHub con anotaciones TypeScript eliminadas solo en memoria y un adaptador mínimo de `node:test`/`node:assert`. No son resultados de la suite nativa de Node. Para D/E **15 PASS** y gemelos **46 PASS** se conserva evidencia de ejecuciones anteriores; no se reejecutaron esas 61 en este bloque. **201/201 con alguna ejecución aislada documentada**, no CI integrado.
 
 **Limitaciones / bloqueo:** sin checkout completo debido a resolución DNS fallida del contenedor; no se pudo ejecutar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs` ni `npm run typecheck` ni `npm run build`. Tampoco se verificaron RLS, autorización multiempresa o E2E reales. No hubo despliegue, merge, migración ni CI pagado. PR #262 debe seguir DRAFT e intacto. El porcentaje global Detroid se mantiene en **27% previo no recertificado**.
+
+
+## Bloque S · Gemelos digitales y comprobación cruzada D/E (27/10/2026)
+
+**Objetivo:** completar los invariantes de autorización explícita de los gemelos G individual/corporativo, comprobar la procedencia humana de niveles demostrados y repetir las pruebas de interacción D/E; **sin** modificar `detroid`, PR #262, `main`, producción, Stripe o Supabase remoto.
+
+**Correcciones implementadas en rama exclusiva:**
+- `lib/detroid/competency-twin.ts`: `viewer.canInspectOwnDevelopment` y `step.requiresUserAction` requieren valor booleano `true`; no admiten cadenas `"true"` ni `1`. La línea base rechaza `canonicalValidatedLevel >= 3` a menos que tenga al menos tres casos independientes y `lastReviewedAt` canónico válido, no posterior al instante del Pasaporte. No convierte sugerencias de formación en certificaciones.
+- `lib/detroid/competency-twin-cohort.ts`: `viewer.canReadAggregateLearningCoverage === true` obligatorio. La protección existente de celdas pequeñas y resultados agregados se mantiene.
+- `tests/detroid-front3-competency-twin.test.mjs`: fixture individual ahora incluye `lastReviewedAt` de diagnóstico humano, igual que el contrato real de Pasaporte. Dos pruebas nuevas G26/G27 (autorizaciones no booleanas, banderas de actividad falsificadas y nivel 3 sin revisión humana suficiente).
+- `tests/detroid-front3-competency-twin-cohort.test.mjs`: prueba G-cohort-22 para negar permisos empresariales no booleanos.
+
+**Evidencia funcional ejecutada con herramientas de evaluación JS aisladas, no Node nativo:** G individual **27/27 PASS**; G corporativo **22/22 PASS**; integración D/E **15/15 PASS** reejecutada sobre el código actual. El entorno elimina anotaciones TypeScript **en memoria**, utiliza un adaptador de `node:test` y compara objetos serializados, por lo que NO es idéntico a la suite `node --test`.
+
+**Censo actual total de pruebas originales:** A–C 27, D 41, E 45, D/E 15, F 27, G individuo 27, G cohortes 22 = **204 pruebas originales**, cada una con alguna ejecución funcional aislada registrada entre bloques R/S. En este bloque se reejecutaron las 49 pruebas G y 15 D/E (**64 PASS**, **0 FAIL**); las 140 de A–C/D/E/F quedaron verificadas en el bloque R sobre el código correspondiente, sin nuevas modificaciones de esos módulos posteriores. **No afirmar un único `npm test` de 204 casos.**
+
+**Limitaciones críticas:** el checkout remoto continúa bloqueado por DNS de GitHub en el contenedor, por lo que `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build` y QA RLS multiempresa/E2E todavía **NO se han ejecutado**. El sistema de pruebas actual no hace verificación de tipos reales ni prueba de acceso efectivo a Supabase. Prohibido fusionar/desplegar con solo estas verificaciones.
+
+**Puerta próxima del Frente 6:** obtener checkout local con las dependencias de `package.json`, ejecutar test runner nativo, TypeScript completo, Next.js build y pruebas reales RLS con cuatro usuarios QA aislados; después reconciliar con los otros cinco frentes. El avance global de Detroid se mantiene en 27% documentado sin incremento certificado.
