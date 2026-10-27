@@ -11,12 +11,29 @@ export function diagnoseCompetencyCoverage(
  view:CanonicalView,links:readonly ReviewedCompetencyLink[],scope:DecisionSignalScope,
 ){
  if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
-  ||(scope.organizationId===null?(view.context.kind!=='individual'||view.context.id!==null)
-   :(view.context.kind!=='organization'||view.context.id!==scope.organizationId)))throw Error('FORBIDDEN');
- if(links.some(l=>l.subjectUserId!==scope.userId||l.organizationId!==scope.organizationId))throw Error('FORBIDDEN');
+  ||(scope.organizationId===null?(view?.context?.kind!=='individual'||view.context.id!==null)
+   :(view?.context?.kind!=='organization'||view.context.id!==scope.organizationId)))throw Error('FORBIDDEN');
+ if(!view||!Array.isArray(view.competencies)||!Array.isArray(links)||
+   view.contractVersion!==1)throw Error('INVALID_CANONICAL_VIEW');
+ const candidateKeys=new Set<string>();
+ for(const link of links){
+  if(!link||link.subjectUserId!==scope.userId||link.organizationId!==scope.organizationId)
+   throw Error('FORBIDDEN');
+  if(!link.candidateKey?.trim()||candidateKeys.has(link.candidateKey)||
+    !Object.hasOwn(COMPETENCIES,link.competencyKey)||
+    !['pending_review','reviewed_for_consideration','rejected'].includes(link.reviewState)||
+    link.contributesToCanonicalLevel!==false||
+    link.provenance?.simulated!==true||
+    link.provenance.sourceKey!==link.candidateKey)
+   throw Error('INVALID_DETROID_COVERAGE_LINK');
+  candidateKeys.add(link.candidateKey);
+ }
  const keys=new Set<string>();
  for(const row of view.competencies){
-  if(!Object.hasOwn(COMPETENCIES,row.key)||keys.has(row.key))throw Error('INVALID_CANONICAL_VIEW');
+  if(!row||!Object.hasOwn(COMPETENCIES,row.key)||keys.has(row.key)||
+    !Array.isArray(row.sourceRefs)||!Number.isSafeInteger(row.independentCaseCount)||
+    row.independentCaseCount<0||!Number.isSafeInteger(row.evidenceCount)||
+    row.evidenceCount<0)throw Error('INVALID_CANONICAL_VIEW');
   keys.add(row.key);
  }
  if(keys.size!==Object.keys(COMPETENCIES).length)throw Error('INVALID_CANONICAL_VIEW');
