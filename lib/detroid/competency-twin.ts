@@ -102,6 +102,14 @@ export function simulateCompetencyDevelopment(input:{
         row.requiredLevel<0||row.requiredLevel>4))||
       !Number.isSafeInteger(row.independentCaseCount)||row.independentCaseCount<0||
       !Array.isArray(row.canonicalEvidence)||
+      row.independentCaseCount>row.canonicalEvidence.length||
+      row.canonicalEvidence.some((source:unknown)=>!source||typeof source!=='object'||
+        !('evidenceId' in source)||typeof source.evidenceId!=='string'||
+        !source.evidenceId.trim())||
+      new Set(row.canonicalEvidence.map((source:unknown)=>
+        source&&typeof source==='object'&&'evidenceId' in source
+          ? source.evidenceId:null)).size!==
+        row.canonicalEvidence.length||
       !row.detroid||!Number.isSafeInteger(row.detroid.pendingReview)||
       row.detroid.pendingReview<0||row.detroid.contributesToValidatedLevel!==false)
       throw Error('INVALID_TWIN_BASELINE');
