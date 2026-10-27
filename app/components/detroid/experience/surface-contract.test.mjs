@@ -18,8 +18,8 @@ test('denied and loading views exit before any child data component can receive 
   assert.match(source,/role=\{lease.kind==='denied'\?'alert':'status'\}/);
 });
 test('the tree is mounted exclusively with gated, ready personal attempt data',()=>{
-  assert.match(source,/publicExperience\\.kind==='ready'&&\s*<DetroidDecisionTree/);
-  assert.match(source,/journey=\{publicExperience\\.journey\}/);
+  assert.match(source,/publicExperience\.kind==='ready'&&\s*<DetroidDecisionTree/);
+  assert.match(source,/journey=\{publicExperience\.journey\}/);
 });
 test('comparison needs a selected pair and exact protected read',()=>{
   assert.match(source,/lease\.scope\.comparisonPair&&safe\.comparison\.kind!=='empty'/);
