@@ -8,8 +8,9 @@ const rows=[
  ['communication','incomplete'],['diagnosis','sufficient'],['planning','no_evidence'],
  ['data','pending_review'],['technical','sufficient'],
 ].map(([key,state])=>({
- key, state, validatedLevel:state==='sufficient'?2:null,
- requiredLevel:state==='sufficient'?3:null,
+ key, state, validatedLevel:state==='sufficient'?3:null,
+ independentCaseCount:state==='sufficient'?3:0,
+ requiredLevel:state==='sufficient'?(key==='diagnosis'?4:3):null,
  belowTargetOnReviewedEvidence:key==='diagnosis'?true:key==='technical'?false:null,
  sourceRefs:key==='diagnosis'?['review-1']:[],
 }));
