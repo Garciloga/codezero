@@ -22,11 +22,13 @@ export function planAdaptiveAcademy(
   // current catalog and E validates the entire human-reviewed history before return.
   // Resolve duplicate history revisions by deduping IDs; never treat a raw state
   // as an academic award or as permission to reopen a submission.
-  const listed = new Set(input.catalog?.items?.map(item => item?.id) ?? []);
-  const continuity = [...new Set(input.history?.events?.filter(event =>
+  const items = Array.isArray(input.catalog?.items) ? input.catalog.items : [];
+  const events = Array.isArray(input.history?.events) ? input.history.events : [];
+  const listed = new Set(items.map(item => item?.id));
+  const continuity = [...new Set(events.filter(event =>
     (event?.state === 'started' || event?.state === 'needs_revision') &&
     listed.has(event.activityId),
-  ).map(event => event.activityId) ?? [])].sort();
+  ).map(event => event.activityId))].sort();
   const recommendations = recommendLearningActivities({
     ...input, limit:50, priorityActivityIds:continuity,
   });
