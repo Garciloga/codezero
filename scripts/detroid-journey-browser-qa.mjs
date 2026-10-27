@@ -44,6 +44,8 @@ try{
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Page overflow at '+width+'/'+theme);
   const view=page.locator('.detroid-viewport');
   check(await view.evaluate(element=>element.scrollWidth>element.clientWidth)||width===1280,'Journey scroll stays inside viewport');
+  check(await page.locator('[aria-current="step"]').evaluate(button=>{const box=button.closest('.detroid-viewport').getBoundingClientRect(),rect=button.getBoundingClientRect();return rect.left>=box.left&&rect.right<=box.right;}),'Resume reveals current node inside viewport');
+  check(await page.evaluate(()=>document.activeElement===document.body),'Resume does not steal keyboard focus');
   const overview=page.locator('.detroid-overview');
   check(await overview.getByRole('button').count()===4,'Overview contains authorized nodes only');
   await overview.getByRole('button').first().click();
@@ -72,6 +74,8 @@ try{
  check(await page.locator('.detroid-overview button').count()===2,'Overview excludes future nodes');
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:390,height:844});
+ await page.waitForFunction(()=>{const button=document.querySelector('[aria-current="step"]'),box=button.closest('.detroid-viewport').getBoundingClientRect(),rect=button.getBoundingClientRect();return rect.left>=box.left&&rect.right<=box.right;});
+ check(true,'Resize keeps selected current node visible');
  await page.screenshot({path:join(folder,'mobile.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:900});await openFixture('complete');await page.getByRole('heading',{name:'Mi recorrido'}).waitFor();
  await page.screenshot({path:join(folder,'desktop.png'),fullPage:true});
