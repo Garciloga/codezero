@@ -5,7 +5,7 @@ import {
   ROSTER, TASK_STATES, TRANSITIONS, FORBIDDEN_FOR_AGENTS, OFFICE_CONFIG, can, transition, validateEvidence,
   classifyRisk, evaluateTier1AutoAdvance, assertCanSchedule, formatProgress, redactSecrets, queueStatus,
   isOfficeHours, officeMinutesBetween, staleTasks, missedHeartbeats, autonomyLevel,
-  DELEGATE_ID, delegateGuard, touchesOfficeControls, ciEvidenceGreen,
+  DELEGATE_ID, boardingZoneReport, delegateGuard, touchesOfficeControls, ciEvidenceGreen,
 } from "../lib/office-agents.mjs";
 
 const SHA = "a".repeat(40);
@@ -211,12 +211,15 @@ const waiting = (over = {}) => task({
   evidence: { ...codeEvidence(), files: ["app/billing/page.tsx"], ci: { status: "success", sha: SHA, by: "darryl" } }, ...over,
 });
 
-test("a signed delegation lets Michael approve, authorize and release even a tier-3 task, with an audit trail", () => {
+const MERGE = "c".repeat(40);
+test("a signed delegation lets Michael approve, authorize and merge a tier-3 task; deploying waits for the owner's order", () => {
   assert.equal(can("michael", "merge:main"), false, "the roster itself still grants nothing forbidden");
   let t = step(waiting(), "APPROVED", MICHAEL, { delegation: DELEGATION });
   assert.equal(t.approvalEventId !== null, true);
-  t = step(t, "READY_FOR_RELEASE", MICHAEL, { delegation: DELEGATION, releaseAuthorizationId: "rel-1" });
-  const done = transition(t, "RELEASED", MICHAEL, { now: AT, delegation: DELEGATION });
+  t = step(t, "READY_FOR_RELEASE", MICHAEL, { delegation: DELEGATION, releaseAuthorizationId: "rel-1", mergeSha: MERGE });
+  assert.equal(t.mergeSha, MERGE);
+  assert.equal(transition(t, "RELEASED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_DEPLOY_NEEDS_OWNER_ORDER");
+  const done = transition(t, "RELEASED", MICHAEL, { now: AT, delegation: DELEGATION, releaseOrderId: "orden-isaac-1" });
   assert.equal(done.ok, true);
   assert.match(done.event.reason, /DELEGATED by owner \(delegation 7\)/);
   const approve = transition(waiting(), "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION });
@@ -281,8 +284,35 @@ test("the delegated tier is a ceiling the owner can lower", () => {
 
 test("release authorization stays separate from approval even for the delegate", () => {
   const approved = step(waiting(), "APPROVED", MICHAEL, { delegation: DELEGATION });
-  assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION }).code, "RELEASE_AUTHORIZATION_REQUIRED");
-  assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION, releaseAuthorizationId: approved.approvalEventId }).code, "RELEASE_AUTHORIZATION_REUSED");
+  assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION, mergeSha: MERGE }).code, "RELEASE_AUTHORIZATION_REQUIRED");
+  assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION, releaseAuthorizationId: approved.approvalEventId, mergeSha: MERGE }).code, "RELEASE_AUTHORIZATION_REUSED");
+});
+
+test("the delegate merges but never deploys on its own: the merge must be recorded and the deploy needs the owner's order", () => {
+  const approved = step(waiting(), "APPROVED", MICHAEL, { delegation: DELEGATION });
+  for (const bad of [undefined, "abc", "z".repeat(40)]) {
+    assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION, releaseAuthorizationId: "rel-1", mergeSha: bad }).code, "DELEGATE_MERGE_NOT_RECORDED");
+  }
+  const merged = step(approved, "READY_FOR_RELEASE", MICHAEL, { delegation: DELEGATION, releaseAuthorizationId: "rel-1", mergeSha: MERGE });
+  assert.equal(transition(merged, "RELEASED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_DEPLOY_NEEDS_OWNER_ORDER");
+  assert.equal(transition(merged, "RELEASED", MICHAEL, { now: AT, delegation: DELEGATION, releaseOrderId: "  " }).code, "DELEGATE_DEPLOY_NEEDS_OWNER_ORDER");
+  assert.equal(transition(merged, "RELEASED", OWNER, { now: AT }).ok, true, "the owner can always deploy");
+  assert.equal(transition(merged, "RELEASED", agent("jim"), { now: AT, delegation: DELEGATION, releaseOrderId: "x" }).code, "DELEGATION_INVALID");
+});
+
+test("the Zona de abordaje report lists approved and merged-but-not-deployed work, riskiest and oldest first", () => {
+  const t = (id, state, riskTier, since, extra = {}) => task({ id, title: `Tarea ${id}`, state, riskTier, stateSince: since, evidence: { sha: SHA }, ...extra });
+  const r = boardingZoneReport([
+    t("a", "APPROVED", 2, "2026-10-26T16:00:00.000Z"), t("b", "READY_FOR_RELEASE", 3, "2026-10-26T17:00:00.000Z", { mergeSha: MERGE }),
+    t("c", "WAITING_APPROVAL", 3, AT), t("d", "RELEASED", 1, AT), t("e", "APPROVED", 3, "2026-10-26T15:00:00.000Z"),
+  ], new Date("2026-10-27T16:00:00.000Z"));
+  assert.deepEqual(r.rows.map((x) => x.id), ["e", "b", "a"]);
+  assert.equal(r.approvedPendingMerge, 2);
+  assert.equal(r.mergedWaitingDeploy, 1);
+  assert.equal(r.rows[1].mergeSha, MERGE);
+  assert.match(r.deployPolicy, /propietario/);
+  assert.equal(boardingZoneReport([]).total, 0);
+  assert.equal(boardingZoneReport([t("z", "APPROVED", 1, undefined)]).rows[0].waitingOfficeMinutes, "NO MEDIDO");
 });
 
 const delegateGuardSource = readFileSync(new URL("../lib/office-agents.mjs", import.meta.url), "utf8");
@@ -332,10 +362,12 @@ test("SQL draft encodes the same delegation gates as the code: owner-signed, sho
   assert.match(sql, /only the owner revokes a delegation/);
   assert.match(sql, /office_delegations are append-only/);
   assert.match(sql, /evidence \|\| \(coalesce\(p_evidence, '\{\}'::jsonb\) - 'ci'\)/, "an author cannot inject CI evidence");
-  for (const code of ["DELEGATION_INVALID", "DELEGATE_SELF_APPROVAL", "DELEGATE_TIER_EXCEEDED", "DELEGATE_FILES_REQUIRED", "DELEGATE_CONTROLS_OWNER_ONLY", "DELEGATE_QA_NOT_PASS", "DELEGATE_CI_REQUIRED"]) {
+  for (const code of ["DELEGATION_INVALID", "DELEGATE_SELF_APPROVAL", "DELEGATE_TIER_EXCEEDED", "DELEGATE_FILES_REQUIRED", "DELEGATE_CONTROLS_OWNER_ONLY", "DELEGATE_QA_NOT_PASS", "DELEGATE_CI_REQUIRED", "DELEGATE_MERGE_NOT_RECORDED", "DELEGATE_DEPLOY_NEEDS_OWNER_ORDER"]) {
     assert.ok(sql.includes(code), `${code} is missing from the SQL guard`);
     assert.ok(delegateGuardSource.includes(code), `${code} is missing from the JS guard`);
   }
   for (const frag of ["^(lib|tests|docs)/office", "^supabase/.*office", "^\\.github/workflows/"]) assert.ok(sql.includes(frag), `control path ${frag} drifted`);
   assert.equal(/\bservice_role\b/i.test(sql.replace(/--.*$/gm, "")), false);
+  assert.match(sql, /office_order_release[\s\S]*?only the owner orders a deploy/);
+  assert.match(sql, /create or replace view public\.office_boarding_zone with \(security_invoker = true\)/);
 });

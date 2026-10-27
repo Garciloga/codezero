@@ -69,7 +69,7 @@ El código y la base de datos rechazan que un agente revise lo suyo (`SELF_REVIE
 | **2** | Código de producto, marketing y finanzas sin acciones externas | **Tú, en lote** una vez al día |
 | **3** | Rutas sensibles (autenticación, cobros, administración, migraciones, flujos de CI, `proxy.ts`, `vercel.json`, variables de entorno, **y los controles de esta oficina**) y toda acción de fusionar, desplegar, publicar, gastar o tocar datos reales | **Siempre tú** |
 
-**Actualización 2026-10-27:** el propietario decidió que Michael firme y libere en cualquier nivel mediante una delegación firmada, con vencimiento y revocable. Ver `docs/office/DELEGACION.md`; no cambia el nivel de riesgo de las tareas ni quita el veto de Dwight.
+**Actualización 2026-10-27:** el propietario decidió que Michael firme y libere en cualquier nivel mediante una delegación firmada, con vencimiento y revocable: Michael firma y fusiona, pero **solo despliega con tu orden por tarea**. Ver `docs/office/DELEGACION.md`; no cambia el nivel de riesgo de las tareas ni quita el veto de Dwight.
 
 **El Nivel 1 automático está APAGADO.** Solo se enciende con tu política firmada y CI funcionando. Incluso entonces `APPROVED` no despliega nada.
 
@@ -109,9 +109,9 @@ Lunes a viernes, 09:00 a 18:00, `America/Mexico_City`, sin la pausa de 13:00 a 1
 
 ## 10. Verificación realizada y sus límites
 
-- **28 pruebas automáticas** del módulo y del esquema (`node --test tests/office-agents.test.mjs`), incluida una que falla si el SQL y el código se desalinean (estados, permisos prohibidos, transiciones, agentes).
+- **30 pruebas automáticas** del módulo y del esquema (`node --test tests/office-agents.test.mjs`), incluida una que falla si el SQL y el código se desalinean (estados, permisos prohibidos, transiciones, agentes).
 - **SQL validado con el parser de Postgres** (48 sentencias y cuerpos PL/pgSQL de las 13 funciones).
-- **33 escenarios ejecutados en un Postgres real embebido (PGlite 0.5.12, PostgreSQL 18)** simulando propietario y agentes con sus credenciales: autoaprobación denegada, estado no escribible a mano, bitácora inmodificable (incluso `truncate … cascade`), liberación separada, QA y evidencia como puertas, secretos censurados, RLS.
+- **35 escenarios ejecutados en un Postgres real embebido (PGlite 0.5.12, PostgreSQL 18)** simulando propietario y agentes con sus credenciales: autoaprobación denegada, estado no escribible a mano, bitácora inmodificable (incluso `truncate … cascade`), liberación separada, QA y evidencia como puertas, secretos censurados, RLS.
 
 **Límites que debes conocer:**
 - La base de pruebas fue PostgreSQL 18; Supabase corre 17. **No se ejecutó en Supabase QA** ni se ha probado con inicios de sesión reales de Supabase Auth.

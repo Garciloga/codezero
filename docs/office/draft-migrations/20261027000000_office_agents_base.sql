@@ -481,12 +481,25 @@ begin
       end if;
     end loop;
   end if;
-  if p_to in ('APPROVED','READY_FOR_RELEASE','RELEASED') then
+  if p_to in ('APPROVED','READY_FOR_RELEASE','RELEASED','AUTHORIZE') then
     if t.qa_result is distinct from 'PASS' then return 'DELEGATE_QA_NOT_PASS: a delegate cannot override QA; only the owner can'; end if;
     if t.kind = 'code' and d.require_ci
        and not coalesce(t.evidence -> 'ci' ->> 'status' = 'success' and t.evidence -> 'ci' ->> 'sha' = t.commit_sha, false) then
       return 'DELEGATE_CI_REQUIRED: no independent CI success recorded for this exact commit';
     end if;
+  end if;
+  -- The delegate merges (READY_FOR_RELEASE = merged into main, waiting) but never deploys on its own initiative.
+  if p_to = 'READY_FOR_RELEASE' and t.kind = 'code' and not exists (
+       select 1 from public.office_task_events e
+       where e.task_id = t.id and e.action = 'MERGE_RECORDED' and e.result = 'OK'
+         and e.id > coalesce((select max(r.id) from public.office_task_events r where r.task_id = t.id and r.action = 'RELEASE_AUTHORIZATION' and r.result = 'OK'), 0)) then
+    return 'DELEGATE_MERGE_NOT_RECORDED: record the merge commit on main before marking the task ready for release';
+  end if;
+  if p_to = 'RELEASED' and not exists (
+       select 1 from public.office_task_events e
+       where e.task_id = t.id and e.action = 'RELEASE_ORDER' and e.result = 'OK' and e.actor_kind = 'owner'
+         and e.id > coalesce(t.release_authorization_event_id, 0)) then
+    return 'DELEGATE_DEPLOY_NEEDS_OWNER_ORDER: deploying waits for the owner''s explicit order; the delegate never starts a deploy on its own';
   end if;
   return null;
 end $$;
@@ -535,7 +548,7 @@ begin
     return jsonb_build_object('ok', false, 'code', 'OWNER_ONLY');
   end if;
   if v_kind = 'agent' then
-    v_deleg := public.office_delegation_guard(t, 'READY_FOR_RELEASE', v_actor);
+    v_deleg := public.office_delegation_guard(t, 'AUTHORIZE', v_actor);
     if v_deleg is not null then
       perform public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'DENIED', v_deleg);
       return jsonb_build_object('ok', false, 'code', split_part(v_deleg, ':', 1));
@@ -543,6 +556,59 @@ begin
   end if;
   v_id := public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'OK',
     case when v_did is not null then 'DELEGATED by owner (delegation ' || v_did || ')' || coalesce(': ' || p_note, '') else p_note end, t.commit_sha);
+  return jsonb_build_object('ok', true, 'event_id', v_id);
+end $$;
+
+-- The merge is executed outside the database (with a GitHub credential); this records it. READY_FOR_RELEASE means merged, NOT deployed.
+create or replace function public.office_record_merge(p_task_id uuid, p_merge_sha text, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  t public.office_tasks%rowtype;
+  v_kind text := public.office_actor_kind();
+  v_actor text := public.office_actor_id();
+  v_did bigint;
+  v_deleg text;
+  v_ok boolean;
+begin
+  if v_kind is null then raise exception 'office: no authenticated actor' using errcode = '42501'; end if;
+  if p_merge_sha !~ '^[0-9a-f]{40}$' then return jsonb_build_object('ok', false, 'code', 'INVALID_SHA'); end if;
+  select * into t from public.office_tasks where id = p_task_id for update;
+  if not found then raise exception 'office: unknown task' using errcode = 'P0002'; end if;
+  if v_kind = 'agent' then v_did := (public.office_active_delegation(v_actor)).id; end if;
+  select exists (select 1 from public.office_task_events e where e.task_id = t.id and e.action = 'RELEASE_AUTHORIZATION' and e.result = 'OK' and e.id > coalesce(t.approval_event_id, 0)) into v_ok;
+  if t.state <> 'APPROVED' or not v_ok or not (v_kind = 'owner' or v_did is not null) then
+    perform public.office_log_event(t.id, v_actor, v_kind, 'MERGE_RECORDED', t.state, t.state, 'DENIED', 'a merge is recorded by the owner or the delegate, on an APPROVED task with its own release authorization');
+    return jsonb_build_object('ok', false, 'code', 'NOT_AUTHORIZED');
+  end if;
+  if v_kind = 'agent' then
+    v_deleg := public.office_delegation_guard(t, 'AUTHORIZE', v_actor);
+    if v_deleg is not null then
+      perform public.office_log_event(t.id, v_actor, v_kind, 'MERGE_RECORDED', t.state, t.state, 'DENIED', v_deleg);
+      return jsonb_build_object('ok', false, 'code', split_part(v_deleg, ':', 1));
+    end if;
+  end if;
+  perform public.office_log_event(t.id, v_actor, v_kind, 'MERGE_RECORDED', t.state, t.state, 'OK',
+    case when v_did is not null then 'DELEGATED by owner (delegation ' || v_did || ')' || coalesce(': ' || p_note, '') else p_note end, p_merge_sha);
+  return jsonb_build_object('ok', true, 'merge_sha', p_merge_sha);
+end $$;
+
+-- Only the owner orders a deploy. Without this event the delegate cannot move a task to RELEASED.
+create or replace function public.office_order_release(p_task_id uuid, p_note text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  t public.office_tasks%rowtype;
+  v_kind text := public.office_actor_kind();
+  v_actor text := public.office_actor_id();
+  v_id bigint;
+begin
+  if v_kind is null then raise exception 'office: no authenticated actor' using errcode = '42501'; end if;
+  select * into t from public.office_tasks where id = p_task_id for update;
+  if not found then raise exception 'office: unknown task' using errcode = 'P0002'; end if;
+  if v_kind <> 'owner' or t.state <> 'READY_FOR_RELEASE' then
+    perform public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_ORDER', t.state, t.state, 'DENIED', 'only the owner orders a deploy, on a task that is merged and waiting');
+    return jsonb_build_object('ok', false, 'code', 'OWNER_ONLY');
+  end if;
+  v_id := public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_ORDER', t.state, t.state, 'OK', p_note, t.commit_sha);
   return jsonb_build_object('ok', true, 'event_id', v_id);
 end $$;
 
@@ -647,6 +713,17 @@ begin
   return jsonb_build_object('ok', true, 'state', p_to_state, 'event_id', v_event);
 end $$;
 
+-- What the owner sees in the Zona de abordaje: approved and not merged, or merged and waiting for the deploy order.
+create or replace view public.office_boarding_zone with (security_invoker = true) as
+select t.id, t.title, t.kind, t.risk_tier, t.state,
+  case t.state when 'APPROVED' then 'APROBADA_PENDIENTE_DE_FUSIONAR' else 'FUSIONADA_ESPERA_ORDEN_DE_DESPLIEGUE' end as stage,
+  t.branch, t.commit_sha,
+  (select e.commit_sha from public.office_task_events e where e.task_id = t.id and e.action = 'MERGE_RECORDED' and e.result = 'OK' order by e.id desc limit 1) as merge_sha,
+  t.state_since
+from public.office_tasks t
+where t.state in ('APPROVED','READY_FOR_RELEASE')
+order by t.risk_tier desc, t.state_since;
+
 -- ───────── Row level security and grants ─────────
 alter table public.office_owners enable row level security;
 alter table public.office_agents enable row level security;
@@ -667,8 +744,8 @@ drop policy if exists office_delegations_read on public.office_delegations;
 create policy office_delegations_read on public.office_delegations for select to authenticated using (public.office_actor_kind() is not null);
 -- office_owners has no policy: nobody reads or writes it through the API.
 
-revoke all on public.office_owners, public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions, public.office_delegations from anon, authenticated;
-grant select on public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions, public.office_delegations to authenticated;
+revoke all on public.office_owners, public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions, public.office_delegations, public.office_boarding_zone from anon, authenticated;
+grant select on public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions, public.office_delegations, public.office_boarding_zone to authenticated;
 
 revoke all on function
   public.office_actor_kind(), public.office_actor_id(), public.office_role_ok(text, public.office_tasks),
@@ -680,6 +757,8 @@ revoke all on function
   public.office_authorize_release(uuid, text),
   public.office_transition(uuid, text, text, text),
   public.office_record_ci(uuid, text, text),
+  public.office_record_merge(uuid, text, text),
+  public.office_order_release(uuid, text),
   public.office_active_delegation(text),
   public.office_delegation_guard(public.office_tasks, text, text),
   public.office_sign_delegation(integer, smallint, boolean, text),
@@ -695,6 +774,8 @@ grant execute on function
   public.office_authorize_release(uuid, text),
   public.office_transition(uuid, text, text, text),
   public.office_record_ci(uuid, text, text),
+  public.office_record_merge(uuid, text, text),
+  public.office_order_release(uuid, text),
   public.office_sign_delegation(integer, smallint, boolean, text),
   public.office_revoke_delegation()
 to authenticated;
