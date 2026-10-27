@@ -1,3 +1,5 @@
+import {publishableAggregateCounts} from './aggregate-privacy.ts';
+
 /** Frontend-only aggregate presentation contract. The enterprise service and RLS
  * belong to Frente 4 / integration, and DO NOT exist in this branch yet.
  * Never accept raw participants, team membership or unreviewed scenario payloads.
@@ -54,9 +56,8 @@ export function validEnterpriseSnapshot(input: unknown): input is EnterpriseAggr
     if (v.kind === 'withheld') return keysOnly(v,['kind','metric','reason']) &&
       ['small_group','complementary','unavailable'].includes(String(v.reason));
     if (v.kind === 'published') return keysOnly(v,['kind','metric','numerator','denominator','population','privacyChecked']) &&
-      v.privacyChecked === true && whole(v.numerator) && whole(v.denominator) &&
-      whole(v.population) && v.population >= 5 && v.denominator >= 5 &&
-      v.numerator <= v.denominator && v.denominator <= v.population;
+      v.privacyChecked === true &&
+      publishableAggregateCounts(v.numerator,v.denominator,v.population);
     return false;
   };
   if (!cell(input.metrics.participation,'participation') || !cell(input.metrics.coverage,'coverage')) return false;
@@ -83,9 +84,8 @@ export function validEnterpriseSnapshot(input: unknown): input is EnterpriseAggr
 
 /** No rate for suppressed cells or for an unknown denominator. */
 export function enterpriseMetricRate(cell: SafeEnterpriseMetric): number | null {
-  if (cell.kind !== 'published' || cell.population < 5 || cell.denominator < 5 ||
-    !Number.isSafeInteger(cell.numerator) || !Number.isSafeInteger(cell.denominator) ||
-    cell.numerator < 0 || cell.numerator > cell.denominator) return null;
+  if (cell.kind !== 'published' || cell.privacyChecked !== true ||
+    !publishableAggregateCounts(cell.numerator,cell.denominator,cell.population)) return null;
   return Math.round(1000 * cell.numerator / cell.denominator) / 10;
 }
 
