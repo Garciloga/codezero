@@ -5,6 +5,7 @@ import {
   ROSTER, TASK_STATES, TRANSITIONS, FORBIDDEN_FOR_AGENTS, OFFICE_CONFIG, can, transition, validateEvidence,
   classifyRisk, evaluateTier1AutoAdvance, assertCanSchedule, formatProgress, redactSecrets, queueStatus,
   isOfficeHours, officeMinutesBetween, staleTasks, missedHeartbeats, autonomyLevel,
+  DELEGATE_ID, delegateGuard, touchesOfficeControls, ciEvidenceGreen,
 } from "../lib/office-agents.mjs";
 
 const SHA = "a".repeat(40);
@@ -199,6 +200,93 @@ test("queue cap stops production when the owner's waiting room is full", () => {
   assert.equal(queueStatus(waiting.slice(1)).full, false);
 });
 
+// ───────── Owner delegation to Michael (owner decision 2026-10-27) ─────────
+const DELEGATION = Object.freeze({
+  id: 7, delegateId: "michael", signedByOwner: true, signedAt: "2026-10-27T15:00:00.000Z",
+  expiresAt: "2026-11-10T15:00:00.000Z", maxTier: 3, requireCi: true,
+});
+const MICHAEL = agent(DELEGATE_ID);
+const waiting = (over = {}) => task({
+  state: "WAITING_APPROVAL", riskTier: 3, qaResult: "PASS",
+  evidence: { ...codeEvidence(), files: ["app/billing/page.tsx"], ci: { status: "success", sha: SHA, by: "darryl" } }, ...over,
+});
+
+test("a signed delegation lets Michael approve, authorize and release even a tier-3 task, with an audit trail", () => {
+  assert.equal(can("michael", "merge:main"), false, "the roster itself still grants nothing forbidden");
+  let t = step(waiting(), "APPROVED", MICHAEL, { delegation: DELEGATION });
+  assert.equal(t.approvalEventId !== null, true);
+  t = step(t, "READY_FOR_RELEASE", MICHAEL, { delegation: DELEGATION, releaseAuthorizationId: "rel-1" });
+  const done = transition(t, "RELEASED", MICHAEL, { now: AT, delegation: DELEGATION });
+  assert.equal(done.ok, true);
+  assert.match(done.event.reason, /DELEGATED by owner \(delegation 7\)/);
+  const approve = transition(waiting(), "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION });
+  assert.equal(approve.event.approvalState, "APPROVED_BY_DELEGATE");
+});
+
+test("without a delegation, or as anyone but the delegate, the owner's states stay owner-only", () => {
+  assert.equal(transition(waiting(), "APPROVED", MICHAEL, { now: AT }).code, "OWNER_ONLY");
+  assert.equal(transition(waiting(), "APPROVED", agent("jim"), { now: AT, delegation: DELEGATION }).code, "DELEGATION_INVALID");
+  assert.equal(transition(waiting(), "APPROVED", agent("dwight"), { now: AT, delegation: DELEGATION }).code, "DELEGATION_INVALID");
+});
+
+test("delegation must be signed, unexpired, unrevoked and short-lived", () => {
+  const deny = (d) => transition(waiting(), "APPROVED", MICHAEL, { now: AT, delegation: d }).code;
+  assert.equal(deny({ ...DELEGATION, signedByOwner: false }), "DELEGATION_INVALID");
+  assert.equal(deny({ ...DELEGATION, revokedAt: "2026-10-27T15:30:00.000Z" }), "DELEGATION_INVALID");
+  assert.equal(deny({ ...DELEGATION, expiresAt: "2026-10-27T15:59:00.000Z" }), "DELEGATION_INVALID");
+  assert.equal(deny({ ...DELEGATION, expiresAt: "2027-06-01T00:00:00.000Z" }), "DELEGATION_INVALID", "more than 90 days must be re-signed");
+  assert.equal(deny({ ...DELEGATION, delegateId: "jim" }), "DELEGATION_INVALID");
+  assert.equal(deny(undefined), "OWNER_ONLY");
+});
+
+test("a delegate never signs its own work, never overrides QA, and never needs the owner's override path", () => {
+  assert.equal(transition(waiting({ authorId: "michael", assigneeId: "michael" }), "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_SELF_APPROVAL");
+  for (const qaResult of ["FAIL", "BLOCKED", null]) {
+    const r = transition(waiting({ qaResult }), "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION, overrideReason: "urgente" });
+    assert.equal(r.code, "DELEGATE_QA_NOT_PASS");
+  }
+  assert.equal(transition(waiting({ qaResult: "FAIL" }), "APPROVED", OWNER, { now: AT, overrideReason: "lo asumo" }).ok, true, "the owner can still override");
+});
+
+test("code needs independent CI evidence for the exact commit; the owner can waive it only by signing requireCi=false", () => {
+  const noCi = (ci) => waiting({ evidence: { ...codeEvidence(), files: ["app/page.tsx"], ci } });
+  for (const ci of [undefined, { status: "failure", sha: SHA }, { status: "success", sha: "b".repeat(40) }, { status: "pending", sha: SHA }]) {
+    assert.equal(transition(noCi(ci), "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_CI_REQUIRED");
+  }
+  assert.equal(transition(noCi(undefined), "APPROVED", MICHAEL, { now: AT, delegation: { ...DELEGATION, requireCi: false } }).ok, true);
+  assert.equal(ciEvidenceGreen({ sha: SHA, ci: { status: "success", sha: SHA } }), true);
+  assert.equal(ciEvidenceGreen({ sha: SHA }), false);
+  const marketing = task({ kind: "marketing", state: "WAITING_APPROVAL", riskTier: 2, qaResult: "PASS", evidence: {} });
+  assert.equal(transition(marketing, "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION }).ok, true, "CI applies to code only");
+});
+
+test("the office's own controls, its migrations and the CI workflows are signed by the owner only", () => {
+  for (const files of [["lib/office-agents.mjs"], ["docs/office/ORGANIGRAMA.md"], ["tests/office-agents.test.mjs"], ["supabase/migrations/20261101_office_x.sql"], [".github/workflows/ci.yml"], ["app/page.tsx", "lib/office-agents.d.mts"]]) {
+    const t = waiting({ evidence: { ...codeEvidence(), files, ci: { status: "success", sha: SHA } } });
+    assert.equal(transition(t, "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_CONTROLS_OWNER_ONLY", files.join());
+    assert.equal(transition(t, "APPROVED", OWNER, { now: AT, overrideReason: "x" }).ok, true);
+  }
+  const noFiles = waiting({ evidence: { ...codeEvidence(), ci: { status: "success", sha: SHA } } });
+  assert.equal(transition(noFiles, "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_FILES_REQUIRED");
+  assert.equal(touchesOfficeControls(["app/page.tsx", "README.md"]), false);
+});
+
+test("the delegated tier is a ceiling the owner can lower", () => {
+  const d2 = { ...DELEGATION, maxTier: 2 };
+  assert.equal(transition(waiting({ riskTier: 3 }), "APPROVED", MICHAEL, { now: AT, delegation: d2 }).code, "DELEGATE_TIER_EXCEEDED");
+  assert.equal(transition(waiting({ riskTier: 2 }), "APPROVED", MICHAEL, { now: AT, delegation: d2 }).ok, true);
+  assert.equal(transition(waiting({ riskTier: undefined }), "APPROVED", MICHAEL, { now: AT, delegation: DELEGATION }).code, "DELEGATE_TIER_UNKNOWN");
+  assert.equal(delegateGuard(waiting(), "APPROVED", MICHAEL, DELEGATION, { now: AT }), null);
+});
+
+test("release authorization stays separate from approval even for the delegate", () => {
+  const approved = step(waiting(), "APPROVED", MICHAEL, { delegation: DELEGATION });
+  assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION }).code, "RELEASE_AUTHORIZATION_REQUIRED");
+  assert.equal(transition(approved, "READY_FOR_RELEASE", MICHAEL, { now: AT, delegation: DELEGATION, releaseAuthorizationId: approved.approvalEventId }).code, "RELEASE_AUTHORIZATION_REUSED");
+});
+
+const delegateGuardSource = readFileSync(new URL("../lib/office-agents.mjs", import.meta.url), "utf8");
+
 // The database draft must say exactly what the code says; drift fails the suite.
 const sql = readFileSync(new URL("../docs/office/draft-migrations/20261027000000_office_agents_base.sql", import.meta.url), "utf8");
 
@@ -234,4 +322,20 @@ test("SQL draft stays a draft: append-only audit, no direct writes, no productio
   assert.match(sql, /revoke (insert, update, delete|all) on .*office_tasks.* from (anon, authenticated|authenticated, anon|public)/is);
   assert.match(sql, /security definer/i);
   assert.equal(/\bservice_role\b/i.test(sql.replace(/--.*$/gm, "")), false, "no function or policy may depend on a shared service key");
+});
+
+test("SQL draft encodes the same delegation gates as the code: owner-signed, short-lived, append-only, no CI from the author", () => {
+  assert.match(sql, /create table if not exists public\.office_delegations/);
+  assert.match(sql, /delegate_id text not null check \(delegate_id = 'michael'\)/);
+  assert.match(sql, /expires_at <= signed_at \+ interval '90 days'/);
+  assert.match(sql, /only the owner signs a delegation/);
+  assert.match(sql, /only the owner revokes a delegation/);
+  assert.match(sql, /office_delegations are append-only/);
+  assert.match(sql, /evidence \|\| \(coalesce\(p_evidence, '\{\}'::jsonb\) - 'ci'\)/, "an author cannot inject CI evidence");
+  for (const code of ["DELEGATION_INVALID", "DELEGATE_SELF_APPROVAL", "DELEGATE_TIER_EXCEEDED", "DELEGATE_FILES_REQUIRED", "DELEGATE_CONTROLS_OWNER_ONLY", "DELEGATE_QA_NOT_PASS", "DELEGATE_CI_REQUIRED"]) {
+    assert.ok(sql.includes(code), `${code} is missing from the SQL guard`);
+    assert.ok(delegateGuardSource.includes(code), `${code} is missing from the JS guard`);
+  }
+  for (const frag of ["^(lib|tests|docs)/office", "^supabase/.*office", "^\\.github/workflows/"]) assert.ok(sql.includes(frag), `control path ${frag} drifted`);
+  assert.equal(/\bservice_role\b/i.test(sql.replace(/--.*$/gm, "")), false);
 });

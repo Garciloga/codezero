@@ -1,6 +1,9 @@
 -- Garciloga Office Division — base schema.
 -- DRAFT — NOT APPLIED. Kept outside supabase/migrations on purpose so no deploy flow can run it by accident.
--- Scope: the QA project (garciloga-qa) only, and only after the owner authorizes it. Never production from this draft.
+-- Scope: WHERE this is applied (garciloga-qa, a Supabase branch, or production with backup and rollback plan) is a tier-3
+-- decision that belongs to the owner alone; nothing here applies itself and no agent may apply it.
+-- Owner delegation (decision of 2026-10-27): Michael may sign, authorize release and release at any tier, but only through a
+-- signed, expiring, revocable row in office_delegations, and never over QA, over the office's own controls, or over his own work.
 -- Rules encoded here: agents never write task state directly; approval and release are separate owner events;
 -- nobody reviews their own work; the audit log is append-only; no function depends on a shared admin key.
 -- Identity: the owner is a row in office_owners; each agent signs in as its own auth user whose server-set
@@ -88,6 +91,41 @@ create table if not exists public.office_transitions (
   role text not null check (role in ('assignee','coordinator','reviewer','qa','owner','system','participant')),
   primary key (from_state, to_state, role)
 );
+
+-- The owner's signature, delegated. Only office_sign_delegation / office_revoke_delegation write here (owner only).
+create table if not exists public.office_delegations (
+  id bigint generated always as identity primary key,
+  delegate_id text not null check (delegate_id = 'michael') references public.office_agents(id),
+  max_tier smallint not null default 3 check (max_tier between 1 and 3),
+  require_ci boolean not null default true,
+  signed_by uuid not null references public.office_owners(user_id),
+  signed_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  revoked_at timestamptz,
+  note text,
+  constraint office_delegations_short_lived check (expires_at > signed_at and expires_at <= signed_at + interval '90 days')
+);
+create unique index if not exists office_delegations_one_active on public.office_delegations(delegate_id) where revoked_at is null;
+
+create or replace function public.office_delegations_guard() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'UPDATE' then
+    if old.revoked_at is null and new.revoked_at is not null
+       and (new.id, new.delegate_id, new.max_tier, new.require_ci, new.signed_by, new.signed_at, new.expires_at, new.note)
+           is not distinct from (old.id, old.delegate_id, old.max_tier, old.require_ci, old.signed_by, old.signed_at, old.expires_at, old.note) then
+      return new; -- the only allowed change: revoking
+    end if;
+    raise exception 'office_delegations are append-only; revoke instead of editing' using errcode = '42501';
+  end if;
+  raise exception 'office_delegations are append-only' using errcode = '42501';
+end $$;
+drop trigger if exists office_delegations_guard_trg on public.office_delegations;
+create trigger office_delegations_guard_trg before update or delete on public.office_delegations
+  for each row execute function public.office_delegations_guard();
+drop trigger if exists office_delegations_truncate_trg on public.office_delegations;
+create trigger office_delegations_truncate_trg before truncate on public.office_delegations
+  for each statement execute function public.office_delegations_guard();
 
 -- BEGIN GENERATED TRANSITIONS (mirrors TRANSITIONS in lib/office-agents.mjs; tests/office-agents.test.mjs fails on drift)
 insert into public.office_transitions (from_state, to_state, role) values
@@ -354,7 +392,7 @@ begin
     return jsonb_build_object('ok', false, 'code', 'INVALID_SHA');
   end if;
   update public.office_tasks set
-    evidence = evidence || coalesce(p_evidence, '{}'::jsonb),
+    evidence = evidence || (coalesce(p_evidence, '{}'::jsonb) - 'ci'), -- CI is recorded only by an independent agent (office_record_ci)
     branch = coalesce(p_branch, branch),
     commit_sha = coalesce(p_commit_sha, commit_sha),
     pr_url = coalesce(p_pr_url, pr_url),
@@ -386,7 +424,98 @@ begin
   return jsonb_build_object('ok', true, 'qa_result', p_result);
 end $$;
 
--- Authorizing a release is its own owner event; it is never implied by approval.
+-- CI is attested by an independent agent that can read CI, never by the author of the work.
+create or replace function public.office_record_ci(p_task_id uuid, p_status text, p_run_url text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  t public.office_tasks%rowtype;
+  v_kind text := public.office_actor_kind();
+  v_actor text := public.office_actor_id();
+  v_perms text[];
+begin
+  if v_kind is null then raise exception 'office: no authenticated actor' using errcode = '42501'; end if;
+  if p_status not in ('success','failure','pending') then raise exception 'office: invalid CI status' using errcode = '22023'; end if;
+  select * into t from public.office_tasks where id = p_task_id for update;
+  if not found then raise exception 'office: unknown task' using errcode = 'P0002'; end if;
+  if v_kind = 'agent' then select permissions into v_perms from public.office_agents where id = v_actor; end if;
+  if v_kind <> 'agent' or not ('read:ci' = any(coalesce(v_perms, '{}')))
+     or v_actor is not distinct from coalesce(t.author_id, t.assignee_id) or v_actor is not distinct from t.assignee_id
+     or t.commit_sha is null or t.state not in ('REVIEW','QA','WAITING_APPROVAL','APPROVED','READY_FOR_RELEASE') then
+    perform public.office_log_event(t.id, v_actor, v_kind, 'CI_RECORD', t.state, t.state, 'DENIED', 'CI is recorded by an independent agent with read:ci, for a task with a commit under review');
+    return jsonb_build_object('ok', false, 'code', 'NOT_AUTHORIZED');
+  end if;
+  update public.office_tasks set
+    evidence = evidence || jsonb_build_object('ci', jsonb_build_object('status', p_status, 'sha', t.commit_sha, 'run_url', public.office_redact(p_run_url), 'by', v_actor, 'at', now())),
+    updated_at = now()
+  where id = t.id;
+  perform public.office_log_event(t.id, v_actor, v_kind, 'CI_RECORD', t.state, t.state, 'OK', 'ci=' || p_status, t.commit_sha);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ───────── Owner delegation ─────────
+create or replace function public.office_active_delegation(p_agent text) returns public.office_delegations
+language sql stable security definer set search_path = public as $$
+  select d.* from public.office_delegations d
+  where d.delegate_id = p_agent and d.revoked_at is null and now() < d.expires_at
+  order by d.id desc limit 1
+$$;
+
+-- Same gates as delegateGuard() in lib/office-agents.mjs. Returns 'CODE: message' when blocked, null when allowed.
+create or replace function public.office_delegation_guard(t public.office_tasks, p_to text, p_actor text) returns text
+language plpgsql stable security definer set search_path = public as $$
+declare
+  d public.office_delegations := public.office_active_delegation(p_actor);
+  v_files jsonb := t.evidence -> 'files';
+  v_file text;
+begin
+  if d.id is null then return 'DELEGATION_INVALID: no active, owner-signed, unexpired delegation for this agent'; end if;
+  if p_actor = coalesce(t.author_id, t.assignee_id) then return 'DELEGATE_SELF_APPROVAL: a delegate cannot sign its own work'; end if;
+  if t.risk_tier > d.max_tier then return 'DELEGATE_TIER_EXCEEDED: tier ' || t.risk_tier || ' is above the delegated tier ' || d.max_tier; end if;
+  if t.kind = 'code' then
+    if v_files is null or jsonb_typeof(v_files) <> 'array' or jsonb_array_length(v_files) = 0 then
+      return 'DELEGATE_FILES_REQUIRED: code evidence must list the changed files';
+    end if;
+    for v_file in select jsonb_array_elements_text(v_files) loop
+      if v_file ~ '^(lib|tests|docs)/office' or v_file ~* '^supabase/.*office' or v_file ~ '^\.github/workflows/' then
+        return 'DELEGATE_CONTROLS_OWNER_ONLY: changes to the office controls, its migrations or the CI workflows are signed by the owner only';
+      end if;
+    end loop;
+  end if;
+  if p_to in ('APPROVED','READY_FOR_RELEASE','RELEASED') then
+    if t.qa_result is distinct from 'PASS' then return 'DELEGATE_QA_NOT_PASS: a delegate cannot override QA; only the owner can'; end if;
+    if t.kind = 'code' and d.require_ci
+       and not coalesce(t.evidence -> 'ci' ->> 'status' = 'success' and t.evidence -> 'ci' ->> 'sha' = t.commit_sha, false) then
+      return 'DELEGATE_CI_REQUIRED: no independent CI success recorded for this exact commit';
+    end if;
+  end if;
+  return null;
+end $$;
+
+create or replace function public.office_sign_delegation(p_days integer default 14, p_max_tier smallint default 3, p_require_ci boolean default true, p_note text default null) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare v_id bigint;
+begin
+  if public.office_actor_kind() is distinct from 'owner' then raise exception 'office: only the owner signs a delegation' using errcode = '42501'; end if;
+  if p_days not between 1 and 90 then raise exception 'office: a delegation lasts 1 to 90 days' using errcode = '22023'; end if;
+  update public.office_delegations set revoked_at = now() where delegate_id = 'michael' and revoked_at is null;
+  insert into public.office_delegations (delegate_id, max_tier, require_ci, signed_by, expires_at, note)
+  values ('michael', p_max_tier, p_require_ci, auth.uid(), now() + make_interval(days => p_days), public.office_redact(p_note))
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Kill switch: the owner revokes at any time; revoking is the only edit the table accepts.
+create or replace function public.office_revoke_delegation() returns integer
+language plpgsql security definer set search_path = public as $$
+declare v_n integer;
+begin
+  if public.office_actor_kind() is distinct from 'owner' then raise exception 'office: only the owner revokes a delegation' using errcode = '42501'; end if;
+  update public.office_delegations set revoked_at = now() where delegate_id = 'michael' and revoked_at is null;
+  get diagnostics v_n = row_count;
+  return v_n;
+end $$;
+
+-- Authorizing a release is its own signature event; it is never implied by approval. Owner, or the delegate under every gate.
 create or replace function public.office_authorize_release(p_task_id uuid, p_note text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -394,15 +523,26 @@ declare
   v_kind text := public.office_actor_kind();
   v_actor text := public.office_actor_id();
   v_id bigint;
+  v_deleg text;
+  v_did bigint;
 begin
   if v_kind is null then raise exception 'office: no authenticated actor' using errcode = '42501'; end if;
   select * into t from public.office_tasks where id = p_task_id for update;
   if not found then raise exception 'office: unknown task' using errcode = 'P0002'; end if;
-  if v_kind <> 'owner' or t.state <> 'APPROVED' then
-    perform public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'DENIED', 'only the owner, on an APPROVED task');
+  if v_kind = 'agent' then v_did := (public.office_active_delegation(v_actor)).id; end if;
+  if t.state <> 'APPROVED' or not (v_kind = 'owner' or v_did is not null) then
+    perform public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'DENIED', 'only the owner (or the delegate under a signed delegation), on an APPROVED task');
     return jsonb_build_object('ok', false, 'code', 'OWNER_ONLY');
   end if;
-  v_id := public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'OK', p_note, t.commit_sha);
+  if v_kind = 'agent' then
+    v_deleg := public.office_delegation_guard(t, 'READY_FOR_RELEASE', v_actor);
+    if v_deleg is not null then
+      perform public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'DENIED', v_deleg);
+      return jsonb_build_object('ok', false, 'code', split_part(v_deleg, ':', 1));
+    end if;
+  end if;
+  v_id := public.office_log_event(t.id, v_actor, v_kind, 'RELEASE_AUTHORIZATION', t.state, t.state, 'OK',
+    case when v_did is not null then 'DELEGATED by owner (delegation ' || v_did || ')' || coalesce(': ' || p_note, '') else p_note end, t.commit_sha);
   return jsonb_build_object('ok', true, 'event_id', v_id);
 end $$;
 
@@ -420,6 +560,10 @@ declare
   v_msg text;
   v_event bigint;
   v_rel bigint;
+  v_owner_edge boolean := false;
+  v_deleg text;
+  v_did bigint;
+  v_via boolean := false;
   r record;
 begin
   if v_kind is null then raise exception 'office: no authenticated actor' using errcode = '42501'; end if;
@@ -435,8 +579,20 @@ begin
   else
     for r in select role from public.office_transitions e where e.from_state = t.state and e.to_state = p_to_state loop
       if public.office_role_ok(r.role, t) then v_allowed := true; end if;
+      if r.role = 'owner' then v_owner_edge := true; end if;
     end loop;
-    if not v_allowed then
+    -- Owner delegation: the owner's edges open for the delegate only if every gate in office_delegation_guard() passes.
+    if not v_allowed and v_owner_edge and v_kind = 'agent' then
+      v_did := (public.office_active_delegation(v_actor)).id;
+      if v_did is not null then
+        v_deleg := public.office_delegation_guard(t, p_to_state, v_actor);
+        if v_deleg is null then v_allowed := true; v_via := true;
+        else v_code := split_part(v_deleg, ':', 1); v_msg := btrim(substr(v_deleg, position(':' in v_deleg) + 1)); end if;
+      end if;
+    end if;
+    if v_code is not null then
+      null; -- denied by the delegation guard
+    elsif not v_allowed then
       if v_kind = 'agent' and v_actor = coalesce(t.author_id, t.assignee_id)
          and exists (select 1 from public.office_transitions e where e.from_state = t.state and e.to_state = p_to_state and e.role in ('reviewer','qa')) then
         v_code := 'SELF_REVIEW'; v_msg := 'an agent cannot review or approve its own work';
@@ -476,7 +632,8 @@ begin
 
   v_event := public.office_log_event(
     t.id, v_actor, v_kind, t.state || '->' || p_to_state, t.state, p_to_state, 'OK',
-    case when p_to_state = 'APPROVED' and t.qa_result is distinct from 'PASS' then 'OWNER OVERRIDE: ' || p_override_reason else p_reason end,
+    case when v_via then 'DELEGATED by owner (delegation ' || v_did || ')' || coalesce(': ' || p_reason, '')
+         when p_to_state = 'APPROVED' and t.qa_result is distinct from 'PASS' then 'OWNER OVERRIDE: ' || p_override_reason else p_reason end,
     t.commit_sha);
   perform set_config('office.via_function', '1', true);
   update public.office_tasks set
@@ -496,6 +653,7 @@ alter table public.office_agents enable row level security;
 alter table public.office_tasks enable row level security;
 alter table public.office_task_events enable row level security;
 alter table public.office_transitions enable row level security;
+alter table public.office_delegations enable row level security;
 
 drop policy if exists office_agents_read on public.office_agents;
 create policy office_agents_read on public.office_agents for select to authenticated using (public.office_actor_kind() is not null);
@@ -505,10 +663,12 @@ drop policy if exists office_task_events_read on public.office_task_events;
 create policy office_task_events_read on public.office_task_events for select to authenticated using (public.office_actor_kind() is not null);
 drop policy if exists office_transitions_read on public.office_transitions;
 create policy office_transitions_read on public.office_transitions for select to authenticated using (public.office_actor_kind() is not null);
+drop policy if exists office_delegations_read on public.office_delegations;
+create policy office_delegations_read on public.office_delegations for select to authenticated using (public.office_actor_kind() is not null);
 -- office_owners has no policy: nobody reads or writes it through the API.
 
-revoke all on public.office_owners, public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions from anon, authenticated;
-grant select on public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions to authenticated;
+revoke all on public.office_owners, public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions, public.office_delegations from anon, authenticated;
+grant select on public.office_agents, public.office_tasks, public.office_task_events, public.office_transitions, public.office_delegations to authenticated;
 
 revoke all on function
   public.office_actor_kind(), public.office_actor_id(), public.office_role_ok(text, public.office_tasks),
@@ -518,7 +678,12 @@ revoke all on function
   public.office_attach_evidence(uuid, jsonb, text, text, text),
   public.office_record_qa(uuid, text, text),
   public.office_authorize_release(uuid, text),
-  public.office_transition(uuid, text, text, text)
+  public.office_transition(uuid, text, text, text),
+  public.office_record_ci(uuid, text, text),
+  public.office_active_delegation(text),
+  public.office_delegation_guard(public.office_tasks, text, text),
+  public.office_sign_delegation(integer, smallint, boolean, text),
+  public.office_revoke_delegation()
 from public, anon, authenticated;
 
 -- Only what policies evaluate and what actors legitimately call:
@@ -528,5 +693,8 @@ grant execute on function
   public.office_attach_evidence(uuid, jsonb, text, text, text),
   public.office_record_qa(uuid, text, text),
   public.office_authorize_release(uuid, text),
-  public.office_transition(uuid, text, text, text)
+  public.office_transition(uuid, text, text, text),
+  public.office_record_ci(uuid, text, text),
+  public.office_sign_delegation(integer, smallint, boolean, text),
+  public.office_revoke_delegation()
 to authenticated;

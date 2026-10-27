@@ -57,7 +57,18 @@ export interface OfficeConfigShape {
   readonly ownerSignedPolicy: boolean;
   readonly ciVerified: boolean;
 }
+export interface Delegation {
+  id?: string | number;
+  delegateId: string;
+  signedByOwner: boolean;
+  signedAt?: string;
+  expiresAt: string;
+  revokedAt?: string | null;
+  maxTier: RiskTier;
+  requireCi?: boolean;
+}
 export interface TransitionContext {
+  delegation?: Delegation;
   now?: string;
   eventId?: string;
   reason?: string;
@@ -86,6 +97,15 @@ export declare const ROSTER: Readonly<Record<string, RosterEntry>>;
 export declare const OFFICE_CONFIG: OfficeConfigShape;
 export declare const EVIDENCE_REQUIREMENTS: Readonly<Record<TaskKind, { review: readonly string[]; waiting: readonly string[] }>>;
 export declare const TRANSITIONS: readonly Readonly<{ from: TaskState; to: TaskState; role: EdgeRole }>[];
+export declare const DELEGATE_ID: "michael";
+export declare const DELEGATION_MAX_DAYS: 90;
+export declare const OFFICE_CONTROL_PATHS: readonly RegExp[];
+export declare function touchesOfficeControls(files?: string[]): boolean;
+export declare function ciEvidenceGreen(evidence?: Record<string, unknown> | null): boolean;
+export declare function delegateGuard(
+  task: OfficeTask, toState: TaskState, actor: Actor | null, delegation: Delegation | undefined,
+  options?: { now?: string; evidence?: Record<string, unknown>; qa?: QaResult | null },
+): { code: string; message: string } | null;
 export declare const DEFAULT_SLA_MINUTES: Readonly<Record<string, number>>;
 
 export declare function can(agentId: string, permission: string): boolean;
