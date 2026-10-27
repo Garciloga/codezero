@@ -14,12 +14,12 @@ function fixture(){
  const command={requestId:'decision_1',node:'start',choice:'proceed',reason:'This is a sufficiently long fictional explanation.',confidence:75,assistance:'independent'};
  const assignment={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',scenarioId:'case_a',scenarioVersion:1,scenarioHash:digest,
   revision:4,status:'closed',seats:[{userId:'member_1',fictionalActorId:'lead'},{userId:'member_2',fictionalActorId:'analyst'}],decisions:[{userId:'member_1',command}],audit:[
-   {sequence:1,action:'create',actorId:'admin_1',requestId:'create_1',scenarioVersion:1},
-   {sequence:2,action:'activate',actorId:'admin_1',requestId:'activate_1',scenarioVersion:1},
-   {sequence:3,action:'decide',actorId:'member_1',requestId:'decision_1',scenarioVersion:1},
-   {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1',scenarioVersion:1}]};
+   {sequence:1,action:'create',actorId:'admin_1',requestId:'create_1',scenarioVersion:1,at:'2026-10-27T20:05:00.000Z'},
+   {sequence:2,action:'activate',actorId:'admin_1',requestId:'activate_1',scenarioVersion:1,at:'2026-10-27T20:10:00.000Z'},
+   {sequence:3,action:'decide',actorId:'member_1',requestId:'decision_1',scenarioVersion:1,at:'2026-10-27T20:20:00.000Z'},
+   {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1',scenarioVersion:1,at:'2026-10-27T20:25:00.000Z'}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
- audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed'}],
+ audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:30:00.000Z'},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T20:40:00.000Z'}],
  submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
  return {editorial,assignment,evaluation};
 }
@@ -53,8 +53,8 @@ test('rejects a review audit attributed to a different reviewer',()=>{const x=fi
 test('rejects an invalid needs_changes outcome paired with a completed review',()=>{const x=fixture();x.evaluation.submissions[0].status='needs_changes';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects a submission revision inconsistent with its audit history',()=>{const x=fixture();x.evaluation.submissions[0].revision=1;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects audit events for a participant with no submission',()=>{const x=fixture();x.evaluation.audit.push({sequence:3,requestId:'orphan_1',actorId:'member_2',action:'submit',participantId:'member_2'});x.evaluation.revision=3;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
-test('accepts a legitimate request-changes then resubmit-review cycle',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null},{sequence:4,requestId:'rereview_1',actorId:'reviewer_2',action:'review',participantId:'member_1',reviewOutcome:'reviewed'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;x.evaluation.submissions[0].review.reviewerId='reviewer_2';assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
-test('accepts a correction resubmitted but still awaiting a new review',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null});x.evaluation.revision=3;x.evaluation.submissions[0].revision=3;x.evaluation.submissions[0].status='submitted';x.evaluation.submissions[0].review=null;assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
+test('accepts a legitimate request-changes then resubmit-review cycle',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'},{sequence:4,requestId:'rereview_1',actorId:'reviewer_2',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T21:00:00.000Z'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;x.evaluation.submissions[0].review.reviewerId='reviewer_2';assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
+test('accepts a correction resubmitted but still awaiting a new review',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'});x.evaluation.revision=3;x.evaluation.submissions[0].revision=3;x.evaluation.submissions[0].status='submitted';x.evaluation.submissions[0].review=null;assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
 test('rejects two consecutive submissions without intervening review',()=>{const x=fixture();x.evaluation.audit[1].action='submit';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 
 test('rejects an accepted review being followed by an illicit resubmission',()=>{const x=fixture();x.evaluation.audit.push({sequence:3,requestId:'r3',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null},{sequence:4,requestId:'r4',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
@@ -98,4 +98,34 @@ test('rejects a team audit event points to a mismatched scenario version',()=>{
 test('rejects a team audit event missing its scenario version',()=>{
  const x=fixture();delete x.assignment.audit[1].scenarioVersion;
  assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));
+});
+
+
+test('rejects a team creation timestamp predating publication',()=>{
+ const x=fixture();x.assignment.audit[0].at='2026-10-27T19:00:00.000Z';
+ assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));
+});
+test('rejects close timestamp older than the team decision',()=>{
+ const x=fixture();x.assignment.audit[3].at='2026-10-27T20:19:00.000Z';
+ assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));
+});
+test('rejects a human submission timed before assignment closure',()=>{
+ const x=fixture();x.evaluation.audit[0].at='2026-10-27T20:22:00.000Z';
+ assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));
+});
+test('rejects human review timestamp older than the evidence submission',()=>{
+ const x=fixture();x.evaluation.audit[1].at='2026-10-27T20:29:00.000Z';
+ assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));
+});
+test('rejects missing or invalid calendar timestamps',()=>{
+ const a=fixture();delete a.assignment.audit[1].at;
+ assert.ok(errors(a).includes('INVALID_TEAM_AUDIT'));
+ const b=fixture();b.evaluation.audit[0].at='2026-02-30T10:00:00Z';
+ assert.ok(errors(b).includes('INVALID_EVALUATION_AUDIT'));
+});
+test('permits equal time instants across events from a frozen test clock',()=>{
+ const x=fixture();const at='2026-10-27T20:20:00.000Z';
+ x.assignment.audit.forEach(event=>{event.at=at});
+ x.evaluation.audit.forEach(event=>{event.at=at});
+ assert.deepEqual(verifyCorporateIntegrity(x),{status:'compatible',failures:[]});
 });
