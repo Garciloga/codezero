@@ -19,8 +19,9 @@ El histórico académico existente usa vinculaciones de submissions y revisión 
 No se modificaron Detroid motor/API/UI/escenarios, archivos de los otros frentes, lib/competency-matrix.ts, app/competencies, app/pasaporte, SQL, Supabase, Stripe, producción o el PR DRAFT principal.
 
 ## Pruebas
-Nuevo archivo: tests/detroid-front3-competencies.test.mjs (diez casos). Cubre sin evidencia, revisión pendiente/rechazada, rúbrica y escenario incompatibles, acceso revocado, aislamiento sujeto/organización, procedencia, idempotencia y relectura tras corrección humana.
+Nuevo archivo: tests/detroid-front3-competencies.test.mjs (trece casos). Cubre sin evidencia, revisión pendiente/rechazada, rúbrica y escenario incompatibles, acceso revocado, aislamiento sujeto/organización, procedencia, idempotencia y relectura tras corrección humana.
 Pruebas de catálogo no autorizado e inscripciones corresponden a D/E; no se marca como cubierto lo no implementado.
+- GitHub readback/aislamiento: PASS. Compare desde SHA base: cinco archivos exclusivos, ocho commits inicialmente; detroid y PR #262 DRAFT permanecieron intactos.
 - Node focal: NOT RUN (el entorno de Chat carece del checkout completo y el shell no resuelve github.com). Ejecución pendiente: node --experimental-strip-types --test tests/detroid-front3-competencies.test.mjs.
 - TypeScript: NOT RUN; npm run typecheck.
 - Build y regresión general: NOT RUN.
@@ -36,3 +37,4 @@ Pruebas de catálogo no autorizado e inscripciones corresponden a D/E; no se mar
 5. Para F/G: usar /pasaporte actual y agregados con población/ventanas autorizadas; el gemelo es una hipótesis formativa, no productividad observada ni aptitud laboral.
 
 **Siguiente al recibir CONTINÚA:** D · recomendador determinista y explicable que cierre por defecto ante catálogo inaccesible o permiso revocado.
+Corte verificable de código/pruebas antes de actualizar este informe: e67cb1447f978c870edf584569bad1018619d969. No hay nueva puntuación de avance atribuible a pruebas no ejecutadas.
