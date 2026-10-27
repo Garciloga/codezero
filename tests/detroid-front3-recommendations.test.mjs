@@ -156,3 +156,8 @@ test('D: already achieved reviewed goals are not recycled as active gaps',()=>{
  const catalog={...fixture().catalog,items:[item('already-done',{competencies:['technical']})]};
  assert.deepEqual(recommend({catalog,goals:[{key:'technical',target:2}]}),[]);
 });
+
+test('D: catalog and canonical evidence captured at different instants fail closed',()=>{
+ const input=fixture({coverage:{...coverage,readAt:'2026-10-26T19:59:59.000Z'}});
+ assert.throws(()=>recommendLearningActivities(input),/INCONSISTENT_RECOMMENDATION_READ/);
+});
