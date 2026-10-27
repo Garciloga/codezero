@@ -1,0 +1,19 @@
+.detroid-professional-panel{--detroid-link:#087e8b;color:var(--foreground,#142535);background:var(--card,#fff);max-width:80rem;margin-inline:auto;padding:clamp(.75rem,2vw,1.5rem);min-width:0;overflow-wrap:anywhere}
+.detroid-panel-brand{font-size:.85rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--detroid-link)}
+.detroid-professional-panel h2{margin-block:.5rem;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2}
+.detroid-professional-panel header>p:last-child{max-width:68ch;line-height:1.6}
+.detroid-development-notice{border:2px dashed currentColor;border-radius:.75rem;padding:1rem;font-weight:700}
+.detroid-professional-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start;min-width:0}
+.detroid-professional-grid>div{min-width:0}.detroid-canonical-slot .competency-provenance{margin-block:1rem}
+.detroid-panel-state{border:1px solid #718996;border-radius:.75rem;padding:1rem;margin-block:1rem;min-width:0}
+.detroid-professional-panel button{font:inherit;min-height:44px;padding:.75rem;color:inherit;background:transparent;border:1px solid #718996;border-radius:.5rem;cursor:pointer}
+.detroid-professional-panel button:disabled{opacity:.65;cursor:default}
+.detroid-professional-panel :focus-visible{outline:3px solid var(--detroid-link);outline-offset:3px}
+.detroid-professional-panel .competency-provenance a{display:flex;align-items:center;min-height:44px;box-sizing:border-box}
+@media(min-width:960px){.detroid-professional-grid{grid-template-columns:minmax(0,1.6fr) minmax(16rem,1fr)}}
+@media(prefers-color-scheme:dark){.detroid-professional-panel{--detroid-link:#61d9e4;color:var(--foreground,#edf7fa);background:var(--card,#102134)}}
+[data-theme=dark] .detroid-professional-panel,.dark .detroid-professional-panel{--detroid-link:#61d9e4;color:var(--foreground,#edf7fa);background:var(--card,#102134)}
+[data-theme=light] .detroid-professional-panel{--detroid-link:#087e8b;color:var(--foreground,#142535);background:var(--card,#fff)}
+@media(prefers-reduced-motion:reduce){.detroid-professional-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.detroid-development-slot .detroid-practice-actions>ol{grid-template-columns:minmax(0,1fr)}
