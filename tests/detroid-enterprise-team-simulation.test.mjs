@@ -175,3 +175,75 @@ test('untrusted extra command fields are not persisted and inactive role sees no
  assert.equal(row.decisions[0].command.secretExternalRecord,undefined);
  const next=await f.service.view('analyst',f.scope);assert.ok(next.choices.length>0);
 });
+
+test('pending team view does not expose decision choices before activation',async()=>{
+ const f=fixture();await f.create();
+ const pending=await f.service.view('lead',f.scope);
+ assert.equal(pending.status,'pending');assert.deepEqual(pending.choices,[]);
+ const opened=await f.service.activate('admin',f.scope,f.req(1));
+ assert.equal(opened.status,'active');
+ const active=await f.service.view('lead',f.scope);
+ assert.ok(active.choices.length>0);
+});
+test('closed team view does not expose decision choices to former participants',async()=>{
+ const f=fixture();await f.start();let rev=2;
+ for(const [user,node,choice] of [['lead','request','investigate'],['analyst','findings','ask'],['lead','coordination','scope'],['analyst','commitment','check'],['lead','review','recover']]){
+   const reqId='closepath'+rev;
+   const receipt=await f.service.submit(user,f.scope,f.req(rev,reqId),f.command(node,choice,reqId));
+   rev=receipt.revision;
+ }
+ await f.service.close('admin',f.scope,f.req(rev));
+ const closed=await f.service.view('lead',f.scope);
+ assert.equal(closed.status,'closed');assert.equal(closed.finished,true);assert.deepEqual(closed.choices,[]);
+});
+
+test('participant whose membership is revoked while team data is loading cannot see the view',async()=>{
+ const f=fixture();await f.start();
+ const read=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{const result=await read(scope);f.staff.get('lead').team=false;return result;};
+ await assert.rejects(f.service.view('lead',f.scope),/NOT_FOUND/);
+});
+test('admin whose membership is revoked while team data is loading cannot read other seats',async()=>{
+ const f=fixture();await f.start();
+ const read=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{const result=await read(scope);f.staff.get('admin').active=false;return result;};
+ await assert.rejects(f.service.view('admin',f.scope),/NOT_FOUND/);
+});
+test('revocation at the final read permission check prevents disclosing contribution history',async()=>{
+ const f=fixture();await f.start();
+ const id='audit_recheck';
+ await f.service.submit('lead',f.scope,f.req(2,id),f.command('request','investigate',id));
+ let calls=0;const snapshot=f.access.loadAccessSnapshot.bind(f.access);
+ f.access.loadAccessSnapshot=async(userId,organizationId)=>{
+   if(userId==='admin'&&++calls===4)f.staff.get('admin').active=false;
+   return snapshot(userId,organizationId);
+ };
+ await assert.rejects(f.service.contributions('admin',f.scope),/NOT_FOUND/);
+});
+
+test('participant revoked while scenario version loads cannot commit team decision',async()=>{
+ const f=fixture();await f.start();
+ const lookup=f.scenarios.version.bind(f.scenarios);
+ f.scenarios.version=async (...args)=>{
+  const published=await lookup(...args);
+  f.staff.get('lead').team=false;
+  return published;
+ };
+ const id='revocation_during_scenario';
+ await assert.rejects(f.service.submit('lead',f.scope,f.req(2,id),f.command('request','investigate',id)),/NOT_FOUND/);
+ const row=await f.repository.read(f.scope);
+ assert.equal(row.revision,2);
+ assert.equal(row.decisions.length,0);
+ assert.equal(row.audit.length,2);
+});
+test('revocation of earlier participant during later seat lookup rolls back assignment',async()=>{
+ const f=fixture();
+ const lookup=f.roster.member.bind(f.roster);
+ f.roster.member=async (actor,org,team)=>{
+  const member=await lookup(actor,org,team);
+  if(actor==='analyst')f.staff.get('lead').team=false;
+  return member;
+ };
+ await assert.rejects(f.create(),/NOT_FOUND/);
+ assert.equal(await f.repository.read(f.scope),null);
+});
