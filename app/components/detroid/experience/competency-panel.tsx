@@ -33,7 +33,7 @@ export default function DetroidCompetencyPanel({view,locale}: {view: CompetencyV
         <span>{snapshot.profileVersion===null?t.noProfile:
           t.profile+' · v'+formatNumber(snapshot.profileVersion)}</span>
       </div>
-      <div className={styles.coverage} aria-label={t.total}>
+      <div className={styles.coverage} role="group" aria-label={t.total}>
         {(['sufficient','pending_review','insufficient'] as const).map(status=><div className={styles.summaryCard} key={status} data-coverage={status}>
           <strong className={styles.summaryNumber}>{formatNumber(counts[status])}</strong><span>{statusLabel(status)}</span>
         </div>)}
