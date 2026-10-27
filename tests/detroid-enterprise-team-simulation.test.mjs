@@ -220,3 +220,30 @@ test('revocation at the final read permission check prevents disclosing contribu
  };
  await assert.rejects(f.service.contributions('admin',f.scope),/NOT_FOUND/);
 });
+
+test('participant revoked while scenario version loads cannot commit team decision',async()=>{
+ const f=fixture();await f.start();
+ const lookup=f.scenarios.version.bind(f.scenarios);
+ f.scenarios.version=async (...args)=>{
+  const published=await lookup(...args);
+  f.staff.get('lead').team=false;
+  return published;
+ };
+ const id='revocation_during_scenario';
+ await assert.rejects(f.service.submit('lead',f.scope,f.req(2,id),f.command('request','investigate',id)),/NOT_FOUND/);
+ const row=await f.repository.read(f.scope);
+ assert.equal(row.revision,2);
+ assert.equal(row.decisions.length,0);
+ assert.equal(row.audit.length,2);
+});
+test('revocation of earlier participant during later seat lookup rolls back assignment',async()=>{
+ const f=fixture();
+ const lookup=f.roster.member.bind(f.roster);
+ f.roster.member=async (actor,org,team)=>{
+  const member=await lookup(actor,org,team);
+  if(actor==='analyst')f.staff.get('lead').team=false;
+  return member;
+ };
+ await assert.rejects(f.create(),/NOT_FOUND/);
+ assert.equal(await f.repository.read(f.scope),null);
+});
