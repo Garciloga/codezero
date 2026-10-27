@@ -1238,3 +1238,112 @@ La cifra **27% global Detroid** permanece como referencia
 histórica, sin incremento certificado en este frente.
 No realizar nuevos capítulos de relleno; el siguiente paso
 responsable es la validación cruzada y reconciliación del Frente 6.
+
+---
+
+## Endurecimiento previo a integración · aislamiento de material editorial (2026-10-27)
+
+**Motivo:** al completar los 24 capítulos se identificó un riesgo
+de empaquetado para el Frente 6. Los 23 módulos
+`lib/detroid/scenarios/chapter-02.ts`…
+`chapter-24.ts` contenían inicialmente tanto el escenario de
+práctica `CHAPTER_NN` como el dossier privado
+`CHAPTER_NN_EDITORIAL`. Un mero registro
+`editorial.ts` separado no demuestra que los datos privados
+queden fuera de los artefactos públicos al importar escenarios.
+
+### Corrección concreta implementada en esta rama
+
+- Se movieron **23 dossiers editoriales** a archivos
+  `lib/detroid/scenarios/editorial-chapters/chapter-NN.ts`.
+  Cada uno exporta únicamente `CHAPTER_NN_EDITORIAL`
+  y conserva íntegros los actores, las notas de elección, las
+  interpretaciones del desenlace y la revisión humana.
+- Los 23 `lib/detroid/scenarios/chapter-NN.ts` exportan ahora
+  **exclusivamente** el objeto del tipo `Scenario`, sin
+  importar `ChapterEditorial` ni incluir notas privadas de
+  autoría.
+- `lib/detroid/scenarios/editorial.ts` obtiene sus 23
+  importaciones exclusivamente desde `editorial-chapters/`;
+  `lib/detroid/scenarios/index.ts` continúa importando únicamente
+  los módulos de escenarios y mantiene el catálogo exacto
+  de 24 capítulos (1 sandbox; 23 candidatos no conectados).
+- No se modificaron el motor, el contrato `types.ts`,
+  `campaign.ts`, rutas de servidor, interfaces ni producción.
+
+### Evidencia de no-regresión de la refactorización
+
+Se descargaron de nuevo los 23 escenarios y 23 dossiers desde la rama
+modificada y se compararon campo por campo mediante representación
+JSON con la versión anterior del Frente 2 en el commit
+`1bfc0a17a5a33358dfba498d21d248c5982534df`.
+
+| Rango | Escenarios idénticos | Dossiers idénticos | Datos editoriales en escenario |
+| --- | ---: | ---: | ---: |
+| Capítulos 02–07 | 6/6 | 6/6 | No |
+| Capítulos 08–13 | 6/6 | 6/6 | No |
+| Capítulos 14–19 | 6/6 | 6/6 | No |
+| Capítulos 20–24 | 5/5 | 5/5 | No |
+| **Total** | **23/23** | **23/23** | **Ninguno** |
+
+**Importante:** igualdad de objetos y separación de fuentes no
+sustituyen la inspección real del bundle, API y controles de acceso;
+antes de incorporar los escenarios a la UI, el Frente 6 debe
+confirmar mediante pruebas de build que ni `editorial-chapters`
+ni `editorial.ts` entran en bundles de usuario o respuestas API.
+
+### Corrección de regresión real encontrada
+
+En `tests/detroid-scenarios-batch-03.test.mjs`, una prueba
+histórica comparaba `ids.slice(7)` con solo los capítulos 08–10
+y exigía `new Set(ids).size === 10`, pese a que el catálogo
+ya contiene 24 escenarios. Esa aserción estaba desactualizada
+y fallaría sin representar un defecto del motor.
+Se corrigió a `ids.slice(7,10)` y a cardinalidad dinámica
+`DETROID_AUTHORED_SCENARIOS.length`.
+Commit: `99b42adbc222e76dfb022b8b5347035c37e882fe`.
+
+### Nueva suite de guardia de separación
+
+`tests/detroid-scenarios-batch-09.test.mjs`,
+commit `5feacd431b89c2e709ad812196396ae87c0a8678`,
+contiene **7 pruebas Node nuevas** escritas para exigir:
+
+1. Catálogo contiguo de 24 escenarios, 23 aún no servidos.
+2. Ausencia de dossiers privados en los 23 módulos de práctica.
+3. Dossiers separados y registro editorial sin importar
+   escenarios públicos como fuente de revisión.
+4. Identidad, orden, versión y completitud editorial.
+5. Validación estructural de los 24 escenarios con
+   `validateScenario`.
+6. Ausencia de importaciones cruzadas entre capítulos.
+7. Preservación del único escenario preexistente de sandbox.
+
+Las **suites 01–09** quedan listas para **ejecución formal pendiente**:
+
+```bash
+npm ci
+npm run typecheck
+node --test tests/detroid-scenarios-batch-*.test.mjs
+npm test
+```
+
+En este frente **NO se han ejecutado** `node --test`, `tsc`,
+`npm test` ni inspección de bundle; sin logs reales no se
+registran PASS de QA. La rama tiene cambios de fuente,
+pruebas y documentación, sin afectar PR #262 DRAFT.
+
+### Resultado y siguiente responsable
+
+**Frente 2:** contenido completo 23/23, catálogo
+24/24 y aislamiento de dossiers completado como código
+candidato; la cobertura editorial permanece **100%**.
+Las 37,896 rutas estructurales se preservan porque sus
+objetos `Scenario` no cambiaron. El **avance global de
+Detroid continúa en 27% de referencia**, sin incremento
+de certificación.
+
+**Frente 6 debe ahora ejecutar Node/TypeScript, reconciliar
+la rama, revisar el bundle, verificar el aislamiento multiempresa
+y documentar PASS/FAIL/BLOCKED por SHA antes de considerar
+integración.** No fusionar ni desplegar automáticamente.
