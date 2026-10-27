@@ -269,3 +269,23 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **Pendiente crítico para Frente 6:** usar una lectura de servidor consistente para historial, cobertura y catálogo; probar las 145 aserciones, y revisar que la visualización diferencie "en espera de revisión" de "sin actividades". Solo después considerar UI, habilitación de funciones o despliegue. No editar PR #262, main ni producción desde esta rama.
 
 **Avance Detroid:** 27% base previa; ampliado N/D, sin incremento certificado por esta revisión.
+
+
+## Bloque J · Reconciliación semántica de evidencia revisada (corrección crítica)
+
+**Hallazgo de revisión estática contra la fuente canónica real:** `lib/competency-matrix.ts` permite `level=1/2` con evidencias guiadas o automáticas, aun cuando existan tres casos distintos. El cálculo original de C declaraba `sufficient` a cualquier `validatedLevel!==null` con tres casos y D lo convertía en `reviewed_gap`. Esto podía presentar habilidades provisionales como si una revisión humana hubiese establecido la brecha. No modifica el motor canónico, sus niveles ni evidencias; corrige únicamente la INTERPRETACIÓN del Frente 3.
+
+**Correcciones**
+- `lib/detroid/competency-coverage.ts`: el estado `sufficient` y el indicador `belowTargetOnReviewedEvidence` exigen ahora `validatedLevel>=3` más tres casos. Los niveles 1–2 con evidencia se mantienen `incomplete`, y la brecha revisada pasa a `null`; ausencia de evidencia sigue siendo desconocimiento, no incapacidad. Valida integridad de filas canónicas y rechaza `candidateKey` duplicados, estados inválidos, referencias de competencia ajenas y simulaciones que pretendan otorgar crédito.
+- `lib/detroid/learning-recommendations.ts`: revisa la coherencia del estado suficiente, casos independientes, nivel>=3 y target; comprueba aritméticamente el booleano `belowTargetOnReviewedEvidence` y exige `null` en los estados no suficientes. Ya no confía en un indicador de brecha contradictorio.
+- `lib/detroid/competency-twin.ts`: un nivel 1/2 nunca alimenta `measuredGap`; los escenarios mantienen `futureValidatedLevel=null` y no pronostican competencia ni desempeño.
+- Se corrigieron fixtures de D y D/E para usar nivel 3 con meta 4 cuando se prueba una brecha revisada.
+- **Continuidad responsable:** el aprendizaje ya iniciado puede reanudarse aunque el objetivo de su competencia se haya cumplido por otra evidencia. D solo recupera esa propuesta desde `priorityActivityIds` tras verificar permisos, publicación, vigencia, catálogo, prerequisitos y licencia; su motivo es `goal_reinforcement`, nunca una brecha falsa.
+
+**Regresión diseñada:** casos de tres evidencias automáticas guiadas con nivel 2, falsos objetivos, estados de revisión fabricados, duplicados de revisión, referencias corruptas y continuación de actividades ya iniciadas luego de alcanzar el objetivo.
+
+**Límite deliberado:** nivel>=3 con tres casos es una condición conservadora para la evidencia revisada en la matriz vigente, no una afirmación de evaluación laboral, productividad o idoneidad para contratar. La reconstrucción futura de evidencias humanas más detalladas requiere decisión editorial y revisión del cálculo canónico, fuera del Frente 3. No sumar datos de Detroid a la historia académica.
+
+**QA y entrega:** el repositorio fue inspeccionado por GitHub y los cambios se guardaron en la rama exclusiva. **Pruebas Node: NOT RUN; typecheck: NOT RUN; build: NOT RUN; sesiones RLS: NOT RUN**; ninguna cifra de pruebas escritas significa aprobación. El Frente 6 debe ejecutar la suite completa, verificar los nuevos casos contra el módulo canónico y rechazar integración pública sin pruebas de permisos. No se instaló SQL, no se tocó producción y PR #262 sigue DRAFT.
+
+**Avance global:** el único dato base documentado sigue siendo 27%; alcance ampliado N/D sin crédito por código no certificado.
