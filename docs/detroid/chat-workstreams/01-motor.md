@@ -655,3 +655,55 @@ Al contrastar `savedComparisonService`, `causalAuditService` y `explorationPrese
 Los tres servicios ahora exigen `actor.active===true`. La matriz puede correr como regresión aislada sobre el checkout del repositorio sin el arnés parcial. En integración real, registrar el SHA, ejecutar los tests originales del motor junto a esta matriz y probar con usuario propio, usuario ajeno y empresa distinta en un PostgreSQL de QA con RLS. Requerir transacciones consistentes para asegurar que autorización, lectura y proyección comparten un corte de datos; el doble `read` con huellas **no** sustituye una transacción ni una garantía contra revocaciones futuras. La exploración revela justificaciones privadas, por lo que conservar autorización de propietario y `decide`. El comparador que entrega la UI debe pasar siempre por `comparisonPresentationService` para redactar los textos.
 
 **Resultado:** incoherencia de autenticación corregida y regresión compartida publicada; sigue pendiente integración y QA integral. Indicador base Detroid **27% conservado**, ampliado N/D, sin incremento arbitrario.
+
+
+## Bloque 16 — handoff selectivo con Frente 6 y reconciliación basada en árboles Git (2026-10-27)
+
+**Misión cumplida en este bloque:** detener la duplicación de código y preparar una ruta de integración precisa y auditable. No se editó `feat/detroid-chat-06-integracion`, `detroid` ni `main`. El PR #262 se mantiene DRAFT; cero despliegues, cero migraciones, sin modificar Stripe o producción.
+
+### Cortes exactos inspeccionados (solo lectura)
+
+- Base principal `detroid`: `fd8be3ca651be71040e143ce688a525cc404cf45`.
+- Fuente Frente 1 previa al manifiesto: `6c8a363f94fbf1f8e49c3aba451bfc3ce8d3ec65` (52 commits por delante de la base).
+- Rama propietaria de integración, Frente 6: `c887e158fea1507315d1b719d70140f016e52a84` (351 commits por delante de la base al observarla).
+- Método: `git/trees/{SHA}?recursive=1` de GitHub para las **tres ramas**, con respuesta **no truncada** (3185 / 3213 / 3365 elementos respectivamente). Se compararon los SHA de blobs, nunca nombres similares o declaraciones de estado.
+- De los **29 archivos** modificados/agregados en Frente 1 frente a `detroid`: **20 idénticos** en Frente 6, **5 ausentes** y **4 divergentes**. Son estados de archivos, **no un nuevo porcentaje de avance del producto**.
+
+### Archivo ejecutable para revisión humana y reproducibilidad
+
+Se añadió `docs/detroid/chat-workstreams/01-handoff-06.json`, un manifiesto **de solo lectura** con los 29 paths clasificados, SHA de origen/destino para cambios necesarios, acciones de reconciliación, advertencias y cabezales observados. Commit:
+
+- `a462834953032840303d54a166c4677b987222d7` — manifiesto congelado en rama 01.
+- Blob Git exacto del manifiesto `0c73e027f8b8c44383ca5e34f963b54098958a84`.
+- Validación reproducida con tres consultas reales de GitHub y 76 aserciones estructurales y de hashes: **PASS 76/76**, inventario **20/5/4**, sin duplicados ni omisiones. La prueba comprueba explícitamente que el test de integración de Frente 6 queda protegido frente a un overwrite.
+- El manifiesto es un **snapshot de dos SHA inmutables**, no afirma que las ramas se mantengan congeladas indefinidamente. Si alguna rama avanza, volver a obtener los trees y **recalcular** antes de escribir.
+- GitHub Combined Status del último commit de Frente 6 y del manifiesto de Frente 1 devolvió **0 estados**. Eso significa ausencia de evidencia de CI en esa consulta, **no CI aprobado**.
+
+### Resolución selectiva para Frente 6
+
+**Cinco archivos ausentes en rama 06:**
+1. `docs/detroid/chat-workstreams/01-motor.md` — incorporar el informe de autoría y QA.
+2. `lib/detroid/exploration-presentation-service.ts` — servicio propietario para justificaciones privadas.
+3. `tests/detroid-comparison-final-access.test.mjs` — prueba roja/verde de revocación final.
+4. `tests/detroid-exploration-presentation-service.test.mjs` — tests del nuevo servicio.
+5. `tests/detroid-private-boundary-matrix.test.mjs` — matriz común de comparación, auditoría y exploración.
+
+**Cuatro archivos que NO coinciden (inspección obligatoria):**
+1. `lib/detroid/causal-audit-service.ts` — Frente 06: SHA `c6615b23...`; Frente 01: `620c0906...`. Importar comprobación estricta `actor.active===true` del bloque 15.
+2. `lib/detroid/saved-comparison-service.ts` — Frente 06: `15db4f9b...`; Frente 01: `1f1e3b72...`. Importar revalidación final de acceso de **ambos** intentos tras la última política, del bloque 14.
+3. `tests/detroid-comparison-policy-hardening.test.mjs` — Frente 06: `c58b6ac2...`; Frente 01: `ef0b32c6...`. El test positivo de 06 utiliza un objeto `Scenario` ficticio incompleto `{id:'sample',version:1}`; el test de Frente 01 usa el `FIRST_CHAPTER` real y aserciones de métricas y consecuencias. **Reconciliar este fixture antes de afirmar suite PASS**.
+4. `tests/detroid-integration-contracts.test.mjs` — Frente 06: `bffd3cfc...`; Frente 01: `58fafa72...`. **NO reemplazar el archivo de 06:** ha evolucionado a pruebas reales que recorren otros frentes. Si las 12 pruebas originales de Frente 01 aportan cobertura distinta, importarlas renombradas a una ruta adicional **solo** tras revisar duplicaciones.
+
+**Veinte archivos coincidentes:** los módulos de cálculo, redacción de comparación, instantáneas, retrospectiva y gran parte de las pruebas **ya están** en 06. No copiarlos ni generar nuevos commits redundantes.
+
+### Pasos recomendados para integración bajo autoría del Frente 6
+
+1. Volver a leer el HEAD del Frente 6 y los SHA de los 9 paths afectados; abortar aplicación automática si no coinciden con el manifiesto.
+2. Aplicar cambios **en la rama exclusiva 06**, no desde Frente 1, por su responsable de integración. Preservar todo el trabajo de contenidos, competencias, corporativo y widgets.
+3. Resolver los tres conflictos de servicio/fixture según historial validado, importar el servicio de exploración y sus tests; preservar el contrato transversal del Frente 6.
+4. Ejecutar *todas* las regresiones con los archivos reales, tests de escenarios e integración, typecheck de repo y Next build sobre **el nuevo SHA 06**.
+5. Validar sesión/usuario, RLS y aislamiento multiempresa en PostgreSQL de QA, revisión transaccional y fugas de `reason`, pruebas web/Android; hacer una revisión humana y solo entonces proponer una integración al PR #262 manteniéndolo DRAFT.
+
+### Estado y límites reales
+
+Este bloque produce **un diagnóstico preciso + manifiesto verificable**, **no** instala ni integra los 9 paths en Frente 6. Los **76 PASS** verifican completitud del manifiesto y igualdad de hashes; **no son 76 pruebas de software Detroid**. Tampoco se ejecutaron build, full typecheck, CI, PostgreSQL/RLS, web ni Android. Handoff preparado pero **REVIEW_REQUIRED**, jamás automáticamente certificado. Porcentaje base global Detroid **27% conservado**, alcance ampliado N/D. 
