@@ -12,6 +12,14 @@ const SHA=/^[a-f0-9]{40}$/;
 const PATH=/^(?!\/)(?!.*(?:^|\/)\.\.?\/)(?!.*\\)(?!.*\0)[\w./-]+$/;
 const BRANCH=/^(?:detroid|feat\/detroid-chat-[a-z0-9-]+)$/;
 const KINDS=new Set(['missing','different','unchanged']);
+// Changes outside this exact tool/report subset invalidate the frozen manifest.
+// The manifest's source blobs always come from source.commit, never a moving HEAD.
+const POST_FREEZE_NONDELIVERY=new Set([
+ 'docs/detroid/chat-workstreams/01-motor.md',
+ 'docs/detroid/chat-workstreams/01-handoff-06.json',
+ 'scripts/detroid-front1-handoff-check.mjs',
+ 'tests/detroid-front1-handoff-check.test.mjs',
+]);
 
 function fail(message){throw Error('HANDOFF_MANIFEST_INVALID: '+message);}
 function assertSHA(value,what){if(typeof value!=='string'||!SHA.test(value))fail('SHA '+what);}
@@ -55,7 +63,7 @@ export function validateHandoffManifest(manifest){
 }
 
 /** Git tree maps are read-only snapshots. HEAD drift never implies approval. */
-export function inspectHandoff(manifest,{sourceTree,destinationTree,sourceHead,destinationHead,baseHead,sourceMergeBase,destinationMergeBase}){
+export function inspectHandoff(manifest,{sourceTree,destinationTree,sourceHead,destinationHead,baseHead,sourceMergeBase,destinationMergeBase,sourceChangesSincePinned,sourcePinnedAncestor}){
  const items=validateHandoffManifest(manifest);
  if(!(sourceTree instanceof Map)||!(destinationTree instanceof Map))fail('git tree maps');
  const issues=[],notes=[],results=[];
@@ -68,7 +76,18 @@ export function inspectHandoff(manifest,{sourceTree,destinationTree,sourceHead,d
  if(destinationHead!==destPinned)issue('DESTINATION_HEAD_CHANGED');
  if(sourceMergeBase!==basePinned)issue('SOURCE_BASE_DIVERGED');
  if(destinationMergeBase!==basePinned)issue('DESTINATION_BASE_DIVERGED');
- if(sourceHead!==sourcePinned)notes.push({code:'SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF'});
+ if(sourceHead!==sourcePinned){
+  notes.push({code:'SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF'});
+  if(sourcePinnedAncestor!==true)issue('SOURCE_HISTORY_NOT_VERIFIED');
+  if(!Array.isArray(sourceChangesSincePinned)||
+     sourceChangesSincePinned.some(path=>typeof path!=='string')){
+   issue('SOURCE_DELTA_UNVERIFIED');
+  }else{
+   for(const path of sourceChangesSincePinned){
+    if(!POST_FREEZE_NONDELIVERY.has(path))issue('SOURCE_UNREVIEWED_CHANGE',path);
+   }
+  }
+ }
  for(const item of items){
   const from=sourceTree.get(item.path)??null,to=destinationTree.get(item.path)??null;
   let ok=Boolean(from)&&SHA.test(from);
@@ -101,6 +120,16 @@ function lookupHead(cwd,name){
  }
  return null;
 }
+function postFreezeDelta(cwd,pinned,head){
+ if(!pinned||!head||!SHA.test(pinned)||!SHA.test(head))return null;
+ const output=tryGit(cwd,'diff','--name-only','-z','--diff-filter=ACDMRT',pinned,head);
+ return output===null?null:output.split('\0').filter(Boolean);
+}
+function pinnedAncestor(cwd,pinned,head){
+ if(!pinned||!head)return false;
+ try{execFileSync('git',['-C',cwd,'merge-base','--is-ancestor',pinned,head],{stdio:'ignore'});return true;}
+ catch{return false;}
+}
 function blobTree(cwd,sha){
  if(!sha)return new Map();
  const output=execFileSync('git',['-C',cwd,'ls-tree','-r','-z',sha],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
@@ -117,10 +146,13 @@ export function inspectLocalHandoff(manifest,cwd=process.cwd()){
  const repo=resolve(cwd),sourceHead=lookupHead(repo,manifest.source.branch),
   destinationHead=lookupHead(repo,manifest.destination.branch),baseHead=lookupHead(repo,manifest.base.branch);
  return inspectHandoff(manifest,{
-  sourceTree:blobTree(repo,sourceHead),destinationTree:blobTree(repo,destinationHead),
+  // Validate the contents of the frozen bundle, not the moving working branch.
+  sourceTree:blobTree(repo,manifest.source.commit),destinationTree:blobTree(repo,destinationHead),
   sourceHead,destinationHead,baseHead,
   sourceMergeBase:baseHead&&sourceHead?tryGit(repo,'merge-base',baseHead,sourceHead):null,
   destinationMergeBase:baseHead&&destinationHead?tryGit(repo,'merge-base',baseHead,destinationHead):null,
+  sourceChangesSincePinned:sourceHead!==manifest.source.commit?postFreezeDelta(repo,manifest.source.commit,sourceHead):[],
+  sourcePinnedAncestor:pinnedAncestor(repo,manifest.source.commit,sourceHead),
  });
 }
 
