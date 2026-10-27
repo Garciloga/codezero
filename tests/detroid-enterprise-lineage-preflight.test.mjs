@@ -37,3 +37,28 @@ test('reviewers cannot be the same as participants',()=>{const f=fixture();f.eva
 test('duplicate submissions and deliverables block',()=>{const f=fixture();f.evaluation.submissions.push(structuredClone(f.evaluation.submissions[0]));assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));const g=fixture();g.evaluation.submissions[0].deliverables.push(structuredClone(g.evaluation.submissions[0].deliverables[0]));assert.ok(result(g).failures.includes('INVALID_SUBMISSIONS'));});
 test('no evaluation is allowed for assignment-only preintegration check',()=>{const f=fixture();delete f.evaluation;assert.equal(result(f).status,'compatible');});
 test('malformed and missing journal records fail closed',()=>{for(const x of [null,{}, {editorial:{},assignment:{}}, {editorial:{content:{}},assignment:{}}])assert.equal(result(x).status,'blocked');});
+
+test('needs_changes submission requires an actual human review',()=>{
+ const f=fixture();f.evaluation.submissions[0].status='needs_changes';f.evaluation.submissions[0].review=null;
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('needs_changes submission rejects reviewer who is participant',()=>{
+ const f=fixture();const s=f.evaluation.submissions[0];s.status='needs_changes';s.review.outcome='needs_changes';s.review.reviewerId='member_1';
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('needs_changes submission rejects missing approved rubric',()=>{
+ const f=fixture();const s=f.evaluation.submissions[0];s.status='needs_changes';s.review.outcome='needs_changes';s.review.rubricFindings=[];
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('needs_changes submission rejects duplicate rubric findings',()=>{
+ const f=fixture();const s=f.evaluation.submissions[0];s.status='needs_changes';s.review.outcome='needs_changes';s.review.rubricFindings.push({rubricId:'reasoning'});
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('needs_changes submission rejects mismatch between status and review outcome',()=>{
+ const f=fixture();f.evaluation.submissions[0].status='needs_changes';
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('needs_changes with independent reviewer and every approved rubric remains compatible',()=>{
+ const f=fixture();const s=f.evaluation.submissions[0];s.status='needs_changes';s.review.outcome='needs_changes';
+ assert.deepEqual(result(f),{status:'compatible',failures:[]});
+});
