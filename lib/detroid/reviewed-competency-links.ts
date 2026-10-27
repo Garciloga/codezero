@@ -33,7 +33,7 @@ const validDate=(value:string,now:Date)=>typeof value==='string'
 export function reviewedCompetencyLinks(
  signals:readonly DecisionSignal[],reviews:readonly DecisionHumanReview[],scope:DecisionSignalScope,now=new Date(),
 ):ReviewedCompetencyLink[]{
- if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
+ if(scope?.canRead!==true||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
   ||!Number.isFinite(now.getTime()))throw Error('FORBIDDEN');
  const signalsByKey=new Map<string,DecisionSignal>();
  for(const signal of signals){
