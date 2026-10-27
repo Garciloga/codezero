@@ -122,7 +122,12 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
     throw Error('INVALID_RECOMMENDATION_INPUT');
   if (coverage.competencies.some(row => !row || typeof row.key !== 'string' ||
       !Object.hasOwn(COMPETENCIES,row.key) ||
-      !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
+      !Array.isArray(row.sourceRefs) ||
+      row.sourceRefs.some(ref => typeof ref !== 'string' || !ref.trim()) ||
+      new Set(row.sourceRefs).size !== row.sourceRefs.length ||
+      !Number.isSafeInteger(row.independentCaseCount) || row.independentCaseCount < 0 ||
+      row.independentCaseCount > row.sourceRefs.length))
+    throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   // Canonical read models always cover all competencies; a partial read
   // must not hide missing skills or silently change the planning denominator.
@@ -132,7 +137,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state) &&
         (row.state !== 'sufficient' ||
           (row.validatedLevel !== null && row.validatedLevel >= 3 &&
-           Number.isSafeInteger(row.independentCaseCount) && row.independentCaseCount >= 3)) &&
+           row.independentCaseCount >= 3 && row.sourceRefs.length >= 3)) &&
+        (row.state !== 'incomplete' || row.sourceRefs.length > 0) &&
+        (!['no_evidence','pending_review'].includes(row.state) || row.sourceRefs.length === 0) &&
         (row.state === 'sufficient'
           ? row.belowTargetOnReviewedEvidence === (row.requiredLevel === null
             ? null : row.validatedLevel! < row.requiredLevel)
