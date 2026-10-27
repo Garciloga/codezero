@@ -105,3 +105,23 @@
 Contrato de entregables por asignación, revisión humana, conclusiones interpretadas y propuestas de aprendizaje vinculables de manera explícita al catálogo existente. No emitir certificaciones ni inventar niveles.
 
 **Progreso global Detroid: 27% de referencia; sin incremento hasta reconciliación técnica, integración y QA verificable.**
+
+
+## Bloque 5 — Evaluación corporativa [implementación aislada]
+
+- Archivo nuevo `lib/detroid/enterprise/evaluation.ts`: `corporateEvaluationService` (`submit`, `review`, `view`). No modifica el motor, la API, componentes React, la matriz de competencias, los capítulos ni el catálogo central.
+- Vinculación a `TeamAggregate` **cerrado**, verificación de tenant/equipo/escenario y hash de la versión editorial `published` o `archived` aprobada. Se reutiliza la trazabilidad de decisiones del mismo motor; cada participante solo puede vincular su propio índice de decisión como evidencia.
+- Entregables acotados: `analysis`, `reflection`, `action_plan` con identificador, texto ficticio y secuencias de decisión propias. Revisión humana sobre **todas** las rúbricas editoriales existentes (`supported`, `partial`, `not_supported`), sin fabricar capacidades, niveles, certificaciones ni clasificaciones individuales.
+- `reviewed` finaliza la revisión y no admite edición silenciosa. `needs_changes` habilita nuevo envío, invalida revisión previa y conserva revisiones/auditoría del proceso. Solo el participante activo del equipo puede entregar; únicamente un revisor con permiso separado `review`, distinto del participante, puede evaluar.
+- Acciones de desarrollo guardan solo `activityKey` y una justificación. `CorporateTrainingCatalog.findActivity` debe conectarse a **las actividades reales vigentes** de `lib/role-training-content.ts` (`findTrainingActivity`), no a un catálogo paralelo ni a competencias inventadas. El contrato aislado no crea asignaciones formativas automáticamente.
+- Control `requestId` idempotente y `expectedRevision` con bitácora mínima, sin copiar motivos privados a auditoría. Los reintentos vuelven a exigir membresía/permiso activo y el journal rechaza tenant mal etiquetado.
+- `EvaluationRepository.transaction` es una **interfaz pendiente de implementación SQL real**. Exige una operación SERIALIZABLE o equivalente con aislamiento, bloqueo, revalidación transaccional de identidad/membresías y auditoría + escritura idempotente atómicas. El adaptador `TeamJournalRepository` del bloque 4 también permanece pendiente.
+- Los filtros de contactos/URLs/control visual son barreras acotadas; **no verifican que todos los textos sean sintéticos**. Revisión editorial de privacidad, política de retención, RLS de lectura por interesado/revisor y RLS multiempresa requieren validación de infraestructura.
+- `tests/detroid-enterprise-evaluation.test.mjs`: **16/16 PASS locales** para entregables propios, revisión y devolución humana, aislamiento, revocación, integridad de snapshots, idempotencia, concurrencia, catálogo vigente, limpieza y ausencia de credenciales/competencias automáticas.
+- Total focalizado en entorno local `/mnt/data/front4`: `node --experimental-strip-types --test tests/detroid-enterprise-*.test.mjs` → **64/64 PASS**; `tsc --noEmit -p tsconfig.json` → **PASS**.
+- Blobs contrastados: `evaluation.ts` SHA `4cdaa86456f83472df208b4ff4116c2ac9796c02`, `detroid-enterprise-evaluation.test.mjs` SHA `c8760a778879cd38ac4d4dc2e3ab77a817f43e39`. GitHub coincide exactamente con archivos probados.
+- Estas pruebas utilizan un repositorio de memoria y datos sintéticos; **no** se ejecutaron CI completo, pruebas RLS remotas ni QA de producción. Sin migraciones SQL aplicadas, merges, flags públicos, despliegues o cambios en PR #262.
+
+### Próximo bloque 6 — Analítica empresarial
+
+Preparar proyecciones agregadas de cobertura, participación, decisiones y tendencias con denominadores observados, privacidad de celdas pequeñas (`n < 5`) y supresión complementaria sin producir rankings individuales. Conservar 27% global de Detroid hasta integración/QA verificadas.
