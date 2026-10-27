@@ -184,3 +184,8 @@ test('D: malformed or duplicated continuity hints fail closed',()=>{
  assert.throws(()=>recommend({priorityActivityIds:['safe','safe']}),/INVALID_RECOMMENDATION_INPUT/);
  assert.throws(()=>recommend({priorityActivityIds:['unsafe/route']}),/INVALID_RECOMMENDATION_INPUT/);
 });
+
+test('D: corrupt coverage source rows fail with domain error before recommendation selection',()=>{
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:[null]}}),/INVALID_COVERAGE_SNAPSHOT/);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:[{key:'diagnosis'}]}}),/INVALID_COVERAGE_SNAPSHOT/);
+});
