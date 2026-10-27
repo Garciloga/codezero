@@ -4,6 +4,7 @@ import type {ExperienceCandidates, RenderLease} from './integration-gates';
 import {gateExperienceViews} from './integration-gates';
 import {redactCompetencyView} from './competency-public';
 import {publicExperienceView} from './public-experience';
+import {publicEnterpriseView} from './enterprise-public';
 import DetroidExperienceCenter from './experience-center';
 import DetroidDecisionTree from './decision-tree';
 import SavedAttemptComparison from './saved-attempt-comparison';
@@ -36,6 +37,7 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
   const safe = gateExperienceViews(lease, views);
   const publicCompetencies = redactCompetencyView(safe.competencies);
   const publicExperience = publicExperienceView(safe.experience);
+  const publicEnterprise = publicEnterpriseView(safe.enterprise);
   if(lease.kind!=='ready'){
     return <section className={styles.status} lang={locale}
       role={lease.kind==='denied'?'alert':'status'} aria-busy={lease.kind==='loading'}>
@@ -68,8 +70,8 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
 
   return <div className={styles.root} lang={locale}>
     <DetroidEnterpriseDashboard
-      key={lease.scope.organizationId+':'+(safe.enterprise.kind==='ready'?safe.enterprise.snapshot.readAt:'not-ready')}
-      view={safe.enterprise} locale={locale}/>
+      key={lease.scope.organizationId+':'+(publicEnterprise.kind==='ready'?publicEnterprise.snapshot.readAt:'not-ready')}
+      view={publicEnterprise} locale={locale}/>
     {publicCompetencies.kind!=='empty'&&
       <DetroidCompetencyPanel key={lease.scope.organizationId+':'+
         (publicCompetencies.kind==='ready'?publicCompetencies.snapshot.readAt:publicCompetencies.kind)}
