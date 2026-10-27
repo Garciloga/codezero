@@ -28,9 +28,9 @@ test('editorial inventory preserves all 8 stages x 3 chapters and existing chapt
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.chapterNumber),Array.from({length:24},(_,i)=>i+1));
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,18);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,5);
- assert.equal(new Set(DETROID_CHAPTER_INVENTORY.map(x=>x.scenarioId).filter(Boolean)).size,19);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,21);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,2);
+ assert.equal(new Set(DETROID_CHAPTER_INVENTORY.map(x=>x.scenarioId).filter(Boolean)).size,22);
 });
 
 for(const [index,scenario] of DETROID_BATCH_01_SCENARIOS.entries()){
