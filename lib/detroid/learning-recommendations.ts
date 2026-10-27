@@ -1,4 +1,4 @@
-import type {CompetencyKey} from '../competency-matrix.ts';
+import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {DevelopmentGoal} from '../development-plan.ts';
 import type {diagnoseCompetencyCoverage} from './competency-coverage.ts';
 
@@ -73,6 +73,8 @@ export type LearningRecommendationInput = {
   limit?: number;
   /** Optional continuity hints from an authorized history read. Does not grant access. */
   priorityActivityIds?: readonly string[];
+  /** Authorized history says these wait for review/completion: deprioritize, never bypass access. */
+  deferredActivityIds?: readonly string[];
   now?: Date;
 };
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
@@ -89,6 +91,7 @@ const snapshotCurrent = (at: string, now: Date) =>
 export function recommendLearningActivities(input: LearningRecommendationInput): LearningRecommendation[] {
   const {scope, coverage, catalog, goals} = input;
   const priorityActivityIds = input.priorityActivityIds ?? [];
+  const deferredActivityIds = input.deferredActivityIds ?? [];
   const now = input.now ?? new Date();
   const limit = input.limit ?? 5;
   if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
@@ -110,10 +113,15 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
       !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies) ||
       !Array.isArray(priorityActivityIds) || priorityActivityIds.length > 5000 ||
-      priorityActivityIds.some(id => !ID.test(id)) ||
-      new Set(priorityActivityIds).size !== priorityActivityIds.length)
+      priorityActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+      new Set(priorityActivityIds).size !== priorityActivityIds.length ||
+      !Array.isArray(deferredActivityIds) || deferredActivityIds.length > 5000 ||
+      deferredActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+      new Set(deferredActivityIds).size !== deferredActivityIds.length ||
+      priorityActivityIds.some(id => deferredActivityIds.includes(id)))
     throw Error('INVALID_RECOMMENDATION_INPUT');
   if (coverage.competencies.some(row => !row || typeof row.key !== 'string' ||
+      !Object.hasOwn(COMPETENCIES,row.key) ||
       !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
@@ -128,8 +136,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   }
   const allItems = new Map<string, LearningCatalogItem>();
   for (const item of catalog.items) {
-    if (!item || !ID.test(item.id) || allItems.has(item.id) ||
-        !Number.isSafeInteger(item.version) || item.version < 1 || !item.title?.trim() ||
+    if (!item || typeof item.id !== 'string' || !ID.test(item.id) || allItems.has(item.id) ||
+        !Number.isSafeInteger(item.version) || item.version < 1 ||
+        typeof item.title !== 'string' || !item.title.trim() ||
         item.title.length > 200 || !['published_course','role_training','detroid_scenario'].includes(item.source) ||
         !['course','practice','scenario'].includes(item.kind) ||
         (item.source === 'published_course' && item.kind !== 'course') ||
@@ -208,21 +217,29 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   // Authorized continuity hints never bypass publication, entitlement or prerequisites:
   // only already-eligible options can be promoted into the bounded selection.
   const prioritized = new Set(priorityActivityIds);
+  const deferred = new Set(deferredActivityIds);
   const selected: typeof options = [];
-  for (const option of options) {
+  const actionable = options.filter(option => !deferred.has(option.recommendation.activityId));
+  for (const option of actionable) {
     if (selected.length === limit) break;
     if (prioritized.has(option.recommendation.activityId)) selected.push(option);
   }
   // The normal diversification pass is unchanged when no continuity hints exist.
   const chosen = new Set<string>(selected.map(option => option.primaryKey));
-  for (const option of options) {
+  for (const option of actionable) {
     if (selected.length === limit) break;
     if (chosen.has(option.primaryKey)) continue;
     chosen.add(option.primaryKey); selected.push(option);
   }
-  for (const option of options) {
+  for (const option of actionable) {
     if (selected.length === limit) break;
     if (!selected.includes(option)) selected.push(option);
+  }
+  // Pending human review is visible to E only when the actionable pool is
+  // exhausted; a full review queue cannot conceal fresh authorized practice.
+  for (const option of options) {
+    if (selected.length === limit) break;
+    if (deferred.has(option.recommendation.activityId)) selected.push(option);
   }
   return selected.map(option => option.recommendation);
 }
