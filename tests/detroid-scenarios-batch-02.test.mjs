@@ -28,17 +28,17 @@ function routes(scenario){
   return terminals;
 }
 
-test('inventory preserves chapter 1 and all twelve chapter candidates without server activation',()=>{
+test('inventory preserves chapter 1 and all fifteen chapter candidates without server activation',()=>{
   assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
   assert.equal(DETROID_BATCH_01_SCENARIOS.length,3);
   assert.equal(DETROID_BATCH_02_SCENARIOS.length,3);
-  assert.equal(DETROID_AUTHORED_SCENARIOS.length,13);
+  assert.equal(DETROID_AUTHORED_SCENARIOS.length,16);
   assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='active_sandbox').length,1);
-  assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='candidate_unwired').length,12);
-  assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='editorial_only').length,11);
+  assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='candidate_unwired').length,15);
+  assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='editorial_only').length,8);
   assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
   assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(4,7).map(c=>c.scenarioId),DETROID_BATCH_02_SCENARIOS.map(s=>s.id));
-  assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(s=>s.id)).size,13);
+  assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(s=>s.id)).size,16);
 });
 
 const expectedRoutes=[396,408,360];
