@@ -359,3 +359,20 @@ No hay nuevas migraciones, no hay escritura a Supabase remoto, no se tocó `detr
 **Próxima certificación P0:** checkout real; `node --test tests/detroid-enterprise-integrity-gate.test.mjs tests/detroid-enterprise-role-coverage.test.mjs tests/detroid-enterprise-team-simulation.test.mjs`, `npm run typecheck`, pruebas de evaluación y journaling SQL bajo RLS. La validación no constituye autorización ni certifica persistencia, y no guarda snapshots. El total autoral pasa de **192** a **197 pruebas focalizadas definidas**, sin atribuir las cinco nuevas a PASS.
 
 **Restricciones preservadas:** PR #262 sigue DRAFT; no modificar `main`, `detroid`, Stripe, Supabase remoto ni producción. Avance global Detroid de referencia: **27%** hasta QA de integración verificada.
+
+
+## Bloque de corrección reproducida — revisión needs_changes
+
+**Hallazgo reproducido contra el archivo original, sin mocks:** `inspectCorporateLineage()` solo validaba que la revisión humana correspondiera a todas las rúbricas y fuera firmada por otro actor cuando `submission.status==='reviewed'`. El estado válido `needs_changes` omitía esas comprobaciones, aceptando expedientes con `review:null`, rúbricas incompletas o duplicadas, revisor idéntico al participante e incluso `review.outcome` contradictorio.
+
+**Prueba roja:** se recuperaron de GitHub `lib/detroid/enterprise/lineage-preflight.ts` (blob original `db8742681c98eada5522d7048da952acd29d98fb`) y `tests/detroid-enterprise-lineage-preflight.test.mjs` (blob `2412a4a622cb381af9217c5a565da26f1a854926`), se comprobaron con `git hash-object` y se ejecutaron `node --experimental-strip-types --test`. La batería original dio **18/18 PASS**; después de agregar seis regresiones, se detectaron **5 FAIL reales** (la sexta era el control positivo). No se modificaron las fixtures existentes.
+
+**Parche mínimo:** ambas decisiones de revisión humanas (`reviewed` y `needs_changes`) pasan ahora exactamente por las mismas reglas de `review` obligatorio, `review.outcome` coherente con el estado, revisor distinto al participante y cobertura única/completa de las rúbricas aprobadas. `submitted` sigue exigiendo `review:null`. Se reutilizan los controles existentes, sin duplicar el motor ni cambiar la API de las revisiones.
+
+**Prueba verde:** tras el parche, `node --experimental-strip-types --test tests/detroid-enterprise-lineage-preflight.test.mjs` devolvió **24/24 PASS**. `tsc -p tsconfig.json` para este archivo exacto con `strict:true` dio **PASS**. Los hashes publicados en GitHub coinciden byte a byte con los ejecutados localmente: `lineage-preflight.ts` `322cb1a119fdb9e3a662ee6aa77ad28cecec0f89`, test `afb2447ce92f26629be633f006f4ff2c5c235959`.
+
+**Regresión conjunta realmente ejecutada:** se reunieron las 24 pruebas de linaje con las 46 pruebas focalizadas disponibles de concesiones, visibilidad, read-guard y cobertura de roles; `node --experimental-strip-types --test tests/*.test.mjs` en `/mnt/data/f4real` devolvió **70/70 PASS, 0 FAIL**. Los tests se ejecutaron sobre copias con hashes contrastados de los módulos puros, no sobre un checkout completo de Next.js ni adaptadores PostgreSQL.
+
+**Entrega al integrador Frente 6:** incorporar solo la diferencia de `lib/detroid/enterprise/lineage-preflight.ts` y sus seis regresiones, manteniendo intactos los endurecimientos propios del editor. Después ejecutar las suites corporativas conjuntas con imports reales y `npm run typecheck`, y comprobar integridad de journals persistidos, RLS y aislamiento multiempresa. No afirmar que la validación de referencias es una prueba de autorización.
+
+**Recuento documental del Frente 4:** 197 pruebas focalizadas anteriores + 6 nuevas = **203 definidas**; **70 ejecutadas conjuntamente en el entorno acotado en esta continuación**. El avance global Detroid continúa en **27% de referencia** hasta integración certificada. No se fusionó ni desplegó, no se tocó `main`, `detroid`, PR #262, Stripe ni Supabase remoto.
