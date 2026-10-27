@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recommendLearningActivities} from '../lib/detroid/learning-recommendations.ts';
+
+const AT='2026-10-26T20:00:00.000Z',NOW=new Date(AT);
+const scope={subjectUserId:'alice',organizationId:'org-1',canRecommend:true};
+const rows=[
+ ['communication','incomplete'],['diagnosis','sufficient'],['planning','no_evidence'],
+ ['data','pending_review'],['technical','sufficient'],
+].map(([key,state])=>({
+ key, state, validatedLevel:state==='sufficient'?2:null,
+ requiredLevel:state==='sufficient'?3:null,
+ belowTargetOnReviewedEvidence:key==='diagnosis'?true:key==='technical'?false:null,
+ sourceRefs:key==='diagnosis'?['review-1']:[],
+}));
+const coverage={contractVersion:1,context:{kind:'organization',id:'org-1'},readAt:AT,
+ competencies:rows,canonicalProfileVersion:1};
+function item(id,patch={}){
+ return {id,source:'role_training',kind:'practice',version:1,title:id,
+  competencies:['diagnosis'],prerequisiteIds:[],publication:'published',
+  featureEnabled:true,availableFrom:null,availableUntil:null,
+  access:{subjectUserId:'alice',organizationId:'org-1',canView:true,canStart:true,
+   enrollment:'not_required',entitlementActive:true},...patch};
+}
+function fixture(patch={}){
+ return {scope,coverage,catalog:{subjectUserId:'alice',organizationId:'org-1',
+   revision:'catalog-v1',checkedAt:AT,complete:true,items:[item('practice-a')],
+   completedItemIds:[]},goals:[],now:NOW,...patch};
+}
+function recommend(patch){return recommendLearningActivities(fixture(patch));}
+
+test('D: only a current, published, permitted and startable catalog item is suggested',()=>{
+ const result=recommend();
+ assert.deepEqual(result.map(r=>r.activityId),['practice-a']);
+ assert.equal(result[0].reasonCodes[0],'reviewed_gap');
+ assert.equal(result[0].explanation.documentedGap,true);
+ assert.deepEqual(result[0].evidenceRefs,['review-1']);
+ assert.equal(result[0].provenance.catalogRevision,'catalog-v1');
+ assert.equal(result[0].assignsActivity,false);
+ assert.equal(result[0].enrollsUser,false);
+ assert.equal(result[0].awardsCompetency,false);
+ assert.equal(result[0].requiresUserAction,true);
+});
+test('D: unpublished, archived, flag-off or no-entitlement activities are hidden',()=>{
+ for(const patch of [
+  {publication:'draft'},{publication:'archived'},{featureEnabled:false},
+  {access:{...item('x').access,entitlementActive:false}},
+  {access:{...item('x').access,canView:false}},
+  {access:{...item('x').access,canStart:false}},
+  {access:{...item('x').access,enrollment:'denied'}},
+ ]){
+  const catalog={...fixture().catalog,items:[item('x',patch)]};
+  assert.deepEqual(recommend({catalog}),[]);
+ }
+});
+test('D: type-specific enrollment eligibility is mandatory',()=>{
+ const x=item('course-1',{source:'published_course',kind:'course',
+   access:{...item('x').access,enrollment:'not_required'}});
+ assert.deepEqual(recommend({catalog:{...fixture().catalog,items:[x]}}),[]);
+ const eligible={...x,access:{...x.access,enrollment:'eligible'}};
+ assert.deepEqual(recommend({catalog:{...fixture().catalog,items:[eligible]}}).map(r=>r.activityId),['course-1']);
+});
+test('D: future, expired and completed activities are not recommended',()=>{
+ for(const x of [{availableFrom:'2026-11-01T00:00:00.000Z'},
+  {availableUntil:'2026-10-26T19:59:59.000Z'}]){
+  assert.deepEqual(recommend({catalog:{...fixture().catalog,items:[item('x',x)]}}),[]);
+ }
+ assert.deepEqual(recommend({catalog:{...fixture().catalog,completedItemIds:['practice-a']}}),[]);
+});
+test('D: known prerequisites are required; missing or denied prerequisites cannot be bypassed',()=>{
+ const activity=item('advanced',{prerequisiteIds:['introduction']});
+ const base=fixture().catalog;
+ assert.deepEqual(recommend({catalog:{...base,items:[activity],completedItemIds:['introduction']}}),[]);
+ const unlocked={...base,items:[item('introduction',{publication:'archived'}),activity],
+  completedItemIds:['introduction']};
+ assert.deepEqual(recommend({catalog:unlocked}).map(r=>r.activityId),['advanced']);
+ assert.deepEqual(recommend({catalog:{...unlocked,completedItemIds:[]}}),[]);
+});
+test('D: revoked scope, foreign catalog or cross-tenant items never yield results',()=>{
+ assert.throws(()=>recommend({scope:{...scope,canRecommend:false}}),/FORBIDDEN/);
+ assert.throws(()=>recommend({catalog:{...fixture().catalog,subjectUserId:'bob'}}),/CATALOG_UNAVAILABLE/);
+ assert.throws(()=>recommend({catalog:{...fixture().catalog,items:[
+  item('x',{access:{...item('x').access,organizationId:'org-2'}})]}}),/INVALID_CATALOG_SNAPSHOT/);
+ assert.throws(()=>recommend({coverage:{...coverage,context:{kind:'organization',id:'org-2'}}}),/COVERAGE_UNAVAILABLE/);
+});
+test('D: incomplete snapshots, expired authorization and invalid clock fail closed',()=>{
+ assert.throws(()=>recommend({catalog:{...fixture().catalog,complete:false}}),/CATALOG_UNAVAILABLE/);
+ assert.throws(()=>recommend({catalog:{...fixture().catalog,checkedAt:'2026-10-26T19:57:59.000Z'}}),/CATALOG_UNAVAILABLE/);
+ assert.throws(()=>recommend({coverage:{...coverage,readAt:'2026-10-26T19:57:59.000Z'}}),/COVERAGE_UNAVAILABLE/);
+ assert.throws(()=>recommend({now:new Date('invalid')}),/INVALID_RECOMMENDATION_REQUEST/);
+});
+test('D: no evidence prompts exploration, not a negative or invented level',()=>{
+ const catalog={...fixture().catalog,items:[item('practice-new',{competencies:['planning']})]};
+ const result=recommend({catalog});
+ assert.deepEqual(result[0].reasonCodes,['explore_without_evidence']);
+ assert.equal(result[0].explanation.evidenceStatus,'no_evidence');
+ assert.equal(result[0].explanation.documentedGap,null);
+ assert.deepEqual(result[0].evidenceRefs,[]);
+});
+test('D: pending reviews never masquerade as a documented gap',()=>{
+ const catalog={...fixture().catalog,items:[item('practice-pending',{competencies:['data']})]};
+ const result=recommend({catalog});
+ assert.deepEqual(result[0].reasonCodes,['awaiting_human_review']);
+ assert.equal(result[0].explanation.documentedGap,null);
+ assert.equal(result[0].awardsCompetency,false);
+});
+test('D: incomplete coverage recommends collecting evidence without assessing incapacity',()=>{
+ const catalog={...fixture().catalog,items:[item('practice-comms',{competencies:['communication']})]};
+ const result=recommend({catalog});
+ assert.equal(result[0].reasonCodes[0],'more_evidence_needed');
+ assert.equal(result[0].explanation.documentedGap,null);
+});
+test('D: an explicit goal takes priority but never converts absent evidence into a reviewed gap',()=>{
+ const catalog={...fixture().catalog,items:[item('practice-a'),item('practice-goal',{competencies:['planning']})]};
+ const result=recommend({catalog,goals:[{key:'planning',target:3}]});
+ assert.equal(result[0].activityId,'practice-goal');
+ assert.equal(result[0].reasonCodes[0],'selected_goal');
+ assert.equal(result[0].explanation.objectiveTarget,3);
+ assert.equal(result[0].explanation.documentedGap,null);
+});
+test('D: stable deterministic order independent of unordered catalog input',()=>{
+ const items=[item('z'),item('a'),item('m')],catalog=fixture().catalog;
+ const before=recommend({catalog:{...catalog,items},limit:2});
+ const after=recommend({catalog:{...catalog,items:items.toReversed()},limit:2});
+ assert.deepEqual(before,after);
+ assert.deepEqual(before.map(r=>r.activityId),['a','m']);
+});
+test('D: avoids oversaturating a single skill before recommending other covered skills',()=>{
+ const items=[item('a'),item('b'),item('c',{competencies:['communication']})];
+ const result=recommend({catalog:{...fixture().catalog,items},limit:3});
+ assert.deepEqual(result.map(r=>r.activityId),['a','c','b']);
+});
+test('D: current complete empty catalog is legitimately empty, not a recommendation',()=>{
+ assert.deepEqual(recommend({catalog:{...fixture().catalog,items:[]}}),[]);
+});
+test('D: unknown goal, duplicate catalog entry, invalid dependency and duplicate coverage fail closed',()=>{
+ assert.throws(()=>recommend({goals:[{key:'unknown',target:3}]}),/INVALID_LEARNING_GOALS/);
+ const baseline=fixture().catalog;
+ assert.throws(()=>recommend({catalog:{...baseline,items:[item('a'),item('a')]}}),/INVALID_CATALOG_SNAPSHOT/);
+ assert.throws(()=>recommend({catalog:{...baseline,items:[item('a',{prerequisiteIds:['a']})]}}),/INVALID_CATALOG_SNAPSHOT/);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:[...rows,rows[0]]}}),/INVALID_COVERAGE_SNAPSHOT/);
+});
