@@ -125,7 +125,15 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
-      !coverage.competencies.every(row => ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state)))
+      !coverage.competencies.every(row =>
+        ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state) &&
+        (row.state !== 'sufficient' ||
+          (row.validatedLevel !== null && row.validatedLevel >= 3 &&
+           Number.isSafeInteger(row.independentCaseCount) && row.independentCaseCount >= 3)) &&
+        (row.state === 'sufficient'
+          ? row.belowTargetOnReviewedEvidence === (row.requiredLevel === null
+            ? null : row.validatedLevel! < row.requiredLevel)
+          : row.belowTargetOnReviewedEvidence === null)))
     throw Error('INVALID_COVERAGE_SNAPSHOT');
   const goalByKey = new Map<CompetencyKey, number>();
   for (const goal of goals) {
@@ -190,7 +198,10 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         (gap === true ? 30 : row.state === 'incomplete' ? 20 :
           row.state === 'no_evidence' ? 12 : row.state === 'pending_review' ? 3 : -30);
       return {key, row, goalTarget, gap, reason, priority};
-    }).filter(m => m.priority >= 0).sort((a,b) => b.priority - a.priority ||
+    }// A still-authorized activity already started before the skill was met
+    // remains navigable. Its reason is reinforcement, NEVER a fabricated gap.
+    ).filter(m => m.priority >= 0 || priorityActivityIds.includes(item.id))
+      .sort((a,b) => b.priority - a.priority ||
       (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     if (!matching.length) return [];
     const best = matching[0];
