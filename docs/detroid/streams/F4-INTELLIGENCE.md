@@ -227,3 +227,13 @@ Pruebas F4: 47/47 PASS (`tests/f4-*.test.mjs`); typecheck y build (225/225) PASS
 - **Siguiente uso posible (requiere decisión de producto):** proponer al líder, dentro de su flujo de asignación existente, el curso cuyo vínculo coincide con una brecha observada (propuesta, nunca asignación automática).
 - **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 49/49 PASS; `npm run build` PASS (225/225).
 - **Progreso propio:** G3 ~65 %; F4 global ~51 %.
+
+## 18. Bloque 9 (27 oct 2026) · Propuestas de curso para el flujo de asignación del líder
+
+- **Epic/subfunción:** G2 propuesta de cursos de Academia ante brechas observadas (lógica pura; integración en pantalla queda para el dueño de la vista de asignaciones).
+- **Archivos:** `lib/course-assignment-proposals.ts` (nuevo), `tests/f4-course-proposals.test.mjs` (nuevo, 5 pruebas).
+- **Entrada:** miembros ya autorizados por RLS con su vista canónica y cursos ya asignados; vínculos aprobados de §17.
+- **Reglas:** solo **brecha observada** (nivel validado < esperado, revisión humana, ≥3 casos independientes); evidencia insuficiente, revisión pendiente u objetivo cumplido ⇒ sin propuesta (falta de evidencia no es brecha). Máximo 2 por persona, una por competencia, sin repetir cursos ya asignados. Elección del curso: competencia listada primero → mayor ajuste con el perfil del puesto (suma de niveles esperados de sus competencias) → menos competencias → clave. Énfasis `focused` (brecha 1) o `intensive` (≥2), compatible con `validDraftAssignment`. Orden neutral por id de persona, nunca por tamaño de brecha. `isAssignment:false`, `requiresLeaderApproval:true`, `changesLevels:false`.
+- **Integración propuesta (no realizada):** en el formulario de asignación existente, prellenar curso/competencia/énfasis desde una propuesta aceptada por el líder; fecha la decide el líder.
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 54/54 PASS; `npm run build` PASS (225/225).
+- **Progreso propio:** G2 ~45 %; F4 global ~52 %.
