@@ -90,7 +90,7 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   const limit = input.limit ?? 5;
   if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
       (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
-  if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 10)
+  if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 50)
     throw Error('INVALID_RECOMMENDATION_REQUEST');
   if (!catalog || catalog.complete !== true || !scopeEquals(scope, catalog.subjectUserId, catalog.organizationId) ||
       !ID.test(catalog.revision || '') || !snapshotCurrent(catalog.checkedAt, now))
@@ -100,6 +100,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         ? coverage.context?.kind !== 'individual' || coverage.context.id !== null
         : coverage.context?.kind !== 'organization' || coverage.context.id !== scope.organizationId))
     throw Error('COVERAGE_UNAVAILABLE');
+  // The caller must acquire both projections under the same authorized read clock.
+  // Equality is necessary for consistency, not proof of database atomicity or RLS.
+  if (catalog.checkedAt !== coverage.readAt) throw Error('INCONSISTENT_RECOMMENDATION_READ');
   if (!Array.isArray(catalog.items) || catalog.items.length > 5000 ||
       !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
       !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies)) throw Error('INVALID_RECOMMENDATION_INPUT');
