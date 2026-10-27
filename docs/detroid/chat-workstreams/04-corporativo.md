@@ -245,3 +245,28 @@ Total acumulado de casos focalizados definidos: **131** (incluye dos regresiones
 Reautorizar tras un `await` reduce la ventana de divulgación, pero **no establece una instantánea transaccional ni sustituye RLS**. Un adaptador real debe leer filas con políticas RLS de organización/equipo/actor, comprobar pertenencia activa sin confiar en claims obsoletos y devolver datos desde un snapshot consistente. Persisten amenazas de revocación exactamente posterior a la comprobación, carrera entre lecturas, consultas administrativas sin autorización de detalle y datos heredados sin esquema de revisión histórica. No se ha creado ni aplicado SQL remoto.
 
 **Control de cambios:** solo archivos de `lib/detroid/enterprise/`, `tests/detroid-enterprise-*.test.mjs` y este documento, en `feat/detroid-chat-04-corporativo`. No fusionar con `detroid`, ni desplegar. Avance global Detroid: **27% sin incremento hasta certificación**.
+
+
+## Controles de revocación de permisos durante mutaciones transaccionales
+
+**Hallazgo:** `editorialService.act`, `corporateTeamService.transact` y `corporateEvaluationService.mutate` comprobaban permisos al entrar en el trabajo transaccional, pero una carga asíncrona posterior (consulta de plantilla, búsqueda de escenario, validación de integrantes o consulta al catálogo formativo) podía continuar después de que el actor perdiera su autorización. Es una ventana TOCTOU; **la comprobación en aplicación no sustituye RLS SQL**.
+
+**Correcciones aplicadas en esta rama aislada:**
+
+- `lib/detroid/enterprise/evaluation.ts`: después de preparar la bitácora y antes del retorno de `EvaluationRepository.transaction`, vuelve a consultar `review` o la membresía activa del participante para abortar si ocurrió una revocación durante `training.findActivity` u otras esperas.
+- `lib/detroid/enterprise/versioning.ts`: después de preparar el journal, antes de confirmar `EditorialJournalRepository.transaction`, revalida el permiso correspondiente a la acción (`edit`, `review` o `publish`). El `read` revalida `read` después de recuperar la versión y antes de devolverla.
+- `lib/detroid/enterprise/team-simulation.ts`: antes de devolver `next` a `TeamJournalRepository.transaction`, revalida permiso `assign` del autor o su membresía cuando decide. En `create` y `activate` se vuelve a comprobar la membresía de **todos** los participantes, también los consultados primero.
+
+**Regresiones añadidas en GitHub, aún sin ejecución del servicio íntegro:**
+
+- 1 prueba en `tests/detroid-enterprise-evaluation.test.mjs`: revocación del revisor durante la consulta del catálogo; la transacción en memoria debe abortarse sin modificar el journal.
+- 2 pruebas en `tests/detroid-enterprise-versioning.test.mjs`: autor revocado durante consulta de plantilla y durante lectura editorial.
+- 2 pruebas en `tests/detroid-enterprise-team-simulation.test.mjs`: participante revocado durante carga de escenario y miembro anterior revocado durante la iteración del roster.
+
+**Evidencia realmente reejecutada en este ciclo:** las pruebas locales focalizadas disponibles de `integrity-gate` (34/34), `lineage-preflight` (18/18), `seat-visibility` (12/12) y `read-guard` (8/8), **72/72 PASS**. Son copias o interfaces locales reconstruidas de las verificaciones anteriores; no contienen las tres mutaciones aquí actualizadas. Las 5 pruebas nuevas permanecen **NOT RUN**, no se cuentan como PASS. Se intentó clonar `Garciloga/codezero` en el entorno de ejecución, pero no dispone de resolución DNS para github.com; se verificaron archivos y se hicieron commits mediante el conector de GitHub. El build Next.js/CI del repositorio no se ejecutó.
+
+**Total documental:** 159 pruebas focalizadas anteriores + 5 regresiones nuevas = **164 definidas**; no confundir esta cifra con pruebas ejecutadas juntas o certificación empresarial.
+
+**Limitación para Frente 6:** incluso una comprobación final desde TypeScript deja una carrera inmediatamente posterior. El adaptador PostgreSQL debe ejecutar la verificación de permisos del actor y de pertenencias al equipo **dentro de la misma transacción y bajo el bloqueo/RLS adecuados**, y rechazar cualquier modificación entre autorización y commit. El contrato solo impone un requisito; hasta que existan y se prueben los adaptadores SQL, esta condición sigue **BLOCKED**. Probar dos conexiones concurrentes, revocaciones entre queries, permisos cross-org, commit/rollback de journal+auditoría+receipt, y fallos del catálogo o plantilla.
+
+No hay nuevas migraciones, no hay escritura a Supabase remoto, no se tocó `detroid`, `main`, PR #262, Stripe ni producción. **Detroid global 27% de referencia**, sin aumento hasta integración y certificación verificables.
