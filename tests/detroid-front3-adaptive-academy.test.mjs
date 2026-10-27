@@ -346,3 +346,14 @@ test('E43: direct academic catalog access cannot mix subjects or organizations',
  f.catalog.items=[item('a',{access:{...access,organizationId:'org-a',subjectUserId:'other'}})];
  assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
 });
+
+test('E: navigation authorization refuses truthy nonboolean values',()=>{
+ const f=fixture();
+ assert.throws(()=>plan({...f,scope:{...f.scope,canRecommend:'true'}}),/FORBIDDEN/);
+ assert.throws(()=>plan({...f,scope:{...f.scope,canRecommend:1}}),/FORBIDDEN/);
+});
+test('E: recommendation may only demand an explicit true user-action marker',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{requiresUserAction:'true'})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
