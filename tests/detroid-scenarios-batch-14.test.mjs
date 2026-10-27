@@ -36,3 +36,10 @@ for(const s of DETROID_AUTHORED_SCENARIOS){
       assert.ok(reach(c.next).has(e.at),`${n.id}/${c.id} later@${e.at} unreachable`);
   });
 }
+
+test('every candidate chapter carries at least three deferred consequences',()=>{
+  for(const s of DETROID_AUTHORED_SCENARIOS.slice(1)){
+    const n=s.nodes.flatMap(x=>x.choices).filter(c=>c.later?.length).length;
+    assert.ok(n>=3,`${s.id} has ${n}`);
+  }
+});
