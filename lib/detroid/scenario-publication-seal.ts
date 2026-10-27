@@ -51,7 +51,7 @@ function canonical(value:unknown,active=new Set<object>()):string{
   if(Array.isArray(value)){
    const array=value as unknown[];
    const keys=Object.keys(descriptors).filter(k=>k!=='length');
-   if(keys.length!==array.length || keys.some(k=>!Object.hasOwn(descriptors[k],'value')||!/^(0|[1-9]\\d*)$/.test(k)||Number(k)>=array.length))reject('NON_JSON_SCENARIO_VALUE');
+   if(keys.length!==array.length || keys.some(k=>!Object.hasOwn(descriptors[k],'value')||!/^(0|[1-9]\d*)$/.test(k)||Number(k)>=array.length))reject('NON_JSON_SCENARIO_VALUE');
    return '['+Array.from({length:array.length},(_,i)=>canonical(descriptors[String(i)]?.value,active)).join(',')+']';
   }
   return '{'+Object.keys(descriptors).sort().map(key=>{
