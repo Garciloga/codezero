@@ -163,6 +163,10 @@ export function corporateEvaluationService(deps:{
       record.audit.push({sequence:record.revision,participantId:req.participantId,actorId:actor,action,requestId:req.requestId,at:instant,reviewOutcome:action==='review'?submission!.review!.outcome:null});
       const receipt:EvaluationReceipt={assignmentId:scope.assignmentId,participantId:req.participantId,revision:record.revision,submissionRevision:submission!.revision,status:submission!.status};
       record.requests[req.requestId]={actorId:actor,fingerprint,receipt:copy(receipt)};
+      // Catalog lookups and other awaits may have outlived actor authorization.
+      // Revalidate while the atomic journal transaction is still open; abort on revocation.
+      if(permission)await requireLaboratoryPermission(deps.access,actor,scope,permission);
+      else await participant(actor,scope,team);
       return {next:record,receipt};
     });
   }
