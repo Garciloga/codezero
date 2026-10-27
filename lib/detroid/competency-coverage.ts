@@ -25,7 +25,9 @@ export function diagnoseCompetencyCoverage(
   const pending=current.filter(l=>l.reviewState==='pending_review').length;
   const awaiting=current.filter(l=>l.reviewState==='reviewed_for_consideration').length;
   const rejected=current.filter(l=>l.reviewState==='rejected').length;
-  const state:CoverageState=row.validatedLevel!==null&&row.independentCaseCount>=3?'sufficient'
+  // Level 1/2 may be inferred from auto/guided evidence by the existing rubric.
+  // Only level 3+ guarantees a human-reviewed independent achievement.
+  const state:CoverageState=row.validatedLevel!==null&&row.validatedLevel>=3&&row.independentCaseCount>=3?'sufficient'
    :row.evidenceCount>0?'incomplete':(row.coverageState==='pending_review'||pending+awaiting>0)?'pending_review':'no_evidence';
   return {
    key:row.key as CompetencyKey,name:COMPETENCIES[row.key],state,
