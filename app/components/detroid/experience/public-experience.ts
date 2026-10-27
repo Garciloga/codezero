@@ -58,7 +58,7 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
       !count(e.observedSequence)||e.causeSequence<1||e.observedSequence<1||
       e.observedSequence!==d.sequence||e.causeSequence>e.observedSequence||
       !sequences.has(e.causeSequence))return {kind:'denied'};
-   const match=/^([1-9]\\d*)-([0-9]+)$/.exec(e.key);
+   const match=/^([1-9]\d*)-([0-9]+)$/.exec(e.key);
    if(!match||!Number.isSafeInteger(Number(match[1]))||
       Number(match[1])!==e.causeSequence||
       !Number.isSafeInteger(Number(match[2]))||effectKeys.has(e.key))return {kind:'denied'};
