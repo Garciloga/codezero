@@ -46,7 +46,7 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
   .map(([metric,value])=>metric+': '+(value>0?'+':'')+value).join('; ');
 
  return <section className={styles.root} lang={locale} aria-labelledby={heading}>
-  <header className={styles.heading}><p className={styles.kicker}>DETROID · GARCILOGA</p>
+  <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · PRISMA</p>
    <h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
   {!journey||total===0||!window?<p role="status" className={styles.empty}>{t.noNodes}</p>:<>
    <div className={styles.toolbar} role="group" aria-label={t.title}>
