@@ -48,3 +48,32 @@ test('corporate editor can extend a valid template without altering approved dec
  const result=validateEditorContent(input,approved);
  assert.equal(result.scenario.nodes.find(node=>node.id==='request').choices.length,4);
 });
+
+test('editor safely routes an approved choice through a new intermediate node',()=>{
+ const input=candidate();
+ const first=input.scenario.nodes.find(node=>node.id==='request');
+ first.choices.find(choice=>choice.id==='investigate').next='consult_first';
+ input.scenario.nodes.push({id:'consult_first',title:'Revisión interna ficticia del caso',
+  choices:[{id:'return_to_template',label:'Retomar el diagnóstico del caso',
+   next:'findings',delta:{capacity:-2}}]});
+ input.bindings.nodeActors.consult_first=['mentor'];
+ const accepted=validateEditorContent(input,approved);
+ assert.equal(accepted.scenario.nodes.length,FIRST_CHAPTER.nodes.length+1);
+});
+test('editor rejects a new intermediate path that bypasses the approved destination',()=>{
+ const input=candidate();
+ const first=input.scenario.nodes.find(node=>node.id==='request');
+ first.choices.find(choice=>choice.id==='investigate').next='consult_first';
+ input.scenario.nodes.push({id:'consult_first',title:'Revisión interna ficticia del caso',
+  choices:[{id:'bypass',label:'Saltar el diagnóstico de la plantilla',
+   next:'coordination',delta:{capacity:-2}}]});
+ input.bindings.nodeActors.consult_first=['mentor'];
+ assert.throws(()=>validateEditorContent(input,approved),/INVALID_EDITOR_INPUT/);
+});
+test('editor can append new delayed effects but cannot replace approved effects',()=>{
+ const input=candidate();
+ input.scenario.nodes.find(node=>node.id==='request').choices.find(choice=>choice.id==='investigate')
+   .later=[{at:'review',delta:{capacity:-2}}];
+ const accepted=validateEditorContent(input,approved);
+ assert.equal(accepted.scenario.nodes[0].choices[0].later[0].at,'review');
+});
