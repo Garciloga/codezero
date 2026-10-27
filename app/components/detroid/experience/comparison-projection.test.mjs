@@ -86,3 +86,50 @@ test('malformed nested records fail closed rather than throw',()=>{
   null
  ])assert.doesNotThrow(()=>assert.equal(validComparison(value),false));
 });
+
+test('deep unexpected fields are blocked before React receives the DTO',()=>{
+ const cases=[
+  x=>{x.extraPrivateNote='DO_NOT_RENDER'},
+  x=>{x.left.privateOwnerId='owner-secret'},
+  x=>{x.assistance.left.userId='private-member'},
+  x=>{x.summary.members=['private-person']},
+  x=>{x.nodes[0].differences.privateReason='sensitive text'},
+  x=>{x.nodes[0].consequences.left={
+   immediate:{trust:2},observedDeferred:[],cumulativeFromInitial:{trust:12},
+   descriptiveSignals:[],reason:'DO_NOT_RENDER'}},
+  x=>{x.nodes[0].consequences.right={
+   immediate:{trust:2},observedDeferred:[{observedSequence:2,node:'review',delta:{trust:1},rawNote:'private'}],
+   cumulativeFromInitial:{trust:12},descriptiveSignals:['observed_deferred_effect']}},
+  x=>{x.metrics[0].attemptOwner='person-id'},
+ ];
+ for(const modify of cases){
+  const x=fixture();modify(x);
+  assert.equal(validComparison(x),false);
+ }
+});
+test('valid, strictly shaped observed consequences can cross the private projection',()=>{
+ const x=fixture();
+ x.nodes[0].consequences.left={
+  immediate:{trust:2},observedDeferred:[{observedSequence:2,node:'review',delta:{trust:1}}],
+  cumulativeFromInitial:{trust:13},descriptiveSignals:['observed_deferred_effect']
+ };
+ assert.equal(validComparison(x),true);
+});
+test('reject getter and hidden symbol data without evaluating accessors',()=>{
+ const x=fixture();let calls=0;
+ Object.defineProperty(x.nodes[0].left,'privateReason',{enumerable:true,get(){calls++;throw Error('secret evaluated')}});
+ assert.equal(validComparison(x),false);
+ assert.equal(calls,0);
+ const y=fixture();y.nodes[0].right[Symbol('private')]='not serialized';
+ assert.equal(validComparison(y),false);
+});
+test('fail closed on malformed deltas, consequences and illegal signal fields',()=>{
+ for(const modify of [
+  x=>{x.nodes[0].differences.confidenceDelta=Infinity},
+  x=>{x.nodes[0].differences.sequenceDelta=1.5},
+  x=>{x.nodes[0].consequences.left={immediate:{trust:NaN},observedDeferred:[],
+    cumulativeFromInitial:{trust:1},descriptiveSignals:[]}},
+  x=>{x.nodes[0].consequences.left={immediate:{trust:1},observedDeferred:[],
+    cumulativeFromInitial:{trust:1},descriptiveSignals:['guess_the_winner']}},
+ ]){const x=fixture();modify(x);assert.equal(validComparison(x),false)}
+});
