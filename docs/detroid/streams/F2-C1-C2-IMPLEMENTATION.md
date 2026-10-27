@@ -49,3 +49,24 @@ No ejecutado: Supabase remoto, Auth/JWT real, advisors, Chromium/E2E, Android. P
 - **Pruebas (PGlite):** `tests/f2-c5-coverage-targets.test.mjs` 4/4 PASS — paridad exacta con `training_history_read`, sin fuga desde otra organización, miembros sin filas de acceso y anónimos vacíos, target retirado excluido, viewer/perfil/organización inactivos ⇒ vacío, flag apagado por defecto.
 - **Global:** `npm run build` PASS (225/225); `npm test` sin fallos nuevos (mismos 4 preexistentes de `detroid`).
 - **Para adoptar (F2):** migrar la función en sandbox, advisors, activar el flag solo en sandbox y cablear la sección en la vista empresarial elegida.
+
+## C3 · Exportación privada y revocable del pasaporte (autorizado 27 oct 2026)
+
+- `supabase/local_qa_drafts/passport_exports.DRAFT.sql`: `passport_exports` (solo hash SHA-256 de 32 bytes del token, caducidad ≤30 días, `revoked_at`, idempotencia por `request_id`) y `passport_export_access` (bitácora de cada acceso con `served/expired/revoked/context_inactive`). Crear y revocar con `auth.uid()`; el titular ve sus exportaciones pero **nunca** el hash. `resolve_passport_export` solo para `service_role`: desconocido, caducado, revocado o contexto perdido devuelven lo mismo (`unavailable`). Perder la membresía o desactivar perfil/organización revoca en la práctica.
+- **Defecto encontrado y corregido durante QA:** la idempotencia comparaba token y caducidad, que el servidor regenera en cada reintento ⇒ todo reintento legítimo era conflicto. Ahora compara la intención (contexto, alcance, formato) y el reintento devuelve la exportación original **sin volver a revelar el token**.
+- `lib/passport-export.ts`: token `base64url` de 32 bytes aleatorios; alcance estricto (competencias, ventana de fechas, partes `levels/cases/timeline`); documento JSON construido al servir desde la evidencia actual con la vista canónica: aviso `not_a_certificate_or_diploma`, distinción práctica/provisional/revisada, versión de definiciones y perfil; sin ids internos, claves de caso ni revisores.
+- `lib/passport-export-server.ts` + `app/api/passport-exports` (`POST create|revoke`, sesión RLS, rate limit 10/h) y `app/api/passport-exports/view` (`GET` con el token en cabecera `x-passport-token`, nunca en la URL; `noindex`, `no-store`, rate limit por IP; 404 uniforme). La lectura de evidencia al servir usa `service_role` **solo** tras resolución válida y limitada al titular y su contexto. Flag `GARCILOGA_PASSPORT_EXPORT=1`, apagado. PDF y firma criptográfica: diferidos (requieren modelo de amenaza).
+- **Pruebas:** `tests/f2-c3-passport-export.test.mjs` 5/5 PASS.
+
+## C4 · Persistencia del laboratorio corporativo (autorizado 27 oct 2026)
+
+- `supabase/local_qa_drafts/corporate_lab.DRAFT.sql`: criterios sembrados de la plantilla aprobada (paridad probada con `LAB_CASE_TEMPLATES`), propuestas (una abierta por persona/plantilla; aceptar/descartar no crea asignación), corridas y participantes, revisiones por participante y criterio **append-only** con revisión optimista (las correcciones conservan historial), resultado compartido sin columna de persona.
+- Líder = fila viva en `organization_access` hacia la persona + rol owner/admin/manager/supervisor (nunca uno mismo); criterio con `reviewer_role='admin'` exige owner/admin. Revisor ≠ participante. Resultado compartido solo por quien lidera a todos los participantes y no participa.
+- **Defecto encontrado y corregido durante QA:** recursión infinita de RLS entre `lab_runs` y `lab_participants`; se resolvió con funciones `security definer` de visibilidad (`lab_can_see`, `lab_run_visible`).
+- `lib/corporate-lab-store.ts`: valida contra el catálogo aprobado antes de llamar a la BD (plantilla conocida, competencias dentro de la plantilla, ids, longitudes); errores como promesas rechazadas. Flag `GARCILOGA_CORPORATE_LAB=1`, apagado. Sin rutas API ni UI (pertenecen a F3).
+- **No incluido:** conciliación de revisiones con `learning_evidence_history` (B2) y creación de asignaciones al aceptar (flujo existente del líder).
+- **Pruebas:** `tests/f2-c4-corporate-lab.test.mjs` 5/5 PASS — paridad de criterios; propuestas solo de líderes, idempotentes, únicas, invisibles para la persona y compañeros; decisión irrepetible; corridas sin liderar a todos rechazadas; corrección obsoleta rechazada; autorrevisión, criterio inventado y líder de otra empresa rechazados; sin UPDATE/DELETE de revisiones; participantes no se ven entre sí; resultado compartido único y no atribuible; líder u organización inactivos sin escritura.
+
+## Estado global de la rama (C1, C2, C3, C5, C4)
+
+`tests/f2-*` + `tests/f4-*` 77/77 PASS · `npx tsc --noEmit` PASS · `npm run build` PASS (225/225) · `npm test` 1946/1950 con los mismos 4 fallos preexistentes de `detroid` · auditoría de traducciones sin problemas nuevos. Nada instalado en remoto; todos los flags apagados.
