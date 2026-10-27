@@ -1,6 +1,8 @@
 import {createHash} from 'node:crypto';
 import {decide, learnerView, replay, type Command, type Metrics, type Scenario} from '../engine.ts';
 import {requireLaboratoryPermission} from './access.ts';
+import {canShowTeamChoices} from './seat-visibility.ts';
+import {readWithFreshAuthorization} from './read-guard.ts';
 import {editorialHash, type EditorialVersion} from './versioning.ts';
 import type {LaboratoryAccessSource} from './contracts.ts';
 
@@ -183,21 +185,35 @@ export function corporateTeamService(deps:{
       row.audit.push({sequence:row.revision,actorId:actor,action,requestId:request.requestId,scenarioVersion:row.scenarioVersion,at:instant});
       const result=reply(row,version.content.scenario);
       row.requests[request.requestId]={actorId:actor,fingerprint:signature,receipt:structuredClone(result)};
+      // Recheck within the transaction after async scenario / roster lookups.
+      if(action==='decide')await requireMember(deps.roster,actor,scope);
+      else await requireLaboratoryPermission(deps.access,actor,scope,'assign');
+      if(action==='create'||action==='activate')
+        for(const seat of row.seats)await requireMember(deps.roster,seat.userId,scope);
       return {next:row,result};
     });
   }
   async function authorizedRead(actor:string,scope:TeamScope):Promise<{row:TeamAggregate;version:EditorialVersion}>{
     assertScope(scope);if(!validId(actor))fail('NOT_FOUND');
-    // Auth before fetching a potentially sensitive tenant-owned assignment.
-    let admin=false;
-    try{await requireLaboratoryPermission(deps.access,actor,scope,'read');admin=true;}catch(e){
-      if(!(e instanceof Error)||e.message!=='NOT_FOUND')throw e;
-    }
-    if(!admin)await requireMember(deps.roster,actor,scope);
-    const row=checkAggregate(await deps.repository.read(scope),scope);if(!row)fail('NOT_FOUND');
-    if(!admin&&!row.seats.some(s=>s.userId===actor))fail('NOT_FOUND');
-    const version=await scenarioFor(deps.scenarios,scope,row,false);
-    return {row,version};
+    const authorize=async(row?:TeamAggregate)=>{
+      let privileged=false;
+      try{await requireLaboratoryPermission(deps.access,actor,scope,'read');privileged=true;}
+      catch(e){if(!(e instanceof Error)||e.message!=='NOT_FOUND')throw e;}
+      if(!privileged){
+        await requireMember(deps.roster,actor,scope);
+        if(row&&!row.seats.some(s=>s.userId===actor))fail('NOT_FOUND');
+      }
+    };
+    return readWithFreshAuthorization(
+      async()=>{await authorize();},
+      async()=>{
+        const row=checkAggregate(await deps.repository.read(scope),scope);
+        if(!row)fail('NOT_FOUND');
+        const version=await scenarioFor(deps.scenarios,scope,row,false);
+        return {row,version};
+      },
+      async({row})=>{await authorize(row);},
+    );
   }
   return {
     create:(actor:string,scope:TeamScope,request:{requestId:string;expectedRevision:number},scenarioId:string,scenarioVersion:number,seats:TeamSeat[])=>
@@ -209,7 +225,7 @@ export function corporateTeamService(deps:{
       const {row,version}=await authorizedRead(actor,scope);
       const safe=learnerView(version.content.scenario,row.decisions.map(x=>x.command));
       const own=row.seats.find(s=>s.userId===actor)?.fictionalActorId??null;
-      const canChoose=own!==null&&version.content.bindings.nodeActors[safe.node]?.includes(own);
+      const canChoose=canShowTeamChoices(row.status,safe.finished,safe.node,own,version.content.bindings.nodeActors);
       return {...safe,choices:canChoose?safe.choices:[],assignmentId:row.assignmentId,revision:row.revision,status:row.status,
         ownActorId:own,
         // No future nodes, team member identities, raw reasons or pending effects.
@@ -220,11 +236,13 @@ export function corporateTeamService(deps:{
       await requireLaboratoryPermission(deps.access,actor,scope,'read');
       const {row,version}=await authorizedRead(actor,scope);
       const state=replay(version.content.scenario,row.decisions.map(x=>x.command));
-      return state.events.map((event,i)=>({sequence:event.sequence,userId:row.decisions[i].userId,
+      const contributions=state.events.map((event,i)=>({sequence:event.sequence,userId:row.decisions[i].userId,
         fictionalActorId:row.seats.find(s=>s.userId===row.decisions[i].userId)!.fictionalActorId,
         nodeId:event.node,choiceId:event.choice,requestId:event.requestId,
         metricChanges:Object.fromEntries(Object.keys(event.after).map(k=>[k,event.after[k]-event.before[k]])),
         triggered:[...event.triggered]}));
+      await requireLaboratoryPermission(deps.access,actor,scope,'read');
+      return contributions;
     },
   };
 }
