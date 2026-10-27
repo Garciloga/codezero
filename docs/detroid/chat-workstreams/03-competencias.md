@@ -388,3 +388,31 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **Evidencia del entorno**: `detroid-front3-qa-67-tests.txt`, `detroid-front3-qa-67-evidence.txt`; el registro conserva el RED → GREEN. **Sin checkout completo del repositorio:** TypeScript de toda la aplicación, `npm run build`, RLS/multiempresa, E2E/web/Android y CI siguen **NOT RUN**. El Frente 6 debe certificar estos puntos antes de activar la funcionalidad. No fusionar a PR #262 ni desplegar.
 
 **Avance general de Detroid:** 27% previo como base no reevaluada; alcance ampliado N/D.
+
+
+## Bloque O · Integridad académica transversal D–E–F, sin ejecutar CI remoto (2026-10-27)
+
+**Regla de aislamiento:** solo la rama `feat/detroid-chat-03-competencias`; PR #262 en `detroid` DRAFT permanece intacto; sin cambios a `main`, producción, Stripe, Supabase remoto ni a archivos de otros frentes.
+
+**Hallazgos inspeccionados y correcciones registradas:**
+1. **D, matriz completa:** `recommendLearningActivities` admitía cualquier subconjunto no vacío de `coverage.competencies`. El contrato `diagnoseCompetencyCoverage` devuelve las diez competencias de `COMPETENCIES`. Ahora D exige exactamente diez claves distintas y canónicas; falla con `INVALID_COVERAGE_SNAPSHOT` si hay cobertura parcial.
+2. **D, libro de evidencias:** D no comprobaba que `independentCaseCount` tuviera suficientes `sourceRefs`, ni duplicados ni estados incompatibles con ausencia de evidencias. Ahora exige referencias válidas y únicas, `independentCaseCount <= sourceRefs.length`, referencias para `incomplete` y ninguna para `no_evidence/pending_review`. Las fixtures D y D/E se alinearon a un número realista de fuentes.
+3. **E, revisiones completas:** el selector comprobaba conflictos únicamente contra la revisión más reciente, por lo que una duplicación contradictoria en una revisión anterior podía quedar oculta. Ahora inspecciona todas las revisiones de cada actividad; rechaza el mismo número de revisión con contenido distinto (`CONFLICTING_ACADEMIC_REVISION`) y revisiones más nuevas con fecha anterior (`INCONSISTENT_ACADEMIC_CHRONOLOGY`). El orden de los eventos en la colección no afecta el resultado.
+4. **E, explicación y fuentes:** rechaza motivos no reconocidos, motivos duplicados, referencias duplicadas/vacías, objetivos fuera de 1–4 y pretensiones de `documentedGap` cuando la evidencia no es suficiente. Nunca realiza inscripciones ni concede competencias.
+5. **F, consistencia con el diagnóstico:** el Pasaporte privado no puede mostrar nivel 3+ como demostrado sin al menos tres casos independientes y `lastReviewedAt` presente. También rechaza nombres de competencia que no coincidan con `COMPETENCIES`. No modifica la matriz canónica.
+
+**Regresión añadida en esta sesión:** 2 casos D de cobertura parcial; 3 D de soporte de evidencia; 3 E de cronología y revisiones antiguas; 3 E de explicación engañosa y referencias duplicadas; 3 F de niveles sin revisión humana, casos insuficientes o clave renombrada. **14 pruebas originales nuevas** respecto de las 172 anteriores.
+
+**Inventario actual:** A–C 26; D 38; E 35; D/E 15; F 26; G individual 25; G corporativo 21. **Total 186 pruebas originales ESCRITAS**, no 186 aprobadas.
+
+**QA pendiente, distinción necesaria:** hasta el bloque N había 46 pruebas originales ejecutadas en sandbox, más 21 pruebas focalizadas locales de cobertura (67 aserciones locales PASS). En el bloque O **NO se ejecutaron los 14 casos nuevos** ni las restantes pruebas D/E/F con sus dependencias originales; por lo tanto **140 de las 186 pruebas originales siguen sin ejecución registrada**. No se debe incrementar el contador de PASS ni cambiar la línea base general del 27%. El checkout completo sigue bloqueado por conectividad DNS al host GitHub desde el contenedor local; el conector API permite leer/escribir en la rama, pero no proporciona un checkout automáticamente ejecutable.
+
+**Puerta de integración para Frente 6:**
+```bash
+node --experimental-strip-types --test tests/detroid-front3-*.test.mjs
+npx tsc --noEmit
+npm run build
+```
+Validar los scripts efectivos en `package.json` antes de correr el build; cubrir autorización real RLS, membresía de empresa, aislamiento y diferencia entre cohortes B2B antes de activar UI. No asumir que las pruebas A–O están en verde sin estos pasos. El gemelo corporativo sigue no habilitado públicamente.
+
+**Últimos cambios:** `lib/detroid/learning-recommendations.ts`, `lib/detroid/adaptive-academy.ts`, `lib/detroid/passport-projection.ts`, sus respectivas pruebas D/E/F, y fixture D/E. Todos dentro del Frente 3; sin migraciones ni despliegue.
