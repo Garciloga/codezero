@@ -13,3 +13,29 @@ test('real file: synthetic edge between existing but wrong nodes is rejected',()
 test('real file: missing observed-path edge is rejected',()=>{const v=fixture();v.journey.edges=[];assert.equal(publicExperienceView(v).kind,'denied')});
 test('real file: current step must be last and undecided',()=>{const v=fixture();v.journey.nodes[0].status='current';assert.equal(publicExperienceView(v).kind,'denied')});
 test('real file: completed journey with no available options is allowed',()=>{const v=fixture();v.journey.finished=true;v.journey.nodes[1].status='completed';v.journey.choices=[];assert.equal(publicExperienceView(v).kind,'ready')});
+
+
+test('rejects injected event identity even when causal ordinals are valid',()=>{
+ const v=fixture();v.journey.nodes[0].decision.effects=[
+   {key:'SECRET_REQUEST',causeSequence:1,observedSequence:1,delta:{trust:1}}];
+ assert.equal(publicExperienceView(v).kind,'denied');
+});
+test('rejects causal keys claiming a different originating decision',()=>{
+ const v=fixture();v.journey.nodes[0].decision.effects=[
+   {key:'2-0',causeSequence:1,observedSequence:1,delta:{trust:1}}];
+ assert.equal(publicExperienceView(v).kind,'denied');
+});
+test('rejects two observed effects carrying the same engine identity',()=>{
+ const v=fixture();v.journey.nodes[0].decision.effects=[
+   {key:'1-0',causeSequence:1,observedSequence:1,delta:{trust:1}},
+   {key:'1-0',causeSequence:1,observedSequence:1,delta:{trust:1}}];
+ assert.equal(publicExperienceView(v).kind,'denied');
+});
+test('preserves distinct observed effects from the same legitimate cause',()=>{
+ const v=fixture();v.journey.nodes[0].decision.effects=[
+   {key:'1-0',causeSequence:1,observedSequence:1,delta:{trust:1}},
+   {key:'1-1',causeSequence:1,observedSequence:1,delta:{trust:2}}];
+ const result=publicExperienceView(v);
+ assert.equal(result.kind,'ready');
+ assert.deepEqual(result.journey.nodes[0].decision.effects.map(e=>e.key),['1-0','1-1']);
+});
