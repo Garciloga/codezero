@@ -2,7 +2,7 @@ import type {workspaceUser} from './workspace-server';
 import {readWorkspacePages} from './workspace-pages.ts';
 import type {CompetencyEvidence,JobProfile} from './competency-matrix.ts';
 import {canonicalCompetencyView} from './detroid/competency-view.ts';
-import {teamCoverage,type CoverageMember} from './competency-coverage.ts';
+import {coverageEvolution,type CoverageMember} from './competency-coverage.ts';
 
 type Session = NonNullable<Awaited<ReturnType<typeof workspaceUser>>>;
 
@@ -13,7 +13,14 @@ type Session = NonNullable<Awaited<ReturnType<typeof workspaceUser>>>;
  * Not wired to a page yet: enterprise permissions are pending (see F4 doc). */
 export async function readTeamCoverage(session: Session, org: string, authorizedUserIds: string[],
   filters: {team?: string|null; position?: string|null} = {}, now = new Date()) {
-  if (!org.trim()) return null;
+  return (await readTeamCoverageSeries(session, org, authorizedUserIds, filters, [now]))?.[0]?.coverage ?? null;
+}
+
+/** Evolution by period from ONE authorized read: each date is an as-of canonical
+ * calculation over the same roster, so periods are comparable (same denominator rules). */
+export async function readTeamCoverageSeries(session: Session, org: string, authorizedUserIds: string[],
+  filters: {team?: string|null; position?: string|null} = {}, dates: Date[] = [new Date()]) {
+  if (!org.trim() || !dates.length || dates.some(d => !Number.isFinite(d.getTime()))) return null;
   const actor = await session.supabase.from('organization_memberships').select('user_id')
     .eq('organization_id', org).eq('user_id', session.user.id).eq('active', true).maybeSingle();
   if (actor.error) throw Error('COVERAGE_DATA_UNAVAILABLE');
@@ -39,7 +46,7 @@ export async function readTeamCoverage(session: Session, org: string, authorized
     userId: m.user_id, active: m.active === true, positionKey: m.learning_position_key ?? null,
     teamIds: (teams.data ?? []).filter(t => t.user_id === m.user_id).map(t => t.team_id)}));
   const latest = (key: string|null) => (profiles.data ?? []).find(p => p.position_key === key) ?? null;
-  const views = new Map(roster.filter(m => m.active).map(m => [m.userId,
-    canonicalCompetencyView(history.data ?? [], {userId: m.userId, organizationId: org}, latest(m.positionKey), now)]));
-  return teamCoverage({organizationId: org, members: roster, views, filters});
+  return coverageEvolution([...dates].map(at => ({at: at.toISOString(), input: {organizationId: org, members: roster, filters,
+    views: new Map(roster.filter(m => m.active).map(m => [m.userId,
+      canonicalCompetencyView(history.data ?? [], {userId: m.userId, organizationId: org}, latest(m.positionKey), at)]))}})));
 }

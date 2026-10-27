@@ -73,3 +73,11 @@ test('G13 component renders aggregates in four locales and explains suppression'
  assert.ok(html.includes(competencyIntelligenceCopy('es').coverage.suppressed));assert.ok(!/\b0\s*%/.test(html));
  assert.equal(Object.keys(COMPETENCIES).length,c.cells.length);
 });
+test('G13 series: one authorized read, comparable as-of periods in chronological order',async()=>{
+ const {readTeamCoverageSeries}=await import('../lib/competency-coverage-reader.ts');
+ const f=fixture(7),s=await readTeamCoverageSeries(f.session,'o',f.people,{},[now,new Date('2026-09-01T00:00:00Z')]);
+ assert.deepEqual(s.map(p=>p.at),['2026-09-01T00:00:00.000Z',now.toISOString()]);
+ assert.equal(comm(s[0].coverage).metTarget,0);assert.equal(comm(s[1].coverage).metTarget,3);
+ assert.equal(comm(s[0].coverage).denominator,comm(s[1].coverage).denominator);
+ assert.equal(await readTeamCoverageSeries(f.session,'o',f.people,{},[new Date('x')]),null);
+});

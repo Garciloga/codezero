@@ -94,3 +94,13 @@ test('G17 approved catalog validates against the real scenario and serves its po
  const {labCriterionCopy}=await import('../lib/localization/competency-provenance.ts');
  for(const l of ['es','en','pt','fr'])for(const t of LAB_CASE_TEMPLATES)for(const c of t.reviewCriteria)assert.ok(labCriterionCopy(l,c.criterionKey));
 });
+test('G13 differencing protection: a filter excluding 1..4 active people is suppressed',()=>{
+ const t=team(8,{validated:3});
+ t.members[0].teamIds=['t2'];
+ const one=teamCoverage({...t,filters:{team:'t1'}});
+ assert.ok(one.cells.every(c=>c.suppressed&&c.reason==='complement_too_small'));assert.equal(one.population,null);
+ for(let i=0;i<5;i++)t.members[i].teamIds=['t2'];
+ const t1=team(13,{validated:3});for(let i=0;i<5;i++)t1.members[i].teamIds=['t2'];
+ assert.equal(teamCoverage({...t1,filters:{team:'t1'}}).population,8,'complement of 5 is safe');
+ assert.equal(teamCoverage(t).population,8,'unfiltered read is not affected');
+});

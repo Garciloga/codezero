@@ -15,7 +15,7 @@ export type CoverageInput = {
 };
 type Counts = {withTarget: number; metTarget: number; belowTargetReviewed: number; insufficient: number; pendingReview: number; unavailable: number};
 export type CoverageCell = {key: CompetencyKey; name: string} & (
-  | {suppressed: true; reason: 'small_population'|'no_target'}
+  | {suppressed: true; reason: 'small_population'|'complement_too_small'|'no_target'}
   | ({suppressed: false; denominator: number; coverage: {lower: number; upper: number}} & Counts));
 
 export function teamCoverage(input: CoverageInput) {
@@ -26,6 +26,11 @@ export function teamCoverage(input: CoverageInput) {
   const population = input.members.filter(m => m.active
     && (!input.filters?.team || m.teamIds.includes(input.filters.team))
     && (!input.filters?.position || m.positionKey === input.filters.position));
+  // Differencing protection: if a filter leaves out only 1..k-1 active people, comparing
+  // this read with the unfiltered one would reveal that small complement.
+  const active = input.members.filter(m => m.active).length;
+  const complement = active - population.length;
+  const complementLeak = complement > 0 && complement < k;
   const cells: CoverageCell[] = (Object.keys(COMPETENCIES) as CompetencyKey[]).map(key => {
     const counts: Counts = {withTarget: 0, metTarget: 0, belowTargetReviewed: 0, insufficient: 0, pendingReview: 0, unavailable: 0};
     for (const member of population) {
@@ -40,6 +45,7 @@ export function teamCoverage(input: CoverageInput) {
     }
     const denominator = counts.withTarget + counts.unavailable;
     if (population.length < k || denominator < k) return {key, name: COMPETENCIES[key], suppressed: true, reason: 'small_population'};
+    if (complementLeak) return {key, name: COMPETENCIES[key], suppressed: true, reason: 'complement_too_small'};
     if (!counts.withTarget) return {key, name: COMPETENCIES[key], suppressed: true, reason: 'no_target'};
     const unknown = counts.insufficient + counts.pendingReview + counts.unavailable;
     return {key, name: COMPETENCIES[key], suppressed: false, denominator, ...counts,
@@ -47,7 +53,7 @@ export function teamCoverage(input: CoverageInput) {
       coverage: {lower: round(counts.metTarget / denominator), upper: round((counts.metTarget + unknown) / denominator)}};
   });
   return {version: COVERAGE_MODEL_VERSION, kind: 'observed' as const, organizationId: input.organizationId,
-    population: population.length < k ? null : population.length, minGroupSize: k, cells,
+    population: population.length < k || complementLeak ? null : population.length, minGroupSize: k, cells,
     disclaimer: 'training_coverage_not_productivity' as const};
 }
 const round = (n: number) => Math.round(n * 1000) / 1000;

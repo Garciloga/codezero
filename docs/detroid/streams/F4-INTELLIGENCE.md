@@ -181,3 +181,13 @@ Estimaciones propias sin denominador validado externamente; no suman al 27 % D1�
 - **Base verificada en el repositorio:** autoridad `codezero_private.organization_access` (política `training_history_read`), tablas `learning_assignments` y `learning_development_plans`, paginación estable del índice privado de intentos (#262 bloque 19).
 - **Sin código ni SQL instalado**; bocetos ilustrativos, F2 decide esquema y migraciones.
 - **Progreso propio:** sin cambio funcional; F4 global ~47 %.
+
+## 14. Bloque 6 (27 oct 2026)
+
+- **Epic/subfunción:** G13 supresión complementaria y evolución por periodo desde una sola lectura autorizada.
+- **Archivos:** `lib/competency-coverage.ts` (motivo `complement_too_small`), `lib/competency-coverage-reader.ts` (`readTeamCoverageSeries`; `readTeamCoverage` delega en ella), `app/components/enterprise/competency-coverage.tsx`, `lib/localization/competency-provenance.ts` (texto `complement`, 4 idiomas), pruebas en `tests/f4-coverage-lab.test.mjs` y `tests/f4-coverage-reader.test.mjs`.
+- **Regla:** si un filtro (equipo/puesto) deja fuera entre 1 y k−1 personas activas, toda la lectura filtrada se oculta: compararla con el total revelaría ese grupo pequeño. La lectura sin filtro no cambia.
+- **Serie:** una lectura RLS, cálculo canónico as-of por fecha sobre el mismo roster autorizado ⇒ periodos comparables con el mismo denominador; fechas inválidas ⇒ `null`.
+- **Límite conocido:** la protección cubre la diferencia filtrado vs. total en una misma lectura; combinaciones de varios filtros o lecturas en fechas con roster distinto requieren control en servidor (C5).
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 47/47 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
+- **Progreso propio:** G13 ~42 %; F4 global ~49 %.
