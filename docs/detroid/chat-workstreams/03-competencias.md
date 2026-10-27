@@ -319,3 +319,28 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **Handoff Frente 6:** revisar estos dos commits antes de integrar, obtener checkout completo, ejecutar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs` y `npm run typecheck`, levantar las dependencias reales y asegurar test E2E multiempresa. La equivalencia de tipos simulados no acredita dependencias importadas no disponibles en este entorno.
 
 **Avance de Detroid:** 27% documentado anteriormente; no recalcular por los PASS focales sin reconciliar el denominador y el resto de QA.
+
+
+## Bloque L · Integridad verificable del Gemelo empresarial
+
+**Hallazgo:** `simulateCohortLearningCapacity` calculaba agregados de cobertura suficiente basándose en `validatedLevel` e `independentCaseCount` sin reconciliar todas las referencias canónicas. Un snapshot malformado podía afirmar tres casos independientes aunque aportara cero referencias o careciera de fecha de revisión humana.
+
+**Código corregido exclusivamente en `lib/detroid/competency-twin-cohort.ts`:**
+- Cada fila canónica declara nombre idéntico al mapa `COMPETENCIES`, referencias únicas, no vacías y de tipo string.
+- `evidenceCount` es un entero seguro no negativo y coincide con la longitud de `sourceRefs`; `independentCaseCount` no puede superar `evidenceCount`.
+- `lastReviewedAt` es nulo o una fecha válida, nunca posterior al instante del snapshot.
+- Si `validatedLevel>=3`, se exigen al menos tres casos independientes y una fecha de revisión humana presente. La función **rechaza** snapshots incoherentes: no los redondea ni convierte ausencia en fracaso.
+- No cambia el cómputo de niveles original ni pretende certificar el servidor. El cliente no puede proporcionar identidades autorizadas, RLS ni el snapshot.
+- Se mantiene supresión de celdas pequeñas, sin revelar personas ni niveles individuales. La mitigación ante consultas solapadas continúa bloqueando cualquier activación empresarial.
+
+**Regresión:** se actualizó la fixture para reproducir el formato canónico real (`name`, `sourceRefs`, `lastReviewedAt`). Se añadieron cinco pruebas originales: `G-cohort-17` a `G-cohort-21`: contadores incoherentes, referencias duplicadas/vacías, fecha humana omitida o futura, nombre ajeno, nivel 3 sin casos suficientes.
+
+**Evidencia ejecutada de este bloque:**
+- Node v22.16.0: **53 PASS, 0 FAIL** en entorno local aislado, integrado por **44 pruebas originales** de ambos gemelos (`23+21`) y **9 casos focalizados locales** de cobertura.
+- TypeScript 5.8.3 con `strict` y declaraciones estructurales mínimas de dependencias: **PASS**.
+- SHA de blob Git del motor empresarial confirmado tanto localmente como en el conector: `d643c9736ad7b5f2e3de1cedb55dba05d114c98a`; pruebas cohortes: `651d76cfccfeb55073a4dcf304a6f59fac3fe3cb`.
+- SHA de la fuente personal ejecutada: `35ff0106c7a0bcc5b6d9163289246ffa8350ec2a`; pruebas originales personales: `2a8831b2a51a04e25ea1a34bcfc1bcb51bc39fdb`; cobertura: `5665c2595cb7bce78cc4daf58ee71fbec1ffb80f`.
+
+**Censo de código de pruebas escrito en la rama**: A–C 17; D 33; E 29; D/E 15; F 23; G personal 23; G cohortes 21; total **161 casos originales**. Originales ejecutados **44**; pendientes originales **117**; nueve focalizados externos no se suman al total de 161.
+
+**Alcance real:** no existe checkout completo ni autenticación de base de datos en el shell: `npm run typecheck` del repositorio, Next build, E2E, RLS/tenancy y verificación anti-diferenciación de cohortes **NOT RUN**. Por tanto, la rama no está certificada para fusionarse ni activar el gemelo corporativo. El PR #262, `main` y producción se mantienen intactos. El 27% global documentado no cambia por estas pruebas aisladas.
