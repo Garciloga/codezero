@@ -17,7 +17,7 @@ export default function DetroidExperienceCenter({view, locale}: {view: Experienc
   const message = view.kind === 'loading' ? t.wait : view.kind === 'denied' ? t.denied
     : view.kind === 'error' ? t.error : t.empty;
   return <section className={styles.root} lang={locale} aria-labelledby={titleId} aria-busy={view.kind === 'loading'}>
-    <header className={styles.header}><div><p className={styles.eyebrow}>GARCILOGA · DETROID</p>
+    <header className={styles.header}><div><p className={styles.eyebrow}>GARCILOGA · PRISMA</p>
       <h2 id={titleId}>{t.title}</h2><p>{t.subtitle}</p></div>
       <p className={styles.brandDescription}>Workforce Development &amp; Skills Intelligence Suite</p>
     </header>
