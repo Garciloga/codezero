@@ -467,3 +467,48 @@ tsc --noEmit --strict --target es2022 --module nodenext \
 **Esta regla NO certifica privacidad estadística ni autorización RLS.** Frente 4/6 debe implementar supresión primaria y complementaria global por cohortes, filtros, periodos y consultas sucesivas, evitar ataques de diferencia, limitar accesos y aplicar sesión/tenant/grants vigentes en consultas. Ni `privacyChecked` ni `complementarySuppressionChecked` se toman como evidencia autónoma de seguridad: son campos recibidos de un servicio confiable por integrar. `scenarioCount` y `assignmentCount` también requieren clasificación de riesgo de privacidad por la fuente, y deben quedar `null` si representan grupos identificables.
 
 **No ejecutado:** `npm run typecheck` del repositorio completo, `npm run build`, React SSR/hidratación, Auth/RLS SQL reales, navegador, Playwright, QA Android y APK. Las 29 pruebas son acotadas, no se atribuyen a la suite general. Mantener avance Detroid **27% base** y alcance ampliado **N/D** hasta reconciliación, pruebas integradas y certificación.
+
+
+## Bloque 11 · Redacción de evidencias antes de hidratar competencias (27/10/2026)
+
+**Rama:** \`feat/detroid-chat-05-experiencia\`; **base histórica:** \`fd8be3ca651be71040e143ce688a525cc404cf45\`; PR #262 permanece **DRAFT**. No se modificó \`detroid\`, \`main\`, Stripe, Supabase remoto, APIs ni producción.
+
+### Hallazgo y corrección
+
+El componente de competencias ocultaba visualmente \`sourceRefs\` (IDs de evidencias), pero recibía directamente \`CanonicalCompetencySnapshot\`, que **sí** incluía esos IDs. En Next.js, un componente cliente recibe props serializadas, por lo que no renderizar las referencias no garantiza que estén ausentes de los datos enviados al navegador.
+
+Se corrigió exclusivamente en \`app/components/detroid/experience/\`:
+
+- **Nuevo \`competency-public.ts\`**: \`redactCompetencyView\` valida la lectura canónica previamente autorizada y construye **por lista blanca** un \`PublicCompetencyView\` sin \`sourceRefs\`, emails, IDs de personas, otras propiedades recibidas ni objetos originales. No modifica la fuente. \`validPublicCompetencySnapshot\` rechaza metadatos/campos adicionales, niveles inválidos, estados inconsistentes, fuentes de prototipos inesperados, fechas futuras y duplicados. Este DTO no concede permiso ni recalcula niveles.
+- **Nuevo \`competency-public.test.mjs\`**: 9 pruebas para ausencia real de identificadores en \`JSON.stringify\`, inmutabilidad del original, campos extra, estados revocados, corrupción, contexto empresarial y validación estricta del DTO público.
+- **\`competency-projection.ts\`**: \`competencyPage\` ahora acepta tipos que tienen \`key/name/coverageState\`, para paginar tanto el canónico como el DTO depurado. El cálculo de competencias y el validador canónico no cambian.
+- **\`competency-panel.tsx\`**: recibe \`PublicCompetencyView\` y valida exclusivamente \`authorized_public_competency_view\`. No tiene acceso por tipo ni props a \`sourceRefs\`.
+- **\`experience-surface.tsx\`**: en el **Server Component** \`server-only\`, aplica \`gateExperienceViews\` y luego \`redactCompetencyView(safe.competencies)\` antes del JSX. Entrega a los dos puntos de montaje (individual/corporativo) \`view={publicCompetencies}\`, jamás \`view={safe.competencies}\`. No añade rutas, cookies ni fetch.
+- **Nuevo \`competency-surface.test.mjs\`**: 4 regresiones estáticas del límite servidor, orden gate→redacción, props sanitizadas y continuidad del resto de controles.
+
+### Evidencia ejecutada
+
+**PASS 50/50, FAIL 0** pruebas Node locales sobre la colección reconstruida de este frente: 37 focales existentes de privacidad empresarial y diferencias del comparador + 9 de \`competency-public.test.mjs\` + 4 de \`competency-surface.test.mjs\`. Se utilizó Node **v22.16.0** con \`--experimental-strip-types\`. **No son las pruebas completas del repositorio**: el checkout privado no está disponible íntegro en el entorno de esta conversación.
+
+**PASS** \`tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions competency-public.ts competency-projection.ts\` en la copia local reconstruida con **declaración mínima** del tipo canónico \`canonicalCompetencyView\`. **No acredita el tipado de React/Next global ni de la integración con el módulo canónico real**.
+
+Blobs Git de archivos ejecutados o cotejados con GitHub:
+
+| Archivo | SHA Git |
+|---|---|
+| \`competency-public.ts\` | \`1bfbfa7957d208f0838d2052e3cd693c23e35f4d\` |
+| \`competency-public.test.mjs\` | \`40de6a00955569c3bed02d003a29622596e6f788\` |
+| \`competency-projection.ts\` | \`bcece698c798e6ab8e24f3c0af2264977c155a60\` |
+| \`experience-surface.tsx\` | \`88a2b4be0c49d35ae7673846cedaa57a5a10a183\` |
+| \`competency-surface.test.mjs\` | \`02065a5fb70a2f524d7c2cc7710f0cb672760172\` |
+| \`competency-panel.tsx\` | \`7fc2c10ad0ad35f9fb7ac14c2d1879dfbd5430a7\` |
+
+### Cambio de contrato para el Frente 6
+
+No montar directamente \`<DetroidCompetencyPanel view={{kind:'ready',source:'authorized_canonical_competency_view',...}}/>\`: ese contrato anterior se **sustituye**. Usar \`DetroidExperienceSurface\` desde un Server Component autenticado, con \`CompetencyView\` canónico solamente **dentro del servidor**; la superficie proyecta \`PublicCompetencyView\` antes del componente cliente. Si se crea otra ruta cliente para el panel, también debe ejecutar la redacción en un límite servidor, sin importar la lectura canónica a un componente cliente.
+
+El origen canónico **no contiene userId en el DTO**; por ello, en ámbito organizacional el lector servidor tiene obligación de verificar **identidad exacta de cada sujeto**, membresía activa, rol/grant y RLS, incluso cuando dos empleados pertenecen a la misma organización. Este control de presentación por sí solo no prueba autorización, no habilita paneles a supervisores y no expone listas de empleados.
+
+**Pendiente — NOT RUN:** \`npm run typecheck\` del repositorio reconciliado, \`npm run build\`, React SSR/RSC/hidratación real, Playwright, auditoría del payload de red, permisos y revocaciones Supabase/RLS, diferencias entre empresas y dos trabajadores del mismo tenant, QA web Android/APK.
+
+**Progreso Detroid: 27% de referencia sin incremento**; alcance ampliado N/D. Este bloque es un avance concreto en minimización de datos, no una certificación de producción.
