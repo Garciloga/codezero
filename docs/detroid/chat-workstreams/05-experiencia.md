@@ -778,3 +778,49 @@ Además, lectura directa del código publicado en GitHub y verificación de diez
 Ejecutar en un checkout reconciliado (con motores, contratos y dependencias reales) primero \`engine-to-ui.test.mjs\`, \`public-experience.test.mjs\`, \`public-experience-causality.test.mjs\`, \`journey-input-surface.test.mjs\`, y a continuación la suite completa \`app/components/detroid/experience/*.test.mjs\`, \`npm run typecheck\` y \`npm run build\`. Probar efectos con \`causeSequence === observedSequence\`, intento terminado, companyName con caracteres no ASCII, metrics con claves maliciosas, etapa sin denominador y revocación de sesión. Verificar los permisos RLS, aislamiento empresa/usuario, caché privada \`no-store\` y que nunca se serialicen objetos de servidor completos.
 
 **NOT RUN:** build global de Next.js, pruebas React SSR, Playwright, integración del verdadero motor a RSC, QA Android, sesiones autenticadas, RLS o despliegue. Mantener la referencia global **Detroid 27%** y alcance ampliado N/D hasta que el Frente 6 certifique la integración.
+
+
+## Bloque 18 · Comparador con claves de métricas seguras y typecheck real (2026-10-27)
+
+**Alcance:** rama exclusiva \`feat/detroid-chat-05-experiencia\`, base histórica \`fd8be3ca651be71040e143ce688a525cc404cf45\`, PR principal #262 DRAFT. No se editaron archivos fuera de \`app/components/detroid/experience/**\` y este documento; sin merge a \`detroid\`/\`main\`, sin despliegue ni cambios en Stripe/Supabase remoto. La marca pública continúa **Garciloga · Prisma**; la ingeniería interna usa **Detroid**.
+
+### Hallazgos y correcciones confirmadas
+
+1. \`comparison-projection.ts\` validaba \`finiteMetrics\` mediante un \`id(key)\` que admitía las claves reservadas \`__proto__\`, \`constructor\` y \`prototype\`, aunque el motor de decisiones prohíbe esas claves. El riesgo alcanzaba los mapas de consecuencias inmediatas, diferencias diferidas observadas y acumulados. Las filas de métricas del resumen también validaban esas claves solo como \`id\` genérico.
+2. \`journey-input-guards.ts\` ahora exporta \`validJourneyMetricId\` y reutiliza esa función dentro de \`sanitizedJourneyMetrics\`. \`comparison-projection.ts\` usa ambas para validar **todos los mapas y filas de métricas** del comparador sin cambiar sus resultados, autorizar lecturas ni recalcular scores.
+3. Al realizar un typecheck estricto del \`comparison-projection.ts\` real se detectó un **TS18046** preexistente: la referencia \`value.summary\` de tipo \`unknown\` era usada dentro de una callback de \`Object.keys(counts).some()\` tras validar el objeto. Se corrigió guardando el \`summary\` ya comprobado como \`Record<string,unknown>\`, preservando el comportamiento y la estructura de la presentación.
+4. \`comparison-projection.test.mjs\` añade tres regresiones ejecutables para las tres claves reservadas en todos los mapas de efectos, nombres de métricas de primer nivel malformados y conservación de la presentación pública válida.
+5. \`journey-input-guards.test.mjs\` añade cuatro regresiones ejecutables del validador de identificadores compartido entre recorrido individual y comparaciones de intentos.
+
+### Evidencia de ejecución en archivos idénticos a GitHub
+
+Contenedor: \`/mnt/data/detroid_front5_block18/app/components/detroid/experience/\`, Node v22.16.0, TypeScript 5.8.3. Se reconstruyeron los archivos completos de este contrato y se verificó igualdad exacta con \`git hash-object\`, sin stub ni fuente sintetizada para el comparador. La suite ejecutada:
+
+\`\`\`bash
+node --experimental-strip-types --test \
+  comparison-projection.test.mjs journey-input-guards.test.mjs
+
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions \
+  comparison-projection.ts comparison-differences.ts journey-input-guards.ts
+\`\`\`
+
+**Resultado verificado: 33/33 PASS, 0 FAIL**; typecheck estricto de comparador + dependencias **PASS**. Antes de corregir TS18046, el mismo \`tsc\` generaba exactamente \`comparison-projection.ts(...): error TS18046: 'value.summary' is of type 'unknown'\`; tras corregir se ejecutó sin errores.
+
+| Archivo local = blob GitHub | SHA |
+|---|---|
+| \`journey-input-guards.ts\` | \`c4d7257c232de0428ff90840440ec38776a04b5d\` |
+| \`journey-input-guards.test.mjs\` | \`c9f5a363162c4d422cf4438e7a8d6f2ccb2e70f5\` |
+| \`comparison-projection.ts\` | \`e11401c8b84378be917f52261ce5e7e57b062744\` |
+| \`comparison-projection.test.mjs\` | \`7707e822ae7ac6051aa2533f3956fb92f6b9ad9e\` |
+| \`comparison-differences.ts\` | \`ca0c2039ea77609e936605e267eb6605e9fa7b09\` |
+| \`comparison-fixture.mjs\` | \`ebd3b81ea7243cd60d352893019cbe744888cdfd\` |
+
+### Pendientes y entrega al Frente 6
+
+Estos 33 tests verifican **el contrato del comparador del Frente 5**, no el servicio de comparaciones del Frente 1 ni su autorización. El \`presentSavedComparison\` auténtico se revisó en \`feat/detroid-chat-01-motor\` y declara la misma política de no enviar texto libre de razones; debe reconciliarse y probarse **con una comparación real desde dos intentos autorizados**, no solo un fixture.
+
+**NO RUN en este bloque:** \`engine-to-ui.test.mjs\` con motor real integrado (sigue pendiente), suite completa del frente, \`npm run typecheck\` y \`npm run build\` del repositorio Next.js, pruebas de React SSR/RSC/hidratación, QA Android, sesiones/RLS reales o tests de aislamiento por tenant. El checkout GitHub completo privado no es clonable desde este contenedor (error de DNS \`github.com\`); el typecheck referido es **estricto, focal y con archivos verdaderos**.
+
+**Siguiente secuencia para Frente 6:** ejecutar \`engine-to-ui.test.mjs\` con motores reales; ejecutar las 33 regresiones del comparador, compilar la aplicación, certificar la frontera de privacidad y autorización por usuario/empresa; solo después reconciliar una integración DRAFT. Progreso global de Detroid: **27% de referencia, sin incremento no acreditado**.
