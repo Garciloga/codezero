@@ -141,3 +141,15 @@ test('G-cohort-15: invalid date or forged cohort key is rejected',()=>{
  f.snapshot.cohortKey='team-1';
  assert.throws(()=>run({...f,now:new Date('invalid')}),/INVALID_COHORT_CLOCK/);
 });
+
+test('G-cohort-16: guided or automatically validated level 2 is not human-demonstrated coverage',()=>{
+ const f=fixture();
+ for(let n=0;n<12;n++){
+   const c=f.snapshot.members[n].view.competencies.find(x=>x.key==='diagnosis');
+   c.validatedLevel=n<6?2:null;
+   c.independentCaseCount=n<6?3:0;
+ }
+ const cell=run(f).baseline.find(c=>c.competency==='diagnosis');
+ assert.equal(cell.observedReviewedCoverage,null);
+ assert.equal(cell.privacy,'suppressed_small_cell');
+});
