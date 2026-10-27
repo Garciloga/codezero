@@ -1459,3 +1459,106 @@ codificados y 23 candidatos sin conectar. No merge,
 no despliegue, no modificaciones a `main`, `detroid`,
 producción, Stripe ni Supabase remoto. El **27% global**
 es solamente una referencia anterior no recertificada.
+
+---
+
+## Auditoría de semántica de métricas y gate de publicación (2026-10-27)
+
+La revisión estática de 23 escenarios terminables detectó un riesgo de
+interpretación visual relevante para los frentes de integración y UX:
+`Metrics` es `Record<string, number>`, un conjunto de
+**saldos ficticios con signo y sin límite superior/inferior de 0–100**.
+El motor verifica finitud pero no normaliza ni limita los resultados.
+En este punto, asignar formato de porcentaje, progreso educativo,
+nota o probabilidad a los saldos sería incorrecto.
+
+### Auditoría cuantitativa de los 23 capítulos nuevos
+
+Se recuperaron desde GitHub los objetos `Scenario` ya separados de
+sus dossiers, se reprodujeron algebraicamente los deltas inmediatos
+y `later` en cada ruta hasta su final. Las medidas siguientes cuentan
+**rutas**, no personas ni intentos de usuario; una ruta puede aparecer
+en varias categorías.
+
+| Rango de capítulos | Rutas totales | Capacidad < 0 | Riesgo < 0 | Evidencia > 100 | Confianza > 100 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 02–07 | 1,704 | 22 | 57 | 141 | 0 |
+| 08–13 | 5,980 | 1,500 | 2,131 | 4,433 | 0 |
+| 14–19 | 12,096 | 6,635 | 6,455 | 10,604 | 149 |
+| 20–24 | 18,116 | 14,414 | 14,215 | 17,978 | 18 |
+| **Total** | **37,896** | **22,571** | **22,858** | **33,156** | **167** |
+
+- **Capacidad negativa**: déficit de recursos dentro de la
+  simulación, no horas disponibles negativas en una empresa real.
+- **Riesgo negativo**: mitigación neta respecto a la referencia,
+  no probabilidad física inferior a cero ni garantías de seguridad.
+- **Evidencia por encima de 100**: acumulación de señales narrativas,
+  no una nota superior a 100%, competencia acreditada ni grado
+  de dominio personal.
+- **Confianza superior a 100**: saldo narrativo no normalizado,
+  no una encuesta o calificación social.
+
+La auditoría no detectó cambios de datos del motor; revela una
+**necesidad de interpretación**, que conviene atender antes de
+exponer estas cifras en web o Android. No se alteraron ni
+normalizaron los deltas existentes, porque eso cambiaría
+la causalidad previamente auditada y tocaría el contrato
+de presentación del Frente 5.
+
+### Nuevo contrato de dominio sin renderizado
+
+`lib/detroid/scenarios/metric-semantics.ts` define:
+
+- Las cinco claves permitidas: `trust`, `capacity`,
+  `budget`, `risk`, `evidence`.
+- Etiquetas y explicaciones en español, con significado de
+  valores negativos por cada dimensión.
+- La política explícita `signed_unbounded`, sin porcentaje,
+  calificación, nivel, puntuación de empleados, dinero real
+  ni asignación de credenciales.
+- Un guard de claves con propiedad propia para impedir aceptar
+  `__proto__`, `constructor` u otros identificadores
+  ajenos a la lista narrativa.
+
+Esto es **metadato para integración, no interfaz nueva ni motor
+alternativo**. El Frente 5 conserva la decisión visual; el
+Frente 6 debe verificar que nunca se presenten estas cifras
+como barras 0–100%, aptitud laboral, un perfil certificado
+o un valor financiero real.
+
+### Suite de pruebas del lote 11
+
+`tests/detroid-scenarios-batch-11.test.mjs` aporta **7 casos
+escritos, no ejecutados con Node**: cobertura de claves
+y deltas, política sin inferencias profesionales, descripciones
+de valores negativos, rechazo de claves peligrosas,
+demostración de resultados fuera de 0–100 en capítulo 22,
+ausencia de un motor de calificación duplicado, y
+un guard de publicación que exige que
+`lib/detroid/server.ts` continúe resolviendo solo
+`FIRST_CHAPTER`. La prueba del servidor deberá
+actualizarse expresamente por Frente 6 cuando exista
+una habilitación autorizada de nuevos capítulos.
+
+**Commits:**
+- `ade5295c7ae104f9248269aa1f8edb4a8e60eec0`:
+  política editorial de métricas narrativas.
+- `3a69de86cf1576e57b2da0808e00fc504b2bc153`:
+  primera versión de la suite 11.
+- `317440266bd2b837821692cfe1eb5a2c4c0a0e14`:
+  guard de no-publicación en el servidor.
+
+### Estado y próximos controles
+
+El Frente 2 conserva **100% de autoría del catálogo
+24/24** y ahora **11 suites de pruebas escritas** (01–11),
+aún **NO RUN** para Node/TypeScript/CI por bloqueo de
+acceso al repositorio privado desde el contenedor.
+La verificación algorítmica anterior no equivale a
+certificación de `replay` real ni seguridad RLS.
+
+El Frente 6 debe ejecutar QA con SHA, decidir cómo exponer
+progreso narrativo sin porcentajes ficticios, inspeccionar
+bundles y mantener los candidatos deshabilitados hasta
+cumplir permisos e integración. El **27% global de Detroid**
+sigue siendo referencia no recertificada. No merge ni despliegue.
