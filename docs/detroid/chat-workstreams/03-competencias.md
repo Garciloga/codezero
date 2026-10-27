@@ -519,3 +519,20 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **Puertas bloqueadas:** un checkout íntegro y dependencias reales, `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build`, E2E, RLS multiempresa, controles antidiferencia entre cohortes. El contenedor local actual no resuelve github.com y no hay checkout completo. No se disparó GitHub Actions ni Vercel sandbox con posibles costos. **No fusionar/desplegar** hasta certificación del Frente 6. PR #262 continúa DRAFT con base `fd8be3ca651be71040e143ce688a525cc404cf45`.
 
 **Avance Detroid:** permanece en 27% como cifra previamente documentada sin recertificación; este bloque aporta integridad y cobertura, no nuevos puntos de aceptación.
+
+
+## Bloque V · Integridad de origen y primer control con Node nativo (27/10/2026)
+
+**Defecto antes del parche:** `reviewedCompetencyLinks` aceptaba `DecisionSignal` cuyo `provenance.sourceType` no era `detroid_committed_decision`, o `provenance.simulated` era `false`, así como `candidateKey` / `independentKey` vacíos, porque solo contrastaba `sourceKey`. Se reprodujo aceptación indebida en cinco variantes antes de la corrección. Esto no demuestra una vulneración RLS del servidor, pero sí un fallo de validación del contrato privado B.
+
+**Corrección:** se endureció `lib/detroid/reviewed-competency-links.ts`: se valida que `signals` y `reviews` sean arrays; cada señal tenga sujeto/organización autorizados, identificadores obligatorios no vacíos, `scenarioVersion` entero positivo, competencia canónica y origen `detroid_committed_decision` con `simulated===true` y `sourceKey===candidateKey`. Se mantienen las salvaguardas previas sobre revisión histórica, relojes, no otorgar crédito académico y múltiples correcciones humanas. Blob exacto: `385b05f9954afec2566cf24edfbabdbced785480`.
+
+**Regresión GitHub:** tres casos nuevos en `tests/detroid-front3-competencies.test.mjs` (origen falsificado, identificadores/versiones inválidos y snapshots ausentes). Inventario original del Frente 3: A–C **35**, D 41, E 45, D/E 15, F 27, G individual 27, G cohortes 22: total **212 pruebas escritas**.
+
+**Evidencia de verificación:**
+- 17/17 casos focalizados PASS sobre el archivo exacto con adaptación JavaScript en memoria para rutas de validación y lectura.
+- Se reconstruyó **exactamente** el archivo TypeScript de GitHub en un directorio temporal de contenedor y se verificó su identidad con `git hash-object` = `385b05f9954afec2566cf24edfbabdbced785480`.
+- Se ejecutaron **9/9 casos focalizados PASS en el runner nativo de Node v22.16.0**: `node --experimental-strip-types --test tests/review-link-native.test.mjs` en `/mnt/data/detroid-front3-native`; TAP grabado en `/mnt/data/detroid-front3-native-node-tap.txt`. Incluye escenarios positivos, revisión humana, revisión duplicada, cronología invertida, origen falsificado, IDs vacíos, entradas ausentes y permiso no booleano.
+- Se ejecutó **`tsc --noEmit -p tsconfig.json` PASS con TypeScript 5.8.3** sobre el archivo original recuperado con las diez claves oficiales de la matriz y tipos estructurales locales para `DecisionSignal`. Esto **NO** sustituye el typecheck de la aplicación completa.
+
+**Limitaciones:** el contenedor no puede resolver DNS hacia github.com y no hay checkout íntegro de Garciloga. Las 9 pruebas nativas son focalizadas y NO constituyen ejecución nativa del conjunto de **212** pruebas originales. Sigue pendiente: `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build`, RLS multiempresa, validación de cohortes, E2E, reconciliación del Frente 6. **No fusionar, desplegar ni incrementar el 27% global sin certificación.**
