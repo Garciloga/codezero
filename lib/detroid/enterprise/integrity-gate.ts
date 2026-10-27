@@ -2,6 +2,7 @@ import {replay, validateScenario} from '../engine.ts';
 import {editorialHash, type EditorialVersion} from './versioning.ts';
 import {inspectCorporateLineage} from './lineage-preflight.ts';
 import {hasTeamActorCoverage} from './role-coverage.ts';
+import {inspectCorporateAuditTimeline} from './audit-timeline.ts';
 import type {TeamAggregate} from './team-simulation.ts';
 import type {EvaluationJournal} from './evaluation.ts';
 
@@ -33,6 +34,10 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
   if(!record(snapshot))return finish(['INVALID_LINKS']);
   const {editorial,assignment,evaluation}=snapshot as unknown as CorporateIntegrationSnapshot;
   const errors:CorporateIntegrityFailure[]=[];
+  const chronology=inspectCorporateAuditTimeline(editorial.publishedAt,assignment.audit,evaluation?.audit);
+  if(!chronology.teamValid)errors.push('INVALID_TEAM_AUDIT');
+  if(evaluation!==undefined&&evaluation!==null&&!chronology.evaluationValid)
+    errors.push('INVALID_EVALUATION_AUDIT');
   try {
     if(editorial.contentHash!==editorialHash(editorial.content))errors.push('INVALID_HASH');
   }catch {errors.push('INVALID_HASH');}
