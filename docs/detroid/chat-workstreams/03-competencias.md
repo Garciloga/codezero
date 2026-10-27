@@ -180,3 +180,28 @@ No activar Github Actions de pago para este frente; coordinar ejecución local/C
 - **Métrica de Detroid:** 27% base previamente documentado y alcance ampliado N/D, sin aumentos atribuidos a código no probado.
 
 **A–G tienen contratos aislados redactados, NO están integrados/certificados. Siguiente trabajo indicado al integrador:** reconciliación, controles de autorización reales y QA; no duplicar el trabajo de los otros frentes.
+
+
+## Endurecimiento transversal A–G · Reconciliación preparatoria del Frente 3
+
+Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-competencias`, sin habilitar módulos ni modificar el PR #262 principal. No sustituye QA de ejecución.
+
+### Ajustes implementados
+1. **G cohortes — integridad semántica:** el conteo `observedReviewedCoverage` pasa a exigir `validatedLevel>=3` y al menos tres casos independientes según la matriz existente. Nivel 1/2 (que puede reflejar evidencia sin revisión humana suficiente) ya no puede presentarse como competencia demostrada. Prueba adicional en `tests/detroid-front3-competency-twin-cohort.test.mjs` (ahora 16 casos).
+2. **D recomendador — lectura coherente:** exige `catalog.checkedAt===coverage.readAt`. No basta que ambos cortes sean recientes si pertenecen a momentos diferentes. Agregada prueba de lectura mixta en `tests/detroid-front3-recommendations.test.mjs` (ahora 19 casos).
+3. **E selector — lectura coherente:** exige `history.checkedAt===catalog.checkedAt` y `recommendation.provenance.coverageReadAt===catalog.checkedAt`, valida objetos de catálogo mal formados y referencias de recomendación sin procedencia. `tests/detroid-front3-adaptive-academy.test.mjs` ahora incluye 27 escenarios.
+4. **D/E política de prioridad:** anteriormente E recibía las primeras diez recomendaciones de D y podía perder una actividad ya iniciada en posiciones posteriores. La composición interna trabaja ahora con un conjunto acotado de hasta **50** propuestas autorizadas, mientras la salida adaptativa sigue limitada a **3** actividades por defecto y máximo **5**. No aumenta el número de actividades visibles, licencias, permisos ni inscripciones.
+5. **Integración real D/E en test:** `tests/detroid-front3-adaptive-pipeline.test.mjs`, cinco escenarios escritos para reanudar actividad fuera del top10, priorizar corrección humana, excluir contenido revocado y rechazar cortes inconsistentes.
+
+**Dependencia nueva del integrador:** `catalog.checkedAt`, `coverage.readAt` y `history.checkedAt` deben reflejar el MISMO reloj lógico/contrato de lectura autorizado. Igualar timestamps por sí solo NO garantiza una transacción atómica, identidad vigente ni RLS. Nunca se deben falsificar instantes en el frontend para superar el control; si los lectores no pueden garantizar coherencia, rechazar las recomendaciones y requerir un nuevo corte autorizado.
+
+**Límites de seguridad:** la supresión de grupos pequeños en G sigue siendo solo una capa. Antes de permitir vistas organizacionales, el Frente 6 debe proteger contra consultas de cohortes solapadas y diferencias sucesivas, verificar autorizaciones por sesión y auditar exposición de datos. El gemelo empresarial no debe habilitarse hasta entonces.
+
+**Pruebas escritas tras estos ajustes:** A–C: 13; D: 19; E: 27; F: 20; G individual: 20; G cohortes: 16; D/E integración: 5. **Total en siete archivos: 120 pruebas**. Este total indica casos definidos en código, **no pruebas ejecutadas ni aprobadas**.
+
+- GitHub diff/lectura/aislamiento: **PASS** (verificable por comparación de ramas).
+- Ejecución Node: **NOT RUN** (el contenedor disponible carece del checkout privado; acceso GitHub desde shell no resuelve host).
+- Typecheck: **NOT RUN**; compilación: **NOT RUN**; navegador/E2E/RLS: **NOT RUN**.
+- No asignar porcentaje nuevo de progreso Detroid: base 27%; alcance ampliado N/D.
+
+**Comando focal de verificación al obtener un checkout:** `node --experimental-strip-types --test tests/detroid-front3-competencies.test.mjs tests/detroid-front3-recommendations.test.mjs tests/detroid-front3-adaptive-academy.test.mjs tests/detroid-front3-adaptive-pipeline.test.mjs tests/detroid-front3-passport.test.mjs tests/detroid-front3-competency-twin.test.mjs tests/detroid-front3-competency-twin-cohort.test.mjs`. Luego `npm run typecheck`; después build y pruebas de autorización/tenancy bajo QA.
