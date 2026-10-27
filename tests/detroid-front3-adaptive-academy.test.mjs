@@ -195,3 +195,10 @@ test('E22: pending review is distinct from absent catalog availability',()=>{
  assert.equal(result.noActionableActivities,true);
  assert.equal(result.withheldForHumanReview,1);
 });
+
+test('E23: event newer than the complete history read is rejected',()=>{
+ const f=fixture();
+ f.history.checkedAt='2026-10-26T19:59:30.000Z';
+ f.history.events=[event('a',{changedAt:TIME})];
+ assert.throws(()=>plan(f),/INVALID_ACADEMIC_HISTORY/);
+});
