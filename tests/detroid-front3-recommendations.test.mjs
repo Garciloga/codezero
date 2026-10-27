@@ -297,3 +297,16 @@ test('D: incomplete evidence status requires at least one actual canonical sourc
  assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
   /INVALID_COVERAGE_SNAPSHOT/);
 });
+
+test('D: numeric prerequisite identifiers are rejected instead of coerced to strings',()=>{
+ const catalog={...fixture().catalog,
+   items:[item('practice-a',{prerequisiteIds:[123]})]};
+ assert.throws(()=>recommend({catalog}),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('D: duplicated or numeric completion identifiers invalidate academic history',()=>{
+ const base=fixture().catalog;
+ assert.throws(()=>recommend({catalog:{...base,completedItemIds:[123]}}),
+   /INVALID_COMPLETION_SNAPSHOT/);
+ assert.throws(()=>recommend({catalog:{...base,completedItemIds:['practice-a','practice-a']}}),
+   /INVALID_COMPLETION_SNAPSHOT/);
+});
