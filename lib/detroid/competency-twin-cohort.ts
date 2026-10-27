@@ -61,7 +61,7 @@ export function simulateCohortLearningCapacity(input:{
 }):PrivateCohortTwin{
  const {viewer,snapshot,scenarios}=input,now=input.now??new Date();
  if(!viewer?.actorUserId?.trim()||!viewer.organizationId?.trim()||
-   !viewer.canReadAggregateLearningCoverage)throw Error('FORBIDDEN');
+   viewer.canReadAggregateLearningCoverage!==true)throw Error('FORBIDDEN');
  if(!Number.isFinite(now.getTime()))throw Error('INVALID_COHORT_CLOCK');
  if(!snapshot||snapshot.complete!==true||
    snapshot.organizationId!==viewer.organizationId||!ID.test(snapshot.cohortKey||'')||
