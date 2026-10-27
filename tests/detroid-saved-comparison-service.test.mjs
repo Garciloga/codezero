@@ -87,3 +87,9 @@ test('same revision with modified commands is detected as a snapshot conflict',a
  });
  await assert.rejects(f.service.compare(f.actor,input),/REVISION_CONFLICT/);
 });
+
+test('policy revocation during scenario resolution denies the final comparison',async()=>{
+ const f=fixture();let granted=0;
+ f.deps.allowSavedComparison=async()=>++granted===1;
+ await assert.rejects(f.service.compare(f.actor,input),/COMPARISON_FORBIDDEN/);
+});
