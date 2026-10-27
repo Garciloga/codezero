@@ -61,3 +61,31 @@ test('rejects an accepted review being followed by an illicit resubmission',()=>
 test('rejects an unrecorded outcome for a historical review',()=>{const x=fixture();delete x.evaluation.audit[1].reviewOutcome;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects a submitted event with a fraudulent review outcome',()=>{const x=fixture();x.evaluation.audit[0].reviewOutcome='reviewed';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects disagreement between the final review and its audit outcome',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
+
+
+test('rejects an unstaffed alternative branch despite a completed main route',()=>{
+ const x=fixture();
+ x.editorial.content.scenario.nodes[0].choices.push({id:'alternate',label:'Investigate',next:'extra',delta:{}});
+ x.editorial.content.scenario.nodes.splice(1,0,{id:'extra',title:'Extra branch',choices:[{id:'finish',label:'Conclude',next:'end',delta:{}}]});
+ x.editorial.contentHash=editorialHash(x.editorial.content);
+ x.assignment.scenarioHash=x.editorial.contentHash;
+ assert.ok(errors(x).includes('INVALID_TEAM_COVERAGE'));
+});
+test('allows an alternative branch when its fictional actor is assigned',()=>{
+ const x=fixture();
+ x.editorial.content.scenario.nodes[0].choices.push({id:'alternate',label:'Investigate',next:'extra',delta:{}});
+ x.editorial.content.scenario.nodes.splice(1,0,{id:'extra',title:'Extra branch',choices:[{id:'finish',label:'Conclude',next:'end',delta:{}}]});
+ x.editorial.content.bindings.nodeActors.extra=['analyst'];
+ x.editorial.contentHash=editorialHash(x.editorial.content);
+ x.assignment.scenarioHash=x.editorial.contentHash;
+ assert.equal(verifyCorporateIntegrity(x).status,'compatible');
+});
+test('rejects an uncovered future node even before assignment activation',()=>{
+ const x=fixture();
+ x.editorial.content.scenario.nodes[0].choices.push({id:'alternate',label:'Investigate',next:'extra',delta:{}});
+ x.editorial.content.scenario.nodes.splice(1,0,{id:'extra',title:'Extra branch',choices:[{id:'finish',label:'Conclude',next:'end',delta:{}}]});
+ x.editorial.contentHash=editorialHash(x.editorial.content);x.assignment.scenarioHash=x.editorial.contentHash;
+ x.assignment.status='pending';x.assignment.decisions=[];x.assignment.revision=1;
+ x.assignment.audit=x.assignment.audit.slice(0,1);delete x.evaluation;
+ assert.ok(errors(x).includes('INVALID_TEAM_COVERAGE'));
+});
