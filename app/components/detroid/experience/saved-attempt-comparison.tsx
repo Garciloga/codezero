@@ -55,7 +55,7 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
  const signed=(n:number)=>(n>0?'+':'')+number.format(n);
  return <section className={styles.root} lang={locale} aria-labelledby={headingId}
   aria-busy={view.kind==='loading'}>
-  <header className={styles.header}><p className={styles.kicker}>GARCILOGA · DETROID</p>
+  <header className={styles.header}><p className={styles.kicker}>GARCILOGA · PRISMA</p>
    <h2 id={headingId}>{t.title}</h2><p>{t.subtitle}</p></header>
   {result&&page?<>
    <div className={styles.context}>
