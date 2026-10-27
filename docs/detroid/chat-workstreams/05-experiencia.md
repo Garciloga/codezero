@@ -218,3 +218,55 @@ import DetroidEnterpriseDashboard from '@/app/components/detroid/experience/ente
 El Frente 5 dispone ahora de código candidato para los seis conjuntos previstos: (1) centro de experiencia, (2) árbol parcial, (3) comparador, (4) competencias, (5) widgets profesionales, (6) panel empresarial. Esto **no equivale** a que estén disponibles en el SaaS/app. Revisión de compatibilidad, typecheck, tests de componentes, contrato API segura y QA de extremo a extremo se delegan al integrador. **Avance global Detroid: 27% base conservado; ampliado N/D.**
 
 **Siguiente continuación recomendada:** reforzar pruebas y contratos de integración del Frente 5 (React/SSR/a11y cuando el entorno tenga dependencias y coordinación con Frente 6). No crear rutas/endpoints paralelos.
+
+ 
+## Bloque 6 — Endurecimiento de límites de presentación, revisiones y scopes
+
+Corte: 27/10/2026. La rama `feat/detroid-chat-05-experiencia` sigue separada de `detroid` (base original `fd8be3ca651be71040e143ce688a525cc404cf45`) y de `main`. PR #262 DRAFT, sin escrituras. Este bloque **no conecta** ninguna UI pública, servicio nuevo, Supabase, Stripe o despliegue.
+
+### Código nuevo y necesidad
+
+- `app/components/detroid/experience/integration-gates.ts`: composición pura que recibe los cuatro canales de lectura visual (experiencia/árbol, competencias, comparador, analítica corporativa) y una **RenderLease suministrada por el servidor autenticado**. Ante lease `loading` o `denied`, devuelve solo estados sin payloads de intentos, empresa ni competencias. Nunca transforma un error de autorización en un estado listo.
+- Para lease individual: bloquea analítica corporativa y cualquier proyección canónica de competencias que se declare de organización; requiere coincidencia exacta de `attempt.id` y `attempt.revision` contra el intento seleccionado y, en comparaciones, coincidencia de AMBOS IDs y revisiones de los intentos guardados. Si no hay selección autorizada, el panel ready correspondiente se bloquea.
+- Para lease corporativa: bloquea todos los intentos personales/comparaciones de parejas y exige que `enterprise.snapshot.organizationId` y `competency.snapshot.context.id` coincidan literalmente con la organización del lease. Los validadores de proyecciones existentes se vuelven a consultar antes de permitir un estado `ready`. No admite listas crudas de usuarios.
+- `integration-gates.test.mjs`: 12 pruebas nuevas de lease bloqueado/pendiente, cambio de tenant, competencias corporativas vs individuales, payload inválido, no mutación, revisiones obsoletas y pareja de intentos sin selección o con revision diferente.
+
+### Contrato obligatorio para el Frente 6
+
+1. El `RenderLease` es una **pista de presentación**, no una identidad/autorización verificable. **Nunca construirlo desde input JSON del navegador**. Se emite solamente tras comprobar usuario, organización/membresía y permisos vigentes en el servidor, y la correspondencia de los intentos; repetir esa comprobación en la capa de base de datos/RLS y en cada lectura, transacción o cambio de scope.
+2. El actor del usuario no viaja en el snapshot canónico `competency-view.ts`. Por tanto, aunque pase este control de contexto, el servidor **todavía debe certificar identidad exacta y pertenencia**; dos empleados de la misma empresa pueden tener el mismo `organizationId` y no deben compartir su información.
+3. Usar el gate antes de pasar props a cualquiera de las seis vistas. Crear una nueva generación de componentes por sesión, lease y cambio de intento/revisión; tras revocación retirar snapshots de memoria, no conservar `ready` en ningún render intermedio.
+4. Formato:
+```tsx
+// `lease` fue construido de una respuesta autenticada, no desde el cliente.
+// scope individual: {kind:'individual', attempt:{id,revision}|null,
+//                    comparisonPair:{left:{id,revision},right:{id,revision}}|null}
+// scope corporativo: {kind:'organization',organizationId}
+const safe = gateExperienceViews(lease, {
+  experience: attemptView,
+  competencies: competencyView,
+  comparison: comparisonView,
+  enterprise: enterpriseView,
+});
+// Usar safe.experience / safe.competencies / safe.comparison / safe.enterprise
+// en los componentes existentes; el árbol consume solo el Journey autorizado
+// de safe.experience.kind === 'ready'. Nunca leer views.* directamente.
+```
+5. La composición no inserta navegación/soporte nuevos y conserva el temporizador de tema existente. No se permiten efectos de cliente (fetch, caché, acceso directo a DB) en el gate.
+
+### Resultados de este corte
+
+- **PASS 12/12** pruebas focales en Node 22.16 (`node --experimental-strip-types --test integration-gates.test.mjs`) sobre una copia exacta del nuevo gate con **dobles locales** de tres validadores que son dependencias. Se probó la lógica de scope/revisiones, no los validadores reales ni una sesión real.
+- **PASS** verificación sintáctica `typescript.transpileModule` sobre el gate (0 diagnósticos).
+- **PASS** typecheck focal TypeScript 5.8.3 para el gate en un proyecto aislado con tipos mínimos de sus dependencias. **No representa `npm run typecheck` sobre todo `Garciloga/codezero`.**
+- **NO RUN** suite completa del frente contra los módulos reales en el checkout, SSR React, build Next.js, navegador Android/PC, Auth/RLS multiempresa y red lenta. Los 44 PASS históricos de los cinco bloques anteriores no se reejecutaron en esta sesión.
+- El código y el test fueron publicados en GitHub, pero la integración y certificación faltan. Mantener avance global Detroid **27% base; ampliado N/D**.
+
+Siguiente gate técnico: integrador con checkout completo instala dependencias existentes y ejecuta
+```bash
+node --test app/components/detroid/experience/*.test.mjs
+npm run typecheck
+npm run build
+```
+Después probar pruebas de componente, revocación HTTP/RLS, cambio entre dos empresas y distintos usuarios de una empresa, accesibilidad real y QA Android web; el APK requiere compilación aparte. Resolver cualquier fallo antes de aumentar el progreso.
+
