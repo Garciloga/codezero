@@ -1562,3 +1562,103 @@ progreso narrativo sin porcentajes ficticios, inspeccionar
 bundles y mantener los candidatos deshabilitados hasta
 cumplir permisos e integración. El **27% global de Detroid**
 sigue siendo referencia no recertificada. No merge ni despliegue.
+
+---
+
+## QA offline con Node real y blobs idénticos a GitHub (2026-10-27)
+
+**Novedad respecto a la indicación previa de bloqueo:** el contenedor
+local sigue sin poder resolver `github.com`, por lo que no se
+pudo clonar ni instalar la totalidad del repositorio. Sin embargo,
+fue posible recuperar **cuatro archivos individuales originales**
+a través de la conexión GitHub, materializarlos localmente y
+corroborar cada copia con `git hash-object`.
+
+| Archivo de la rama | SHA del blob GitHub = SHA del archivo local |
+| --- | --- |
+| `lib/detroid/engine.ts` | `c39e8338ec4011bb26877fd21563c11308b58c10` |
+| `lib/detroid/campaign.ts` | `6782f186aebbce82c0ba4899b1e96302e4e62ccd` |
+| `lib/detroid/scenarios/public-catalog.ts` | `8f7e024f2c74562c86b360c13eac21e190ff44ed` |
+| `lib/detroid/scenarios/metric-semantics.ts` | `53bf9da87672ea0e6ec4374c1df7283fa6cb8151` |
+
+### Resultados ejecutados
+
+Entorno local: **Node v22.16.0** con flag
+`--experimental-strip-types`; **TypeScript v5.8.3**.
+
+1. Se ejecutaron dos pruebas dirigidas locales que recorren
+   motor de sandbox, catálogo público, semántica de métricas,
+   hashes exactos, validación de comandos y aislamiento de
+   escenas. Comando:
+   `node --experimental-strip-types --test smoke.test.mjs engine-smoke.test.mjs`.
+   **PASS 14 / 14; FAIL 0**. Estos archivos de diagnóstico
+   locales no se agregaron al repositorio porque son de
+   ejecución auxiliar y contienen controles solapados.
+2. Se verificó el typecheck local de los cuatro módulos
+   genuinos, sin errores:
+   `tsc --noEmit --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions --skipLibCheck engine.ts campaign.ts public-catalog.ts metric-semantics.ts`.
+   **PASS únicamente en estos cuatro módulos.**
+3. Se creó dentro de la rama la suite autocontenida
+   `tests/detroid-scenarios-batch-12.test.mjs`,
+   que importa **sólo estos cuatro módulos originales**,
+   sin escenarios candidatos ni dossiers editoriales,
+   base de datos o arranque de Next.js.
+   Commit `615fb55e98ab3a9ce97a112afb7e11f9c6dd04ba`.
+   Su blob GitHub y la copia local usada para las pruebas
+   coinciden exactamente:
+   `14c11273ff23664f11526cdcc579f55abf13d3f0`.
+   Comando de ejecución:
+   `node --experimental-strip-types --test tests/detroid-scenarios-batch-12.test.mjs`.
+   **PASS 9 / 9; FAIL 0**.
+
+El nuevo archivo de prueba comprueba:
+`validateScenario` sobre el capítulo inicial,
+reproducción determinista y cierre de rutas,
+efectos diferidos que se activan una sola vez,
+idempotencia y rechazos de comandos, salida
+`learnerView` sin escenas futuras, validación
+de nombre de empresa, paridad del catálogo
+de 24 capítulos con sus ocho etapas, semántica
+de métricas sin acreditación y rechazo de
+claves como `__proto__`.
+
+### Interpretación correcta de la evidencia
+
+- **QA local PASS:** nueve pruebas de la nueva suite 12,
+  con los cuatro módulos originales verificados por SHA.
+  Las otras 14 pruebas auxiliares también se ejecutaron,
+  pero se superponen y no se contabilizan como pruebas
+  oficiales adicionales del repositorio.
+- **TypeScript PASS parcial:** sólo los cuatro archivos
+  validados localmente. No constituye `npm run typecheck`
+  del proyecto ni compilación Next.js.
+- **BLOCKED / NOT RUN:** suites existentes 01–11,
+  23 escenarios candidatos, conjunto de test completo,
+  pruebas E2E, multiempresa/RLS, verificaciones Android,
+  integraciones, bundle real y despliegue.
+- El capítulo inicial estaba definido en el PR #262 antes
+  de este frente. Su QA positivo no demuestra que los
+  otros 23 capítulos ya estén servidos o certificados.
+- **Sin despliegues ni modificaciones de `main`,
+  `detroid`, Stripe, Supabase o PR #262**.
+
+### Próximos controles del Frente 6
+
+1. Ejecutar en un checkout autorizado del repositorio
+   `node --test tests/detroid-scenarios-batch-*.test.mjs`
+   para **las 12 suites**, anotar SHA y conteos PASS/FAIL.
+2. Ejecutar `npm run typecheck` y `npm test` completos.
+3. Analizar aislamiento de `editorial-chapters` y el
+   catálogo libre de importaciones en el bundle Next.js;
+   validar controles de usuario y organización en servidor.
+4. Conciliar métricas ficticias (con signo, no porcentajes)
+   con la experiencia visual del Frente 5.
+5. Retener el PR #262 en DRAFT y mantener capítulos
+   2–24 fuera de producción hasta obtener resultados
+   y autorizaciones cruzadas.
+
+**Estado Frente 2:** autoría **100%**; preparación
+de integración con **1 de 12 suites ya ejecutada con
+PASS local** (suite 12), y las otras 11 pendientes.
+El **27% global Detroid** sigue siendo referencia previa,
+no porcentaje aumentado por un smoke parcial.
