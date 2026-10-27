@@ -82,6 +82,7 @@ export function inspectCorporateLineage(input: unknown): LineageCheck {
   if (evaluation.organizationId !== team.organizationId || evaluation.teamId !== team.teamId ||
       evaluation.assignmentId !== team.assignmentId) failures.push('EVALUATION_SCOPE_MISMATCH');
   if (team.status !== 'closed') failures.push('EVALUATION_REQUIRES_CLOSURE');
+  if (evaluation.submissions.length === 0) failures.push('INVALID_SUBMISSIONS');
   const rubricIds = new Set<string>();
   for (const rubric of content.rubrics) {
     if (!record(rubric) || !id(rubric.id) || rubric.requiresHumanReview !== true || rubricIds.has(rubric.id)) {
