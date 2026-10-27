@@ -107,3 +107,27 @@ El primer intento local de `node --test` sin bandera falló por `ERR_UNKNOWN_FIL
 - **Bloqueos**: conectar API privada y base real requiere el integrador (frente 6), pruebas de DB/RLS y QA de frontend. No se solicita fusionar, publicar ni desplegar desde este frente.
 
 **Avance base preservado: 27%; alcance ampliado N/D.** Código nuevo no aumenta el porcentaje sin validación integral. **Estado de preparación para integración: candidato técnico con pruebas focalizadas, NO listo para lanzamiento ni certificación.**
+
+## Bloque 3 — exploración incremental y contrato web/Android (2026-10-27)
+
+**Base inicial:** `fd8be3ca651be71040e143ce688a525cc404cf45`. Trabajo exclusivo en `feat/detroid-chat-01-motor`. No se toca `detroid`, `main`, producción, Stripe ni Supabase remoto.
+
+### Implementación
+
+- `lib/detroid/retrospective.ts`: se conserva `explore` y sus contratos de ejecución. Ahora falla de forma controlada con `INVALID_EXPLORATION` ante `input` nulo o comando nulo/no objeto. El resultado terminado rechaza `EXPLORATION_OVERFLOW` cuando la resta de métricas finales finitas no es finita: evita `Infinity` convertido en `null` durante serialización JSON. No cambia el original ni escribe ningún intento.
+- `lib/detroid/exploration-presentation.ts`: se añade `presentExploration(scenario, original, input, allowed)` y tipo público `ExplorationPresentation`, `schemaVersion:1`. Consume `explore`; no crea segundo motor ni evalúa rutas ocultas. Retorna `status`, `current` (nodo y **solo sus opciones actuales**), `timeline` (visitadas + actual), `edges` (ejecutadas), `outcomeDifferences` (solo al terminar), y banderas `outcomesAreSimulated:true`, `causalBasis:'scenario_rule_replay'`, `requiresReview:true`, `grantsIndependentEvidence:false`. Reutilizable web/Android.
+- `tests/detroid-exploration-presentation.test.mjs`: diez pruebas de rutas parciales/finalizadas, no divulgación futura, autorización, entrada inválida, idempotencia, revisión de límites numéricos, aislamiento de entradas y concurrentes de solo lectura.
+
+**Commits publicados en este bloque:** `4a0647660e6ad50103b3ac71e8f814cfaec52e7b` (guardas), `6a7f936af77c6764de0321d9c2d91601ce54bc5f` (contrato), `17a0656c126c7fe07dfbf4d1336d9f1ec4cb20f7` (pruebas).
+
+### Evidencia y alcance
+
+- **PASS 10/10**: `node --experimental-strip-types --test tests/detroid-exploration-presentation.test.mjs`, ejecución local aislada.
+- **PASS 41/41**: `node --experimental-strip-types --test tests/detroid-*.test.mjs` en subconjunto LOCAL de pruebas copiadas de bloques previos y las diez nuevas; no se afirma suite completa del repositorio.
+- **PASS**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/causal-analysis.ts lib/detroid/saved-comparison.ts lib/detroid/saved-comparison-service.ts lib/detroid/exploration-presentation.ts` en esa copia.
+- **Limitaciones**: `/mnt/data/detroid-motor-check` es copia parcial. Contiene `campaign.ts` reproducido del capítulo inspeccionado, y **`practice-actions.ts` es un sustituto local focalizado**; no hay clon integral ni validación del módulo real de práctica. Se ejecutaron los cuatro módulos mencionados con sus imports locales.
+- **NOT RUN**: `npm test` del repositorio completo, `npm run typecheck` integral, `npm run build`, CI remoto, HTTP, autorización real/RLS, QA de navegadores y Android.
+
+**Contrato para Frente 6:** `presentExploration` debe ejecutarse solo tras autenticar y autorizar intentos terminados en servidor, con política confiable; el argumento `allowed` no puede provenir de JSON cliente. La API futura debe hacer control de revisiones, no-store, RLS y no enviar el escenario entero. Web/Android deben respetar `outcomeDifferences:null` para rutas incompletas y nunca atribuir competencias certificadas.
+
+**Preparación para integración:** candidato para revisión y pruebas en checkout completo, no certificado ni listo para despliegue. **Avance Detroid base 27% conservado; alcance ampliado N/D**.
