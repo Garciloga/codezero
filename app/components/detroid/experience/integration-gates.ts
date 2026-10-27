@@ -6,11 +6,14 @@ import {validComparison} from './comparison-projection';
 import type {EnterpriseAnalyticsView} from './enterprise-projection';
 import {validEnterpriseSnapshot} from './enterprise-projection';
 
+export type ExpectedAttempt = {id: string; revision: number};
+export type ExpectedComparisonPair = {left: ExpectedAttempt; right: ExpectedAttempt};
+
 /** Supplied by an authenticated SERVER composition layer, never browser JSON.
  * The lease is a presentation gate, not a substitute for authorization/RLS. */
 export type RenderLease =
   | {kind: 'loading' | 'denied'}
-  | {kind: 'ready'; scope: {kind:'individual'} | {kind:'organization'; organizationId:string}};
+  | {kind: 'ready'; scope: {kind:'individual'; attempt: ExpectedAttempt | null; comparisonPair: ExpectedComparisonPair | null} | {kind:'organization'; organizationId:string}};
 export type ExperienceCandidates = {
   experience: ExperienceView;
   competencies: CompetencyView;
@@ -26,6 +29,11 @@ export function gateExperienceViews(lease: RenderLease, views: ExperienceCandida
     return {experience:{kind},competencies:{kind},comparison:{kind},enterprise:{kind}};
   }
   if (lease.scope.kind === 'individual') {
+    const attempt = lease.scope.attempt;
+    const experience = views.experience.kind === 'ready' && (!attempt ||
+      views.experience.journey.id !== attempt.id ||
+      views.experience.journey.revision !== attempt.revision)
+      ? {kind:'denied' as const} : views.experience;
     const competencies = views.competencies.kind === 'ready' &&
       (views.competencies.source !== 'authorized_canonical_competency_view' ||
        !validCanonicalCompetencySnapshot(views.competencies.snapshot) ||
@@ -33,9 +41,14 @@ export function gateExperienceViews(lease: RenderLease, views: ExperienceCandida
       ? {kind:'denied' as const} : views.competencies;
     const comparison = views.comparison.kind === 'ready' &&
       (views.comparison.source !== 'authorized_personal_comparison' ||
-       !validComparison(views.comparison.comparison))
+       !validComparison(views.comparison.comparison) ||
+       !lease.scope.comparisonPair ||
+       views.comparison.comparison.left.id !== lease.scope.comparisonPair.left.id ||
+       views.comparison.comparison.left.revision !== lease.scope.comparisonPair.left.revision ||
+       views.comparison.comparison.right.id !== lease.scope.comparisonPair.right.id ||
+       views.comparison.comparison.right.revision !== lease.scope.comparisonPair.right.revision)
       ? {kind:'denied' as const} : views.comparison;
-    return {experience:views.experience,competencies,comparison,enterprise:{kind:'denied'}};
+    return {experience,competencies,comparison,enterprise:{kind:'denied'}};
   }
   // Corporate and personal attempts currently have distinct authorization policies.
   const competencies = views.competencies.kind === 'ready' &&
