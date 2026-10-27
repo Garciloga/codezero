@@ -483,3 +483,22 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **Limitaciones críticas:** el checkout remoto continúa bloqueado por DNS de GitHub en el contenedor, por lo que `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build` y QA RLS multiempresa/E2E todavía **NO se han ejecutado**. El sistema de pruebas actual no hace verificación de tipos reales ni prueba de acceso efectivo a Supabase. Prohibido fusionar/desplegar con solo estas verificaciones.
 
 **Puerta próxima del Frente 6:** obtener checkout local con las dependencias de `package.json`, ejecutar test runner nativo, TypeScript completo, Next.js build y pruebas reales RLS con cuatro usuarios QA aislados; después reconciliar con los otros cinco frentes. El avance global de Detroid se mantiene en 27% documentado sin incremento certificado.
+
+
+## Bloque T · Validación canónica de estados y rangos de competencia (2026-10-27)
+
+**Hallazgo reproducido antes del cambio:** `diagnoseCompetencyCoverage` aceptaba tres snapshots canónicos imposibles: `validatedLevel=7` (con evidencia y revisión declarada) y proyectaba `sufficient`; `requiredLevel=99`; y `coverageState='graded_and_verified'` no perteneciente al contrato. En los dos últimos supuestos seguía proyectando `no_evidence`. No deben confundirse estos bugs de validación con una concesión real de credenciales ni con una evasión probada de autorización de backend.
+
+**Solución aplicada únicamente a la rama de Frente 3:** `lib/detroid/competency-coverage.ts` ahora valida `validatedLevel` como `null` o entero entre 1 y 4; `requiredLevel` como `null` o entero entre 0 y 4; `coverageState` únicamente como `'sufficient'`, `'insufficient'` o `'pending_review'`; y exige coherencia entre nivel presente y estado `'sufficient'`. Los registros corruptos lanzan `INVALID_CANONICAL_VIEW` sin conceder competencias, certificados o asignaciones.
+
+**Regresiones persistidas:** tres casos nuevos en `tests/detroid-front3-competencies.test.mjs`, que incluyen niveles fraccionarios, fuera de rango y falsificados, estados no canónicos y contradicciones entre nivel y estado. La fixture positiva modela una competencia de nivel 1 con una referencia canónica para verificar continuidad legítima.
+
+**RED → GREEN y pruebas aisladas:**
+- Antes del parche: los tres snapshots corruptos fueron **aceptados** al evaluar el módulo real recuperado vía GitHub y adaptado de TypeScript a JS en memoria (RED reproducido).
+- Después del parche: **9/9 comprobaciones focalizadas PASS** (incluidas tres lecturas válidas y seis negativas).
+- Después de registrar las regresiones: suite original A–C completa **30/30 PASS, 0 FAIL** mediante adaptador de `node:test` en V8, a partir de archivos reales recuperados por conector GitHub; las transformaciones TS→JS se hicieron solo en memoria. Blob de `competency-coverage.ts`: `0a0096c17bd2ca3f92426b512625a2cfb967bdb4`; blob del test: `9dd1f1600c81308dfb151385699a17210ded5982`.
+- Censo de pruebas originales escritas: A–C 30, D 41, E 45, D/E 15, F 27, G individuo 27, G cohortes 22 = **207**. Las 177 restantes tienen ejecución aislada anterior documentada (bloques R–S), pero no se repitieron en este bloque.
+
+**Bloqueo de QA nativa:** El contenedor presenta Node v22.16.0 y `tsc`, pero no resuelve DNS externo hacia GitHub; no existe checkout del repositorio ni dependencias completas locales. Se inició un directorio temporal de pruebas locales, pero **NO se ejecutó** `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build`, E2E ni RLS multiempresa. No convertir los 30 PASS aislados en certificación de integración ni en porcentaje global. No se iniciaron Github Actions ni sandboxes con costo.
+
+**Requisitos para Frente 6:** checkout íntegro en un entorno autorizado; ejecutar las **207** suites originales mediante Node nativo, typecheck estricto y build de Next; probar permisos de usuario/empresa con RLS real y prevenir consultas repetidas de cohortes que revelen celdas suprimidas. Mantener PR #262 DRAFT; no fusionar ni desplegar. **Avance global: 27% previo documentado, no reestimado.**
