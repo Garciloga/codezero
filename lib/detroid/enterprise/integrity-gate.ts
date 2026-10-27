@@ -57,7 +57,13 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
     const decisions=audit.filter(event=>event.action==='decide');
     const activation=audit.findIndex(event=>event.action==='activate');
     const closing=audit.findIndex(event=>event.action==='close');
-    if(decisions.length!==assignment.decisions.length||
+    const ids=audit.map(event=>event.requestId);
+    const activated=audit.filter(event=>event.action==='activate').length;
+    const closed=audit.filter(event=>event.action==='close').length;
+    if(new Set(ids).size!==ids.length||activated!==(assignment.status==='pending'?0:1)||
+      closed!==(assignment.status==='closed'?1:0)||
+      audit.some(event=>!['create','activate','decide','close'].includes(event.action))||
+      audit.filter(event=>event.action==='create').length!==1||decisions.length!==assignment.decisions.length||
       (assignment.status==='pending'?activation!==-1:activation<1)||
       (closing>=0)!==(assignment.status==='closed')||
       (closing>=0&&closing!==audit.length-1)||
@@ -70,7 +76,9 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
   if(evaluation!==undefined&&evaluation!==null){
     const audit=evaluation.audit;
     if(!Array.isArray(audit)||!Number.isSafeInteger(evaluation.revision)||audit.length!==evaluation.revision||
-       audit.some((event,i)=>!event||event.sequence!==i+1||!goodId(event.requestId)||!goodId(event.actorId))||
+       audit.some((event,i)=>!event||event.sequence!==i+1||!goodId(event.requestId)||!goodId(event.actorId)||
+         !['submit','review'].includes(event.action)||!goodId(event.participantId))||
+       new Set(audit.map(event=>event.requestId)).size!==audit.length||
        !Array.isArray(evaluation.submissions)||
        evaluation.submissions.some(s=>!Number.isSafeInteger(s.revision)||s.revision<1||
          (s.status==='reviewed'&&s.review?.outcome!=='reviewed')||
