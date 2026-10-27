@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyCorporateIntegrity} from '../lib/detroid/enterprise/integrity-gate.ts';
+import {editorialHash} from '../lib/detroid/enterprise/versioning.ts';
+
+function fixture(){
+ const scenario={id:'case_a',version:1,start:'start',initial:{trust:50},nodes:[
+  {id:'start',title:'Fictitious launch',choices:[{id:'proceed',label:'Proceed',next:'end',delta:{trust:1}}]},
+  {id:'end',title:'Fictitious closure',terminal:true,choices:[]} ]};
+ const content={organizationId:'org_a',teamId:'team_a',id:'case_a',version:1,scenario,
+  actors:[{id:'lead'},{id:'analyst'}],rubrics:[{id:'r1',requiresHumanReview:true}],bindings:{nodeActors:{start:['lead']}}};
+ const digest=editorialHash(content);
+ const editorial={version:1,state:'published',content,contentHash:digest,publishedAt:'2026-10-27T20:00:00Z',review:{decision:'approve',privacyReviewed:true}};
+ const command={requestId:'decision_1',node:'start',choice:'proceed',reason:'This is a sufficiently long fictional explanation.',confidence:75,assistance:'independent'};
+ const assignment={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',scenarioId:'case_a',scenarioVersion:1,scenarioHash:digest,
+  revision:4,status:'closed',seats:[{userId:'member_1',fictionalActorId:'lead'},{userId:'member_2',fictionalActorId:'analyst'}],decisions:[{userId:'member_1',command}],audit:[
+   {sequence:1,action:'create',actorId:'admin_1',requestId:'create_1'},
+   {sequence:2,action:'activate',actorId:'admin_1',requestId:'activate_1'},
+   {sequence:3,action:'decide',actorId:'member_1',requestId:'decision_1'},
+   {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1'}]};
+ const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
+ audit:[{sequence:1,requestId:'eval_1',actorId:'member_1'},{sequence:2,requestId:'review_1',actorId:'reviewer_1'}],
+ submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
+ return {editorial,assignment,evaluation};
+}
+const errors=x=>verifyCorporateIntegrity(x).failures;
+test('accepts structurally and cryptographically consistent closed journal',()=>assert.deepEqual(verifyCorporateIntegrity(fixture()),{status:'compatible',failures:[]}));
+test('rejects a forged shared hash after editing scenario content',()=>{const x=fixture();x.editorial.content.scenario.nodes[0].title='Tampered';assert.ok(errors(x).includes('INVALID_HASH'));});
+test('rejects an attacker who writes the same fabricated hash to both journals',()=>{const x=fixture();x.editorial.contentHash='f'.repeat(64);x.assignment.scenarioHash='f'.repeat(64);assert.ok(errors(x).includes('INVALID_HASH'));});
+test('rejects an invalid transition even with a newly calculated hash',()=>{const x=fixture();x.assignment.decisions[0].command.choice='nonexistent';assert.ok(errors(x).includes('INVALID_GRAPH'));});
+test('rejects cycles in a modified scenario even after matching hashes',()=>{const x=fixture();x.editorial.content.scenario.nodes[0].choices[0].next='start';x.editorial.contentHash=editorialHash(x.editorial.content);x.assignment.scenarioHash=x.editorial.contentHash;assert.ok(errors(x).includes('INVALID_GRAPH'));});
+test('rejects role-not-authorized despite valid replay',()=>{const x=fixture();x.editorial.content.bindings.nodeActors.start=['analyst'];x.editorial.contentHash=editorialHash(x.editorial.content);x.assignment.scenarioHash=x.editorial.contentHash;assert.ok(errors(x).includes('INVALID_DECISION_ROLE'));});
+test('rejects closed assignment before graph terminal',()=>{const x=fixture();x.assignment.decisions=[];x.assignment.audit=x.assignment.audit.filter(e=>e.action!=='decide').map((e,i)=>({...e,sequence:i+1}));x.assignment.revision=3;assert.ok(errors(x).includes('INVALID_CLOSURE'));});
+test('rejects missing audit entries',()=>{const x=fixture();x.assignment.audit.pop();assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('rejects out-of-order audit sequence',()=>{const x=fixture();x.assignment.audit[2].sequence=9;assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('rejects decisions attributed to a different actor in the audit',()=>{const x=fixture();x.assignment.audit[2].actorId='member_2';assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('rejects a close audit before the final decision',()=>{const x=fixture();[x.assignment.audit[2],x.assignment.audit[3]]=[{...x.assignment.audit[3],sequence:3},{...x.assignment.audit[2],sequence:4}];assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('accepts a pending scenario before activation without decisions',()=>{const x=fixture();x.assignment.status='pending';x.assignment.decisions=[];x.assignment.audit=[x.assignment.audit[0]];x.assignment.revision=1;delete x.evaluation;assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
+test('rejects an evaluation journal with a forged aggregate revision',()=>{const x=fixture();x.evaluation.revision=100;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
+test('rejects an evaluation whose own submission revision was corrupted',()=>{const x=fixture();x.evaluation.submissions[0].revision=0;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
+test('rejects a wrong organization on joined assignment',()=>{const x=fixture();x.assignment.organizationId='org_b';assert.deepEqual(errors(x),['INVALID_LINKS']);});
+test('generic error response never exposes participant identifiers or essay content',()=>{const x=fixture();x.assignment.decisions[0].command.choice='invalid';const serialized=JSON.stringify(verifyCorporateIntegrity(x));for(const secret of ['member_1','This is a sufficiently long','org_a'])assert.ok(!serialized.includes(secret));});
