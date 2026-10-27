@@ -44,6 +44,13 @@ export function diagnoseCompetencyCoverage(
  for(const row of view.competencies){
   if(!row||!Object.hasOwn(COMPETENCIES,row.key)||keys.has(row.key)||
     row.name!==COMPETENCIES[row.key as CompetencyKey]||
+    (row.validatedLevel!==null&&
+      (!Number.isInteger(row.validatedLevel)||
+       row.validatedLevel<1||row.validatedLevel>4))||
+    (row.requiredLevel!==null&&
+      (!Number.isInteger(row.requiredLevel)||
+       row.requiredLevel<0||row.requiredLevel>4))||
+    !['sufficient','insufficient','pending_review'].includes(row.coverageState)||
     !Array.isArray(row.sourceRefs)||
     row.sourceRefs.some(ref=>typeof ref!=='string'||!ref.trim())||
     new Set(row.sourceRefs).size!==row.sourceRefs.length||
