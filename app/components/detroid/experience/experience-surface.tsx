@@ -6,6 +6,7 @@ import {redactCompetencyView} from './competency-public';
 import {publicExperienceView} from './public-experience';
 import {publicEnterpriseView} from './enterprise-public';
 import {publicMetricNames} from './metric-names-public';
+import {publicComparisonView} from './public-comparison';
 import DetroidExperienceCenter from './experience-center';
 import DetroidDecisionTree from './decision-tree';
 import SavedAttemptComparison from './saved-attempt-comparison';
@@ -39,8 +40,9 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
   const publicCompetencies = redactCompetencyView(safe.competencies);
   const publicExperience = publicExperienceView(safe.experience);
   const publicEnterprise = publicEnterpriseView(safe.enterprise);
-  const publicNames = safe.comparison.kind==='ready'
-    ? publicMetricNames(safe.comparison.comparison.metrics,metricNames):undefined;
+  const publicComparison = publicComparisonView(safe.comparison);
+  const publicNames = publicComparison.kind==='ready'
+    ? publicMetricNames(publicComparison.comparison.metrics,metricNames):undefined;
   if(lease.kind!=='ready'){
     return <section className={styles.status} lang={locale}
       role={lease.kind==='denied'?'alert':'status'} aria-busy={lease.kind==='loading'}>
@@ -56,12 +58,12 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
       {publicExperience.kind==='ready'&&
         <DetroidDecisionTree key={publicExperience.journey.id+':'+publicExperience.journey.revision}
           journey={publicExperience.journey} locale={locale}/>}
-      {lease.scope.comparisonPair&&safe.comparison.kind!=='empty'&&
+      {lease.scope.comparisonPair&&publicComparison.kind!=='empty'&&
         <SavedAttemptComparison
           key={lease.scope.comparisonPair ?
             [lease.scope.comparisonPair.left.id,lease.scope.comparisonPair.left.revision,
               lease.scope.comparisonPair.right.id,lease.scope.comparisonPair.right.revision].join(':') : 'no-pair'}
-          view={safe.comparison} locale={locale} metricNames={publicNames}/>}
+          view={publicComparison} locale={locale} metricNames={publicNames}/>}
       {publicCompetencies.kind!=='empty'&&
         <DetroidCompetencyPanel
           key={publicCompetencies.kind==='ready'
