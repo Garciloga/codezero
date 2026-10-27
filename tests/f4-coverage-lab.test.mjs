@@ -86,3 +86,11 @@ test('G17 differentiated evaluation and coaching suggestions',()=>{
  assert.equal(s.find(x=>x.key==='communication').suggestion,'sustain_with_reevaluation');
  assert.equal(s.find(x=>x.key==='diagnosis').suggestion,'guided_practice_with_mentor');
 });
+test('G17 approved catalog validates against the real scenario and serves its positions',async()=>{
+ const {LAB_CASE_TEMPLATES}=await import('../lib/corporate-lab.ts');
+ for(const t of LAB_CASE_TEMPLATES)assert.ok(validateLabTemplate(t,FIRST_CHAPTER).competencies.length);
+ assert.equal(templatesForPosition(LAB_CASE_TEMPLATES,profile).length,1);
+ assert.ok(LAB_CASE_TEMPLATES.every(t=>t.reviewCriteria.every(c=>c.requiresHumanReview)));
+ const {labCriterionCopy}=await import('../lib/localization/competency-provenance.ts');
+ for(const l of ['es','en','pt','fr'])for(const t of LAB_CASE_TEMPLATES)for(const c of t.reviewCriteria)assert.ok(labCriterionCopy(l,c.criterionKey));
+});

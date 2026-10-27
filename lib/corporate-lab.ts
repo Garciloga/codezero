@@ -1,5 +1,6 @@
 import {COMPETENCIES,DEFAULT_JOB_PROFILES,type CompetencyKey,type JobProfile} from './competency-matrix.ts';
 import {validateEvidenceMapping,type EvidenceMapping} from './detroid/evidence-candidates.ts';
+import {FIRST_CHAPTER_EVIDENCE_MAPPING} from './detroid/evidence-mapping.ts';
 import type {Scenario} from './detroid/engine.ts';
 import type {canonicalCompetencyView} from './detroid/competency-view.ts';
 
@@ -83,3 +84,18 @@ export function coachingSuggestions(template: LabCaseTemplate, view: View) {
     return {key, suggestion, evidenceRefs: [...row.sourceRefs]};
   });
 }
+
+/** Approved template catalog. Descriptions are localized via labCriterionCopy(criterionKey). Only cases with an approved editorial mapping enter;
+ * criteria texts describe what a human reviewer examines, never a correct answer. */
+export const LAB_CASE_TEMPLATES: readonly LabCaseTemplate[] = [{
+  templateKey: 'cs-am-renewal-adoption', version: 1,
+  positionKeys: ['customer_success', 'account_manager', 'key_account_manager', 'onboarding'],
+  mapping: FIRST_CHAPTER_EVIDENCE_MAPPING,
+  reviewCriteria: [
+    {criterionKey: 'investigate-before-commitment', description: 'lab-criterion', reviewerRole: 'manager', requiresHumanReview: true},
+    {criterionKey: 'contrast-adoption-hypothesis', description: 'lab-criterion', reviewerRole: 'manager', requiresHumanReview: true},
+    {criterionKey: 'coordinate-scope-and-capacity', description: 'lab-criterion', reviewerRole: 'manager', requiresHumanReview: true},
+    {criterionKey: 'justify-renewal-commitment', description: 'lab-criterion', reviewerRole: 'manager', requiresHumanReview: true},
+    {criterionKey: 'review-impact-and-recovery', description: 'lab-criterion', reviewerRole: 'manager', requiresHumanReview: true},
+  ],
+}];

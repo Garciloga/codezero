@@ -153,3 +153,14 @@ Estimaciones propias sin denominador validado externamente; no suman al 27 % D1�
 - **Pruebas:** `tsc --noEmit` PASS; `npm run build` PASS (225/225); `tests/f4-*.test.mjs` + provenance + localization-quality: 51/52, único fallo preexistente (§8). Auditoría de traducciones: 0 problemas en archivos F4.
 - **Progreso propio:** G13 ~35 %, G3 ~60 %; F4 global ~43 %.
 - **Pendiente real:** cableado en página empresarial tras permisos estables, supresión complementaria entre segmentos, invalidación de caché por cambio de membresía.
+
+## 11. Bloque 3 (27 oct 2026)
+
+- **Epic/subfunción:** G17 catálogo aprobado de plantillas por puesto y criterios de revisión humana localizados.
+- **Archivos:** `lib/corporate-lab.ts` (`LAB_CASE_TEMPLATES`: caso CS→AM v1 para `customer_success`, `account_manager`, `key_account_manager`, `onboarding`), `lib/localization/competency-provenance.ts` (`labCriterionCopy`, ES/EN/PT/FR), `tests/f4-coverage-lab.test.mjs`.
+- **Reutilizado:** `FIRST_CHAPTER_EVIDENCE_MAPPING` (correspondencia editorial ya aprobada) y `validateEvidenceMapping`; no se crea un árbol ni un motor nuevo.
+- **Regla:** solo entran casos con mapping editorial aprobado; cada criterio exige revisión humana y describe qué se examina, nunca una respuesta correcta.
+- **Contratos:** F1 debe añadir una plantilla solo junto con su mapping versionado; F2 persistirá propuestas/revisiones; la selección de puestos adicionales requiere decisión editorial.
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 43/43 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
+- **Progreso propio:** G17 ~28 %; F4 global ~45 %.
+- **Pendiente real:** más plantillas (requieren capítulos de F1), seguimiento de aprendizaje post-caso con datos de F2.
