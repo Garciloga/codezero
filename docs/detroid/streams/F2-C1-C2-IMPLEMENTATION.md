@@ -35,3 +35,8 @@ No ejecutado: Supabase remoto, Auth/JWT real, advisors, Chromium/E2E, Android. P
 1. Revisar y migrar la SQL de C1 (expand) en sandbox; ejecutar advisors; activar `GARCILOGA_RECOMMENDATION_CONTROLS=1` solo en sandbox.
 2. C2 no requiere migración; depende de que el almacén de intentos esté instalado donde se active Detroid.
 3. Contexto de organización para C2 requiere ampliar el almacén de intentos (fuera de este alcance).
+
+## Revisión posterior (27 oct 2026)
+
+- **C2:** las lecturas de cada página (≤10) se hacen en paralelo; cada una sigue verificando el perfil vivo. Máximo 5 páginas por render.
+- **C1 · límite conocido:** la idempotencia compara con el `request_id` vigente de la fila. Si una petición antigua se reintenta *después* de que otra más nueva sobrescribió el control, se reaplica (último en escribir gana). Impacto bajo (solo preferencias propias de visualización) y el cliente no reintenta, pero F2 debería añadir una bitácora de `request_id` procesados si adopta la tabla.

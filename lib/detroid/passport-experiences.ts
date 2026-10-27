@@ -20,17 +20,19 @@ export async function readOwnPassportExperiences(actor: Actor, organizationId: s
   let before: string|null = null, pages = 0;
   do {
     const page = await deps.listAttempts(actor, before);
-    for (const item of page.attempts) {
+    // One page (≤10) in parallel; each read still rechecks the live profile.
+    const results = await Promise.all(page.attempts.map(async item => {
       const attempt: Attempt|null = await deps.repository.read(item.id);
-      if (!attempt) { skip('unavailable'); continue; }
-      if (attempt.ownerId !== actor.id) { skip('not_owned'); continue; }
-      if (attempt.organizationId !== null) { skip('other_context'); continue; }
+      if (!attempt) return 'unavailable' as const;
+      if (attempt.ownerId !== actor.id) return 'not_owned' as const;
+      if (attempt.organizationId !== null) return 'other_context' as const;
       const [scenario, mapping] = await Promise.all([deps.scenario(attempt.scenarioId, attempt.scenarioVersion),
-        deps.evidenceMapping(attempt.scenarioId, attempt.scenarioVersion)]);
-      if (!scenario || !mapping) { skip('no_mapping'); continue; }
-      try { proposals.push(proposeDecisionEvidence(attempt, scenario, mapping)); }
-      catch (error) { if (error instanceof Error && error.message === 'ATTEMPT_NOT_FINISHED') skip('not_finished'); else throw error; }
-    }
+        deps.evidenceMapping!(attempt.scenarioId, attempt.scenarioVersion)]);
+      if (!scenario || !mapping) return 'no_mapping' as const;
+      try { return proposeDecisionEvidence(attempt, scenario, mapping); }
+      catch (error) { if (error instanceof Error && error.message === 'ATTEMPT_NOT_FINISHED') return 'not_finished' as const; throw error; }
+    }));
+    for (const r of results) if (typeof r === 'string') skip(r); else proposals.push(r);
     before = page.nextCursor; pages++;
   } while (before !== null && pages < MAX_EXPERIENCE_PAGES);
   return {supported: true as const, experiences: passportDetroidExperiences(proposals), skipped, truncated: before !== null};
