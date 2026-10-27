@@ -123,3 +123,43 @@ Hasta disponer de API privada con `no-store` y revisiones exactas, usar `view={{
 
 **Próximo bloque solicitado con CONTINÚA:** panel visual de competencias, enlazable exclusivamente a la lectura canónica de `lib/detroid/competency-view.ts` mediante props autorizadas. Mostrar cobertura suficiente/pendiente/insuficiente, evidencias y objetivos requeridos sin convertir nulos en nivel 0, sin niveles inventados ni certificaciones. No reemplazar `competency-matrix.ts` ni editar APIs.
 
+
+
+## Bloque 4 · Panel de competencias canónicas (sin integración a producto)
+
+**Corte:** 26 de octubre de 2026 · rama exclusiva `feat/detroid-chat-05-experiencia` · base histórica invariable `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 continúa DRAFT, sin fusionar ni desplegar este frente.
+
+Se inspeccionó `lib/detroid/competency-view.ts`, `lib/competency-matrix.ts`, `app/competencies/page.tsx` y el consumidor existente `app/components/enterprise/competency-provenance.tsx`. **No** se reimplementó la matriz/rúbrica ni se copió autorización, navegación, almacenamiento o tema.
+
+Archivos nuevos en `app/components/detroid/experience/`:
+- `competency-projection.ts`: contrato tipado `ReturnType<typeof canonicalCompetencyView>` (import `type`), discriminador de vista autorizada, validación defensiva de alcance individual/organización, `contractVersion=1`, fecha de lectura, niveles, estados, fuentes y conteos; recuento de **categorías de cobertura**, no porcentaje de dominio. Búsqueda/filtrado y paginación máxima de 6 competencias.
+- `competency-projection.test.mjs`: 10 pruebas focales, con nulos frente a ceros, registros pendientes que no deben presentarse como suficientes, ámbito organizacional válido/no válido, fechas, fuentes duplicadas, conteos, filtros y lote sintético de 10 000 filas.
+- `competency-copy.ts`: textos ES/EN/PT/FR exclusivamente locales al frente.
+- `competency-panel.tsx`: panel read-only, resumen de cobertura suficiente/pendiente/insuficiente, contexto y versión del perfil, búsqueda, filtro, tarjetas y detalles con nivel **validado** si existe, señal provisional claramente etiquetada, objetivo de puesto, observaciones y casos independientes; revisión humana y estados loading/empty/error/denied/unavailable.
+- `competency-panel.module.css`: 3 tarjetas-resumen, tarjetas de competencias en 2/1 columnas, mínimo táctil 44 px, color/contraste con tokens de Garciloga `--user-*`, soporte claro/oscuro externo, sin scheduler de temas, soporte de movimiento reducido.
+
+Se evita materializar `sourceRefs` como enlaces/identificadores públicos en estas tarjetas. La UI nunca transforma `validatedLevel:null` en 0/4, nunca usa un target para afirmar competencia alcanzada y nunca emite puntajes/certificaciones. No interpreta competencias sin evidencia como falla demostrada. La misma observación puede apoyar múltiples competencias; no se suman observaciones globales como si fueran pruebas independientes. Los conteos de cobertura únicamente clasifican la proyección autorizada y **no son porcentaje de maestría**.
+
+### Contrato de integración para Frente 6
+
+Usar el lector existente `trainingPerson`/equivalente autenticado, con comprobación actual de persona, ámbito individual/organización, membresía/rol, vigencia y autorización de cada consulta. No entregar a este componente eventos, evidencias sin procesar, IDs de otras personas, puntajes reconstruidos en cliente ni perfiles inventados. Cuando el lector no esté disponible se utiliza `kind:'unavailable'`, no un perfil ficticio. En el contenedor ya protegido, una vez hecha la autorización:
+
+```tsx
+import DetroidCompetencyPanel from '@/app/components/detroid/experience/competency-panel';
+// competencySnapshot se obtuvo mediante trainingPerson(...).competencyView tras
+// resolver y validar sesión/contexto de este usuario; no desde la entrada del cliente.
+<DetroidCompetencyPanel
+  key={[competencySnapshot.context.kind, competencySnapshot.context.id ?? 'self',
+    competencySnapshot.profileVersion ?? 'none', competencySnapshot.readAt].join(':')}
+  view={{kind:'ready',source:'authorized_canonical_competency_view',snapshot:competencySnapshot}}
+  locale={locale}
+/>
+```
+
+**Transiciones seguras:** al perder acceso o cambiar ámbito/usuario, desmontar este panel, retirar el snapshot de memoria del contenedor y entregar `{kind:'denied'}` sin datos sensibles. Al cambiar snapshot autorizado, remontar para limpiar búsqueda/paginación. Los `sourceRefs` solo podrán enlazarse usando las rutas privadas/roles/permiso ya existentes, si el integrador lo decide, y nunca aquí.
+
+**QA focal local:** Node 22.16.0 con `--experimental-strip-types`: **PASS 10/10** nuevas. Suite focal acumulada de los cuatro bloques: **PASS 33/33** (5 contratos, 9 árbol, 9 comparación, 10 competencias). Análisis de sintaxis TypeScript (`transpileModule`) del panel, copia y proyección: **PASS, 0 diagnósticos**. Estas ejecuciones fueron con copia aislada de los archivos y fixtures sintéticos, no con checkout completo de GitHub.
+
+**Pendientes / NOT RUN:** `npm run typecheck`, `npm run build`, SSR/hidratación con React, pruebas en navegadores reales, teclado y lectores de pantalla asistidos, permisos reales (Auth/RLS), dark/light visual QA y Android web/APK. UI **no conectada, no desplegada**. Mantener Detroid **27% base, ampliado N/D**.
+
+**Siguiente bloque al recibir CONTINÚA:** panel empresarial agregado de campañas, escenarios y participación, con estados de datos insuficientes, privacidad por organización y ausencia de inferencias individuales. Reutilizar los contratos y permisos corporativos del Frente 4, sin crear endpoints nuevos ni fabricar números. Agregar contratos y pruebas en esta misma carpeta, y dejar instrucciones al integrador.
