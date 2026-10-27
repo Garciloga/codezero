@@ -33,3 +33,7 @@ import {CHAPTER_20_EDITORIAL} from './chapter-20.ts';
 import {CHAPTER_21_EDITORIAL} from './chapter-21.ts';
 import {CHAPTER_22_EDITORIAL} from './chapter-22.ts';
 export const DETROID_BATCH_07_EDITORIAL = [CHAPTER_20_EDITORIAL,CHAPTER_21_EDITORIAL,CHAPTER_22_EDITORIAL] as const;
+
+import {CHAPTER_23_EDITORIAL} from './chapter-23.ts';
+import {CHAPTER_24_EDITORIAL} from './chapter-24.ts';
+export const DETROID_BATCH_08_EDITORIAL = [CHAPTER_23_EDITORIAL,CHAPTER_24_EDITORIAL] as const;
