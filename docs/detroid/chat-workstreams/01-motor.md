@@ -58,3 +58,52 @@ El primer intento local de `node --test` sin bandera falló por `ERR_UNKNOWN_FIL
 - **Estado para integración:** pendiente. Contrato puro disponible en rama aislada y pruebas locales limitadas; falta QA del repositorio, autorización de ambos intentos y adaptador de presentación.
 - **Siguiente bloque propuesto, solo al recibir CONTINÚA:** extender de forma aditiva `saved-comparison.ts` con diferencias explícitas de justificación, confianza y secuencia; comparación causal por rutas; clasificación descriptiva de incertidumbre sin umbrales de competencia. Después construir servicio candidato de autorización dual con revisiones, política deny-by-default y pruebas de concurrencia/acceso denegado. Sin tocar APIs ni archivos de otros frentes.
 - **Porcentaje base Detroid:** **27% conservado**, no se incrementa sin validación del conjunto. Alcance ampliado **N/D**. Ningún epic nuevo se declara completo.
+
+
+## Bloque 2 — diferencias descriptivas y autorización dual (2026-10-27)
+
+**Base congelada:** `fd8be3ca651be71040e143ce688a525cc404cf45`. Se continuó exclusivamente en `feat/detroid-chat-01-motor`, sin escribir a `detroid` ni a `main`.
+
+### Implementación
+
+1. `lib/detroid/saved-comparison.ts` (extensión aditiva del comparador existente):
+   - Mantiene el mismo `compareSavedAttempts`, entrada, identidad de salida, filas por nodo, métricas, conteos y banderas conservadoras.
+   - Añade `presence`, `reasonChanged`, `confidenceDifference` (derecha menos izquierda, confianza autodeclarada), `sequenceDifference` (derecha menos izquierda). Campos de diferencia son `null` cuando un nodo no se visitó en ambos intentos. No usa LLM para juzgar la semántica del texto.
+   - Para decisiones ejecutadas, agrega `leftConsequences` y `rightConsequences`: delta inmediato, diferidos **observados** atribuidos a la decisión de origen, acumulado **desde el inicio** (no atribuible individualmente a ese paso), y señales estrictamente descriptivas `multi_metric_impact`, `mixed_signed_effects`, `observed_deferred_effect`.
+   - `mixed_signed_effects` describe signos aritméticos opuestos entre impactos de un mismo origen. No convierte signos en juicios de bondad, ganador, competencia, causalidad externa o pronósticos.
+   - Declaraciones explícitas `confidenceIsSelfReported`, `causalBasis:'scenario_rule_replay'`, `outcomesAreSimulated`. No evidencia independiente, certificación ni revelación de rutas que ninguna de las dos personas recorrió.
+   - Reutiliza `analyzeObservedConsequences` del bloque 1; no crea un motor causal competidor ni altera `engine.ts` o `retrospective.ts`.
+2. `lib/detroid/saved-comparison-service.ts` (candidato servidor sin ruta pública):
+   - Entrada **solo** IDs de dos intentos y revisiones esperadas. Actor procede de sesión verificada por adaptador, nunca de JSON cliente.
+   - Exige actor activo, ambos registros personales propios (`ownerId` y `organizationId:null`), autorización viva `access.read` de **ambos**, igualdad de escenario/versión, revisiones exactas y permiso `allowSavedComparison` confiable; política ausente = denegada.
+   - Antes de entregar el cálculo hace una segunda lectura y comprobación de permisos, identidad, revisiones y equivalencia exacta de snapshots; revalida también la política al final. No persiste ni actualiza intentos.
+   - Errores contractuales: `INVALID_COMPARISON`, `FORBIDDEN`, `NOT_FOUND`, `REVISION_CONFLICT`, `COMPARISON_VERSION_MISMATCH`, `COMPARISON_FORBIDDEN`, `SCENARIO_UNAVAILABLE`, `ATTEMPT_NOT_FINISHED`.
+   - Sin garantías de atomicidad multi-lectura: el adaptador real deberá consultar bajo **snapshot transaccional**, mantener aislamiento/RLS en base de datos y devolver respuesta `no-store`. La relectura sola **no** elimina todas las carreras TOCTOU.
+3. Pruebas nuevas en `tests/detroid-comparison-signals.test.mjs` y `tests/detroid-saved-comparison-service.test.mjs`; no se modificaron las pruebas legadas.
+
+### Commits de este bloque
+
+- `817fcb43a50c8508a12cec72f6aae9b816079bad` — datos por nodo y señales causales.
+- `ffa236a36843fcc5ca00f55986ff49cf5905f8ee` — servicio candidato dual de comparación.
+- `9d7635146bb4e6f6b849efb85699b321328bf418` — pruebas de señales y compatibilidad.
+- `9d0952df6a7e357c08238fbcd9b2c2ea164fb6b5` — pruebas de autorización, idempotencia y concurrencia.
+- `26d4aa1e9992079ebf59f1e20c2370b19fde15f7` — nueva comprobación final de política.
+- `af75a1b54f0dcd4976ac3333180791af39363cba` — prueba de revocación tardía.
+
+### QA de bloque 2 — alcance exacto
+
+- **PASS 31/31**: `node --experimental-strip-types --test tests/detroid-saved-comparison.test.mjs tests/detroid-causal-analysis.test.mjs tests/detroid-comparison-signals.test.mjs tests/detroid-saved-comparison-service.test.mjs` en **copia local aislada** de los módulos relevantes. Incluye **ocho pruebas heredadas copiadas desde el repo**, siete del bloque anterior y dieciséis nuevas del bloque actual (6 + 10). El `FIRST_CHAPTER` de la copia contiene el escenario inspeccionado; el stub local de tipos de `attempt-service.ts` reproduce solo las firmas referenciadas, no un checkout completo.
+- **PASS focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/causal-analysis.ts lib/detroid/saved-comparison.ts lib/detroid/saved-comparison-service.ts` en dicha copia.
+- **NOT RUN**: `npm run typecheck` integral, `npm run build`, regresión de todo Detroid en checkout completo, tests HTTP/PostgreSQL/RLS en Supabase, CI de estos commits y navegador/Android. Ninguna prueba heredada previamente aprobada fuera de esta ejecución se atribuye al bloque.
+- Casos cubiertos: replay e idempotencia, desalineación de secuencias por ramificación, revisión incompatible, casos/versiones incompatibles, intento incompleto, no filtración de nodos futuros, efectos diferidos observados, overflow causal previo, pruebas por pares de rutas terminadas, inmutabilidad, denegaciones de ambos intentos, falta de política, revocación de acceso/política, cambio de revisión o contenido durante carrera, comparaciones simultáneas de solo lectura.
+- Las pruebas locales no establecen calidad del adaptador productivo, ni certifican auth/JWT, RLS o controles multiempresa.
+
+### Contrato recomendado al integrador (no implementar aquí)
+
+- Módulo puro: `compareSavedAttempts(scenario, left, right)`. Solo para dos intentos terminados y autorizados previamente.
+- Servicio candidato: `savedComparisonService(deps).compare(actor, {leftId,rightId,expectedLeftRevision,expectedRightRevision})`.
+- `deps.allowSavedComparison` debe implementarse con política server-side y negar por defecto. La ruta futura debe autenticarse, usar lectura transaccional, RLS, `Cache-Control: no-store` y hacer comprobación de errores sin divulgar IDs de terceros.
+- Web y Android pueden consumir `DecisionComparison` y `ObservedDecisionConsequences`; preservar `null` como no visitado y tratar signos métricos como descriptivos.
+- **Bloqueos**: conectar API privada y base real requiere el integrador (frente 6), pruebas de DB/RLS y QA de frontend. No se solicita fusionar, publicar ni desplegar desde este frente.
+
+**Avance base preservado: 27%; alcance ampliado N/D.** Código nuevo no aumenta el porcentaje sin validación integral. **Estado de preparación para integración: candidato técnico con pruebas focalizadas, NO listo para lanzamiento ni certificación.**
