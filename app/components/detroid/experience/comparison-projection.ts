@@ -110,7 +110,9 @@ export function validComparison(value:unknown):value is SavedComparison{
        delta.sequenceDelta!==null)return false;
    }else{
     if(delta.choiceChanged!==((row.left as {choice:string}).choice!==(row.right as {choice:string}).choice)||
-       delta.assistanceChanged!==((row.left as {assistance:string}).assistance!==(row.right as {assistance:string}).assistance))return false;
+       delta.assistanceChanged!==((row.left as {assistance:string}).assistance!==(row.right as {assistance:string}).assistance)||
+       delta.confidenceDelta!==((row.right as {confidenceDeclared:number}).confidenceDeclared-(row.left as {confidenceDeclared:number}).confidenceDeclared)||
+       delta.sequenceDelta!==((row.right as {sequence:number}).sequence-(row.left as {sequence:number}).sequence))return false;
    }
    totalEffects+=(effects.left?.observedDeferred.length??0)+(effects.right?.observedDeferred.length??0);
    if(totalEffects>4096)return false;
