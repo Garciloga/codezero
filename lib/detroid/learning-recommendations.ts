@@ -125,7 +125,14 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
-      !coverage.competencies.every(row => ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state)))
+      !coverage.competencies.every(row =>
+        ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state) &&
+        (row.state !== 'sufficient' ||
+          (row.validatedLevel !== null && row.validatedLevel >= 3 &&
+           Number.isSafeInteger(row.independentCaseCount) && row.independentCaseCount >= 3)) &&
+        (row.belowTargetOnReviewedEvidence !== true ||
+          (row.state === 'sufficient' && row.requiredLevel !== null &&
+           row.validatedLevel < row.requiredLevel))))
     throw Error('INVALID_COVERAGE_SNAPSHOT');
   const goalByKey = new Map<CompetencyKey, number>();
   for (const goal of goals) {
