@@ -212,3 +212,15 @@ test('D: invalid, duplicate or contradictory deferred hints fail closed',()=>{
  assert.throws(()=>recommend({deferredActivityIds:['x'],priorityActivityIds:['x']}),
   /INVALID_RECOMMENDATION_INPUT/);
 });
+
+test('D: noncanonical coverage keys and fabricated catalog identifiers fail closed',()=>{
+ const broken=[{...rows[0],key:'fictional_seniority_skill'},...rows.slice(1)];
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:broken}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+ const catalog={...fixture().catalog,items:[item(123)]};
+ assert.throws(()=>recommend({catalog}),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('D: numeric hint identifiers cannot be silently coerced into catalog keys',()=>{
+ assert.throws(()=>recommend({priorityActivityIds:[123]}),/INVALID_RECOMMENDATION_INPUT/);
+ assert.throws(()=>recommend({deferredActivityIds:[123]}),/INVALID_RECOMMENDATION_INPUT/);
+});
