@@ -7,6 +7,7 @@ const viewer={actorUserId:'u1',subjectUserId:'u1',organizationId:'org-a',
   canInspectOwnDevelopment:true};
 const row=(key)=>({key,name:COMPETENCIES[key],canonicalValidatedLevel:key==='diagnosis'?3:null,
   requiredLevel:key==='diagnosis'?4:null,independentCaseCount:key==='diagnosis'?3:0,
+  lastReviewedAt:key==='diagnosis'?'2026-10-27T04:59:00.000Z':null,
   canonicalEvidence:key==='diagnosis'?[{evidenceId:'e1'},{evidenceId:'e2'},{evidenceId:'e3'}]:[],
   detroid:{pendingReview:key==='planning'?1:0,contributesToValidatedLevel:false}});
 const step=(id,competencies=['planning'],patch={})=>({
@@ -222,5 +223,23 @@ test('G25: duplicate and blank passport evidence identifiers cannot inflate the 
  row.canonicalEvidence=[{evidenceId:'same'},{evidenceId:'same'},{evidenceId:'unique'}];
  assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
  row.canonicalEvidence=[{evidenceId:'e1'},{evidenceId:' '},{evidenceId:'e3'}];
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
+});
+
+test('G26: private what-if scope rejects coerced permission and forged action flags',()=>{
+ const f=fixture();
+ f.viewer.canInspectOwnDevelopment='true';
+ assert.throws(()=>simulateCompetencyDevelopment(f),/FORBIDDEN/);
+ f.viewer.canInspectOwnDevelopment=true;
+ f.academy.nextSteps[0].requiresUserAction='true';
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_ACADEMY_STEP/);
+});
+test('G27: canonical level three requires documented human review before measuring a gap',()=>{
+ const f=fixture(),row=f.passport.competencies.find(x=>x.key==='diagnosis');
+ row.lastReviewedAt=null;
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
+ row.lastReviewedAt='2027-01-01T00:00:00.000Z';
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
+ row.lastReviewedAt='2026-10-27T04:59:00.000Z';row.independentCaseCount=2;
  assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
 });
