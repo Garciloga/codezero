@@ -16,6 +16,7 @@ import {CHAPTER_14_TRANSLATIONS} from './chapter-14.ts';
 import {CHAPTER_15_TRANSLATIONS} from './chapter-15.ts';
 import {CHAPTER_16_TRANSLATIONS} from './chapter-16.ts';
 import {CHAPTER_17_TRANSLATIONS} from './chapter-17.ts';
+import {CHAPTER_18_TRANSLATIONS} from './chapter-18.ts';
 
 export const DETROID_DRAFT_TRANSLATIONS: readonly DetroidTranslationPack[] = [
   ...CHAPTER_02_TRANSLATIONS,...CHAPTER_03_TRANSLATIONS,...CHAPTER_04_TRANSLATIONS,
@@ -31,4 +32,5 @@ export const DETROID_DRAFT_TRANSLATIONS: readonly DetroidTranslationPack[] = [
   ...CHAPTER_15_TRANSLATIONS,
   ...CHAPTER_16_TRANSLATIONS,
   ...CHAPTER_17_TRANSLATIONS,
+  ...CHAPTER_18_TRANSLATIONS,
 ];
