@@ -71,7 +71,7 @@ export function simulateCompetencyDevelopment(input:{
 }):PrivateCompetencyTwin{
  const {viewer,passport,academy,scenarios}=input,now=input.now??new Date();
  if(!viewer?.actorUserId?.trim()||viewer.actorUserId!==viewer.subjectUserId||
-   !viewer.canInspectOwnDevelopment||!viewer.subjectUserId?.trim()||
+   viewer.canInspectOwnDevelopment!==true||!viewer.subjectUserId?.trim()||
    (viewer.organizationId!==null&&!viewer.organizationId?.trim()))
    throw Error('FORBIDDEN');
  if(!Number.isFinite(now.getTime()))throw Error('INVALID_TWIN_TIME');
@@ -97,7 +97,10 @@ export function simulateCompetencyDevelopment(input:{
    if(!row||!Object.hasOwn(COMPETENCIES,row.key)||byKey.has(row.key)||
       row.name!==COMPETENCIES[row.key]||
       (row.canonicalValidatedLevel!==null&&(!Number.isInteger(row.canonicalValidatedLevel)||
-        row.canonicalValidatedLevel<1||row.canonicalValidatedLevel>4))||
+        row.canonicalValidatedLevel<1||row.canonicalValidatedLevel>4||
+        (row.canonicalValidatedLevel>=3&&
+          (row.independentCaseCount<3||!timestamp(row.lastReviewedAt)||
+           Date.parse(row.lastReviewedAt)>Date.parse(passport.generatedFrom)))))||
       (row.requiredLevel!==null&&(!Number.isInteger(row.requiredLevel)||
         row.requiredLevel<0||row.requiredLevel>4))||
       !Number.isSafeInteger(row.independentCaseCount)||row.independentCaseCount<0||
@@ -136,7 +139,7 @@ export function simulateCompetencyDevelopment(input:{
       !Array.isArray(step.competencies)||!step.competencies.length||
       new Set(step.competencies).size!==step.competencies.length||
       step.competencies.some(key=>!byKey.has(key))||
-      !step.requiresUserAction||step.assignsActivity!==false||
+      step.requiresUserAction!==true||step.assignsActivity!==false||
       step.enrollsUser!==false||step.awardsCompetency!==false||
       step.approvesReview!==false||
       !fresh(step.provenance?.catalogCheckedAt,now)||
