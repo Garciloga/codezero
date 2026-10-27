@@ -10,9 +10,11 @@ function member(n){
    context:{kind:'organization',id:'org-1'},contractVersion:1,
    readAt:AT,profileVersion:1,
    competencies:KEYS.map(key=>({
-     key,validatedLevel:key==='diagnosis'&&n<6?3:null,
+     key,name:COMPETENCIES[key],validatedLevel:key==='diagnosis'&&n<6?3:null,
      independentCaseCount:key==='diagnosis'&&n<6?3:0,
      evidenceCount:key==='diagnosis'&&n<6?3:0,
+     sourceRefs:key==='diagnosis'&&n<6?['a-'+n,'b-'+n,'c-'+n]:[],
+     lastReviewedAt:key==='diagnosis'&&n<6?'2026-10-27T04:00:00.000Z':null,
    })),
  }};
 }
@@ -39,6 +41,9 @@ test('G-cohort-2: 1-4 observed sources and their complements are suppressed',()=
    const row=f.snapshot.members[n].view.competencies.find(x=>x.key==='diagnosis');
    row.validatedLevel=n<2?3:null;
    row.independentCaseCount=n<2?3:0;
+   row.evidenceCount=n<2?3:0;
+   row.sourceRefs=n<2?['a-'+n,'b-'+n,'c-'+n]:[];
+   row.lastReviewedAt=n<2?'2026-10-27T04:00:00.000Z':null;
  }
  const x=run(f).baseline.find(c=>c.competency==='diagnosis');
  assert.equal(x.privacy,'suppressed_small_cell');
@@ -50,6 +55,9 @@ test('G-cohort-3: 9 of 12 covered also suppressed to protect small complement',(
  for(let n=0;n<12;n++){
    const r=f.snapshot.members[n].view.competencies.find(x=>x.key==='diagnosis');
    r.validatedLevel=n<9?3:null;r.independentCaseCount=n<9?3:0;
+   r.evidenceCount=n<9?3:0;
+   r.sourceRefs=n<9?['a-'+n,'b-'+n,'c-'+n]:[];
+   r.lastReviewedAt=n<9?'2026-10-27T04:00:00.000Z':null;
  }
  const x=run(f).baseline.find(c=>c.competency==='diagnosis');
  assert.equal(x.privacy,'suppressed_small_cell');
@@ -152,4 +160,36 @@ test('G-cohort-16: guided or automatically validated level 2 is not human-demons
  const cell=run(f).baseline.find(c=>c.competency==='diagnosis');
  assert.equal(cell.observedReviewedCoverage,null);
  assert.equal(cell.privacy,'suppressed_small_cell');
+});
+
+test('G-cohort-17: inconsistent ledger counts cannot inflate reviewed coverage',()=>{
+ const f=fixture(),row=f.snapshot.members[0].view.competencies.find(x=>x.key==='diagnosis');
+ row.evidenceCount=4;
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+ row.evidenceCount=3;row.independentCaseCount=4;
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+});
+test('G-cohort-18: duplicate or blank references fail closed',()=>{
+ const f=fixture(),row=f.snapshot.members[0].view.competencies.find(x=>x.key==='diagnosis');
+ row.sourceRefs=['a','a','c'];
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+ row.sourceRefs=['a',' ','c'];
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+});
+test('G-cohort-19: missing human review timestamp cannot claim independently demonstrated level 3',()=>{
+ const f=fixture(),row=f.snapshot.members[0].view.competencies.find(x=>x.key==='diagnosis');
+ row.lastReviewedAt=null;
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+});
+test('G-cohort-20: future review timestamp and wrong competency name fail closed',()=>{
+ const f=fixture(),row=f.snapshot.members[0].view.competencies.find(x=>x.key==='diagnosis');
+ row.lastReviewedAt='2027-01-01T00:00:00.000Z';
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+ row.lastReviewedAt='2026-10-27T04:00:00.000Z';row.name='invented';
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+});
+test('G-cohort-21: canonical level three requires at least three independent cases',()=>{
+ const f=fixture(),row=f.snapshot.members[0].view.competencies.find(x=>x.key==='diagnosis');
+ row.independentCaseCount=2;
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
 });
