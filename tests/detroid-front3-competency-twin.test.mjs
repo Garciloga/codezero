@@ -184,3 +184,17 @@ test('G20: invalid clock, too many scenarios and nonexistent path fail closed',(
  f.scenarios=[{id:'bad',activityIds:['never-authorized']}];
  assert.throws(()=>simulateCompetencyDevelopment(f),/UNAUTHORIZED_TWIN_SCENARIO/);
 });
+
+test('G21: personal twin refuses mixed-time academic and passport evidence',()=>{
+ const f=fixture();f.academy.nextSteps[0].provenance={
+   ...f.academy.nextSteps[0].provenance,
+   coverageReadAt:'2026-10-27T04:59:59.000Z'};
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_ACADEMY_STEP/);
+});
+test('G22: personal twin refuses forged catalog and history read barriers',()=>{
+ const f=fixture();
+ f.academy.nextSteps[0].provenance={
+   ...f.academy.nextSteps[0].provenance,
+   historyCheckedAt:'2026-10-27T04:59:59.000Z'};
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_ACADEMY_STEP/);
+});
