@@ -932,3 +932,53 @@ El archivo \`enterprise-public.test.mjs\` histórico de bloque 14 fue ejecutado 
 El adaptador autenticado debe invalidar cachés y permisos por persona/organización antes de construir la vista. La lista de estados solo mantiene coherencia de presentación, **no sustituye autenticación, autorización ni supresión empresarial en el servidor**.
 
 Para integración: ejecutar \`node --experimental-strip-types --test app/components/detroid/experience/public-view-projections.test.mjs app/components/detroid/experience/public-view-kind.test.mjs\` junto con las pruebas completas y el build. Revisar \`unknown\`/getter hostil y cambios de ámbito durante carga de comparaciones, competencias y agregados. **Progreso global Detroid: 27% de referencia**, sin incremento sin QA integral.
+
+
+## Bloque 21 · Matriz conjunta ejecutada, revocación por estados propios y rutas ready válidas (27/10/2026)
+
+**Rama y alcance:** `feat/detroid-chat-05-experiencia`, originada en `fd8be3ca651be71040e143ce688a525cc404cf45`; exclusivamente `app/components/detroid/experience/**` y esta bitácora. El PR principal #262 en `detroid` permanece DRAFT y no fue editado ni fusionado. No hay despliegue, cambios en `main`, Stripe ni Supabase remoto. **Nombre público Prisma, interno Detroid**.
+
+### Desarrollo y hallazgo
+
+- **Ejecutada por primera vez la matriz pendiente `public-view-projections.test.mjs`** de los tres proyectores `publicExperienceView`, `redactCompetencyView` y `publicEnterpriseView`: 8 PASS, 0 FAIL. Las ocho regresiones cubren lectura malformada, estado desconocido, revocación, errores de getter, descarte de datos históricos y ausencia de mutaciones.
+- Se detectó un detalle en `public-view-kind.ts`: un objeto con `kind` **heredado** desde su cadena de prototipos se consideraba estado permitido, aunque una lectura de presentación autorizada debe contener su propio campo explícito. **Corregido** con `Object.getPrototypeOf(view)===Object.prototype` y `Object.hasOwn(view,'kind')`. Se mantienen objetos ordinarios inmutables; valores heredados, instancias inesperadas, prototipos nulos y `Proxy` que lanzan al inspeccionar el prototipo dan `denied`.
+- **`public-view-kind.test.mjs` ampliado** de 8 a 11 pruebas: no admite estados heredados `loading/ready/denied`, tampoco instancias de clase, objetos de prototipo nulo ni trampas de prototipo, y sí conserva estados ordinarios congelados. Todas las 11 pruebas se ejecutaron.
+- **Nuevo `public-view-ready.test.mjs`** con **10 regresiones de éxito y denegación realistas**: lectura de recorrido autorizado sin decisiones todavía, minimización de campos privados extra, rechazo de ruta alterada, lectura canónica individual de competencias con redacción de `sourceRefs`, contexto corporativo de competencias, evidencia corrupta, un agregado empresarial autorizado con recuento de asignaciones 1–4 suprimido, no-mutación y rechazo por umbral de privacidad inválido. Son fixtures sintéticos y **NO se atribuye a ellos autorización real ni RLS**.
+
+### Evidencia ejecutada desde fuentes idénticas a GitHub
+
+Se reconstruyeron los archivos exactos en `/mnt/data/detroid_front5_block21/app/components/detroid/experience/`; se verificaron por `git hash-object`. Node v22.16.0, TypeScript v5.8.3:
+
+```bash
+node --experimental-strip-types --test \
+  app/components/detroid/experience/*.test.mjs
+# Ejecutado en el directorio local de bloque 21,
+# donde *.test.mjs comprende siete archivos de pruebas focales.
+
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions \
+  public-view-kind.ts enterprise-public.ts journey-input-guards.ts causal-effect-id.ts
+```
+
+**Resultado: 68/68 PASS; 0 FAIL; typecheck focal PASS.** El desglose: `public-view-projections.test.mjs` (8); `public-view-kind.test.mjs` (11); `public-view-ready.test.mjs` (10); `enterprise-public.test.mjs` (10); `enterprise-public-status.test.mjs` (5); `causal-effect-id.test.mjs` (12); `journey-input-guards.test.mjs` (12). No se preparó un checkout completo del repositorio ni se ejecutaron todos los `*.test.mjs` del Frente 5.
+
+Hashes locales **iguales** a GitHub:
+- `public-view-kind.ts`: `6f687bbcf58e65e4ff74c8f79b1588d3e1a76860`.
+- `public-view-kind.test.mjs`: `2a66ff587a3bd8d975d9cd1c920cc0bcdbfa8e12`.
+- `public-view-projections.test.mjs`: `86a8ea8ca9edaf656f354f2c13174bc17b194f65`.
+- `public-view-ready.test.mjs`: `93966ce633bf0da01e7c3776b192693430cdaea1`.
+- `public-experience.ts`: `8c98f3c637fd4376241e6846194d2a130f3f8a0c`.
+- `competency-public.ts`: `6c1b170e04d38bf2165304468e5db1e035a8ce7e`.
+- `competency-projection.ts`: `bcece698c798e6ab8e24f3c0af2264977c155a60`.
+- `enterprise-public.ts`: `f335f35263dba974218475bfa6c3d287a59d727b`.
+- `journey-input-guards.ts`: `c4d7257c232de0428ff90840440ec38776a04b5d`.
+- Las pruebas empresariales y de validación de entrada conservan sus SHA documentados en los bloques 14, 16 y 20.
+
+### Estado y límites para el Frente 6
+
+La protección `publicViewKind` es **defensa visual**, no autorización. Requiere que los adaptadores de servidor entreguen objetos planos con un estado propio; cualquier instancia de clase o retorno con prototipo personalizado debe convertirse a DTO ordinario **en la capa de servidor autenticada** antes de usar la proyección.
+
+**Pendientes, NO RUN:** `engine-to-ui.test.mjs` sobre el motor real; QA SSR/RSC con Next, `npm run typecheck`/`npm run build` completos; políticas de propiedad de intentos, Supabase Auth/RLS multiempresa, permisos por rol, Playwright PC/Android, APK y suite completa de las seis ramas reconciliadas. No afirmar certificación global. El porcentaje Detroid continúa **27% referencia**, sin incremento justificado por pruebas focales.
+
+**Entrega al Frente 6:** incluir este bloque con los anteriores; ejecutar las suites de motor, composición, privacidad y acceso sobre el checkout íntegro antes de considerar cualquier fusión del PR #262.
