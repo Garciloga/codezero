@@ -24,19 +24,19 @@ function exhaustive(scenario){
  }
  visit([]);return finished;
 }
-test('eight editorial stages, 24 chapters: 1 sandbox, 21 unpublished candidates and 2 editorial-only',()=>{
+test('eight editorial stages, 24 chapters: 1 sandbox, 23 unpublished candidates and 0 editorial-only',()=>{
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.chapterNumber),Array.from({length:24},(_,i)=>i+1));
  for(const batch of [
   DETROID_BATCH_01_SCENARIOS,DETROID_BATCH_02_SCENARIOS,DETROID_BATCH_03_SCENARIOS,
   DETROID_BATCH_04_SCENARIOS,DETROID_BATCH_05_SCENARIOS,DETROID_BATCH_06_SCENARIOS
  ])assert.equal(batch.length,3);
- assert.equal(DETROID_AUTHORED_SCENARIOS.length,22);
- assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,22);
+ assert.equal(DETROID_AUTHORED_SCENARIOS.length,24);
+ assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,24);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,21);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,2);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,23);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,0);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(16,19).map(x=>x.scenarioId),DETROID_BATCH_06_SCENARIOS.map(x=>x.id));
 });
 const routesExpected=[1128,2928,1464];
