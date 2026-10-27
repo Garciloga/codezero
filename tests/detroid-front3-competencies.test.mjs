@@ -101,3 +101,33 @@ test('C: no cross-org, cross-user or stale-revocation projection',()=>{
  for(const bad of [{...SCOPE,userId:'other'},{...SCOPE,organizationId:'other'},{...SCOPE,canRead:false}])
   assert.throws(()=>diagnoseCompetencyCoverage(view,links,bad),/FORBIDDEN/);
 });
+
+test('B: academic review timestamp preserves microseconds in provenance',()=>{
+ const rows=signals(),at='2026-10-26T19:00:00.123456Z';
+ const links=reviewedCompetencyLinks(rows,[review(rows[0],{reviewedAt:at})],SCOPE,NOW);
+ assert.equal(links[0].reviewedAt,at);
+ assert.equal(links[0].reviewState,'reviewed_for_consideration');
+});
+test('C: pending existing academic submission does not become no evidence or score',()=>{
+ const evidence=[{id:'submission-1',user_id:'u1',organization_id:null,
+  activity_key:'detroid-cs-am-renewal-adoption',independent_key:'case-1',kind:'deliverable',
+  competency_scores:{planning:3},assistance:'guided',review_source:'self',
+  observed_at:'2026-10-25T14:00:00.000Z',critical_errors:[]}];
+ const view=canonicalCompetencyView(evidence,SCOPE,null,NOW);
+ const status=diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(r=>r.key==='planning');
+ assert.equal(status.state,'pending_review');
+ assert.equal(status.validatedLevel,null);
+ assert.equal(status.belowTargetOnReviewedEvidence,null);
+});
+test('C: one canonical human-reviewed case is incomplete, not failed',()=>{
+ const evidence=[{id:'case-1',user_id:'u1',organization_id:null,
+  activity_key:'approved-training',independent_key:'family-1',kind:'exercise',
+  competency_scores:{planning:2},assistance:'guided',review_source:'manager',
+  observed_at:'2026-10-25T14:00:00.000Z',critical_errors:[]}];
+ const view=canonicalCompetencyView(evidence,SCOPE,null,NOW);
+ const row=diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(r=>r.key==='planning');
+ assert.equal(row.state,'incomplete');
+ assert.equal(row.canonicalEvidenceCount,1);
+ assert.equal(row.validatedLevel,null);
+ assert.equal(row.belowTargetOnReviewedEvidence,null);
+});
