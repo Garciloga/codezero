@@ -140,3 +140,14 @@ test('D/E: human-review correction without canRevise remains withheld, not a rev
  assert.equal(out.nextSteps.some(s=>s.activityId==='a00'),false);
  assert.equal(out.withheldForHumanReview,1);
 });
+
+test('D/E: active learning can resume after canonical target is achieved elsewhere',()=>{
+ const x=input();
+ x.coverage.competencies=x.coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,requiredLevel:3,belowTargetOnReviewedEvidence:false}:row);
+ const out=planAdaptiveAcademy(x);
+ assert.deepEqual(out.nextSteps.map(step=>[step.activityId,step.action]),
+  [['z-resume','resume']]);
+ assert.deepEqual(out.nextSteps[0].reasonCodes,['goal_reinforcement']);
+ assert.equal(out.nextSteps[0].awardsCompetency,false);
+});
