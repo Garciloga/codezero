@@ -6,7 +6,7 @@
   "repository": "Garciloga/codezero",
   "source": {
     "branch": "feat/detroid-chat-01-motor",
-    "commit": "6c8a363f94fbf1f8e49c3aba451bfc3ce8d3ec65"
+    "commit": "4764b095555c226989ca91105fb8a46c47d46f21"
   },
   "destination": {
     "branch": "feat/detroid-chat-06-integracion",
@@ -17,10 +17,10 @@
     "commit": "fd8be3ca651be71040e143ce688a525cc404cf45"
   },
   "proof": {
-    "method": "GitHub recursive git trees; SHA-1 blob equality; 3 trees not truncated",
-    "changed": 29,
+    "method": "Non-truncated GitHub recursive tree blobs at pinned source/base/destination SHAs",
+    "changed": 34,
     "same": 20,
-    "missing": 5,
+    "missing": 10,
     "divergent": 4,
     "CI": "NOT_VERIFIED",
     "runtime": "NOT_VERIFIED",
@@ -29,8 +29,14 @@
   },
   "missing": [
     {
+      "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
+      "from": "0c73e027f8b8c44383ca5e34f963b54098958a84",
+      "action": "PRESERVE_AS_PROVENANCE_ONLY",
+      "reason": "This frozen manifest is not a source artifact for runtime integration."
+    },
+    {
       "path": "docs/detroid/chat-workstreams/01-motor.md",
-      "from": "810a8c8ce3335c55fad77d33d9f7fb3584b10e8a",
+      "from": "8572b203cf3ff89b06b3f58c9e24c5ca44025b78",
       "action": "COPY_AS_REPORT",
       "reason": "Handoff provenance and original tests"
     },
@@ -39,6 +45,18 @@
       "from": "1ecf2eca532b53049bc8d176b1754f6d9265b395",
       "action": "IMPORT_AFTER_REVIEW",
       "reason": "Owner-only private exploration authorization, no HTTP endpoints"
+    },
+    {
+      "path": "lib/detroid/private-read-services.ts",
+      "from": "c39fa3a84726259f73269328b22367ebd6f168d4",
+      "action": "IMPORT_WITH_PRIVACY_REVIEW",
+      "reason": "One server-only facade exposes redacted comparison DTO, authorized causal audit, owner-only exploration. No HTTP route."
+    },
+    {
+      "path": "scripts/detroid-front1-handoff-check.mjs",
+      "from": "29e51ee1a06b92fe9b05faab4c84b9236dad9585",
+      "action": "OPTIONAL_DEVELOPER_GATE",
+      "reason": "Read-only SHA preflight for integration; do not ship to public runtime."
     },
     {
       "path": "tests/detroid-comparison-final-access.test.mjs",
@@ -53,40 +71,52 @@
       "reason": "Privacy and revision checks for private exploration"
     },
     {
+      "path": "tests/detroid-front1-handoff-check.test.mjs",
+      "from": "fefa941baebee7058360ddd914cc69a1b19a423e",
+      "action": "OPTIONAL_DEVELOPER_GATE_TEST",
+      "reason": "Offline synthetic-git QA for companion gate."
+    },
+    {
       "path": "tests/detroid-private-boundary-matrix.test.mjs",
       "from": "c24bbde260e60de2c6b75aee474f365a948ea178",
       "action": "IMPORT_AFTER_REVIEW",
       "reason": "Shared three-service strict auth guard"
+    },
+    {
+      "path": "tests/detroid-private-read-services.test.mjs",
+      "from": "a968c43b5d7379586a496bd3c35f32602ca80a62",
+      "action": "IMPORT_WITH_READ_FACADE",
+      "reason": "Regress missing policy, redaction, cross-tenant isolation, concurrency and stale revisions."
     }
   ],
   "different": [
     {
       "path": "lib/detroid/causal-audit-service.ts",
       "from": "620c0906fb168acc89f6fa87ae071d91345a1bc6",
-      "destination": "c6615b232905bc847c8dc567ff58f2db6b96b412",
       "action": "APPLY_STRICT_ACTOR_FIX",
-      "reason": "Destination accepts truthy actor.active, source enforces ===true"
+      "reason": "Destination accepts truthy actor.active, source enforces ===true",
+      "destination": "c6615b232905bc847c8dc567ff58f2db6b96b412"
     },
     {
       "path": "lib/detroid/saved-comparison-service.ts",
       "from": "1f1e3b7288df75de3aad9df699211f7fab7961d4",
-      "destination": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126",
       "action": "APPLY_FINAL_ACCESS_RECHECK",
-      "reason": "Destination lacks post-policy permission recheck on both attempts"
+      "reason": "Destination lacks post-policy permission recheck on both attempts",
+      "destination": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126"
     },
     {
       "path": "tests/detroid-comparison-policy-hardening.test.mjs",
       "from": "ef0b32c65a9bef98737c66cfb17db56628d8258a",
-      "destination": "c58b6ac29f0a8df19b5217f06507f1393071bb38",
       "action": "REPLACE_BROKEN_FIXTURE_AFTER_DIFF",
-      "reason": "Destination uses invalid stub Scenario; source runs FIRST_CHAPTER and validates real metrics"
+      "reason": "Destination uses invalid stub Scenario; source runs FIRST_CHAPTER and validates real metrics",
+      "destination": "c58b6ac29f0a8df19b5217f06507f1393071bb38"
     },
     {
       "path": "tests/detroid-integration-contracts.test.mjs",
       "from": "58fafa72354e39a08963572ad631aa636d98c265",
-      "destination": "bffd3cfce0d85170f232bcbd06804d934056a6c7",
       "action": "PRESERVE_DESTINATION; IMPORT_FRONT1_UNDER_DISTINCT_PATH_IF_NEEDED",
-      "reason": "Destination adds extensive cross-front contract tests; blindly replacing destroys those"
+      "reason": "Destination adds extensive cross-front contract tests; blindly replacing destroys those",
+      "destination": "bffd3cfce0d85170f232bcbd06804d934056a6c7"
     }
   ],
   "unchanged": [
