@@ -51,6 +51,9 @@ export function diagnoseCompetencyCoverage(
       (!Number.isInteger(row.requiredLevel)||
        row.requiredLevel<0||row.requiredLevel>4))||
     !['sufficient','insufficient','pending_review'].includes(row.coverageState)||
+    (row.validatedLevel===null
+      ? row.coverageState==='sufficient'
+      : row.coverageState!=='sufficient')||
     !Array.isArray(row.sourceRefs)||
     row.sourceRefs.some(ref=>typeof ref!=='string'||!ref.trim())||
     new Set(row.sourceRefs).size!==row.sourceRefs.length||
