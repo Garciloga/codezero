@@ -2420,3 +2420,18 @@ Sin ese cableado, el contrato queda documentado y probado pero **inactivo**.
 Suites 01–18 + engine: **PASS**. Typecheck: **BLOCKED** (sin `node_modules`).
 **Editorial: 84%** (se elimina la categoría de «resultado imposible» a nivel de contrato; queda
 pendiente su activación, la revisión lingüística y la revisión editorial humana). Global: **27%**.
+
+## Bloque 2026-10-27 (5) — densidad de consecuencias diferidas
+
+Auditoría: capítulos 02–24 tienen 3–5 efectos `later`, salvo **cap. 10 con 1/29**. Se añaden tres
+(SHA `4bb06cb886bbf84ba060251746f32849e1fb426c`), sin tocar `evidence` para no invalidar los umbrales de `ending-gates.ts`:
+
+| Opción | Efecto diferido | Razón |
+| --- | --- | --- |
+| `data-mapping.progressive` | en `test-lab`: riesgo +8, capacidad −6 | Registros ambiguos conciliados después reaparecen (el duplicado del ensayo) |
+| `integration.adapter` | en `failure`: capacidad −7, riesgo +6 | Deuda de sincronización manual |
+| `architecture.rings` | en `failure`: riesgo −6, confianza +4 | La observabilidad invertida permite contener |
+
+Nueva aserción en `batch-14`: todo capítulo candidato tiene ≥3 consecuencias diferidas (falla sobre
+el contenido previo: «has 1»). Versión del escenario se mantiene en 1 (nunca servido). Los paquetes de
+traducción no cambian (no se alteró texto). Suites 01–18 + engine: **PASS**. Editorial: **85%**. Global: **27%**.
