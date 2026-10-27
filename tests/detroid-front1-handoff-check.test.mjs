@@ -49,12 +49,12 @@ test('clean local Git trees give review-only status, never a merge or certificat
  assert.equal(r.certified,false);assert.equal(r.readyForPr262,false);assert.equal(r.canMerge,false);
  assert.equal(r.tests,'NOT_RUN');assert.equal(r.build,'NOT_RUN');
 }));
-test('advancing source HEAD with unrelated files does not hide or reclassify tracked SHAs',()=>withRepo(({dir,manifest})=>{
+test('advancing source HEAD with unlisted paths fails closed even when frozen blobs match',()=>withRepo(({dir,manifest})=>{
  shell(dir,'switch','-q','feat/detroid-chat-01-motor');put(dir,'scripts/new-handoff-check.mjs','// unrelated');
  shell(dir,'add','.');shell(dir,'commit','-qm','new checker');
  const r=inspectLocalHandoff(manifest,dir);
- assert.equal(r.status,'REVIEW_REQUIRED');
- assert.ok(r.notes.some(x=>x.code==='SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF'));
+ assert.equal(r.status,'BLOCKED');
+ assert.ok(r.issues.some(x=>x.code==='SOURCE_UNREVIEWED_CHANGE'&&x.path==='scripts/new-handoff-check.mjs'));
  assert.equal(r.verifiedBlobClaims,3);
 }));
 test('any destination HEAD drift aborts even if all tracked blobs stay identical',()=>withRepo(({dir,manifest})=>{
@@ -77,7 +77,7 @@ test('source tracked content drift is blocked even if a new source commit exists
  shell(dir,'switch','-q','feat/detroid-chat-01-motor');
  put(dir,'src/missing.ts','unauthorized modification');shell(dir,'add','.');shell(dir,'commit','-qm','edited expected source');
  const r=inspectLocalHandoff(manifest,dir);
- assert.ok(r.issues.some(x=>x.code==='BLOB_DRIFT'&&x.path==='src/missing.ts'));
+ assert.ok(r.issues.some(x=>x.code==='SOURCE_UNREVIEWED_CHANGE'&&x.path==='src/missing.ts'));
 }));
 test('re-pointed base ref is blocked even when changed-file inventory is the same',()=>withRepo(({dir,manifest})=>{
  shell(dir,'switch','-q','detroid');put(dir,'BASE.md','base drift');shell(dir,'add','.');shell(dir,'commit','-qm','new detroid head');
@@ -116,4 +116,52 @@ test('CLI fails closed (exit 2) when HEAD changed or required refs are missing',
  shell(dir,'switch','-q','detroid');shell(dir,'branch','-D','feat/detroid-chat-06-integracion');
  out=spawnSync(process.execPath,[executable,'--repo',dir,'--manifest','handoff.json'],{encoding:'utf8'});
  assert.equal(out.status,2);assert.equal(JSON.parse(out.stdout).status,'BLOCKED');
+}));
+
+test('allowlisted handoff documentation and exact gate paths can advance without becoming deliverables',()=>withRepo(({dir,manifest})=>{
+ shell(dir,'switch','-q','feat/detroid-chat-01-motor');
+ put(dir,'docs/detroid/chat-workstreams/01-motor.md','new handoff notes');
+ put(dir,'scripts/detroid-front1-handoff-check.mjs','updated verification tool');
+ shell(dir,'add','docs/detroid/chat-workstreams/01-motor.md','scripts/detroid-front1-handoff-check.mjs');shell(dir,'commit','-qm','allowed post-freeze non-delivery updates');
+ const r=inspectLocalHandoff(manifest,dir);
+ assert.equal(r.status,'REVIEW_REQUIRED');
+ assert.equal(r.verifiedBlobClaims,3);
+ assert.ok(r.notes.some(x=>x.code==='SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF'));
+ assert.equal(r.canMerge,false);
+}));
+test('report-only changes after freeze do not silently change the frozen report SHA',()=>withRepo(({dir,manifest})=>{
+ shell(dir,'switch','-q','feat/detroid-chat-01-motor');
+ // No report in the pinned bundle: allowed documentation is not a substitute for copied metadata.
+ put(dir,'docs/detroid/chat-workstreams/01-motor.md','newer report notes');
+ shell(dir,'add','docs/detroid/chat-workstreams/01-motor.md');shell(dir,'commit','-qm','more handoff notes');
+ const result=inspectLocalHandoff(manifest,dir);
+ assert.equal(result.status,'REVIEW_REQUIRED');
+ assert.equal(result.verifiedBlobClaims,3);
+}));
+test('rewriting the source branch history after pinning is blocked, even for documentation',()=>withRepo(({dir,manifest,base})=>{
+ shell(dir,'switch','-q','detroid');
+ shell(dir,'switch','-qc','unrelated-rewrite');
+ put(dir,'docs/detroid/chat-workstreams/01-motor.md','new report on separate history');
+ shell(dir,'add','.');shell(dir,'commit','-qm','unrelated tree');
+ const rewritten=shell(dir,'rev-parse','HEAD');
+ shell(dir,'branch','-f','feat/detroid-chat-01-motor',rewritten);
+ const r=inspectLocalHandoff(manifest,dir);
+ assert.equal(r.status,'BLOCKED');
+ assert.ok(r.issues.some(x=>x.code==='SOURCE_HISTORY_NOT_VERIFIED'));
+}));
+test('moving source without a verified delta is blocked in the pure inspector',()=>withRepo(({dir,manifest})=>{
+ const altered=inspectHandoff(manifest,{sourceTree:tree(dir,manifest.source.commit),
+  destinationTree:tree(dir,manifest.destination.commit),sourceHead:'b'.repeat(40),
+  destinationHead:manifest.destination.commit,baseHead:manifest.base.commit,
+  sourceMergeBase:manifest.base.commit,destinationMergeBase:manifest.base.commit});
+ assert.equal(altered.status,'BLOCKED');
+ assert.ok(altered.issues.some(x=>x.code==='SOURCE_DELTA_UNVERIFIED'));
+ assert.ok(altered.issues.some(x=>x.code==='SOURCE_HISTORY_NOT_VERIFIED'));
+}));
+test('CLI exit code 2 if unlisted source change is committed after pinning',()=>withRepo(({dir})=>{
+ shell(dir,'switch','-q','feat/detroid-chat-01-motor');
+ put(dir,'lib/detroid/sudden-change.ts','unexpected source');shell(dir,'add','.');shell(dir,'commit','-qm','untracked change');
+ const out=spawnSync(process.execPath,[executable,'--repo',dir,'--manifest','handoff.json'],{encoding:'utf8'});
+ assert.equal(out.status,2,out.stderr);
+ assert.ok(JSON.parse(out.stdout).issues.some(x=>x.code==='SOURCE_UNREVIEWED_CHANGE'));
 }));
