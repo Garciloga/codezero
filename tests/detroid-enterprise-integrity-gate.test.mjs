@@ -20,7 +20,7 @@ function fixture(){
    {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1',scenarioVersion:1,at:'2026-10-27T20:25:00.000Z'}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
  audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:30:00.000Z'},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T20:40:00.000Z'}],
- submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
+ submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',kind:'analysis',body:'A fictional explanation of the decision with supporting context.',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
  return {editorial,assignment,evaluation};
 }
 const errors=x=>verifyCorporateIntegrity(x).failures;
