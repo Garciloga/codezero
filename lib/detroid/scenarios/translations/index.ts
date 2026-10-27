@@ -5,8 +5,10 @@ import {CHAPTER_03_TRANSLATIONS} from './chapter-03.ts';
 import {CHAPTER_04_TRANSLATIONS} from './chapter-04.ts';
 import {CHAPTER_05_TRANSLATIONS} from './chapter-05.ts';
 import {CHAPTER_06_TRANSLATIONS} from './chapter-06.ts';
+import {CHAPTER_07_TRANSLATIONS} from './chapter-07.ts';
 
 export const DETROID_DRAFT_TRANSLATIONS: readonly DetroidTranslationPack[] = [
   ...CHAPTER_02_TRANSLATIONS,...CHAPTER_03_TRANSLATIONS,...CHAPTER_04_TRANSLATIONS,
   ...CHAPTER_05_TRANSLATIONS,...CHAPTER_06_TRANSLATIONS,
+  ...CHAPTER_07_TRANSLATIONS,
 ];
