@@ -451,3 +451,16 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **SHA de suites bajo ejecución nueva:** A–C `98b4e673edbe8d2387a0d8176be9e835316d1078`; D `698be601250bae6eaedab13fec2c395b203a1507`; E `163fac249be0c17e5bba3c55738fe225b51f5557`; D/E `e27b2e86224bb5a5162cadd0baa310b5c8a6f6c1`; F `91d9acd98a81653060e289616ddd3b3f8ad1d4e9`.
 
 **Siguiente puerta del Frente 6:** en checkout completo realizar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build`, y QA de seguridad RLS y aislamiento multiempresa. Revalidar contraste de cohortes antes de habilitar públicamente. `main`, `detroid`, PR #262 DRAFT y producción continúan fuera de alcance. Avance global: **27% base documentada, sin cambio certificado**.
+
+
+## Bloque R · Permisos booleanos estrictos y reconciliación funcional (2026-10-27)
+
+**Hallazgo:** las guardas de `canRecommend`, `canReadPassport`, `canReadDetroidReviews` y `canRead` dependían de truthiness. Con un snapshot mal tipado podían pasar cadenas como `"true"` o el número `1`. El adaptador E también aceptaba un `requiresUserAction` truthy en una recomendación. No es prueba de una evasión de RLS: estos motores consumen snapshots autorizados construidos en servidor y siguen dependiendo de que el servidor valide credenciales y pertenencia real.
+
+**Corrección implementada solamente en Frente 3:** se exige `=== true` para los permisos en `learning-recommendations.ts`, `adaptive-academy.ts`, `passport-projection.ts`, `competency-coverage.ts`, `reviewed-competency-links.ts` y `decision-signals.ts`. E exige `rec.requiresUserAction === true`. Las variantes no booleanas lanzan `FORBIDDEN` o `STALE_RECOMMENDATIONS` y no generan propuestas privadas.
+
+**Regresión añadida:** A–C +1, D +1, E +2, F +1. Censo nuevo de tests en la rama: A–C **27**, D **41**, E **45**, D/E **15**, F **27**, G individual **25**, G cohortes **21** = **201 pruebas originales escritas**.
+
+**Ejecución aislada repetida en este bloque:** A–C **27/27 PASS**, D **41/41 PASS**, E **45/45 PASS**, F **27/27 PASS**; **140 PASS, 0 FAIL** usando código real del conector GitHub con anotaciones TypeScript eliminadas solo en memoria y un adaptador mínimo de `node:test`/`node:assert`. No son resultados de la suite nativa de Node. Para D/E **15 PASS** y gemelos **46 PASS** se conserva evidencia de ejecuciones anteriores; no se reejecutaron esas 61 en este bloque. **201/201 con alguna ejecución aislada documentada**, no CI integrado.
+
+**Limitaciones / bloqueo:** sin checkout completo debido a resolución DNS fallida del contenedor; no se pudo ejecutar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs` ni `npm run typecheck` ni `npm run build`. Tampoco se verificaron RLS, autorización multiempresa o E2E reales. No hubo despliegue, merge, migración ni CI pagado. PR #262 debe seguir DRAFT e intacto. El porcentaje global Detroid se mantiene en **27% previo no recertificado**.
