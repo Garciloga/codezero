@@ -273,3 +273,25 @@ test('E32: shuffled but chronologically valid corrections are deterministic',()=
  assert.deepEqual(first,second);
  assert.equal(first.nextSteps[0].action,'revise');
 });
+
+test('E33: a forged reason code cannot appear in the adaptive plan',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{reasonCodes:['validated_employee_skill']})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E34: absent evidence cannot claim a human-reviewed gap',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{explanation:{
+   evidenceStatus:'no_evidence',objectiveTarget:3,documentedGap:true,
+ }})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E35: duplicate source references and invalid target levels are not exported',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{evidenceRefs:['source-1','source-1']})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+ f.recommendations=[rec(item('a'),{explanation:{
+   evidenceStatus:'sufficient',objectiveTarget:9,documentedGap:false,
+ }})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
