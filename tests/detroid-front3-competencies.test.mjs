@@ -297,3 +297,32 @@ test('B: human review chronology must increase or remain equal by revision',()=>
  later.reviewedAt=first.reviewedAt;
  assert.equal(reviewedCompetencyLinks([row],[later,first],SCOPE,NOW)[0].reviewRevision,2);
 });
+
+test('B: forged simulated origin cannot enter a human-review link',()=>{
+ const signal=signals()[0];
+ for(const provenance of [
+  {...signal.provenance,sourceType:'academic_credit'},
+  {...signal.provenance,simulated:false},
+  {...signal.provenance,sourceKey:'different-candidate'},
+  null,
+ ]){
+  assert.throws(()=>reviewedCompetencyLinks([{...signal,provenance}],[],SCOPE,NOW),
+   /INVALID_DECISION_SIGNALS/);
+ }
+});
+test('B: blank source identifiers and scenario version fail before review projection',()=>{
+ const signal=signals()[0];
+ for(const patch of [
+  {candidateKey:'',provenance:{...signal.provenance,sourceKey:''}},
+  {independentKey:' '},{attemptId:''},{sourceEventId:' '},
+  {nodeId:''},{scenarioId:' '},{criterionKey:''},
+  {rubricVersion:''},{scenarioVersion:0},{scenarioVersion:1.5},
+ ]){
+  assert.throws(()=>reviewedCompetencyLinks([{...signal,...patch}],[],SCOPE,NOW),
+   /INVALID_DECISION_SIGNALS/);
+ }
+});
+test('B: unavailable review and signal datasets do not create authorized links',()=>{
+ assert.throws(()=>reviewedCompetencyLinks(null,[],SCOPE,NOW),/INVALID_REVIEW_SNAPSHOT/);
+ assert.throws(()=>reviewedCompetencyLinks([],null,SCOPE,NOW),/INVALID_REVIEW_SNAPSHOT/);
+});
