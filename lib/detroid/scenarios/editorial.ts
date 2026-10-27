@@ -13,3 +13,8 @@ import {CHAPTER_08_EDITORIAL} from './chapter-08.ts';
 import {CHAPTER_09_EDITORIAL} from './chapter-09.ts';
 import {CHAPTER_10_EDITORIAL} from './chapter-10.ts';
 export const DETROID_BATCH_03_EDITORIAL = [CHAPTER_08_EDITORIAL,CHAPTER_09_EDITORIAL,CHAPTER_10_EDITORIAL] as const;
+
+import {CHAPTER_11_EDITORIAL} from './chapter-11.ts';
+import {CHAPTER_12_EDITORIAL} from './chapter-12.ts';
+import {CHAPTER_13_EDITORIAL} from './chapter-13.ts';
+export const DETROID_BATCH_04_EDITORIAL = [CHAPTER_11_EDITORIAL,CHAPTER_12_EDITORIAL,CHAPTER_13_EDITORIAL] as const;
