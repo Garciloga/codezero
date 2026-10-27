@@ -2275,3 +2275,124 @@ La ejecución TypeScript real debe seguir con
 integración maestra y queda fuera del Frente 2.** Esta
 aclaración evita un falso `FAIL` causado únicamente por
 la extensión de archivo.
+
+---
+
+## Refuerzo de compilación y corrección real de suite 13 (2026-10-27)
+
+Continuación enfocada en cerrar una debilidad pendiente del contrato
+de puestos sin alterar escenarios narrativos, contenido ni rutas.
+
+### Aserciones evaluadas por TypeScript, no sólo por regex
+
+Se creó `lib/detroid/scenarios/editorial-role-typecheck.ts`,
+un módulo de **tipos solamente** que importa con `import type`
+los catálogos de roles, `ChapterEditorial` y el tipo literal
+del registro de excepciones. Contiene ocho aserciones
+`Assert<IsEqual<...>>` cuyo objetivo es que el
+`npm run typecheck` de Garciloga **falle** si:
+
+1. Las claves de `ROLE_WORKFLOWS` dejan de ser
+   exactamente `CareerPositionKey`.
+2. El identificador de rol narrativo o de personaje se
+   amplía inadvertidamente a `string`.
+3. Las tres categorías editoriales autorizadas por
+   contrato dejan de ser exactamente
+   `operations_manager`, `individual_professional`,
+   `learning_development`.
+4. Una de ellas pasa a formar parte de los puestos
+   canónicos sin revisión editorial y de catálogo.
+5. `ChapterEditorial.role.positionKey` deja de usar
+   el tipo restringido.
+6. Las claves de `DETROID_EDITORIAL_ROLE_EXCEPTIONS`
+   se separan de la unión de personajes narrativos.
+
+La evaluación es en tiempo de **compilación**, sin
+código runtime, importaciones de datos, concesiones
+de puestos, puntuaciones de competencias ni
+nuevos endpoints. Las aserciones se incluirán en
+la comprobación global porque `tsconfig.json`
+incluye `**/*.ts`. El resultado final de `tsc`
+**NO RUN**: el runner completo del repositorio
+no está disponible desde el contenedor aislado.
+
+Commits:
+- `8970c9f48d9288704334e5326444e2316f778ae5`:
+  ocho aserciones de compilación en archivo nuevo.
+- `69a75a5b4d15d7f457870c82feeb65e641323589`:
+  décima prueba de la suite 13, para detectar
+  que exista el contrato y permanezca fuera de
+  los imports runtime públicos.
+
+### Fallo localizado, reparado y vuelto a comprobar
+
+Al ejecutar **el callback real de la nueva décima
+prueba de la suite 13** mediante el entorno diagnóstico
+V8, se detectó **FAIL genuino en el código del test**:
+dos expresiones regulares contenían barras invertidas
+dobles en su sintaxis literal
+(`\\b` en vez de `\b`).
+Esa prueba interpretaba falsamente las
+importaciones `import type` como importaciones
+ejecutables. Se corrigieron las expresiones
+en la fuente de la suite 13, sin cambiar el contrato
+de tipos ni relajar la política.
+
+- Commit reparación:
+  `c237ce36bd91adfb539f4ad3649df871dc686980`.
+- SHA actual blob suite 13:
+  `db5939096befa746ecedaa0f2fab4dd99912fe29`.
+- Segunda ejecución del mismo callback bajo V8:
+  **PASS 1/1**, 8 aserciones de compilación
+  localizadas y cero importaciones runtime en el
+  módulo examinado. **No afirmar suite 13 Node PASS**:
+  siguen sin ejecutarse oficialmente sus diez casos.
+
+### Estado exacto de la discrepancia con integración
+
+Se leyeron por SHA de GitHub **seis archivos concretos**
+en la rama fuente Frente 2 y en
+`feat/detroid-chat-06-integracion`, en su
+HEAD observado `c887e158fea1507315d1b719d70140f016e52a84`.
+
+| Archivo específico a reconciliar en Frente 6 | Blob SHA en Frente 2 | Estado Frente 6 |
+| --- | --- | --- |
+| `lib/detroid/scenarios/public-catalog.ts` | `0332c153dc380253606a0d6b6a8533b1f7ebba7b` | Copia anterior |
+| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` | Copia anterior |
+| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` | No existe |
+| `lib/detroid/scenarios/editorial-role-typecheck.ts` | `c2890aeace06d9c80ecf2c7c2cec07522eca12b4` | No existe |
+| `tests/detroid-scenarios-batch-10.test.mjs` | `ffa6b8cfb203c6f2cf6b062c48e729b2d890f648` | Copia anterior |
+| `tests/detroid-scenarios-batch-13.test.mjs` | `db5939096befa746ecedaa0f2fab4dd99912fe29` | No existe |
+
+**Propuesta de traspaso para Frente 6 (NO EJECUTADA):**
+
+```bash
+git fetch origin feat/detroid-chat-02-capitulos feat/detroid-chat-06-integracion
+git switch feat/detroid-chat-06-integracion
+git restore --source=origin/feat/detroid-chat-02-capitulos -- \
+  lib/detroid/scenarios/public-catalog.ts \
+  lib/detroid/scenarios/types.ts \
+  lib/detroid/scenarios/editorial-chapters/role-references.ts \
+  lib/detroid/scenarios/editorial-role-typecheck.ts \
+  tests/detroid-scenarios-batch-10.test.mjs \
+  tests/detroid-scenarios-batch-13.test.mjs
+git diff --check
+node --experimental-strip-types --test \
+  tests/detroid-scenarios-batch-10.test.mjs \
+  tests/detroid-scenarios-batch-13.test.mjs
+npm run typecheck
+```
+
+No copiar otra vez capítulos 02–24 ni dossiers 02–24:
+ya habían sido comparados idénticos por SHA de blob
+contra Frente 6 en la auditoría precedente. Después
+de los resultados focales, Frente 6 deberá ejecutar
+las trece suites y su QA completa, validar el bundle
+y la autorización real antes de cualquier promoción.
+
+**No hay ejecución de `npm run typecheck` global,**
+ni CI/Node de las suites 01–11 y 13; sólo la suite
+12 tiene PASS local Node anterior. Sin cambios en
+`detroid`, `main`, PR #262, Stripe, Supabase
+remoto o producción. Autoría Frente 2 100%;
+Detroid global 27% de referencia no recertificado.
