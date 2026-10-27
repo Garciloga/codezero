@@ -2,6 +2,7 @@ import type {Locale} from '../../../../lib/localization/shared';
 
 export const comparisonCopy = {
   es: {
+    reasonChanged:'Cambió la justificación (texto privado oculto)',reasonUnchanged:'Justificación sin cambios (texto privado oculto)',observedConsequences:'Efectos diferidos observados',observedAt:'Observado en decisión',reasonsRedacted:'Las justificaciones escritas se ocultan por privacidad. Solo se muestra si cambiaron.',
     title:'Comparador de intentos', subtitle:'Contrasta dos recorridos terminados del mismo escenario y versión.',
     loading:'Cargando comparación autorizada…', empty:'Todavía no hay dos intentos disponibles para comparar.',
     error:'No fue posible cargar la comparación. Vuelve a consultar desde el flujo autorizado.',
@@ -15,7 +16,6 @@ export const comparisonCopy = {
     decisions:'Decisiones comparadas por nodo', same:'Misma elección', different:'Elección diferente',
     incomparable:'Nodo no visitado en ambos intentos', notVisited:'No visitada en este intento',
     confidence:'Confianza declarada', reason:'Justificación', selected:'Elección registrada',
-    privateReason:'La justificación escrita se mantiene privada y no se transmite al comparador.',reasonChanged:'Cambió la justificación; su contenido permanece privado.',
     helpDifferent:'Cambió el uso de ayuda', helpSame:'Mismo tipo de ayuda',
     previous:'Página anterior', next:'Página siguiente', page:'Página', of:'de',
     noDecisions:'No hay decisiones registradas para comparar.',
@@ -24,6 +24,7 @@ export const comparisonCopy = {
     noRanking:'No se asignan ganadores ni se infiere idoneidad profesional.',
   },
   en: {
+    reasonChanged:'Reasoning changed (private text hidden)',reasonUnchanged:'Reasoning unchanged (private text hidden)',observedConsequences:'Observed delayed effects',observedAt:'Observed at decision',reasonsRedacted:'Written reasoning is withheld for privacy. Only the change indicator is shown.',
     title:'Attempt comparison', subtitle:'Contrast two completed routes from the same scenario and version.',
     loading:'Loading authorized comparison…', empty:'Two attempts are not available for comparison yet.',
     error:'Could not load the comparison. Retry through the authorized flow.',
@@ -37,7 +38,6 @@ export const comparisonCopy = {
     decisions:'Decisions aligned by node', same:'Same choice', different:'Different choice',
     incomparable:'Node not visited in both attempts', notVisited:'Not visited in this attempt',
     confidence:'Declared confidence', reason:'Reasoning', selected:'Recorded choice',
-    privateReason:'Written reasoning remains private and is not sent to the comparison.',reasonChanged:'The reasoning changed; its contents remain private.',
     helpDifferent:'Assistance type changed', helpSame:'Same assistance type',
     previous:'Previous page', next:'Next page', page:'Page', of:'of',
     noDecisions:'No recorded decisions to compare.',
@@ -46,6 +46,7 @@ export const comparisonCopy = {
     noRanking:'No winner or professional suitability is inferred.',
   },
   pt: {
+    reasonChanged:'Justificativa alterada (texto privado oculto)',reasonUnchanged:'Justificativa sem mudanças (texto privado oculto)',observedConsequences:'Efeitos tardios observados',observedAt:'Observado na decisão',reasonsRedacted:'Justificativas escritas são ocultadas por privacidade. Apenas a mudança é indicada.',
     title:'Comparação de tentativas', subtitle:'Compare dois percursos concluídos do mesmo cenário e versão.',
     loading:'Carregando comparação autorizada…', empty:'Ainda não há duas tentativas disponíveis para comparar.',
     error:'Não foi possível carregar a comparação. Tente pelo fluxo autorizado.',
@@ -59,7 +60,6 @@ export const comparisonCopy = {
     decisions:'Decisões alinhadas por nó', same:'Mesma escolha', different:'Escolha diferente',
     incomparable:'Nó não visitado em ambas as tentativas', notVisited:'Não visitada nesta tentativa',
     confidence:'Confiança declarada', reason:'Justificativa', selected:'Escolha registrada',
-    privateReason:'A justificativa escrita permanece privada e não é enviada ao comparador.',reasonChanged:'A justificativa mudou; seu conteúdo permanece privado.',
     helpDifferent:'Tipo de ajuda alterado', helpSame:'Mesmo tipo de ajuda',
     previous:'Página anterior', next:'Próxima página', page:'Página', of:'de',
     noDecisions:'Não há decisões registradas para comparar.',
@@ -68,6 +68,7 @@ export const comparisonCopy = {
     noRanking:'Não há vencedores nem inferências sobre aptidão profissional.',
   },
   fr: {
+    reasonChanged:'Justification modifiée (texte privé masqué)',reasonUnchanged:'Justification inchangée (texte privé masqué)',observedConsequences:'Effets différés observés',observedAt:'Observé à la décision',reasonsRedacted:'Les justifications écrites sont masquées. Seul le changement est indiqué.',
     title:'Comparateur de tentatives', subtitle:'Comparez deux parcours terminés du même scénario et de la même version.',
     loading:'Chargement de la comparaison autorisée…', empty:'Deux tentatives ne sont pas encore disponibles.',
     error:'Impossible de charger la comparaison. Réessayez via le parcours autorisé.',
@@ -81,7 +82,6 @@ export const comparisonCopy = {
     decisions:'Décisions alignées par nœud', same:'Même choix', different:'Choix différent',
     incomparable:'Nœud non parcouru dans les deux tentatives', notVisited:'Non parcouru dans cette tentative',
     confidence:'Confiance déclarée', reason:'Justification', selected:'Choix enregistré',
-    privateReason:'La justification écrite reste privée et n’est pas envoyée au comparateur.',reasonChanged:'La justification a changé ; son contenu reste privé.',
     helpDifferent:'Type d’aide modifié', helpSame:'Même type d’aide',
     previous:'Page précédente', next:'Page suivante', page:'Page', of:'sur',
     noDecisions:'Aucune décision enregistrée à comparer.',
