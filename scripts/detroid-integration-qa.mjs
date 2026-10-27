@@ -13,6 +13,11 @@ import {join, resolve} from 'node:path';
 const BRANCH='feat/detroid-chat-06-integracion';
 const tests=[
  'tests/detroid-causal-analysis.test.mjs',
+ 'tests/detroid-scenarios-batch-06.test.mjs',
+ 'tests/detroid-comparison-snapshot.test.mjs',
+ 'tests/detroid-comparison-snapshot-service.test.mjs',
+ 'tests/detroid-enterprise-analytics.test.mjs',
+ 'app/components/detroid/experience/integration-gates.test.mjs',
  'tests/detroid-front1-crossmodule-contracts.test.mjs',
  'tests/detroid-scenarios-batch-05.test.mjs',
  'tests/detroid-front3-adaptive-pipeline.test.mjs',
@@ -53,7 +58,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 34 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
+ console.log('Run 39 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
  process.exit(0);
 }
 function git(...params){
