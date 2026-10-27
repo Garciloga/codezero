@@ -23,16 +23,26 @@ export function comparisonSnapshot(value:unknown):string{
   if(!Array.isArray(item)&&prototype!==Object.prototype&&prototype!==null)throw Error('INVALID_COMPARISON_SNAPSHOT');
   ancestors.add(item);
   try{
+   // Use descriptors, not property reads: accessors can mutate the snapshot or run
+   // arbitrary code. Reject hidden/symbol fields instead of silently omitting them.
+   const ownKeys=Reflect.ownKeys(item);
    if(Array.isArray(item)){
-    if(Object.keys(item).length!==item.length)throw Error('INVALID_COMPARISON_SNAPSHOT');
+    // 'length' is the one legitimate non-enumerable array property.
+    if(ownKeys.length!==item.length+1)throw Error('INVALID_COMPARISON_SNAPSHOT');
     const elements:Array<unknown>=[];
     for(let i=0;i<item.length;i++){
-     if(!Object.hasOwn(item,i))throw Error('INVALID_COMPARISON_SNAPSHOT');
-     elements.push(encode(item[i],depth+1));
+     const descriptor=Object.getOwnPropertyDescriptor(item,String(i));
+     if(!descriptor||!descriptor.enumerable||!('value' in descriptor))throw Error('INVALID_COMPARISON_SNAPSHOT');
+     elements.push(encode(descriptor.value,depth+1));
     }
     return ['array',elements];
    }
-   const entries=Object.keys(item).sort().map(key=>[key,encode((item as Record<string,unknown>)[key],depth+1)]);
+   if(ownKeys.some(key=>typeof key!=='string'))throw Error('INVALID_COMPARISON_SNAPSHOT');
+   const entries=(ownKeys as string[]).sort().map(key=>{
+    const descriptor=Object.getOwnPropertyDescriptor(item,key);
+    if(!descriptor||!descriptor.enumerable||!('value' in descriptor))throw Error('INVALID_COMPARISON_SNAPSHOT');
+    return [key,encode(descriptor.value,depth+1)];
+   });
    return ['object',entries];
   }finally{ancestors.delete(item);}
  }
