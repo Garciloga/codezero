@@ -197,3 +197,20 @@ test('unauthorized evaluation reviewer is rejected before loading team scenario'
  await assert.rejects(f.service.view('reviewer',f.scope,'lead'),/NOT_FOUND/);
  assert.equal(loaded,0);
 });
+
+test('reviewer revoked during the training catalog lookup must roll back the transaction',async()=>{
+ const f=fixture();
+ await f.service.submit('lead',f.scope,f.request(0),f.deliverables);
+ const original=f.training.findActivity.bind(f.training);
+ f.training.findActivity=async key=>{
+  const item=await original(key);
+  f.users.get('reviewer').active=false;
+  return item;
+ };
+ await assert.rejects(f.service.review('reviewer',f.scope,f.request(1),f.review()),/NOT_FOUND/);
+ const journal=await f.repository.read(f.scope);
+ assert.equal(journal.revision,1);
+ assert.equal(journal.audit.length,1);
+ assert.equal(journal.submissions[0].status,'submitted');
+ assert.equal(journal.submissions[0].review,null);
+});
