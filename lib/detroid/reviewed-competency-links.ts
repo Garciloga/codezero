@@ -42,7 +42,8 @@ export function reviewedCompetencyLinks(
    ||signal.provenance.sourceKey!==signal.candidateKey)throw Error('INVALID_DECISION_SIGNALS');
   signalsByKey.set(signal.candidateKey,signal);
  }
- const latest=new Map<string,DecisionHumanReview>();
+ // Validate every historical revision, not just the currently highest one.
+ const revisions=new Map<string,Map<number,DecisionHumanReview>>();
  for(const review of reviews){
   if(!sameScope(review.subjectUserId,review.organizationId,scope))throw Error('FORBIDDEN');
   const signal=signalsByKey.get(review.candidateKey);
@@ -55,10 +56,21 @@ export function reviewedCompetencyLinks(
    ||!['accepted_for_consideration','rejected'].includes(review.disposition)
    ||(review.autonomyObserved!==null&&!['recognition','guided','independent'].includes(review.autonomyObserved))
    ||!validDate(review.reviewedAt,now))throw Error('INVALID_HUMAN_REVIEW');
-  const previous=latest.get(review.candidateKey);
-  if(previous&&previous.revision===review.revision&&JSON.stringify(previous)!==JSON.stringify(review))
+  const history=revisions.get(review.candidateKey)??new Map<number,DecisionHumanReview>();
+  const previous=history.get(review.revision);
+  if(previous&&JSON.stringify(previous)!==JSON.stringify(review))
    throw Error('CONFLICTING_REVIEW_REVISION');
-  if(!previous||review.revision>previous.revision)latest.set(review.candidateKey,review);
+  history.set(review.revision,review);
+  revisions.set(review.candidateKey,history);
+ }
+ const latest=new Map<string,DecisionHumanReview>();
+ for(const [key,history] of revisions){
+  const ordered=[...history.values()].sort((a,b)=>a.revision-b.revision);
+  for(let i=1;i<ordered.length;i++){
+   if(Date.parse(ordered[i].reviewedAt)<Date.parse(ordered[i-1].reviewedAt))
+    throw Error('INCONSISTENT_REVIEW_CHRONOLOGY');
+  }
+  latest.set(key,ordered[ordered.length-1]);
  }
  return signals.map(signal=>{
   const review=latest.get(signal.candidateKey);
