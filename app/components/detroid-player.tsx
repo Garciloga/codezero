@@ -33,14 +33,15 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
   try{
    const next=input?await writeAndRead(input,locale,abort.signal):await readJourney(attempt!.id,locale,abort.signal);
    if(controller.current!==abort)return;
+   if(abort.signal.aborted)throw new DetroidRequestError('retry');
    setAttempt(next);setCompany(next.company);setPending(null);setChoice('');setNeedsReload(false);
    if(input?.action==='submit')setReason('');
    setConfirmed(input!==null);
    const url=new URL(window.location.href);url.searchParams.set('attempt',next.id);window.history.replaceState(window.history.state,'',url.pathname+url.search);
    // Announce and focus the next decision only after the authorized readback.
-   if(input?.action!=='rename')requestAnimationFrame(()=>next.finished?completeHeading.current?.focus():form.current?.querySelector<HTMLElement>('legend')?.focus());
+   if(input?.action!=='rename')requestAnimationFrame(()=>{if(controller.current===abort&&!abort.signal.aborted){if(next.finished)completeHeading.current?.focus();else form.current?.querySelector<HTMLElement>('legend')?.focus();}});
   }catch(error){
-   if(abort.signal.aborted&&controller.current!==abort)return;
+   if(controller.current!==abort)return;
    const kind=error instanceof DetroidRequestError?error.problem:'retry';setProblem(kind);
    if(kind==='conflict'||(input===null&&kind==='retry'))setNeedsReload(true);
    if(kind!=='retry')setPending(null);

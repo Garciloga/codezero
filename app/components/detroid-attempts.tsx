@@ -15,7 +15,8 @@ export default function DetroidAttempts({currentId,locale,copy:t,onAccessLost}:{
   const abort=new AbortController();controller.current=abort;const timer=setTimeout(()=>abort.abort(),20000);
   try{
    const next=await readAttempts(cursor,abort.signal);if(controller.current!==abort)return;
-   setPage(next);requestAnimationFrame(()=>heading.current?.focus());
+   if(abort.signal.aborted)throw new DetroidRequestError('retry');
+   setPage(next);requestAnimationFrame(()=>{if(controller.current===abort&&!abort.signal.aborted)heading.current?.focus();});
   }catch(error){
    if(controller.current!==abort)return;
    const kind=error instanceof DetroidRequestError?error.problem:'retry';setProblem(kind);

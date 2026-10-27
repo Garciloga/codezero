@@ -30,3 +30,13 @@
 .detroid-shortcuts a{display:flex;align-items:center;min-height:44px;padding:.5rem .75rem;box-sizing:border-box;border:1px solid #718996;border-radius:.5rem}
 .detroid-anchor{scroll-margin-block-start:6rem;min-width:0}
 @media(max-width:600px){.detroid-widgets{grid-template-columns:minmax(0,1fr)}.detroid-shortcuts a{flex:1 1 auto;justify-content:center}}
+.detroid-attempt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;list-style:none;margin-block:1rem;padding:0}
+.detroid-attempt-cards li{min-width:0;padding:1rem;border:1px solid #718996;border-radius:.75rem}
+.detroid-attempt-cards li[data-current=true]{border-inline-start:4px solid var(--detroid-link);background:color-mix(in srgb,var(--detroid-link) 7%,transparent)}
+.detroid-attempt-cards h3{margin-top:0}.detroid-attempt-cards time{font-variant-numeric:tabular-nums}
+.detroid-attempt-cards a{display:flex;align-items:center;min-height:44px;padding:.5rem .75rem;border:1px solid #718996;border-radius:.5rem;box-sizing:border-box}
+.detroid-review-summary{margin-block:1rem;padding:1rem;border:1px solid #718996;border-inline-start:4px solid var(--detroid-link);border-radius:.75rem;min-width:0}
+.detroid-review-summary h4{margin-top:0}.detroid-review-state{font-weight:700}.detroid-review-summary p:last-child{margin-bottom:0}
+.detroid-practice-actions>ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;padding:0;list-style:none}
+.detroid-practice-actions>ol>li{padding:1rem;border:1px solid #718996;border-radius:.75rem;min-width:0}
+.detroid-practice-actions h4{margin-top:0}.detroid-practice-actions blockquote{margin-inline:.5rem;padding-inline-start:.75rem;border-inline-start:2px solid #718996}

@@ -1,6 +1,6 @@
 'use client';
 
-import {useId,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 import type {Journey} from '../../lib/detroid/retrospective';
 import './detroid-journey.css';
 
@@ -15,8 +15,17 @@ export type JourneyLabels={
 };
 export default function DetroidJourney({journey,company,labels:t,lang}:{journey:Journey;company:string;labels:JourneyLabels;lang:string}){
  const heading=useId(),detail=useId();
- const viewport=useRef<HTMLDivElement>(null),current=useRef<HTMLButtonElement>(null);
+ const viewport=useRef<HTMLDivElement>(null);
  const [zoom,setZoom]=useState(1),[selected,setSelected]=useState(journey.current);
+ useEffect(()=>{
+  const box=viewport.current;if(!box)return;
+  const reveal=()=>{
+   const button=box.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+   if(button){const rect=button.getBoundingClientRect(),parent=box.getBoundingClientRect();box.scrollBy({left:rect.left-parent.left-box.clientWidth/2+rect.width/2,top:0,behavior:'instant'});}
+  };
+  reveal();const resize=new ResizeObserver(reveal);resize.observe(box);
+  return ()=>resize.disconnect();
+ },[selected,zoom]);
  const node=journey.nodes.find(item=>item.id===selected)??journey.nodes.at(-1);
  const event=node?.decision;
  const status=(value:Journey['nodes'][number]['status'])=>value==='current'?t.current:value==='completed'?t.completed:t.visited;
@@ -50,7 +59,7 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
   <div className="detroid-viewport" ref={viewport} tabIndex={0} aria-label={t.title}>
    <ol className="detroid-path" style={{fontSize:`${zoom}rem`}}>
     {journey.nodes.map((item,index)=><li key={item.id}>
-     <button type="button" ref={item.id===journey.current?current:undefined} aria-current={item.id===journey.current?'step':undefined} aria-pressed={item.id===node?.id} aria-controls={detail} data-node-index={index} onClick={()=>setSelected(item.id)} onKeyDown={event=>{
+     <button type="button" aria-current={item.id===journey.current?'step':undefined} aria-pressed={item.id===node?.id} aria-controls={detail} data-node-index={index} onClick={()=>setSelected(item.id)} onKeyDown={event=>{
        const direction=getComputedStyle(event.currentTarget).direction==='rtl'?-1:1;
        const offset=event.key==='ArrowRight'?direction:event.key==='ArrowLeft'?-direction:0;
        const target=event.key==='Home'?0:event.key==='End'?journey.nodes.length-1:index+offset;

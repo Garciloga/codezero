@@ -17,7 +17,8 @@ export default function DetroidFeedback({attemptId,revision,receipt,locale,copy:
   try{
    const next=await readFeedback(attemptId,revision,receipt,cursor,abort.signal);
    if(controller.current!==abort)return;
-   setPage(next);setOlder(cursor!==null);requestAnimationFrame(()=>heading.current?.focus());
+   if(abort.signal.aborted)throw new DetroidRequestError('retry');
+   setPage(next);setOlder(cursor!==null);requestAnimationFrame(()=>{if(controller.current===abort&&!abort.signal.aborted)heading.current?.focus();});
   }catch(error){
    if(controller.current!==abort)return;
    const kind=error instanceof DetroidRequestError?error.problem:'retry';setProblem(kind);

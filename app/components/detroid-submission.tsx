@@ -6,6 +6,7 @@ import type {DetroidCopy} from '../../lib/localization/detroid';
 import type {AcademicEvidenceInput,AcademicEvidenceStatus} from '../../lib/detroid/academic-evidence';
 import {DetroidRequestError,readSubmission,sendSubmission,type AttemptJourney,type FlowProblem} from '../../lib/detroid/client';
 
+import DetroidReviewSummary from './detroid-review-summary';
 import DetroidFeedback from './detroid-feedback';
 
 type Write={revision:number;submission:AcademicEvidenceInput};
@@ -24,11 +25,13 @@ export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{
    if(input){
     const result=await sendSubmission(attempt.id,input.revision,input.submission,abort.signal);
     if(controller.current!==abort)return;
+    if(abort.signal.aborted)throw new DetroidRequestError('retry');
     setStatus(result.status);setExisting(result.outcome==='existing');
     if(result.outcome==='submitted')setDraft('');
    }else{
     const result=await readSubmission(attempt.id,attempt.revision,abort.signal);
     if(controller.current!==abort)return;
+    if(abort.signal.aborted)throw new DetroidRequestError('retry');
     setStatus(result);
    }
    setPending(null);
@@ -54,7 +57,7 @@ export default function DetroidSubmission({attempt,locale,copy:t,onAccessLost}:{
   {message&&<p role="alert">{message}</p>}
   {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{c.retry}</button>}
   {!pending&&problem!=='conflict'&&<button type="button" disabled={busy} onClick={()=>void run(null)}>{status?c.refresh:c.prepare}</button>}
-  {receipt&&<><p>{c.recorded}</p><p>{receipt.reviewState==='reviewed'?c.reviewed:c.pending}</p><p>{c.submittedAt}: <time dateTime={receipt.submittedAt}>{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(receipt.submittedAt))}</time></p><p>{c.notApproval}</p></>}
+  {receipt&&<DetroidReviewSummary receipt={receipt} locale={locale} copy={c}/>}
   {receipt?.reviewState==='reviewed'&&<DetroidFeedback key={receipt.submissionId} attemptId={attempt.id} revision={attempt.revision} receipt={receipt} locale={locale} copy={t.feedback} onAccessLost={onAccessLost}/>}
   {existing&&<p role="status">{c.existing}</p>}
   {editable?<form onSubmit={submit}>

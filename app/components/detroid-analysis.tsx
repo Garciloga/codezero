@@ -19,18 +19,25 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
  const blocked=busy||pending!==null||problem==='conflict';
  const metric=(key:string)=>t.journey.metricNames[key]??t.journey.unknownMetric;
  async function run(job:Job){
-  if(flight.current)return;flight.current=true;setBusy(true);setProblem(null);setLoaded(false);
+  if(flight.current)return;setPending(job);flight.current=true;setBusy(true);setProblem(null);setLoaded(false);
   const abort=new AbortController();controller.current=abort;const timer=setTimeout(()=>abort.abort(),20000);
   try{
-   if(job.kind==='debrief')setSummary(await readDebrief(attempt.id,attempt.revision,locale,abort.signal));
+   if(job.kind==='debrief'){
+    const result=await readDebrief(attempt.id,attempt.revision,locale,abort.signal);
+    if(controller.current!==abort)return;
+    if(abort.signal.aborted)throw new DetroidRequestError('retry');
+    setSummary(result);
+   }
    else{
     const result=await requestExploration(attempt.id,attempt.revision,job.input,locale,abort.signal);
+    if(controller.current!==abort)return;
+    if(abort.signal.aborted)throw new DetroidRequestError('retry');
     setBranch(result);setCommands(job.input.commands);setChoice('');setReason('');
    }
    setPending(null);setLoaded(true);
-   requestAnimationFrame(()=>job.kind==='debrief'?summaryHeading.current?.focus():branchHeading.current?.focus());
+   requestAnimationFrame(()=>{if(controller.current===abort&&!abort.signal.aborted){if(job.kind==='debrief')summaryHeading.current?.focus();else branchHeading.current?.focus();}});
   }catch(error){
-   if(abort.signal.aborted&&controller.current!==abort)return;
+   if(controller.current!==abort)return;
    const kind=error instanceof DetroidRequestError?error.problem:'retry';setProblem(kind);
    setPending(kind==='retry'?job:null);
    if(kind==='conflict'){setSummary(null);setBranch(null);setCommands([]);}
@@ -44,7 +51,7 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
   const command:Command={requestId:crypto.randomUUID(),node:branch.journey.current,choice,reason,confidence:Number(confidence),assistance};
   void run({kind:'branch',input:{forkSequence:branch.forkSequence,commands:[...commands,command]}});
  }
- function close(){setBranch(null);setCommands([]);setPending(null);setProblem(null);setChoice('');setReason('');setLoaded(false);}
+ function close(){const active=controller.current;controller.current=null;active?.abort();flight.current=false;setBusy(false);setBranch(null);setCommands([]);setPending(null);setProblem(null);setChoice('');setReason('');setLoaded(false);}
  const originalChoice=attempt.nodes.find(node=>node.decision?.sequence===branch?.forkSequence)?.decision?.choice;
  const choices=branch?.journey.choices.filter(option=>commands.length>0||option.id!==originalChoice)??[];
  return <section className="detroid-analysis" aria-busy={busy}>
@@ -63,7 +70,7 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
   <h3>{a.explore}</h3><p>{a.temporary}</p>
   <label htmlFor={ids+'-fork'}>{a.fork}</label><select id={ids+'-fork'} disabled={blocked} value={fork} onChange={event=>{close();setFork(Number(event.target.value));}}>{attempt.nodes.filter(node=>node.decision).map(node=><option key={node.id} value={node.decision!.sequence}>{node.decision!.sequence} · {node.title}</option>)}</select>
   <button type="button" disabled={blocked} onClick={open}>{a.open}</button>
-  {(branch||pending?.kind==='branch')&&<button type="button" disabled={busy||problem==='conflict'} onClick={close}>{a.close}</button>}
+  {(branch||pending?.kind==='branch')&&<button type="button" disabled={problem==='conflict'} onClick={close}>{a.close}</button>}
   {branch&&<section>
    <h3 ref={branchHeading} tabIndex={-1}>{a.branchTitle}</h3>
    <DetroidJourney key={branch.forkSequence+':'+commands.length} journey={branch.journey} company={attempt.company} labels={{...t.journey,title:a.branchTitle}} lang={locale}/>
