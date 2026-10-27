@@ -1,0 +1,194 @@
+import type {
+  AuthorizedLearningCatalog, LearningRecommendation, LearningRecommendationScope,
+} from './learning-recommendations.ts';
+
+/** Pure adapter for academic history already read under live user/tenant access.
+ * No enrollment, academic writes, score, new competency matrix or new plan. */
+export type AdaptiveActivityEvent = {
+  subjectUserId: string;
+  organizationId: string | null;
+  activityId: string;
+  publishedVersion: number;
+  revision: number;
+  changedAt: string;
+  state: 'started' | 'submitted' | 'under_review' | 'needs_revision' |
+    'completed' | 'reviewed' | 'withdrawn';
+  /** Revalidated by the authorized academic writer; never inferred from status. */
+  canRevise: boolean;
+};
+export type AuthorizedAcademicHistory = {
+  subjectUserId: string;
+  organizationId: string | null;
+  revision: string;
+  checkedAt: string;
+  complete: true;
+  events: readonly AdaptiveActivityEvent[];
+};
+export type AdaptiveAcademyInput = {
+  scope: LearningRecommendationScope;
+  catalog: AuthorizedLearningCatalog;
+  recommendations: readonly LearningRecommendation[];
+  history: AuthorizedAcademicHistory;
+  now?: Date;
+  maxNext?: number;
+};
+export type AdaptiveNextStep = {
+  activityId: string;
+  publishedVersion: number;
+  kind: LearningRecommendation['activityKind'];
+  source: LearningRecommendation['activitySource'];
+  title: string;
+  action: 'start' | 'resume' | 'revise';
+  reasonCodes: LearningRecommendation['reasonCodes'];
+  explanation: LearningRecommendation['explanation'];
+  evidenceRefs: string[];
+  /** Original source references; do not include private written answers. */
+  provenance: LearningRecommendation['provenance'] & {
+    historyRevision: string;
+    historyCheckedAt: string;
+    lastActivityRevision: number | null;
+  };
+  requiresUserAction: true;
+  assignsActivity: false;
+  enrollsUser: false;
+  awardsCompetency: false;
+  approvesReview: false;
+};
+export type AdaptiveAcademyPlan = {
+  contractVersion: 1;
+  scope: {subjectUserId: string; organizationId: string | null};
+  generatedAt: string;
+  nextSteps: AdaptiveNextStep[];
+  withheldForHumanReview: number;
+  withheldForCompletion: number;
+  noAuthorizedActivities: boolean;
+  noActionableActivities: boolean;
+  /** Counts are about candidate activities, never measures of personal skill. */
+  evaluationType: 'learning_navigation_only';
+  changesLearningRecords: false;
+};
+const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+const iso = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value) &&
+  !value.startsWith('0000') && Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0,19) === value.slice(0,19);
+const current = (value: unknown, now: Date) => iso(value) &&
+  Date.parse(value) <= now.getTime() && now.getTime()-Date.parse(value) <= 120000;
+const sameSubject = (scope: LearningRecommendationScope, user: string, org: string | null) =>
+  user === scope.subjectUserId && org === scope.organizationId;
+const STATES = new Set<AdaptiveActivityEvent['state']>([
+  'started','submitted','under_review','needs_revision','completed','reviewed','withdrawn',
+]);
+
+/** Requires a trusted, fresh D-recommendation list AND a complete academic
+ * history for that exact subject/context. Always re-authorize in the caller.
+ * A revoked item disappears, a pending human review never becomes a score. */
+export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): AdaptiveAcademyPlan {
+  const {scope,catalog,recommendations,history} = input;
+  const now = input.now ?? new Date();
+  const maxNext = input.maxNext ?? 3;
+  if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
+    (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
+  if (!Number.isFinite(now.getTime()) || !Number.isInteger(maxNext) || maxNext < 1 || maxNext > 5)
+    throw Error('INVALID_ADAPTIVE_REQUEST');
+  if (!catalog || catalog.complete !== true ||
+    !sameSubject(scope,catalog.subjectUserId,catalog.organizationId) ||
+    !ID.test(catalog.revision || '') || !current(catalog.checkedAt,now) ||
+    !Array.isArray(catalog.items) || !Array.isArray(catalog.completedItemIds))
+    throw Error('CATALOG_UNAVAILABLE');
+  if (!history || history.complete !== true ||
+    !sameSubject(scope,history.subjectUserId,history.organizationId) ||
+    !ID.test(history.revision || '') || !current(history.checkedAt,now) ||
+    !Array.isArray(history.events)) throw Error('HISTORY_UNAVAILABLE');
+  if (!Array.isArray(recommendations) || recommendations.length > 10 ||
+    history.events.length > 50000 || catalog.items.length > 5000 ||
+    catalog.completedItemIds.length > 50000) throw Error('INVALID_ADAPTIVE_SNAPSHOT');
+
+  const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
+  if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
+  const completed = new Set(catalog.completedItemIds);
+  const latest = new Map<string,AdaptiveActivityEvent>();
+  for (const event of history.events) {
+    if (!event || !sameSubject(scope,event.subjectUserId,event.organizationId)) throw Error('FORBIDDEN');
+    if (!ID.test(event.activityId) || !Number.isSafeInteger(event.publishedVersion) ||
+      event.publishedVersion < 1 || !Number.isSafeInteger(event.revision) ||
+      event.revision < 1 || !iso(event.changedAt) ||
+      (Date.parse(event.changedAt)>now.getTime() ||
+       Date.parse(event.changedAt)>Date.parse(history.checkedAt)) ||
+      !STATES.has(event.state) || typeof event.canRevise !== 'boolean') throw Error('INVALID_ACADEMIC_HISTORY');
+    const prev = latest.get(event.activityId);
+    if (prev?.revision === event.revision && JSON.stringify(prev) !== JSON.stringify(event))
+      throw Error('CONFLICTING_ACADEMIC_REVISION');
+    if (!prev || event.revision > prev.revision) latest.set(event.activityId,event);
+  }
+
+  const seen = new Set<string>();
+  const candidates: {step:AdaptiveNextStep;ordinal:number;priority:number}[] = [];
+  let withheldForHumanReview = 0, withheldForCompletion = 0, authorizedRecommendations = 0;
+  for (const [ordinal,rec] of recommendations.entries()) {
+    if (!rec || !ID.test(rec.activityId) || seen.has(rec.activityId)) throw Error('INVALID_RECOMMENDATIONS');
+    seen.add(rec.activityId);
+    if (rec.provenance.catalogRevision !== catalog.revision ||
+      rec.provenance.catalogCheckedAt !== catalog.checkedAt ||
+      !current(rec.provenance.coverageReadAt,now) ||
+      !rec.requiresUserAction || rec.assignsActivity !== false ||
+      rec.enrollsUser !== false || rec.awardsCompetency !== false ||
+      !Array.isArray(rec.reasonCodes) || !Array.isArray(rec.evidenceRefs) ||
+      !Array.isArray(rec.competencies)) throw Error('STALE_RECOMMENDATIONS');
+    const item = catalogById.get(rec.activityId);
+    // A removed catalog item must never be a stale deeplink or startable step.
+    if (!item || item.version !== rec.publishedVersion || item.title !== rec.title ||
+      item.kind !== rec.activityKind || item.source !== rec.activitySource ||
+      rec.competencies.some(key=>!item.competencies.includes(key)))
+      throw Error('STALE_RECOMMENDATIONS');
+    const eligible = item.publication === 'published' && item.featureEnabled &&
+      item.access.subjectUserId === scope.subjectUserId &&
+      item.access.organizationId === scope.organizationId &&
+      item.access.canView && item.access.canStart && item.access.entitlementActive &&
+      (item.kind === 'course' ? item.access.enrollment === 'eligible' :
+        item.access.enrollment === 'not_required') &&
+      (item.availableFrom === null || iso(item.availableFrom) && Date.parse(item.availableFrom) <= now.getTime()) &&
+      (item.availableUntil === null || iso(item.availableUntil) && Date.parse(item.availableUntil) > now.getTime()) &&
+      item.prerequisiteIds.every(id=>catalogById.has(id) && completed.has(id));
+    if (!eligible) continue; // Fail shut on newly withdrawn permission or publication.
+    authorizedRecommendations++;
+    if (completed.has(item.id)) {withheldForCompletion++; continue;}
+    const event = latest.get(item.id);
+    // Do not silently recycle an archived/version-replaced academic record.
+    if (event && event.publishedVersion !== item.version) throw Error('INCOMPATIBLE_ACTIVITY_VERSION');
+    if (event?.state === 'submitted' || event?.state === 'under_review') {
+      withheldForHumanReview++; continue;
+    }
+    if (event?.state === 'completed' || event?.state === 'reviewed') {
+      withheldForCompletion++; continue;
+    }
+    if (event?.state === 'needs_revision' && !event.canRevise) {
+      withheldForHumanReview++; continue;
+    }
+    const action:AdaptiveNextStep['action'] = event?.state === 'needs_revision' ? 'revise'
+      : event?.state === 'started' ? 'resume' : 'start';
+    candidates.push({
+      priority:action==='revise'?0:action==='resume'?1:2,
+      ordinal,
+      step:{
+        activityId:item.id,publishedVersion:item.version,kind:item.kind,source:item.source,
+        title:item.title,action,reasonCodes:[...rec.reasonCodes],explanation:rec.explanation,
+        evidenceRefs:[...rec.evidenceRefs],
+        provenance:{...rec.provenance,historyRevision:history.revision,
+          historyCheckedAt:history.checkedAt,lastActivityRevision:event?.revision ?? null},
+        requiresUserAction:true,assignsActivity:false,enrollsUser:false,
+        awardsCompetency:false,approvesReview:false,
+      },
+    });
+  }
+  candidates.sort((a,b)=>a.priority-b.priority||a.ordinal-b.ordinal);
+  return {
+    contractVersion:1,scope:{subjectUserId:scope.subjectUserId,organizationId:scope.organizationId},
+    generatedAt:now.toISOString(),nextSteps:candidates.slice(0,maxNext).map(c=>c.step),
+    withheldForHumanReview,withheldForCompletion,
+    noAuthorizedActivities:authorizedRecommendations===0,
+    noActionableActivities:candidates.length===0,
+    evaluationType:'learning_navigation_only',changesLearningRecords:false,
+  };
+}
