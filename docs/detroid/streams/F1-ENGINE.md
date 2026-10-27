@@ -1,6 +1,6 @@
 # Frente 1 · motor y simulaciones Detroid
 
-Último bloque: **27 octubre 2026 · continuidad entre capítulos y auditoría acotada**, detallado al final. Los resultados y el 35% de los bloques 1–2 siguientes son históricos; la estimación propia actual es **40%**, sin modificar el avance global del PR.
+Último bloque: **27 octubre 2026 · auditoría por particiones con frontera agotada**, detallado al final. Los cortes 35%/40% de los bloques anteriores son históricos; la estimación propia actual es **45%**, sin modificar el avance global del PR.
 
 Corte inicial: 26 octubre 2026. Repositorio: Garciloga/codezero. PR de referencia: [#262](https://github.com/Garciloga/codezero/pull/262), OPEN/DRAFT al iniciar. HEAD inspeccionado mediante GitHub y `git fetch origin pull/262/head`: `fd8be3ca651be71040e143ce688a525cc404cf45`, igual al corte solicitado. Rama exclusiva creada desde ese HEAD: `work/detroid-262-engine`. El 27 de octubre `git ls-remote` volvió a confirmar ese mismo HEAD remoto de detroid y `fa68d7e7378ee688a58cc0b1f813828888665de4` como corte F1 previo. No se incorporó main ni se modificó la rama detroid.
 
@@ -207,3 +207,59 @@ Continuidad lógica, traspasos explícitos, consecuencias entre capítulos, snap
 Estimación orientativa propia actual: **40%**, frente al 35% del corte anterior. El incremento corresponde a continuidad causal y validación editorial técnica, no a más capítulos publicados o competencias otorgadas. No modifica el porcentaje global del PR.
 
 Bloqueador real: calibración profesional de la referencia y contenido coherente con los estados heredados; para producto, adaptación del log versionado en Frente 2. Siguiente tarea no duplicada: ampliar la validación de descubrimiento mediante particiones de estados/recursos y preparar la revisión editorial de la referencia antes del segundo capítulo. Sin merge ni despliegue.
+
+## Bloque 4 · auditoría por particiones, 27 octubre 2026
+
+Base de este bloque: `6de0e3cce05849a9d6511e3bab4f4b0cf5df78f2`, rama exclusiva `work/detroid-262-engine`. GitHub volvió a confirmar #262 OPEN/DRAFT y HEAD `fd8be3ca651be71040e143ce688a525cc404cf45`. La comparación remota de la rama F1 con su base devolvió identical antes de publicar este bloque.
+
+### Funcionalidad y contratos
+
+- `lib/detroid/f1-scenario-audit.ts`: conserva auditF1Scenario y su límite síncrono de 1–2.000 estados, reutilizando la misma exploración que el nuevo auditF1ScenarioPartitions. No hay un segundo motor de simulación ni una segunda política de transición.
+- auditF1ScenarioPartitions devuelve un iterador determinista de informes. Cada lote termina de expandir el estado actual antes de ceder control y conserva la frontera pendiente. El siguiente next continúa sin volver al inicio ni perder sucesores.
+- Presupuestos separados: partitionSize de 1–2.000 estados procesados por lote, 250 por defecto; maxStates de 1–100.000 estados visitados en total, 20.000 por defecto. La ejecución completa de esta referencia usa explícitamente partitionSize=500 y maxStates=100000. El presupuesto predeterminado no garantiza completar cualquier caso.
+- La frontera guarda trazas compactas de consultas/decisiones; las reconstruye con replayF1. Se liberan las trazas procesadas y se conservan las claves exactas de deduplicación, incluyendo conocimiento, recursos y efectos pendientes en su orden. No se fusionan estados solo porque coinciden sus métricas actuales.
+- La definición queda aislada con structuredClone al crear el iterador, antes del primer next. Cambiar el objeto original o mutar un informe no altera la ejecución pendiente. Las claves de equivalencia son únicamente para alcanzabilidad del simulador, nunca para independencia de evidencias.
+- Nuevo contrato aditivo F1AuditOptions y tipo F1ScenarioAuditPartition. Los informes añaden partition, frontierStates y exhausted. Mientras queda frontera, status nunca es complete. Alcanzar el tope total devuelve incomplete/limitReached=true; no amplía automáticamente el presupuesto. Si hay diagnósticos, status es invalid aunque se haya agotado la frontera.
+- El iterador es continuación **en memoria**: no es checkpoint durable, sincronización entre dispositivos ni repositorio. No recibe un checkpoint manipulable desde el cliente. Debe permanecer en herramientas editoriales internas, separado de la ejecución del participante.
+- Los informes son snapshots sin trazas, razones sintéticas, rúbricas ni soluciones. requiresProfessionalReview=true y grantsIndependentEvidence=false se mantienen incluso cuando la exploración mecánica termina.
+
+### Resultado real sobre la referencia
+
+| Variante | Estados visitados/procesados | Estados terminales | Particiones de hasta 500 | Resultado |
+| --- | --- | --- | --- | --- |
+| account-in-risk v2 · standard | 47.504 / 47.504 | 27.648 | 96 | complete; frontera 0; limitReached=false; diagnósticos 0 |
+| account-in-risk v3 · constrained | 47.504 / 47.504 | 27.648 | 96 | complete; frontera 0; limitReached=false; diagnósticos 0 |
+
+El límite máximo fue 100.000, no se alcanzó. Los estados se deduplican por equivalencia futura del modelo: estos contadores NO son personas, intentos profesionales, rutas independientes o puntuaciones. La expansión cubre las consultas asequibles y decisiones expuestas del caso actual, con las validaciones de recursos, información, límites y efectos del replay.
+
+La auditoría utiliza justificación/confianza/ayuda sintéticas válidas porque no cambian las transiciones de este modelo. No evalúa todas las formulaciones de razonamiento ni el juicio humano sobre ellas. El resultado completa la alcanzabilidad mecánica que quedó inconclusa con 2.000 estados en el bloque 3; no acredita validez profesional, dificultad calibrada, duración o coherencia editorial.
+
+Las dos variantes difieren en recursos iniciales, pero estos contadores coinciden. Por sí solo ese dato no demuestra una diferencia de desafío o dificultad. Esa diferenciación permanece pendiente de calibración; no se modifica silenciosamente v2/v3 para fabricar un resultado distinto.
+
+### Archivos y QA real
+
+- Modificado `lib/detroid/f1-scenario-audit.ts`.
+- Modificado `tests/detroid-engine-campaign.test.mjs`: seis pruebas adicionales para continuidad entre lotes, límite total, igualdad con la auditoría síncrona, inmutabilidad, errores tardíos, efectos pendientes y presupuestos independientes.
+- Nuevo `tests/detroid-engine-audit-reference.test.mjs`: dos regresiones de la referencia real. Recorren ambas fronteras hasta el cierre y comprueban que ningún informe intermedio se declare completo. Las pruebas no fijan artificialmente un número exacto de estados: exigen agotar la frontera antes del límite y sin diagnósticos.
+- Actualizado únicamente este documento en docs. Ningún cambio en API, servicios, almacenamiento, UI, catálogo corporativo, configuración o avance central.
+
+| Comando | Resultado real |
+| --- | --- |
+| `node --test --test-isolation=none tests/detroid-engine-campaign.test.mjs` | **19/19 PASS**, 13 anteriores y seis nuevas. |
+| `node --test --test-isolation=none tests/detroid-engine.test.mjs tests/detroid-engine-f1.test.mjs tests/detroid-engine-campaign.test.mjs tests/detroid-engine-audit-reference.test.mjs tests/detroid-progress.test.mjs tests/detroid-retrospective.test.mjs tests/detroid-practice-actions.test.mjs tests/detroid-saved-comparison.test.mjs` | **69/69 PASS**, incluyendo ambas exploraciones completas. |
+| `node --test --test-isolation=none tests/detroid-*.test.mjs tests/competency-matrix.test.mjs tests/training-plans.test.mjs tests/enfoque-experience.test.mjs tests/f6-mobile-shell.test.mjs` | **192/192 PASS** regresión ampliada. |
+| `npm run typecheck` | **PASS**. |
+| `npm run build` | **PASS**, prebuild, compilación, TypeScript y 225/225 páginas estáticas. |
+| `git diff --check` | **PASS**. |
+
+Los 69 están incluidos en los 192. Los resultados 61/184 y los anteriores conservan su corte. Logs locales de esta sesión: `/tmp/detroid-f1-partitions-*.log`; resultado de la ejecución exploratoria en `/tmp/detroid-f1-partition-results.json`. La prueba de referencia nueva permite reproducirlo desde el repositorio sin depender de esos temporales.
+
+Pilotaje profesional, calibración de dificultad, acuerdo entre revisores, navegador, Auth/RLS remoto, integración de campañas y npm test global: **NOT RUN**; no se declara aprobación de esos gates.
+
+### Estado del bloque y siguiente tarea
+
+Auditoría por particiones y alcanzabilidad de consultas/decisiones de la referencia: **IMPLEMENTADO y probado**, dentro del contrato mecánico indicado. Calibración profesional y diferenciación de dificultad: **PENDIENTES**. Campaña extensa sigue **PARCIAL**: no se añadieron ni anunciaron capítulos jugables.
+
+Estimación orientativa propia: **45%** frente al 40% anterior. El incremento corresponde a cerrar la exploración mecánica de la referencia con un mecanismo acotado y reproducible, no a contenido publicado o niveles concedidos. No cambia la estimación global del PR.
+
+Bloqueador real para validar profesionalmente y ampliar contenido: pilotaje editorial y calibración de criterios/dificultad. Frente 2 conserva la responsabilidad de persistencia, autorización y presentación. Siguiente tarea no duplicada: preparar un paquete de revisión editorial con alternativas defendibles y discrepancias registrables, antes de publicar variantes o completar el segundo capítulo.

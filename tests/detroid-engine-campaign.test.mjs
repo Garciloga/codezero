@@ -4,7 +4,7 @@ import {referenceCase} from '../lib/detroid/f1-reference-case.ts';
 import {viewF1} from '../lib/detroid/f1-professional-simulation.ts';
 import {validateF1Campaign,replayF1Campaign,viewF1Campaign,debriefF1Campaign} from '../lib/detroid/f1-campaign-replay.ts';
 import {DETROID_STAGES} from '../lib/detroid/campaign.ts';
-import {auditF1Scenario} from '../lib/detroid/f1-scenario-audit.ts';
+import {auditF1Scenario,auditF1ScenarioPartitions} from '../lib/detroid/f1-scenario-audit.ts';
 
 // Transport-free fixtures only. These are not new playable/catalogued chapters.
 function chapter(id){
@@ -161,4 +161,69 @@ test('audit detects an exposed decision that violates bounds and a missing defen
  only.scenario.nodes[0].choices=only.scenario.nodes[0].choices.slice(0,1);only.rules=only.rules.slice(0,1);
  const single=auditF1Scenario(only,100);
  assert.equal(single.status,'invalid');assert.ok(single.issues.some(i=>i.reason==='F1_INVALID_ALTERNATIVE'));
+});
+
+const auditSummary=({partition,frontierStates,exhausted,...report})=>report;
+test('audit partitions preserve the frontier and equal a complete one-shot traversal',()=>{
+ const c=chapter('partitioned').case,reports=[...auditF1ScenarioPartitions(c,{partitionSize:1,maxStates:100})];
+ assert.ok(reports.length>1);
+ reports.slice(0,-1).forEach((report,index)=>{
+  assert.equal(report.partition,index+1);assert.equal(report.status,'incomplete');assert.equal(report.exhausted,false);
+  assert.equal(report.limitReached,false);assert.ok(report.frontierStates>0);assert.equal(report.processedStates,index+1);
+ });
+ const final=reports.at(-1);assert.equal(final.exhausted,true);assert.equal(final.frontierStates,0);
+ assert.equal(final.visitedStates,final.processedStates);assert.deepEqual(auditSummary(final),auditF1Scenario(c,100));
+ const other=[...auditF1ScenarioPartitions(c,{partitionSize:3,maxStates:100})].at(-1);
+ assert.deepEqual(auditSummary(other),auditSummary(final));
+});
+test('partition limits never turn a remaining frontier into a complete audit',()=>{
+ const c=chapter('limited').case;
+ for(const maxStates of [1,2,3]){
+  const reports=[...auditF1ScenarioPartitions(c,{partitionSize:1,maxStates})],last=reports.at(-1);
+  assert.equal(last.status,'incomplete');assert.equal(last.exhausted,false);assert.equal(last.limitReached,true);
+  assert.equal(last.visitedStates,maxStates);assert.ok(last.frontierStates>0);
+  assert.deepEqual(auditSummary(last),auditF1Scenario(c,maxStates));
+ }
+});
+test('audit snapshots bind to the definition at creation and cannot be modified through reports',()=>{
+ const c=chapter('snapshot').case,baseline=[...auditF1ScenarioPartitions(c,{partitionSize:1,maxStates:100})];
+ const iterator=auditF1ScenarioPartitions(c,{partitionSize:1,maxStates:100});
+ c.scenario.initial.capacity=-999;c.resources.support_time=0;
+ const first=iterator.next().value;assert.deepEqual(first,baseline[0]);
+ first.issues.push({node:'forged',code:'dead_end',choice:null,reason:null});first.visitedStates=-99;
+ const remaining=[...iterator];assert.deepEqual(remaining,baseline.slice(1));assert.equal(iterator.next().done,true);
+ for(const hidden of ['actions','reasoning','pending','frontier','trace','criteria'])assert.ok(!Object.hasOwn(remaining.at(-1),hidden));
+});
+test('continuing partitions detects a later resource dead end instead of approving an early clean page',()=>{
+ const c=chapter('late-failure').case;c.resources.support_time=1;
+ for(const option of c.scenario.nodes[0].choices)option.next='review';
+ c.scenario.nodes.splice(1,0,{id:'review',title:'Revisión de fixture',choices:[
+  {id:'check',label:'Comprobar',next:'close',delta:{}},{id:'recover',label:'Recuperar',next:'close',delta:{}},
+ ]});
+ c.rules.push(...['check','recover'].map(choice=>({node:'review',choice,requires:[],spend:{support_time:1}})));
+ c.rubric.push({...structuredClone(c.rubric[0]),node:'review'});
+ const pages=[...auditF1ScenarioPartitions(c,{partitionSize:1,maxStates:100})];
+ assert.equal(pages[0].status,'incomplete');assert.deepEqual(pages[0].issues,[]);
+ const last=pages.at(-1);assert.equal(last.status,'invalid');assert.equal(last.exhausted,true);
+ assert.ok(last.issues.some(issue=>issue.node==='review'&&issue.code==='dead_end'));
+});
+test('pending effects remain in audit equivalence when current metrics and resources converge',()=>{
+ const c=chapter('pending').case;c.information=[];
+ for(const option of c.scenario.nodes[0].choices){option.next='review';option.delta={};}
+ c.scenario.nodes[0].choices[0].later=[{at:'close',delta:{capacity:-100}}];
+ c.scenario.nodes.splice(1,0,{id:'review',title:'Convergencia de fixture',choices:[
+  {id:'check',label:'Comprobar',next:'close',delta:{}},{id:'recover',label:'Recuperar',next:'close',delta:{}},
+ ]});
+ c.rules.push(...['check','recover'].map(choice=>({node:'review',choice,requires:[],spend:{}})));
+ c.rubric.push({...structuredClone(c.rubric[0]),node:'review'});
+ const last=[...auditF1ScenarioPartitions(c,{partitionSize:1,maxStates:100})].at(-1);
+ assert.equal(last.status,'invalid');assert.equal(last.exhausted,true);assert.ok(last.terminalStates>0);
+ assert.ok(last.issues.some(issue=>issue.node==='review'&&issue.reason==='F1_METRIC_BOUND'));
+});
+test('partition audit validates work and total limits independently and remains deterministic',()=>{
+ const c=chapter('limits').case;
+ for(const options of [null,[],{partitionSize:0},{partitionSize:2001},{partitionSize:1.5},{maxStates:0},{maxStates:100001},{maxStates:Infinity}])assert.throws(()=>auditF1ScenarioPartitions(c,options),/INVALID_F1_AUDIT_/);
+ assert.deepEqual([...auditF1ScenarioPartitions(c,{partitionSize:2,maxStates:100})],[...auditF1ScenarioPartitions(c,{partitionSize:2,maxStates:100})]);
+ const iterator=auditF1ScenarioPartitions(c,{partitionSize:2000,maxStates:100000});
+ assert.equal(iterator.next().value.status,'complete');assert.equal(iterator.next().done,true);
 });
