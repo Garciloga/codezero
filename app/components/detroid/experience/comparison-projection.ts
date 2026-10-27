@@ -60,7 +60,8 @@ const consequences=(v:unknown):v is PresentedConsequences=>record(v)&&
   Array.isArray(v.descriptiveSignals)&&v.descriptiveSignals.length<=3&&
   v.descriptiveSignals.every(s=>['multi_metric_impact','mixed_signed_effects','observed_deferred_effect'].includes(s));
 const validDifference=(v:unknown,a:PresentedDecision|null,b:PresentedDecision|null):boolean=>{
-  if(!record(v)||!keys(v,['choiceChanged','reasonChanged','confidenceDelta','sequenceDelta','assistanceChanged']))return false;
+  if(!record(v)||!keys(v,['choiceChanged','reasonChanged','confidenceDelta','sequenceDelta','assistanceChanged'])||
+    Object.keys(v).length!==5)return false;
   if(!a||!b)return Object.values(v).every(x=>x===null);
   return v.choiceChanged===(a.choice!==b.choice)&&typeof v.reasonChanged==='boolean'&&
     signed(v.confidenceDelta)&&Math.abs((b.confidenceDeclared-a.confidenceDeclared)-(v.confidenceDelta as number))<1e-8&&
