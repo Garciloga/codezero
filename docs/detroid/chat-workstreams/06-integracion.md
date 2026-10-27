@@ -1,5 +1,20 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Continuación · reconciliación del frente 3 y QA independiente (mismo corte de base)
+
+- **Rama integradora conservada**; `detroid`/PR #262 no modificados. El origen 3 avanzó a `356d04feb56982f5be431a0f913e099c25af72fe`. Se cotejaron los cuatro blobs de implementación/pruebas contra rama 06. Dos ya eran idénticos; los otros dos se reconciliaron sin sobrescribir cambios divergentes:
+  - `lib/detroid/reviewed-competency-links.ts` blob `de81e5c09d6a491e58cf0e6dc0b57e94f8e718c6`; nueva aceptación controlada de timestamps académicos UTC con hasta seis fracciones decimales, sin convertirlos a precisión de milisegundos.
+  - `tests/detroid-front3-competencies.test.mjs` blob `9cb4a78e460e5523c9a61b516f15dd8d91c0b916`; casos de microsegundos, evidencia académica pendiente y evidencia humana todavía insuficiente.
+  - Commits de reconciliación: `066fedc906c28265d18909a14b549de687b84301`, `712b00ccfec973aa61890385ec8cddbca23f876b`.
+- **PASS 6/6, comprobación ejecutada realmente:** `node --test tests/detroid-workstreams-gate.test.mjs` sobre los dos archivos del control en carpeta local aislada `/mnt/data/detroid-integration`, Node 22.16.0. Es prueba de lógica de reconciliación, no suite Detroid del checkout GitHub.
+- **BLOCKED checkout completo:** `git ls-remote https://github.com/Garciloga/codezero.git ...` terminó en `Could not resolve host: github.com` en el entorno local. La conexión GitHub sí permite leer/commitear archivos; no hay clone/dependencias completas para compilar o ejecutar suites TypeScript/Next/Supabase.
+- **PASS auditoría estructural independiente de escenarios (NO replay nativo):** se analizaron como JSON estricto los objetos `Scenario` de capítulos 2–4 publicados en rama 06. Recorrido independiente por grafo y aplicación de delta/efectos diferidos: capítulo 2 **132 rutas**, capítulo 3 **192 rutas**, capítulo 4 **216 rutas**, total **540 rutas terminales**. Sin nodos inaccesibles, finitos no válidos, finales inválidos ni efectos diferidos sin resolver. Cardinalidad de finales: 2 por capítulo. Estas comprobaciones independientes confirman el inventario editorial, pero **no reemplazan** `validateScenario`, `replay`, TypeScript ni los tests de autoría en checkout nativo.
+- **PASS inspección editorial estática:** los tres dossiers tienen número de capítulo correcto, notas para cada decisión y final, empresas declaradas ficticias, mínimo cuatro actores, y claves de competencias pertenecientes a las diez canónicas. Las tres traducciones `en/pt/fr` siguen declaradas pendientes; no se crea disponibilidad ficticia.
+- **Test de integración cruzada NUEVO (NOT RUN):** `tests/detroid-integration-contracts.test.mjs`, commit `ea6b611d753cccb5b7ea09f6cea3f7d16fdad8df`. Ejercita de manera nativa 540 rutas con motor+causalidad, el registro no publicado, autorización corporativa aislada, ausencia de evidencia, porcentaje de etapa y que `server.ts` permanece solo con `FIRST_CHAPTER`. No adjudicar PASS a este test hasta correrlo en un checkout real.
+
+**Estado:** siguen pendientes CI, build, typecheck, navegadores, Auth/RLS, SQL QA y conexión autorizada de componentes. El 27% del alcance base se conserva; ampliado N/D. No hay cambio a DRAFT, merges, migraciones ni despliegue.
+
+
 **Corte:** 2026-10-26 · **Repositorio:** Garciloga/codezero · **PR principal:** #262 (OPEN/DRAFT, no modificado).
 **Rama exclusiva:** `feat/detroid-chat-06-integracion`.
 **HEAD de base inmutable:** `fd8be3ca651be71040e143ce688a525cc404cf45` (`detroid`).
