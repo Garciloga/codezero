@@ -344,3 +344,22 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **Censo de código de pruebas escrito en la rama**: A–C 17; D 33; E 29; D/E 15; F 23; G personal 23; G cohortes 21; total **161 casos originales**. Originales ejecutados **44**; pendientes originales **117**; nueve focalizados externos no se suman al total de 161.
 
 **Alcance real:** no existe checkout completo ni autenticación de base de datos en el shell: `npm run typecheck` del repositorio, Next build, E2E, RLS/tenancy y verificación anti-diferenciación de cohortes **NOT RUN**. Por tanto, la rama no está certificada para fusionarse ni activar el gemelo corporativo. El PR #262, `main` y producción se mantienen intactos. El 27% global documentado no cambia por estas pruebas aisladas.
+
+
+## Bloque M · Fallo reproducido y corrección de evidencia duplicada en Gemelo individual
+
+**Hallazgo replicado antes de modificar el código:** `simulateCompetencyDevelopment` aceptaba una proyección de Pasaporte con más casos independientes que referencias de evidencia y también aceptaba la misma `evidenceId` repetida dentro de la competencia. Se escribieron tres tests locales: dos revelaron el fallo (FAIL porque no se rechazaban datos corruptos) y uno confirmó el caso normal (PASS). La corrección se hizo primero en un sandbox y se reejecutó toda la suite local.
+
+**Arreglo:**
+- `lib/detroid/competency-twin.ts`: `independentCaseCount` no excede `canonicalEvidence.length`; cada referencia tiene un `evidenceId` de texto no vacío; las referencias por competencia son únicas. Ante corrupción lanza `INVALID_TWIN_BASELINE`, sin construir estimaciones de habilidad.
+- `tests/detroid-front3-competency-twin.test.mjs`: caso normal de la fixture corregido para reflejar tres referencias canónicas reales cuando indica tres casos independientes; añadidos G24 (más casos que evidencias) y G25 (referencias duplicadas o vacías).
+- Se preservan las reglas de privacidad, no escritura académica, no asignación de actividades y ningún pronóstico de desempeño.
+
+**QA ejecutada de este bloque:** Node v22.16.0: **58 pruebas PASS, 0 FAIL** en aislamiento (25 G individual originales, 21 G corporativo originales, 9 casos locales focalizados C y 3 casos locales adicionales de integridad); TypeScript 5.8.3 estricto con tipos auxiliares: **PASS**. Los 2 nuevos casos originales del archivo G personal fueron ejecutados. Se verificaron los SHA de los archivos corregidos tanto en contenedor como en GitHub:
+- motor G individual `19e092540f2b8824ec90ebe10d9fb877af2e2e7a`;
+- test G individual `daed4accf05fdf23c1b628a2f7e9c02916db62ca`.
+- commits `a75d7bbf67e9b6d297ec194287c4aa75c94f0ff8` y `d06c8f10da84be914d0fe8808962ee7d2054e464`.
+
+**Conteo actualizado de casos originales en Frente 3:** A–C 17, D 33, E 29, D/E 15, F 23, G personal 25, G corporativo 21 = **163 escritos**; **46 originales ejecutados**, **117 originales pendientes**; 12 pruebas locales extra no se suman al inventario original de 163. **Typecheck completo, build, CI, RLS, E2E, QA Android: NOT RUN**. El uso de tipos estructurales auxiliares no garantiza integración real. No fusionar ni desplegar hasta pasar las puertas del Frente 6.
+
+**Entorno y comandos:** `cd /mnt/data/detroid-front3-smoke && node --experimental-strip-types --test smoke.mjs tests/*.test.mjs`; `tsc --noEmit -p tsconfig.json`. Los logs y SHA se preservan como artefactos de conversación. Detroid permanece en 27% base documentada; alcance ampliado N/D.
