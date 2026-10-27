@@ -18,7 +18,7 @@ export function planAdaptiveAcademy(
     maxNext?: number;
   },
 ): AdaptiveAcademyPlan {
-  const recommendations = recommendLearningActivities({...input, limit:10});
+  const recommendations = recommendLearningActivities({...input, limit:50});
   return selectAdaptiveAcademyNext({
     scope:input.scope,
     catalog:input.catalog,
