@@ -38,3 +38,26 @@
 - Pruebas locales focalizadas `node --experimental-strip-types --test tests/detroid-enterprise-contracts.test.mjs`: **8/8 PASS** usando copia mínima local del contrato del motor y la función `companyName` del SHA base; NO representa tests dentro del árbol GitHub completo.
 - TypeScript focalizado `tsc --noEmit`: **PASS** con contratos mínimos del motor en copia local. Tests globales, CI, BD, RLS real, concurrencia transaccional y despliegue: **NOT RUN / BLOCKED**.
 - Producción, Stripe, ramas protegidas, PR #262 y Supabase remoto SIN cambios.
+
+
+## Bloque 2 — Editor empresarial [implementación aislada]
+
+- `lib/detroid/enterprise/editor.ts`: contratos `ScenarioEditorInput`, `ApprovedScenarioTemplate`, `ApprovedTemplateRegistry`, `PreparedCorporateDraft`, `EditorBindings`; validador puro `validateEditorContent` y preparación `prepareCorporateScenarioDraft`.
+- La plantilla procede del catálogo de confianza, no de un flag cliente. Se revalida primero el permiso `edit` y se comprueba el alcance de organización/equipo antes de buscar la plantilla. Catalogo real aún no conectado.
+- Las nuevas experiencias conservan los nodos ancla, el nodo inicial y los terminales de una plantilla aprobada; pueden extender el grafo. Se limitan longitudes, cantidades, métricas al inventario de la plantilla, nodos/opciones/efectos y se reutiliza `validateScenario` del motor compartido; efectos diferidos deben apuntar a nodos alcanzables.
+- `EditorBindings` conecta actores ficticios con nodos y restricciones con opciones del motor existente. Las rúbricas exigen revisión humana. Se eliminan claves de entrada ajenas al contrato (p. ej., `score`, `autoCertification`).
+- `sourceDeclaration: synthetic` es solo una declaración sin verificación. La salida incluye `verified:false`, `humanReviewRequired:true` y el ID del actor autenticado; rechazar emails/teléfonos/URLs evidentes no sustituye auditoría de privacidad.
+- `tests/detroid-enterprise-editor.test.mjs`: 12 pruebas nuevas de aislamiento, revocación, permisos de edición delegados, catálogo aprobado, escenarios y decisiones, métricas, restricciones, rúbricas y seguridad editorial.
+
+### Evidencia de pruebas focalizadas
+
+- Entorno local reconstruido de los archivos implicados y del capítulo inicial con los seis nodos base, sin instalar dependencias ni conectar a bases de datos.
+- Comando: `node --experimental-strip-types --test tests/detroid-enterprise-contracts.test.mjs tests/detroid-enterprise-editor.test.mjs` → **20/20 PASS** (8 previas y 12 nuevas).
+- Comando: `tsc --noEmit -p tsconfig.json` en entorno local con scope de este frente → **PASS**.
+- Código y pruebas enviados a GitHub; hashes Git de los blobs del editor y pruebas coincidieron con los archivos locales comprobados.
+- No se ejecutaron CI del repositorio completo, RLS remoto, Playwright, pruebas SQL, ni build de Next.js. Ninguna validación de producción está implícita.
+
+### Próximo bloque: Versionado editorial
+
+- Persistencia transaccional aislada, CAS por revisión y reintentos idempotentes; snapshots publicados inmutables, separación autor/revisor, auditoría de transiciones y revocaciones durante la operación.
+- El editor únicamente prepara objetos validados; **no guarda ni publica**. No se cambian API, motor, páginas, Supabase remoto, rama `detroid` ni `main`.
