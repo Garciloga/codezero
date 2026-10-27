@@ -123,10 +123,26 @@ export function validateEditorContent(input: ScenarioEditorInput, approved: Appr
       return {id: node.id, title: text(node.title, 1600), terminal: node.terminal === true, choices};
     }),
   };
-  // Retain every approved anchor: authors can extend the graph but cannot replace the template.
+  // Preserve approved causal anchors. New nodes/choices may extend a draft, but
+  // changing an approved choice's destination, immediate delta or deferred rules
+  // would silently change what the approved template actually evaluates.
+  const sameDelta = (a: Metrics, b: Metrics) => {
+    const aKeys = Object.keys(a), bKeys = Object.keys(b);
+    return aKeys.length === bKeys.length && aKeys.every(key => Object.hasOwn(b, key) && a[key] === b[key]);
+  };
   const byId = new Map(scenario.nodes.map(node => [node.id, node]));
   for (const node of approved.scenario.nodes) {
-    if (!byId.has(node.id) || Boolean(byId.get(node.id)?.terminal) !== Boolean(node.terminal)) invalid();
+    const draftNode = byId.get(node.id);
+    if (!draftNode || Boolean(draftNode.terminal) !== Boolean(node.terminal)) invalid();
+    for (const approvedChoice of node.choices) {
+      const draftChoice = draftNode.choices.find(choice => choice.id === approvedChoice.id);
+      if (!draftChoice || draftChoice.next !== approvedChoice.next ||
+          !sameDelta(draftChoice.delta, approvedChoice.delta)) invalid();
+      const previousLater = approvedChoice.later ?? [], actualLater = draftChoice.later ?? [];
+      if (previousLater.length !== actualLater.length ||
+          previousLater.some((effect, index) => effect.at !== actualLater[index]?.at ||
+            !sameDelta(effect.delta, actualLater[index].delta))) invalid();
+    }
   }
   validateScenario(scenario); // existing deterministic Detroid graph validator
   // A later effect cannot target a sibling branch or an already-passed node.
