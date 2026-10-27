@@ -117,7 +117,23 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       !Array.isArray(item.prerequisiteIds)||
       new Set(item.prerequisiteIds).size!==item.prerequisiteIds.length||
       item.prerequisiteIds.some(id=>typeof id!=='string'||!ID.test(id)||id===item.id)||
-      !item.access||typeof item.access!=='object'))
+      !['published_course','role_training','detroid_scenario'].includes(item.source)||
+      !['course','practice','scenario'].includes(item.kind)||
+      (item.source==='published_course'&&item.kind!=='course')||
+      (item.source==='role_training'&&item.kind!=='practice')||
+      (item.source==='detroid_scenario'&&item.kind!=='scenario')||
+      !['published','draft','archived'].includes(item.publication)||
+      typeof item.featureEnabled!=='boolean'||
+      typeof item.title!=='string'||!item.title.trim()||item.title.length>200||
+      (item.availableFrom!==null&&!iso(item.availableFrom))||
+      (item.availableUntil!==null&&!iso(item.availableUntil))||
+      !item.access||typeof item.access!=='object'||
+      typeof item.access.canView!=='boolean'||
+      typeof item.access.canStart!=='boolean'||
+      typeof item.access.entitlementActive!=='boolean'||
+      !['eligible','not_required','denied'].includes(item.access.enrollment)||
+      item.access.subjectUserId!==scope.subjectUserId||
+      item.access.organizationId!==scope.organizationId))
     throw Error('INVALID_CATALOG_SNAPSHOT');
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
