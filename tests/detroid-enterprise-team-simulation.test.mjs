@@ -247,3 +247,18 @@ test('revocation of earlier participant during later seat lookup rolls back assi
  await assert.rejects(f.create(),/NOT_FOUND/);
  assert.equal(await f.repository.read(f.scope),null);
 });
+
+test('team assignment cannot deadlock on an unassigned later decision node',async()=>{
+ const f=fixture();
+ delete f.published.content.bindings.nodeActors.findings;
+ f.published.contentHash=editorialHash(f.published.content);
+ await assert.rejects(f.create(),/UNASSIGNED_TEAM_NODE/);
+ assert.equal(await f.repository.read(f.scope),null);
+});
+test('alternative scenario branch must also have a decision-maker',async()=>{
+ const f=fixture();
+ delete f.published.content.bindings.nodeActors.coordination;
+ f.published.contentHash=editorialHash(f.published.content);
+ await assert.rejects(f.create(),/UNASSIGNED_TEAM_NODE/);
+ assert.equal(await f.repository.read(f.scope),null);
+});
