@@ -175,3 +175,63 @@ test('C: incomplete canonical and malformed review datasets fail closed',()=>{
    /INVALID_CANONICAL_VIEW/);
  assert.throws(()=>diagnoseCompetencyCoverage(view,[null],SCOPE),/FORBIDDEN/);
 });
+
+test('C: canonical source count must agree with actual evidence identifiers',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.evidenceCount=3;row.sourceRefs=['e1'];
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+test('C: independent cases cannot outnumber canonical evidence',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.evidenceCount=1;row.independentCaseCount=2;row.sourceRefs=['e1'];
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+test('C: duplicate canonical source identifiers cannot inflate coverage',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.evidenceCount=2;row.independentCaseCount=1;row.sourceRefs=['e1','e1'];
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+test('C: level three without documented human-review time is invalid',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.validatedLevel=3;row.evidenceCount=3;row.independentCaseCount=3;
+ row.sourceRefs=['e1','e2','e3'];row.lastReviewedAt=null;
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+test('C: competency name must correspond to canonical matrix',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ view.competencies.find(x=>x.key==='planning').name='Fictional capability';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+
+test('C: reviewed consideration without signed human metadata is rejected',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const pending=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ const forged={...pending,reviewState:'reviewed_for_consideration'};
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[forged],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: pending simulated links cannot smuggle a human review ID',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const pending=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[{...pending,reviewId:'fake'}],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: reviewed timestamp cannot exceed the canonical read barrier',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const pending=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ const forged={...pending,reviewState:'rejected',reviewId:'rev1',reviewRevision:1,
+  reviewedAt:'2026-10-26T20:01:00.000Z'};
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[forged],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: non-simulation provenance cannot impersonate Detroid decisions',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const pending=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ const forged={...pending,provenance:{...pending.provenance,sourceType:'academic_credit'}};
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[forged],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
