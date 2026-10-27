@@ -31,9 +31,9 @@ Fecha: 2026-10-26. PR integrador **#262** (`detroid`, DRAFT). Rama de autoría: 
 | 14 | Coordinar | Negociar alcance | Código candidato no conectado (lote 05) |
 | 15 | Coordinar | Comunicar acuerdos | Código candidato no conectado (lote 05) |
 | 16 | Afrontar consecuencias | Identificar impactos | Código candidato no conectado (lote 05) |
-| 17 | Afrontar consecuencias | Recuperar la situación | Estructura editorial, sin código jugable |
-| 18 | Afrontar consecuencias | Cambiar el proceso | Estructura editorial, sin código jugable |
-| 19 | Explorar puestos | Intereses y evidencia | Estructura editorial, sin código jugable |
+| 17 | Afrontar consecuencias | Recuperar la situación | Código candidato no conectado (lote 06) |
+| 18 | Afrontar consecuencias | Cambiar el proceso | Código candidato no conectado (lote 06) |
+| 19 | Explorar puestos | Intereses y evidencia | Código candidato no conectado (lote 06) |
 | 20 | Explorar puestos | Caso puente | Estructura editorial, sin código jugable |
 | 21 | Explorar puestos | Revisar la exploración | Estructura editorial, sin código jugable |
 | 22 | Integrar y demostrar | Proyecto integrador | Estructura editorial, sin código jugable |
@@ -703,3 +703,160 @@ incremento certificado**, por falta de integración, QA y despliegue.
 **Siguiente CONTINÚA:** lote 06, capítulos 17 «Recuperar la situación»,
 18 «Cambiar el proceso» y 19 «Intereses y evidencia»,
 sin tocar `main`, PR #262, servidor, motor ni producción.
+
+---
+
+## Lote 06 — capítulos 17, 18 y 19 (2026-10-27)
+
+**Rama exclusiva:** `feat/detroid-chat-02-capitulos`. HEAD de partida del
+lote: `cc7e80da5a1375c7fc6b0bc7861e87ba9ef9a3b5`.
+**PR integrador #262:** `detroid`, DRAFT; SHA al comprobar:
+`fd8be3ca651be71040e143ce688a525cc404cf45`.
+Ningún cambio en `main`, `detroid`, servidor, API, frontend,
+motor, Supabase remoto, Stripe ni producción.
+
+### Tres simulaciones de contenido completas
+
+| Nº y título | Empresa ficticia / ejercicio | Archivo | Nodos | Rutas estructurales | Decisiones por ruta | Finales |
+| --- | --- | --- | ---: | ---: | --- | ---: |
+| 17. Recuperar la situación | Altamar Servicios · recuperar SLA, turnos y confianza sin dañar al personal | `lib/detroid/scenarios/chapter-17.ts` | 15 | 1,128 | 7–10 | 2 |
+| 18. Cambiar el proceso | Marea Alimentos · rediseñar trazabilidad, incentivos y controles seguros | `lib/detroid/scenarios/chapter-18.ts` | 16 | 2,928 | 8–12 | 2 |
+| 19. Intereses y evidencia | Horizonte Servicios · exploración voluntaria de tres puestos profesionales internos | `lib/detroid/scenarios/chapter-19.ts` | 17 | 1,464 | 8–10 | 2 |
+| **TOTAL LOTE 06** | Tres experiencias independientes, ES | Tres escenarios y dossiers | **48** | **5,520** | Ramificación causal | **6** |
+
+- **Capítulo 17:** análisis de crisis posterior a una automatización de turnos:
+  daños directos, backlog oculto, SLA desiguales, promesas comerciales,
+  capacidad de soporte, descansos y alternativas de recuperación segura.
+  No se pueden aprobar horas indebidas, sanciones ni compensaciones reales.
+- **Capítulo 18:** detección de causas sistémicas de un fallo recurrente
+  en despacho refrigerado: escáneres insuficientes, incentivos de volumen,
+  registros manuales, idempotencia de reintentos, pilotaje sintético y
+  pruebas negativas. Los lotes ambiguos permanecen retenidos; un
+  documento de proceso no sustituye el cambio verificado.
+- **Capítulo 19:** perfiles profesionales de analítica, gestión de proyectos
+  y formación a partir de intereses, entrevistas, ejemplos de trabajo,
+  contribución individual frente a colectiva y revisión de casos nuevos.
+  **No es reclutamiento**: no busca vacantes, no recomienda un empleador,
+  no asigna puestos, nivel de competencia ni certificación, y requiere
+  consentimiento para compartir portafolios.
+
+Todos los dossiers son editoriales, con mínimo cinco actores, cuatro
+incertidumbres, notas por nodo no terminal, revisión de los dos finales
+y cuatro preguntas de evaluación humana. Idioma escrito: **ES**;
+`missingLocales=['en','pt','fr']` no implica traducciones completas.
+
+### Ejemplos de efectos diferidos de decisiones (métricas ficticias)
+
+| Capítulo y opción | Efecto inmediato | Efecto futuro |
+| --- | --- | --- |
+| 17 `incident/promise` | confianza +7, riesgo +10, capacidad +3 | `setback`: confianza -15, capacidad -10, riesgo +12 |
+| 17 `recovery-plan/staged` | capacidad -11, presupuesto -12, evidencia +13, confianza +6, riesgo -7 | `audit`: confianza +7, evidencia +10 |
+| 17 `recovery-plan/outsourced` | presupuesto -21, capacidad +6, evidencia +7, riesgo +3 | `audit`: presupuesto -7, confianza -2 |
+| 18 `repeat/memo` | capacidad +4, confianza +4, riesgo +12 | `stress`: confianza -14, capacidad -9, riesgo +11 |
+| 18 `implementation/technical` | capacidad -12, presupuesto -18, evidencia +13, riesgo -7 | `audit`: evidencia +12, presupuesto -6 |
+| 18 `implementation/incentives` | capacidad -9, presupuesto -8, confianza +7, evidencia +7, riesgo -5 | `audit`: evidencia +10, confianza +4 |
+| 19 `reflection/self-rating` | confianza +6, riesgo +11, capacidad +3 | `review`: confianza -12, riesgo +10, evidencia -5 |
+| 19 `options/data-route` | presupuesto -8, capacidad -10, evidencia +13, riesgo -5 | `review`: evidencia +11, confianza +3 |
+| 19 `options/learning-route` | presupuesto -9, capacidad -11, evidencia +12, riesgo -4 | `review`: confianza +5, evidencia +8 |
+
+Las métricas `trust`, `capacity`, `budget`, `risk`,
+`evidence` son variables **sintéticas de cada simulación**, no
+costos reales, puntuaciones académicas ni credenciales de empleo.
+El motor existente solicita justificación textual y confianza declarada;
+las evidencias laborales requieren otro proceso con diversidad de
+muestras, consentimiento y revisión humana.
+
+### Auditoría estructural independiente sobre archivos recuperados
+
+El código creado se volvió a leer desde la rama de GitHub y se analizó con
+una reproducción en memoria de reglas de grafo, deltas, disparadores diferidos
+y proyección actual; no se invocó `replay` original de Node.
+
+| Criterio | Cap. 17 | Cap. 18 | Cap. 19 |
+| --- | ---: | ---: | ---: |
+| Rutas con llegada a terminal | 1,128 | 2,928 | 1,464 |
+| Terminales diferentes | 2 | 2 | 2 |
+| Métricas finales diferenciadas | 1,128 | 2,928 | 1,464 |
+| Longitud de decisión | 7–10 | 8–12 | 8–10 |
+| Rutas con efectos diferidos | 1,128 | 2,928 | 1,208 |
+| Consecuencias diferidas sin resolver | 0 | 0 | 0 |
+| Causas duplicadas o con destino equivocado | 0 | 0 | 0 |
+| Métricas no finitas | 0 | 0 | 0 |
+| Títulos futuros expuestos en proyección simple | 0 | 0 | 0 |
+
+**Estado QA real: NOT RUN.** Los resultados de auditoría anteriores
+son estructurales y **no** equivalen a aprobación del motor, Node,
+TypeScript, CI, E2E, seguridad RLS ni revisión de contenido por experto.
+
+### Archivos y regresiones
+
+- `lib/detroid/scenarios/index.ts`: incorpora
+  `DETROID_BATCH_06_SCENARIOS`, conserva lotes 01–05 sin cambiarlos
+  y cuenta **1 escenario sandbox preexistente, 18 candidatos
+  sin conectar y 5 capítulos sólo editoriales**.
+- `lib/detroid/scenarios/editorial.ts`: incorpora
+  `DETROID_BATCH_06_EDITORIAL` separado de cualquier servicio al alumno.
+- `tests/detroid-scenarios-batch-01.test.mjs` hasta
+  `tests/detroid-scenarios-batch-05.test.mjs`: ajustes mínimos de
+  expectativas del catálogo a 18 candidatos y 5 editoriales.
+- `tests/detroid-scenarios-batch-06.test.mjs`: **21 tests escritos**
+  (catálogo, seis por capítulo y dos transversales). Los casos cubren
+  `validateScenario`, reproducción completa con `replay`,
+  idempotencia, efectos diferidos, ocultamiento de escenas futuras,
+  rechazo de grafos inválidos, roles y metadatos editoriales,
+  y prohibición de acreditaciones automáticas.
+
+Comandos pendientes de ejecutar por QA en entorno de repositorio:
+
+```bash
+node --test tests/detroid-scenarios-batch-01.test.mjs \
+  tests/detroid-scenarios-batch-02.test.mjs \
+  tests/detroid-scenarios-batch-03.test.mjs \
+  tests/detroid-scenarios-batch-04.test.mjs \
+  tests/detroid-scenarios-batch-05.test.mjs \
+  tests/detroid-scenarios-batch-06.test.mjs \
+  tests/detroid-engine.test.mjs
+npm run typecheck
+```
+
+### Dependencias para integración
+
+1. **Frente 6:** reconciliar carga por ID/versión, autorización en
+   servidor y por tenant, divulgación progresiva, protección de los
+   dossiers editoriales y pruebas QA de acceso a escenarios.
+2. **Frente 1:** evaluar contratos opcionales de interrogatorios y
+   herramientas de investigación determinista, sin tocar
+   `lib/detroid/engine.ts` desde el Frente 2.
+3. **Frente 3:** permitir lectura de experiencia profesional con
+   procedencia, ayuda registrada, múltiples contextos y revisión
+   humana; no derivar acreditaciones de métricas de simulación.
+4. **Frente 5:** adaptar recorridos accesibles a web/Android,
+   guardar textos traducidos cuando existan y proteger vistas futuras.
+5. **Editor y QA:** revisión humana de coherencia, límites laborales y
+   operativos, y ejecución real del conjunto completo de pruebas.
+
+### Commits lote 06
+
+- Capítulo 17: `dfb4763921020ebee00064743958a6064299b2e5`
+- Capítulo 18: `e963877ebc929a5d5a7ca2caf4350e32df799674`
+- Capítulo 19: `851ee53b98b7bdccfdad46e628620f675019c0e7`
+- Registro escenarios: `1fef09c6c939c84b3b87594804b4c480b17205e8`
+- Registro editoriales: `bfdccb025f98ec17d0908a7797e521caa9fd1f13`
+- Ajustes de suites 01–05:
+  `0b0e676baabdf87ef9d549faa637c4069b88aefd`,
+  `cfb4f251474bb285cd413787035e658d96d75365`,
+  `8a872742217a85f69493f78dae32bf8114d68712`,
+  `cb97be0bff4fdec2d63408b3dbf15facb5b841dd`,
+  `f7acb3fef979b20dcb17fa5ca7a419ea75721889`
+- Suite lote 06: `e50786502e845c208ac2d741010321364e43381c`
+
+**Avance exclusivo del frente:** 18/23 capítulos nuevos
+codificados (78.3%), cinco pendientes del 20 al 24; capítulo 1
+preexistente intacto. **Detroid global mantiene el 27% de
+referencia, sin incremento certificado** por ausencia de
+integración/QA/despliegue.
+
+**Siguiente CONTINÚA:** lote 07, capítulos 20 «Caso puente»,
+21 «Revisar la exploración», 22 «Proyecto integrador». Continuar
+únicamente en esta rama, con tres capítulos completos y sin
+desplegar ni fusionar.
