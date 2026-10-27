@@ -561,3 +561,50 @@ El arnés reemplaza **solo** el módulo importado como `import type` (`attempt-s
 Las dobles lecturas y huellas **NO** constituyen una transacción consistente. Frente 6 debe implementar el adaptador PostgreSQL con RLS/membresía actual, políticas expresas `allowExploration`, sesión firmada, control de caché `no-store`, prueba de revocación concurrente y manejo de errores que no revele existencia de registros ajenos. La API privada debería aceptar únicamente el esquema `SavedExplorationRequest` y jamás serializar el `Scenario` completo.
 
 **Estado**: candidato aislado en Frente 1, listo para revisión y reconciliación, **no integrado, no certificado y no desplegado**. El porcentaje base de Detroid permanece en **27%** (sin nueva medición), alcance ampliado N/D.
+
+
+## Bloque 14 — revocación final del permiso de comparación (2026-10-27)
+
+**Objetivo:** corregir una ventana de autorización en el comparador personal de dos intentos. Continuar exclusivamente en `feat/detroid-chat-01-motor`, sin editar `detroid` (PR #262 DRAFT), `main`, Supabase remoto, Stripe, API, Android o producción.
+
+### Defecto verificado con prueba roja
+
+El anterior `savedComparisonService` comprobaba permisos `deps.access` durante la **primera y segunda** lectura del repositorio, pero posteriormente esperaba una **segunda llamada asíncrona** de `deps.allowSavedComparison`, sin volver a comprobar los permisos de ambos intentos. Si la última política causaba revocación de lectura, el servicio podía devolver `compareSavedAttempts` pese a que el acceso ya era falso. La comparación final `comparisonSnapshot` detectaba cambios en el objeto `Attempt`, pero no una revocación externa de permisos. Además `actor.active` se evaluaba por truthiness, y la identidad original del actor no quedaba capturada.
+
+Se construyó una prueba que **falla en el archivo original exacto**:
+- Servicio previo de la rama, blob SHA `15db4f9ba5e745a5efeb8e73e2508b278d3e4126`: **1 PASS / 7 FAIL**, exit=1 en `/mnt/data/detroid14/red.log`.
+- Seis fallos cubren revocación tardía en cada intento, respuesta `read` no booleana, desactivación del actor, alteración del historial en callback final y estado `active='yes'`. Otro fallo era la expectativa de ejecutar seis comprobaciones `access` (la versión anterior ejecutaba solo cuatro).
+- Se restauró inmediatamente el servicio corregido después de la ejecución negativa. Ninguna prueba roja se ejecutó en producción ni mediante CI.
+
+### Código modificado y tests nuevos
+
+**`lib/detroid/saved-comparison-service.ts`**:
+1. Exigir `actor.active===true` y capturar `actorId` original, usado en propiedad de ambos intentos.
+2. Tras cada verificación de `deps.access`, comprobar que actor e identidad se mantienen.
+3. Después de segunda autorización `allowSavedComparison`, realizar una **tercera evaluación de `deps.access(actor, attempt)` para ambos intentos** y denegar como `NOT_FOUND` si cualquiera ya no entrega `read===true`.
+4. Tras esa evaluación asíncrona, repetir condiciones de actor activo, identidad y propiedad, revisión y huella de los dos objetos antes de proyectar el cálculo puro.
+5. Mantener `SavedComparisonInput`, nombre y forma del contrato de salida. No introducir sistema duplicado, migración ni API.
+
+**`tests/detroid-comparison-final-access.test.mjs`**: ocho pruebas, incluyendo dos revocaciones independientes, `read:'yes'` en acceso final, desactivación durante callback de acceso, mutación de historial sin cambio de revisión, `active:'yes'`, salida positiva sin escrituras y doce comparaciones read-only concurrentes.
+
+Commits aislados:
+- `00f1259647adcb992a079d12aab6643fcf01fb16` — pruebas de regresión.
+- `2b522b3d31c345b76579dca84e39edfc68dd3f78` — cierre de ventana de acceso final.
+
+### QA focalizada reproducible en esta sesión
+
+Arnés local `/mnt/data/detroid14`, Node v22.16 y TypeScript v5.8.3:
+- **PASS 8/8**, `node --experimental-strip-types --test tests/detroid-comparison-final-access.test.mjs` después del parche; 0 FAIL, `/mnt/data/detroid14/green.log`.
+- **PASS TypeScript focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/saved-comparison-service.ts`.
+- **Verificación con SHA exacto** de archivos publicados contra los realmente ejecutados:
+  - Servicio **nuevo** `1f1e3b7288df75de3aad9df699211f7fab7961d4`.
+  - Pruebas nuevas `9c4fcb723eac4c25b902cd6a0f020c35de8866dd`.
+  - Helper real `comparison-snapshot.ts` `8b69ce91897357b293ec1f2bbef2f9e67969b358`.
+- **Limitación importante**: el arnés de esta sesión ejecuta el **servicio real idéntico a GitHub** y el **helper real de huellas**, pero usa **declaraciones auxiliares de tipo** para `attempt-service`, un pequeño `FIRST_CHAPTER` local solo con identidad/versionado y un **doble de `compareSavedAttempts`** que devuelve métricas ilustrativas. Por tanto, el resultado rojo/verde **prueba la secuencia y control de acceso**, **no** la aritmética del motor ni el funcionamiento de la suite completa del repositorio. Las regresiones focalizadas de turnos anteriores no se han reejecutado en esta sesión.
+- **NOT RUN**: `npm test`, `npm run typecheck` y `npm run build` completos, GitHub Actions CI de este SHA, PostgreSQL/RLS en servicio real, pruebas de sesión JWT, fronteras HTTP y aplicaciones web/Android.
+
+### Entrega al Frente 6
+
+`savedComparisonService(deps)` exige ahora **tres** revisiones de permisos por cada registro, sin que ello signifique consistencia transaccional: una revocación posterior a la última consulta aún puede ocurrir. Reconciliar en `feat/detroid-chat-06-integracion`; diseñar transacción de lectura y autorización de base de datos con RLS, claves de versión estables y pruebas reales de revocación concurrente. **No exponer `compareSavedAttempts` directamente**: contiene texto libre `reason`. Usar servicio autorizado más `comparisonPresentationService` (DTO minimizado). No activar pagos, certificaciones ni funcionalidades públicas.
+
+**Estado:** corrección aislada y regresión roja/verde ejecutada, sin certificación integral ni despliegue. **Avance base Detroid: 27% conservado; alcance ampliado N/D**.
