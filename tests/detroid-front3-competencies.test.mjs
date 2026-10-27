@@ -275,3 +275,25 @@ test('C: canonical status must agree with whether a level is actually validated'
  row.evidenceCount=1;row.independentCaseCount=1;row.sourceRefs=['e1'];
  assert.equal(diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(x=>x.key==='planning').state,'incomplete');
 });
+
+test('B: conflicting superseded human review cannot hide behind newer revision',()=>{
+ const row=signals()[0],first=review(row),
+  amended=review(row,{reviewId:'rev2',revision:2,
+   reviewedAt:'2026-10-26T19:30:00.000Z'}),
+  forged=review(row,{disposition:'rejected'});
+ for(const sequence of [[amended,first,forged],[first,amended,forged],
+   [forged,amended,first]])
+  assert.throws(()=>reviewedCompetencyLinks([row],sequence,SCOPE,NOW),
+    /CONFLICTING_REVIEW_REVISION/);
+});
+test('B: human review chronology must increase or remain equal by revision',()=>{
+ const row=signals()[0],first=review(row,{
+   reviewedAt:'2026-10-26T19:40:00.000Z'}),
+  later=review(row,{reviewId:'rev2',revision:2,
+   reviewedAt:'2026-10-26T19:20:00.000Z'});
+ for(const sequence of [[first,later],[later,first]])
+  assert.throws(()=>reviewedCompetencyLinks([row],sequence,SCOPE,NOW),
+    /INCONSISTENT_REVIEW_CHRONOLOGY/);
+ later.reviewedAt=first.reviewedAt;
+ assert.equal(reviewedCompetencyLinks([row],[later,first],SCOPE,NOW)[0].reviewRevision,2);
+});
