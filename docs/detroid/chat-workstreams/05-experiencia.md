@@ -632,3 +632,54 @@ tsc --noEmit --strict --skipLibCheck --target es2022 \
 - El servidor debe garantizar actor, membresía, autorización, tenant, grants, snapshot, auditoría, RLS y `no-store`; los flags `privacyChecked` y `complementarySuppressionChecked` no prueban por sí mismos ninguna protección.
 - El campo `null` no distingue `desconocido` de `suprimido`, y la UI actual usa la traducción `unknown`; definir semántica explícita desde Frente 4/6 si se desea una etiqueta específica para privacidad.
 - **NOT RUN:** typecheck/build completo de Next/React en checkout íntegro, tests navegador, API, permisos reales, QA Android y reconciliación de las seis ramas. Los 22 PASS son focales, **no** certificación global. Avance Detroid de referencia **27%**, sin aumento no validado.
+
+ 
+## Bloque 15 — Prueba motor real → proyección + filtro de metadatos del comparador (27/10/2026)
+
+**Rama exclusiva:** `feat/detroid-chat-05-experiencia`. **Base:** `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 permanece DRAFT; sin editar `detroid`, `main`, archivos de otro frente, Stripe, Supabase remoto ni producción. Público **Garciloga · Prisma**; implementación interna **Detroid**.
+
+### Contrato entre motor y UI: diez casos añadidos (todavía sin ejecutar)
+
+- **Nuevo `engine-to-ui.test.mjs`**, ubicado dentro del Frente 5 y SIN copiar ni modificar el motor. Importa `replay` desde `lib/detroid/engine.ts`, `journey` desde `lib/detroid/retrospective.ts` y `publicExperienceView` del Frente 5; contiene un escenario y decisiones sintéticos autorreferidos.
+- Ejercita: intento inicial, decisión con efecto causal observado en su propia secuencia, consecuencia diferida desde una decisión anterior y efecto simultáneo de otra, finalización real, ordinales, camino observado, eliminación de propiedades privadas inesperadas, rechazo de causas y aristas falsificadas, no revelación de opciones alternativas no escogidas e inmutabilidad.
+- **Estado: CREATED, NOT RUN** en checkout integrado. La inspección de código del motor original confirma que la forma de efecto simultáneo `causeSequence === observedSequence` es real. Es indispensable ejecutar este archivo contra las dependencias reales de la rama integrada, en lugar de adjudicarle PASS prematuramente.
+- La prueba no realiza llamadas a Supabase, autenticación, repositorio persistente, Stripe ni servicios externos. Tampoco demuestra que `RenderLease` sea autorización: el llamador servidor debe comprobar identidad, propiedad exacta, tenant y RLS.
+
+### Hallazgo: el diccionario completo de metricNames podía serializar metadatos no usados
+
+En `experience-surface.tsx`, `metricNames` era un `Record<string,string>` arbitrario enviado directamente al componente cliente `SavedAttemptComparison` aun cuando la comparación no usaba todas sus claves. Esta vía quedaba fuera del filtrado estricto de `publicExperience`, `publicCompetencies` y `publicEnterprise`.
+
+Se aplicó:
+
+1. **Nuevo `metric-names-public.ts`**: `publicMetricNames(metrics,names)` limita el objeto a las claves `metric` presentes en la comparación **ya autorizada**. Descarta otras claves, entradas duplicadas/reservadas, nombres vacíos o demasiado largos, controles y caracteres de direccionalidad, marcadores HTML; evita propiedades heredadas y getters para no ejecutar código accidentalmente. Produce una copia plana sin mutar inputs o `undefined` si no existe una lista permitida. No introduce nueva métrica ni calcula puntajes.
+2. **`experience-surface.tsx`**: ahora ejecuta `publicMetricNames(safe.comparison.comparison.metrics,metricNames)` SOLO si `safe.comparison.kind==='ready'`; entrega `metricNames={publicNames}` al cliente. El gate, el filtro de recorridos, la proyección de competencias y los agregados empresariales conservan su orden previo.
+3. **Nuevo `metric-names-public.test.mjs`**, nueve pruebas: solo métricas autorizadas, ausencia de datos sobrantes, denegación, objetos con prototipo no plano, getter hostil, etiquetas con caracteres ocultos/HTML, claves reservadas, inmutabilidad y copia serializable.
+4. **Nuevo `metric-names-surface.test.mjs`**, cuatro pruebas estáticas del límite `server-only`, orden gate→allowlist, props del comparador y coherencia del resto de proyecciones.
+
+### QA ejecutado y evidencia exacta
+
+En Node **v22.16.0** se ejecutó `node --experimental-strip-types --test metric-names-public.test.mjs metric-names-surface.test.mjs` sobre archivos locales idénticos a GitHub. **PASS 13/13, FAIL 0**. `tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions metric-names-public.ts` **PASS aislado**, sin declaraciones falsas de React/Next.
+
+Blobs GitHub que coincidieron exactamente con `git hash-object` de los archivos ejecutados:
+- `metric-names-public.ts`: `e3e1f72cecaf796459f106b580bc693b94b7af7b`
+- `metric-names-public.test.mjs`: `7e8b37d8b9e9122af3fccf7d94853abbd6967471`
+- `metric-names-surface.test.mjs`: `e20adb09015a4aa90d5834e59de4788af7fc3f7b`
+- `experience-surface.tsx`: `d06c469d46168a63b062023d456a8a5f7912bcc8`.
+
+El test de integración real con motor existe en la rama: `engine-to-ui.test.mjs` blob `dddd92d3ee889754e1fae0b968f9781a8b6b7918`, **NO ejecutado** en esta sesión debido a que el checkout completo privado no se puede clonar desde el contenedor (GitHub DNS inaccesible). No confundir los 13 PASS con una suite general de Garciloga.
+
+### Gate del Frente 6 / próximos pasos
+
+En un checkout integrado reconciliado con las ramas de los demás frentes, ejecutar:
+
+```bash
+node --experimental-strip-types --test \
+  app/components/detroid/experience/engine-to-ui.test.mjs \
+  app/components/detroid/experience/metric-names-public.test.mjs \
+  app/components/detroid/experience/metric-names-surface.test.mjs
+node --experimental-strip-types --test app/components/detroid/experience/*.test.mjs
+npm run typecheck
+npm run build
+```
+
+Investigar cualquier FAIL antes de integrar; verificar payload RSC real sin `sourceRefs`, campos personales, metadata empresarial extra o diccionarios de métricas no utilizados. Ejecutar E2E Android/desktop y RLS multiempresa. PR #262 aún DRAFT, sin certificación ni despliegue. **Porcentaje global Detroid: 27% referencia sin incremento hasta pruebas integradas.**
