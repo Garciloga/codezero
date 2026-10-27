@@ -63,6 +63,17 @@ const tests=[
  'tests/detroid-scenarios-batch-09.test.mjs',
  'app/components/detroid/experience/aggregate-privacy.test.mjs',
  'app/components/detroid/experience/comparison-differences.test.mjs',
+ 'tests/detroid-causal-audit-service.test.mjs',
+ 'tests/detroid-attempt-comparison-lifecycle.test.mjs',
+ 'tests/detroid-scenarios-batch-10.test.mjs',
+ 'tests/detroid-scenarios-batch-11.test.mjs',
+ 'tests/detroid-scenarios-batch-12.test.mjs',
+ 'tests/detroid-enterprise-read-guard.test.mjs',
+ 'tests/detroid-enterprise-seat-visibility.test.mjs',
+ 'app/components/detroid/experience/public-experience.test.mjs',
+ 'app/components/detroid/experience/competency-public.test.mjs',
+ 'app/components/detroid/experience/competency-surface.test.mjs',
+ 'app/components/detroid/experience/public-experience-surface.test.mjs',
 ];
 const args=new Set(process.argv.slice(2));
 if([...args].some(arg=>!['--full','--help'].includes(arg))){
@@ -70,7 +81,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 51 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
+ console.log('Run 62 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
  process.exit(0);
 }
 function git(...params){
