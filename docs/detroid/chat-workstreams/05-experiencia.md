@@ -415,3 +415,55 @@ El helper nuevo pasó además **`tsc --noEmit --strict --skipLibCheck --target E
 Tras reconciliar los seis frentes, verificar que `presentSavedComparison` del Frente 1 produzca el mismo esquema que consume `validComparison` (incluyendo todas las claves de `differences` en nodos no compartidos). Nunca entregar `compareSavedAttempts` directamente a componentes del navegador: contiene texto personal `reason`. Conservar `reasonTextIncluded:false`, un servidor privado con autorización de **ambos** intentos y validación de identidad/tenancy/revisiones, así como revalidación RLS y `no-store`.
 
 Ejecutar todos los `*.test.mjs` de `experience/` (y los de Frente 1) contra los **archivos verdaderos** reconciliados, después el typecheck/build de la aplicación, QA de dos empresas y usuarios, auditoría de serialización de texto privado y accesibilidad en PC/Android. El Frente 5 permanece **candidato técnico aislado, NO CERTIFICADO ni desplegado**.
+
+
+## Bloque 10 · Supresión defensiva real de subgrupos empresariales (2026-10-27)
+
+**Rama:** `feat/detroid-chat-05-experiencia`. **Base:** `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 permanece DRAFT y no se escribieron archivos de otros frentes, `detroid`, `main`, SQL, Supabase remoto, Stripe ni producción.
+
+### Hallazgo verificable
+
+El validador previo de `enterprise-projection.ts` solo requería `population>=5` y `denominator>=5` en una celda marcada como `published`. Una métrica `1/10` o `9/10` resultaba aceptable aun cuando revelaba un subgrupo de una persona, contradiciendo la política empresarial del Frente 4 de supresión para `n<5` y supresión complementaria.
+
+Este bloque añade una comprobación **defensiva, conservadora y puramente visual**, previa al renderizado, que exige:
+- numerador entero seguro y **mayor o igual a 5**;
+- complemento `denominator - numerator` **mayor o igual a 5**;
+- si `population - denominator` es distinto de cero, que sea **mayor o igual a 5**;
+- `0 <= numerator <= denominator <= population`; todos los valores enteros seguros;
+- en `enterpriseMetricRate`, `kind:'published'` y `privacyChecked:true` explícitos.
+- Cualquier fallo rechaza el snapshot o devuelve `null` como tasa para impedir mostrar el número. Celdas `withheld` no deben transportar numeradores o denominadores.
+
+**Nota semántica:** este límite conservador puede ocultar tasas 0%/100% o cohortes con menos de diez miembros aun cuando cierta publicación fuera defendible con políticas agregadas adicionales. La UI no debe decidir liberar una cifra porque el servidor la haya marcado sin comprobaciones; el servidor debe emitir `withheld` o declarar `unavailable` si no hay una cifra segura.
+
+### Código y tests
+
+- **Nuevo** `aggregate-privacy.ts`: función pura `publishableAggregateCounts` con umbral de 5 y protección de tres subgrupos.
+- **Nuevo** `aggregate-privacy.test.mjs`: doce pruebas para numeradores 0–4, complemento 0–4, grupos de menos de diez, excluidos 1–4, valores corruptos/no finitos, ejemplos autorizables y límite de inferencias entre consultas.
+- **Modificado** `enterprise-projection.ts`: usa el helper en cada celda publicada de resumen, campaña y escenario, así como en `enterpriseMetricRate`.
+- **Modificado** `enterprise-projection.test.mjs`: pasa a fixtures seguros `6/12`, corrige las tasas esperadas, añade seis pruebas de supresión y el requisito explícito `privacyChecked:true`.
+
+### Evidencia de ejecución exacta
+
+Se reconstruyeron los **cuatro archivos completos**, se ejecutaron conjuntamente desde `/mnt/data/detroid-front5-hardening/validation/app/components/detroid/experience/` con Node v22.16.0 y `--experimental-strip-types`:
+
+```bash
+node --experimental-strip-types --test aggregate-privacy.test.mjs enterprise-projection.test.mjs
+tsc --noEmit --strict --target es2022 --module nodenext \
+  --moduleResolution nodenext --allowImportingTsExtensions \
+  --skipLibCheck enterprise-projection.ts
+```
+
+**Resultado actual: PASS 29/29, FAIL 0**, typecheck focal del módulo y helper **PASS**. Los hashes `git hash-object` locales coincidieron con blobs GitHub después de las escrituras:
+
+| Archivo | Blob Git verificado |
+|---|---|
+| `aggregate-privacy.ts` | `5214875556562c73af2a3d47dcaef1b6becf438e` |
+| `aggregate-privacy.test.mjs` | `0b0d820a31a8c01631d5be7297d002a74be98259` |
+| `enterprise-projection.ts` | `3a67a06a09e7b758566911b621af7f0bb8144147` |
+| `enterprise-projection.test.mjs` | `1e037864f555738875ad97ba74f026b7afdd3769` |
+
+### Gate pendiente del Frente 6
+
+**Esta regla NO certifica privacidad estadística ni autorización RLS.** Frente 4/6 debe implementar supresión primaria y complementaria global por cohortes, filtros, periodos y consultas sucesivas, evitar ataques de diferencia, limitar accesos y aplicar sesión/tenant/grants vigentes en consultas. Ni `privacyChecked` ni `complementarySuppressionChecked` se toman como evidencia autónoma de seguridad: son campos recibidos de un servicio confiable por integrar. `scenarioCount` y `assignmentCount` también requieren clasificación de riesgo de privacidad por la fuente, y deben quedar `null` si representan grupos identificables.
+
+**No ejecutado:** `npm run typecheck` del repositorio completo, `npm run build`, React SSR/hidratación, Auth/RLS SQL reales, navegador, Playwright, QA Android y APK. Las 29 pruebas son acotadas, no se atribuyen a la suite general. Mantener avance Detroid **27% base** y alcance ampliado **N/D** hasta reconciliación, pruebas integradas y certificación.
