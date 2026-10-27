@@ -1,5 +1,6 @@
 import type {CanonicalCompetencySnapshot, CompetencyRow, CompetencyView} from './competency-projection.ts';
 import {validCanonicalCompetencySnapshot} from './competency-projection.ts';
+import {publicViewKind} from './public-view-kind.ts';
 
 /** Public view DTO deliberately excludes evidence source IDs. Counts and
  * reviewed levels were established by the canonical server projection. */
@@ -52,10 +53,13 @@ export function validPublicCompetencySnapshot(value:unknown):value is PublicComp
 /** Execute only at the SERVER composition boundary, before RSC serializes
  * client props. Does not grant read permission or certify the source. */
 export function redactCompetencyView(view:CompetencyView):PublicCompetencyView{
-  if(view.kind!=='ready')return {kind:view.kind};
-  if(view.source!=='authorized_canonical_competency_view'||
-     !validCanonicalCompetencySnapshot(view.snapshot))return {kind:'denied'};
-  const source=view.snapshot;
+  const state=publicViewKind(view,['loading','empty','error','denied','unavailable'] as const);
+  if(state!=='ready')return {kind:state};
+  try{
+  const ready=view as Extract<CompetencyView,{kind:'ready'}>;
+  if(ready.source!=='authorized_canonical_competency_view'||
+     !validCanonicalCompetencySnapshot(ready.snapshot))return {kind:'denied'};
+  const source=ready.snapshot;
   const rows:PublicCompetencyRow[]=source.competencies.map(row=>({
     key:row.key,name:row.name,validatedLevel:row.validatedLevel,
     provisionalLevel:row.provisionalLevel,evidenceCount:row.evidenceCount,
@@ -70,4 +74,5 @@ export function redactCompetencyView(view:CompetencyView):PublicCompetencyView{
   };
   return validPublicCompetencySnapshot(snapshot)?
     {kind:'ready',source:'authorized_public_competency_view',snapshot}:{kind:'denied'};
+  }catch{return {kind:'denied'};}
 }
