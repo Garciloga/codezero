@@ -94,7 +94,7 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   const deferredActivityIds = input.deferredActivityIds ?? [];
   const now = input.now ?? new Date();
   const limit = input.limit ?? 5;
-  if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
+  if (scope?.canRecommend !== true || !scope.subjectUserId?.trim() ||
       (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
   if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 50)
     throw Error('INVALID_RECOMMENDATION_REQUEST');
