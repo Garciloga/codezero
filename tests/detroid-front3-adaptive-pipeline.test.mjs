@@ -105,3 +105,37 @@ test('D/E: malformed catalog inventory fails with domain error instead of raw Ty
  const x=input();x.catalog.items=null;
  assert.throws(()=>planAdaptiveAcademy(x),/INVALID_RECOMMENDATION_INPUT/);
 });
+
+test('D/E: a queue of eighty submissions awaiting review cannot conceal new eligible practice',()=>{
+ const x=input(),waiting=Array.from({length:80},(_,i)=>'a'+String(i).padStart(2,'0'));
+ x.catalog.items=[...waiting.map(item),item('z-open')];
+ x.history.events=waiting.map(id=>event(id,'under_review'));
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps[0].activityId,'z-open');
+ assert.equal(out.nextSteps[0].action,'start');
+ assert.equal(out.withheldForHumanReview>0,true);
+ assert.equal(out.noAuthorizedActivities,false);
+ assert.equal(out.nextSteps[0].awardsCompetency,false);
+});
+test('D/E: corrected latest completion supersedes older started history hint',()=>{
+ const x=input();
+ x.history.events=[
+   {...event('a00','started'),revision:1},
+   {...event('a00','completed'),revision:2},
+   event('z-resume','started'),
+ ];
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps[0].activityId,'z-resume');
+ assert.equal(out.nextSteps.some(s=>s.activityId==='a00'),false);
+ assert.equal(out.withheldForCompletion,1);
+});
+test('D/E: human-review correction without canRevise remains withheld, not a revision offer',()=>{
+ const x=input(); x.history.events=[
+   event('a00','needs_revision'),
+   event('z-resume','started'),
+ ];
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps[0].activityId,'z-resume');
+ assert.equal(out.nextSteps.some(s=>s.activityId==='a00'),false);
+ assert.equal(out.withheldForHumanReview,1);
+});
