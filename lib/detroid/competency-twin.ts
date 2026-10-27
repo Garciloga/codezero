@@ -58,7 +58,7 @@ const timestamp=(s:unknown):s is string=>typeof s==='string'&&
  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(s)&&
  !s.startsWith('0000')&&Number.isFinite(Date.parse(s))&&
  new Date(s).toISOString().slice(0,19)===s.slice(0,19);
-const fresh=(s:string,now:Date)=>timestamp(s)&&Date.parse(s)<=now.getTime()&&
+const fresh=(s:unknown,now:Date)=>timestamp(s)&&Date.parse(s)<=now.getTime()&&
  now.getTime()-Date.parse(s)<=120000;
 const scenarioId=/^[a-z][a-z0-9_-]{0,79}$/;
 
@@ -137,7 +137,7 @@ export function simulateCompetencyDevelopment(input:{
    available.set(step.activityId,step);
  }
  const scenarioIds=new Set<string>();
- const projected=scenarios.map(scenario=>{
+ const projected:TwinScenarioProjection[]=scenarios.map(scenario=>{
    if(!scenario||!scenarioId.test(scenario.id)||scenarioIds.has(scenario.id)||
      !Array.isArray(scenario.activityIds)||scenario.activityIds.length>5||
      new Set(scenario.activityIds).size!==scenario.activityIds.length||
@@ -171,7 +171,7 @@ export function simulateCompetencyDevelopment(input:{
    profileVersion:passport.profileVersion,baseline,scenarios:projected,
    assumptions:['proposals_not_completed','practice_does_not_establish_competency',
      'future_independent_evidence_requires_human_review',
-     'missing_evidence_is_unknown_not_inability'],
+     'missing_evidence_is_unknown_not_inability'] as const,
    uncertainty:'future_skill_not_estimable',measuredPerformance:false,
    personnelDecisionAllowed:false,changesLearningRecords:false,certificationsChanged:false};
 }
