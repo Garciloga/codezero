@@ -1,17 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {attemptService} from '../lib/detroid/attempt-service.ts';
+import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 const actor=()=>({id:'learner',active:true});
-const commands=[{requestId:'r1',node:'request',choice:'promise',reason:'PRIVATE_STORED_REASON never for unauthorized actors',confidence:65,assistance:'independent'}];
-const input={forkSequence:1,commands:[]};
-const original=()=>({id:'attempt-1',ownerId:'learner',organizationId:null,scenarioId:'scenario-1',scenarioVersion:1,company:'Fictional business',revision:1,commands:structuredClone(commands)});
+const commands=[
+ {requestId:'r1',node:'request',choice:'promise',reason:'PRIVATE_STORED_REASON never for unauthorized actors',confidence:65,assistance:'independent'},
+ {requestId:'r2',node:'commitment',choice:'check',reason:'I verify capacity and define clear owners.',confidence:65,assistance:'independent'},
+ {requestId:'r3',node:'review',choice:'recover',reason:'I acknowledge deviations and verify recovery.',confidence:65,assistance:'independent'},
+];
+const input={forkSequence:2,commands:[]};
+const original=()=>({id:'attempt-1',ownerId:'learner',organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:FIRST_CHAPTER.version,company:'Fictional business',revision:3,commands:structuredClone(commands)});
 function fixture(){
  const rows=new Map([['attempt-1',original()]]);let read=true,decide=true,policy=true;
  let readFn=id=>structuredClone(rows.get(id)??null),accessFn=async()=>({read,decide,configure:false});
  let policyFn=async()=>policy;let reads=0,accesses=0,policies=0,writes=0;
  const deps={repository:{async read(id){reads++;return readFn(id,reads)},async insert(){writes++;return true},async compareAndSwap(){writes++;return true}},
   async access(...args){accesses++;return accessFn(...args,accesses)},
-  async scenario(id,version){return id==='scenario-1'&&version===1?{id,version}:null},
+  async scenario(id,version){return id===FIRST_CHAPTER.id&&version===FIRST_CHAPTER.version?FIRST_CHAPTER:null},
   async allowExploration(...args){policies++;return policyFn(...args,policies)}};
  return {rows,deps,service:attemptService(deps),setRead:(v)=>read=v,setDecide:(v)=>decide=v,
   setPolicy:(v)=>policy=v,onPolicy:(f)=>policyFn=f,onAccess:(f)=>accessFn=f,onRead:(f)=>readFn=f,
@@ -21,7 +26,7 @@ test('authorized original exploration remains compatible and read-only',async()=
  const f=fixture(),before=JSON.stringify([...f.rows.values()]);
  const report=await f.service.explore(actor(),'attempt-1',input);
  assert.equal(report.kind,'exploration');assert.equal(report.grantsIndependentEvidence,false);
- assert.equal(report.reason,commands[0].reason);assert.equal(report.revision,1);
+ assert.equal(report.journey.nodes[0].decision.reason,commands[0].reason);assert.equal(report.revision,3);
  assert.deepEqual(f.counts(),{reads:2,accesses:3,policies:2,writes:0});
  assert.equal(JSON.stringify([...f.rows.values()]),before);
 });
