@@ -111,7 +111,7 @@ El integrador debe construir `AuthorizedLearningCatalog` por sesión, organizar 
 - Unit Node: **NOT RUN**. TypeScript: **NOT RUN**. Next build/CI: **NOT RUN**. Auth/RLS de Supabase, navegador, sesiones multiempresa reales: **NOT RUN**.
 - Avance Detroid base conservado **27%**; ampliado **N/D**. Ningún candidato incrementa porcentajes sin pruebas ni denominador global reconciliado.
 
-**Próximo bloque F:** contratos de proyección hacia el pasaporte profesional existente, solo lectura, con evidencia/revisión/procedencia y autorización. Sin crear nueva pantalla ni certificados.
+**Bloque F:** proyección privada del pasaporte implementada más adelante en este documento; no integrada a UI.
 
 
 ## Bloque F · Pasaporte Profesional (proyección privada, sin UI ni certificados)
@@ -142,6 +142,41 @@ El integrador debe construir `AuthorizedLearningCatalog` por sesión, organizar 
 `npm run typecheck`
 No activar Github Actions de pago para este frente; coordinar ejecución local/CI gratuita con integrador.
 
-**Siguiente al recibir CONTINÚA:** G · gemelo digital analítico de competencias, hipotético y privado, sin evaluar productividad ni tomar decisiones laborales.
+**Bloque G:** gemelo analítico individual y agregado documentado más adelante; integración y QA siguen pendientes.
 
 **Avance Detroid sin variación certificada:** base 27%; alcance ampliado N/D.
+
+
+## Bloque G · Gemelo Digital de Competencias (código aislado y sin activación)
+
+**Propósito:** proyectar alternativas de *exposición a aprendizaje*, brechas de **evidencia** y capacidad hipotética de formación, sin convertirlas en habilidades futuras medidas. No simular productividad laboral, ascensos, contratación, calificaciones sintéticas, evaluaciones de desempeño ni resultados empresariales reales.
+
+### G1 · Gemelo de desarrollo personal
+- Nuevo `lib/detroid/competency-twin.ts`: `simulateCompetencyDevelopment`.
+- Nuevo `tests/detroid-front3-competency-twin.test.mjs`: **20 pruebas escritas**.
+- Reutiliza el `PrivateDetroidPassportProjection` del bloque F y `AdaptiveAcademyPlan` del bloque E; no duplica matrices, históricos ni recomendadores.
+- Actualización acotada de `lib/detroid/adaptive-academy.ts`: añade `competencies` desde D a cada `AdaptiveNextStep` para que la simulación conozca las claves canónicas realmente abordadas por cada actividad elegible.
+- Contratos: `owner_private`, identidad propietario=actor, contexto/organización exactos, permisos vigentes resueltos por el lector, snapshots frescos y coherentes, exactamente 10 claves canónicas, propuestas limitadas a IDs de pasos académicos ya autorizados, escenarios con IDs deterministas y sin duplicados.
+- Muestra línea base validada **tal cual** la reporta Pasaporte: nivel (incluido null si no hay evidencia), nivel objetivo, casos independientes existentes, referencias académicas contadas, revisiones Detroid pendientes. El `minimumCaseCountShortfall` es una cuenta inferior necesaria para el mínimo de tres casos; **no** garantiza ninguna calificación, acreditación o mejora.
+- Qué-sucedería-si: hasta cuatro comparaciones de rutas y hasta cinco actividades por ruta. Reporta qué competencias serían **abordadas por oportunidades formativas**, nunca nivel pronosticado, mejora causal, productividad, desempeño real ni probabilidad de ascenso. `futureValidatedLevel=null` y `futureResult='unknown_requires_review'` en TODAS las filas.
+- Una ruta sin actividades disponibles muestra honestamente cero oportunidades, **no** incapacidad. Las prácticas no se marcan hechas, no conceden casos independientes, no alteran la evidencia canónica y no producen certificados. El lector debe revalidar permisos/licencias al realizar cualquier acción real.
+
+### G2 · Gemelo agregado de capacidad formativa (organización)
+- Nuevo `lib/detroid/competency-twin-cohort.ts`: `simulateCohortLearningCapacity`.
+- Nuevo `tests/detroid-front3-competency-twin-cohort.test.mjs`: **15 pruebas escritas**.
+- Proyección SOLO a partir de miembros y `canonicalCompetencyView` filtrados por lectores organizacionales autorizados y RLS, marcados como conjunto `complete=true`. NO se reutiliza el pasaporte privado de usuarios terceros para supervisores.
+- Cohorte mínima **10 personas distintas**, mismo tenant, mismo corte `readAt` y perfiles canónicos completos. El umbral de cobertura académica es nivel validado disponible y al menos 3 casos independientes; no se comparan niveles esperados de distintos puestos.
+- **Supresión dual k=5:** el número de personas con evidencia suficiente y su complemento son `null` salvo cuando AMBOS cuentan con al menos cinco integrantes. Conservar denominador y marcar `suppressed_small_cell`. No emite user IDs, niveles individuales, tablas de personas, rankings ni decisiones laborales.
+- Hasta tres escenarios hipotéticos de **capacidad de plazas de capacitación** por competencia. La capacidad no supone inscripción real ni produce habilidades futuras; `possibleFutureValidatedMembers=null`, `expectedProductivity=null`, `assignsTraining=false`.
+- **Obligación adicional del integrador:** una función pura y k-anonimato por celda NO bastan para garantizar privacidad frente a diferencias entre subgrupos. El endpoint servidor debe aplicar autorización verificable por sesión, pertenencia activa, política de cohortes/tamaños, límites contra múltiples consultas solapadas, no exportar cohortes individuales y revalidar políticas de privacidad. Si no puede garantizarlas, dejar esta vista deshabilitada; no exponer una API empresarial todavía.
+
+### Verificación y handoff de G
+- 20 pruebas personales escritas: alcance privado, casos faltantes vs insuficiencia, rutas alternativas, solapamiento, revocación, privilegios ajenos, tenant cruzado, duplicados, timestamps vencidos, no divulgación y ausencia incondicional de niveles futuros.
+- 15 pruebas agregadas escritas: población mínima, supresión de numeradores/complementos pequeños, permiso de lectura, tenant/usuarios ajenos, eventos incompletos, horarios coherentes, escenarios acotados, orden reproducible y ninguna exposición individual.
+- **Node unitarios G:** NOT RUN. **TypeScript:** NOT RUN. **Build/CI:** NOT RUN. **RLS y QA de sesiones reales:** NOT RUN. **Compatibilidad integrada móvil y navegador:** NOT RUN.
+- Comando pendiente: `node --experimental-strip-types --test tests/detroid-front3-competency-twin.test.mjs tests/detroid-front3-competency-twin-cohort.test.mjs`.
+- Módulos F y G no se conectan a `/pasaporte`, `/competencies`, `/inicio`, `home-insights`, endpoints públicos ni Android. El Frente 6 reconcilia las políticas y verifica las pruebas antes de plantear activación. No hay modificación de `detroid` directa ni de `main`, SQL, Stripe, Supabase remoto o producción.
+- **Reconciliación QA posterior A–G**: ejecutar pruebas del frente completo, `npm run typecheck`, build del proyecto, E2E autorizados y pruebas multiempresa, revisar la paridad con `competencyProfile`, `passportStatus` y Academia; validar que el gemelo no exporte datos identificables ni cree material académico nuevo.
+- **Métrica de Detroid:** 27% base previamente documentado y alcance ampliado N/D, sin aumentos atribuidos a código no probado.
+
+**A–G tienen contratos aislados redactados, NO están integrados/certificados. Siguiente trabajo indicado al integrador:** reconciliación, controles de autorización reales y QA; no duplicar el trabajo de los otros frentes.
