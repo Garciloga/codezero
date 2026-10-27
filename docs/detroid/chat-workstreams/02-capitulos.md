@@ -2327,3 +2327,42 @@ Cumplidos y probados: estructura válida, rutas completas sin huérfanos, efecto
 diferidos alcanzables, sin alternativas cosméticas, sin dominancia, revisión/
 retrospectiva en dossier (6/8). Pendientes: EN/PT/FR (0/24) y revisión humana
 editorial (0/24). **Editorial: 75%.** Detroid global se mantiene en **27%** (sin integración).
+
+## Bloque 2026-10-27 (2) — rutas profesionales y preparación multilingüe
+
+### Rutas entre puestos — `lib/detroid/scenarios/career-routes.ts` (SHA `e7dc3c4177ddc36927fed1ae8dee132a48335648`)
+
+Auditoría: no existía ningún contrato que conectara capítulos con transiciones de
+puesto; solo el dossier del cap. 20 mencionaba CS/AM. Se crean 4 rutas solo
+editoriales sobre nodos de decisión reales (no terminales, con ≥2 opciones):
+
+| Ruta | Capítulos (nodo foco) | Entregable de cierre |
+| --- | --- | --- |
+| Customer Success → Account Manager | 02 proposal · 12 economics · 14 negotiation · 15 distribution · 20 role-boundary · 24 evidence-review | Plan de renovación con valor, objeción y dos opciones |
+| Customer Support → Customer Success | 03 sample · 04 root · 12 outcomes · 17 triage · 20 segments | Evaluación de riesgo de cuenta |
+| Account Manager → Key Account Manager | 08 · 13 · 14 governance · 16 voices · 22 (negociación) | Plan de cuenta clave |
+| Project Manager → Manager / Team Lead | 04 interviews · 08 capacity-review · 17 stakeholders · 18 people · 24 evidence-review | Propuesta de cambio de proceso |
+
+`grantsRoleChange: false` y `humanReviewRequired: true` son literales de tipo.
+Roles tipados con `CareerPositionKey` y validados contra `ROLE_WORKFLOWS`.
+Suite `batch-15`: **4 PASS** (detectó durante desarrollo un nodo inexistente en cap. 24, corregido).
+
+### Traducciones — `lib/detroid/scenarios/translations/` (SHA `1bed9864fe5e6bc7be9f2319d52d0d753b2c1ff1`)
+
+- `types.ts`: `DetroidTranslationPack` con la misma forma `titles`/`choices` que ya usa
+  `presentation-server.ts`, y `translationGaps()` (faltantes, huérfanas, versión).
+- `chapter-02.ts`: EN, PT y FR completos (10 títulos + 18 opciones cada uno), estado
+  `draft_needs_review`. **No conectados**: el integrador debe extender `textFor` tras
+  revisión lingüística humana. Los dossiers editoriales siguen en `missingLocales`.
+- Suite `batch-16`: **12 PASS**.
+
+### Resultado acumulado
+
+Suites narrativas 01–16: **PASS** (todas, Node v22.22.0 con strip-types).
+`npm run typecheck`: **BLOCKED** (sin `node_modules`).
+
+**Editorial: 77%.** Criterios: 6/8 completos como antes; traducción 1/24 capítulos en
+borrador (no se cuenta como completa hasta revisión); rutas profesionales nuevas (criterio
+cubierto). Detroid global: **27%** sin cambio.
+
+Pendiente siguiente: packs EN/PT/FR de los capítulos 03–24 con el mismo verificador.
