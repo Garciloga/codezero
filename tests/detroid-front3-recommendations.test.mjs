@@ -189,3 +189,26 @@ test('D: corrupt coverage source rows fail with domain error before recommendati
  assert.throws(()=>recommend({coverage:{...coverage,competencies:[null]}}),/INVALID_COVERAGE_SNAPSHOT/);
  assert.throws(()=>recommend({coverage:{...coverage,competencies:[{key:'diagnosis'}]}}),/INVALID_COVERAGE_SNAPSHOT/);
 });
+
+test('D: a long review queue does not crowd out an eligible new learning activity',()=>{
+ const wait=Array.from({length:80},(_,i)=>'a'+String(i).padStart(2,'0'));
+ const catalog={...fixture().catalog,items:[...wait.map(id=>item(id)),item('z-open')]};
+ const result=recommend({catalog,limit:5,deferredActivityIds:wait});
+ assert.equal(result[0].activityId,'z-open');
+ assert.equal(result.length,5);
+ assert.equal(result[0].enrollsUser,false);
+});
+test('D: deferred hints cannot override current enrollment, permission or publication',()=>{
+ const hidden=item('a-draft',{publication:'draft'});
+ const blocked=item('b-no-licence',{access:{...item('b-no-licence').access,entitlementActive:false}});
+ const allowed=item('z-open');
+ const catalog={...fixture().catalog,items:[hidden,blocked,allowed]};
+ const ids=['a-draft','b-no-licence'];
+ assert.deepEqual(recommend({catalog,deferredActivityIds:ids}).map(x=>x.activityId),['z-open']);
+});
+test('D: invalid, duplicate or contradictory deferred hints fail closed',()=>{
+ assert.throws(()=>recommend({deferredActivityIds:['x','x']}),/INVALID_RECOMMENDATION_INPUT/);
+ assert.throws(()=>recommend({deferredActivityIds:['unsafe/path']}),/INVALID_RECOMMENDATION_INPUT/);
+ assert.throws(()=>recommend({deferredActivityIds:['x'],priorityActivityIds:['x']}),
+  /INVALID_RECOMMENDATION_INPUT/);
+});
