@@ -154,7 +154,10 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   const options = eligible.flatMap(item => {
     const matching = item.competencies.map(key => {
       const row = coverageByKey.get(key)!;
-      const goalTarget = goalByKey.get(key) ?? null;
+      const requestedTarget = goalByKey.get(key) ?? null;
+      // An achieved, sufficiently reviewed objective is not an active gap.
+      const goalTarget = requestedTarget !== null && row.state === 'sufficient' &&
+        row.validatedLevel !== null && row.validatedLevel >= requestedTarget ? null : requestedTarget;
       const gap = row.state === 'sufficient' ? row.belowTargetOnReviewedEvidence : null;
       const reason: LearningReason = goalTarget !== null ? 'selected_goal'
         : gap === true ? 'reviewed_gap'
