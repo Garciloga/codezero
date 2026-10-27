@@ -96,3 +96,12 @@ test('D/E: parallel history corrections cannot automatically award competency',(
  assert.equal(out.nextSteps.every(s=>s.awardsCompetency===false
    &&s.approvesReview===false&&s.enrollsUser===false),true);
 });
+
+test('D/E: malformed history snapshot fails with domain error instead of raw TypeError',()=>{
+ const x=input();x.history.events=null;
+ assert.throws(()=>planAdaptiveAcademy(x),/HISTORY_UNAVAILABLE/);
+});
+test('D/E: malformed catalog inventory fails with domain error instead of raw TypeError',()=>{
+ const x=input();x.catalog.items=null;
+ assert.throws(()=>planAdaptiveAcademy(x),/INVALID_RECOMMENDATION_INPUT/);
+});
