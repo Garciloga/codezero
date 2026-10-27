@@ -1,5 +1,42 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Cuarto bloque · motor de exploración, capítulos 08–10 y comparador visual
+
+**Corte verificado antes del commit documental:** `f6c1a6c386f07b59a38243e1fd168ef47e1a6d01`; `85 commits` y `63 archivos modificados` sobre `detroid`, con merge-base original `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 **DRAFT**, sin merge; rama principal y producción intactas. Los recuentos 26/42/50 en secciones anteriores documentan cortes históricos, no la cifra actual.
+
+### Orígenes integrados y límites
+
+| Frente | SHA fuente | Reconciliación en rama 06 | Estatus |
+| --- | --- | --- | --- |
+| Motor (1) | `3d099c593add10f3cd129e93c0089207bcf490c4` | `retrospective.ts` con validación más robusta, `exploration-presentation.ts`, diez pruebas de exploración escritas | Blobs SHA iguales al fuente; no conectado a ruta/API |
+| Capítulos (2) | `da23bf41c1801f9cfb715812fad045c7fdcf31d1` | Capítulos 08/09/10, registro/dossiers revisados y suite `detroid-scenarios-batch-03.test.mjs`, expectativas batch01/02 actualizadas | Candidatos `candidate_unwired`, sin activación |
+| Competencias (3) | `c66cea0e7d6340d8981e49dc45c5d8dd1c7ac2d0` | Sin nuevo cambio funcional pendiente en este corte después de `adaptive-academy.ts` / pipeline integrados | Adaptador puro sin acceso académico vivo |
+| Corporativo (4) | `d61a78d7b89ac086599852b1a4df55b3dc6621a0` | Editor + versionado ya incorporados, con diferencias deliberadas solo en editor (reconciliación de anclas) | Sin SQL, RLS, transacción real ni publicación |
+| Experiencia (5) | `0f7743e3e19cba8360b5d24d9a0cfd0e5ec95a40` | `comparison-projection.ts`, `comparison-copy.ts`, `saved-attempt-comparison.tsx`, CSS y test de proyección | Sin montar en producto; necesita API autorizada y navegador |
+
+- **PASS estructural independiente de escenarios:** capítulos 08–10: 396 + 1008 + 896 = **2300 rutas**. En total, capítulos 02–10: **4004 rutas** (frentes previos: 1704). Recorrido del grafo leyendo el literal JSON del escenario y aplicando deltas y efectos declarados; no se detectaron nodos inaccesibles, métricas no finitas o diferidos pendientes al cierre. **No es el motor nativo ni un PASS de los tests escritos.** El capítulo 1 sigue siendo el único sandbox del servicio.
+- **Inventario real candidato:** un capítulo inicial sandbox + nueve capítulos `candidate_unwired` (2–10) + catorce capítulos sólo editoriales (11–24). No cambiar disponibilidad pública ni otorgar competencias.
+- **Nueva prueba cruzada:** `tests/detroid-integration-contracts.test.mjs`, commit `70f283b6e170cebe1386c27eb52bcf0e103a12dd`, actualizada a 4004 rutas, 3 lotes y a exigir que `server.ts` no cite capítulos 02–10 ni sus registros de lotes. **NOT RUN**.
+- **Control estático adicional:** 24 archivos de motor, editor, recomendaciones, UI y tests tuvieron referencias de imports relativas verificadas contra el árbol GitHub candidato; **0 rutas faltantes**. No sustituye resolución TypeScript ni bundle.
+- **Runner focalizado de QA:** `scripts/detroid-integration-qa.mjs`, commits `735eb41a72efd8271bfd34413a26975f15940182` y `f6c1a6c386f07b59a38243e1fd168ef47e1a6d01`. Sólo admite branch 06 en checkout Git verdadero; ejecuta `node --experimental-strip-types --test` sobre **19 archivos** de pruebas canónicas candidatas, incluyendo los tres lotes, motor/comparador, habilidades, Academia, laboratorio/editor/versionado, UI y suite propia; guarda `summary.json`, SHA, logs y clasificación PASS/FAIL/BLOCKED en `os.tmpdir()`. `--full` agrega `npm run typecheck` y build **local** si los tests pasaron. No hace merge, deploy, migración ni cambios remotos. **Runner escrito, NO EJECUTADO en checkout de repositorio.**
+- Se repitió verificación directa de `git ls-remote https://github.com/Garciloga/codezero.git HEAD` en contenedor; resultado `Could not resolve host: github.com`. El conector GitHub sí permitió las escrituras exactas, pero no puede ejecutar Node/Vercel CI a partir de ellas. No atribuir CI PASS/FAIL a este SHA sin ejecución.
+- Las pruebas aisladas 6/6 del gate del primer bloque y las 4004 rutas estructurales son **categorías distintas**. No usar el número 4004 como cantidad de tests automatizados ni como usuarios atendidos.
+
+### Riesgos de salida
+
+**P0** Ejecutar las 19 suites de tests con Node en checkout, resolver errores y luego `--full`. **P0** comprobar aislamiento empresarial con JWT/RLS real y transacciones de versionado bajo concurrencia (no basta repo en memoria). **P1** browser E2E y accesibilidad de árbol y comparador; revisión Android real; revisión editorial humana y traducciones EN/PT/FR. **P1** confirmar política de reautorización en cada lectura de intentos guardados y no filtrar nodos futuros. Hasta superar estos gates: 27% del alcance base preservado; alcance ampliado N/D; NO modificar PR #262, `detroid`, `main`, Stripe, producción ni datos remotos.
+
+### Cómo ejecutar el gate cuando haya checkout
+
+```bash
+git switch feat/detroid-chat-06-integracion
+node scripts/detroid-integration-qa.mjs
+node scripts/detroid-integration-qa.mjs --full
+```
+
+Los comandos se documentan para una ejecución posterior explícita, **no se declaran ejecutados aquí**. Los logs del sistema temporal deben adjuntarse con SHA al reporte antes de reconsiderar la certificación.
+
+
 ## Addendum de revisión estática — aislamiento de fallos en tests del editor
 
 El nuevo caso negativo de desvío de una elección aprobada no podía atribuir de forma inequívoca el rechazo a la protección de anclas, ya que dejaba un nodo sin acceso y `validateScenario` fallaba antes. Se corrigió el fixture de `tests/detroid-enterprise-anchor-integration.test.mjs` en `925768f2f3ac45f2e20599427236604434344ec2`: conserva una vía separada hacia el nodo original y prueba específicamente que una elección aprobada no puede desviarse a otra ancla, aunque el grafo sea alcanzable. **Estado de esta suite: NOT RUN** hasta ejecutar el checkout completo; esta corrección es revisión estática, no prueba PASS.
