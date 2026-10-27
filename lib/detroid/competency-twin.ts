@@ -132,7 +132,10 @@ export function simulateCompetencyDevelopment(input:{
       step.approvesReview!==false||
       !fresh(step.provenance?.catalogCheckedAt,now)||
       !fresh(step.provenance?.historyCheckedAt,now)||
-      !fresh(step.provenance?.coverageReadAt,now))
+      !fresh(step.provenance?.coverageReadAt,now)||
+      step.provenance.coverageReadAt!==passport.generatedFrom||
+      step.provenance.catalogCheckedAt!==passport.generatedFrom||
+      step.provenance.historyCheckedAt!==passport.generatedFrom)
       throw Error('INVALID_ACADEMY_STEP');
    available.set(step.activityId,step);
  }
