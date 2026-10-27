@@ -61,3 +61,38 @@ test('D/E integration: different history/catalog cut fails before showing learni
  const x=input();x.history.checkedAt='2026-10-26T19:59:59.000Z';
  assert.throws(()=>planAdaptiveAcademy(x),/INCONSISTENT_ACADEMIC_READ/);
 });
+
+test('D/E: started activity beyond top 50 is preserved while UI remains capped at three',()=>{
+ const x=input();
+ const ids=Array.from({length:80},(_,i)=>'a'+String(i).padStart(2,'0'));
+ x.catalog.items=[...ids.map(item),item('z-resume')];
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps[0].activityId,'z-resume');
+ assert.equal(out.nextSteps[0].action,'resume');
+ assert.equal(out.nextSteps.length,3);
+ assert.equal(out.nextSteps.every(s=>s.awardsCompetency===false),true);
+});
+test('D/E: stale noncatalog history cannot exhaust the continuity candidate budget',()=>{
+ const x=input();
+ const ids=Array.from({length:120},(_,i)=>'old-'+i);
+ x.history.events=[...ids.map(id=>event(id,'started')),event('z-resume','started')];
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps[0].activityId,'z-resume');
+ assert.equal(out.nextSteps[0].action,'resume');
+});
+test('D/E: historical started activity with revoked entitlement remains ineligible',()=>{
+ const x=input();
+ x.catalog.items=x.catalog.items.map(entry=>entry.id==='z-resume'
+   ?{...entry,access:{...entry.access,entitlementActive:false}}:entry);
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps.some(entry=>entry.activityId==='z-resume'),false);
+});
+test('D/E: parallel history corrections cannot automatically award competency',()=>{
+ const x=input();
+ x.history.events.push(event('a14','needs_revision'));
+ const out=planAdaptiveAcademy(x);
+ assert.equal(out.nextSteps[0].action,'revise');
+ assert.equal(out.changesLearningRecords,false);
+ assert.equal(out.nextSteps.every(s=>s.awardsCompetency===false
+   &&s.approvesReview===false&&s.enrollsUser===false),true);
+});
