@@ -71,6 +71,8 @@ export type LearningRecommendationInput = {
   catalog: AuthorizedLearningCatalog;
   goals: readonly Pick<DevelopmentGoal, 'key' | 'target'>[];
   limit?: number;
+  /** Optional continuity hints from an authorized history read. Does not grant access. */
+  priorityActivityIds?: readonly string[];
   now?: Date;
 };
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
@@ -86,6 +88,7 @@ const snapshotCurrent = (at: string, now: Date) =>
  * If either snapshot is unavailable, expired, or cross-context: fail closed. */
 export function recommendLearningActivities(input: LearningRecommendationInput): LearningRecommendation[] {
   const {scope, coverage, catalog, goals} = input;
+  const priorityActivityIds = input.priorityActivityIds ?? [];
   const now = input.now ?? new Date();
   const limit = input.limit ?? 5;
   if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
@@ -105,7 +108,13 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   if (catalog.checkedAt !== coverage.readAt) throw Error('INCONSISTENT_RECOMMENDATION_READ');
   if (!Array.isArray(catalog.items) || catalog.items.length > 5000 ||
       !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
-      !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies)) throw Error('INVALID_RECOMMENDATION_INPUT');
+      !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies) ||
+      !Array.isArray(priorityActivityIds) || priorityActivityIds.length > 5000 ||
+      priorityActivityIds.some(id => !ID.test(id)) ||
+      new Set(priorityActivityIds).size !== priorityActivityIds.length)
+    throw Error('INVALID_RECOMMENDATION_INPUT');
+  if (coverage.competencies.some(row => !row || typeof row.key !== 'string' ||
+      !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
       !coverage.competencies.every(row => ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state)))
@@ -196,9 +205,16 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
     (a.recommendation.activityId < b.recommendation.activityId ? -1 :
       a.recommendation.activityId > b.recommendation.activityId ? 1 : 0));
 
-  // First pass avoids flooding the user with near-identical options for one skill.
-  const chosen = new Set<string>();
+  // Authorized continuity hints never bypass publication, entitlement or prerequisites:
+  // only already-eligible options can be promoted into the bounded selection.
+  const prioritized = new Set(priorityActivityIds);
   const selected: typeof options = [];
+  for (const option of options) {
+    if (selected.length === limit) break;
+    if (prioritized.has(option.recommendation.activityId)) selected.push(option);
+  }
+  // The normal diversification pass is unchanged when no continuity hints exist.
+  const chosen = new Set<string>(selected.map(option => option.primaryKey));
   for (const option of options) {
     if (selected.length === limit) break;
     if (chosen.has(option.primaryKey)) continue;
