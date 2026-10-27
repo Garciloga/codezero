@@ -250,3 +250,16 @@ test('D: existing authorized started practice can continue after its skill goal 
  assert.equal(out[0].explanation.documentedGap,false);
  assert.equal(out[0].awardsCompetency,false);
 });
+
+test('D: inconsistent reviewed-gap truth cannot suppress a verified level-3 gap',()=>{
+ const altered=coverage.competencies.map(row=>row.key==='diagnosis'
+   ?{...row,belowTargetOnReviewedEvidence:false}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:altered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: insufficient evidence cannot manufacture a measured-gap boolean',()=>{
+ const altered=coverage.competencies.map(row=>row.key==='planning'
+   ?{...row,belowTargetOnReviewedEvidence:false}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:altered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
