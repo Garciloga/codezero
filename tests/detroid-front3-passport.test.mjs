@@ -230,3 +230,12 @@ test('F26: passport rejects a renamed noncanonical competency entry',()=>{
  f.canonical.competencies.find(r=>r.key==='diagnosis').name='Unknown skill';
  assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
 });
+
+test('F: private passport permissions require literal true booleans',()=>{
+ const f=fixture();
+ f.scope.canReadPassport='true';
+ assert.throws(()=>projection(f),/FORBIDDEN/);
+ f.scope.canReadPassport=true;
+ f.scope.canReadDetroidReviews='true';
+ assert.throws(()=>projection(f),/FORBIDDEN/);
+});
