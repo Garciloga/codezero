@@ -824,3 +824,57 @@ Estos 33 tests verifican **el contrato del comparador del Frente 5**, no el serv
 **NO RUN en este bloque:** \`engine-to-ui.test.mjs\` con motor real integrado (sigue pendiente), suite completa del frente, \`npm run typecheck\` y \`npm run build\` del repositorio Next.js, pruebas de React SSR/RSC/hidratación, QA Android, sesiones/RLS reales o tests de aislamiento por tenant. El checkout GitHub completo privado no es clonable desde este contenedor (error de DNS \`github.com\`); el typecheck referido es **estricto, focal y con archivos verdaderos**.
 
 **Siguiente secuencia para Frente 6:** ejecutar \`engine-to-ui.test.mjs\` con motores reales; ejecutar las 33 regresiones del comparador, compilar la aplicación, certificar la frontera de privacidad y autorización por usuario/empresa; solo después reconciliar una integración DRAFT. Progreso global de Detroid: **27% de referencia, sin incremento no acreditado**.
+
+
+## Bloque 19 · Comparador: copia pública profunda antes de RSC (27/10/2026)
+
+**Rama:** \`feat/detroid-chat-05-experiencia\`, base \`fd8be3ca651be71040e143ce688a525cc404cf45\`. El PR #262 se mantiene **DRAFT**, sin fusiones a \`detroid\`/\`main\`, sin despliegue ni edición de Stripe/Supabase remoto. Solo se modificaron \`app/components/detroid/experience/**\` y este documento. **Prisma** sigue siendo el nombre comercial visible; **Detroid** permanece como identificador técnico.
+
+### Hallazgo y código integrado
+
+Hasta este bloque, \`gateExperienceViews\` verificaba el alcance y \`validComparison\` comprobaba el contrato de presentación, pero el Server Component entregaba la **misma referencia a \`safe.comparison\`** al componente cliente. Un DTO validado por claves enumerables no garantiza ausencia de propiedades **no enumerables**, símbolos ni metadatos añadidos en tiempo de ejecución. Tampoco impide que el cliente reciba objetos internos compartidos como props.
+
+1. **Nuevo \`public-comparison.ts\`**: \`publicComparisonView\` valida el origen \`authorized_personal_comparison\` y \`validComparison\`, y crea una copia nueva y explícita de TODOS los campos de la presentación pública: referencias a dos intentos, señales de política descriptivas sin razones libres, resumen, decisiones, diferencias, consecuencias observadas con mapas de métricas clonados, filas comparadas y asistencia. Después revalida la copia. Propiedades privadas inesperadas no se copian; fallos de getter/estructura regresan \`{kind:'denied'}\`.
+2. **Corrección en la primera corrida:** un objeto sin \`kind\` permitía retornar \`{kind:undefined}\` en el primer borrador. Se corrigió con lista cerrada de estados (\`loading\`, \`empty\`, \`error\`, \`denied\`, \`unavailable\`) y \`try/catch\` desde el primer acceso. Así un valor fuera de contrato jamás se presenta como estado válido.
+3. **\`experience-surface.tsx\`**: se ejecuta \`publicComparisonView(safe.comparison)\` DESPUÉS de \`gateExperienceViews\` y ANTES del primer JSX. \`SavedAttemptComparison\` recibe \`view={publicComparison}\`, nunca \`safe.comparison\`. El diccionario permitido de etiquetas de métricas se proyecta ahora desde \`publicComparison.comparison.metrics\`, y no desde el objeto bruto. El panel corporativo no monta el comparador personal.
+4. **Nuevo \`public-comparison.test.mjs\`**: 13 regresiones dinámicas del filtrado de razones y símbolos/no enumerables, independencia de referencias, mapas de consecuencias diferidas, ramas de un solo lado, rechazos por claves reservadas, flags, getters hostiles, revocaciones, falta de estados válidos y ausencia de mutaciones.
+5. **Nuevo \`public-comparison-surface.test.mjs\`**: cinco pruebas estructurales de RSC servidor, secuencia de validación→redacción, props públicas, etiquetas ligadas al DTO y exclusión del comparador en ámbito empresarial.
+6. **Actualizados \`surface-contract.test.mjs\` y \`metric-names-surface.test.mjs\`**: los contratos de protección existentes prohíben de nuevo las props brutas; se conservaron sus expectativas de bloqueo de acceso y falta de fetch en el cliente.
+
+### Pruebas ejecutadas
+
+En \`/mnt/data/detroid_front5_block19/app/components/detroid/experience\` se reconstruyeron a partir de código GitHub los archivos completos. Se comprobó el hash Git de cada archivo ejecutado contra su blob exacto en GitHub, incluidos el comparador y sus dependencias reales. No se emplearon stubs de contratos de comparación.
+
+\`\`\`bash
+node --experimental-strip-types --test \
+  public-comparison.test.mjs public-comparison-surface.test.mjs \
+  comparison-projection.test.mjs surface-contract.test.mjs \
+  metric-names-surface.test.mjs
+
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions public-comparison.ts
+\`\`\`
+
+**Resultado final: PASS 47/47, FAIL 0; typecheck estricto focal PASS** (Node v22.16.0, TypeScript 5.8.3). En la **primera** corrida de \`public-comparison.test.mjs\`, 12/13 pasaron y uno detectó \`{kind:undefined}\`; tras el arreglo y la reconstrucción de la versión publicada se repitieron **47/47 PASS**. No ocultar ni confundir ese fallo inicial con el resultado final.
+
+Blobs GitHub verificados contra \`git hash-object\` local:
+
+| Archivo | SHA |
+|---|---|
+| \`public-comparison.ts\` | \`25a4434bc39aeb100c01974ba3a55b40186ec146\` |
+| \`public-comparison.test.mjs\` | \`0ed02db6660c4108ac6ece9fce8c1fabf6dd4dce\` |
+| \`public-comparison-surface.test.mjs\` | \`d8637b85724506d18a85df88c64d5e4693f111cc\` |
+| \`experience-surface.tsx\` | \`f91427445667e2b84a49ca5e6bc0cc7c7a03c0c4\` |
+| \`surface-contract.test.mjs\` | \`06ce486257c38e1832fe7ba59cfcc57eb360a9de\` |
+| \`metric-names-surface.test.mjs\` | \`62534116c05cb59bb23b7c6336d10184e694e46b\` |
+| \`comparison-projection.ts\` | \`e11401c8b84378be917f52261ce5e7e57b062744\` |
+| \`comparison-differences.ts\` | \`ca0c2039ea77609e936605e267eb6605e9fa7b09\` |
+| \`comparison-fixture.mjs\` | \`ebd3b81ea7243cd60d352893019cbe744888cdfd\` |
+| \`journey-input-guards.ts\` | \`c4d7257c232de0428ff90840440ec38776a04b5d\` |
+
+### Requisito para Frente 6
+
+Conservar la secuencia exacta \`gateExperienceViews\` → \`publicComparisonView\` → \`publicMetricNames\` → \`SavedAttemptComparison\` y el contrato \`source:'authorized_personal_comparison'\`. No exponer \`SavedComparisonResult\`, razones completas, IDs de requests o consecuencias futuras al navegador. El servicio debe autenticar sesión, comprobar propiedad **de ambos intentos y ambas revisiones**, permisos vigentes, RLS y caché privada **antes** de crear el \`RenderLease\` y los candidatos.
+
+**NOT RUN:** \`engine-to-ui.test.mjs\` con motor y retrospectiva auténticos; los demás bloques del Frente 5 y los otros cinco frentes integrados; \`npm run typecheck\` global, \`npm run build\`, SSR/RSC real, Playwright, revocación de permisos/RLS por tenant, accesibilidad PC/Android/APK. Los 47 PASS son pruebas focales de protección del comparador, **no** certificación SaaS completa. Progreso global Detroid se mantiene como **27% de referencia** hasta reconciliación y QA integral.
