@@ -289,3 +289,33 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **QA y entrega:** el repositorio fue inspeccionado por GitHub y los cambios se guardaron en la rama exclusiva. **Pruebas Node: NOT RUN; typecheck: NOT RUN; build: NOT RUN; sesiones RLS: NOT RUN**; ninguna cifra de pruebas escritas significa aprobación. El Frente 6 debe ejecutar la suite completa, verificar los nuevos casos contra el módulo canónico y rechazar integración pública sin pruebas de permisos. No se instaló SQL, no se tocó producción y PR #262 sigue DRAFT.
 
 **Avance global:** el único dato base documentado sigue siendo 27%; alcance ampliado N/D sin crédito por código no certificado.
+
+
+## Bloque K · Primera ejecución verificable en entorno aislado (2026-10-27)
+
+**Resultado comprobado, distinto de pruebas solo escritas:** se reconstruyeron copias exactas (verificación SHA de blob Git) de tres módulos puros, más dos archivos de pruebas originales, mediante lectura del conector de GitHub. El shell local no tiene checkout completo ni acceso DNS a GitHub; para ejecutar se incluyó un `COMPETENCIES` estructuralmente idéntico con las 10 claves canónicas y, solo para TypeScript, declaraciones de tipos mínimas de módulos dependientes. Esto **no** sustituye el build o CI sobre el repositorio entero.
+
+**Ejecución Node v22.16.0 con `--experimental-strip-types`: 48 PASS, 0 FAIL.**
+- **23 pruebas originales** de `tests/detroid-front3-competency-twin.test.mjs` (SHA `2a8831b2a51a04e25ea1a34bcfc1bcb51bc39fdb`).
+- **16 pruebas originales** de `tests/detroid-front3-competency-twin-cohort.test.mjs` (SHA `01c3ba2886b4ec0175710cdbc4c958e18640ce51`).
+- **9 pruebas focalizadas adicionales locales** para `diagnoseCompetencyCoverage` (no añadidas al repositorio; se solapan en parte con la suite A–C ya existente).
+- Fuente exacta C: `lib/detroid/competency-coverage.ts` SHA `5665c2595cb7bce78cc4daf58ee71fbec1ffb80f`.
+- Fuente G individual corregida: SHA `35ff0106c7a0bcc5b6d9163289246ffa8350ec2a`.
+- Fuente G corporativa corregida: SHA `09db8fd352c2a0fe7b41fba2070df73571d48bf6`.
+
+**Hallazgos REALES de compilación de TypeScript (5.8.3, `strict=true`) y correcciones:**
+1. `lib/detroid/competency-twin-cohort.ts`: TS2322, el campo `assignsTraining:false` se infería `boolean` en la proyección; corregido con `as const`. Tras `Array.isArray` se perdía la inferencia de `seats` y aparecían tres TS7006 (elemento y comparador). Restablecido el tipo estructurado en `authorizedSeats`. Commit `3706fca0a866d461715371fcffdc732d49e254d3`.
+2. `lib/detroid/competency-twin.ts`: TS2322, los campos `false` de invariantes personales se ampliaban a `boolean`, y TS7006 en IDs por inferencia tras validar arreglos. Restablecido `typedScenarios` y `activityIds` tipados, campos literales `false as const`. Commit `73e440fabeab641f57dbabc7433e9a8e48654016`.
+
+**Resultado de TypeScript aislado tras ambos cambios: PASS**, con `tsc --noEmit`, tipos de dominio dependientes simulados y los **tres módulos reales** mencionados arriba. Los SHA de contenido corregido registrados por el conector coinciden con los archivos que aprobaron las verificaciones locales.
+
+**Estado que NO debe presentarse como certificado:**
+- Suite completa de los 156 casos escritos en el repositorio: **NO EJECUTADA** (solo 39 originales ejecutados, más 9 focalizados locales).
+- `npm run typecheck` de la aplicación: **NOT RUN**.
+- Next build, pruebas e2e, autorizaciones RLS multiempresa y Android: **NOT RUN**.
+- Gemelo empresarial: permanece sin API/activación hasta incorporar defensa contra consultas solapadas y revalidar sesión/roles reales en servidor.
+- No se creó workflow de GitHub Actions, no hubo deployment ni merge. PR #262 sigue DRAFT.
+
+**Handoff Frente 6:** revisar estos dos commits antes de integrar, obtener checkout completo, ejecutar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs` y `npm run typecheck`, levantar las dependencias reales y asegurar test E2E multiempresa. La equivalencia de tipos simulados no acredita dependencias importadas no disponibles en este entorno.
+
+**Avance de Detroid:** 27% documentado anteriormente; no recalcular por los PASS focales sin reconciliar el denominador y el resto de QA.
