@@ -340,3 +340,22 @@ No hay nuevas migraciones, no hay escritura a Supabase remoto, no se tocó `detr
 **Integración al Frente 6:** la rama integradora debe incorporar `role-coverage.ts`, invocación en `team-simulation.ts` y ambas suites; preservar su editor con ajustes propios y verificar que las plantillas publicadas tengan suficientes roles para cada etapa antes de asignar. No copiar a `detroid` ni activar UI/persistencia sin QA de integración. Revisar además carreras sobre revocaciones de integrantes y ejecución real de las transacciones bajo RLS.
 
 **Recuento:** 176 casos focalizados documentados anteriores + 14 nuevos del verificador + 2 regresiones de servicio = **192 casos definidos**. Solo **46 ejecutados en este ciclo**; la cifra no es el resultado de `npm test`, CI, E2E ni PostgreSQL. No hay cambios a `main`, `detroid`, PR #262, producción, Stripe o Supabase remoto. Avance global Detroid **27%** de referencia, sin cambio.
+
+
+## Verificación de integridad integral — rutas no transitadas y versión de auditoría
+
+**Hallazgo:** tras impedir en `team-simulation.ts` que se creen asignaciones sin actor en cada nodo, el preflight `verifyCorporateIntegrity` seguía reejecutando exclusivamente la ruta ya transitada. Un snapshot corrupto podía indicar `compatible` aunque otra rama aprobada del mismo escenario careciera de responsable. Adicionalmente, la auditoría `TeamAudit` conserva `scenarioVersion` por evento, pero no se comparaba con la versión editorial/asignación vinculada.
+
+**Código nuevo en esta continuación (solo Frente 4):** `lib/detroid/enterprise/integrity-gate.ts` ahora reutiliza `hasTeamActorCoverage` —la función ya existente en `role-coverage.ts`, sin crear un segundo algoritmo— para comprobar **todos los nodos no terminales** frente a los actores ficticios de los `TeamSeat` persistidos. El fallo devuelve `INVALID_TEAM_COVERAGE`. La validación de la auditoría también requiere que todos los eventos `create/activate/decide/close` declaren `scenarioVersion` idéntica a `assignment.scenarioVersion`, devolviendo `INVALID_TEAM_AUDIT` de otro modo.
+
+**Regresiones añadidas** en `tests/detroid-enterprise-integrity-gate.test.mjs`: tres escenarios sobre ruta principal concluida con rama secundaria sin actor, la misma rama cubierta por actor asignado y ruta futura sin actor antes de activar; dos casos de auditoría con versión inconsistente u omitida. La fixture histórica de cuatro eventos se alineó con el contrato real `TeamAudit.scenarioVersion` para no producir falsos positivos.
+
+**Estado de ejecución:** los cinco casos nuevos del verificador integral están **NOT RUN** en la suite completa, porque este entorno no dispone de un checkout íntegro ni acceso DNS para clonar el repositorio. Se ejecutaron **14/14 PASS** de `tests/detroid-enterprise-role-coverage.test.mjs` sobre archivo de fuente SHA-idéntico al publicado; el chequeo TypeScript aislado `tsc -p tsconfig-coverage.json --noEmit` también pasó. Esas 14 pruebas son de la función pura y **no prueban la integración** en `verifyCorporateIntegrity`.
+
+**Blobs de integración nuevos (GitHub):** `integrity-gate.ts` `51f41d80153f82ab392b531a6eb375e1174ba7e7`; `tests/detroid-enterprise-integrity-gate.test.mjs` `dac34b1fdc11be61341729e8548a5bf2516d75f6`. Blobs reutilizados que sí se ejecutaron localmente: `role-coverage.ts` `8edd5e29dddc1d83c080e7aa6843227ab02b2c3d`; su suite `d8d8fe45a7d84867597cf5ade7e19620668c1d99`.
+
+**Diferencia actual Frente 6:** `integrity-gate.ts` `8c37dafb9fb22b15b9b666503f949d10a05053c4` y su test `35e1c6b99dd9bdca4c67cbedf12698fe998339f8` están anteriores a este cambio; tanto `role-coverage.ts` como sus tests están ausentes en Frente 6. El integrador debe copiar o reconciliar conjuntamente la función, el import y ambas suites, junto con el chequeo de roles en `team-simulation.ts`; no copiar solo el verificador importando una ruta inexistente.
+
+**Próxima certificación P0:** checkout real; `node --test tests/detroid-enterprise-integrity-gate.test.mjs tests/detroid-enterprise-role-coverage.test.mjs tests/detroid-enterprise-team-simulation.test.mjs`, `npm run typecheck`, pruebas de evaluación y journaling SQL bajo RLS. La validación no constituye autorización ni certifica persistencia, y no guarda snapshots. El total autoral pasa de **192** a **197 pruebas focalizadas definidas**, sin atribuir las cinco nuevas a PASS.
+
+**Restricciones preservadas:** PR #262 sigue DRAFT; no modificar `main`, `detroid`, Stripe, Supabase remoto ni producción. Avance global Detroid de referencia: **27%** hasta QA de integración verificada.
