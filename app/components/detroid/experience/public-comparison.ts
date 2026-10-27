@@ -30,10 +30,13 @@ const copyConsequences=(side:PresentedConsequences|null):PresentedConsequences|n
   };
 
 export function publicComparisonView(view:ComparisonView):ComparisonView{
-  if(!view||typeof view!=='object')return {kind:'denied'};
-  if(view.kind!=='ready')return {kind:view.kind};
-  if(view.source!=='authorized_personal_comparison')return {kind:'denied'};
   try{
+    if(!view||typeof view!=='object')return {kind:'denied'};
+    if(view.kind!=='ready'){
+      const allowed=['loading','empty','error','denied','unavailable'];
+      return allowed.includes(view.kind)?{kind:view.kind}:{kind:'denied'};
+    }
+    if(view.source!=='authorized_personal_comparison')return {kind:'denied'};
     if(!validComparison(view.comparison))return {kind:'denied'};
     const c=view.comparison;
     const comparison:SavedComparison={
