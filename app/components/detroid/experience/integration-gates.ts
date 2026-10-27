@@ -1,0 +1,53 @@
+import type {ExperienceView} from './contracts';
+import type {CompetencyView} from './competency-projection';
+import {validCanonicalCompetencySnapshot} from './competency-projection';
+import type {ComparisonView} from './comparison-projection';
+import {validComparison} from './comparison-projection';
+import type {EnterpriseAnalyticsView} from './enterprise-projection';
+import {validEnterpriseSnapshot} from './enterprise-projection';
+
+/** Supplied by an authenticated SERVER composition layer, never browser JSON.
+ * The lease is a presentation gate, not a substitute for authorization/RLS. */
+export type RenderLease =
+  | {kind: 'loading' | 'denied'}
+  | {kind: 'ready'; scope: {kind:'individual'} | {kind:'organization'; organizationId:string}};
+export type ExperienceCandidates = {
+  experience: ExperienceView;
+  competencies: CompetencyView;
+  comparison: ComparisonView;
+  enterprise: EnterpriseAnalyticsView;
+};
+
+/** Prevent stale or cross-context readbacks from reaching sibling components.
+ * No data is carried forward when the access lease is revoked or unresolved. */
+export function gateExperienceViews(lease: RenderLease, views: ExperienceCandidates): ExperienceCandidates {
+  if (lease.kind !== 'ready') {
+    const kind = lease.kind;
+    return {experience:{kind},competencies:{kind},comparison:{kind},enterprise:{kind}};
+  }
+  if (lease.scope.kind === 'individual') {
+    const competencies = views.competencies.kind === 'ready' &&
+      (views.competencies.source !== 'authorized_canonical_competency_view' ||
+       !validCanonicalCompetencySnapshot(views.competencies.snapshot) ||
+       views.competencies.snapshot.context.kind !== 'individual')
+      ? {kind:'denied' as const} : views.competencies;
+    const comparison = views.comparison.kind === 'ready' &&
+      (views.comparison.source !== 'authorized_personal_comparison' ||
+       !validComparison(views.comparison.comparison))
+      ? {kind:'denied' as const} : views.comparison;
+    return {experience:views.experience,competencies,comparison,enterprise:{kind:'denied'}};
+  }
+  // Corporate and personal attempts currently have distinct authorization policies.
+  const competencies = views.competencies.kind === 'ready' &&
+    (views.competencies.source !== 'authorized_canonical_competency_view' ||
+     !validCanonicalCompetencySnapshot(views.competencies.snapshot) ||
+     views.competencies.snapshot.context.kind !== 'organization' ||
+     views.competencies.snapshot.context.id !== lease.scope.organizationId)
+    ? {kind:'denied' as const} : views.competencies;
+  const enterprise = views.enterprise.kind === 'ready' &&
+    (views.enterprise.source !== 'authorized_enterprise_aggregate_v1' ||
+     !validEnterpriseSnapshot(views.enterprise.snapshot) ||
+     views.enterprise.snapshot.organizationId !== lease.scope.organizationId)
+    ? {kind:'denied' as const} : views.enterprise;
+  return {experience:{kind:'denied'},competencies,comparison:{kind:'denied'},enterprise};
+}
