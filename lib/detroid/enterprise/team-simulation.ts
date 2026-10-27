@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {decide, learnerView, replay, type Command, type Metrics, type Scenario} from '../engine.ts';
 import {requireLaboratoryPermission} from './access.ts';
 import {canShowTeamChoices} from './seat-visibility.ts';
+import {hasTeamActorCoverage} from './role-coverage.ts';
 import {readWithFreshAuthorization} from './read-guard.ts';
 import {editorialHash, type EditorialVersion} from './versioning.ts';
 import type {LaboratoryAccessSource} from './contracts.ts';
@@ -85,6 +86,8 @@ function validateSeats(seats:TeamSeat[], scenario:EditorialVersion):TeamSeat[] {
   }
   // The start node must be actionable by a participant; other nodes are checked at action time.
   if(!scenario.content.bindings.nodeActors[scenario.content.scenario.start]?.some(a=>slots.has(a)))fail('UNASSIGNED_START_NODE');
+  if(!hasTeamActorCoverage(scenario.content.scenario,scenario.content.bindings.nodeActors,[...slots]))
+    fail('UNASSIGNED_TEAM_NODE');
   return seats.map(s=>({userId:s.userId,fictionalActorId:s.fictionalActorId}));
 }
 function checkAggregate(row:TeamAggregate|null,scope:TeamScope):TeamAggregate|null {
