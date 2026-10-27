@@ -99,15 +99,17 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
         const events=grouped.get(submission.participantId)??[];
         if(events.length!==submission.revision||events.length===0){errors.push('INVALID_EVALUATION_AUDIT');continue;}
         if(events.some((event,i)=>i%2===0
-          ?event.action!=='submit'||event.actorId!==submission.participantId
-          :event.action!=='review'||event.actorId===submission.participantId)){
+          ?event.action!=='submit'||event.actorId!==submission.participantId||event.reviewOutcome!==null
+          :event.action!=='review'||event.actorId===submission.participantId||
+            (event.reviewOutcome!=='reviewed'&&event.reviewOutcome!=='needs_changes')||
+            (i<events.length-1&&event.reviewOutcome!=='needs_changes'))){
           errors.push('INVALID_EVALUATION_AUDIT');continue;
         }
         const last=events[events.length-1];
         if(submission.status==='submitted'){
           if(last.action!=='submit')errors.push('INVALID_EVALUATION_AUDIT');
         }else if(last.action!=='review'||!submission.review||
-          last.actorId!==submission.review.reviewerId){
+          last.actorId!==submission.review.reviewerId||last.reviewOutcome!==submission.review.outcome){
           errors.push('INVALID_EVALUATION_AUDIT');
         }
       }
