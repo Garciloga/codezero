@@ -36,7 +36,7 @@ El bloque D agrega pruebas de catálogos no publicados, deshabilitados o no auto
 4. Para D/E: emplear solo catálogo verdaderamente publicado, vigente, autorizado e inscribible; recomendación no asigna, no inscribe, no evalúa.
 5. Para F/G: usar /pasaporte actual y agregados con población/ventanas autorizadas; el gemelo es una hipótesis formativa, no productividad observada ni aptitud laboral.
 
-**Siguiente al recibir CONTINÚA:** E · lógica de Academia adaptativa, metas, historial, prerequisitos y permisos de inscripción, sin inscribir automáticamente.
+**Índice del progreso:** Bloques A/B/C/D/E implementados en contratos aislados; F proyectado sin UI. Siguiente: G · gemelo analítico de competencias.
 Corte verificable de código/pruebas antes de actualizar este informe: e67cb1447f978c870edf584569bad1018619d969. No hay nueva puntuación de avance atribuible a pruebas no ejecutadas.
 
 
@@ -112,3 +112,36 @@ El integrador debe construir `AuthorizedLearningCatalog` por sesión, organizar 
 - Avance Detroid base conservado **27%**; ampliado **N/D**. Ningún candidato incrementa porcentajes sin pruebas ni denominador global reconciliado.
 
 **Próximo bloque F:** contratos de proyección hacia el pasaporte profesional existente, solo lectura, con evidencia/revisión/procedencia y autorización. Sin crear nueva pantalla ni certificados.
+
+
+## Bloque F · Pasaporte Profesional (proyección privada, sin UI ni certificados)
+
+**Archivos exclusivos:**
+- `lib/detroid/passport-projection.ts` — `projectDetroidPassport`, capa de consulta pura compatible con el `passportStatus` ya existente.
+- `tests/detroid-front3-passport.test.mjs` — 20 pruebas escritas (NOT RUN).
+
+**Fuente canónica**: `app/pasaporte/page.tsx` ya usa `trainingPerson`, `summary.competencies`, `competencyView`, `passportStatus` de `lib/professional-passport.ts` y `CompetencyProvenance`. El nuevo módulo NO altera ninguno de ellos. La presentación final debe adjuntarse a esa vista privada solamente desde el integrador, con lectura fresca/autorizada.
+
+**Contrato F**
+1. El actor debe ser el dueño del Pasaporte, con permiso explícito actual para leer datos académicos y revisiones Detroid. Un supervisor/manager no puede obtener este contrato como si fuese su propio pasaporte.
+2. Se exige un corte de lectura coherente y completo (misma `readAt` en matriz canónica, evidencia académica y revisiones Detroid; máximo 120 segundos). No se aceptan datos de otra organización, fechas futuras ni IDs duplicados.
+3. Todas las fuentes citadas por la matriz deben resolverse en `CompetencyEvidence` real del mismo usuario/organización, con el puntaje de la competencia correspondiente; si falta un registro, se rechaza el snapshot completo.
+4. Los niveles, objetivos, casos independientes y estado `Demostrada/En práctica/Por desarrollar` se calculan **exclusivamente desde el `canonicalCompetencyView` y `passportStatus` ya existentes**. La ausencia de nivel validado es `null`, no una calificación negativa.
+5. Las decisiones revisadas de Detroid conservan `candidateKey`, `attemptId`, nodo, caso, escenario, versiones de escenario/rúbrica, revisión humana y procedencia `simulated=true` pero tienen `canonicalCreditEstablished=false` y `contributesToValidatedLevel=false` SIEMPRE. `reviewed_for_consideration` NO es `CompetencyEvidence` acreditada.
+6. No se suma un evento de Detroid al conteo de casos independientes, ni aunque reciba una revisión positiva. Repeticiones de un caso o varias decisiones del mismo intento no inflan competencias.
+7. Se proyectan revisiones pendientes, consideradas y rechazadas separadas de evidencia real. Al corregir una revisión, el lector debe recomponer el resultado: no mantener un resumen obsoleto.
+8. Campos libres y privados como justificaciones de decisiones, feedback académico, borradores o datos del participante **no aparecen** en la salida; tampoco se expone al resto de equipos o al portafolio público.
+9. Respuesta `visibility='owner_private'`, `shareable=false`, `certificatesIssued=0`, `certificationsChanged=false`, `changesAcademicEvidence=false`. Esas banderas describen **el efecto de esta proyección**, no afirman que el usuario carezca de certificados reales.
+
+**Límites del integrador**: `canReadPassport` y `canReadDetroidReviews` proceden de controles reales de servidor, jamás del cliente. Revalidar membresía, RLS, identidad, consentimientos y fuente académica por petición. El corte exacto entre datasets debe estar garantizado por una misma lectura autorizada; sin ese contrato no habilitar F. No se modifica `lib/professional-passport.ts`, `app/pasaporte/page.tsx`, certificados, APIs, motor Detroid, Supabase remoto ni producción. No construir un segundo pasaporte.
+
+**QA F**: 20 pruebas escritas: niveles canonizados, ausencia de evidencia, pendiente/aceptado/rechazado, correcciones humanas, deduplicación de casos, privacidad, usuario/tenant ajeno, snapshots parciales/vencidos, referencias huérfanas, versiones/rúbricas de procedencia, no acreditación, orden determinista y revocación. Tests Node: **NOT RUN**; TypeScript: **NOT RUN**; build/regresiones: **NOT RUN**; navegador/RLS: **NOT RUN**. Lectura del código y aislamiento GitHub no implican certificación.
+
+**Comandos de QA pendientes (checkout completo requerido):**
+`node --experimental-strip-types --test tests/detroid-front3-passport.test.mjs tests/detroid-front3-adaptive-academy.test.mjs tests/detroid-front3-recommendations.test.mjs tests/detroid-front3-competencies.test.mjs`
+`npm run typecheck`
+No activar Github Actions de pago para este frente; coordinar ejecución local/CI gratuita con integrador.
+
+**Siguiente al recibir CONTINÚA:** G · gemelo digital analítico de competencias, hipotético y privado, sin evaluar productividad ni tomar decisiones laborales.
+
+**Avance Detroid sin variación certificada:** base 27%; alcance ampliado N/D.
