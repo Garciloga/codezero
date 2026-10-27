@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {
   DETROID_NARRATIVE_METRICS,DETROID_NARRATIVE_METRIC_POLICY,isDetroidNarrativeMetricKey
 } from '../lib/detroid/scenarios/metric-semantics.ts';
@@ -100,4 +101,12 @@ test('metric metadata is a dedicated presentation contract, not a scenario or sc
  assert.ok(!Object.hasOwn(DETROID_NARRATIVE_METRIC_POLICY,'level'));
  assert.ok(!Object.hasOwn(DETROID_NARRATIVE_METRIC_POLICY,'gradeThresholds'));
  assert.ok(!Object.hasOwn(DETROID_NARRATIVE_METRICS,'employeeScore'));
+});
+
+test('server currently resolves only the original sandbox scenario and not 23 unreleased candidates',()=>{
+ const source=readFileSync(new URL('../lib/detroid/server.ts',import.meta.url),'utf8');
+ assert.match(source,/import \{FIRST_CHAPTER\} from ['"]\.\/campaign['"]/);
+ assert.match(source,/id===FIRST_CHAPTER\.id&&version===FIRST_CHAPTER\.version/);
+ assert.match(source,/detroidEnabled\(\)/);
+ assert.doesNotMatch(source,/DETROID_AUTHORED_SCENARIOS|DETROID_BATCH_\d\d_SCENARIOS|from ['"]\.\/scenarios\/index/);
 });
