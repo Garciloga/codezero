@@ -13,6 +13,16 @@ import {join, resolve} from 'node:path';
 const BRANCH='feat/detroid-chat-06-integracion';
 const tests=[
  'tests/detroid-causal-analysis.test.mjs',
+ 'tests/detroid-causal-audit.test.mjs',
+ 'tests/detroid-comparison-presentation.test.mjs',
+ 'tests/detroid-comparison-presentation-service.test.mjs',
+ 'tests/detroid-scenarios-batch-04.test.mjs',
+ 'tests/detroid-front3-passport.test.mjs',
+ 'tests/detroid-front3-competency-twin.test.mjs',
+ 'tests/detroid-front3-competency-twin-cohort.test.mjs',
+ 'tests/detroid-enterprise-team-simulation.test.mjs',
+ 'tests/detroid-comparison-wire-integration.test.mjs',
+ 'app/components/detroid/experience/competency-projection.test.mjs',
  'tests/detroid-comparison-signals.test.mjs',
  'tests/detroid-saved-comparison-service.test.mjs',
  'tests/detroid-scenarios-batch-01.test.mjs',
@@ -38,7 +48,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 19 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
+ console.log('Run 29 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
  process.exit(0);
 }
 function git(...params){
@@ -72,7 +82,7 @@ function execute(label,command,params,timeout){
  console.log(label+': '+status+' ('+result.durationMs+'ms); '+join(dir,label+'.log'));
  return status==='PASS';
 }
-const ok=execute('detroid-tests',process.execPath,['--experimental-strip-types','--test',...tests],300_000);
+const ok=execute('detroid-tests',process.execPath,['--experimental-strip-types','--test',...tests],600_000);
 if(args.has('--full')&&ok){
  if(execute('typecheck','npm',['run','typecheck'],300_000)){
   execute('build','npm',['run','build'],600_000);
