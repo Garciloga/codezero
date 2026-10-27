@@ -270,3 +270,55 @@ npm run build
 ```
 Después probar pruebas de componente, revocación HTTP/RLS, cambio entre dos empresas y distintos usuarios de una empresa, accesibilidad real y QA Android web; el APK requiere compilación aparte. Resolver cualquier fallo antes de aumentar el progreso.
 
+
+
+## Bloque 7 · Composición server-first y pruebas de contrato cruzado
+
+Fecha: 27 de octubre de 2026. Continuación del Frente 5 sin modificar `main`, `detroid`, PR #262 DRAFT, Supabase remoto, Stripe ni producción. La rama sigue siendo `feat/detroid-chat-05-experiencia`, a partir del SHA base documentado `fd8be3ca651be71040e143ce688a525cc404cf45`.
+
+### Implementación publicada
+
+1. `app/components/detroid/experience/experience-surface.tsx` (**Server Component**, con `import 'server-only'`, sin `'use client'`): recibe una `RenderLease` y vistas autorizadas ya resueltas por el servidor, ejecuta `gateExperienceViews` ANTES de renderizar y serializar props a componentes cliente; para `loading/denied` no renderiza ningún componente con datos. Vía personal: centro, árbol solo si intento validado `ready`, comparador únicamente si existe selección de ambos intentos, panel canónico de competencias; vía empresarial: panel agregado y competencias corporativas válidas. Reutiliza componentes existentes sin agregar API, segunda navegación, soporte, scheduler, rutas o base de datos.
+2. `experience-surface.module.css`: contenedor de una sola columna con `min-width:0` y `max-width:100%` para prevenir desbordamientos de subpaneles. Tokens de tema existentes; sin colores codificados para el modo.
+3. `integration-real-contracts.test.mjs`: 11 casos de Node que **importan los validadores verdaderos**, no mocks, de `competency-projection.ts`, `comparison-projection.ts`, `enterprise-projection.ts` y `integration-gates.ts`: scopes, revocación, cambios de revisiones, datos inválidos de ambos intentos, celdas con n menor a 5, competencias con nivel falsamente validado, no mutación y payloads sin permisos.
+4. `surface-contract.test.mjs`: 8 verificaciones estáticas reproducibles de `server-only`, gate antes del primer JSX, rechazo temprano, representación solo con `safe.*`, selección explícita de pares, ausencia de vistas personales en la composición corporativa, reutilización de componentes y ninguna API/almacenamiento/browser router.
+
+### Resultado real de esta sesión
+
+- **PASS 8/8** de `surface-contract.test.mjs` ejecutadas en Node v22.16.0 sobre copia local exacta de `experience-surface.tsx`; los SHA de blob locales `git hash-object` coinciden con GitHub: `c932e433552b2b71ffa3aeb1e9fb485c1eb15973` (TSX) y `1aa741e0381decbf3b892678846de80d621a1d61` (prueba).
+- **PASS, 0 diagnostics** de `typescript.transpileModule` con JSX React y ES2022 de `experience-surface.tsx` copiado y verificado por hash.
+- **PASS** en `tsc --noEmit` local TS 5.8.3 para **`experience-surface.tsx` exclusivamente**, usando declaraciones mínimas de las dependencias y JSX. **Este tipo de aislamiento no certifica los tipos reales ni compatibilidad Next.js.**
+- `integration-real-contracts.test.mjs`: **CREATED/NOT RUN**. La fuente fue publicada en GitHub pero no se ejecutó contra las dependencias reales; ésa es una puerta pendiente para el integrador.
+- Bloques históricos: las 44 pruebas locales previas y las 12 del bloque 6 **no se reejecutaron en esta sesión**. No sumarlas a un resultado nuevo para afirmar un total global.
+- **NOT RUN**: `npm run typecheck`, `npm run build`, React SSR/RSC e hidratación, Playwright, acceso real a Supabase y RLS, sesiones revocadas reales, usuarios y organizaciones simultáneas, contraste en navegadores, Android web y APK.
+
+### Instrucciones seguras para Frente 6
+
+El componente `DetroidExperienceSurface` es un **compositor de servidor**. Se importa en una página/layout autenticada existente; NO desde un componente marcado `'use client'`. No convertirlo en client component. `server-only` protege esta restricción en Next.
+
+```tsx
+import DetroidExperienceSurface from '@/app/components/detroid/experience/experience-surface';
+// Lectores autenticados existentes o nuevos lectores privados (de otros frentes)
+// construyen lease y views EXCLUSIVAMENTE en el servidor.
+// El lector debe validar identidad, tenant, permisos y revisiones en cada llamada.
+return <DetroidExperienceSurface lease={serverLease}
+  views={authorizedViews} locale={locale} metricNames={metricNames}/>;
+```
+
+Requisitos del integrador:
+- Si no existe autorización `lease.kind='ready'`, nunca construir/adjuntar `views` con datos secretos. Descartar snapshots y usar `{kind:'denied'}` en todos los canales.
+- `RenderLease` solo comprueba coherencia **de presentación**. **No** incluye identidad completa ni RLS. Asegurar en los lectores servidor que el usuario actual es el propietario del intento individual, pertenece a la empresa/equipo y posee permiso vigente para cada operación y consulta. Revalidar también ante cambio de usuario con mismo organizationId y tras revocación.
+- Propagar selección exacta de `attempt.id/revision` y `comparisonPair.left/right.id/revision` desde el servidor. Sin selección no se debe construir el snapshot privado.
+- Las métricas empresariales se suprimen en la capa de agregación confiable ANTES de llegar a `views.enterprise`; los flags de `privacyChecked` no son prueba de supresión real. Evitar inferencia con filtros, subtotales y consultas repetidas.
+- Asegurar `no-store` o particionado de caché por usuario/organización y revisión en todos los lectores; aislar RSC/prefetch/SSR para que una respuesta de otro usuario no se rehidrate en el cliente equivocado. No modificar permisos genéricos de Academia o equipo para habilitar Detroid.
+- Ejecutar gates del checkout combinado:
+
+```bash
+node --test app/components/detroid/experience/*.test.mjs
+npm run typecheck
+npm run build
+```
+
+Luego certificar pruebas Playwright de sesión privada, permisos/revocación en ambas rutas, empresa A/B y usuarios A/B dentro de la misma empresa, revisión stale, 320/360/390/768/1280/1920px, claro/oscuro, teclado y lector de pantalla. Registrar PASS/FAIL/BLOCKED con SHAs exactos y capturas sin datos sensibles.
+
+**Criterio de cierre:** la nueva composición es código real en su rama aislada pero **no está integrada ni certificada**. No se altera el avance Detroid: **27% base**, ampliado N/D, hasta evidencia de integración validada.
