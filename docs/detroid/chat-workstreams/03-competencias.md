@@ -363,3 +363,28 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **Conteo actualizado de casos originales en Frente 3:** A–C 17, D 33, E 29, D/E 15, F 23, G personal 25, G corporativo 21 = **163 escritos**; **46 originales ejecutados**, **117 originales pendientes**; 12 pruebas locales extra no se suman al inventario original de 163. **Typecheck completo, build, CI, RLS, E2E, QA Android: NOT RUN**. El uso de tipos estructurales auxiliares no garantiza integración real. No fusionar ni desplegar hasta pasar las puertas del Frente 6.
 
 **Entorno y comandos:** `cd /mnt/data/detroid-front3-smoke && node --experimental-strip-types --test smoke.mjs tests/*.test.mjs`; `tsc --noEmit -p tsconfig.json`. Los logs y SHA se preservan como artefactos de conversación. Detroid permanece en 27% base documentada; alcance ampliado N/D.
+
+
+## Bloque N · Diagnóstico canónico y revisiones Detroid: RED → GREEN en entorno aislado
+
+**Revisión funcional reproducible (2026-10-27):** el contrato C permitió cinco combinaciones de evidencia canónica corrupta: conteos `evidenceCount` distintos de las referencias, casos independientes superiores a evidencia disponible, referencias duplicadas, nivel 3 sin revisión humana y nombres de habilidad fuera de `COMPETENCIES`. También aceptó cuatro enlaces Detroid falsificados: `reviewed_for_consideration` sin metadatos humanos, `pending_review` con `reviewId`, revisión posterior al snapshot y `provenance.sourceType` falso.
+
+**Correcciones exactas de `lib/detroid/competency-coverage.ts`:**
+- Validar instante de lectura, nombre canónico, unicidad y tipo de `sourceRefs`, concordancia de `evidenceCount`, cota de `independentCaseCount` y estado de revisión de nivel 3+.
+- Validar `provenance.sourceType==='detroid_committed_decision'`, `sourceKey`, y separación estricta entre una propuesta pendiente y una revisión humana con ID, revisión y marca temporal anteriores o iguales a `view.readAt`.
+- Errores deliberados `INVALID_CANONICAL_VIEW` y `INVALID_DETROID_COVERAGE_LINK`: sin escribir notas, evidencias, niveles ni permisos.
+- Git blob de la fuente que pasó pruebas y fue registrado en GitHub: `487d06fd94a561a95fb1dc207ef3bf6bc304ab13`.
+
+**Ejecución real de pruebas focalizadas:**
+1. Estado inicial con cinco nuevas aserciones: **58 PASS / 5 FAIL**, mostrando los cinco defectos.
+2. Corrigidos esos cinco, se agregaron cuatro aserciones: **63 PASS / 4 FAIL**.
+3. Corregidos los cuatro problemas de revisión simulada: **67 PASS / 0 FAIL**.
+4. `tsc --noEmit -p tsconfig.json` sobre tres módulos reales, con definiciones estructurales auxiliares de módulos no disponibles: **PASS**.
+
+**Composición exacta de 67:** 25 pruebas originales del Gemelo individual, 21 originales del Gemelo corporativo y 21 aserciones focalizadas locales de C. Se añadieron nueve escenarios de regresión equivalentes a `tests/detroid-front3-competencies.test.mjs`, pero **no se ha ejecutado ese archivo original completo** ni las importaciones originales de la campaña.
+
+**Inventario auditado en GitHub:** 172 tests definidos: A–C 26, D 33, E 29, D/E 15, F 23, G individual 25, G corporativo 21. **46 tests originales ejecutados**, **126 originales pendientes**. Las 21 focalizadas son auxiliares y no se suman a los 172.
+
+**Evidencia del entorno**: `detroid-front3-qa-67-tests.txt`, `detroid-front3-qa-67-evidence.txt`; el registro conserva el RED → GREEN. **Sin checkout completo del repositorio:** TypeScript de toda la aplicación, `npm run build`, RLS/multiempresa, E2E/web/Android y CI siguen **NOT RUN**. El Frente 6 debe certificar estos puntos antes de activar la funcionalidad. No fusionar a PR #262 ni desplegar.
+
+**Avance general de Detroid:** 27% previo como base no reevaluada; alcance ampliado N/D.
