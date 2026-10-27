@@ -491,7 +491,7 @@ de la aplicación. No se obtuvieron logs de CI de este lote.
   `batch-02.test.mjs` y `batch-03.test.mjs`: actualizaciones mínimas de
   aserciones globales del inventario para evitar falsos fallos por el avance
   de capítulos; los tests de los escenarios anteriores se conservan.
-- `tests/detroid-scenarios-batch-04.test.mjs`: **20 tests escritos**
+- `tests/detroid-scenarios-batch-04.test.mjs`: **21 tests escritos**
   (catálogo, seis pruebas por capítulo y dos invariantes transversales).
   Cobertura prevista: `validateScenario`, reproducción exhaustiva por
   `replay`, efectos diferidos causales, idempotencia, vistas seguras,
