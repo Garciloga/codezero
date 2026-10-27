@@ -1,6 +1,6 @@
 # Frente 3 · Experiencia web y Android Detroid
 
-Fecha: 2026-10-26. Rama exclusiva: `work/detroid-262-experience`.
+Inicio: 2026-10-26. Actualizado: 2026-10-27. Rama exclusiva: `work/detroid-262-experience`.
 PR principal: [#262 — detroid](https://github.com/Garciloga/codezero/pull/262), OPEN/DRAFT.
 Punto de partida verificado tanto por GitHub como por `git rev-parse HEAD`:
 `fd8be3ca651be71040e143ce688a525cc404cf45`. Sin fusiones, despliegue o APK.
@@ -106,8 +106,8 @@ no se simula un selector ni se atribuye aislamiento corporativo a esta QA.
   por el player; lista vacía y contratos inválidos también tienen pruebas Node.
 - Guardado concurrente, borrador retenido, reintento tras respuesta perdida y
   revocación de sesión: player con dos pestañas/identidad simulada.
-- Respuesta tardía tras desmontaje/cambio de contexto: requiere un escenario de
-  navegador específico; no se confunde con perder una confirmación.
+- Respuesta tardía tras desmontaje/cambio de contexto: pendiente al cierre del
+  bloque 1, cubierta por los escenarios adicionales del bloque 2.
 - Forbidden corporativo, cambio real de organización y revocación de membresía:
   pendientes de contrato e integración autorizados. La ruta es personal.
 - Lectores de pantalla reales y comprobación completa de contraste: pendientes.
@@ -139,7 +139,7 @@ mensaje a otros equipos ni que exista un contrato aprobado.
 | Plan de práctica persistente | Contrato de plan/acciones, fechas, estado y autorización | Reutilizar recomendaciones del análisis, sin crear asignaciones o planes locales. |
 | Organización | Contrato de sesión/contexto e invalidación por organización acordado con integrador | Ruta personal existente, sin cambiar shell ni acceso corporativo. |
 
-## Avance y siguiente entrega
+## Avance al cierre del bloque 1
 
 Frente 3: **10% estimado del alcance solicitado**, estimación de planificación,
 no métrica del producto. Primer bloque visual implementado y probado en parte;
@@ -152,3 +152,101 @@ accesibilidad/WebView con integrador y conectar paneles de evidencias/etapas
 cuando los Frentes 2/4 publiquen contratos. Mientras tanto, se pueden desarrollar
 componentes desacoplados con fixtures explícitos, sin presentarlos como funciones
 conectadas. No se solicita una API alternativa ni un segundo lector canónico.
+
+## Bloque 2 · Continuidad, historial y revisión · 2026-10-27
+
+Código: `fe9f085`. Continuación exclusiva sobre `4d7c41b` del Frente 3. Se volvió a consultar el PR
+principal: permanece OPEN/DRAFT y su HEAD sigue en `fd8be3c`; no hay un endpoint
+nuevo validado de comparación que conectar. No se incorporaron cambios de otras
+ramas.
+
+### Pantallas y widgets terminados
+
+- El visor abre con el punto actual visible dentro de su propio viewport, sin
+  robar foco ni mover verticalmente la página. Un `ResizeObserver` mantiene
+  visible el nodo seleccionado al cambiar ancho o zoom; se desconecta al desmontar.
+- El índice privado existente presenta tarjetas adaptables, fechas del servicio,
+  indicación del intento actual y enlaces táctiles de reanudación de 44 px.
+  Se conserva la paginación y la nueva autorización al abrir cada intento.
+- Nuevo widget reutilizable `detroid-review-summary.tsx`: presenta únicamente
+  estado y fecha del recibo académico autorizado. Conserva el aviso de que la
+  entrega o revisión no equivalen a aprobación de competencias.
+- Prácticas sugeridas existentes en tarjetas, con su origen, objetivo y criterio
+  originales. No se crea un plan persistente ni se seleccionan recomendaciones
+  en el navegador.
+- La exploración temporal puede cerrarse mientras está cargando, sin esperar al
+  servicio. Cancelar invalida la petición y permite abrir otra alternativa.
+  El guardado de decisiones y entregables conserva su protocolo de reintento.
+
+### Respuestas tardías y foco
+
+El análisis ahora comprueba identidad de petición y señal de aborto **antes** de
+aplicar resultados. Player, índice, recibo y feedback también rechazan resultados
+que resuelven tras vencer la señal. Los callbacks de foco del análisis, player,
+índice y feedback comprueban que su petición continúa vigente antes de enfocar.
+No se depende exclusivamente de que `fetch` respete el aborto.
+
+La prueba Chromium retiene en memoria una respuesta **real ya recibida** del
+handler y la devuelve después, ignorando deliberadamente la cancelación del
+transporte para exigir las guardas de componente. Comprueba:
+
+1. Respuesta vencida a los 20 segundos: no confirma carga, ofrece reintento y la
+   consulta nueva recupera el análisis. El reloj se adelanta en Chromium, no se
+   espera físicamente 20 segundos ni se altera el reloj del servicio.
+2. Cerrar una exploración pendiente y abrir otra desde un punto distinto: la
+   respuesta antigua no sustituye la alternativa nueva ni roba el foco.
+3. Revocar sesión mediante una consulta independiente mientras el análisis está
+   retenido: desaparecen datos y widgets; liberar la respuesta anterior no los
+   vuelve a mostrar.
+
+Una primera prueba de foco no esperaba el callback legítimo de la consulta nueva.
+Se corrigió la sincronización para esperar ese foco antes de enfocar el enlace
+externo y liberar la respuesta antigua; no se eliminó la aserción de foco.
+
+### Integración, escritorio y Android
+
+Todo el código de producto sigue conectado exclusivamente a los contratos
+personales existentes. No se añadieron fixtures al producto, API, SQL, cálculo de
+progreso o competencias ni lectores canónicos. El widget académico reutiliza el
+recibo que ya consultaba el formulario. Las etiquetas se reutilizan completas en
+ES/EN/PT/FR.
+
+Escritorio distribuye tarjetas según el espacio disponible; móvil las apila y
+mantiene los controles de 44 px. Se prueba el cambio de ancho del árbol; esto no
+acredita rotación en hardware Android. Shell nativo, manifest y configuración
+compartida intactos. WebView físico, Galaxy S25 Ultra y lectores de pantalla
+manuales siguen pendientes.
+
+### Validación y evidencia del bloque 2
+
+| Verificación | Resultado | Alcance |
+| --- | --- | --- |
+| TypeScript del proyecto | PASS | `npm run typecheck`, salida 0 tras el ajuste de ResizeObserver. |
+| Suite Detroid | 132/132 PASS | `node --test --test-isolation=none tests/detroid-*.test.mjs`; sin Auth/RLS remoto. |
+| Visor Chromium | 201 comprobaciones PASS | Siete anchos, dos temas, reanudación sin robo de foco y cambio de ancho. |
+| Player Chromium | 234 comprobaciones PASS | Repetición final con recibo/revisión, cuatro idiomas, tarjetas de intentos, respuestas tardías, cancelación y señal vencida. |
+| `git diff --check` | PASS | Revisión de cambios dentro de archivos de propiedad F3. |
+| Build y Android físico | NOT RUN | Sin despliegue ni APK. |
+
+Capturas: [árbol móvil](evidence/f3-block-02/journey-mobile.png),
+[árbol escritorio](evidence/f3-block-02/journey-desktop.png),
+[intentos móvil](evidence/f3-block-02/attempts-mobile.png),
+[intentos escritorio](evidence/f3-block-02/attempts-desktop.png),
+[revisión pendiente](evidence/f3-block-02/review-pending.png) y
+[devolución humana](evidence/f3-block-02/review-feedback.png).
+
+Logs del bloque: `evidence/f3-block-02/`. Los datos de navegador son
+fixtures de desarrollo o PGlite desechable, con identidad simulada. Las capturas
+no corresponden a producción. El bloque 1 conserva su propia evidencia histórica.
+
+### Avance vigente y siguiente entrega
+
+Frente 3: **15% estimado del alcance solicitado**, estimación de planificación.
+Se avanza en continuidad, historial y presentación de revisión; el panel
+profesional canónico, etapas completas, comparación guardada, plan persistente y
+contexto corporativo siguen pendientes de los contratos enumerados arriba.
+No se modifica el 27% histórico del alcance base global del PR.
+
+Siguiente entrega: integrar el panel profesional cuando el Frente 2 publique su
+proyección autorizada con procedencia del Frente 4; mientras tanto, verificar
+accesibilidad manual y WebView con el integrador. No se afirma paridad nativa.
