@@ -84,7 +84,7 @@ export function validEnterpriseSnapshot(input: unknown): input is EnterpriseAggr
 
 /** No rate for suppressed cells or for an unknown denominator. */
 export function enterpriseMetricRate(cell: SafeEnterpriseMetric): number | null {
-  if (cell.kind !== 'published' ||
+  if (cell.kind !== 'published' || cell.privacyChecked !== true ||
     !publishableAggregateCounts(cell.numerator,cell.denominator,cell.population)) return null;
   return Math.round(1000 * cell.numerator / cell.denominator) / 10;
 }
