@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ROLE_WORKFLOWS} from '../lib/career-role-workflows.ts';
 import {COMPETENCIES} from '../lib/competency-matrix.ts';
+import {DETROID_STAGES} from '../lib/detroid/campaign.ts';
 import {
  DETROID_BATCH_01_EDITORIAL,DETROID_BATCH_02_EDITORIAL,DETROID_BATCH_03_EDITORIAL,
  DETROID_BATCH_04_EDITORIAL,DETROID_BATCH_05_EDITORIAL,DETROID_BATCH_06_EDITORIAL,
@@ -85,5 +86,15 @@ test('role13: noncanonical roles remain explicit blockers for automatic competen
   assert.deepEqual(dossier.missingLocales,['en','pt','fr']);
   assert.equal(dossier.company.fictional,true);
   assert.ok(dossier.humanReview.questions.length>=4);
+ }
+});
+
+test('role13: dossier chapter titles and stages match the canonical eight-stage outline',()=>{
+ assert.equal(DETROID_STAGES.length,8);
+ for(const dossier of editorials){
+  const index=dossier.chapterNumber-1;
+  const stage=DETROID_STAGES[Math.floor(index/3)];
+  assert.equal(dossier.stageId,stage.id,'stage mismatch for chapter '+dossier.chapterNumber);
+  assert.equal(dossier.title,stage.chapters[index%3],'title mismatch for chapter '+dossier.chapterNumber);
  }
 });
