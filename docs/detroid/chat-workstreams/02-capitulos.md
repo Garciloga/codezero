@@ -1,6 +1,8 @@
-# Garciloga · Detroid · Frente 2 — capítulos (lote 01)
+# Garciloga · Detroid · Frente 2 — autoría narrativa completa (lotes 01–08)
 
 Fecha: 2026-10-26. PR integrador **#262** (`detroid`, DRAFT). Rama de autoría: `feat/detroid-chat-02-capitulos`.
+
+**Estado editorial al 2026-10-27:** 24 capítulos con código (1 preexistente de sandbox + 23 candidatos nuevos no servidos), ocho etapas representadas, 349 nodos nuevos, 37,896 rutas estructurales auditadas en total. **La autoría está completa; la integración, las pruebas de Node/TypeScript y la certificación no.** Esta bitácora conserva los registros históricos de cada lote.
 
 ## Aislamiento y línea base
 
@@ -37,8 +39,8 @@ Fecha: 2026-10-26. PR integrador **#262** (`detroid`, DRAFT). Rama de autoría: 
 | 20 | Explorar puestos | Caso puente | Código candidato no conectado (lote 07) |
 | 21 | Explorar puestos | Revisar la exploración | Código candidato no conectado (lote 07) |
 | 22 | Integrar y demostrar | Proyecto integrador | Código candidato no conectado (lote 07) |
-| 23 | Integrar y demostrar | Caso nuevo | Estructura editorial, sin código jugable |
-| 24 | Integrar y demostrar | Plan de desarrollo | Estructura editorial, sin código jugable |
+| 23 | Integrar y demostrar | Caso nuevo | Código candidato no conectado (lote 08) |
+| 24 | Integrar y demostrar | Plan de desarrollo | Código candidato no conectado (lote 08) |
 
 ## Lote 01: archivos reales
 
@@ -1038,3 +1040,201 @@ y verificación de despliegue. No sumar código no integrado a ese valor.
 capítulos 23 «Caso nuevo» y 24 «Plan de desarrollo», más reconciliación
 global de evidencias del Frente 2 sin modificar motor, producción
 ni `detroid`.
+
+---
+
+## Lote 08 — cierre del Frente 2 · capítulos 23 «Caso nuevo» y 24 «Plan de desarrollo»
+
+**Fecha de cierre de autoría:** 2026-10-27. Rama exclusiva
+`feat/detroid-chat-02-capitulos`. HEAD de partida:
+`32a608af5bdb03c15e2df8245090620e9debd421`.
+El PR #262 `detroid` continúa en DRAFT con HEAD previo
+`fd8be3ca651be71040e143ce688a525cc404cf45`.
+No se fusionó, desplegó, alteró producción/Stripe/Supabase remoto,
+ni se modificó motor, API, UI ni archivos de otros frentes.
+
+### Simulaciones creadas
+
+| Nº y título | Contexto ficticio | Archivo | Nodos | Rutas estructurales | Decisiones por ruta | Finales |
+| --- | --- | --- | ---: | ---: | --- | ---: |
+| 23 «Caso nuevo» | Nexo Escenarios, feria corporativa: reservas, accesibilidad, aforos, proveedores y contratos | `chapter-23.ts` | 16 | 1,392 | 8–11 | 2 |
+| 24 «Plan de desarrollo» | Brújula Empresas, desarrollo voluntario 30/60/90 con casos nuevos y revisión humana | `chapter-24.ts` | 18 | 4,256 | 9–14 | 2 |
+| **Total lote 08** | Dos ejercicios completos, ambos con dossier editorial privado | 2 archivos TS | **34** | **5,648** | Narrativas por etapas | **4** |
+
+**Capítulo 23:** evalúa transferencia a un caso no practicado de
+organización de eventos B2B. Explora dos recintos, reservas con
+titulares distintos, falta de accesibilidad, permisos de asistentes,
+riesgo de costos y cambios imprevistos de proveedores. Permite
+contención y comparación de opciones pero nunca realiza reservas,
+compras, contratos ni validaciones operativas reales.
+
+**Capítulo 24:** convierte intereses y muestras de trabajo ficticias
+en un plan voluntario de 12 semanas, organizado como 30/60/90
+días con horarios realistas, metas observables por tarea, práctica
+guiada y autónoma, consentimiento revocable, revisión humana,
+reevaluación de preferencias y la opción de no cambiar de puesto.
+Ninguna salida acredita dominio o garantiza ascenso/certificación.
+
+Los valores de `trust`, `capacity`, `budget`, `risk` y
+`evidence` son recursos sintéticos de la historia, **no una
+calificación del usuario, sueldo, competencia, certificado o ROI
+real**. Solo hay contenido textual en español; `en/pt/fr`
+permanecen explícitamente pendientes.
+
+### Ejemplos de causalidad del lote
+
+| Opción | Delta inmediata simulada | Efecto diferido en escena |
+| --- | --- | --- |
+| 23 `handoff/announce` | confianza +7, capacidad +3, riesgo +12 | `reversal`: confianza -16, capacidad -9, riesgo +12 |
+| 23 `plan/records` | capacidad -11, presupuesto -8, evidencia +15, riesgo -7 | `audit`: evidencia +12, confianza +3 |
+| 23 `plan/access` | capacidad -10, presupuesto -12, confianza +6, evidencia +11, riesgo -8 | `audit`: confianza +7, evidencia +9 |
+| 24 `planning-request/auto-level` | confianza +7, riesgo +11, capacidad +3 | `review`: confianza -15, evidencia -9, riesgo +12 |
+| 24 `options/analysis-track` | capacidad -11, presupuesto -11, evidencia +14, riesgo -6 | `review`: evidencia +12, confianza +4 |
+| 24 `options/coord-track` | capacidad -10, presupuesto -10, evidencia +12, confianza +5, riesgo -6 | `review`: confianza +7, evidencia +10 |
+
+### Comprobaciones estructurales independientes del lote 08
+
+Los dos archivos se recuperaron de GitHub después de guardarse.
+Se inspeccionaron grafo, alcanzabilidad, claves válidas, rutas,
+aplicación de efectos `later`, multiplicidad, consecuencias
+numéricas y una proyección mínima del nodo actual.
+
+| Comprobación | Cap. 23 | Cap. 24 |
+| --- | ---: | ---: |
+| Rutas terminables | 1,392 | 4,256 |
+| Desenlaces alternativos | 2 | 2 |
+| Rutas con efectos diferidos | 1,392 | 3,736 |
+| Efectos programados = aplicados | 1,776 | 4,744 |
+| Efectos pendientes al finalizar | 0 | 0 |
+| Causas duplicadas o destino inválido | 0 | 0 |
+| Métricas no finitas | 0 | 0 |
+| Títulos futuros en proyección mínima | 0 | 0 |
+| Estados numéricos finales distintos | 1,392 | 4,256 |
+
+**Advertencia de QA:** se ejecutaron únicamente controles
+estructurales auxiliares. Esto **no** confirma
+`validateScenario` ni `replay` con Node en CI, `tsc`,
+comportamiento de cliente, RLS, permisos de tenant o seguridad
+real. El conjunto formal permanece **NOT RUN**.
+
+### Reconciliación global · 8 lotes, 23 capítulos nuevos
+
+Se recuperó nuevamente de GitHub cada uno de los **23 archivos
+`chapter-02.ts` ... `chapter-24.ts`** y se volvió a
+inspeccionar su grafo dirigido, rutas terminables, nodos
+alcanzables, claves de métricas y `later.at` pendiente.
+Los resultados corresponden a los 23 capítulos candidatos
+y no incluyen las rutas del capítulo 1 preexistente.
+
+| Lotes | Capítulos | Nodos | Rutas hasta un terminal | Efectos pendientes detectados |
+| --- | --- | ---: | ---: | ---: |
+| 01–02 | 02–07 | 72 | 1,704 | 0 |
+| 03–04 | 08–13 | 93 | 5,980 | 0 |
+| 05–06 | 14–19 | 97 | 12,096 | 0 |
+| 07–08 | 20–24 | 87 | 18,116 | 0 |
+| **TOTAL** | **23 capítulos** | **349** | **37,896** | **0** |
+
+**Cobertura editorial: 8 etapas × 3 capítulos = 24/24 capítulos
+con código**, de los cuales 1 es escenario existente de sandbox
+y 23 son material candidato no conectado.
+Todos los 23 escenarios nuevos contienen finales alternativos,
+dossiers de actores/rol/empresa ficticia, decisiones con
+tradeoffs y revisión humana. Ningún caso nuevo libera
+certificación automática.
+
+### Archivos y pruebas de regresión
+
+- `lib/detroid/scenarios/index.ts`: importa
+  `CHAPTER_23`, `CHAPTER_24`, registra
+  `DETROID_BATCH_08_SCENARIOS` y completa
+  `DETROID_AUTHORED_SCENARIOS` con 24 entradas ordenadas.
+  El estado real del inventario ahora es
+  `active_sandbox=1`, `candidate_unwired=23`,
+  `editorial_only=0`. No se añadió ruta al servidor.
+- `lib/detroid/scenarios/editorial.ts`: importa solo
+  metadatos de los dos capítulos nuevos mediante
+  `DETROID_BATCH_08_EDITORIAL`.
+- Suites `tests/detroid-scenarios-batch-01.test.mjs` ...
+  `batch-07.test.mjs`: únicamente se reconciliaron
+  las aserciones del inventario y cardinalidad a 24;
+  **no se cambiaron escenarios ni pruebas funcionales previas**.
+- Nueva suite `tests/detroid-scenarios-batch-08.test.mjs`:
+  **15 pruebas Node escritas pero no ejecutadas**.
+  Incluye inventario, seis pruebas por capítulo y dos
+  invariantes finales. Propone verificación con motor
+  `validateScenario` y `replay`, efectos diferidos,
+  idempotencia, acceso a escenas futuras, notas editoriales,
+  rechazo de métricas/nodos ilegales y ausencia de
+  clasificaciones, empleos o credenciales automáticas.
+
+Ejecución requerida antes de integración:
+
+```bash
+npm ci
+npm run typecheck
+node --test tests/detroid-scenarios-batch-*.test.mjs
+npm test
+```
+
+La ejecución deberá quedar documentada con SHA y evidencia
+`PASS/FAIL/BLOCKED` por fase. No hay evidencia de ejecución
+formal de las suites de ocho lotes en este frente.
+
+### Entrega técnica al Frente 6 · integración y certificación
+
+**Listo para revisión de integración, pero NO para producción.**
+
+1. Leer inventario y ocho suites, comprobar que el orden
+   capítulo/número/etapa/ID/version es exacto y que ningún
+   registro nuevo se sirve al cliente sin autorización.
+2. Ejecutar `npm ci`, `npm run typecheck`,
+   `node --test tests/detroid-scenarios-batch-*.test.mjs`
+   y `npm test` con logs, SHA, resultados y regresiones.
+3. Reconciliar contra motor y otros frentes los contratos
+   `Scenario`, `ChapterEditorial`, causas diferidas y
+   permisos por usuario, organización y campaña. Verificar
+   aislamiento multiempresa y que un cliente no puede elegir
+   escenas futuras, otras organizaciones ni estados derivados.
+4. **Riesgo de empaquetado/editorial:** los dossiers
+   `CHAPTER_NN_EDITORIAL` están exportados desde los mismos
+   módulos TS que `CHAPTER_NN`. Aunque el registro
+   `editorial.ts` es separado, antes de conectar al frontend
+   se debe verificar tree-shaking, límites `server-only`,
+   artefactos del bundle y respuesta API para asegurar que
+   no se envían secretos de autoría y finales futuros.
+5. Completar localizaciones reales EN/PT/FR y revisar
+   accesibilidad de cada decisión y condiciones de trabajo
+   con criterio experto. No considerar idiomas pendientes
+   como entregados.
+6. Diseñar vinculación con el Frente 3 respetando
+   procedencia, asistencia y evaluación humana. No
+   derivar certificación, ranking ni ascenso de métricas
+   ficcionales de los casos.
+7. Mantener PR #262 en DRAFT, sin merge o release
+   hasta obtener autorizaciones y QA cruzado.
+
+### Commits lote 08
+
+- Capítulo 23: `01be9479fdaab012270bb301a9fca4676823bad8`
+- Capítulo 24: `f66ccbd880d1c8d39337ecd2fc4c6fd14f363904`
+- Registro `index.ts`: `762241ceb7a53298891b73d6e413112bb10cf2da`
+- Registro `editorial.ts`: `ea56eac12f7b8b4690cf7e183b28a70960cb420c`
+- Correcciones de inventario 01–07:
+  `24cef41e611d6bb6e47572f06212d6b182832be2`,
+  `105607d2f39fa53c15e31fb60b448f10b780b01a`,
+  `0462290dec775cb46e5a4a1150abd81dfb41aeef`,
+  `2d074fcbb9f402760661f0b387b82ec627512fae`,
+  `20658047c9891cb125431a2e29ed50b215beebe9`,
+  `2794dc6f4eae8053325f95339d3dc1c4d59e3abe`,
+  `e27ed2549017ff523173b0bd1c142d6809d148ab`
+- Suite lote 08: `f8f190b4e52d47f05671d0af362791fce7e3a251`
+
+### Conclusión de autoría
+
+**Frente 2 · contenido de los 23 capítulos nuevos: 100% codificado**,
+con auditoría estructural completa. **Certificación, ejecución de QA,
+integración, permisos, traducción y despliegue: pendientes.**
+La cifra **27% global Detroid** permanece como referencia
+histórica, sin incremento certificado en este frente.
+No realizar nuevos capítulos de relleno; el siguiente paso
+responsable es la validación cruzada y reconciliación del Frente 6.
