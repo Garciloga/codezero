@@ -29,8 +29,14 @@ export function diagnoseCompetencyCoverage(
     !Object.hasOwn(COMPETENCIES,link.competencyKey)||
     !['pending_review','reviewed_for_consideration','rejected'].includes(link.reviewState)||
     link.contributesToCanonicalLevel!==false||
-    link.provenance?.simulated!==true||
-    link.provenance.sourceKey!==link.candidateKey)
+    link.provenance?.sourceType!=='detroid_committed_decision'||
+    link.provenance.simulated!==true||
+    link.provenance.sourceKey!==link.candidateKey||
+    (link.reviewState==='pending_review'
+      ? link.reviewId!==null||link.reviewRevision!==null||link.reviewedAt!==null
+      : !link.reviewId?.trim()||!Number.isSafeInteger(link.reviewRevision)||
+        (link.reviewRevision??0)<1||!isTimestamp(link.reviewedAt)||
+        Date.parse(link.reviewedAt)>Date.parse(view.readAt)))
    throw Error('INVALID_DETROID_COVERAGE_LINK');
   candidateKeys.add(link.candidateKey);
  }
