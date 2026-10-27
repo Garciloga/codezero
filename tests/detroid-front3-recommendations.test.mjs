@@ -225,3 +225,17 @@ test('D: numeric hint identifiers cannot be silently coerced into catalog keys',
  assert.throws(()=>recommend({priorityActivityIds:[123]}),/INVALID_RECOMMENDATION_INPUT/);
  assert.throws(()=>recommend({deferredActivityIds:[123]}),/INVALID_RECOMMENDATION_INPUT/);
 });
+
+test('D: automatic level 2 cannot be forged into a human-reviewed competency gap',()=>{
+ const provisional=coverage.competencies.map(row=>row.key==='diagnosis'
+   ?{...row,validatedLevel:2,independentCaseCount:3,belowTargetOnReviewedEvidence:true}
+   :row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:provisional}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: a claimed reviewed gap with no required target is rejected',()=>{
+ const inconsistent=coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,requiredLevel:null,belowTargetOnReviewedEvidence:true}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:inconsistent}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
