@@ -366,3 +366,85 @@ estable y F4 confirme su procedencia/autorización y contexto. Comparación de
 intentos guardados, etapas completas, plan persistente y validación física
 Android siguen pendientes. Hasta entonces, el componente queda disponible para
 revisión del integrador, sin modificar sus páginas o su shell.
+
+## Bloque 4 · Recorrido guardado y exploración distinguibles · 2026-10-27
+
+Base: `87b447d`, continuación exclusiva del Frente 3. PR principal consultado
+al iniciar: sigue OPEN/DRAFT en `fd8be3c`, sin nuevos endpoints estables. Este
+bloque amplía el visor conectado existente; no reemplaza el árbol ni añade una
+API de comparación de intentos guardados.
+
+### Pantallas y navegación terminadas
+
+- El árbol guardado muestra su identidad explícita y recuerda que los hechos
+  pertenecen a una empresa simulada y no validan competencias.
+- El árbol temporal se distingue por etiqueta, aviso persistente, acento y borde
+  discontinuo. El texto indica que no modifica el intento guardado ni añade
+  evidencia profesional independiente; el color no es la única distinción.
+- Los nodos previos a `forkSequence`, ya publicados por el servicio, muestran
+  «Tramo previo conservado» con borde continuo. Desde la bifurcación se muestra
+  «Tramo de exploración» con borde discontinuo, incluido su punto actual.
+- Botones anterior/siguiente entre los nodos autorizados. Se desactivan en los
+  extremos y trasladan el foco solo dentro del árbol correspondiente.
+- Regreso al punto de bifurcación del servicio, sin nueva consulta ni cálculo de
+  rutas. Se conservan regreso al punto actual, teclado, minimapa y enlaces causales.
+- Indicador de selección con índice y número de **puntos visibles**, no porcentaje
+  de progreso ni total de etapas/campaña. No se conoce ni infiere el futuro.
+
+Se añadieron etiquetas completas ES/EN/PT/FR en
+`lib/localization/detroid-journey-navigation.ts`. Las nuevas props son de
+presentación: no alteran `Journey` ni `ExplorationView`. La secuencia de
+bifurcación viene de `branch.forkSequence`; no se compara ni puntúa el recorrido
+localmente. Los consumidores previos sin etiquetas nuevas siguen siendo válidos.
+
+### Conexión y diferencias escritorio/Android
+
+Se conecta a las proyecciones ya existentes de `/api/detroid`: recorrido original
+del player y exploración temporal del análisis. No hay fixtures en el producto,
+activación de flags, escrituras nuevas, API, motor, SQL o lector canónico nuevos.
+El panel profesional del bloque 3 continúa desacoplado.
+
+Escritorio mantiene detalle lateral; móvil conserva paneles apilados y controles
+que se distribuyen en filas. La selección siempre queda dentro del viewport del
+árbol, sin capturar scroll vertical, modificar el shell Android ni añadir gestos.
+Se prueban tema claro/oscuro, movimiento reducido y los siete anchos CSS anteriores.
+Galaxy S25 Ultra y WebView físicos siguen pendientes; Chromium no acredita paridad
+nativa.
+
+### QA real del bloque 4
+
+| Comando | Resultado | Alcance |
+| --- | --- | --- |
+| `npm run typecheck` | PASS, salida 0 | Proyecto completo. |
+| Pruebas focales de journey/page/analysis con `--test-isolation=none` | **11/11 PASS** | Regresión SSR/contratos de las áreas modificadas. |
+| `node scripts/detroid-journey-browser-qa.mjs` | **341 comprobaciones Chromium PASS** | Siete anchos, dos temas; incluye original y exploración con prefijo conservado. |
+| `node scripts/detroid-player-browser-qa.mjs` | **248 comprobaciones Chromium PASS** | Handlers/servicio/PGlite, cuatro idiomas, guardado concurrente, respuestas tardías y retirada de datos conservados. |
+| `git diff --check` | PASS | Archivos del ámbito F3. |
+| Build, Android físico y lector humano | NOT RUN | Sin despliegue ni APK. |
+
+Las aserciones nuevas comprueban límites de navegación, foco de bifurcación,
+prefijo conservado exacto, separación del recorrido guardado, leyenda localizada,
+bordes continuos/discontinuos y ausencia de escenas futuras. La prueba integral
+sigue comprobando que explorar no modifica ningún campo persistido del intento.
+No se reapropian los resultados históricos de los otros bloques.
+
+Los fixtures solo se generan en QA mediante las funciones existentes. El visor
+usa la empresa `DEVELOPMENT`; el player usa PostgreSQL PGlite e identidad
+simulada, no Auth/RLS remoto.
+
+Evidencia: [guardado móvil](evidence/f3-block-04/saved-mobile.png),
+[exploración móvil](evidence/f3-block-04/exploration-mobile.png),
+[exploración escritorio](evidence/f3-block-04/exploration-desktop.png) y logs en
+`evidence/f3-block-04/`. Las capturas son de desarrollo, no de producción.
+
+### Avance vigente y siguiente entrega
+
+Frente 3: **25% estimado del alcance solicitado**, estimación de planificación,
+no de despliegue ni una medición profesional. Avanza la experiencia conectada
+del árbol y alternativas; permanecen pendientes el contrato del panel
+profesional, etapas completas, comparación guardada, plan persistente y
+validación física Android.
+
+Siguiente entrega: integrar las proyecciones que publique F2/F4 y completar la
+aceptación manual/WebView con el integrador. La navegación por puntos visibles
+no sustituye el widget de progreso por etapas cuando exista su contrato.

@@ -1,0 +1,5 @@
+(node:8692) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/detroid/retrospective.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","checks":341,"viewports":[320,360,390,412,480,960,1440],"themes":["light","dark"],"fixture":"isolated component; simulated data","artifacts":"/tmp/detroid-journey-qa-j0NaCN"}

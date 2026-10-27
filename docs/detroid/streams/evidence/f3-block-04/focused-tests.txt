@@ -1,0 +1,23 @@
+✔ localized debrief preserves causes, metrics and participant reasoning in every locale (8.108443ms)
+✔ localized branch opens only the fork and withholds outcome comparison until completion (2.576896ms)
+✔ analysis readers reject a different original revision or identity instead of mixing snapshots (99.86629ms)
+✔ exploration sends only commands to its read-only contract, preserving an exact retry payload (2.519183ms)
+✔ renders authorized projection with keyboard controls, step state and text alternative (66.067799ms)
+✔ escapes company names and decision reasoning as text (5.398975ms)
+✔ locale and copy are supplied by parent without importing server scenarios into component (2.437739ms)
+✔ completed state distinguishes simulation and review from certification (4.279003ms)
+✔ page checks activation, identity, query and attempt authorization before exposing data (325.838386ms)
+✔ page delivers only authorized localized state and separates account/attempt component identity (106.81096ms)
+✔ four locales translate every reached scene without changing evidence or revealing future text (59.778274ms)
+(node:8874) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/detroid/client.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2186.739822

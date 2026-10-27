@@ -1,0 +1,5 @@
+(node:8832) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/detroid/attempt-service.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","checks":248,"locales":["es","en","pt","fr"],"store":"disposable PGlite","identity":"simulated","artifacts":"/tmp/detroid-player-qa-gBqnuC"}
