@@ -72,8 +72,9 @@ export function inspectCorporateAuditTimeline(
   const teamEnd = ordered(teamAudit, published);
   if (teamEnd === null) return {teamValid:false,evaluationValid:false};
   if (evaluationAudit === undefined || evaluationAudit === null)
-    return {teamValid:true,evaluationValid:true};
-  if (!Array.isArray(evaluationAudit)) return {teamValid:true,evaluationValid:false};
+    return {teamValid:true,evaluationValid:evaluationSubmissions == null};
+  if (!Array.isArray(evaluationAudit) || evaluationAudit.length === 0)
+    return {teamValid:true,evaluationValid:false};
   const chronologyValid = ordered(evaluationAudit,teamEnd) !== null;
   return {teamValid:true,evaluationValid:chronologyValid &&
     (evaluationSubmissions === undefined || matchingEvaluationTimes(evaluationAudit,evaluationSubmissions))};
