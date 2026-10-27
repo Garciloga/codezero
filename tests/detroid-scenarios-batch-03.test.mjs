@@ -29,19 +29,19 @@ function paths(scenario){
  return results;
 }
 
-test('inventory is stable: one existing case, 18 authored but unserved chapters, 5 editorial',()=>{
+test('inventory is stable: one existing case, 21 authored but unserved chapters, 2 editorial',()=>{
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,18);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,5);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,21);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,2);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.chapterNumber),Array.from({length:24},(_,i)=>i+1));
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_BATCH_01_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_02_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_03_SCENARIOS.length,3);
- assert.equal(DETROID_AUTHORED_SCENARIOS.length,19);
+ assert.equal(DETROID_AUTHORED_SCENARIOS.length,22);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(7,10).map(x=>x.scenarioId),DETROID_BATCH_03_SCENARIOS.map(s=>s.id));
- assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,19);
+ assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,22);
 });
 
 for(const [i,scenario] of DETROID_BATCH_03_SCENARIOS.entries()){
