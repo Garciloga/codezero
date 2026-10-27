@@ -12,16 +12,20 @@ import {CHAPTER_10} from './chapter-10.ts';
 import {CHAPTER_11} from './chapter-11.ts';
 import {CHAPTER_12} from './chapter-12.ts';
 import {CHAPTER_13} from './chapter-13.ts';
+import {CHAPTER_14} from './chapter-14.ts';
+import {CHAPTER_15} from './chapter-15.ts';
+import {CHAPTER_16} from './chapter-16.ts';
 
 /** Engine-valid content candidates. Only chapter 1 is served by Detroid today.
  * Integrator must add explicit authorization, scenario/version routing, policy and
- * translations before exposing chapters 2–13 to a client.
+ * translations before exposing chapters 2–16 to a client.
  */
 export const DETROID_BATCH_01_SCENARIOS: readonly Scenario[] = [CHAPTER_02,CHAPTER_03,CHAPTER_04];
 export const DETROID_BATCH_02_SCENARIOS: readonly Scenario[] = [CHAPTER_05,CHAPTER_06,CHAPTER_07];
 export const DETROID_BATCH_03_SCENARIOS: readonly Scenario[] = [CHAPTER_08,CHAPTER_09,CHAPTER_10];
 export const DETROID_BATCH_04_SCENARIOS: readonly Scenario[] = [CHAPTER_11,CHAPTER_12,CHAPTER_13];
-export const DETROID_AUTHORED_SCENARIOS: readonly Scenario[] = [FIRST_CHAPTER,...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS,...DETROID_BATCH_04_SCENARIOS];
+export const DETROID_BATCH_05_SCENARIOS: readonly Scenario[] = [CHAPTER_14,CHAPTER_15,CHAPTER_16];
+export const DETROID_AUTHORED_SCENARIOS: readonly Scenario[] = [FIRST_CHAPTER,...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS,...DETROID_BATCH_04_SCENARIOS,...DETROID_BATCH_05_SCENARIOS];
 
 /** Inventory is editorial progress, NOT product availability or certification. */
 export const DETROID_CHAPTER_INVENTORY = DETROID_STAGES.flatMap((stage, stageIndex)=>
@@ -31,7 +35,7 @@ export const DETROID_CHAPTER_INVENTORY = DETROID_STAGES.flatMap((stage, stageInd
       chapterNumber,
       stageId:stage.id,
       title,
-      state:chapterNumber===1?'active_sandbox':chapterNumber<=13?'candidate_unwired':'editorial_only',
+      state:chapterNumber===1?'active_sandbox':chapterNumber<=16?'candidate_unwired':'editorial_only',
       scenarioId:DETROID_AUTHORED_SCENARIOS[chapterNumber-1]?.id??null,
       scenarioVersion:DETROID_AUTHORED_SCENARIOS[chapterNumber-1]?.version??null,
     } as const;
