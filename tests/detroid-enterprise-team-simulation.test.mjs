@@ -196,3 +196,27 @@ test('closed team view does not expose decision choices to former participants',
  const closed=await f.service.view('lead',f.scope);
  assert.equal(closed.status,'closed');assert.equal(closed.finished,true);assert.deepEqual(closed.choices,[]);
 });
+
+test('participant whose membership is revoked while team data is loading cannot see the view',async()=>{
+ const f=fixture();await f.start();
+ const read=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{const result=await read(scope);f.staff.get('lead').team=false;return result;};
+ await assert.rejects(f.service.view('lead',f.scope),/NOT_FOUND/);
+});
+test('admin whose membership is revoked while team data is loading cannot read other seats',async()=>{
+ const f=fixture();await f.start();
+ const read=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{const result=await read(scope);f.staff.get('admin').active=false;return result;};
+ await assert.rejects(f.service.view('admin',f.scope),/NOT_FOUND/);
+});
+test('revocation at the final read permission check prevents disclosing contribution history',async()=>{
+ const f=fixture();await f.start();
+ const id='audit_recheck';
+ await f.service.submit('lead',f.scope,f.req(2,id),f.command('request','investigate',id));
+ let calls=0;const snapshot=f.access.loadAccessSnapshot.bind(f.access);
+ f.access.loadAccessSnapshot=async(userId,organizationId)=>{
+   if(userId==='admin'&&++calls===4)f.staff.get('admin').active=false;
+   return snapshot(userId,organizationId);
+ };
+ await assert.rejects(f.service.contributions('admin',f.scope),/NOT_FOUND/);
+});
