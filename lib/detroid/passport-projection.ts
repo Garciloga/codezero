@@ -113,6 +113,7 @@ export function projectDetroidPassport(input:{
  const byKey=new Map<CompetencyKey,CanonicalView['competencies'][number]>();
  for(const row of canonical.competencies){
    if(!row||!Object.hasOwn(COMPETENCIES,row.key)||byKey.has(row.key)
+     ||row.name!==COMPETENCIES[row.key as CompetencyKey]
      ||!Array.isArray(row.sourceRefs)||new Set(row.sourceRefs).size!==row.sourceRefs.length
      ||!Number.isInteger(row.independentCaseCount)||row.independentCaseCount<0
      ||!Number.isInteger(row.evidenceCount)||row.evidenceCount<0
@@ -120,7 +121,9 @@ export function projectDetroidPassport(input:{
      ||row.independentCaseCount>row.evidenceCount
      ||(row.lastReviewedAt!==null&&(!stamp(row.lastReviewedAt)||Date.parse(row.lastReviewedAt)>Date.parse(canonical.readAt)))
      ||(row.validatedLevel!==null&&(!Number.isInteger(row.validatedLevel)||
-       row.validatedLevel<1||row.validatedLevel>4))
+       row.validatedLevel<1||row.validatedLevel>4||
+       (row.validatedLevel>=3&&
+         (row.independentCaseCount<3||row.lastReviewedAt===null))))
      ||(row.requiredLevel!==null&&(!Number.isInteger(row.requiredLevel)||
        row.requiredLevel<0||row.requiredLevel>4)))
      throw Error('INVALID_CANONICAL_PASSPORT_VIEW');
