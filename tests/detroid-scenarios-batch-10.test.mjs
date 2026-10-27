@@ -37,11 +37,9 @@ test('public catalog exposes no unpublished scenario IDs, commands, metrics or e
 
 test('public-catalog source cannot import the full authoring or editor-only registry',()=>{
  const src=read('../lib/detroid/scenarios/public-catalog.ts');
- assert.match(src,/import \{DETROID_STAGES\} from '\.\.\/campaign\.ts'/);
- assert.doesNotMatch(src,/^import.*from ['"]\.?\.?\/.*(?:chapter-\d\d|editorial|index|engine|types)/gm);
+ assert.doesNotMatch(src,/^\s*import\s/gm,'safe public catalog must have zero runtime or type imports');
  assert.doesNotMatch(src,/\bCHAPTER_\d\d\b|DETROID_AUTHORED_SCENARIOS|DETROID_BATCH_\d\d_SCENARIOS/);
- const campaign=read('../lib/detroid/campaign.ts');
- assert.doesNotMatch(campaign,/from ['"]\.\/scenarios\//,'campaign would transitively import authored candidates');
+ assert.match(src,/const STAGE_OUTLINE = \[/,'outline must be self-contained');
 });
 
 test('client outline is independent of candidate scenario and editorial payloads',()=>{
