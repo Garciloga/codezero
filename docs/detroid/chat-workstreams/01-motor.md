@@ -466,3 +466,55 @@ Esta regresión **ya no sustituye engine, scenario, causal analysis ni saved com
 - `attemptService` y `savedComparisonService` siguen siendo servicios independientes con una capa adaptadora confiable como obligación de integración. **No añadir un permiso de comparación a los intentos corporativos por conveniencia**.
 - **NOT RUN**: 30+ tests Detroid completos, `npm test` global, `npm run typecheck` global, `npm run build`, CI del commit, RLS/Postgres/Supabase remoto, API autenticada y QA PC/Android.
 - **Estado:** test de integración cruzada disponible para cherry-pick/reconciliación en rama del Frente 6. No fusionar directamente a `detroid` o `main`. No certificado ni listo para producción. Detroid base **27% conservado**, ampliado N/D hasta corte de calidad integral.
+
+
+## Bloque 12 — frontera privada de autorización para auditoría causal (2026-10-27)
+
+**Alcance y aislamiento:** rama `feat/detroid-chat-01-motor`; PR #262 `detroid` continúa **DRAFT**, sin modificación directa. Sin merges, API Next.js, UI, SQL, cambios remotos en Supabase, Stripe ni producción. Base inicial `fd8be3ca651be71040e143ce688a525cc404cf45`.
+
+### Falta de integración identificada
+
+`auditObservedCausality(scenario,commands)` (bloque 4) es un cálculo puro y correcto, **pero no autoriza el acceso al historial**: si una futura API le enviara comandos del cliente, el análisis carecería de la frontera de autorización necesaria. Se creó un servicio privado de lectura antes de que Frente 6 lo exponga mediante un adaptador backend.
+
+### Código entregado
+
+- **Nuevo** `lib/detroid/causal-audit-service.ts`: `causalAuditService(deps).audit(actor,{attemptId,expectedRevision}):Promise<CausalAudit>`.
+- La solicitud solo admite ID de intento y revisión esperada; actor, comandos, política, resultados, escenario y acceso deben provenir de dependencias confiables del **servidor**.
+- **Política por defecto: denegación.** Exige `allowCausalAudit` y retorno estrictamente `true` en dos comprobaciones.
+- Autoriza únicamente intento **personal**, del propietario verificado, con lectura explícita `true` y revisión exacta. Responde `NOT_FOUND` para faltantes, ajenos o corporativos; jamás convierte la auditoría en permiso de organización.
+- Obtiene escenario/versionado confiable desde el registro. Relee el intento y compara su huella estructural original para detectar cambios en historiales/metadatos mientras esperaba política/escenario.
+- Después de la segunda evaluación de política vuelve a comprobar actor activo, propiedad personal, permiso vivo de lectura y huella. Solo entonces invoca el motor puro `auditObservedCausality`, que rechaza intentos incompletos, métricas no finitas y trazas inconsistentes. No realiza escrituras.
+- El DTO es el `CausalAudit` v1 existente: únicamente efectos **observados** de la simulación, sin texto libre de `reason`, `requestId`, reglas futuras ni evidencia de competencia/certificación.
+
+### Nuevas pruebas
+
+- **Nuevo** `tests/detroid-causal-audit-service.test.mjs` con **12 pruebas**:
+  1. auditoría autorizada idéntica a `auditObservedCausality` y `replay`;
+  2. ausencia de política;
+  3. valores truthy no booleanos en ambas llamadas de política;
+  4. rechazo de intento de tercero, ausente, corporativo o actor inactivo;
+  5. `read` distinto de `true` y revocación de lectura después de la última política;
+  6. entrada malformada o revisión obsoleta;
+  7. intento incompleto;
+  8. escenario con identidad incorrecta;
+  9. modificación de referencia mutable entre lecturas;
+  10. alteración de decisiones en la política final;
+  11. desactivación de actor durante evaluación asíncrona;
+  12. 16 auditorías concurrentes read-only sin mutaciones.
+- **PASS 12/12** test nuevo con código real de cálculo; **PASS 83/83** regresión focalizada local (`node --experimental-strip-types --test tests/detroid-*.test.mjs` desde `/mnt/data/detroid11`), ahora nueve archivos disponibles en esa copia; no equivale a los 30+ tests Detroid del repositorio.
+- **PASS typecheck focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/causal-audit-service.ts lib/detroid/saved-comparison-service.ts lib/detroid/attempt-service.ts lib/detroid/causal-audit.ts`. La primera ejecución acoplada a las 83 pruebas excedió tiempo de shell; corrida **por separado** terminó `exit 0`, salida vacía.
+- Archivos base cotejados con blobs originales GitHub: `engine.ts c39e8338...`, `campaign.ts 6782f186...`, `causal-analysis.ts 9224b932...`, `causal-audit.ts 32411270...`, `attempt-service.ts dfb69b45...`, `comparison-snapshot.ts 8b69ce91...` y `saved-comparison-service.ts 15db4f9b...`, entre otros. El arnés **sí usa el motor de replay y el auditor causal reales**.
+- Las nuevas fuentes publicadas en GitHub coinciden por `git hash-object` con las ejecutadas:
+  - `lib/detroid/causal-audit-service.ts` = `c6615b232905bc847c8dc567ff58f2db6b96b412`.
+  - `tests/detroid-causal-audit-service.test.mjs` = `9fb38425f05e6ceae2dc91358f20f3c74f7b7244`.
+- Commits: `649274c4ddca443afdaf9082dfdb53a4d0405c2a` (servicio) y `862dc5bef10ff21bbd8ba3eb3beaf6060e2172aa` (tests).
+
+### Contrato pendiente de Frente 6 y limitaciones
+
+1. Consumir `causalAuditService(deps).audit(verifiedActor,{attemptId,expectedRevision})` **solo dentro del servidor**; nunca recibir `Actor`, `Scenario`, `commands` ni permiso `allowCausalAudit` desde el cliente.
+2. Implementar `repository.read` y `access` con sesiones firmadas, consultas RLS de PostgreSQL y control de membresía vigente. La política `allowCausalAudit` debe ser independiente de la de comparaciones y default-deny.
+3. **NO existe snapshot transaccional**: relecturas y huellas solo reducen ventanas de carrera; se necesita transacción de lectura consistente y validación de revocación concurrente. `scenario` debe ser inmutable o estar fijado por versión.
+4. La salida no debe guardarse en caches compartidas; si se crea API privada, exigir `Cache-Control:no-store`, errores no reveladores y pruebas de autorización. No usar resultado para otorgar dominio, independencia ni certificados.
+5. **NOT RUN**: checkout/CI global, `npm test` completo, `npm run typecheck` global, `npm run build`, tests RLS reales, migraciones, validación HTTP en sesión real ni web/Android. Algunos módulos auxiliares de `attemptService` no ejercitados se sustituyen localmente en la copia de QA, pero la auditoría y sus dependencias ejecutadas son copias exactas.
+
+**Resultado:** módulo candidato de seguridad y nueva frontera de lectura verificados por pruebas focalizadas, aún sin integración productiva. **Detroid base 27% conservado; alcance ampliado N/D** hasta QA integral y reconciliación por Frente 6.
