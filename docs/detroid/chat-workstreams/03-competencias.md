@@ -69,3 +69,46 @@ El integrador debe construir `AuthorizedLearningCatalog` por sesión, organizar 
 - **Verificación GitHub:** commits y lectura de archivos reportables cuando el integrador los reconcilie; NO equivale a aprobar QA.
 
 **Se conservan 27% base, ampliado N/D.** No se sube ningún porcentaje por código no probado ni se modifica el PR principal.
+
+
+## Bloque E · Academia adaptativa (candidato aislado)
+
+**Módulos nuevos**
+- `lib/detroid/adaptive-academy.ts` — función pura `selectAdaptiveAcademyNext`: elige hasta cinco pasos de aprendizaje (por defecto tres) entre las recomendaciones elegibles del Bloque D, después de cotejar un historial académico completo, fresco y del mismo usuario/tenant.
+- `lib/detroid/adaptive-learning-pipeline.ts` — función `planAdaptiveAcademy`: compone el recomendador existente `recommendLearningActivities` con `selectAdaptiveAcademyNext` sin crear otro motor, catálogo o ruta HTTP.
+- `tests/detroid-front3-adaptive-academy.test.mjs` — 23 pruebas unitarias escritas, aún no ejecutadas.
+
+**Acciones y reglas**
+1. `start`: actividad publicada, autorizada y elegible sin historial impeditivo.
+2. `resume`: actividad ya iniciada, de la misma versión autorizada; no crea una nueva inscripción.
+3. `revise`: revisión humana solicita corrección y el lector autorizado declara explícitamente `canRevise=true`.
+4. `submitted/under_review`: bloquea otro intento; informa solo cuenta de candidatos en espera de revisión.
+5. `completed/reviewed`: no reabre actividad ni concede competencia/certificación; la matriz canónica conserva la única evaluación de habilidades.
+6. `withdrawn`: solo vuelve a mostrar la actividad si el catálogo actual sigue autorizando iniciar.
+7. Cada catálogo y snapshot histórico requiere `complete=true`, contexto estricto, revisión, marca temporal vigente de máximo dos minutos, y eventos no posteriores al corte del historial; permisos actuales obligatorios.
+8. El recomendador D conserva las prioridades explicables por meta/brecha sustentada/falta de evidencias; E prefiere correcciones, después reanudaciones y al final nuevas prácticas, respetando orden estable en cada grupo y `maxNext`.
+9. Cambios de versión de actividad con historial sin reconciliar, correcciones humanas contradictorias en la misma revisión, referencias desconocidas en recomendaciones, prerequisitos sin completar y eventos externos se rechazan o excluyen sin revelar datos.
+10. La salida distingue `noAuthorizedActivities` y `noActionableActivities`: espera de revisión no se presenta como ausencia de catálogo.
+11. `requiresUserAction=true`, `assignsActivity=false`, `enrollsUser=false`, `awardsCompetency=false`, `approvesReview=false`, `changesLearningRecords=false` son invariantes sin escrituras.
+
+**Fuentes del producto revisadas para E**
+- `lib/training-plans.ts`: progreso y asignaciones planificadas (no prueba habilidad).
+- `lib/course-assignments.ts`: estado de lectura y política de asignación.
+- `lib/published-courses.ts` / `lib/course-prerequisites.ts`: visibilidad publicada y requisitos internos de lecciones.
+- `lib/role-training-policy.ts`: activación explícita de capacitación por puesto.
+- `lib/role-training-reader.ts`: lector de evidencias canónicas del sujeto/organización.
+
+**Integración pendiente para Frente 6**
+- Construir el `AuthorizedAcademicHistory` desde el lector de Academia y revisiones existentes, aplicando permisos de fila y membresía activa al consultar (no después de filtrar en cliente). En un cambio de permisos se deben invalidar las proyecciones y repetir lectura.
+- Reutilizar progreso, entrega, revisión y corrección, respetando la versión de contenido y las FKs existentes. Traducir los estados del producto a los estados del adaptador de forma explícita; si no hay mapeo seguro, denegar navegación adaptativa.
+- El catálogo D debe incluir solo publicaciones realmente vigentes, features activadas, derechos/licencias y permiso actual de inscripción: el flag o la presencia de un archivo no prueba autorización. La selección NO reemplaza las verificaciones transaccionales reales del endpoint de inscripción al hacer clic.
+- La página `/competencies`, `/pasaporte` y toda UI quedan sin editar. Se entregan contratos al integrador; no crear sistema paralelo ni exponer la justificación privada del participante.
+- El adaptador no instala migraciones, no activa flags, no reescribe `learning_evidence_history`, no asigna cursos ni modifica certificados.
+
+**Verificación E**
+- 23 pruebas escritas sobre ausencia/historia vacía, inicio/reanudación/revisión, corrección humana, restricciones de catálogo, permisos revocados, licencias, inscripción, prerequisitos, cambios de versión, aislamiento cross-user/cross-org, vistas inconsistentes/expiradas, tiempos futuros, determinismo y separación de revisión pendiente.
+- Ejecutar cuando haya checkout Node utilizable: `node --experimental-strip-types --test tests/detroid-front3-adaptive-academy.test.mjs tests/detroid-front3-recommendations.test.mjs tests/detroid-front3-competencies.test.mjs`.
+- Unit Node: **NOT RUN**. TypeScript: **NOT RUN**. Next build/CI: **NOT RUN**. Auth/RLS de Supabase, navegador, sesiones multiempresa reales: **NOT RUN**.
+- Avance Detroid base conservado **27%**; ampliado **N/D**. Ningún candidato incrementa porcentajes sin pruebas ni denominador global reconciliado.
+
+**Próximo bloque F:** contratos de proyección hacia el pasaporte profesional existente, solo lectura, con evidencia/revisión/procedencia y autorización. Sin crear nueva pantalla ni certificados.
