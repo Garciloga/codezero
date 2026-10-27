@@ -18,10 +18,13 @@ import {CHAPTER_16} from './chapter-16.ts';
 import {CHAPTER_17} from './chapter-17.ts';
 import {CHAPTER_18} from './chapter-18.ts';
 import {CHAPTER_19} from './chapter-19.ts';
+import {CHAPTER_20} from './chapter-20.ts';
+import {CHAPTER_21} from './chapter-21.ts';
+import {CHAPTER_22} from './chapter-22.ts';
 
 /** Engine-valid content candidates. Only chapter 1 is served by Detroid today.
  * Integrator must add explicit authorization, scenario/version routing, policy and
- * translations before exposing chapters 2–19 to a client.
+ * translations before exposing chapters 2–22 to a client.
  */
 export const DETROID_BATCH_01_SCENARIOS: readonly Scenario[] = [CHAPTER_02,CHAPTER_03,CHAPTER_04];
 export const DETROID_BATCH_02_SCENARIOS: readonly Scenario[] = [CHAPTER_05,CHAPTER_06,CHAPTER_07];
@@ -29,7 +32,8 @@ export const DETROID_BATCH_03_SCENARIOS: readonly Scenario[] = [CHAPTER_08,CHAPT
 export const DETROID_BATCH_04_SCENARIOS: readonly Scenario[] = [CHAPTER_11,CHAPTER_12,CHAPTER_13];
 export const DETROID_BATCH_05_SCENARIOS: readonly Scenario[] = [CHAPTER_14,CHAPTER_15,CHAPTER_16];
 export const DETROID_BATCH_06_SCENARIOS: readonly Scenario[] = [CHAPTER_17,CHAPTER_18,CHAPTER_19];
-export const DETROID_AUTHORED_SCENARIOS: readonly Scenario[] = [FIRST_CHAPTER,...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS,...DETROID_BATCH_04_SCENARIOS,...DETROID_BATCH_05_SCENARIOS,...DETROID_BATCH_06_SCENARIOS];
+export const DETROID_BATCH_07_SCENARIOS: readonly Scenario[] = [CHAPTER_20,CHAPTER_21,CHAPTER_22];
+export const DETROID_AUTHORED_SCENARIOS: readonly Scenario[] = [FIRST_CHAPTER,...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS,...DETROID_BATCH_04_SCENARIOS,...DETROID_BATCH_05_SCENARIOS,...DETROID_BATCH_06_SCENARIOS,...DETROID_BATCH_07_SCENARIOS];
 
 /** Inventory is editorial progress, NOT product availability or certification. */
 export const DETROID_CHAPTER_INVENTORY = DETROID_STAGES.flatMap((stage, stageIndex)=>
@@ -39,7 +43,7 @@ export const DETROID_CHAPTER_INVENTORY = DETROID_STAGES.flatMap((stage, stageInd
       chapterNumber,
       stageId:stage.id,
       title,
-      state:chapterNumber===1?'active_sandbox':chapterNumber<=19?'candidate_unwired':'editorial_only',
+      state:chapterNumber===1?'active_sandbox':chapterNumber<=22?'candidate_unwired':'editorial_only',
       scenarioId:DETROID_AUTHORED_SCENARIOS[chapterNumber-1]?.id??null,
       scenarioVersion:DETROID_AUTHORED_SCENARIOS[chapterNumber-1]?.version??null,
     } as const;
