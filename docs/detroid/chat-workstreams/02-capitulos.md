@@ -1885,3 +1885,115 @@ interpretación de métricas firmadas y aislamiento
 multiempresa. **No se certifica un porcentaje global
 nuevo**: Detroid permanece en 27% de referencia
 y el Frente 2 en 100% de autoría narrativa.
+
+---
+
+## Reconciliación específica con Frente 6 y prevención de retrabajo (2026-10-27)
+
+Se verificó por consulta directa a GitHub el estado real de los
+otros frentes, **sin modificarlos**. El PR principal
+`#262` permaneció en `DRAFT`, con HEAD de `detroid`
+`fd8be3ca651be71040e143ce688a525cc404cf45`.
+La rama de integración observada era
+`feat/detroid-chat-06-integracion`,
+HEAD `c887e158fea1507315d1b719d70140f016e52a84`.
+La rama del Frente 2 al iniciar esta reconciliación era
+`feat/detroid-chat-02-capitulos`,
+HEAD `149fd3278fbab9adba34bbe1b47d57d72ba11da7`.
+
+### Comparación completa de blobs fuente contra Frente 6
+
+Se leyeron los listados `contents/` de GitHub para
+ambas ramas y se compararon los **SHA de blob**, no los
+nombres ni resúmenes de chat.
+
+| Área | Elementos comparados | Resultado |
+| --- | ---: | --- |
+| `lib/detroid/scenarios/` | 29 entradas | **28 iguales / 1 desfasada** |
+| `lib/detroid/scenarios/editorial-chapters/` | 23 dossiers | **23/23 idénticos** |
+| `tests/detroid-scenarios-batch-01..12.test.mjs` | 12 suites | **11 iguales / 1 desfasada** |
+
+La integración ya contiene idénticos los **23 escenarios
+02–24**, los **23 dossiers editoriales**, los dos registros
+`index.ts` y `editorial.ts`, los contratos de métricas
+y las pruebas 01–09, 11 y 12. **No hay que copiar de nuevo
+ninguno de estos archivos ni repetir la autoría.**
+
+Únicamente permanecen dos desajustes:
+
+| Archivo | Blob Frente 2, vigente | Blob Frente 6, anterior |
+| --- | --- | --- |
+| `lib/detroid/scenarios/public-catalog.ts` | `0332c153dc380253606a0d6b6a8533b1f7ebba7b` | `8f7e024f2c74562c86b360c13eac21e190ff44ed` |
+| `tests/detroid-scenarios-batch-10.test.mjs` | `ffa6b8cfb203c6f2cf6b062c48e729b2d890f648` | `677c5898f7c751e8503403a817ba41bfe33751a4` |
+
+La diferencia en el primero añade `Object.freeze`
+al array y a sus 24 tarjetas, evitando que la UI modifique
+accidentalmente `availability='unreleased'` en memoria.
+La diferencia en el segundo añade **una prueba** que
+rechaza modificaciones a estados y el agregado de tarjetas.
+El backend conserva su autorización independiente;
+estas defensas **no activan** capítulos ni sustituyen
+el control por tenant.
+
+### Instrucciones precisas para el Frente 6
+
+Recomendación de reconciliación limitada a estos **dos commits
+de origen** (son posteriores al último contenido 02
+copiado en el Frente 6):
+
+```bash
+git fetch origin feat/detroid-chat-02-capitulos feat/detroid-chat-06-integracion
+git switch feat/detroid-chat-06-integracion
+git cherry-pick 7be4c88df7f8286013cdd67918a86368e0bb09a1
+git cherry-pick d0a6e19cfc6db67dcb7c45f8e4e4e59642ca6d9e
+git status --short
+node --test tests/detroid-scenarios-batch-10.test.mjs
+```
+
+**Son instrucciones de traspaso, no comandos
+ejecutados por este frente.** El Frente 6 es responsable
+de inspeccionar posibles conflictos, ejecutar el comando
+real en su checkout, comprobar SHA de los dos archivos,
+hacer `npm run typecheck`, `npm test`, build y
+autorizar cualquier integración posterior. No
+`git merge` a `detroid` o `main`, no despliegue.
+
+### Comprobación de interacción con Frente 5
+
+Se inspeccionaron en lectura los archivos de UX ya
+presentes en el Frente 6:
+
+- `experience/contracts.ts`: el porcentaje
+  `verifiedStageProgress` sólo se calcula si el
+  backend suministra `completedSteps`,
+  `totalSteps` y `source='authorized_campaign'`,
+  con denominador válido; **no se deriva** de
+  `risk`, `capacity`, `trust` o `evidence`.
+- `professional-widgets.tsx`: el elemento
+  `progress` corresponde a ese conteo de pasos.
+- `decision-tree.tsx`: los porcentajes vistos
+  corresponden al **zoom visual** o a la confianza
+  explícita de un comando; los deltas narrativos
+  se presentan con signo, no normalizados a
+  puntuación laboral.
+
+**No se detectó en esas superficies concretas**
+el uso indebido de los cinco saldos narrativos
+como porcentajes 0–100. Esto es revisión
+de archivos seleccionados, no un examen
+exhaustivo de la aplicación ni de bundles.
+
+### Entrega y alcance
+
+- **Dos archivos obsoletos identificados exactamente**;
+  resto del contenido autoral clave idéntico entre
+  ramas 02 y 06.
+- Únicamente se modificó este documento del
+  Frente 2; **no se editaron ramas ajenas**.
+- Los escenarios siguen `candidate_unwired`,
+  salvo el primer capítulo sandbox; pruebas
+  end-to-end, Node completo, RLS y seguridad
+  de integración quedan bajo responsabilidad
+  del Frente 6.
+- **Frente 2 autoría: 100%**;
+  **Detroid global: 27% histórico no certificado**.
