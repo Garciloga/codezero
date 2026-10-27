@@ -226,3 +226,16 @@ test('E27: missing catalog item is rejected with stable error',()=>{
  f.catalog.items=[null];
  assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
 });
+
+test('E28: malformed academic catalog fields fail closed before eligibility checks',()=>{
+ const f=fixture();f.catalog.items=[item('a',{access:null})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{competencies:null})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{prerequisiteIds:null})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E29: malformed recommendation explanation fails closed without a raw exception',()=>{
+ const f=fixture();f.recommendations=[rec(item('a'),{explanation:null})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
