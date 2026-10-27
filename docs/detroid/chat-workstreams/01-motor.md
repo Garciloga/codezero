@@ -221,3 +221,48 @@ Ejecución real en la copia parcial `/mnt/data/detroid-motor-check`:
 - Reconciliar los cambios de este frente en Frente 6 contra HEAD actual de `detroid`, sin que Frente 1 modifique directamente #262.
 
 **Estado:** código preparado para revisión estática e integración coordinada, no listo para producción ni certificación. **Avance base: 27% sin cambios; alcance ampliado: N/D.**
+
+
+## Bloque 6 — regresión transversal e informe de integración (2026-10-27)
+
+**Restricciones comprobadas**: rama exclusiva `feat/detroid-chat-01-motor`, base inicial `fd8be3ca651be71040e143ce688a525cc404cf45`, PR central #262 continúa DRAFT y `detroid` no se modifica. No se ejecutaron merges, despliegues, SQL ni Supabase remoto.
+
+### Nuevo test de contratos cruzados
+
+- Archivo nuevo: `tests/detroid-integration-contracts.test.mjs`.
+- Commit: `1091a255aa12848a22fd4c4a32f9a2fb49f71da5`.
+- Hash Git verificado contra copia local exacta: `58fafa72354e39a08963572ad631aa636d98c265`.
+- Doce pruebas reales: 1) igualdad entre servicio autorizado, comparador puro, DTO y `replay`; 2) nodos ausentes como `null` y orden de bifurcaciones; 3) semántica de privacidad por contrato; 4) todas las combinaciones de rutas finalizadas; 5) idempotencia y revisión persistida; 6) denegación de otros propietarios/cuentas empresariales; 7) incompatibilidad de versiones, historial incompleto y revisión obsoleta; 8) política/permiso denegado; 9) cambio de revisión entre las dos lecturas; 10) 24 lecturas concurrentes aisladas; 11) transiciones inválidas y colisión de idempotencia; 12) igualdad de diferencias finales en exploración y comparación.
+- **Resultado inicial**: 10/12, dos fallos en las expectativas nuevas: (a) `presentExploration` **sí transmite justificaciones privadas de las decisiones visitadas al actor autorizado**; a diferencia de `presentSavedComparison` y `auditObservedCausality`, que las eliminan; (b) una copia de reintento local infló indebidamente el número de revisión con `commands.length`. Se corrigieron los **fixtures/expectativas del test**, no el motor: la revisión persistida se mantuvo inalterada y la exploración se identificó explícitamente como canal autorizado con texto.
+- **PASS 12/12** tras ajustar las expectativas y volver a ejecutar.
+- **PASS 78/78** en suite focalizada local de NUEVE archivos `tests/detroid-*.test.mjs` presentes en `/mnt/data/detroid-motor-check`, ejecutada con `node --experimental-strip-types --test tests/detroid-*.test.mjs` y vuelta a ejecutar después de cotejar `exploration-presentation.ts` byte a byte por blob SHA remoto (diferencia local previa era solo una línea vacía). El resultado final fue 78 PASS / 0 FAIL. Log local en `/mnt/data/detroid-block6-tests.log` (no se publica como artefacto del repositorio).
+- **PASS**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/causal-analysis.ts lib/detroid/causal-audit.ts lib/detroid/saved-comparison.ts lib/detroid/saved-comparison-service.ts lib/detroid/exploration-presentation.ts lib/detroid/comparison-presentation.ts lib/detroid/comparison-presentation-service.ts` dentro de esa copia local.
+- Las fuentes creadas en este frente y el nuevo archivo de pruebas se cotejaron contra los blobs remotos cuando se modificaron. Sin embargo el arnés NO es checkout completo: `engine.ts` y `campaign.ts` son reproducciones de los archivos inspeccionados, `attempt-service.ts` contiene únicamente declaraciones de tipos y `practice-actions.ts` es un sustituto local. Por eso 78/78 es **QA focalizada**, nunca certificación integral o prueba de CI verde.
+- **NOT RUN**: todo `npm test` del repositorio, `npm run typecheck` integral, `npm run build`, CI de commits, pruebas HTTP con sesión JWT, RLS en PostgreSQL, transacciones de snapshot y UI de navegador/Android.
+
+### Matriz de contratos, funciones y responsables
+
+| Contrato | Archivo | Responsable de integración | Requisito de autorización | Salida / precaución |
+| --- | --- | --- | --- | --- |
+| Simulador determinista `replay` | `engine.ts` existente | Motor/Frente 6 | Solo escenario confiable; la capa de servicio exige sesión | Estado reconstruido; nunca aceptar métricas del cliente |
+| Auditoría descriptiva `auditObservedCausality` | `causal-audit.ts` nuevo | Frente 6 + QA | Intento finalizado, propio y autorizado | `schemaVersion:1`; reglas observadas y orden exacto, sin evidencia independiente |
+| Motor de efectos observados `analyzeObservedConsequences` | `causal-analysis.ts` nuevo | Frente 6 | Igual | Solo efectos inmediatos y diferidos activados |
+| Comparador puro `compareSavedAttempts` | `saved-comparison.ts` extendido | Frente 6 | Autorizar **AMBOS** intentos y revisar revisiones primero | Puede contener `reason` privado: **no exponer directamente al cliente** |
+| Servicio dual `savedComparisonService` | `saved-comparison-service.ts` nuevo | Frente 6 | Actor verificado, propiedad personal, permiso read de ambos, política deny-by-default | Relectura defensiva, no atómica; exigir snapshot transaccional/RLS |
+| DTO reducido `presentSavedComparison` | `comparison-presentation.ts` nuevo | Web/Android + Frente 6 | Solo sobre resultado autorizado del comparador | `schemaVersion:1`, **sin texto de justificaciones**; `reasonChanged` booleano |
+| Envoltura privada `comparisonPresentationService` | `comparison-presentation-service.ts` nuevo | Frente 6 | Reutiliza servicio dual antes de proyectar | Punto de entrada candidato para API privada, `no-store`; no crear endpoint aquí |
+| Alternativas controladas `explore` | `retrospective.ts` extendido | Frente 6 | Original finalizado + política autoriza exploración | No escribe intentos; diferencias finales solo si ruta termina |
+| DTO progresivo `presentExploration` | `exploration-presentation.ts` nuevo | Web/Android + Frente 6 | Acceso autorizado para original y política explícita `allowExploration` | `schemaVersion:1`; **sí incluye texto de justificación en decisiones visitadas** del actor autorizado |
+
+### Precondiciones de integración — orden sugerido
+
+1. **Reconciliar commits** de esta rama con los cinco frentes restantes en la **rama exclusiva de Frente 6**; verificar solapamientos de tipos, sin fusionar `main` ni escribir directamente en `detroid`. Conservar este documento y SHAs como prueba de procedencia.
+2. Crear adaptador de backend privado con sesión verificable y esquema inmutable; pasar `Actor` desde autenticación del servidor, `deps.scenario` desde registro de escenarios y `deps.repository` respaldado por RLS. No aceptar `actor`, `commands`, `scenario`, `allowSavedComparison` ni `allowExploration` del cliente.
+3. Incorporar **snapshot transaccional** para el par de intentos y ejecutar pruebas reales de revocación y concurrencia; la relectura actual en dos pasos no da garantía transaccional frente a carreras TOCTOU. Errores de otro propietario deben mapearse a respuesta no reveladora.
+4. Mantener `Cache-Control:no-store`; confirmar que comparación solo acepta intentos terminados y personales. Si la autorización para intentos corporativos se diseña después, requiere política distinta explícita: **no eliminar restricciones aquí por conveniencia**.
+5. **Distinguir tratamiento de texto privado**: comparación para UI omite `reason`; exploración autorizada incluye las justificaciones de decisiones del historial recorrido. Revisar política de acceso y pruebas de privacidad antes de mostrar cualquier exploración a supervisores, equipos o terceros.
+6. Ejecutar contra HEAD reconciliado `npm test`, `npm run typecheck`, `npm run build`, integración de API, tests RLS multiempresa y QA PC/Android. Registrar PASS/FAIL/BLOCKED con SHA. Mantener #262 DRAFT hasta QA/reconciliación final y aprobación correspondiente.
+
+### Declaración de estado
+
+**Frente 1, bloques 1–6:** trabajo de código y contratos listo para entrega técnica a integración, **no listo para producción ni certificado**. Los 78 PASS son locales/focalizados. El porcentaje base de Detroid **27% se conserva**; el avance total con alcance ampliado **N/D** hasta contar con una medición verificada del roadmap y QA integradas.
