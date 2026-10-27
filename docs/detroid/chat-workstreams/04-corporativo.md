@@ -78,3 +78,30 @@
 - Bloque 4 siguiente: contratos de campañas multiusuario, asignaciones y decisiones compartidas, sin crear un segundo motor; la persistencia corporativa exige un adaptador transaccional y autorización de equipos vigente.
 
 **Avance global Detroid: 27% base, sin incremento por no existir reconciliación/integración ni certificación de infraestructura.**
+
+
+## Bloque 4 — Simulaciones por equipos (base aislada)
+
+- `lib/detroid/enterprise/team-simulation.ts`: servicio `corporateTeamService` con acciones `create`, `activate`, `submit`, `close`, `view` y `contributions`. Orquestación pura sobre **el mismo motor** `decide`/`replay`/`learnerView`; no hay segundo motor ni puntuación nueva de competencias.
+- `TeamScope` enlaza `organizationId`, `teamId` y `assignmentId`; se comprueba perfil, organización, membresía activa, equipo y pertenencia al equipo mediante `TeamRosterSource` proporcionado por un servidor confiable. El actor llega desde una sesión autenticada, nunca del JSON de petición.
+- `PublishedCorporateScenarioSource` exige versión editorial publicada, hash SHA-256 intacto, revisión humana de privacidad y coincidencia de tenant/equipo/escenario. Versiones archivadas conservan continuidad de asignaciones previas; **no admiten asignaciones nuevas**.
+- El editor define actores ficticios y `bindings.nodeActors`. `TeamSeat` asigna cada usuario real del equipo a exactamente un actor ficticio. En cada decisión solo se admite el rol habilitado para el nodo actual. Mínimo dos y máximo veinte participantes por simulación (límite de este candidato, no capacidad comercial final).
+- El estado se registra como `pending → active → closed`, con comandos individuales ordenados y atribuidos a participantes, revisionado optimista `expectedRevision`, auditoría y `requestId` idempotente. Reintentos idénticos solo devuelven la respuesta anterior si el permiso sigue vigente; misma clave con carga diferente devuelve conflicto.
+- `view` usa `learnerView` para no exponer nodos futuros, efectos pendientes ni respuestas privadas; oculta opciones de decisión a participantes sin turno. `contributions` requiere permiso independiente `read` y muestra identidad/rol ficticio, decisión, diferencias de métricas simuladas y activaciones diferidas, **sin exponer justificaciones escritas**.
+- Los comandos recibidos se convierten al tipo canónico `Command`; propiedades adicionales del cliente no se guardan. Hash de versión editorial se verifica en cada acción; cambios inesperados impiden continuar.
+- **Límite técnico explícito**: el servicio presupone que `TeamJournalRepository.transaction` implementa aislamiento SERIALIZABLE con bloqueo por clave, CAS y escritura atómica de decisiones/auditoría/idempotencia, y que los adaptadores SQL repiten autorizaciones dentro de la propia transacción y aplican RLS. Ninguno de esos adaptadores se ha creado ni desplegado. Lecturas remotas, rotación de roles durante una transacción y RLS en Supabase permanecen **NO CERTIFICADOS**.
+- No es una implementación de votaciones simultáneas o ramas paralelas; las decisiones se integran secuencialmente y se concilian por revisión, para evitar un motor causal alternativo.
+
+### Pruebas del bloque 4
+
+- `tests/detroid-enterprise-team-simulation.test.mjs`: **16/16 PASS** locales (asignaciones, roles, diferencias métricas compartidas, 2 escrituras concurrentes, idempotencia, revocaciones, aislamiento de dos organizaciones y equipos, archivado, cierre, filtrado de campos no confiables y adulteración del snapshot).
+- Acumulado de tests focalizados del Frente 4: **48/48 PASS** mediante `node --experimental-strip-types --test tests/detroid-enterprise-*.test.mjs`.
+- TypeScript focalizado: `tsc --noEmit -p tsconfig.json` **PASS** en el entorno reconstruido del Frente 4. No se corrió el build general Next.js ni la CI del repositorio.
+- SHA Git blob del módulo: `9d79933ddd3b2023dc2ef3a5bbeadc521736de67`. SHA Git blob de prueba: `5c9a25c47f16657d3ec5f9e77fa9a535c0678d9a`. Ambos se verificaron idénticos entre entorno de prueba local y GitHub.
+- Ninguna migración SQL creada o aplicada; no se tocaron `detroid`, `main`, PR #262, producción, Stripe ni Supabase remoto.
+
+### Siguiente bloque: Evaluación corporativa
+
+Contrato de entregables por asignación, revisión humana, conclusiones interpretadas y propuestas de aprendizaje vinculables de manera explícita al catálogo existente. No emitir certificaciones ni inventar niveles.
+
+**Progreso global Detroid: 27% de referencia; sin incremento hasta reconciliación técnica, integración y QA verificable.**
