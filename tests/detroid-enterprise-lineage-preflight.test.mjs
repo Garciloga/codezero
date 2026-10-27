@@ -103,3 +103,13 @@ test('cannot coerce a forged object into a permitted evidence kind',()=>{
  const f=fixture();f.evaluation.submissions[0].deliverables[0].kind={toString:()=> 'analysis'};
  assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
 });
+
+
+test('rejects a persisted evaluation journal without any participant submission',()=>{
+ const f=fixture();f.evaluation.submissions=[];
+ assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+});
+test('rejects an empty evaluation journal instead of treating it as missing evaluation',()=>{
+ const f=fixture();f.evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',submissions:[]};
+ assert.equal(result(f).status,'blocked');
+});
