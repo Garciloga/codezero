@@ -91,8 +91,8 @@ export function simulateCohortLearningCapacity(input:{
          row.validatedLevel<1||row.validatedLevel>4)))
        throw Error('INVALID_COHORT_COVERAGE');
      seen.add(row.key);
-     // Only availability of sufficient validated EVIDENCE, not talent rank.
-     if(row.validatedLevel!==null&&row.independentCaseCount>=3)
+     // Only level 3+ verified under the existing human-review rubric; not talent rank.
+     if(row.validatedLevel!==null&&row.validatedLevel>=3&&row.independentCaseCount>=3)
        counts.set(row.key,(counts.get(row.key)??0)+1);
    }
  }
