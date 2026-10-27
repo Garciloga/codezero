@@ -3,6 +3,7 @@ import type {Locale} from '../../../../lib/localization/shared';
 import type {ExperienceCandidates, RenderLease} from './integration-gates';
 import {gateExperienceViews} from './integration-gates';
 import {redactCompetencyView} from './competency-public';
+import {publicExperienceView} from './public-experience';
 import DetroidExperienceCenter from './experience-center';
 import DetroidDecisionTree from './decision-tree';
 import SavedAttemptComparison from './saved-attempt-comparison';
@@ -34,6 +35,7 @@ const statusCopy = {
 export default function DetroidExperienceSurface({lease,views,locale,metricNames}:SurfaceProps){
   const safe = gateExperienceViews(lease, views);
   const publicCompetencies = redactCompetencyView(safe.competencies);
+  const publicExperience = publicExperienceView(safe.experience);
   if(lease.kind!=='ready'){
     return <section className={styles.status} lang={locale}
       role={lease.kind==='denied'?'alert':'status'} aria-busy={lease.kind==='loading'}>
@@ -45,10 +47,10 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
     return <div className={styles.root} lang={locale}>
       <DetroidExperienceCenter
         key={lease.scope.attempt ? lease.scope.attempt.id+':'+lease.scope.attempt.revision:'no-attempt'}
-        view={safe.experience} locale={locale}/>
-      {safe.experience.kind==='ready'&&
-        <DetroidDecisionTree key={safe.experience.journey.id+':'+safe.experience.journey.revision}
-          journey={safe.experience.journey} locale={locale}/>}
+        view={publicExperience} locale={locale}/>
+      {publicExperience.kind==='ready'&&
+        <DetroidDecisionTree key={publicExperience.journey.id+':'+publicExperience.journey.revision}
+          journey={publicExperience.journey} locale={locale}/>}
       {lease.scope.comparisonPair&&safe.comparison.kind!=='empty'&&
         <SavedAttemptComparison
           key={lease.scope.comparisonPair ?
