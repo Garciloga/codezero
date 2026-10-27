@@ -124,7 +124,10 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Object.hasOwn(COMPETENCIES,row.key) ||
       !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
-  if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
+  // Canonical read models always cover all competencies; a partial read
+  // must not hide missing skills or silently change the planning denominator.
+  if (coverageByKey.size !== Object.keys(COMPETENCIES).length ||
+      coverageByKey.size !== coverage.competencies.length ||
       !coverage.competencies.every(row =>
         ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state) &&
         (row.state !== 'sufficient' ||
