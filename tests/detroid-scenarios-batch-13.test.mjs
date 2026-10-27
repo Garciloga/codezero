@@ -98,3 +98,19 @@ test('role13: dossier chapter titles and stages match the canonical eight-stage 
   assert.equal(dossier.title,stage.chapters[index%3],'title mismatch for chapter '+dossier.chapterNumber);
  }
 });
+
+
+test('role13: TypeScript positionKey is closed to canonical roles plus explicitly named editorial personas',()=>{
+ const src=readFileSync(new URL('../lib/detroid/scenarios/types.ts',import.meta.url),'utf8');
+ assert.match(src,/import type \{CareerPositionKey\} from '\.\.\/\.\.\/career-guidance\.ts'/);
+ assert.match(src,/role: \{positionKey: DetroidEditorialRoleKey;/);
+ assert.match(src,/export type DetroidEditorialRoleKey = CareerPositionKey \| DetroidEditorialPersonaKey;/);
+ const declaration=src.split('export type DetroidEditorialPersonaKey =')[1]?.split(';')[0];
+ assert.ok(declaration,'missing editorial persona declaration');
+ const personaKeys=[...declaration.matchAll(/'([a-z_]+)'/g)].map(match=>match[1]).sort();
+ assert.deepEqual(personaKeys,['individual_professional','learning_development','operations_manager']);
+ assert.deepEqual([...new Set(DETROID_EDITORIAL_ROLE_EXCEPTIONS.map(e=>e.positionKey))].sort(),personaKeys);
+ for(const dossier of editorials){
+  assert.ok(canonicalRoles.has(dossier.role.positionKey)||personaKeys.includes(dossier.role.positionKey));
+ }
+});
