@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
+import {FIRST_CHAPTER_EVIDENCE_MAPPING as MAPPING} from '../lib/detroid/evidence-mapping.ts';
+import {decisionSignals} from '../lib/detroid/decision-signals.ts';
+import {reviewedCompetencyLinks} from '../lib/detroid/reviewed-competency-links.ts';
+import {diagnoseCompetencyCoverage} from '../lib/detroid/competency-coverage.ts';
+import {canonicalCompetencyView} from '../lib/detroid/competency-view.ts';
+
+const NOW=new Date('2026-10-26T20:00:00.000Z');
+const SCOPE={userId:'u1',organizationId:null,canRead:true};
+const commands=[['request','promise'],['commitment','check'],['review','recover']].map(([node,choice],i)=>({
+ requestId:'r'+i,node,choice,reason:'Analizo impacto y riesgos '+i,confidence:70,assistance:'guided',
+}));
+const attempt=(patch={})=>({id:'attempt-1',ownerId:'u1',organizationId:null,scenarioId:FIRST_CHAPTER.id,
+ scenarioVersion:1,company:'Empresa simulada',revision:3,commands:structuredClone(commands),...patch});
+const signals=()=>decisionSignals(attempt(),FIRST_CHAPTER,MAPPING,SCOPE);
+const review=(signal,patch={})=>({
+ candidateKey:signal.candidateKey,subjectUserId:signal.subjectUserId,organizationId:signal.organizationId,
+ scenarioId:signal.scenarioId,scenarioVersion:signal.scenarioVersion,rubricVersion:signal.rubricVersion,
+ reviewId:'rev1',revision:1,reviewerId:'manager1',reviewerRole:'manager',
+ reviewedAt:'2026-10-26T19:00:00.000Z',disposition:'accepted_for_consideration',autonomyObserved:'guided',...patch,
+});
+
+test('A: only committed nodes, decision, justification, help, and immutable source refs',()=>{
+ const rows=signals();assert.equal(rows.length,6);
+ for(const row of rows){
+  const cmd=commands.find(c=>c.requestId===row.sourceEventId);
+  assert.equal(row.decision.choiceId,cmd.choice);
+  assert.equal(row.decision.justification,cmd.reason);
+  assert.equal(row.decision.helpDeclared,'guided');
+  assert.equal(row.observation.observedAt,null);
+  assert.equal(row.observation.autonomyObserved,null);
+  assert.equal(row.observation.reviewState,'pending_human_review');
+  assert.equal(row.provenance.simulated,true);
+  assert.equal(row.provenance.sourceKey,row.candidateKey);
+  assert.equal(row.scenarioVersion,1);
+  assert.equal(row.rubricVersion,MAPPING.rubricVersion);
+  for(const forbidden of ['score','certificate','validatedLevel','competency_scores'])assert.equal(Object.hasOwn(row,forbidden),false);
+ }
+});
+test('A: incomplete attempt and revoked or cross-context access fail closed',()=>{
+ assert.throws(()=>decisionSignals(attempt({commands:commands.slice(0,1)}),FIRST_CHAPTER,MAPPING,SCOPE),/ATTEMPT_NOT_FINISHED/);
+ for(const bad of [{...SCOPE,canRead:false},{...SCOPE,userId:'other'},{...SCOPE,organizationId:'other'}])
+  assert.throws(()=>decisionSignals(attempt(),FIRST_CHAPTER,MAPPING,bad),/FORBIDDEN/);
+});
+test('A: idempotent replay and case-family do not create independent observations',()=>{
+ const first=signals();
+ const retried=decisionSignals(attempt({commands:[...commands,commands.at(-1)]}),FIRST_CHAPTER,MAPPING,SCOPE);
+ assert.deepEqual(first,retried);
+ assert.equal(new Set(first.map(s=>s.independentKey)).size,1);
+});
+test('B: pending and rejected reviews cannot grant levels',()=>{
+ const rows=signals(),pending=reviewedCompetencyLinks(rows,[],SCOPE,NOW);
+ assert.ok(pending.every(l=>l.reviewState==='pending_review'&&!l.contributesToCanonicalLevel));
+ const rejected=reviewedCompetencyLinks(rows,[review(rows[0],{disposition:'rejected'})],SCOPE,NOW);
+ assert.equal(rejected[0].reviewState,'rejected');
+ assert.equal(rejected[0].contributesToCanonicalLevel,false);
+});
+test('B: incompatible rubric, scenario, scope, source and future review fail closed',()=>{
+ const rows=signals();
+ for(const patch of [{rubricVersion:'wrong'},{scenarioVersion:3},{subjectUserId:'other'},
+  {organizationId:'other'},{candidateKey:'foreign'},{reviewedAt:'2030-01-01T00:00:00.000Z'}])
+  assert.throws(()=>reviewedCompetencyLinks(rows,[review(rows[0],patch)],SCOPE,NOW));
+ assert.throws(()=>reviewedCompetencyLinks(rows,[],{...SCOPE,canRead:false},NOW),/FORBIDDEN/);
+});
+test('B: later human correction recomputes view, same revision conflict rejected',()=>{
+ const rows=signals(),first=review(rows[0]),corrected=review(rows[0],{
+  reviewId:'rev2',revision:2,disposition:'rejected',autonomyObserved:null,
+ });
+ const latest=reviewedCompetencyLinks(rows,[corrected,first],SCOPE,NOW);
+ assert.equal(latest[0].reviewState,'rejected');
+ assert.equal(latest[0].reviewRevision,2);
+ assert.deepEqual(reviewedCompetencyLinks(rows,[first,corrected],SCOPE,NOW),latest);
+ assert.throws(()=>reviewedCompetencyLinks(rows,[first,review(rows[0],{disposition:'rejected'})],SCOPE,NOW),
+  /CONFLICTING_REVIEW_REVISION/);
+});
+test('C: absent evidence is unknown, not a negative score',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const coverage=diagnoseCompetencyCoverage(view,[],SCOPE);
+ assert.equal(coverage.totals.noEvidence,10);
+ assert.ok(coverage.competencies.every(r=>r.validatedLevel===null&&r.belowTargetOnReviewedEvidence===null));
+ assert.equal(coverage.awardsCompetency,false);assert.equal(coverage.awardsCertificate,false);
+});
+test('C: pending decisions and accepted reviews still do not affect canonical level',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW),rows=signals();
+ const pending=diagnoseCompetencyCoverage(view,reviewedCompetencyLinks(rows,[],SCOPE,NOW),SCOPE);
+ assert.ok(pending.totals.pendingReview>0);
+ const updated=diagnoseCompetencyCoverage(view,reviewedCompetencyLinks(rows,[review(rows[0])],SCOPE,NOW),SCOPE);
+ assert.ok(updated.competencies.some(r=>r.awaitingCanonicalReconciliationCount===1));
+ assert.ok(updated.competencies.every(r=>r.validatedLevel===null));
+});
+test('C: rejected corrections update review counters without artificial regression',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW),rows=signals();
+ const updated=diagnoseCompetencyCoverage(view,reviewedCompetencyLinks(rows,[review(rows[0],{disposition:'rejected'})],SCOPE,NOW),SCOPE);
+ assert.ok(updated.competencies.some(r=>r.rejectedReviewCount===1));
+ assert.ok(updated.competencies.every(r=>r.belowTargetOnReviewedEvidence===null));
+});
+test('C: no cross-org, cross-user or stale-revocation projection',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW),links=reviewedCompetencyLinks(signals(),[],SCOPE,NOW);
+ for(const bad of [{...SCOPE,userId:'other'},{...SCOPE,organizationId:'other'},{...SCOPE,canRead:false}])
+  assert.throws(()=>diagnoseCompetencyCoverage(view,links,bad),/FORBIDDEN/);
+});
