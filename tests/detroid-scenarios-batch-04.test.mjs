@@ -25,19 +25,19 @@ function walkAll(scenario){
  walk([]);return completed;
 }
 
-test('24-chapter catalog preserves original scenario and has 15 unwired authored chapters',()=>{
+test('24-chapter catalog preserves original scenario and has 18 unwired authored chapters',()=>{
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.chapterNumber),Array.from({length:24},(_,i)=>i+1));
  assert.equal(DETROID_BATCH_01_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_02_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_03_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_04_SCENARIOS.length,3);
- assert.equal(DETROID_AUTHORED_SCENARIOS.length,16);
- assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,16);
+ assert.equal(DETROID_AUTHORED_SCENARIOS.length,19);
+ assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,19);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,15);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,8);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,18);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,5);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(10,13).map(x=>x.scenarioId),DETROID_BATCH_04_SCENARIOS.map(x=>x.id));
 });
 
