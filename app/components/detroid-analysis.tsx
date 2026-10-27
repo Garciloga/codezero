@@ -6,6 +6,7 @@ import type {DetroidCopy} from '../../lib/localization/detroid';
 import type {ExplorationInput} from '../../lib/detroid/retrospective';
 import type {Command} from '../../lib/detroid/engine';
 import {DetroidRequestError,readDebrief,requestExploration,type AttemptJourney,type DebriefView,type ExplorationView,type FlowProblem} from '../../lib/detroid/client';
+import {detroidJourneyNavigationCopy} from '../../lib/localization/detroid-journey-navigation';
 import DetroidJourney from './detroid-journey';
 import DetroidPracticeActions from './detroid-practice-actions';
 
@@ -73,7 +74,7 @@ export default function DetroidAnalysis({attempt,locale,copy:t,onAccessLost}:{at
   {(branch||pending?.kind==='branch')&&<button type="button" disabled={problem==='conflict'} onClick={close}>{a.close}</button>}
   {branch&&<section>
    <h3 ref={branchHeading} tabIndex={-1}>{a.branchTitle}</h3>
-   <DetroidJourney key={branch.forkSequence+':'+commands.length} journey={branch.journey} company={attempt.company} labels={{...t.journey,title:a.branchTitle}} lang={locale}/>
+   <DetroidJourney key={branch.forkSequence+':'+commands.length} journey={branch.journey} company={attempt.company} labels={{...t.journey,title:a.branchTitle}} lang={locale} kind="exploration" forkSequence={branch.forkSequence} navigation={detroidJourneyNavigationCopy(locale)}/>
    {!branch.journey.finished?<form onSubmit={step}><fieldset disabled={blocked}><legend>{a.step}</legend><p>{branch.journey.nodes.find(node=>node.id===branch.journey.current)?.title}</p>
     {choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={ids+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}
     <label htmlFor={ids+'-reason'}>{t.reason}</label><textarea id={ids+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} minLength={10} maxLength={4000} required/>

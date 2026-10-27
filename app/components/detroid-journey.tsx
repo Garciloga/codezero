@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useId,useRef,useState} from 'react';
+import type {JourneyNavigationCopy} from '../../lib/localization/detroid-journey-navigation';
 import type {Journey} from '../../lib/detroid/retrospective';
 import './detroid-journey.css';
 
@@ -13,7 +14,7 @@ export type JourneyLabels={
  known:string;empty:string;text:string;legend:string;review:string;
  metricNames:Record<string,string>;unknownMetric:string;
 };
-export default function DetroidJourney({journey,company,labels:t,lang}:{journey:Journey;company:string;labels:JourneyLabels;lang:string}){
+export default function DetroidJourney({journey,company,labels:t,lang,navigation,kind='original',forkSequence}:{journey:Journey;company:string;labels:JourneyLabels;lang:string;navigation?:JourneyNavigationCopy;kind?:'original'|'exploration';forkSequence?:number}){
  const heading=useId(),detail=useId();
  const viewport=useRef<HTMLDivElement>(null);
  const [zoom,setZoom]=useState(1),[selected,setSelected]=useState(journey.current);
@@ -28,6 +29,9 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
  },[selected,zoom]);
  const node=journey.nodes.find(item=>item.id===selected)??journey.nodes.at(-1);
  const event=node?.decision;
+ const selectedIndex=journey.nodes.findIndex(item=>item.id===node?.id);
+ const forkNode=kind==='exploration'&&forkSequence!==undefined?journey.nodes.find(item=>item.decision?.sequence===forkSequence)??journey.nodes[forkSequence-1]:undefined;
+ const origin=(item:Journey['nodes'][number])=>kind==='exploration'?(item.decision&&forkSequence!==undefined&&item.decision.sequence<forkSequence?'shared':'simulated'):'original';
  const status=(value:Journey['nodes'][number]['status'])=>value==='current'?t.current:value==='completed'?t.completed:t.visited;
  const label=(metric:string)=>t.metricNames[metric]??t.unknownMetric;
  const selectNode=(id:string,focus=false)=>{
@@ -44,14 +48,20 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
   selectNode(journey.current,true);
  };
  const fit=()=>{const width=viewport.current?.clientWidth??320;setZoom(Math.max(0.5,Math.min(1,(width-32)/Math.max(1,journey.nodes.length*240))));};
- return <section className="detroid-journey" aria-labelledby={heading} lang={lang}>
-  <header><p>{t.simulated}: <strong>{company}</strong></p><h2 id={heading}>{t.title}</h2><p>{t.legend}</p></header>
+ return <section className="detroid-journey" data-kind={kind} aria-labelledby={heading} lang={lang}>
+  <header>{navigation&&<p className="detroid-path-badge">{kind==='exploration'?navigation.exploration:navigation.original}</p>}<p>{t.simulated}: <strong>{company}</strong></p><h2 id={heading}>{t.title}</h2><p>{t.legend}</p>{navigation&&<p className="detroid-path-notice">{kind==='exploration'?navigation.explorationNotice:navigation.originalNotice}</p>}</header>
   <div className="detroid-controls" role="group" aria-label={t.title}>
    <button type="button" onClick={()=>setZoom(value=>Math.max(0.5,value-0.25))} disabled={zoom<=0.5}>{t.zoomOut}</button>
    <output aria-live="polite">{Math.round(zoom*100)}%</output>
    <button type="button" onClick={()=>setZoom(value=>Math.min(2,value+0.25))} disabled={zoom>=2}>{t.zoomIn}</button>
    <button type="button" onClick={fit}>{t.fit}</button><button type="button" onClick={center}>{t.back}</button>
   </div>
+  {navigation&&<div className="detroid-node-navigation" role="group" aria-label={navigation.navigation}>
+   <button type="button" disabled={selectedIndex<=0} onClick={()=>selectNode(journey.nodes[selectedIndex-1].id,true)}>{navigation.previous}</button>
+   <p>{navigation.selected}: {selectedIndex+1} · {journey.nodes.length} {navigation.visible}</p>
+   <button type="button" disabled={selectedIndex>=journey.nodes.length-1} onClick={()=>selectNode(journey.nodes[selectedIndex+1].id,true)}>{navigation.next}</button>
+   {forkNode&&<button type="button" onClick={()=>selectNode(forkNode.id,true)}>{navigation.fork} · {forkSequence}</button>}
+  </div>}
   <nav className="detroid-overview" aria-label={t.title+' · '+t.text}>
    <ol>{journey.nodes.map((item,index)=><li key={item.id}><button type="button" aria-label={`${index+1} · ${status(item.status)}: ${item.title}`} aria-pressed={item.id===node?.id} aria-controls={detail} onClick={()=>selectNode(item.id,true)}><span aria-hidden="true">{index+1}</span><span>{item.title}</span></button></li>)}</ol>
   </nav>
@@ -59,7 +69,7 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
   <div className="detroid-viewport" ref={viewport} tabIndex={0} aria-label={t.title}>
    <ol className="detroid-path" style={{fontSize:`${zoom}rem`}}>
     {journey.nodes.map((item,index)=><li key={item.id}>
-     <button type="button" aria-current={item.id===journey.current?'step':undefined} aria-pressed={item.id===node?.id} aria-controls={detail} data-node-index={index} onClick={()=>setSelected(item.id)} onKeyDown={event=>{
+     <button type="button" aria-current={item.id===journey.current?'step':undefined} aria-pressed={item.id===node?.id} aria-controls={detail} data-origin={origin(item)} data-node-index={index} onClick={()=>setSelected(item.id)} onKeyDown={event=>{
        const direction=getComputedStyle(event.currentTarget).direction==='rtl'?-1:1;
        const offset=event.key==='ArrowRight'?direction:event.key==='ArrowLeft'?-direction:0;
        const target=event.key==='Home'?0:event.key==='End'?journey.nodes.length-1:index+offset;
@@ -67,7 +77,7 @@ export default function DetroidJourney({journey,company,labels:t,lang}:{journey:
         event.preventDefault();selectNode(journey.nodes[Math.max(0,Math.min(journey.nodes.length-1,target))].id,true);
        }
       }}>
-      <span>{index+1} · {status(item.status)}</span><strong>{item.title}</strong>{item.decision&&<span>{item.decision.label}</span>}
+      <span>{index+1} · {status(item.status)}</span>{navigation&&kind==='exploration'&&<span className="detroid-node-origin">{origin(item)==='shared'?navigation.shared:navigation.simulated}</span>}<strong>{item.title}</strong>{item.decision&&<span>{item.decision.label}</span>}
      </button>
     </li>)}
    </ol>

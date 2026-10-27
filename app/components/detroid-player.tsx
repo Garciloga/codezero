@@ -7,6 +7,7 @@ import type {WriteRequest} from '../../lib/detroid/http';
 import {DetroidRequestError,readJourney,writeAndRead,type AttemptJourney,type FlowProblem} from '../../lib/detroid/client';
 import DetroidExperience from './detroid-experience';
 import {detroidExperienceCopy} from '../../lib/localization/detroid-experience';
+import {detroidJourneyNavigationCopy} from '../../lib/localization/detroid-journey-navigation';
 import DetroidJourney from './detroid-journey';
 import DetroidAnalysis from './detroid-analysis';
 import DetroidSubmission from './detroid-submission';
@@ -66,7 +67,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
   {needsReload&&attempt&&!busy&&<button type="button" onClick={()=>void run(null)}>{t.reload}</button>}
   {!attempt?<form onSubmit={start}><fieldset disabled={blocked}><legend>{t.start}</legend><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.start}</button></fieldset></form>:<>
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
-   <div id={prefix+'-journey'} className="detroid-anchor"><DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/></div>
+   <div id={prefix+'-journey'} className="detroid-anchor"><DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale} navigation={detroidJourneyNavigationCopy(locale)}/></div>
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
    {attempt.finished?<section id={prefix+'-decision'} className="detroid-anchor"><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p><DetroidSubmission key={attempt.id} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/><DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/></section>:<form id={prefix+'-decision'} className="detroid-anchor" ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>

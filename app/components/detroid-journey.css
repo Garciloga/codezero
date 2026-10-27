@@ -34,3 +34,15 @@
 @media(max-width:600px){.detroid-overview li{flex:1 1 44px}.detroid-overview button{width:100%;justify-content:center}.detroid-overview button>span+span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.detroid-path li{width:13.5rem}.detroid-path{gap:1.5rem}}
 @media(prefers-reduced-motion:reduce){.detroid-journey *{transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:601px){.detroid-overview li{flex:1 1 8rem;max-width:16rem}.detroid-overview button{width:100%}.detroid-overview button>span+span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.detroid-path-badge{display:inline-block;font-size:.9rem;font-weight:700;padding:.4rem .75rem;border:1px solid var(--detroid-accent);border-radius:2rem;color:var(--detroid-accent)}
+.detroid-path-notice{padding-inline-start:.75rem;border-inline-start:3px solid var(--detroid-accent);line-height:1.5}
+.detroid-node-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-block:1rem}
+.detroid-node-navigation p{margin:0 .25rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.detroid-node-origin{font-weight:700;border-bottom:1px solid currentColor;padding-bottom:.25rem}
+.detroid-journey[data-kind=exploration]{--detroid-accent:#7950b2;border-style:dashed}
+.detroid-journey[data-kind=exploration] .detroid-path button[data-origin=simulated]{border-style:dashed}
+.detroid-journey[data-kind=exploration] .detroid-path button[data-origin=shared]{border-style:solid}
+@media(prefers-color-scheme:dark){.detroid-journey[data-kind=exploration]{--detroid-accent:#cfb7ff}}
+[data-theme=dark] .detroid-journey[data-kind=exploration],.dark .detroid-journey[data-kind=exploration]{--detroid-accent:#cfb7ff}
+[data-theme=light] .detroid-journey[data-kind=exploration]{--detroid-accent:#7950b2}
+@media(max-width:600px){.detroid-node-navigation button{flex:1 1 auto}.detroid-node-navigation p{flex:1 1 100%;order:2;text-align:center}}
