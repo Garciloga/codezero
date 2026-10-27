@@ -52,7 +52,8 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
   for(const e of d.effects){
    if(!own(e)||!label(e.key,100)||!count(e.causeSequence)||
       !count(e.observedSequence)||e.causeSequence<1||e.observedSequence<1||
-      e.observedSequence!==d.sequence||e.causeSequence>=e.observedSequence)return {kind:'denied'};
+      e.observedSequence!==d.sequence||e.causeSequence>e.observedSequence||
+      !sequences.has(e.causeSequence))return {kind:'denied'};
    const delta=metrics(e.delta);
    if(!delta)return {kind:'denied'};
    if(++effectCount>4096)return {kind:'denied'};
