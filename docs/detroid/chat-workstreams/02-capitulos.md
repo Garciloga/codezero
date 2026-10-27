@@ -25,9 +25,9 @@ Fecha: 2026-10-26. PR integrador **#262** (`detroid`, DRAFT). Rama de autoría: 
 | 08 | Priorizar | Capacidad y compromisos | Código candidato no conectado (lote 03) |
 | 09 | Priorizar | Plan defendible | Código candidato no conectado (lote 03) |
 | 10 | Ejecutar | Preparar la solución | Código candidato no conectado (lote 03) |
-| 11 | Ejecutar | Entregar con calidad | Estructura editorial, sin código jugable |
-| 12 | Ejecutar | Verificar resultados | Estructura editorial, sin código jugable |
-| 13 | Coordinar | Dependencias | Estructura editorial, sin código jugable |
+| 11 | Ejecutar | Entregar con calidad | Código candidato no conectado (lote 04) |
+| 12 | Ejecutar | Verificar resultados | Código candidato no conectado (lote 04) |
+| 13 | Coordinar | Dependencias | Código candidato no conectado (lote 04) |
 | 14 | Coordinar | Negociar alcance | Estructura editorial, sin código jugable |
 | 15 | Coordinar | Comunicar acuerdos | Estructura editorial, sin código jugable |
 | 16 | Afrontar consecuencias | Identificar impactos | Estructura editorial, sin código jugable |
@@ -401,3 +401,154 @@ hasta integración, pruebas, QA, aprobación y despliegue verificados.
 **Siguiente CONTINÚA:** lote 04, capítulos 11 «Entregar con calidad»,
 12 «Verificar resultados» y 13 «Dependencias». Máximo tres capítulos
 completos por ciclo, respetando la misma rama y los archivos asignados.
+
+---
+
+## Lote 04 · Capítulos 11–13 — 26 octubre 2026
+
+**Rama:** `feat/detroid-chat-02-capitulos`. HEAD antes de este ciclo:
+`da23bf41c1801f9cfb715812fad045c7fdcf31d1`. SHA base original de `detroid`:
+`fd8be3ca651be71040e143ce688a525cc404cf45`.
+PR #262 sigue abierto en estado DRAFT. Ningún cambio en `main`, `detroid`,
+API, motor, interfaces de otros frentes, Stripe, Supabase remoto ni producción.
+
+### Entrega de contenido
+
+| Capítulo | Empresa ficticia / puesto | Archivo | Nodos | Rutas estructurales | Decisiones por ruta | Finales |
+| --- | --- | --- | ---: | ---: | --- | ---: |
+| 11. Entregar con calidad | Ámbar Retail · gerencia de entrega tecnológica B2B | `lib/detroid/scenarios/chapter-11.ts` | 15 | 960 | 8–10 | 2 |
+| 12. Verificar resultados | Mirador Formación · valor y resultados de aprendizaje | `lib/detroid/scenarios/chapter-12.ts` | 15 | 848 | 7–10 | 2 |
+| 13. Dependencias | Senda Industrial · coordinación de proyectos multiactor | `lib/detroid/scenarios/chapter-13.ts` | 16 | 1,872 | 8–12 | 2 |
+| **Total** | Tres contextos diferentes | Tres escenarios y dossiers completos | **46** | **3,680** | Ramificaciones profundas | **6** |
+
+Estos son candidatos ejecutables según el contrato tipado `Scenario` existente; no están cargados
+por el servidor ni sirven contenido al usuario real. El capítulo 1 permanece intacto.
+
+**Capítulo 11:** entrega de un piloto con datos de inventario inconsistentes; criterios
+de aceptación medibles, defectos duplicados por reintento, revisión de permisos,
+tratamiento de registros ambiguos, alternativas de entrega parcial, QA y recuperación.
+Ninguna ruta permite editar saldos sin autorización ni declara aceptación real.
+
+**Capítulo 12:** investigación de una aparente reducción del 22% en tickets tras
+capacitación. Introduce cohortes no equivalentes, cambios de denominador,
+mentoría externa, observación humana, sesgo de selección y costo total.
+Separa satisfacción, reducción de volumen, capacidad demostrada, evidencia
+independiente y atribución de efectos; nunca asigna competencias automáticamente.
+
+**Capítulo 13:** dependencia de Ingeniería, Seguridad, Compras, Sistemas y
+Operaciones para una línea industrial; grafo de dependencias, versiones de
+firmware, contratos de interfaz, personas clave compartidas, aprobaciones y
+trazabilidad de traspasos. Mantiene bloqueada la conexión a producción
+sin validación explícita, incluso en finales favorables.
+
+### Registro causal de decisiones seleccionadas
+
+| Escenario / transición | Cambio inmediato ficticio | Efecto diferido ficticio |
+| --- | --- | --- |
+| 11 `delivery/announce` | confianza +7, capacidad +4, riesgo +12 | `reconciliation`: confianza -15, capacidad -10, riesgo +12 |
+| 11 `plan/root-fix` | capacidad -13, presupuesto -14, evidencia +14, riesgo -7 | `reconciliation`: evidencia +11, confianza +5 |
+| 11 `plan/read-only` | capacidad -7, presupuesto -6, confianza -5, riesgo -5 | `reconciliation`: evidencia +7, capacidad -3 |
+| 12 `headline/claim` | confianza +7, riesgo +12 | `review`: confianza -15, evidencia -7, riesgo +10 |
+| 12 `instrument/new-case` | capacidad -10, presupuesto -9, evidencia +14, riesgo -5 | `readout`: evidencia +11, confianza +4 |
+| 12 `instrument/repeat` | capacidad -5, presupuesto -3, evidencia +4, riesgo +6 | `readout`: evidencia +2, riesgo +6 |
+| 13 `dependency-map/promise` | confianza +6, capacidad +4, riesgo +11 | `disruption`: capacidad -13, confianza -13, riesgo +10 |
+| 13 `execution/verified` | capacidad -11, presupuesto -8, evidencia +12, riesgo -7 | `review`: evidencia +11, confianza +5 |
+| 13 `execution/external` | presupuesto -22, capacidad +6, confianza +4, riesgo +2 | `review`: presupuesto -8, evidencia +10 |
+
+Todas las métricas representan **recursos sintéticos de casos narrativos**,
+no puntajes de alumnos ni evidencias laborales. Las decisiones necesitan
+justificación escrita, confianza declarada y revisión humana de los
+entregables. Completar una ruta **no** otorga niveles, certificaciones ni
+recomendaciones laborales concluyentes.
+
+### Auditoría estructural realizada sobre los archivos recuperados de GitHub
+
+| Criterio | Capítulo 11 | Capítulo 12 | Capítulo 13 |
+| --- | ---: | ---: | ---: |
+| Rutas enumeradas hasta terminal | 960 | 848 | 1,872 |
+| Finales distintos | 2 | 2 | 2 |
+| Rutas con al menos un efecto diferido aplicado | 960 | 752 | 1,872 |
+| Efectos pendientes al finalizar | 0 | 0 | 0 |
+| Conflictos de claves causales o dobles aplicaciones | 0 | 0 | 0 |
+| Títulos futuros detectados en proyección mínima del nodo actual | 0 | 0 | 0 |
+| Métricas no finitas | 0 | 0 | 0 |
+
+El conteo se calculó mediante un auditor estructural en memoria que
+reproduce `delta`, `later` y destinos según los contratos revisados. Es
+**evidencia de autoría**, no una corrida de `node --test` ni del entorno
+de la aplicación. No se obtuvieron logs de CI de este lote.
+
+### Archivos de registro, pruebas y compatibilidad
+
+- `lib/detroid/scenarios/index.ts`: añade
+  `DETROID_BATCH_04_SCENARIOS` y los tres escenarios al inventario tipado,
+  sin activar rutas de servicio. Hay **1 capítulo original**, **12 candidatos
+  nuevos sin conectar** y **11 editoriales pendientes**.
+- `lib/detroid/scenarios/editorial.ts`: añade
+  `DETROID_BATCH_04_EDITORIAL` para contenidos restringidos a autores;
+  la interfaz del alumno no debe importar estos dossiers.
+- `tests/detroid-scenarios-batch-01.test.mjs`,
+  `batch-02.test.mjs` y `batch-03.test.mjs`: actualizaciones mínimas de
+  aserciones globales del inventario para evitar falsos fallos por el avance
+  de capítulos; los tests de los escenarios anteriores se conservan.
+- `tests/detroid-scenarios-batch-04.test.mjs`: **20 tests escritos**
+  (catálogo, seis pruebas por capítulo y dos invariantes transversales).
+  Cobertura prevista: `validateScenario`, reproducción exhaustiva por
+  `replay`, efectos diferidos causales, idempotencia, vistas seguras,
+  editoriales y negativas de validación.
+
+**Idiomas:** contenidos nuevos realmente en español. EN/PT/FR pendientes y
+declarados explícitamente `missingLocales`; no se publican traducciones
+automáticas ficticias.
+
+**Estado de QA formal: NOT RUN.** El entorno local no ha podido resolver
+`github.com` para clonar el repositorio; el conector permitió guardar y
+leer el código directamente. Antes de integración, ejecutar y documentar
+logs contra SHA exacto:
+
+```bash
+node --test tests/detroid-scenarios-batch-01.test.mjs \
+ tests/detroid-scenarios-batch-02.test.mjs \
+ tests/detroid-scenarios-batch-03.test.mjs \
+ tests/detroid-scenarios-batch-04.test.mjs \
+ tests/detroid-engine.test.mjs
+npm run typecheck
+```
+
+### Dependencias
+
+1. Frente 6: reconciliar escenarios publicados, autorización servidor por
+   contexto/tenant, versión y capítulo. Antes de hacerlos accesibles verificar
+   control de ramas futuras y privacidad de metadatos.
+2. Frente 1: interfaz opcional de entrevistas, acciones de investigación,
+   desbloqueo condicionado de información y criterios de aceptación
+   ejecutables; hoy el motor puro soporta elección, métrica y efecto diferido.
+3. Frente 3: correlacionar decisiones con rúbricas versionadas, procedencia y
+   diversidad de casos; conservar revisión humana y no conceder resultados
+   por evento simulado.
+4. Frente 5: integración web/Android, accesibilidad, estados de información
+   consultada y traducciones verificadas; ningún dossier editorial en cliente.
+5. QA: ejecutar pruebas Node y typecheck; revisar seguridad, coherencia
+   narrativa y consecuencias de cada ruta con aprobación editorial.
+
+### Commits separados, lote 04
+
+- Capítulo 11: `05a3ab0f41bc5a88650b8e26f32c0144772090a7`
+- Capítulo 12: `4dbf3b1f64b0948302e0aa96ae6b73caed5bdeee`
+- Capítulo 13: `d87310a68d69b6e249b2f785bf94c8e321a6fd72`
+- Registro de escenarios: `3749907d617eede93c0697b105de405dbfcb5f9c`
+- Registro editorial: `9aacf38549ef49418b9fee9c8a2974cb2346e648`
+- Reconciliación pruebas lotes 01/02/03:
+  `261384be405c69c6b530f41af71d686060c846c5`,
+  `881aa6eed3743c9ede5febede59876c5a05c9926`,
+  `cb9f31dc66df74738a819e93544a0a995821ef4f`
+- Suite nueva: `71faed1a39747d2c805f94c19dd8be2c6415335e`
+
+**Frente narrativo:** 12 de 23 capítulos nuevos codificados, 11 pendientes
+(del 14 al 24). No confundir este 52.2% de archivos de capítulo con avance
+del producto integrado. **Detroid global: permanece 27%** hasta QA,
+integración, despliegue y evidencia formal.
+
+**Siguiente lote (al recibir CONTINÚA):** capítulo 14 «Negociar alcance»,
+15 «Comunicar acuerdos» y 16 «Identificar impactos». No crear scaffolds
+vacíos ni modificar otro frente.
