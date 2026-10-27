@@ -1,6 +1,8 @@
 # Frente 1 · motor y simulaciones Detroid
 
-Fecha: 26 octubre 2026. Repositorio: Garciloga/codezero. PR de referencia: [#262](https://github.com/Garciloga/codezero/pull/262), OPEN/DRAFT al iniciar. HEAD inspeccionado mediante GitHub y `git fetch origin pull/262/head`: `fd8be3ca651be71040e143ce688a525cc404cf45`, igual al corte solicitado. Rama exclusiva creada desde ese HEAD: `work/detroid-262-engine`. No se incorporó main ni se modificó la rama detroid.
+Último bloque: **27 octubre 2026 · continuidad entre capítulos y auditoría acotada**, detallado al final. Los resultados y el 35% de los bloques 1–2 siguientes son históricos; la estimación propia actual es **40%**, sin modificar el avance global del PR.
+
+Corte inicial: 26 octubre 2026. Repositorio: Garciloga/codezero. PR de referencia: [#262](https://github.com/Garciloga/codezero/pull/262), OPEN/DRAFT al iniciar. HEAD inspeccionado mediante GitHub y `git fetch origin pull/262/head`: `fd8be3ca651be71040e143ce688a525cc404cf45`, igual al corte solicitado. Rama exclusiva creada desde ese HEAD: `work/detroid-262-engine`. El 27 de octubre `git ls-remote` volvió a confirmar ese mismo HEAD remoto de detroid y `fa68d7e7378ee688a58cc0b1f813828888665de4` como corte F1 previo. No se incorporó main ni se modificó la rama detroid.
 
 Este documento describe código puro candidato y resultados locales del F1. No acredita publicación editorial, disponibilidad en producto ni integración de los contratos nuevos en el servicio.
 
@@ -105,7 +107,7 @@ Necesidades concretas de integración, sin cambios del F1 en archivos ajenos:
 
 No se modificaron attempt-service.ts, API, SQL, autenticación, Supabase, client.ts, React, competencias corporativas, next.config.ts ni documentación central. No hay solicitudes de edición ajena ocultas en el código; los siete puntos anteriores constituyen el handoff pendiente.
 
-## QA real
+## QA real · bloques 1–2, 26 octubre
 
 Entorno: dependencias del lockfile instaladas con `npm ci --ignore-scripts --cache /tmp/detroid-f1-npm-cache`. El primer intento sin caché escribible falló por ENOENT en la caché del usuario; se resolvió sin cambiar paquetes ni lockfile.
 
@@ -127,7 +129,7 @@ La referencia recorre 960 rutas completas: 576 con consulta de toda información
 
 Durante el desarrollo una prueba nueva falló en su fixture al intentar construir un historial null antes de llamar al comparador. Se corrigió la fixture y se volvió a ejecutar la suite; no se presenta esa ejecución como PASS. Las regresiones PostgreSQL incluidas usan PGlite e identidades simuladas, como antes; no certifican Supabase remoto.
 
-## Archivos y cierre de bloques
+## Archivos y cierre de bloques 1–2
 
 - Modificados: `lib/detroid/engine.ts`, `lib/detroid/saved-comparison.ts`, `tests/detroid-engine.test.mjs`, `tests/detroid-saved-comparison.test.mjs`.
 - Nuevos: `lib/detroid/f1-professional-simulation.ts`, `lib/detroid/f1-reference-case.ts`, `tests/detroid-engine-f1.test.mjs` y este documento.
@@ -140,3 +142,68 @@ Estimación orientativa del alcance propio F1: **35%**. Refleja motor/comparador
 Bloqueador real para declarar la referencia lista y multiplicarla: pilotaje profesional y calibración de criterios; para usarla en producto: adaptador versionado de acciones, autorización y presentación del Frente 2. No existe un fallo técnico local pendiente que justifique reconstruir otro motor.
 
 Siguiente tarea no duplicada: revisión editorial de v2/v3 con desacuerdos documentados, duración observada y ejemplos de varias justificaciones defendibles. Tras ese gate, completar el segundo capítulo de Comprender, su rúbrica y efectos entre capítulos conservando causa y versión. No se crean pilotos de otros puestos sin escenarios/criterios validados. Sin merge ni despliegue.
+
+## Bloque 3 · continuidad y auditoría, 27 octubre 2026
+
+Se continuó sobre los commits publicados `a8aaa38e` y `fa68d7e7`, en la misma rama exclusiva y sin duplicar servicios. La autorización de continuar permite completar infraestructura pura; no sustituye el pilotaje profesional ni publica nuevos capítulos.
+
+### Funcionalidad y archivos
+
+- Nuevo `lib/detroid/f1-campaign-replay.ts`: F1CampaignDefinition fija orden, etapas y casos versionados; las listas carryMetrics/carryResources declaran qué estado sobrevive. Lo no listado toma los valores iniciales del caso destino. La información consultada siempre es local al caso.
+- replayF1Campaign deriva cada entrada desde el cierre anterior y ejecuta decisiones/consultas con replayF1. El log solo admite acciones de capítulo, continuación y renombrado. No admite métricas calculadas por el cliente. Exige completar el capítulo actual y continuar al siguiente exacto, sin saltos, regresiones o bucles.
+- Efectos entre capítulos: condición por capítulo/nodo/opción, destino estrictamente posterior y deltas sobre métricas existentes. Se programan desde decisiones realmente tomadas y se aplican una sola vez al abrir el destino. Cada observación conserva capítulo causal, secuencia original, antes/después y delta. Un efecto puede saltar capítulos sin revelarse durante la espera.
+- El conjunto de efectos de entrada es una transición atómica: aritmética finita por efecto y límites editoriales comprobados al terminar la entrada. No se alteran el escenario registrado ni los eventos originales.
+- Renombrado validado con companyName, idempotente, con nombres de apertura y cierre por capítulo. Renombrar después del cierre no cambia su snapshot histórico, las métricas ni el progreso. El historial puro no representa una escritura en una organización real.
+- viewF1Campaign proyecta únicamente capítulos abiertos, progreso aplicable, estado actual y efectos ya observados. No revela capítulos futuros, rúbricas, definiciones, pendientes o requestId. debriefF1Campaign requiere campaña terminada y mantiene revisión humana/no concesión de evidencia.
+- Límites: 24 capítulos, hasta tres por cada una de las ocho etapas reales en orden; 256 reglas de efectos, 8.192 entradas de log y 64 renombrados. Se conservan los límites individuales de replayF1. Campañas parciales de menos capítulos son contratos técnicamente válidos, no campañas completas de contenido.
+- Nuevo `lib/detroid/f1-scenario-audit.ts`: auditF1Scenario explora consultas asequibles y decisiones expuestas, con equivalencia de estado para alcanzabilidad futura. Conserva métricas, recursos, conocimiento y efectos pendientes en la clave de deduplicación. Esa equivalencia nunca se usa para contar evidencias o comparar personas.
+- La auditoría sintetiza comandos internos sin valor profesional y detecta estados sin salida, decisiones expuestas que no pueden ejecutarse y ausencia de alternativa defendible en el contrato de razonamiento. Devuelve complete, incomplete o invalid; límite predeterminado 500, rango admitido 1–2.000 estados y hasta 100 diagnósticos. complete acredita únicamente exploración mecánica dentro del contrato, no calibración editorial ni autorización para publicar.
+- Modificado `lib/detroid/f1-professional-simulation.ts`: f1ActionIdentity reutiliza la misma identidad semántica en el log de campaña, sin copiar lógica de idempotencia. La vista de actores usa campos explícitos y excluye anotaciones editoriales adicionales.
+- Nuevo `tests/detroid-engine-campaign.test.mjs`: fixtures internos de tres y 24 capítulos; no se añaden capítulos al catálogo ni escenarios productivos. Trece pruebas cubren continuidad, auditoría y protección de proyecciones.
+- Actualizado únicamente este documento dentro de docs. Los archivos de otros frentes siguen intactos.
+
+### Contratos nuevos para el Frente 2
+
+| Exportación | Responsabilidad de integración |
+| --- | --- |
+| F1CampaignDefinition, F1CampaignChapter, F1CampaignEffect, validateF1Campaign | Registro confiable y versionado de casos, traspasos y reglas de efectos. No aceptar la definición del navegador. |
+| F1CampaignEnvelope, F1CampaignAction | Persistir el log completo mediante append/CAS atómico; todas las clases de acción comparten el espacio de requestId de la campaña. Un reintento histórico exacto sigue siendo idempotente tras cambiar de capítulo. |
+| F1CampaignReplay, replayF1Campaign | Estado privado regenerable con definiciones derivadas y efectos pendientes; no serializar directamente ni guardar la definición derivada como una versión publicada nueva. |
+| F1CampaignView, viewF1Campaign | Proyección de ejecución tras autorización viva, apta para adaptar en el otro frente; no agrega nivel de competencia. |
+| F1CampaignDebrief, debriefF1Campaign | Revisión posterior de toda la campaña y sus estados iniciales reales; autorización y política siguen en servidor. |
+| F1CampaignObservedEffect | Vínculo causal entre capítulos, exclusivamente después de observar el efecto. |
+| f1ActionIdentity | Identidad semántica compartida con el replay del caso. No autentica ni reemplaza CAS. |
+| F1ScenarioAudit, auditF1Scenario | Herramienta editorial interna acotada; nunca endpoint de ejecución del participante ni fuente de evidencia académica. |
+
+**Comparabilidad:** un capítulo con estado heredado no debe enviarse a compareF1/compareSavedAttempts como si fuera un intento aislado con los valores iniciales por defecto. Se debe conservar la campaña/versionado y su procedencia completa. La comparación de dos campañas con contexto heredado aún no está implementada; no se inventa una regla de equivalencia. Los comparadores existentes siguen siendo para sus contratos de intento aislado.
+
+**Contenido:** la narrativa del destino y sus fuentes deben ser coherentes con los estados que admita heredar. El validador numérico no acredita esa coherencia semántica. No hay campaña publicada que conecte automáticamente la referencia v2/v3 con capítulos nuevos.
+
+### QA real del bloque 3
+
+Se conservan los logs locales `/tmp/detroid-f1-campaign-*.log` durante esta sesión. Resultados ejecutados sobre el código del bloque:
+
+| Comando | Resultado |
+| --- | --- |
+| `node --test --test-isolation=none tests/detroid-engine-campaign.test.mjs` | **13/13 PASS** nuevas. |
+| `node --test --test-isolation=none tests/detroid-engine.test.mjs tests/detroid-engine-f1.test.mjs tests/detroid-engine-campaign.test.mjs tests/detroid-progress.test.mjs tests/detroid-retrospective.test.mjs tests/detroid-practice-actions.test.mjs tests/detroid-saved-comparison.test.mjs` | **61/61 PASS** focales. |
+| `node --test --test-isolation=none tests/detroid-*.test.mjs tests/competency-matrix.test.mjs tests/training-plans.test.mjs tests/enfoque-experience.test.mjs tests/f6-mobile-shell.test.mjs` | **184/184 PASS** regresión ampliada. |
+| `npm run typecheck` | **PASS**. |
+| `npm run build` | **PASS**, prebuild, compilación, TypeScript y 225/225 páginas estáticas. |
+| `git diff --check` | **PASS**. |
+
+Los 61 están incluidos en la regresión ampliada; no se suman como pruebas independientes. Los resultados 48/171 del bloque anterior y los 148 históricos conservan su corte. Las ejecuciones intermedias anteriores a añadir las dos pruebas de auditoría pasaron 59/182; los valores finales del bloque son los de esta tabla.
+
+La batería nueva prueba las ocho rutas completas de la fixture de tres capítulos y todos sus prefijos, además de una fixture de 24 capítulos/8 etapas. Cubre causalidad diferida, replay, reintentos históricos de consultas/decisiones/transiciones, conflictos entre clases de acción, entrada fuera de orden, conocimiento no transferido, snapshots de nombres, efectos ilegales, límites heredados, overflow, aislamiento y anotaciones editoriales excluidas.
+
+Se ejecutó además la auditoría sobre cada dificultad de la referencia con límite 2.000: ambas devuelven **incomplete**, 2.000 estados visitados, 835 procesados y ningún diagnóstico en la porción explorada. La expansión en anchura alcanza el límite antes de procesar un cierre. Esto NO valida todas las combinaciones de consultas; las 960 rutas completas del bloque anterior cubren los extremos con y sin investigación y conservan ese alcance. No se presenta el límite como una aprobación ni como un fallo demostrado del caso.
+
+Pilotaje profesional, coherencia entre revisores, tiempos observados, API/persistencia de campañas, navegación del producto y Auth remoto: **NOT RUN**. No se repite ni se declara aprobación de npm test global.
+
+### Clasificación y siguiente trabajo
+
+Continuidad lógica, traspasos explícitos, consecuencias entre capítulos, snapshots de nombres y auditoría acotada: **IMPLEMENTADO puro**. Campaña extensa: **PARCIAL**; los 23 capítulos de contenido siguen **PENDIENTES**. Validación exhaustiva de todas las combinaciones de descubrimiento de la referencia: **PENDIENTE**; el límite de auditoría se informa explícitamente. Persistencia/autorización/presentación: **BLOQUEADO para este frente** por la propiedad del Frente 2.
+
+Estimación orientativa propia actual: **40%**, frente al 35% del corte anterior. El incremento corresponde a continuidad causal y validación editorial técnica, no a más capítulos publicados o competencias otorgadas. No modifica el porcentaje global del PR.
+
+Bloqueador real: calibración profesional de la referencia y contenido coherente con los estados heredados; para producto, adaptación del log versionado en Frente 2. Siguiente tarea no duplicada: ampliar la validación de descubrimiento mediante particiones de estados/recursos y preparar la revisión editorial de la referencia antes del segundo capítulo. Sin merge ni despliegue.

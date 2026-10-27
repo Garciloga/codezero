@@ -71,6 +71,11 @@ function validAction(a:F1Action){
  requireThat(Array.isArray(r.usedInformation)&&r.usedInformation.length<=64&&unique(r.usedInformation)&&r.usedInformation.every(identifier)&&[r.assumptions,r.rejectedAlternative,r.opportunityCost,r.expectedOutcome,r.verification].every(v=>text(v)&&v.length<=4000),'INVALID_F1_REASONING');
  requireThat(identifier(a.command.requestId),'INVALID_F1_ACTION');
 }
+/** Shared semantic identity for an authorized campaign log; no derived scores. */
+export function f1ActionIdentity(action:F1Action){
+ validAction(action);
+ return {requestId:actionId(action),fingerprint:fingerprint(action)};
+}
 export function replayF1(c:F1Case,input:F1Envelope){
  validateF1Case(c);
  requireThat(input&&input.scenarioId===c.scenario.id&&input.scenarioVersion===c.scenario.version&&input.rubricVersion===c.rubricVersion&&input.difficulty===c.difficulty,'F1_VERSION_MISMATCH');
@@ -84,7 +89,7 @@ export function replayF1(c:F1Case,input:F1Envelope){
   for(const [k,v]of Object.entries(cost))resources[k]-=v;
  };
  for(const a of input.actions){
-  validAction(a);const key=actionId(a),print=fingerprint(a);
+  const {requestId:key,fingerprint:print}=f1ActionIdentity(a);
   if(seen.has(key)){requireThat(seen.get(key)===print,'IDEMPOTENCY_CONFLICT');continue;}
   const node=a.kind==='consult'?a.node:a.command.node;
   requireThat(!state.finished&&node===state.node,'STALE_DECISION');
@@ -115,7 +120,7 @@ export function viewF1(c:F1Case,input:F1Envelope){
  const known=new Set(result.knownInformation);
  return {scenario:c.scenario.id,version:c.scenario.version,difficulty:c.difficulty,company:result.company,
   finished:result.state.finished,node:scene.id,title:scene.title,context:c.context,objectives:[...c.objectives],metrics:{...result.state.metrics},resources:{...result.resources},
-  actors:c.actors.map(a=>({...a})),
+  actors:c.actors.map(a=>({id:a.id,name:a.name,interest:a.interest,resource:a.resource})),
   information:c.information.filter(i=>known.has(i.id)).map(i=>({id:i.id,title:i.title,content:i.content})),
   consultable:result.state.finished?[]:c.information.filter(i=>i.at.includes(scene.id)&&!known.has(i.id)).map(i=>({id:i.id,title:i.title,actor:i.actor,cost:i.cost})),
   choices:scene.choices.filter(o=>{const r=c.rules.find(r=>r.node===scene.id&&r.choice===o.id)!;return r.requires.every(id=>known.has(id))&&Object.entries(r.spend).every(([k,v])=>result.resources[k]>=v);}).map(o=>({id:o.id,label:o.label}))};
