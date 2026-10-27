@@ -1,0 +1,74 @@
+import 'server-only';
+import type {Locale} from '../../../../lib/localization/shared';
+import type {ExperienceCandidates, RenderLease} from './integration-gates';
+import {gateExperienceViews} from './integration-gates';
+import DetroidExperienceCenter from './experience-center';
+import DetroidDecisionTree from './decision-tree';
+import SavedAttemptComparison from './saved-attempt-comparison';
+import DetroidCompetencyPanel from './competency-panel';
+import DetroidEnterpriseDashboard from './enterprise-dashboard';
+import styles from './experience-surface.module.css';
+
+type SurfaceProps = {
+  /** SERVER-VERIFIED lease: do not construct from request JSON. */
+  lease: RenderLease;
+  /** Read results resolved for this SAME authorized subject and scope. */
+  views: ExperienceCandidates;
+  locale: Locale;
+  metricNames?: Readonly<Record<string, string>>;
+};
+
+const statusCopy = {
+  es: {loading: 'Comprobando acceso a la experiencia…', denied: 'Acceso no disponible para este contexto.'},
+  en: {loading: 'Checking access to the experience…', denied: 'Access is unavailable in this context.'},
+  pt: {loading: 'Verificando acesso à experiência…', denied: 'Acesso indisponível neste contexto.'},
+  fr: {loading: "Vérification de l’accès à l’expérience…", denied: "Accès indisponible dans ce contexte."},
+} as const;
+
+/** SERVER composition boundary. This file MUST NOT have 'use client'.
+ * Apply the lease before serializing any protected props to client components.
+ * Auth, membership, permission checks, RLS and cache invalidation are owned by
+ * the calling SERVER data reader; this boundary is defense in depth only.
+ */
+export default function DetroidExperienceSurface({lease,views,locale,metricNames}:SurfaceProps){
+  const safe = gateExperienceViews(lease, views);
+  if(lease.kind!=='ready'){
+    return <section className={styles.status} lang={locale}
+      role={lease.kind==='denied'?'alert':'status'} aria-busy={lease.kind==='loading'}>
+      <p>{statusCopy[locale][lease.kind]}</p>
+    </section>;
+  }
+
+  if(lease.scope.kind==='individual'){
+    return <div className={styles.root} lang={locale}>
+      <DetroidExperienceCenter
+        key={lease.scope.attempt ? lease.scope.attempt.id+':'+lease.scope.attempt.revision:'no-attempt'}
+        view={safe.experience} locale={locale}/>
+      {safe.experience.kind==='ready'&&
+        <DetroidDecisionTree key={safe.experience.journey.id+':'+safe.experience.journey.revision}
+          journey={safe.experience.journey} locale={locale}/>}
+      {lease.scope.comparisonPair&&safe.comparison.kind!=='empty'&&
+        <SavedAttemptComparison
+          key={lease.scope.comparisonPair ?
+            [lease.scope.comparisonPair.left.id,lease.scope.comparisonPair.left.revision,
+              lease.scope.comparisonPair.right.id,lease.scope.comparisonPair.right.revision].join(':') : 'no-pair'}
+          view={safe.comparison} locale={locale} metricNames={metricNames}/>}
+      {safe.competencies.kind!=='empty'&&
+        <DetroidCompetencyPanel
+          key={safe.competencies.kind==='ready'
+            ? safe.competencies.snapshot.readAt+':'+(safe.competencies.snapshot.profileVersion??'none')
+            : safe.competencies.kind}
+          view={safe.competencies} locale={locale}/>}
+    </div>;
+  }
+
+  return <div className={styles.root} lang={locale}>
+    <DetroidEnterpriseDashboard
+      key={lease.scope.organizationId+':'+(safe.enterprise.kind==='ready'?safe.enterprise.snapshot.readAt:'not-ready')}
+      view={safe.enterprise} locale={locale}/>
+    {safe.competencies.kind!=='empty'&&
+      <DetroidCompetencyPanel key={lease.scope.organizationId+':'+
+        (safe.competencies.kind==='ready'?safe.competencies.snapshot.readAt:safe.competencies.kind)}
+        view={safe.competencies} locale={locale}/>}
+  </div>;
+}
