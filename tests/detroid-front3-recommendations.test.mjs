@@ -151,3 +151,8 @@ test('D: a revoked feature or missing entitlement never turns into a fallback co
  const denied=item('no-access',{access:{...item('no-access').access,canStart:false}});
  assert.deepEqual(recommend({catalog:{...fixture().catalog,items:[draft,disabled,denied]}}),[]);
 });
+
+test('D: already achieved reviewed goals are not recycled as active gaps',()=>{
+ const catalog={...fixture().catalog,items:[item('already-done',{competencies:['technical']})]};
+ assert.deepEqual(recommend({catalog,goals:[{key:'technical',target:2}]}),[]);
+});
