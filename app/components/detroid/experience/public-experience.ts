@@ -30,6 +30,7 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
  const nodes:AttemptJourney['nodes']=[];
  const seen=new Set<string>(),sequences=new Set<number>();
  let effectCount=0;
+ const effectKeys=new Set<string>();
  for(const raw of j.nodes){
   if(!own(raw)||!id(raw.id)||!label(raw.title,500)||
      !['visited','current','completed'].includes(String(raw.status))||seen.has(raw.id)||
@@ -57,6 +58,11 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
       !count(e.observedSequence)||e.causeSequence<1||e.observedSequence<1||
       e.observedSequence!==d.sequence||e.causeSequence>e.observedSequence||
       !sequences.has(e.causeSequence))return {kind:'denied'};
+   const match=/^([1-9]\\d*)-([0-9]+)$/.exec(e.key);
+   if(!match||!Number.isSafeInteger(Number(match[1]))||
+      Number(match[1])!==e.causeSequence||
+      !Number.isSafeInteger(Number(match[2]))||effectKeys.has(e.key))return {kind:'denied'};
+   effectKeys.add(e.key);
    const delta=metrics(e.delta);
    if(!delta)return {kind:'denied'};
    if(++effectCount>4096)return {kind:'denied'};
