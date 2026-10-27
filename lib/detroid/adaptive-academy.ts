@@ -38,6 +38,8 @@ export type AdaptiveNextStep = {
   kind: LearningRecommendation['activityKind'];
   source: LearningRecommendation['activitySource'];
   title: string;
+  /** Canonical keys only; no inferred mastery. */
+  competencies: LearningRecommendation['competencies'];
   action: 'start' | 'resume' | 'revise';
   reasonCodes: LearningRecommendation['reasonCodes'];
   explanation: LearningRecommendation['explanation'];
@@ -173,7 +175,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       ordinal,
       step:{
         activityId:item.id,publishedVersion:item.version,kind:item.kind,source:item.source,
-        title:item.title,action,reasonCodes:[...rec.reasonCodes],explanation:rec.explanation,
+        title:item.title,competencies:[...rec.competencies],action,reasonCodes:[...rec.reasonCodes],explanation:rec.explanation,
         evidenceRefs:[...rec.evidenceRefs],
         provenance:{...rec.provenance,historyRevision:history.revision,
           historyCheckedAt:history.checkedAt,lastActivityRevision:event?.revision ?? null},
