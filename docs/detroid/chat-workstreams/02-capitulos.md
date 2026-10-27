@@ -2229,7 +2229,8 @@ git restore --source=origin/feat/detroid-chat-02-capitulos -- \
   tests/detroid-scenarios-batch-10.test.mjs \
   tests/detroid-scenarios-batch-13.test.mjs
 git diff --check
-node --test tests/detroid-scenarios-batch-10.test.mjs \
+node --experimental-strip-types --test \
+  tests/detroid-scenarios-batch-10.test.mjs \
   tests/detroid-scenarios-batch-13.test.mjs
 npm run typecheck
 ```
@@ -2247,3 +2248,30 @@ narrativas disponibles, sin resultados certificados
 de las suites 01–11 y 13 en Node. **Detroid global:
 27% histórico, sin actualización por cantidad de
 commits.** PR #262 DRAFT, producción sin cambios.
+
+### Aclaración de ejecución Node 22.16 y test runner
+
+Se inspeccionó el `package.json` original:
+`npm test` ejecuta `node --test tests/*.test.mjs`
+sin flag adicional. En el entorno disponible
+**Node v22.16.0** se ejecutó una prueba mínima
+de `import './probe.ts'` con un archivo TS:
+
+- `node probe.mjs` → `ERR_UNKNOWN_FILE_EXTENSION ".ts"`.
+- `node --experimental-strip-types probe.mjs` → **PASS**.
+
+Se trata de un requisito de configuración del runner,
+**no de un bug narrativo**. Para ejecutar las suites que
+importan `.ts` en ese Node 22.16, el Frente 6 debe
+utilizar `node --experimental-strip-types --test
+tests/detroid-scenarios-batch-*.test.mjs` o bien
+`NODE_OPTIONS=--experimental-strip-types npm test`.
+También puede optar por una versión de Node/configuración
+que soporte adecuadamente la importación TypeScript.
+La ejecución TypeScript real debe seguir con
+`npm run typecheck` aparte; strip-types no valida tipos.
+
+**No se editó `package.json` porque pertenece a la
+integración maestra y queda fuera del Frente 2.** Esta
+aclaración evita un falso `FAIL` causado únicamente por
+la extensión de archivo.
