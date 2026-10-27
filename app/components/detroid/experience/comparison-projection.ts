@@ -24,7 +24,7 @@ const exact=(v:unknown,keys:readonly string[]):v is Record<string,unknown>=>{
    !!Object.getOwnPropertyDescriptor(v,key)?.enumerable&&
    Object.hasOwn(Object.getOwnPropertyDescriptor(v,key)!, 'value'));
 };
-const validText=(v:unknown,max=2048)=>typeof v==='string'&&v.length>0&&v.length<=max;
+const validText=(v:unknown,max=2048):v is string=>typeof v==='string'&&v.length>0&&v.length<=max;
 const count=(v:unknown,max=100_000)=>Number.isSafeInteger(v)&&Number(v)>=0&&Number(v)<=max;
 const identifier=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(v)&&!forbidden.has(v);
 const reference=(v:unknown)=>exact(v,['id','revision'])&&identifier(v.id)&&count(v.revision);
@@ -99,18 +99,20 @@ export function validComparison(value:unknown):value is SavedComparison{
      ||!differences(row.differences)||!exact(row.consequences,['left','right'])
      ||!consequence(row.consequences.left)||!consequence(row.consequences.right))return false;
    nodes.add(row.node);
+   const delta=row.differences as SavedComparison['nodes'][number]['differences'];
+   const effects=row.consequences as SavedComparison['nodes'][number]['consequences'];
    const l=row.left!==null,r=row.right!==null;
    if((row.presence==='both')!==(l&&r)||(row.presence==='left_only')!==(l&&!r)
       ||(row.presence==='right_only')!==(!l&&r))return false;
    if(!l||!r){
-    if(row.differences.choiceChanged!==null||row.differences.assistanceChanged!==null||
-       row.differences.reasonChanged!==null||row.differences.confidenceDelta!==null||
-       row.differences.sequenceDelta!==null)return false;
+    if(delta.choiceChanged!==null||delta.assistanceChanged!==null||
+       delta.reasonChanged!==null||delta.confidenceDelta!==null||
+       delta.sequenceDelta!==null)return false;
    }else{
-    if(row.differences.choiceChanged!==(row.left as {choice:string}).choice!==(row.right as {choice:string}).choice||
-       row.differences.assistanceChanged!==(row.left as {assistance:string}).assistance!==(row.right as {assistance:string}).assistance)return false;
+    if(delta.choiceChanged!==((row.left as {choice:string}).choice!==(row.right as {choice:string}).choice)||
+       delta.assistanceChanged!==((row.left as {assistance:string}).assistance!==(row.right as {assistance:string}).assistance))return false;
    }
-   totalEffects+=(row.consequences.left?.observedDeferred.length??0)+(row.consequences.right?.observedDeferred.length??0);
+   totalEffects+=(effects.left?.observedDeferred.length??0)+(effects.right?.observedDeferred.length??0);
    if(totalEffects>4096)return false;
   }
   const metrics=new Set<string>();
