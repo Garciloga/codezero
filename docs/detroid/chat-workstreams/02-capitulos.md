@@ -1788,3 +1788,100 @@ capítulos.
 y typecheck completos en un checkout autorizado,
 guardar logs, revisar bundle y RLS, y reconciliar
 el catálogo inmutable con el trabajo del Frente 5.
+
+---
+
+## Diagnóstico de suites históricas 01–08 sin clonar GitHub (2026-10-27)
+
+En esta continuación se verificó que el HEAD de la rama
+`feat/detroid-chat-02-capitulos` partía de
+`6181ae9b137a59ed571d332619757953b903721f`,
+con PR integrador `#262` todavía `DRAFT`.
+El contenedor Node local continuaba sin resolver `github.com`
+al ejecutar `git ls-remote`; no se intentó activar GitHub Actions
+ni consumir runners pagos.
+
+### Ejecución diagnóstica de aserciones del código fuente
+
+Usando el conector GitHub se recuperaron los **archivos TS
+originales de los capítulos y sus dossiers editoriales** junto
+a la fuente del motor (blob
+`c39e8338ec4011bb26877fd21563c11308b58c10`)
+y los archivos `tests/detroid-scenarios-batch-01..08.test.mjs`.
+Se retiraron mecánicamente las anotaciones TypeScript del
+motor y las importaciones de la suite para ejecutar las
+**funciones y aserciones reales en V8**, con adaptadores
+mínimos de `node:test`, `assert` y `structuredClone`.
+No se sustituyeron los objetos `Scenario` ni los dossiers
+usados en los casos de capítulos: procedían de sus blobs
+de GitHub. La enumeración de rutas por el motor ya había
+sido auditada de forma independiente (37,896 rutas,
+45,660 efectos activados).
+
+| Suite fuente | Capítulos ensayados | Aserciones ejecutadas y aprobadas | Fallos reales observados |
+| --- | --- | ---: | ---: |
+| 01 | 2–4 | 15 | 0 |
+| 02 | 5–7 | 18 | 0 |
+| 03 | 8–10 | 18 | 0 |
+| 04 | 11–13 | 18 | 0 |
+| 05 | 14–16 | 18 | 0 |
+| 06 | 17–19 | 20 | 0 |
+| 07 | 20–22 | 20 | 0 |
+| 08 | 23–24 | 14 | 0 |
+| **Total** | **2–24** | **141** | **0** |
+
+Para estas pruebas, se registraron e invocaron callbacks de
+las suites fuente, comprobando decisiones inválidas,
+idempotencia, confidencialidad de escenas,
+consecuencias diferidas, contratos editoriales y
+errores de validación. **No debe denominarse a este
+resultado `node --test PASS`: el runtime empleado fue
+V8 de la herramienta, con adaptadores de pruebas, no
+el proceso oficial de Node.**
+
+### Alcance excluido explícitamente
+
+Cada suite de lote puede incluir pruebas del registro
+global de 24 capítulos o de capítulos anteriores.
+Al ensayar cada lote individualmente se cargaron sólo
+sus escenarios reales y sus dossiers correspondientes.
+**Las pruebas que dependían del catálogo global
+completo quedaron excluidas, no se marcaron PASS.**
+En dos casos, al invocarlas con el catálogo parcial
+de diagnóstico, se observó una discrepancia esperada
+del *harness*, no un fallo del producto; dichas
+pruebas se dejaron fuera del conteo anterior.
+
+Además, se ejecutaron **14/14** aserciones específicas
+del lote 08 (ya incluidas en las 141 anteriores) y
+**6/6** casos independientes de la suite 11 sobre
+semántica de métricas y protección de publicación;
+la séptima prueba de la suite 11 exige cargar 24
+escenarios reales en un único proceso y quedó pendiente.
+
+### Estado inequívoco de QA
+
+- **Suite 12 oficial ejecutada localmente antes: 9/9 PASS
+  con Node v22 y coincidencia de hash.**
+- **Suites 01–08: 141 comprobaciones diagnósticas PASS
+  en V8, sin conteo de Node oficial.**
+- **Suite 11: 6 comprobaciones diagnósticas PASS en V8;
+  prueba transversal del catálogo completo pendiente.**
+- **Suites 09, 10 y pruebas transversales de 01–11:
+  sin ejecución oficial completa.**
+- **Node `--test` 01–11, `npm run typecheck` global,
+  `npm test`, E2E, bundle Next.js, RLS multiempresa,
+  Android y autorización de publicación: PENDIENTES.**
+- Ningún candidato 2–24 se conectó al servicio público
+  ni se hizo merge/despliegue.
+
+**Traspaso al Frente 6:** la prioridad es obtener
+un checkout con dependencias y ejecutar las 12 suites
+juntas. Debe registrar el SHA de la rama integrada,
+comandos, logs, PASS/FAIL/BLOCKED y errores de
+compilación; después verificar permisos de servidor,
+borrado de material editorial de bundle cliente,
+interpretación de métricas firmadas y aislamiento
+multiempresa. **No se certifica un porcentaje global
+nuevo**: Detroid permanece en 27% de referencia
+y el Frente 2 en 100% de autoría narrativa.
