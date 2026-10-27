@@ -236,6 +236,9 @@ export function editorialService(deps: {
         state:v!.state,aggregateRevision:aggregate.revision,contentHash:v!.contentHash,auditSequence:audit.sequence,
       };
       aggregate.requests[request.requestId]={actorId:authenticatedActorId,fingerprint:requestFingerprint,receipt:clone(receipt)};
+      // Template lookups and editor preparation can outlast the original grant.
+      // Abort the atomic journal transaction if authorization changed mid-operation.
+      await requireLaboratoryPermission(deps.access, authenticatedActorId, scope, permissionFor(action));
       return {next:aggregate, receipt};
     });
   }
@@ -244,7 +247,9 @@ export function editorialService(deps: {
     checkRequest(authenticatedActorId,check);
     await requireLaboratoryPermission(deps.access,authenticatedActorId,resource,'read');
     const current = integrity(await deps.repository.read(resource),check);
-    return clone(current?.versions.find(v=>v.version===resource.version)??null);
+    const result = clone(current?.versions.find(v=>v.version===resource.version)??null);
+    await requireLaboratoryPermission(deps.access,authenticatedActorId,resource,'read');
+    return result;
   }
   return {
     save:(actor:string,request:EditorialRequest,draft:ScenarioEditorInput)=>act(actor,'save',request,{draft}),
