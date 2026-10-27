@@ -8,8 +8,9 @@ const rows=[
  ['communication','incomplete'],['diagnosis','sufficient'],['planning','no_evidence'],
  ['data','pending_review'],['technical','sufficient'],
 ].map(([key,state])=>({
- key, state, validatedLevel:state==='sufficient'?2:null,
- requiredLevel:state==='sufficient'?3:null,
+ key, state, validatedLevel:state==='sufficient'?3:null,
+ independentCaseCount:state==='sufficient'?3:0,
+ requiredLevel:state==='sufficient'?(key==='diagnosis'?4:3):null,
  belowTargetOnReviewedEvidence:key==='diagnosis'?true:key==='technical'?false:null,
  sourceRefs:key==='diagnosis'?['review-1']:[],
 }));
@@ -223,4 +224,42 @@ test('D: noncanonical coverage keys and fabricated catalog identifiers fail clos
 test('D: numeric hint identifiers cannot be silently coerced into catalog keys',()=>{
  assert.throws(()=>recommend({priorityActivityIds:[123]}),/INVALID_RECOMMENDATION_INPUT/);
  assert.throws(()=>recommend({deferredActivityIds:[123]}),/INVALID_RECOMMENDATION_INPUT/);
+});
+
+test('D: automatic level 2 cannot be forged into a human-reviewed competency gap',()=>{
+ const provisional=coverage.competencies.map(row=>row.key==='diagnosis'
+   ?{...row,validatedLevel:2,independentCaseCount:3,belowTargetOnReviewedEvidence:true}
+   :row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:provisional}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: a claimed reviewed gap with no required target is rejected',()=>{
+ const inconsistent=coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,requiredLevel:null,belowTargetOnReviewedEvidence:true}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:inconsistent}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+
+test('D: existing authorized started practice can continue after its skill goal is met',()=>{
+ const catalog={...fixture().catalog,
+  items:[item('already-started',{competencies:['technical']})]};
+ const out=recommend({catalog,goals:[{key:'technical',target:2}],
+  priorityActivityIds:['already-started']});
+ assert.deepEqual(out.map(r=>r.activityId),['already-started']);
+ assert.deepEqual(out[0].reasonCodes,['goal_reinforcement']);
+ assert.equal(out[0].explanation.documentedGap,false);
+ assert.equal(out[0].awardsCompetency,false);
+});
+
+test('D: inconsistent reviewed-gap truth cannot suppress a verified level-3 gap',()=>{
+ const altered=coverage.competencies.map(row=>row.key==='diagnosis'
+   ?{...row,belowTargetOnReviewedEvidence:false}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:altered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: insufficient evidence cannot manufacture a measured-gap boolean',()=>{
+ const altered=coverage.competencies.map(row=>row.key==='planning'
+   ?{...row,belowTargetOnReviewedEvidence:false}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:altered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
 });
