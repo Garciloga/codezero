@@ -326,3 +326,23 @@ test('E40: IDs of published learning activities cannot contain unsafe path segme
  f.catalog.items=[item('../foreign-context')];
  assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
 });
+
+test('E41: truthy strings are not live start, visibility or entitlement permissions',()=>{
+ for (const key of ['canView','canStart','entitlementActive']) {
+   const f=fixture([item('a',{access:{...access,[key]:'true'}})]);
+   assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ }
+});
+test('E42: invalid source-kind pairing and string feature flags are rejected',()=>{
+ const f=fixture([item('a',{kind:'scenario',source:'published_course'})]);
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{featureEnabled:'true'})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E43: direct academic catalog access cannot mix subjects or organizations',()=>{
+ const f=fixture();
+ f.catalog.items=[item('a',{access:{...access,organizationId:'org-b'}})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{access:{...access,organizationId:'org-a',subjectUserId:'other'}})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
