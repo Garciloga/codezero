@@ -73,3 +73,15 @@ test('rejects forged review timing in otherwise ordered equal-instant journals',
  const audit=[{at:allAt,participantId:'user_1',action:'submit'},{at:allAt,participantId:'user_1',action:'review'}];
  assert.equal(inspect(start,timeline,audit,[{participantId:'user_1',status:'reviewed',submittedAt:allAt,review:{reviewedAt:'2026-10-27T09:01:00.000Z'}}]).evaluationValid,false);
 });
+
+
+test('rejects explicit empty evaluation audit and empty submissions',()=>{
+ assert.equal(inspect(start,team,[],[]).evaluationValid,false);
+});
+test('rejects explicit submissions when evaluation audit is missing',()=>{
+ assert.equal(inspect(start,team,undefined,[{participantId:'user_1',status:'submitted',submittedAt:evals[0].at,review:null}]).evaluationValid,false);
+ assert.equal(inspect(start,team,null,[{participantId:'user_1',status:'submitted',submittedAt:evals[0].at,review:null}]).evaluationValid,false);
+});
+test('does not reject pending assignment when evaluation is genuinely absent',()=>{
+ assert.deepEqual(inspect(start,team,undefined,undefined),{teamValid:true,evaluationValid:true});
+});
