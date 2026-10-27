@@ -56,6 +56,10 @@ const tests=[
  'tests/detroid-enterprise-lineage-preflight.test.mjs',
  'app/components/detroid/experience/integration-real-contracts.test.mjs',
  'app/components/detroid/experience/surface-contract.test.mjs',
+ 'tests/detroid-scenarios-batch-08.test.mjs',
+ 'tests/detroid-comparison-policy-hardening.test.mjs',
+ 'tests/detroid-enterprise-integrity-gate.test.mjs',
+ 'app/components/detroid/experience/comparison-front5-wire-contract.test.mjs',
 ];
 const args=new Set(process.argv.slice(2));
 if([...args].some(arg=>!['--full','--help'].includes(arg))){
@@ -63,7 +67,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 44 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
+ console.log('Run 48 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
  process.exit(0);
 }
 function git(...params){
