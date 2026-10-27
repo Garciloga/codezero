@@ -42,6 +42,7 @@ export function savedComparisonService(deps:SavedComparisonDependencies){
    const second=await verify(await Promise.all(requested.map(id=>deps.repository.read(id))));
    if(second[0].revision!==input.expectedLeftRevision||second[1].revision!==input.expectedRightRevision||
       second.some((attempt,index)=>JSON.stringify(attempt)!==JSON.stringify(first[index])))throw Error('REVISION_CONFLICT');
+   if(!await deps.allowSavedComparison?.(actor,second[0],second[1]))throw Error('COMPARISON_FORBIDDEN');
    const project=(attempt:Attempt):ComparisonAttempt=>({id:attempt.id,revision:attempt.revision,
     scenarioId:attempt.scenarioId,scenarioVersion:attempt.scenarioVersion,commands:attempt.commands});
    return compareSavedAttempts(scenario,project(second[0]),project(second[1]));
