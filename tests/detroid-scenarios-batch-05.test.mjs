@@ -24,19 +24,19 @@ function exhaustive(scenario){
  }
  walk([]);return completed;
 }
-test('24 editorial chapters remain contiguous: chapter 1 live sandbox, chapters 2–16 unpublished',()=>{
+test('24 editorial chapters remain contiguous: chapter 1 live sandbox, chapters 2–19 unpublished',()=>{
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.chapterNumber),Array.from({length:24},(_,i)=>i+1));
  for(const batch of [
   DETROID_BATCH_01_SCENARIOS,DETROID_BATCH_02_SCENARIOS,
   DETROID_BATCH_03_SCENARIOS,DETROID_BATCH_04_SCENARIOS,DETROID_BATCH_05_SCENARIOS
  ])assert.equal(batch.length,3);
- assert.equal(DETROID_AUTHORED_SCENARIOS.length,16);
- assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,16);
+ assert.equal(DETROID_AUTHORED_SCENARIOS.length,19);
+ assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,19);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,15);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,8);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,18);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,5);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(13,16).map(x=>x.scenarioId),DETROID_BATCH_05_SCENARIOS.map(x=>x.id));
 });
 
