@@ -235,3 +235,11 @@ test('C: non-simulation provenance cannot impersonate Detroid decisions',()=>{
  assert.throws(()=>diagnoseCompetencyCoverage(view,[forged],SCOPE),
   /INVALID_DETROID_COVERAGE_LINK/);
 });
+
+test('A-C: private signals, reviews and coverage reject truthy string read grants',()=>{
+ const forbidden={...SCOPE,canRead:'true'};
+ assert.throws(()=>decisionSignals(attempt(),FIRST_CHAPTER,MAPPING,forbidden),/FORBIDDEN/);
+ assert.throws(()=>reviewedCompetencyLinks(signals(),[],forbidden,NOW),/FORBIDDEN/);
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],forbidden),/FORBIDDEN/);
+});
