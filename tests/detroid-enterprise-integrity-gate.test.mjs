@@ -19,7 +19,7 @@ function fixture(){
    {sequence:3,action:'decide',actorId:'member_1',requestId:'decision_1'},
    {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1'}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
- audit:[{sequence:1,requestId:'eval_1',actorId:'member_1'},{sequence:2,requestId:'review_1',actorId:'reviewer_1'}],
+ audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1'},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1'}],
  submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
  return {editorial,assignment,evaluation};
 }
@@ -40,3 +40,9 @@ test('rejects an evaluation journal with a forged aggregate revision',()=>{const
 test('rejects an evaluation whose own submission revision was corrupted',()=>{const x=fixture();x.evaluation.submissions[0].revision=0;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects a wrong organization on joined assignment',()=>{const x=fixture();x.assignment.organizationId='org_b';assert.deepEqual(errors(x),['INVALID_LINKS']);});
 test('generic error response never exposes participant identifiers or essay content',()=>{const x=fixture();x.assignment.decisions[0].command.choice='invalid';const serialized=JSON.stringify(verifyCorporateIntegrity(x));for(const secret of ['member_1','This is a sufficiently long','org_a'])assert.ok(!serialized.includes(secret));});
+
+test('rejects duplicate activation in the team audit',()=>{const x=fixture();x.assignment.audit.splice(2,0,{sequence:3,action:'activate',actorId:'admin_1',requestId:'activate_2'});x.assignment.audit.forEach((a,i)=>a.sequence=i+1);x.assignment.revision++;assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('rejects duplicate request IDs even when audit events are otherwise aligned',()=>{const x=fixture();x.assignment.audit[3].requestId='create_1';assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('rejects unexpected actions in team audit',()=>{const x=fixture();x.assignment.audit[1].action='publish';assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
+test('rejects invalid or missing action in evaluation audit',()=>{const x=fixture();x.evaluation.audit[0].action='publish';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
+test('rejects duplicate evaluation audit request identifiers',()=>{const x=fixture();x.evaluation.audit[1].requestId='eval_1';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
