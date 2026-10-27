@@ -2,19 +2,20 @@
 
 import {useEffect, useId, useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
-import {competencyPage, coverageCounts, validCanonicalCompetencySnapshot,
-  type CompetencyFilter, type CompetencyRow, type CompetencyView} from './competency-projection';
+import {competencyPage, coverageCounts,
+  type CompetencyFilter} from './competency-projection';
+import {validPublicCompetencySnapshot, type PublicCompetencyRow, type PublicCompetencyView} from './competency-public';
 import {copyForCompetencies} from './competency-copy';
 import styles from './competency-panel.module.css';
 
 /** Read-only view. Its caller MUST authorize each canonical read and unmount on revoke. */
-export default function DetroidCompetencyPanel({view,locale}: {view: CompetencyView;locale: Locale}) {
+export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompetencyView;locale: Locale}) {
   const t=copyForCompetencies(locale), heading=useId(), searchId=useId(), filterId=useId();
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState<CompetencyFilter>('all');
   const [pageIndex,setPageIndex]=useState(0);
-  const snapshot=view.kind==='ready'&&view.source==='authorized_canonical_competency_view'&&
-    validCanonicalCompetencySnapshot(view.snapshot) ? view.snapshot : null;
+  const snapshot=view.kind==='ready'&&view.source==='authorized_public_competency_view'&&
+    validPublicCompetencySnapshot(view.snapshot) ? view.snapshot : null;
   // Remount with an identity/context/readAt key when changing authorized snapshots.
   const counts=snapshot?coverageCounts(snapshot.competencies):null;
   const page=snapshot?competencyPage(snapshot.competencies,query,filter,pageIndex):null;
@@ -23,7 +24,7 @@ export default function DetroidCompetencyPanel({view,locale}: {view: CompetencyV
     view.kind==='error'?t.error:view.kind==='unavailable'?t.unavailable:t.invalid;
   const formatDate=(value:string)=>new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(value));
   const formatNumber=(value:number)=>new Intl.NumberFormat(locale).format(value);
-  const statusLabel=(status:CompetencyRow['coverageState'])=>t[status];
+  const statusLabel=(status:PublicCompetencyRow['coverageState'])=>t[status];
   return <section className={styles.root} lang={locale} aria-labelledby={heading} aria-busy={view.kind==='loading'}>
     <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · DETROID</p><h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
     {snapshot&&page&&counts?<>
