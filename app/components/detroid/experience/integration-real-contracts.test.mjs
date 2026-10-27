@@ -4,6 +4,7 @@ import {gateExperienceViews} from './integration-gates.ts';
 import {validCanonicalCompetencySnapshot} from './competency-projection.ts';
 import {validComparison} from './comparison-projection.ts';
 import {validEnterpriseSnapshot} from './enterprise-projection.ts';
+import {comparisonFixture} from './comparison-fixture.mjs';
 
 const date='2026-10-27T08:00:00.000Z';
 const hidden=(metric,reason='small_group')=>({kind:'withheld',metric,reason});
@@ -17,13 +18,7 @@ const enterprise=(organizationId='org-one')=>({
   metrics:{participation:hidden('participation'),coverage:hidden('coverage','complementary')},
   campaigns:[],scenarios:[],
 });
-const pair=()=>({
-  kind:'saved_attempt_comparison',scenario:'first',version:1,
-  left:{id:'a',revision:3},right:{id:'b',revision:8},
-  basis:'same_scenario_version',sameCase:true,requiresReview:true,grantsIndependentEvidence:false,
-  decisions:[],metrics:[],
-  assistance:{left:{guided:0,independent:0},right:{guided:0,independent:0}},
-});
+const pair=comparisonFixture;
 const candidates=()=>({
   experience:{kind:'ready',journey:{id:'active',revision:4}},
   competencies:{kind:'ready',source:'authorized_canonical_competency_view',snapshot:competency()},
@@ -31,7 +26,7 @@ const candidates=()=>({
   enterprise:{kind:'ready',source:'authorized_enterprise_aggregate_v1',snapshot:enterprise()},
 });
 const individual=()=>({kind:'ready',scope:{kind:'individual',attempt:{id:'active',revision:4},
-  comparisonPair:{left:{id:'a',revision:3},right:{id:'b',revision:8}}}});
+  comparisonPair:{left:{id:'attempt_a',revision:3},right:{id:'attempt_b',revision:8}}}});
 const corporate=(org='org-one')=>({kind:'ready',scope:{kind:'organization',organizationId:org}});
 
 test('real validators accept authorized-shaped projections without server I/O',()=>{
@@ -91,12 +86,7 @@ test('unreviewed competencies fail the real validator and the display gate',()=>
   assert.equal(gateExperienceViews(individual(),views).competencies.kind,'denied');
 });
 test('false comparison flags cannot cross the gate',()=>{
-  const views=candidates();views.comparison.comparison.decisions=[
-    {node:'one',title:'One',
-      left:{sequence:1,choice:'x',label:'X',reason:'r',confidence:60,assistance:'independent'},
-      right:{sequence:1,choice:'y',label:'Y',reason:'r',confidence:60,assistance:'independent'},
-      choiceChanged:false,assistanceChanged:false}
-  ];
+  const views=candidates();views.comparison.comparison.nodes[0].differences.choiceChanged=false;
   assert.equal(gateExperienceViews(individual(),views).comparison.kind,'denied');
 });
 test('no candidate objects are mutated by a successful or revoked gate',()=>{
