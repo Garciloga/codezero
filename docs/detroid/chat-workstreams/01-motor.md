@@ -707,3 +707,46 @@ Se añadió `docs/detroid/chat-workstreams/01-handoff-06.json`, un manifiesto **
 ### Estado y límites reales
 
 Este bloque produce **un diagnóstico preciso + manifiesto verificable**, **no** instala ni integra los 9 paths en Frente 6. Los **76 PASS** verifican completitud del manifiesto y igualdad de hashes; **no son 76 pruebas de software Detroid**. Tampoco se ejecutaron build, full typecheck, CI, PostgreSQL/RLS, web ni Android. Handoff preparado pero **REVIEW_REQUIRED**, jamás automáticamente certificado. Porcentaje base global Detroid **27% conservado**, alcance ampliado N/D. 
+
+
+## Bloque 17 — verificador Git offline de handoff selectivo (2026-10-27)
+
+**Alcance:** únicamente `feat/detroid-chat-01-motor`. Se mantiene `detroid@fd8be3ca651be71040e143ce688a525cc404cf45` intacto y el PR #262 como DRAFT. Sin escrituras en Frente 6, `main`, APIs, Supabase remoto, Stripe, producción ni CI. Este bloque evita que el manifiesto del bloque 16 se interprete como permiso para copiar código desactualizado.
+
+### Implementación nueva
+
+- **`scripts/detroid-front1-handoff-check.mjs`**: comando offline de solo lectura que examina `refs/remotes/origin/detroid`, `origin/feat/detroid-chat-01-motor` y `origin/feat/detroid-chat-06-integracion` (con fallback a branches locales). Verifica existencia y SHA de ramas, `git merge-base`, inventario de blobs mediante `git ls-tree -r -z`, integridad del esquema y unicidad del manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json`. `execFileSync` usa arrays de argumentos y no invoca shell.
+- Conserva el corte congelado de **20 idénticos / 5 ausentes / 4 divergentes** sobre los **29 archivos** originales. Al tratarse de un manifiesto congelado, si el destino `feat/detroid-chat-06-integracion` mueve su HEAD, **BLOCKED** aunque un commit no haya alterado esos blobs: siempre volver a inspeccionar el nuevo estado antes de aplicar archivos.
+- Si avanza la rama del Frente 1, advierte `SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF` y valida los 29 blobs congelados por SHA; no trata un commit nuevo de documentación/test como incorporación automática a Frente 6.
+- Un archivo ausente que aparece o un archivo de código que cambia de SHA fuerza `BLOB_DRIFT`. Una base `detroid` movida bloquea el gate con `BASE_HEAD_CHANGED`. Manifest malformado, rutas inseguras, SHA inválidos, contadores engañosos y entradas duplicadas **fallan cerrados**.
+- Emite JSON `REVIEW_REQUIRED` (exit 0) únicamente cuando el snapshot es consistente; emite `BLOCKED` (exit 2) para cualquier desactualización o ausencia de refs. **Ninguna condición produce `certified:true`, `readyForPr262:true` o `canMerge:true`.** Sus `tests/typecheck/build/remoteRls` se mantienen como `NOT_RUN`.
+- **No duplica** el gate global `scripts/detroid-workstreams-gate.mjs` creado por Frente 6: este verificador solo protege la reconciliación específica de los 29 blobs Fuente 01 → Destino 06.
+
+### Pruebas reales ejecutadas (fixture Git, no aplicación completa)
+
+- **Nuevo** `tests/detroid-front1-handoff-check.test.mjs`: 11 pruebas con repositorios Git temporales creados y destruidos por cada fixture, abarcando caso limpio, cambio de HEAD fuente no relacionado, cambio de HEAD destino, drift de blob, aparición de archivo faltante, alteración del origen, cambio de `detroid`, manifest adulterado (incluida ruta `src/..`), SHA falsificado, CLI read-only y ausencia de referencia.
+- **PASS 11/11**, comando `node --test tests/detroid-front1-handoff-check.test.mjs` en `/mnt/data/detroid17` con Node 22.16.0 y Git 2.47.3. `node --check scripts/detroid-front1-handoff-check.mjs` **PASS**.
+- Después de publicar el script se armonizó una variante sintáctica equivalente de construcción de refs en el archivo local, y **se ejecutaron nuevamente los 11 tests contra el archivo de contenido SHA exacto publicado**.
+- SHA Git verificados por `git hash-object` local y `GitHub fetch_file` remoto: script `a7eccb5549194be4aac37692ee753da9dd0aa3cd`; prueba `cf8169ca14181a3dafc14ed0c0f10a1e361818c6`.
+- Commits: `575d373c8eb3ff48693bb1fb60d3287b05b13287` (checker) y `5d850cc963cfd37d76a6bc99d566d2f452c35c4c` (tests).
+
+### Contraste con GitHub en vivo de este bloque
+
+Se releyeron las tres referencias y los tres árboles originales no truncados, más el manifiesto. **40 comprobaciones de coherencia PASS** adicionales contra inventario `20/5/4` congelado. Frente 6 seguía en `c887e158fea1507315d1b719d70140f016e52a84`; Frente 1 avanzó por adición del checker y tests, sin alteraciones conocidas en los 29 blobs originales. Esas **40 comprobaciones son validaciones de inventario**, no QA funcional de Detroid.
+
+### Instrucciones de ejecución para la integración
+
+Con un checkout Git completo y los refs de lectura correctamente actualizados **por el operador de integración**:
+
+```bash
+node scripts/detroid-front1-handoff-check.mjs
+node --test tests/detroid-front1-handoff-check.test.mjs
+```
+
+El comando del verificador debe ejecutarse desde la copia del Frente 1 o mediante su ruta absoluta con `--repo /ruta/al/checkout --manifest /ruta/al/01-handoff-06.json`. **No hace `git fetch` ni crea refs**; si falta alguno, devuelve BLOCKED. Cuando se incorpore al contexto de la rama 06, preservar el gate global y sus propias pruebas; no sobrescribirlos.
+
+### Alcance de seguridad y entregable
+
+La ejecución en repositorios sintéticos **no demuestra** `npm test` global, `typecheck` integral, `build`, CI del proyecto, JWT, RLS/SQL real, UI ni Android. No se importaron los 5 faltantes ni se resolvieron los 4 conflictos, porque la reconciliación de la rama 06 corresponde al Frente 6; esta herramienta solo verifica el estado antes de esa operación. Una rama limpia supone **REVIEW_REQUIRED**, nunca permiso automático de integración.
+
+**Avance base Detroid: 27% conservado; alcance ampliado N/D.** No desplegar ni dar por certificado al PR #262.
