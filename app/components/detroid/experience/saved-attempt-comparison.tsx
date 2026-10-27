@@ -2,7 +2,7 @@
 
 import {useEffect,useId,useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
-import {comparisonPage,validComparison,type ComparisonView,type SavedComparison,
+import {comparisonPage,validComparison,type ComparisonView,
   type PresentedDecision,type PresentedConsequences} from './comparison-projection';
 import {copyForComparison,type ComparisonCopy} from './comparison-copy';
 import styles from './saved-attempt-comparison.module.css';
