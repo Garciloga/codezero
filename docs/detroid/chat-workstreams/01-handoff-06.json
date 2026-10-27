@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "kind": "detroid_front1_front6_selective_reconciliation",
+  "generatedAt": "2026-10-27",
+  "status": "REVIEW_REQUIRED",
+  "repository": "Garciloga/codezero",
+  "source": {
+    "branch": "feat/detroid-chat-01-motor",
+    "commit": "6c8a363f94fbf1f8e49c3aba451bfc3ce8d3ec65"
+  },
+  "destination": {
+    "branch": "feat/detroid-chat-06-integracion",
+    "commit": "c887e158fea1507315d1b719d70140f016e52a84"
+  },
+  "base": {
+    "branch": "detroid",
+    "commit": "fd8be3ca651be71040e143ce688a525cc404cf45"
+  },
+  "proof": {
+    "method": "GitHub recursive git trees; SHA-1 blob equality; 3 trees not truncated",
+    "changed": 29,
+    "same": 20,
+    "missing": 5,
+    "divergent": 4,
+    "CI": "NOT_VERIFIED",
+    "runtime": "NOT_VERIFIED",
+    "rls": "NOT_VERIFIED",
+    "readyToMerge": false
+  },
+  "missing": [
+    {
+      "path": "docs/detroid/chat-workstreams/01-motor.md",
+      "from": "810a8c8ce3335c55fad77d33d9f7fb3584b10e8a",
+      "action": "COPY_AS_REPORT",
+      "reason": "Handoff provenance and original tests"
+    },
+    {
+      "path": "lib/detroid/exploration-presentation-service.ts",
+      "from": "1ecf2eca532b53049bc8d176b1754f6d9265b395",
+      "action": "IMPORT_AFTER_REVIEW",
+      "reason": "Owner-only private exploration authorization, no HTTP endpoints"
+    },
+    {
+      "path": "tests/detroid-comparison-final-access.test.mjs",
+      "from": "9c4fcb723eac4c25b902cd6a0f020c35de8866dd",
+      "action": "IMPORT_WITH_SERVICE_FIX",
+      "reason": "Regression for final-policy permission revocation"
+    },
+    {
+      "path": "tests/detroid-exploration-presentation-service.test.mjs",
+      "from": "eef6e84519a953d1e6195a11f19ed5c798417c6f",
+      "action": "IMPORT_WITH_EXPLORATION",
+      "reason": "Privacy and revision checks for private exploration"
+    },
+    {
+      "path": "tests/detroid-private-boundary-matrix.test.mjs",
+      "from": "c24bbde260e60de2c6b75aee474f365a948ea178",
+      "action": "IMPORT_AFTER_REVIEW",
+      "reason": "Shared three-service strict auth guard"
+    }
+  ],
+  "different": [
+    {
+      "path": "lib/detroid/causal-audit-service.ts",
+      "from": "620c0906fb168acc89f6fa87ae071d91345a1bc6",
+      "destination": "c6615b232905bc847c8dc567ff58f2db6b96b412",
+      "action": "APPLY_STRICT_ACTOR_FIX",
+      "reason": "Destination accepts truthy actor.active, source enforces ===true"
+    },
+    {
+      "path": "lib/detroid/saved-comparison-service.ts",
+      "from": "1f1e3b7288df75de3aad9df699211f7fab7961d4",
+      "destination": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126",
+      "action": "APPLY_FINAL_ACCESS_RECHECK",
+      "reason": "Destination lacks post-policy permission recheck on both attempts"
+    },
+    {
+      "path": "tests/detroid-comparison-policy-hardening.test.mjs",
+      "from": "ef0b32c65a9bef98737c66cfb17db56628d8258a",
+      "destination": "c58b6ac29f0a8df19b5217f06507f1393071bb38",
+      "action": "REPLACE_BROKEN_FIXTURE_AFTER_DIFF",
+      "reason": "Destination uses invalid stub Scenario; source runs FIRST_CHAPTER and validates real metrics"
+    },
+    {
+      "path": "tests/detroid-integration-contracts.test.mjs",
+      "from": "58fafa72354e39a08963572ad631aa636d98c265",
+      "destination": "bffd3cfce0d85170f232bcbd06804d934056a6c7",
+      "action": "PRESERVE_DESTINATION; IMPORT_FRONT1_UNDER_DISTINCT_PATH_IF_NEEDED",
+      "reason": "Destination adds extensive cross-front contract tests; blindly replacing destroys those"
+    }
+  ],
+  "unchanged": [
+    "lib/detroid/causal-analysis.ts",
+    "lib/detroid/causal-audit.ts",
+    "lib/detroid/comparison-presentation-service.ts",
+    "lib/detroid/comparison-presentation.ts",
+    "lib/detroid/comparison-snapshot.ts",
+    "lib/detroid/exploration-presentation.ts",
+    "lib/detroid/retrospective.ts",
+    "lib/detroid/saved-comparison.ts",
+    "tests/detroid-attempt-comparison-lifecycle.test.mjs",
+    "tests/detroid-causal-analysis.test.mjs",
+    "tests/detroid-causal-audit-service.test.mjs",
+    "tests/detroid-causal-audit.test.mjs",
+    "tests/detroid-comparison-presentation-service.test.mjs",
+    "tests/detroid-comparison-presentation.test.mjs",
+    "tests/detroid-comparison-signals.test.mjs",
+    "tests/detroid-comparison-snapshot-service.test.mjs",
+    "tests/detroid-comparison-snapshot-structure.test.mjs",
+    "tests/detroid-comparison-snapshot.test.mjs",
+    "tests/detroid-exploration-presentation.test.mjs",
+    "tests/detroid-saved-comparison-service.test.mjs"
+  ],
+  "guardrails": [
+    "Read destination ref again before writes; abort when HEAD or any destination blob SHA differs.",
+    "Apply only on feature branch feat/detroid-chat-06-integracion by owning integration workstream.",
+    "Do not edit detroid, main, public routes, PostgreSQL/RLS, Stripe or production.",
+    "All scenarios remain immutable simulation rules; never issue certificates automatically.",
+    "Run complete Next typecheck, build, all relevant tests, auth/tenant RLS and Android/web QA before integration approval.",
+    "No files were copied or merged by creating this manifest."
+  ]
+}
