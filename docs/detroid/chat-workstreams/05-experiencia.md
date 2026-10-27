@@ -512,3 +512,43 @@ El origen canónico **no contiene userId en el DTO**; por ello, en ámbito organ
 **Pendiente — NOT RUN:** \`npm run typecheck\` del repositorio reconciliado, \`npm run build\`, React SSR/RSC/hidratación real, Playwright, auditoría del payload de red, permisos y revocaciones Supabase/RLS, diferencias entre empresas y dos trabajadores del mismo tenant, QA web Android/APK.
 
 **Progreso Detroid: 27% de referencia sin incremento**; alcance ampliado N/D. Este bloque es un avance concreto en minimización de datos, no una certificación de producción.
+
+ 
+## Bloque 12 — Minimización del recorrido individual y marca pública Prisma (27/10/2026)
+
+**Rama de trabajo:** `feat/detroid-chat-05-experiencia`; base original `fd8be3ca651be71040e143ce688a525cc404cf45`; **PR #262 permanece DRAFT**. Ningún despliegue, fusión, edición de `main`, `detroid`, Supabase remoto, Stripe ni rutas backend. Todos los cambios bajo `app/components/detroid/experience/` más esta bitácora.
+
+### Defecto corregido: límite de datos de Journey
+
+Antes, el componente RSC `experience-surface.tsx` aplicaba el lease de presentación y pasaba `safe.experience` y su objeto `journey` **sin reconstruirlo** a componentes cliente. Aunque la vista estaba restringida a un intento propio, el objeto en tiempo de ejecución podía arrastrar propiedades adicionales de un repositorio/adaptador: IDs de propietarios, IDs internos de requests, opciones no autorizadas o campos extra en nodos, efectos, metas y snapshots.
+
+- **Nuevo `public-experience.ts`** (`publicExperienceView`): recibe la vista ya filtrada por `gateExperienceViews` en servidor, reconstruye por lista blanca la proyección `AttemptJourney` de camino recorrido (identificador, revisión, empresa simulada, escenario, versión, nodo actual, estado de terminación, nodos/decisiones visitadas, efectos observados, aristas efectivas y elecciones vigentes). Valida límites de tamaño, IDs, números finitos y aristas referidas a nodos visitados. No crea rutas futuras, calificaciones ni certificaciones. Conserva `reason` de la decisión del **usuario autorizado** para su reflexión personal; este texto sigue sujeto a autorización de propietario y no debe entregarse a terceros.
+- También clona por lista blanca los opcionales `stage`, `delivery`, `nextPractice` y `goals`; rechaza estados falsificados, conteos mal formados, métricas no finitas, duplicados y contexto incoherente. Ante fallo regresa únicamente `{kind:'denied'}`, sin datos anteriores. No escribe ni hace fetch.
+- **Modificado `experience-surface.tsx`**: ejecuta `publicExperienceView(safe.experience)` **después** de `gateExperienceViews` y **antes del primer JSX**. El centro profesional y el árbol reciben exclusivamente `publicExperience` y `publicExperience.journey` de la nueva proyección. Conserva la redacción anterior de competencias (`publicCompetencies`) y comparación protegida.
+- **Nuevo `public-experience.test.mjs`**: doce pruebas de limpieza de metadatos anidados, camino visitado, justificación propia, inmutabilidad de objetos de origen, revocación, IDs malformados, aristas no observadas, nodos duplicados, efectos imposibles, métricas no finitas, ausencia de elecciones tras finalizar y fuentes falsas.
+- **Nuevo `public-experience-surface.test.mjs`**: cuatro pruebas estáticas de importación `server-only`, orden de control de acceso → proyección, props sanitizadas y árbol sin recorrido crudo.
+- **Actualizado `surface-contract.test.mjs`**: verifica que el árbol recibe la ruta depurada, no `safe.experience.journey` directamente.
+- Los tipos `AttemptJourney` y `ExperienceView` no cambian. `public-experience.ts` es un módulo **puro** sin React ni APIs cliente, para importar únicamente desde el límite de servidor.
+
+### Marca visible
+
+El nombre **comercial público** en este módulo es **Prisma** dentro de **Garciloga**; **Detroid** se conserva únicamente como nombre interno de la implementación, rama, rutas, nombres de funciones y documentación técnica. Se sustituyeron los encabezados visibles `GARCILOGA · DETROID` / `DETROID · GARCILOGA` por `GARCILOGA · PRISMA` en cinco componentes JSX: `experience-center.tsx`, `decision-tree.tsx`, `saved-attempt-comparison.tsx`, `competency-panel.tsx` y `enterprise-dashboard.tsx`. También se sustituyeron cuatro avisos de `competency-copy.ts` en ES/EN/PT/FR. Se inspeccionaron 12 archivos TSX y de traducción del frente en GitHub: no quedaron esos encabezados visibles con el nombre interno. No se alteraron assets o marketing fuera de este frente.
+
+### Pruebas verificadas y límites
+
+- **PASS 74/74, FAIL 0** con Node v22.16.0 y `--experimental-strip-types` en un checkout **parcial reconstruido** bajo `/mnt/data/detroid-front5-hardening`: 58 pruebas focales existentes de privacidad/agregación, competencias/diferencias/composición; 12 del nuevo `public-experience.test.mjs`, 4 del nuevo `public-experience-surface.test.mjs`. Se corrigió una discrepancia temporal de ruta en el harness local y se reejecutó la suite completa del corte sin fallos.
+- **PASS** de `tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions app/components/detroid/experience/public-experience.ts` en el proyecto local reconstruido con **tipos mínimos de `lib/detroid/client` y `contracts`**. Esto verifica la forma del código focal, **NO** sustituye el typecheck real del repositorio.
+- Comparación de blobs GitHub con `git hash-object` local:
+  - `public-experience.ts` **`d9150beb9e2cee1c2e125e743c199e22ba5b1246`** — idéntico.
+  - `public-experience.test.mjs` **`b2a403f9e730bc5eb45145dc41ac763f9d9e0f17`** — idéntico.
+  - `experience-surface.tsx` **`7a98c3e1b9d8e3931b8e23fb2d92fe2f369a6556`** — idéntico.
+  - `surface-contract.test.mjs` **`b8f950d5e61b1e311497992a6e43bba58348541c`** — idéntico.
+  - `public-experience-surface.test.mjs` **`aca4d00927de1ddb0f3bccbbd86ecdf7f7a4547e`** — idéntico.
+- Los cambios de marca ocurrieron **después** de los 74 tests de lógica; auditados por lectura directa de GitHub, pero **no** se ejecutó un test visual/browser de los nuevos textos.
+- **NO RUN** en este corte: suite completa de todos los 41+ archivos del frente contra checkout privado íntegro, `npm run typecheck` global, `npm run build`, React SSR/RSC/hidratación, prueba real de propiedad de intento o RLS, Playwright, Android, APK, navegación y accesibilidad con lector de pantalla.
+
+### Entrega para Frente 6
+
+Conservar montaje a través de `DetroidExperienceSurface` **solo en servidor**, para aplicar `gateExperienceViews` → `publicExperienceView` y `redactCompetencyView` antes de pasar props a React. No entregar respuestas brutas `readJourney`, intentos persistidos ni `Journey` con propiedades privadas directamente a clientes. Las decisiones contienen `reason` del propio actor: **el servidor debe comprobar propiedad exacta, permisos vigentes, sesión y RLS en cada lectura**, además de no reutilizar cachés entre sujetos. `publicExperienceView` minimiza, pero no autentica ni reemplaza RLS.
+
+Conservación de la marca: usar **Prisma** exclusivamente en la UI/marketing públicos de este módulo; `Detroid` en carpetas, contratos internos y workstreams técnicos. En el checkout reconciliado ejecutar `node --experimental-strip-types --test app/components/detroid/experience/*.test.mjs`, `npm run typecheck`, `npm run build`, pruebas de API/tenancy, redacción de payloads, E2E PC/Android y QA claro/oscuro con capturas. No atribuir a pruebas focales la certificación del SaaS: **avance base Detroid 27%**, ampliado N/D.
