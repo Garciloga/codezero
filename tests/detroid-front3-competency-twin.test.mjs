@@ -198,3 +198,17 @@ test('G22: personal twin refuses forged catalog and history read barriers',()=>{
    historyCheckedAt:'2026-10-27T04:59:59.000Z'};
  assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_ACADEMY_STEP/);
 });
+
+test('G23: a provisional level 2 does not constitute an independently reviewed gap',()=>{
+ const f=fixture();
+ const row=f.passport.competencies.find(r=>r.key==='diagnosis');
+ row.canonicalValidatedLevel=2;
+ row.independentCaseCount=3;
+ row.requiredLevel=4;
+ const twin=simulateCompetencyDevelopment(f);
+ const baseline=twin.baseline.find(r=>r.key==='diagnosis');
+ assert.equal(baseline.validatedLevel,2);
+ assert.equal(baseline.measuredGap,null);
+ assert.equal(baseline.minimumCaseCountShortfall,0);
+ assert.equal(twin.measuredPerformance,false);
+});
