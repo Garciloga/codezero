@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validSimulatedCompanyName,sanitizedJourneyMetrics,validStageCounts} from './journey-input-guards.ts';
+import {validSimulatedCompanyName,sanitizedJourneyMetrics,validStageCounts,validJourneyMetricId} from './journey-input-guards.ts';
 
 test('company label accepts normalized Spanish and supplementary Unicode',()=>{
  for(const name of ['Compañía simulada','Empresa 42','Equipo 🚀','A'.repeat(80)])
@@ -57,4 +57,23 @@ test('stage counts permit coherent finite numerator and denominator',()=>{
 test('stage counts reject invalid denominators and completion > total',()=>{
  for(const pair of [[0,0],[11,10],[-1,10],[1,-1],[Infinity,10],[1,NaN],[1.5,10],[3,2]])
   assert.equal(validStageCounts(...pair),false,String(pair));
+});
+
+test('shared metric ID validator accepts engine-valid identifier names',()=>{
+ for(const key of ['trust','engagement_1','Metric-42','A'.repeat(100)])
+  assert.equal(validJourneyMetricId(key),true,key);
+});
+test('shared metric ID validator rejects prototype and constructor identifiers',()=>{
+ for(const key of ['__proto__','constructor','prototype'])
+  assert.equal(validJourneyMetricId(key),false,key);
+});
+test('shared metric ID validator rejects unsupported identifiers',()=>{
+ for(const key of ['','a.b',' two','x y','éxito','a'.repeat(101),null,undefined,7])
+  assert.equal(validJourneyMetricId(key),false,String(key));
+});
+test('comparison and journey metric identifiers use the same reserved field rule',()=>{
+ for(const key of ['__proto__','constructor','prototype']){
+  assert.equal(validJourneyMetricId(key),false);
+  assert.equal(sanitizedJourneyMetrics(Object.fromEntries([[key,1]])),null);
+ }
 });
