@@ -1,0 +1,202 @@
+import type {CompetencyKey} from '../competency-matrix.ts';
+import type {DevelopmentGoal} from '../development-plan.ts';
+import type {diagnoseCompetencyCoverage} from './competency-coverage.ts';
+
+/** Pure recommendation contract. Its snapshots MUST be built by trusted, live
+ * academic catalog, entitlement and enrollment readers, never request JSON.
+ * Passing booleans here is not a substitute for RLS or authorization. */
+export type LearningRecommendationScope = {
+  subjectUserId: string;
+  organizationId: string | null;
+  canRecommend: boolean;
+};
+export type LearningCatalogItem = {
+  id: string;
+  source: 'published_course' | 'role_training' | 'detroid_scenario';
+  kind: 'course' | 'practice' | 'scenario';
+  version: number;
+  title: string;
+  competencies: readonly CompetencyKey[];
+  prerequisiteIds: readonly string[];
+  publication: 'published' | 'draft' | 'archived';
+  featureEnabled: boolean;
+  availableFrom: string | null;
+  availableUntil: string | null;
+  /** Resolved for this subject and context by the caller's trusted server. */
+  access: {
+    subjectUserId: string;
+    organizationId: string | null;
+    canView: boolean;
+    canStart: boolean;
+    enrollment: 'eligible' | 'not_required' | 'denied';
+    entitlementActive: boolean;
+  };
+};
+export type AuthorizedLearningCatalog = {
+  subjectUserId: string;
+  organizationId: string | null;
+  revision: string;
+  checkedAt: string;
+  complete: true;
+  items: readonly LearningCatalogItem[];
+  completedItemIds: readonly string[];
+};
+export type LearningReason =
+  | 'selected_goal' | 'reviewed_gap' | 'more_evidence_needed'
+  | 'awaiting_human_review' | 'explore_without_evidence' | 'goal_reinforcement';
+export type LearningRecommendation = {
+  activityId: string;
+  activityKind: LearningCatalogItem['kind'];
+  activitySource: LearningCatalogItem['source'];
+  title: string;
+  publishedVersion: number;
+  competencies: CompetencyKey[];
+  reasonCodes: LearningReason[];
+  evidenceRefs: string[];
+  explanation: {
+    /** Evidence-based/unknown distinctions are carried to translation/UI. */
+    evidenceStatus: 'sufficient' | 'incomplete' | 'pending_review' | 'no_evidence';
+    objectiveTarget: number | null;
+    documentedGap: boolean | null;
+  };
+  provenance: {catalogRevision: string; catalogCheckedAt: string; coverageReadAt: string};
+  requiresUserAction: true;
+  assignsActivity: false;
+  enrollsUser: false;
+  awardsCompetency: false;
+};
+export type LearningRecommendationInput = {
+  scope: LearningRecommendationScope;
+  coverage: ReturnType<typeof diagnoseCompetencyCoverage>;
+  catalog: AuthorizedLearningCatalog;
+  goals: readonly Pick<DevelopmentGoal, 'key' | 'target'>[];
+  limit?: number;
+  now?: Date;
+};
+const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+const stamp = (v: unknown): v is string =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(v) &&
+  Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) === v.slice(0, 19);
+const scopeEquals = (scope: LearningRecommendationScope, userId: string, org: string | null) =>
+  scope.subjectUserId === userId && scope.organizationId === org;
+const snapshotCurrent = (at: string, now: Date) =>
+  stamp(at) && Date.parse(at) <= now.getTime() && now.getTime() - Date.parse(at) <= 120000;
+
+/** Deterministic, no writes. Suggestions are NOT assignments or enrollment.
+ * If either snapshot is unavailable, expired, or cross-context: fail closed. */
+export function recommendLearningActivities(input: LearningRecommendationInput): LearningRecommendation[] {
+  const {scope, coverage, catalog, goals} = input;
+  const now = input.now ?? new Date();
+  const limit = input.limit ?? 5;
+  if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
+      (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
+  if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 10)
+    throw Error('INVALID_RECOMMENDATION_REQUEST');
+  if (!catalog || catalog.complete !== true || !scopeEquals(scope, catalog.subjectUserId, catalog.organizationId) ||
+      !ID.test(catalog.revision || '') || !snapshotCurrent(catalog.checkedAt, now))
+    throw Error('CATALOG_UNAVAILABLE');
+  if (!coverage || !snapshotCurrent(coverage.readAt, now) ||
+      (scope.organizationId === null
+        ? coverage.context?.kind !== 'individual' || coverage.context.id !== null
+        : coverage.context?.kind !== 'organization' || coverage.context.id !== scope.organizationId))
+    throw Error('COVERAGE_UNAVAILABLE');
+  if (!Array.isArray(catalog.items) || !Array.isArray(catalog.completedItemIds) ||
+      !Array.isArray(goals) || !Array.isArray(coverage.competencies)) throw Error('INVALID_RECOMMENDATION_INPUT');
+  const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
+  if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
+      !coverage.competencies.every(row => ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state)))
+    throw Error('INVALID_COVERAGE_SNAPSHOT');
+  const goalByKey = new Map<CompetencyKey, number>();
+  for (const goal of goals) {
+    if (!goal || !coverageByKey.has(goal.key) || goalByKey.has(goal.key) ||
+        !Number.isInteger(goal.target) || goal.target < 1 || goal.target > 4)
+      throw Error('INVALID_LEARNING_GOALS');
+    goalByKey.set(goal.key, goal.target);
+  }
+  const allItems = new Map<string, LearningCatalogItem>();
+  for (const item of catalog.items) {
+    if (!item || !ID.test(item.id) || allItems.has(item.id) ||
+        !Number.isSafeInteger(item.version) || item.version < 1 || !item.title?.trim() ||
+        item.title.length > 200 || !['published_course','role_training','detroid_scenario'].includes(item.source) ||
+        !['course','practice','scenario'].includes(item.kind) ||
+        !['published','draft','archived'].includes(item.publication) ||
+        typeof item.featureEnabled !== 'boolean' ||
+        !Array.isArray(item.competencies) || !item.competencies.length ||
+        new Set(item.competencies).size !== item.competencies.length ||
+        item.competencies.some(key => !coverageByKey.has(key)) ||
+        !Array.isArray(item.prerequisiteIds) || new Set(item.prerequisiteIds).size !== item.prerequisiteIds.length ||
+        item.prerequisiteIds.some(id => !ID.test(id) || id === item.id) ||
+        (item.availableFrom !== null && !stamp(item.availableFrom)) ||
+        (item.availableUntil !== null && !stamp(item.availableUntil)) ||
+        !item.access || !scopeEquals(scope, item.access.subjectUserId, item.access.organizationId) ||
+        typeof item.access.canView !== 'boolean' || typeof item.access.canStart !== 'boolean' ||
+        typeof item.access.entitlementActive !== 'boolean' ||
+        !['eligible','not_required','denied'].includes(item.access.enrollment))
+      throw Error('INVALID_CATALOG_SNAPSHOT');
+    allItems.set(item.id, item);
+  }
+  if (catalog.completedItemIds.some(id => !ID.test(id))) throw Error('INVALID_COMPLETION_SNAPSHOT');
+  const completed = new Set(catalog.completedItemIds);
+  const eligible = [...allItems.values()].filter(item =>
+    item.publication === 'published' && item.featureEnabled &&
+    item.access.canView && item.access.canStart && item.access.entitlementActive &&
+    item.access.enrollment !== 'denied' &&
+    (item.kind === 'course' ? item.access.enrollment === 'eligible' :
+      item.access.enrollment === 'not_required') &&
+    (item.availableFrom === null || Date.parse(item.availableFrom) <= now.getTime()) &&
+    (item.availableUntil === null || Date.parse(item.availableUntil) > now.getTime()) &&
+    !completed.has(item.id) && item.prerequisiteIds.every(id => completed.has(id) && allItems.has(id)));
+
+  const options = eligible.flatMap(item => {
+    const matching = item.competencies.map(key => {
+      const row = coverageByKey.get(key)!;
+      const goalTarget = goalByKey.get(key) ?? null;
+      const gap = row.state === 'sufficient' ? row.belowTargetOnReviewedEvidence : null;
+      const reason: LearningReason = goalTarget !== null ? 'selected_goal'
+        : gap === true ? 'reviewed_gap'
+        : row.state === 'incomplete' ? 'more_evidence_needed'
+        : row.state === 'pending_review' ? 'awaiting_human_review'
+        : row.state === 'no_evidence' ? 'explore_without_evidence'
+        : 'goal_reinforcement';
+      const priority = (goalTarget !== null ? 100 : 0) +
+        (gap === true ? 30 : row.state === 'incomplete' ? 20 :
+          row.state === 'no_evidence' ? 12 : row.state === 'pending_review' ? 3 : -30);
+      return {key, row, goalTarget, gap, reason, priority};
+    }).filter(m => m.priority >= 0).sort((a,b) => b.priority - a.priority ||
+      (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    if (!matching.length) return [];
+    const best = matching[0];
+    const reasonCodes: LearningReason[] = [...new Set(matching.map(m => m.reason))];
+    return [{
+      priority: best.priority, primaryKey: best.key,
+      recommendation: {
+        activityId:item.id, activityKind:item.kind, activitySource:item.source,
+        title:item.title, publishedVersion:item.version,
+        competencies: matching.map(m => m.key),
+        reasonCodes, evidenceRefs:[...new Set(matching.flatMap(m => m.row.sourceRefs))].sort(),
+        explanation: {evidenceStatus:best.row.state, objectiveTarget:best.goalTarget,
+          documentedGap:best.gap},
+        provenance: {catalogRevision:catalog.revision, catalogCheckedAt:catalog.checkedAt,
+          coverageReadAt:coverage.readAt},
+        requiresUserAction:true as const, assignsActivity:false as const,
+        enrollsUser:false as const, awardsCompetency:false as const,
+      },
+    }];
+  }).sort((a,b) => b.priority - a.priority ||
+    (a.recommendation.activityId < b.recommendation.activityId ? -1 :
+      a.recommendation.activityId > b.recommendation.activityId ? 1 : 0));
+
+  // First pass avoids flooding the user with near-identical options for one skill.
+  const chosen = new Set<string>();
+  const selected: typeof options = [];
+  for (const option of options) {
+    if (selected.length === limit) break;
+    if (chosen.has(option.primaryKey)) continue;
+    chosen.add(option.primaryKey); selected.push(option);
+  }
+  for (const option of options) {
+    if (selected.length === limit) break;
+    if (!selected.includes(option)) selected.push(option);
+  }
+  return selected.map(option => option.recommendation);
+}
