@@ -214,3 +214,19 @@ test('F23: last reviewed time after the common read barrier is impossible',()=>{
  f.canonical.competencies.find(r=>r.key==='diagnosis').lastReviewedAt='2027-01-01T00:00:00.000Z';
  assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
 });
+
+test('F24: passport refuses a demonstrated level with missing human-review provenance',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').lastReviewedAt=null;
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+test('F25: passport cannot show a demonstrated skill backed by fewer than three cases',()=>{
+ const f=fixture(),row=f.canonical.competencies.find(r=>r.key==='diagnosis');
+ row.independentCaseCount=2;
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+test('F26: passport rejects a renamed noncanonical competency entry',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').name='Unknown skill';
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
