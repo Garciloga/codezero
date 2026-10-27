@@ -12,6 +12,8 @@ import {competencyProvenanceCopy} from '../../lib/localization/competency-proven
 import CompetencyProvenance from '../components/enterprise/competency-provenance';
 import CompetencyHistory from '../components/enterprise/competency-history';
 import CompetencyTransfer from '../components/enterprise/competency-transfer';
+import CompetencyDetroidExperiences from '../components/enterprise/competency-detroid-experiences';
+import {ownDetroidExperiences} from '../../lib/detroid/server';
 import {relatedPositions} from '../../lib/competency-registry';
 import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
 
@@ -29,6 +31,8 @@ export default async function Passport(){
   const projects=reviewed.filter(e=>e.kind==='project'||e.kind==='capstone').sort((a,b)=>b.observed_at.localeCompare(a.observed_at));
   const uniqueProjects=projects.filter((e,i)=>projects.findIndex(other=>other.independent_key===e.independent_key)===i);
   const supabase=await createServerSupabase();
+  // Optional Detroid practice: a failed read hides the section, never the passport.
+  const experiences=await ownDetroidExperiences(org).catch(()=>null);
   const certificates=await supabase.from('certificates').select('id',{count:'exact',head:true}).eq('user_id',account.user.id);
   return <LocalizedContent><main className="wrap gx-page" data-experience="pasaporte">
     <header className="gx-heading"><p className="gx-eyebrow">TU PASAPORTE PROFESIONAL</p><h1 translate="no">{account.profile?.full_name||'Mi desarrollo'}</h1><p>{program?.title??'Construye tu trayectoria, una evidencia a la vez.'}</p></header>
@@ -39,6 +43,7 @@ export default async function Passport(){
     {training&&<CompetencyProvenance view={training.competencyView} locale={locale} evidencePath="/competencies"/>}
     {training&&<CompetencyHistory view={training.competencyView} locale={locale} timeline={passportTimeline(training.evidence,new Date(training.competencyView.readAt))}
       evolution={passportEvolution(training.evidence,{userId:account.user.id,organizationId:org},training.profile,new Date(training.competencyView.readAt))}/>}
+    {experiences&&<CompetencyDetroidExperiences result={experiences} locale={locale}/>}
     {training&&<CompetencyTransfer locale={locale} related={relatedPositions(training.profile,training.profiles,training.competencyView)}
       titles={Object.fromEntries(Object.entries(ROLE_WORKFLOWS).map(([key,value])=>[key,value.title]))}
       hrefFor={key=>'/role-training/career-map?position='+encodeURIComponent(key)+(org?'&organization_id='+encodeURIComponent(org):'')}/>}
