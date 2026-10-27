@@ -100,8 +100,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         ? coverage.context?.kind !== 'individual' || coverage.context.id !== null
         : coverage.context?.kind !== 'organization' || coverage.context.id !== scope.organizationId))
     throw Error('COVERAGE_UNAVAILABLE');
-  if (!Array.isArray(catalog.items) || !Array.isArray(catalog.completedItemIds) ||
-      !Array.isArray(goals) || !Array.isArray(coverage.competencies)) throw Error('INVALID_RECOMMENDATION_INPUT');
+  if (!Array.isArray(catalog.items) || catalog.items.length > 5000 ||
+      !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
+      !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies)) throw Error('INVALID_RECOMMENDATION_INPUT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
       !coverage.competencies.every(row => ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state)))
@@ -119,6 +120,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         !Number.isSafeInteger(item.version) || item.version < 1 || !item.title?.trim() ||
         item.title.length > 200 || !['published_course','role_training','detroid_scenario'].includes(item.source) ||
         !['course','practice','scenario'].includes(item.kind) ||
+        (item.source === 'published_course' && item.kind !== 'course') ||
+        (item.source === 'role_training' && item.kind !== 'practice') ||
+        (item.source === 'detroid_scenario' && item.kind !== 'scenario') ||
         !['published','draft','archived'].includes(item.publication) ||
         typeof item.featureEnabled !== 'boolean' ||
         !Array.isArray(item.competencies) || !item.competencies.length ||
