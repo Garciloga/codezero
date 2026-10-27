@@ -131,3 +131,21 @@ test('C: one canonical human-reviewed case is incomplete, not failed',()=>{
  assert.equal(row.validatedLevel,null);
  assert.equal(row.belowTargetOnReviewedEvidence,null);
 });
+
+test('C: three automatically assessed guided cases at level 2 are not a human-reviewed gap',()=>{
+ const evidence=[0,1,2].map(i=>({
+  id:'auto-'+i,user_id:'u1',organization_id:null,activity_key:'guided-practice',
+  independent_key:'family-'+i,kind:'deliverable',
+  competency_scores:{planning:2},assistance:'guided',review_source:'auto',
+  observed_at:'2026-10-25T14:00:00.000Z',critical_errors:[],
+ }));
+ const view=canonicalCompetencyView(evidence,SCOPE,null,NOW);
+ const canonicalRow=view.competencies.find(r=>r.key==='planning');
+ assert.equal(canonicalRow.validatedLevel,2); // Legacy matrix output, not human-demonstrated mastery
+ canonicalRow.requiredLevel=4;
+ const coverage=diagnoseCompetencyCoverage(view,[],SCOPE);
+ const row=coverage.competencies.find(r=>r.key==='planning');
+ assert.equal(row.state,'incomplete');
+ assert.equal(row.validatedLevel,2);
+ assert.equal(row.belowTargetOnReviewedEvidence,null);
+});
