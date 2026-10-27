@@ -2389,3 +2389,34 @@ Suites narrativas 01–17 + engine: **PASS** (todas). `npm run typecheck`: **BLO
 dominancia, revisión en dossier, rutas profesionales) + traducción de runtime 23/23 en borrador.
 No se cuenta como completa hasta revisión humana; revisión editorial humana sigue 0/24.
 Detroid global: **27%** sin cambio.
+
+## Bloque 2026-10-27 (4) — finales imposibles: contrato de elegibilidad
+
+**Defecto (auditoría sobre todas las rutas):** en los 23 capítulos candidatos el final se elige
+solo en el último nodo. Una ruta que empieza con el atajo (p. ej. 02 `handoff.announce`) podía
+elegir el cierre «revisado/trazable» con evidencia 24, menor que la mínima de una ruta cuidadosa
+hacia el cierre condicional (25). Es un resultado imposible respecto a la historia del caso.
+
+**Restricción:** `Choice.next` es estático y el motor no admite transiciones condicionadas; el
+Frente 2 no modifica `engine.ts`.
+
+**Solución entregada:** `lib/detroid/scenarios/ending-gates.ts` (SHA `dd0045e4126c75dd2d4156564d27e72aeb2857e9`)
+- `DETROID_ENDING_GATES`: por capítulo, nodo de decisión final, final fuerte, final alternativo,
+  `minEvidence` (mediana de evidencia al llegar al nodo, valores congelados) y opción atajo inicial.
+- `allowedChoiceIds(scenario, state)`: función pura sobre `State` de `replay`; oculta el final
+  fuerte si no hay evidencia suficiente. El final alternativo siempre queda disponible.
+- Separación medida (tasa de acceso al final fuerte, atajo vs cuidadosa): p. ej. 02 0.00 vs 0.71,
+  03 0.04 vs 0.67, 21 0.05 vs 0.66. Cap. 07 no tiene atajo inicial (sus tres aperturas son
+  prioridades legítimas): solo se exige que haya rutas con y sin acceso.
+
+**Suite `batch-18`: 71 PASS** (recorre todas las rutas con `decide` real). Regresión probada:
+con `minEvidence: 0` en cap. 02 falla (`earned 66 denied 0`).
+
+**Integración (Maestro 4 / Frente 1):** para que tenga efecto, `learnerView`/`decide` deben
+filtrar opciones con `allowedChoiceIds` y rechazar en servidor una elección fuera de la lista.
+Alternativa preferible a medio plazo: soporte nativo de transición condicionada en el motor.
+Sin ese cableado, el contrato queda documentado y probado pero **inactivo**.
+
+Suites 01–18 + engine: **PASS**. Typecheck: **BLOCKED** (sin `node_modules`).
+**Editorial: 84%** (se elimina la categoría de «resultado imposible» a nivel de contrato; queda
+pendiente su activación, la revisión lingüística y la revisión editorial humana). Global: **27%**.
