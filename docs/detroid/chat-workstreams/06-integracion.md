@@ -1,5 +1,39 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Tercer bloque de reconciliación — editor, academia, árbol y control de cambios concurrentes
+
+**Corte verificado antes de este commit documental:** `851577b5653cfddf90cebdc680dc008262e1686c`. Respecto al HEAD original de `detroid` (`fd8be3ca651be71040e143ce688a525cc404cf45`), la rama 06 contiene **63 commits y 50 archivos modificados**; el ancestro común sigue siendo dicho HEAD. No hay rutas modificadas de `app/api`, `supabase`, `.github`, `package.json` ni `next.config` entre las diferencias de esta rama.
+
+### Cambios con trazabilidad
+
+- **Frente 3:** se incorporaron `lib/detroid/adaptive-academy.ts`, `lib/detroid/adaptive-learning-pipeline.ts` y `tests/detroid-front3-adaptive-academy.test.mjs`. Las copias se verificaron por igualdad de SHA de blob GitHub con la rama de origen; son módulos puros, **sin conexión a un catálogo/membresía/autorización viva de Academia ni UI**, y no realizan inscripciones, evaluaciones o premios.
+- **Frente 4:** se incorporó la suite `tests/detroid-enterprise-editor.test.mjs` y después `lib/detroid/enterprise/versioning.ts` y `tests/detroid-enterprise-versioning.test.mjs`, desde el corte `d61a78d7b89ac086599852b1a4df55b3dc6621a0`. El versionado define estados, revisión humana separada, hash canónico, idempotencia y auditoría sobre un **contrato** de repositorio transaccional; NO hay implementado adaptador SQL/RLS real. Sin rutas ni publicación conectadas.
+- **Frente 5:** se añadieron `app/components/detroid/experience/decision-tree.tsx` y `decision-tree.module.css`, desde `6b4cb99ebb5877b6b9ec4a1eb947f1061d1f63b3`, además de la proyección y textos incorporados anteriormente. Es una vista presentacional no montada y sin validación de navegador o accesibilidad real.
+- **Arbitraje de conflicto del editor (Frente 4 vs. integración):** la primera protección adicional del integrador bloqueaba extensiones que los tests legítimos de origen esperaban admitir. Se reconciliaron ambas reglas en `0c7921bed5dde3c59644c3b5fba9dcfaf78d6e52`: los nodos originales y las consecuencias/deltas de cada elección existente se conservan; un destino puede desviarse exclusivamente a nodos **nuevos** si **todos** sus caminos regresan al destino originalmente aprobado; los efectos diferidos existentes se preservan como prefijo, permitiendo añadidos nuevos solo cuando el grafo los hace alcanzables. `d9c9cc7d726ce688e9b38f9d799b283434c5bfde` adelantó `validateScenario` a esta protección para conservar los errores nativos `SCENARIO_CYCLE` e `INVALID_CHOICE`.
+- **Regresión del conflicto:** `tests/detroid-enterprise-anchor-integration.test.mjs` contiene **9 escenarios escritos**, seis originales y tres adicionales para extensión mediante un nodo intermedio, rechazo de un desvío evasivo y efecto diferido nuevo. **NOT RUN** en el repositorio real, como la suite original del Frente 4. La regla corregida NO se proclama certificada.
+
+### Pruebas y bloqueos actualizados
+
+| Verificación | Estado | Evidencia y límites |
+| --- | --- | --- |
+| Pruebas de control puro `detroid-workstreams-gate` en copia local | **PASS 6/6** | Ejecutadas en Node.js 22.16.0, 0 fallos. NO es checkout integrado |
+| Rutas de los seis escenarios 02–07 mediante auditoría estructural propia | **PASS estructural 1,704 rutas** | No usa importación/ejecución nativa de motor TypeScript; no atribuir PASS a replay/test de autoría |
+| Integridad SHA de blobs copiados y diferencia del editor documentada | **PASS** | Verificada en GitHub para los archivos incorporados |
+| `tests/detroid-enterprise-editor.test.mjs` más nueve tests propios del editor | **NOT RUN** | Bloquea afirmar que la reconciliación cumple suites nativas |
+| `tests/detroid-enterprise-versioning.test.mjs` | **NOT RUN** | Sólo fixtures; no transacción SQL real |
+| Pruebas del árbol, Academia adaptativa, motor/comparador y suites de integración | **NOT RUN** | Checkout/dependencias completos no disponibles |
+| TypeScript/Next.js build y regresión global | **BLOCKED** | Sin clon ni `node_modules` accesibles; `git ls-remote` falló por DNS en el entorno local |
+| Browser, móvil, a11y, sesiones reales Supabase QA/JWT/RLS y concurrencia en conexiones independientes | **NOT RUN** | No son reemplazables con tests de memoria o estructura |
+
+**Riesgos explícitos:** el contrato del editor/versioning hace presunciones sobre atomicidad del futuro repositorio; no instalar SQL ni exponer flujo corporativo. El resultado del Front 3 consume snapshots que solo serán confiables tras lectura y autorización server-side del catálogo publicado, entitlements y progreso. El árbol necesita remount/limpieza de estado cuando cambien identidad, acceso o intento; no montar sobre proyecciones sin comprobación de sesión vigente.
+
+### Cambios más recientes todavía NO reconciliados
+
+Las conversaciones fuente avanzan concurrentemente. Se revisó el delta después de los cortes incorporados: Frente 1 añadió `lib/detroid/exploration-presentation.ts` y modificó `retrospective.ts` (requiere ejecutar regresión de exploración antes de sustituir módulo activo); Frente 2 inició el capítulo 08 sin una suite validada para ese bloque. Se reservaron para el próximo ciclo: **no se importaron silenciosamente**. El Frente 3 publicó revisiones adicionales después del primer corte, y requieren cotejo del SHA y pruebas nuevas antes de llamarlas integradas.
+
+**Decisión para #262:** NO está listo para convertirse en candidato certificado. Avance base D1–D14 **27%** sin cambio; ampliado **N/D**. El PR principal y producción no se modificaron. Siguientes gates obligatorios: recuperar checkout completo, correr primero `node --test tests/detroid-enterprise-editor.test.mjs tests/detroid-enterprise-anchor-integration.test.mjs tests/detroid-enterprise-versioning.test.mjs`; después todas las suites Detroid, competencias, TypeScript, build, contratos de acceso con JWT/RLS y navegador. Cualquier FAIL detiene conexión de servicio, API, UI o migración.
+
+
 ## Segundo bloque de integración · lotes concurrentes reconciliados
 
 **Corte candidato anterior a esta nota:** `8f05f0ce13d9be06922accd0e6b6a96bb4849d55`. Respecto al SHA base `fd8be3c`, **51 commits y 42 archivos modificados** en rama 06. Los números de archivos/commits descritos más abajo pertenecen al primer corte, no al total vigente.
