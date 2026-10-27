@@ -22,6 +22,12 @@ const array = (v: unknown): v is unknown[] => Array.isArray(v);
 const id = (v: unknown): v is string => typeof v === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(v) && !['__proto__','constructor','prototype'].includes(v);
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v);
 const number = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 1;
+/** Reflect the native evaluation service's acceptance envelope when inspecting stored evidence. */
+const CONTACT = /(?:[^\s@]+@[^\s@]+\.[^\s@]+)|(?:https?:\/\/\S+)|(?:\+?\d[\d\s().-]{7,}\d)/iu;
+const validEvidenceText = (v: unknown): v is string =>
+  typeof v === 'string' && [...v.normalize('NFC').trim()].length >= 20 &&
+  [...v.normalize('NFC').trim()].length <= 3000 &&
+  !/[\p{Cc}\p{Cf}<>]/u.test(v) && !CONTACT.test(v);
 const sortUniq = (a: LineageFailure[]) => [...new Set(a)].sort();
 const finish = (failures: LineageFailure[]): LineageCheck => {
   const unique = sortUniq(failures);
@@ -87,14 +93,15 @@ export function inspectCorporateLineage(input: unknown): LineageCheck {
   for (const submission of evaluation.submissions) {
     if (!record(submission) || !id(submission.participantId) || !seats.has(submission.participantId) ||
         submittedUsers.has(submission.participantId) || !['submitted','needs_changes','reviewed'].includes(String(submission.status)) ||
-        !array(submission.deliverables)) {failures.push('INVALID_SUBMISSIONS'); continue;}
+        !array(submission.deliverables) || submission.deliverables.length < 1 || submission.deliverables.length > 8) {failures.push('INVALID_SUBMISSIONS'); continue;}
     submittedUsers.add(submission.participantId);
     const ownDecisions = new Set<number>();
     for (const [i,decision] of team.decisions.entries()) if (record(decision) && decision.userId === submission.participantId) ownDecisions.add(i+1);
     const deliverableIds = new Set<string>();
     for (const deliverable of submission.deliverables) {
       if (!record(deliverable) || !id(deliverable.id) || deliverableIds.has(deliverable.id) ||
-          !array(deliverable.decisionSequences) ||
+          (typeof deliverable.kind !== 'string' || !['analysis','reflection','action_plan'].includes(deliverable.kind)) || !validEvidenceText(deliverable.body) ||
+          !array(deliverable.decisionSequences) || deliverable.decisionSequences.length > 25 ||
           deliverable.decisionSequences.some(sequence => !number(sequence) || !ownDecisions.has(sequence)) ||
           new Set(deliverable.decisionSequences).size !== deliverable.decisionSequences.length) {
         failures.push('INVALID_SUBMISSIONS'); continue;
