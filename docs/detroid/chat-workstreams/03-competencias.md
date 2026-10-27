@@ -205,3 +205,26 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 - No asignar porcentaje nuevo de progreso Detroid: base 27%; alcance ampliado N/D.
 
 **Comando focal de verificación al obtener un checkout:** `node --experimental-strip-types --test tests/detroid-front3-competencies.test.mjs tests/detroid-front3-recommendations.test.mjs tests/detroid-front3-adaptive-academy.test.mjs tests/detroid-front3-adaptive-pipeline.test.mjs tests/detroid-front3-passport.test.mjs tests/detroid-front3-competency-twin.test.mjs tests/detroid-front3-competency-twin-cohort.test.mjs`. Luego `npm run typecheck`; después build y pruebas de autorización/tenancy bajo QA.
+
+
+## Revisión adicional de integridad y preparación de QA
+
+**Diagnóstico del entorno de ejecución:** Node v22.16.0 y `--experimental-strip-types` están disponibles, pero en el contenedor de esta conversación no existe el checkout privado `Garciloga/codezero`; `git ls-remote` devuelve `Could not resolve host: github.com`. El conector de GitHub sí permite lectura y edición puntual, pero no aporta al shell una copia ejecutable del repositorio. **No se registran falsos PASS de pruebas Node ni de TypeScript**.
+
+**Correcciones extra de esta revisión:**
+- Gemelo personal (G): cada paso autorizado debe tener el mismo reloj de cobertura/catálogo/historial que la proyección privada del Pasaporte. Rechazar datos frescos pero desalineados. Dos tests nuevos G21–G22; G personal **22 casos**.
+- Pasaporte (F): `evidenceCount` coincide con las referencias canónicas; el número de casos independientes nunca supera el total de evidencias, y `lastReviewedAt` no puede ser posterior al corte. Tres pruebas F21–F23; F **23 casos**.
+- Se mantiene la separación entre autorización real del servidor y funciones puras: `canRead`, `canRecommend`, `canInspectOwnDevelopment` y los flags `complete` son afirmaciones del lector de confianza, nunca permisos efectivos por sí mismos.
+
+**Inventario auditado de test files:** A–C 13; D 19; E 27; D/E 5; F 23; G personal 22; G cohortes 16 = **125 casos escritos**. En este entorno: **Node NOT RUN**, **TypeScript NOT RUN**, **Next build NOT RUN**, **QA sesiones/RLS NOT RUN**.
+
+**Puertas de integración para el Frente 6, por prioridad:**
+1. P0: usar un checkout completo aislado de la rama del Frente 3, ejecutar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs` y corregir los casos FAIL reales antes de cherry-pick; el asterisco no debe expandirse a tests de otros frentes no disponibles.
+2. P0: ejecutar `npm run typecheck`; validar contratos importados contra `competency-matrix`, `competency-view`, `development-plan`, Academia y Pasaporte originales.
+3. P0: establecer barrera coherente de snapshot desde servidor y comprobar RLS/membresía/roles por usuario/empresa en cada lector. Misma hora no prueba snapshot atómico; no inventar timestamps.
+4. P0: denegar exposición de gemelo organizacional sin política real contra diferencias de consultas superpuestas y verificación de tamaño/composición de cohorte.
+5. P1: conectar F con `/pasaporte` y E con Academia solo cuando se cumplan los prerrequisitos. No publicar justificaciones privadas ni sumar decisiones Detroid directamente a niveles validados.
+6. P1: regresión web y Android; verificar layout, latencias y coherencia entre las mismas lecturas.
+7. P1: `npm run build` y E2E en QA. Sin despliegue, merge o activación por este frente.
+
+**Corte de validación:** solo `GitHub READBACK/BRANCH ISOLATION: PASS`. El avance global Detroid permanece **27% (base documentada), alcance ampliado N/D**, sin aumento por commits ni pruebas no ejecutadas.
