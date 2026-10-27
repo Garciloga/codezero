@@ -40,3 +40,12 @@ No ejecutado: Supabase remoto, Auth/JWT real, advisors, Chromium/E2E, Android. P
 
 - **C2:** las lecturas de cada página (≤10) se hacen en paralelo; cada una sigue verificando el perfil vivo. Máximo 5 páginas por render.
 - **C1 · límite conocido:** la idempotencia compara con el `request_id` vigente de la fila. Si una petición antigua se reintenta *después* de que otra más nueva sobrescribió el control, se reaplica (último en escribir gana). Impacto bajo (solo preferencias propias de visualización) y el cliente no reintenta, pero F2 debería añadir una bitácora de `request_id` procesados si adopta la tabla.
+
+## C5 · Conjunto autorizado para la cobertura de equipo (autorizado 27 oct 2026)
+
+- `supabase/local_qa_drafts/training_coverage_targets.DRAFT.sql`: `public.training_coverage_targets(p_org)` (`security definer`, `search_path=''`, identidad `auth.uid()`) devuelve solo ids de `codezero_private.organization_access` para el viewer en esa organización — la misma autoridad que `training_history_read` y `team_members_read` — con guardas de contexto vivo: perfil activo, membresía activa de viewer **y** target, organización activa.
+- `lib/competency-coverage-server.ts`: `viewerTeamCoverage(org, filters, dates)` obtiene el conjunto con esa función y llama a `readTeamCoverageSeries` (lectura RLS, supresión mínima y complementaria, sin filas por persona). Flag `GARCILOGA_TEAM_COVERAGE=1`, apagado por defecto. **Sin página cableada** (las vistas `/teams/*` no son de F4; propuesta de integración en F4 §10).
+- **Decisión:** no se creó RPC agregada con conteos (punto 3 de C5): reimplementaría la regla canónica en SQL. F4 calcula sobre la evidencia que RLS autoriza.
+- **Pruebas (PGlite):** `tests/f2-c5-coverage-targets.test.mjs` 4/4 PASS — paridad exacta con `training_history_read`, sin fuga desde otra organización, miembros sin filas de acceso y anónimos vacíos, target retirado excluido, viewer/perfil/organización inactivos ⇒ vacío, flag apagado por defecto.
+- **Global:** `npm run build` PASS (225/225); `npm test` sin fallos nuevos (mismos 4 preexistentes de `detroid`).
+- **Para adoptar (F2):** migrar la función en sandbox, advisors, activar el flag solo en sandbox y cablear la sección en la vista empresarial elegida.
