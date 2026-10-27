@@ -31,7 +31,8 @@ test('corporate view uses only gated aggregate and cannot mount personal decisio
   assert.ok(lastStart>corporateStart);
   const segment=source.slice(lastStart);
   assert.match(segment,/<DetroidEnterpriseDashboard/);
-  assert.match(segment,/view=\{safe\.enterprise\}/);
+  assert.match(segment,/view=\{publicEnterprise\}/);
+  assert.doesNotMatch(segment,/view=\{safe\.enterprise\}/);
   assert.doesNotMatch(segment,/<DetroidDecisionTree|<SavedAttemptComparison|<DetroidExperienceCenter/);
 });
 test('existing center, comparison, competencies and enterprise readers are reused',()=>{
