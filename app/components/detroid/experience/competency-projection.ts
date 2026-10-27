@@ -59,8 +59,8 @@ export function coverageCounts(rows: readonly Pick<CompetencyRow,'coverageState'
   },{sufficient:0,pending_review:0,insufficient:0});
 }
 
-export function competencyPage(
-  rows: readonly CompetencyRow[],
+export function competencyPage<R extends Pick<CompetencyRow,'key' | 'name' | 'coverageState'>>(
+  rows: readonly R[],
   query: string, filter: CompetencyFilter, requestedPage: number,
 ) {
   const q = query.trim().toLocaleLowerCase().slice(0,120);
