@@ -123,6 +123,9 @@ export function validateEditorContent(input: ScenarioEditorInput, approved: Appr
       return {id: node.id, title: text(node.title, 1600), terminal: node.terminal === true, choices};
     }),
   };
+  // Retain the shared engine's native invalid-transition/cycle errors before
+  // applying the stricter cross-front causal template rules.
+  validateScenario(scenario); // existing deterministic Detroid graph validator
   // Reconcile approved template anchors with permitted editorial extensions.
   // An approved choice keeps its metrics and delayed rule prefix. Its target
   // may be rerouted only through NEW intermediate nodes, and every resulting
@@ -157,7 +160,6 @@ export function validateEditorContent(input: ScenarioEditorInput, approved: Appr
         effect.at !== actual[index]?.at || !sameDelta(effect.delta,actual[index].delta))) invalid();
     }
   }
-  validateScenario(scenario); // existing deterministic Detroid graph validator
   // A later effect cannot target a sibling branch or an already-passed node.
   const nodes = new Map(scenario.nodes.map(node => [node.id, node]));
   for (const node of scenario.nodes) for (const choice of node.choices) {
