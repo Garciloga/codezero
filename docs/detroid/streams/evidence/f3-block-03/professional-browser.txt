@@ -1,0 +1,5 @@
+(node:7148) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/detroid/competency-view.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"status":"PASS","checks":690,"locales":["es","en","pt","fr"],"viewports":[320,360,390,412,480,960,1440],"themes":["light","dark"],"fixture":"DEVELOPMENT; existing canonical projection generated in Node; no API","artifacts":"/tmp/detroid-professional-qa-TE8JAU"}

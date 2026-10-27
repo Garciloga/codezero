@@ -250,3 +250,119 @@ No se modifica el 27% histórico del alcance base global del PR.
 Siguiente entrega: integrar el panel profesional cuando el Frente 2 publique su
 proyección autorizada con procedencia del Frente 4; mientras tanto, verificar
 accesibilidad manual y WebView con el integrador. No se afirma paridad nativa.
+
+## Bloque 3 · Propuesta desacoplada de panel profesional · 2026-10-27
+
+Base del bloque: `51e0453`, rama exclusiva del Frente 3. PR #262 consultado de
+nuevo: HEAD `fd8be3c`, OPEN/DRAFT, sin nuevo endpoint validado de comparación o
+panel profesional. Este bloque entrega una **propuesta visual con fixtures**;
+no activa un panel profesional en `/detroid` ni cambia páginas corporativas.
+
+### Componentes y reutilización
+
+Nuevo `app/components/detroid-professional-panel.tsx`, con CSS y etiquetas propias
+ES/EN/PT/FR en `lib/localization/detroid-professional.ts`. Reutiliza sin modificar:
+
+- `enterprise/competency-provenance.tsx`: niveles, señal provisional, cobertura,
+  referencias, última revisión, contexto, versión del perfil y fecha de lectura.
+- `detroid-review-summary.tsx`: recibo académico y aviso de que una revisión
+  registrada no equivale por sí sola a aprobación, competencia o certificado.
+- `detroid-practice-actions.tsx`: recomendaciones, decisión de origen, objetivo
+  y criterio proporcionados por el servicio existente.
+
+No se duplican pantallas, lectores, nombres de competencias, reglas de selección,
+rúbricas, niveles, progreso ni cálculos de brechas. La información insuficiente
+se presenta como tal; no se resta un nivel esperado para inventar una brecha.
+
+El panel recibe tipos existentes: retorno de `canonicalCompetencyView`,
+`AcademicEvidenceReceipt` y `DebriefView`. La unión `ProfessionalPanelState` es
+un modelo de presentación de React, **no una API alternativa ni un contrato de
+servidor nuevo**. No hace peticiones ni conserva snapshots en estado local.
+
+### Estados y cambio de contexto
+
+- Loading: consulta en curso con `aria-busy` y anuncio de estado.
+- Empty: lectura profesional ausente; nunca se presenta como nivel cero.
+- Error: consulta fallida; reintento delegado mediante callback al host.
+- Forbidden: retira procedencia, recibo y recomendaciones anteriores.
+- Ready: presenta exclusivamente las proyecciones suministradas por el host.
+- Recibo desconocido: no se supone revisión pendiente o aprobada.
+- Recomendaciones no disponibles y lista vacía: mensajes diferentes; ninguna
+  de las dos acredita dominio o ausencia de necesidades de formación.
+
+Al cambiar contexto o fecha de la vista canónica se desmontan sus disclosures
+para no conservar abiertos los detalles anteriores. En las pruebas el host pasa
+primero estados sin datos y después un snapshot distinto; se comprueba retirada
+de referencias anteriores. Esto **no acredita** aislamiento multiempresa,
+revocación de membresías o autorización real en el servidor.
+
+### Conectado frente a desarrollo
+
+Los tres componentes reutilizados ya están conectados en sus flujos anteriores;
+**la nueva composición no está montada en producto**. Los fixtures se generan
+en Node mediante las funciones canónicas/de servicio existentes; no se calculan
+niveles en el navegador. La vista previa muestra un aviso destacado, traducido,
+de que los niveles, fuentes y revisiones son ficticios.
+
+`mode='development'` conserva ese aviso, utiliza referencias locales de fixture
+y desactiva la exploración de prácticas. No abre evidencias privadas reales.
+`mode='authorized'` es una declaración del integrador, no una comprobación de
+permisos: exige que el host ya haya autorizado cada lectura y emparejado vista,
+recibo y debrief del mismo usuario/contexto. Sin callback, las prácticas siguen
+desactivadas. No hay ninguna ruta que active este modo en este bloque.
+
+El integrador deberá retirar el snapshot en cuanto cambie sesión/organización,
+cancelar las peticiones anteriores y entregar datos coherentes de la proyección
+publicada por F2/F4. No se invoca un segundo lector canónico para lograrlo.
+El contrato final de servicio permanece separado de las props del componente.
+
+### Escritorio y Android
+
+Desde 960 px se muestra procedencia a la izquierda y revisión/prácticas apiladas
+a la derecha, evitando la gran zona vacía observada en la primera captura.
+En móvil se apilan las secciones; los disclosures y las referencias conservan
+nombres accesibles, objetivos táctiles de 44 px y teclado. No se añaden gestos
+ni navegación al shell nativo.
+
+Se respetan tema claro/oscuro y movimiento reducido. Las pruebas de contraste
+cubren colores computados de párrafos y enlaces sobre el fondo sólido del panel
+en los fixtures probados (mínimo 4,5:1). No cubren toda personalización, capas
+translúcidas, controles desactivados ni equivalen a una auditoría WCAG completa.
+
+### QA real del bloque 3
+
+| Comando | Resultado | Límite |
+| --- | --- | --- |
+| `npm run typecheck` | PASS, salida 0 | Proyecto completo con el componente nuevo. |
+| `node scripts/detroid-professional-browser-qa.mjs` | **690 comprobaciones Chromium PASS** | Fixtures, siete anchos, cuatro idiomas y ambos temas. |
+| `git diff --check` | PASS | Sin cambios fuera del ámbito F3. |
+| Suite Detroid anterior | No repetida en este bloque | Los 132 PASS del bloque 2 son históricos; no se reasignan. |
+| Build, Auth/RLS remoto, Android físico y lector de pantalla humano | NOT RUN | No hay despliegue ni APK. |
+
+Chromium comprueba identidad de valores/referencias canónicas, desconocido sin
+0/4, revisión recibida, exploración desactivada, teclado, objetivos táctiles,
+overflow, estados, reintento delegado, retirada de datos al perder acceso y
+reseteo de disclosures al cambiar contexto. También comprueba que el bundle
+no incluye la función canónica de cálculo, rúbricas o registro narrativo futuro.
+
+La primera matriz completó 634 comprobaciones; se revisaron capturas y después
+se repitió la matriz con la distribución corregida y contraste, obteniendo 690.
+No se suman ambas ejecuciones como comprobaciones distintas del resultado final.
+
+Evidencia: [escritorio](evidence/f3-block-03/professional-desktop.png),
+[móvil oscuro](evidence/f3-block-03/professional-mobile.png),
+[log Chromium](evidence/f3-block-03/professional-browser.txt) y
+[log TypeScript](evidence/f3-block-03/typecheck.txt).
+Todas las capturas corresponden a datos de desarrollo explícitos.
+
+### Avance vigente y siguiente entrega
+
+Frente 3: **20% estimado del alcance solicitado**, estimación de planificación
+que incluye esta propuesta visual probada, aún sin integración de servicio.
+No significa 20% desplegado ni modifica la estimación global del PR.
+
+Siguiente entrega: conectar este panel solo cuando F2 publique el contrato
+estable y F4 confirme su procedencia/autorización y contexto. Comparación de
+intentos guardados, etapas completas, plan persistente y validación física
+Android siguen pendientes. Hasta entonces, el componente queda disponible para
+revisión del integrador, sin modificar sus páginas o su shell.
