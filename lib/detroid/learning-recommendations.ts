@@ -1,4 +1,4 @@
-import type {CompetencyKey} from '../competency-matrix.ts';
+import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {DevelopmentGoal} from '../development-plan.ts';
 import type {diagnoseCompetencyCoverage} from './competency-coverage.ts';
 
@@ -113,14 +113,15 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
       !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies) ||
       !Array.isArray(priorityActivityIds) || priorityActivityIds.length > 5000 ||
-      priorityActivityIds.some(id => !ID.test(id)) ||
+      priorityActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
       new Set(priorityActivityIds).size !== priorityActivityIds.length ||
       !Array.isArray(deferredActivityIds) || deferredActivityIds.length > 5000 ||
-      deferredActivityIds.some(id => !ID.test(id)) ||
+      deferredActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
       new Set(deferredActivityIds).size !== deferredActivityIds.length ||
       priorityActivityIds.some(id => deferredActivityIds.includes(id)))
     throw Error('INVALID_RECOMMENDATION_INPUT');
   if (coverage.competencies.some(row => !row || typeof row.key !== 'string' ||
+      !Object.hasOwn(COMPETENCIES,row.key) ||
       !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
@@ -135,8 +136,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   }
   const allItems = new Map<string, LearningCatalogItem>();
   for (const item of catalog.items) {
-    if (!item || !ID.test(item.id) || allItems.has(item.id) ||
-        !Number.isSafeInteger(item.version) || item.version < 1 || !item.title?.trim() ||
+    if (!item || typeof item.id !== 'string' || !ID.test(item.id) || allItems.has(item.id) ||
+        !Number.isSafeInteger(item.version) || item.version < 1 ||
+        typeof item.title !== 'string' || !item.title.trim() ||
         item.title.length > 200 || !['published_course','role_training','detroid_scenario'].includes(item.source) ||
         !['course','practice','scenario'].includes(item.kind) ||
         (item.source === 'published_course' && item.kind !== 'course') ||
