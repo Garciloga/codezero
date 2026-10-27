@@ -4,6 +4,18 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Actor,Attempt} from './attempt-service';
 import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
 import {validAcademicReceipt} from './academic-receipt.ts';
+import {validAcademicLifecycle,type AcademicLifecycle} from './academic-lifecycle.ts';
+
+export function supabaseAcademicLifecycleReader(client:Pick<SupabaseClient,'rpc'>){
+ return async(actor:Actor,attempt:Attempt):Promise<AcademicLifecycle>=>{
+  if(!actor.active||actor.id!==attempt.ownerId||attempt.organizationId!==null)throw Error('FORBIDDEN');
+  const {data,error}=await client.rpc('read_detroid_academic_lifecycle',{p_actor:actor.id,p_attempt:attempt.id});
+  if(error)throw Error(error.code==='42501'?'FORBIDDEN':error.message?.includes('NOT_FOUND')?'NOT_FOUND':'ACADEMIC_SUBMISSION_UNAVAILABLE');
+  if(!validAcademicLifecycle(data,attempt.id))throw Error('INVALID_ACADEMIC_LIFECYCLE');
+  if(data.revision!==attempt.revision)throw Error('REVISION_CONFLICT');
+  return data;
+ };
+}
 
 /** Private RPC, after server replay. SQL locks and rechecks live profile,
  * ownership, revision and catalog; delegates submission/review to Academia. */

@@ -2,6 +2,7 @@ import 'server-only';
 import {presentPracticeActions} from './practice-actions.ts';
 import type {Locale} from '../localization/shared';
 import type {Journey,JourneyNode,debrief,explore} from './retrospective';
+import type {compareSavedAttempts} from './saved-comparison';
 /** Narrative translations stay on the server. Shipping this registry to a client
  * would reveal scenes the participant has not reached. */
 const translations={
@@ -23,7 +24,7 @@ function textFor(scenario:string,version:number,locale:Exclude<Locale,'es'>){
  const texts=translations[locale],title=(id:string)=>{const value=(texts.titles as Record<string,string>)[id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
  const choice=(node:string,id:string)=>{const value=(texts.choices as Record<string,string>)[node+'.'+id];if(!value)throw Error('SCENARIO_UNAVAILABLE');return value;};
  const node=(value:JourneyNode):JourneyNode=>({...value,title:title(value.id),decision:value.decision?{...value.decision,label:choice(value.id,value.decision.choice)}:null});
- return {node,choice};
+ return {node,choice,title};
 }
 export function presentJourney<T extends Journey>(path:T,locale:Locale):T{
  if(locale==='es')return structuredClone(path);
@@ -37,4 +38,13 @@ export function presentDebrief<T extends ReturnType<typeof debrief>>(data:T,loca
 }
 export function presentExploration<T extends ReturnType<typeof explore>>(data:T,locale:Locale):T{
  return {...data,journey:presentJourney(data.journey,locale)};
+}
+/** Only the authorized, completed pair reaches this presentation boundary. */
+export function presentComparison<T extends ReturnType<typeof compareSavedAttempts>>(data:T,locale:Locale):T{
+ if(locale==='es')return structuredClone(data);
+ const texts=textFor(data.scenario,data.version,locale);
+ return {...data,decisions:data.decisions.map(row=>({...row,title:texts.title(row.node),
+  left:row.left?{...row.left,label:texts.choice(row.node,row.left.choice)}:null,
+  right:row.right?{...row.right,label:texts.choice(row.node,row.right.choice)}:null,
+ }))};
 }

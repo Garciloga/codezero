@@ -3,7 +3,7 @@
 Fecha: 2026-10-26 UTC. Rama exclusiva: `work/detroid-262-backend`.
 Cierre del bloque: 2026-10-27 UTC, sin ampliar autorización operativa sobre QA.
 Base de trabajo: PR #262, `fd8be3ca651be71040e143ce688a525cc404cf45`.
-Estado: implementación revisable; instalación QA, certificación Auth y conexión del comparador pendientes. No apto para activación.
+Estado vigente: comparación v1 conectada en backend sandbox y lectores aditivos preparados/probados localmente; instalación QA y certificación Auth pendientes. No apto para activación. El bloque 2 al final actualiza los bloqueadores del bloque 1.
 
 ## Reconciliación verificada
 
@@ -74,7 +74,7 @@ Errores existentes: 400 para entrada inválida; 401 sin sesión; 403 denegación
 
 Estados cliente mínimos: loading sin datos del contexto anterior; ready; empty; unauthenticated; forbidden/not_found; revision_conflict con recarga; unavailable con reintento de la misma operación. Separar permiso de lectura, decisión, configuración y revisión humana. Un 503 no autoriza fallback local con persistencia fingida.
 
-### Comparación privada · preparada, sin endpoint
+### Comparación privada · contrato inicial (actualizado en bloque 2)
 
 `private-comparison.ts` entrega `ComparisonSelection`, decoder estricto y servicio por inyección. Entrada exacta:
 
@@ -86,7 +86,7 @@ Estados cliente mínimos: loading sin datos del contexto anterior; ready; empty;
 
 Salida de F1 preservada: `kind:'saved_attempt_comparison'`, scenario/version, left/right con revisiones, basis, decisiones alineadas, diferencias de métricas simuladas y ayuda declarada. `requiresReview:true`, `grantsIndependentEvidence:false`. No hay ganador ni nivel de competencia. Errores preparados: INVALID_COMPARISON, NOT_FOUND, REVISION_CONFLICT, COMPARISON_VERSION_MISMATCH, ATTEMPT_NOT_FINISHED, FORBIDDEN, SCENARIO_UNAVAILABLE/COMPARISON_UNAVAILABLE.
 
-**Dependencia F1:** sus pruebas locales pasan, pero no se recibió aceptación del frente propietario. No se conecta API/UI ni se suministra un comparador por defecto. F3 podrá consumir una extensión aditiva una vez acordadas validación, política y presentación/localización. Los errores nuevos deberán mapearse explícitamente en HTTP cuando se conecte; hoy no se publica esa lectura.
+**Dependencia F1 al cierre del bloque 1:** entonces no se había recibido su aceptación. El bloque 2 verifica su documento publicado y conecta únicamente la comparación v1 existente; la UI sigue siendo propiedad de F3. No se incorporan unilateralmente los cambios nuevos de F1.
 
 ### Evidencia y revisión humana
 
@@ -148,3 +148,68 @@ Resultados finales de pruebas:
 - `git diff --check`: PASS. Workflows intactos; no se ejecutó npm test global ni navegador/QA Auth remoto.
 
 Reproducción de la prueba PostgreSQL: usar un contenedor desechable **vacío**, sin datos existentes, sin puertos publicados, sin volúmenes persistentes y con `--network none`. Ejecutar `DETROID_F2_POSTGRES_CONTAINER=detroid-f2-<nombre> node --test --test-isolation=none tests/detroid-f2-postgres-concurrency.test.mjs`. El test crea fixtures/roles y no es reejecutable sobre un contenedor ya utilizado. El contenedor debe eliminarse con su volumen al terminar. Imagen utilizada `postgres:17`, digest `sha256:b8faeff7712663c2773a190181e1246e37e364b887611c04658c28b44e2408fe`.
+
+## Bloque 2 · comparación y lecturas académicas · 27 octubre
+
+### Reconciliación y coordinación
+
+Se refrescaron refs sin merge. Main permanece en `f180d12e`; #262/detroid sigue en `fd8be3c`. Se leyeron los documentos publicados de los otros frentes, sin incorporar archivos de sus ramas:
+
+| Frente | HEAD observado | Handoff recibido y límite |
+| --- | --- | --- |
+| F1 | `fa68d7e7378ee688a58cc0b1f813828888665de4` | Comparador puro validado: ocho pruebas originales, suite ampliada, typecheck/build. El adaptador profesional y v2/v3 necesitan persistir F1Action; no se registran ni publican desde F2. |
+| F3 | `51e0453e59f7dc2a5d42658c2800c6097f0c0995` | Pide comparación privada y proyecciones autorizadas. No se modifica su UI, client.ts ni scripts/capturas. |
+| F4 | `3ca7f09bc93c31ca54ab464791aba12742091dbd` | Pide lector autorizado de experiencias Detroid, controles durables y datos de equipo. Se entrega aquí el lector personal; los otros contratos siguen pendientes. |
+
+F1 valida la API pura que ya existía en el corte base y mantiene su firma. Se conecta **esa implementación v1 existente**, sin cherry-pick de su rama ni importación de sus dimensiones nuevas, recursos, F1Action o escenarios candidatos. La consolidación futura deberá validar su extensión aditiva contra la misma presentación; no se afirma que esté integrada hoy.
+
+### Lectura privada de comparación para F3
+
+Ruta existente, extensión aditiva del GET sandbox:
+
+```text
+/api/detroid?view=comparison&left=intento-a&right=intento-b&leftRevision=3&rightRevision=4&locale=es
+```
+
+Todos los parámetros tienen cardinalidad máxima uno; IDs y revisiones son obligatorios, las revisiones usan representación decimal canónica no negativa dentro de entero seguro y los intentos deben ser distintos. `locale` es opcional, ES por defecto; acepta EN/PT/FR. Se rechazan métricas, eventos, políticas, actor, organización y cualquier parámetro adicional. Las revisiones pueden diferir por rename; no representan cronología ni cantidad de decisiones.
+
+Sesión verificada y activa en SQL, propiedad personal de ambos y par consistente mediante dispatcher; revisiones exactas; escenario/versión idénticos; política del servidor limitada al capítulo v1; finalización comprobada por el comparador F1. No se recibe definición/rúbrica del cliente ni se implementa otro comparador. Límite privado de 30 consultas/600 s por actor. Narrativa y opciones se localizan en servidor; las justificaciones humanas conservan su texto original. La respuesta mantiene el formato de F1 v1 y `requiresReview:true`, `grantsIndependentEvidence:false`.
+
+Errores nuevos mapeados: INVALID_COMPARISON→400; COMPARISON_VERSION_MISMATCH→409; revisión obsoleta/no finalizado→409; par ajeno/inexistente→404; revocación→403; dependencia ausente→503 saneado. Todas las respuestas usan los encabezados privados. No se modifica ninguna bandera ni se despliega/activa el endpoint: el gate sandbox existente y la instalación autorizada del dispatcher siguen siendo requisitos operativos.
+
+### Lifecycle académico sin concesiones implícitas
+
+`GET /api/detroid?view=lifecycle&id=intento-a` añade una lectura de hechos, también privada. Devuelve `{id,revision,practice:'in_progress'|'finished',lifecycle}`. `AcademicLifecycle` separa:
+
+- delivery: `not_submitted | submitted`;
+- review: `not_requested | pending | completed`;
+- correction: `none | recorded | unknown`;
+- validation: siempre `canonical_read_required`; no concede nivel ni confirma evidencia validada.
+
+Incluye identidad de entrega y revisión fuente; último registro humano con fecha, rúbrica y `reevaluationOf`, sin identidad del revisor, puntuaciones, borrador o feedback. `read_detroid_academic_lifecycle` resume revisión e historial en una sola sentencia/snapshot; la revisión del intento debe coincidir con la cargada por el servicio o falla con REVISION_CONFLICT. El enlace de entrega se lee sin solicitar privilegio UPDATE: es append-only para service_role y el intento ya está bloqueado.
+
+**Hallazgo confirmado en QA por lectura de definición:** `review_training_practice_direct` valida `p_expected` contra el último registro, pero inserta `reevaluation_of = s.reevaluation_of`, no `p_expected`. Por tanto, la columna no conserva por sí sola la cadena de correcciones humanas dentro de la misma entrega. Este bloque no reescribe historia ni cambia esa RPC instalada. La lectura nueva solo marca `recorded` ante un vínculo explícito entre revisiones humanas de la misma entrega/usuario/actividad/contexto; múltiples filas sin ese vínculo devuelven `unknown`. Una nueva revisión aislada no significa competencia validada.
+
+SQL nuevo exclusivamente revisable: `detroid_academic_lifecycle.DRAFT.sql`. El dispatcher DRAFT añade una operación de lista cerrada para llamarlo. Antes de cualquier instalación autorizada, conciliar ambos archivos con las funciones instaladas y crear el lector antes de habilitar su llamada. No ejecutar los DRAFT históricos ni usar db push. Queda pendiente acordar una extensión transaccional e idempotente de revisión que registre el vínculo de corrección sin reinterpretar datos históricos.
+
+### Lector solicitado por F4
+
+`personalDetroidEvidencePage(before?: string|null)` en `personal-evidence-reader.ts` resuelve exclusivamente la sesión/contexto personal actual. No acepta usuario destino ni organización. Devuelve contrato v1 `{context,entries:[{proposal,receipt}],nextCursor,grantsValidatedCompetency:false,grantsCertificate:false}` o null sin sesión/gate. Usa el índice privado paginado existente, selecciona solo intentos terminados y disponibles, exige la revisión seleccionada y excluye los entregables ya revisados, que pertenecen al lector canónico.
+
+Las propuestas conservan el `independentKey` editorial del caso: repetir no añade diversidad. Conservan `observedAt:null` y niveles null. Revalida acceso al terminar; una revocación o fallo intermedio invalida la página completa, no se disfraza como ausencia de evidencia. Una página sin propuestas conserva su nextCursor para que no se pierdan intentos terminados anteriores. Lectura acotada a una página; **no es snapshot transaccional de todos los intentos/revisiones** ni una métrica de toda la campaña. F4 debe paginar/deduplicar sus familias con su función canónica y no presentar una página como inventario total.
+
+No se conecta `/pasaporte`, `/competencies`, la cobertura de equipo ni las recomendaciones desde F2. El módulo es server-only; no introduce endpoint de exportación ni persistencia paralela.
+
+### Validación, riesgos y condiciones de integración del bloque 2
+
+Las pruebas nuevas cubren HTTP→servicio→dispatcher→PostgreSQL simulado para comparación localizada, revisiones obsoletas, propiedad, parámetros cerrados y revocación; lifecycle antes/después de envío/revisión/corrección no enlazada; ACL del lector; lector F4 con repetición de familia, revisión humana, revocación antes de retorno, página vacía con cursor y conflicto concurrente. Un primer ensayo de lifecycle falló porque FOR SHARE sobre el enlace requería UPDATE; se retiró ese bloqueo innecesario y el ensayo pasó sin ampliar grants. No se tocó QA.
+
+Resultados finales del bloque 2:
+
+- Suite Detroid completa: **145 PASS, 0 FAIL, 1 SKIP**, 146 casos descubiertos; el SKIP es PostgreSQL independiente optativo. Comando: `node --test --test-isolation=none --test-reporter=tap tests/detroid-*.test.mjs`. No sumar repeticiones de pruebas focales como casos nuevos.
+- `npm run typecheck`: PASS, salida 0.
+- `GARCILOGA_BUILD_CPUS=2 npm run build`: PASS, incluido prebuild, TypeScript y **225/225** páginas estáticas.
+- `git diff --check`: PASS.
+- PostgreSQL independiente: conserva evidencia del bloque 1; no se repitió en bloque 2. Nuevos lectores SQL probados con PGlite/identidad simulada, no con Auth/JWT/RLS reales. Sin navegador, migración QA, activación ni despliegue.
+
+Avance técnico vigente estimado F2: **65%**. Comparación v1 conectada localmente, lifecycle y lector de procedencia entregados. Permanecen: instalación QA explícitamente autorizada, Auth/JWT/RLS reales, cadena durable/idempotente de correcciones, contrato de acciones F1, controles durables de recomendaciones, laboratorio y permisos corporativos completos. La disponibilidad del comparador ya no depende de una prueba NOT RUN, pero su activación sigue bloqueada por el gate operativo. Sin integración unilateral, merge, despliegue, flags, Stripe o APK.

@@ -9,7 +9,7 @@ export function detroidSessionIdentity(actorId:string,claims:Record<string,unkno
  return {actorId,sessionId:claims.session_id};
 }
 
-const operations=new Set(['detroid_attempt_store','list_detroid_attempts','submit_detroid_case_evidence','read_detroid_case_evidence','read_detroid_case_feedback','read_detroid_comparison_pair']);
+const operations=new Set(['detroid_attempt_store','list_detroid_attempts','submit_detroid_case_evidence','read_detroid_case_evidence','read_detroid_case_feedback','read_detroid_comparison_pair','read_detroid_academic_lifecycle']);
 /** Every operation rechecks the concrete Auth session inside the same SQL
  * transaction as its read/write. Missing dispatcher fails closed; no fallback. */
 export function sessionBoundDetroidClient(client:Pick<SupabaseClient,'rpc'>,identity:{actorId:string;sessionId:string}):Pick<SupabaseClient,'rpc'>{

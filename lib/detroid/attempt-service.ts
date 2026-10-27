@@ -4,6 +4,9 @@ import {companyName,decide,learnerView,replay,validateScenario,type Command,type
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
 import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
 import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
+import type {ComparisonSelection} from './private-comparison.ts';
+import type {compareSavedAttempts} from './saved-comparison.ts';
+import type {AcademicLifecycle} from './academic-lifecycle.ts';
 
 /** Server orchestration only. The adapter resolves Actor from a verified session,
  * access from live memberships, and immutable scenarios from a trusted registry.
@@ -31,6 +34,8 @@ export interface Dependencies {
  listAttempts?(actor:Actor,before:string|null):Promise<AttemptListPage>;
  readFeedback?(actor:Actor,attempt:Attempt,before:string|null):Promise<AcademicFeedback|null>;
  readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
+ compareAttempts?(actor:Actor,input:ComparisonSelection):Promise<ReturnType<typeof compareSavedAttempts>>;
+ readLifecycle?(actor:Actor,attempt:Attempt):Promise<AcademicLifecycle>;
 }
 export function attemptService(deps:Dependencies){
  const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
@@ -43,6 +48,18 @@ export function attemptService(deps:Dependencies){
  }
  const view=(attempt:Attempt,scenario:Scenario)=>({id:attempt.id,company:attempt.company,organizationId:attempt.organizationId,revision:attempt.revision,...learnerView(scenario,attempt.commands)});
  return {
+  async comparison(actor:Actor,input:ComparisonSelection){
+   active(actor);
+   if(!deps.compareAttempts)throw Error('COMPARISON_UNAVAILABLE');
+   return deps.compareAttempts(actor,input);
+  },
+  async lifecycle(actor:Actor,id:string){
+   const {attempt,scenario}=await load(actor,id);
+   if(attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
+   if(!deps.readLifecycle)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
+   const lifecycle=await deps.readLifecycle(actor,attempt);
+   return {id:attempt.id,revision:attempt.revision,practice:replay(scenario,attempt.commands).finished?'finished' as const:'in_progress' as const,lifecycle};
+  },
   async start(actor:Actor,input:{id:string;organizationId:string|null;scenarioId:string;scenarioVersion:number;company:unknown}){
    active(actor);
    if(!/^[a-zA-Z0-9_-]{1,100}$/.test(input.id))throw Error('INVALID_ID');

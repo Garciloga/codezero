@@ -18,7 +18,7 @@ export type ComparisonDependencies={
  compare:typeof compareSavedAttempts;
  allowed(actor:Actor,left:Attempt,right:Attempt):Promise<boolean>;
 };
-/** Prepared service contract; deliberately not connected to API/product. */
+/** Server orchestration; authorization is repeated by the session-bound reader. */
 export async function privateComparison(deps:ComparisonDependencies,actor:Actor,input:ComparisonSelection){
  if(!actor?.active||!actor.id)throw Error('FORBIDDEN');
  if(!decodeComparisonSelection(input))throw Error('INVALID_COMPARISON');
