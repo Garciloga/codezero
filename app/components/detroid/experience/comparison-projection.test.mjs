@@ -70,3 +70,31 @@ test('invalid nested values fail without throwing',()=>{
     assert.doesNotThrow(()=>assert.equal(validComparison(bad),false));
   }
 });
+
+
+test('one-sided comparisons require all five null difference keys',()=>{
+  const base=comparisonFixture();
+  const item=base.nodes[0];
+  item.presence='left_only';item.right=null;item.consequences.right=null;
+  base.summary={sharedNodes:0,leftOnlyNodes:1,rightOnlyNodes:0,changedChoices:0,changedReasons:0,changedAssistance:0};
+  item.differences={choiceChanged:null,reasonChanged:null,confidenceDelta:null,sequenceDelta:null,assistanceChanged:null};
+  assert.equal(validComparison(base),true);
+  for (const key of Object.keys(item.differences)) {
+    const invalid=comparisonFixture();
+    invalid.nodes[0].presence='left_only';invalid.nodes[0].right=null;
+    invalid.nodes[0].consequences.right=null;
+    invalid.summary={...base.summary};
+    invalid.nodes[0].differences={...item.differences};
+    delete invalid.nodes[0].differences[key];
+    assert.equal(validComparison(invalid),false,'missing '+key);
+  }
+  const empty=comparisonFixture();empty.nodes[0].presence='left_only';
+  empty.nodes[0].right=null;empty.nodes[0].consequences.right=null;
+  empty.summary={...base.summary};empty.nodes[0].differences={};
+  assert.equal(validComparison(empty),false);
+});
+
+test('unknown difference fields cannot hide additional serialized data',()=>{
+  const x=comparisonFixture();x.nodes[0].differences.userId='secret';
+  assert.equal(validComparison(x),false);
+});
