@@ -154,8 +154,24 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length)
       throw Error('STALE_RECOMMENDATIONS');
     if (typeof rec.activityId!=='string'||typeof rec.title!=='string'||
-      !Array.isArray(rec.reasonCodes)||!Array.isArray(rec.evidenceRefs)||
-      !rec.explanation||typeof rec.explanation!=='object')
+      !Array.isArray(rec.reasonCodes)||rec.reasonCodes.length===0||
+      new Set(rec.reasonCodes).size!==rec.reasonCodes.length||
+      rec.reasonCodes.some(reason=>![
+        'selected_goal','reviewed_gap','more_evidence_needed',
+        'awaiting_human_review','explore_without_evidence','goal_reinforcement',
+      ].includes(reason))||
+      !Array.isArray(rec.evidenceRefs)||
+      new Set(rec.evidenceRefs).size!==rec.evidenceRefs.length||
+      rec.evidenceRefs.some(ref=>typeof ref!=='string'||!ref.trim())||
+      !rec.explanation||typeof rec.explanation!=='object'||
+      !['sufficient','incomplete','pending_review','no_evidence'].includes(rec.explanation.evidenceStatus)||
+      (rec.explanation.objectiveTarget!==null&&
+        (!Number.isInteger(rec.explanation.objectiveTarget)||
+         rec.explanation.objectiveTarget<1||rec.explanation.objectiveTarget>4))||
+      (rec.explanation.documentedGap!==null&&typeof rec.explanation.documentedGap!=='boolean')||
+      (rec.explanation.evidenceStatus!=='sufficient'&&rec.explanation.documentedGap!==null)||
+      (rec.explanation.documentedGap===true&&
+        rec.explanation.evidenceStatus!=='sufficient'))
       throw Error('STALE_RECOMMENDATIONS');
     if (rec.provenance.catalogRevision !== catalog.revision ||
       rec.provenance.catalogCheckedAt !== catalog.checkedAt ||
