@@ -5,6 +5,7 @@ import {gateExperienceViews} from './integration-gates';
 import {redactCompetencyView} from './competency-public';
 import {publicExperienceView} from './public-experience';
 import {publicEnterpriseView} from './enterprise-public';
+import {publicMetricNames} from './metric-names-public';
 import DetroidExperienceCenter from './experience-center';
 import DetroidDecisionTree from './decision-tree';
 import SavedAttemptComparison from './saved-attempt-comparison';
@@ -38,6 +39,8 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
   const publicCompetencies = redactCompetencyView(safe.competencies);
   const publicExperience = publicExperienceView(safe.experience);
   const publicEnterprise = publicEnterpriseView(safe.enterprise);
+  const publicNames = safe.comparison.kind==='ready'
+    ? publicMetricNames(safe.comparison.comparison.metrics,metricNames):undefined;
   if(lease.kind!=='ready'){
     return <section className={styles.status} lang={locale}
       role={lease.kind==='denied'?'alert':'status'} aria-busy={lease.kind==='loading'}>
@@ -58,7 +61,7 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
           key={lease.scope.comparisonPair ?
             [lease.scope.comparisonPair.left.id,lease.scope.comparisonPair.left.revision,
               lease.scope.comparisonPair.right.id,lease.scope.comparisonPair.right.revision].join(':') : 'no-pair'}
-          view={safe.comparison} locale={locale} metricNames={metricNames}/>}
+          view={safe.comparison} locale={locale} metricNames={publicNames}/>}
       {publicCompetencies.kind!=='empty'&&
         <DetroidCompetencyPanel
           key={publicCompetencies.kind==='ready'
