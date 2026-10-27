@@ -179,3 +179,45 @@ Ejecución real en la copia parcial `/mnt/data/detroid-motor-check`:
 - La auditoría conserva `steps` y `sources` para trazabilidad; no es prueba de independencia académica o certificación. El integrador debe completar pruebas DB/RLS, casos concurrentes reales y regresiones del repositorio completo.
 
 **Preparación para integración:** candidato de código con 50 tests focalizados PASS, pendiente de certificación técnica integral. **Avance base Detroid 27% conservado; alcance ampliado N/D.** No se aumenta el porcentaje por código sin validar en el sistema completo.
+
+
+## Bloque 5 — proyección privada de comparaciones web/Android (2026-10-27)
+
+**Base conservada:** `fd8be3ca651be71040e143ce688a525cc404cf45`. Trabajo exclusivo en `feat/detroid-chat-01-motor`, PR central #262 DRAFT sin alterar. Sin SQL, React, rutas API, Stripe, Supabase remoto, producción ni despliegues.
+
+### Código entregado
+
+1. **`lib/detroid/comparison-presentation.ts`** (nuevo): `presentSavedComparison(comparison):ComparisonPresentation`. Adapta exclusivamente el resultado **ya autorizado** de `compareSavedAttempts` a un DTO serializable `schemaVersion:1` para web/Android. Conserva escenario/versionado, IDs/revisiones, métricas simuladas, ayuda declarada, presencia por nodo y diferencias de elección, asistencia, secuencia, confianza y **booleano de justificación cambiada**. Incluye efectos inmediatos, diferidos observados y acumulados ya calculados por el comparador, sin inventar nuevas relaciones causales.
+2. **Privacidad por minimización de datos**: `reasonTextIncluded:false`. El DTO **nunca incluye** el texto libre `reason`, `requestId`, datos de reglas `pending`, ramas no visitadas, rúbrica, puntuación de competencias ni dictamen de ganador. Una vista futura con razones textuales exigirá revisión de política y nueva autorización, no un flag de cliente.
+3. **Semántica conservadora**: `basis:'same_scenario_version'`, `causalBasis:'scenario_rule_replay'`, `outcomesAreSimulated:true`, `confidenceIsSelfReported:true`, `requiresReview:true`, `grantsIndependentEvidence:false`. Nodo ausente mantiene `null`; signo del delta no equivale a mejor resultado. `summary` cuenta solo filas comparables o únicas y cambios descriptivos, nunca un score.
+4. **Límites de proyección**: máximos de 1024 filas, 128 métricas y 4096 efectos diferidos proyectados. Rechaza `Infinity`/`NaN` en mapas y diferencias, y evita claves `__proto__`, `prototype` y `constructor` en mapas de métricas. La función **no es un límite de autenticación** y nunca debe aceptar JSON arbitrario de clientes.
+5. **`lib/detroid/comparison-presentation-service.ts`** (nuevo): `comparisonPresentationService(deps).compare(actor,input)` llama primero a `savedComparisonService(deps).compare`, cuya lógica exige propiedad personal y permiso vivo de ambos intentos, igualdad de escenario/versionado, revisiones exactas y política de comparación explícita; solo después reduce el resultado a la proyección sin razones. El Actor y dependencias deben venir de adaptadores de servidor verificados.
+6. **Pruebas nuevas** `tests/detroid-comparison-presentation.test.mjs` (11) y `tests/detroid-comparison-presentation-service.test.mjs` (5), sin alterar pruebas existentes.
+
+### Evidencia verificable de la ejecución
+
+- Ejecución local de las **16 nuevas**: **PASS 16/16** tras corregir el primer prototipo de mapa de métricas. El primer prototipo había devuelto objetos sin prototipo: Node `assert.deepStrictEqual` mostró dos pruebas FAIL a pesar de ser JSON-equivalentes. Se corrigió a objetos planos y se repitió con 11/11 PASS para el DTO puro.
+- **PASS 66/66**: `node --experimental-strip-types --test tests/detroid-*.test.mjs` ejecutado desde la copia local parcial `/mnt/data/detroid-motor-check`. Son ocho archivos disponibles en esa carpeta, no todos los tests Detroid del repositorio.
+- **PASS typecheck focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/comparison-presentation.ts lib/detroid/comparison-presentation-service.ts` y dependencias transitorias, en la misma copia local.
+- **Hashes Git coinciden (4/4) con los archivos realmente probados**:
+  - `comparison-presentation.ts`: `c40c23343c20f6cec9f18f5dfc1cd656e6019dac`.
+  - `comparison-presentation-service.ts`: `86899f39cc65527d64f112c9c5c457ee8990c5b4`.
+  - `detroid-comparison-presentation.test.mjs`: `7d1635b3de7e0a6c4c562e754b00ded088d6d37f`.
+  - `detroid-comparison-presentation-service.test.mjs`: `b8fbbe7a782f2a8642da178efeb336f08a430d15`.
+- Commits:
+  - `5ab01b7deae4d5187559c38c2e0d1f7f0d1b0ae7` — DTO redacted.
+  - `f6dd365e2728edf0ad406df83e1371f7b18a75c2` — wrapper service.
+  - `e797ffeaaf98890f5e8be564d393fd92180d81b9` — pruebas DTO.
+  - `b99203483ad12305f46b1068cceeae92962458ff` — pruebas de autorización del wrapper.
+
+**Limitaciones y NOT RUN**: `/mnt/data/detroid-motor-check` sigue siendo una copia **parcial** que utiliza un stub local en `practice-actions.ts`, distinto del archivo verdadero del repositorio. No se ejecutaron `npm test` global, `npm run typecheck` integral, `npm run build`, CI de estos commits, QA HTTP/RLS/PostgreSQL, Chromium ni Android. Los controles concurrentes de los tests son simulaciones read-only locales y **no** demuestran atomicidad del adaptador real.
+
+### Contrato de integración para el Frente 6
+
+- Punto de entrada recomendado en servidor: `comparisonPresentationService(deps).compare(verifiedActor,{leftId,rightId,expectedLeftRevision,expectedRightRevision})`.
+- El integrador debe proporcionar sesión verificada, `deps.repository.read` y `deps.access` con RLS/membresía vigente, `deps.scenario` confiable y `deps.allowSavedComparison` deny-by-default. **No aceptar** actores, decisiones, resultados, escenarios o políticas del JSON del cliente.
+- La relectura del servicio actual es defensiva, pero no elimina todas las carreras TOCTOU: se exige plan de snapshot transaccional y pruebas reales de revocación. La ruta futura debe ser privada, `Cache-Control: no-store` y con errores que no revelen la existencia de intentos ajenos.
+- Consumidores web/Android leerán `schemaVersion:1`, `summary`, `nodes`, `metrics` y `assistance`. Deben respetar `null` cuando el nodo no fue visitado en ambos intentos, impedir interpretaciones de puntuación/certificación y no renderizar narrativas de terceros.
+- Reconciliar los cambios de este frente en Frente 6 contra HEAD actual de `detroid`, sin que Frente 1 modifique directamente #262.
+
+**Estado:** código preparado para revisión estática e integración coordinada, no listo para producción ni certificación. **Avance base: 27% sin cambios; alcance ampliado: N/D.**
