@@ -310,3 +310,8 @@ test('D: duplicated or numeric completion identifiers invalidate academic histor
  assert.throws(()=>recommend({catalog:{...base,completedItemIds:['practice-a','practice-a']}}),
    /INVALID_COMPLETION_SNAPSHOT/);
 });
+
+test('D: recommendation authorization is literal true, not a truthy string',()=>{
+ assert.throws(()=>recommend({scope:{...scope,canRecommend:'true'}}),/FORBIDDEN/);
+ assert.throws(()=>recommend({scope:{...scope,canRecommend:1}}),/FORBIDDEN/);
+});
