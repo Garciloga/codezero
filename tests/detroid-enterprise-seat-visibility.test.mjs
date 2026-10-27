@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {canShowTeamChoices} from '../lib/detroid/enterprise/seat-visibility.ts';
+const bindings = Object.freeze({request:Object.freeze(['lead']),findings:Object.freeze(['analyst'])});
+const may = (status,finished,node,actor,map=bindings)=>canShowTeamChoices(status,finished,node,actor,map);
+test('shows choices only to the assigned active actor',()=>assert.equal(may('active',false,'request','lead'),true));
+test('blocks choices before assignment activation',()=>assert.equal(may('pending',false,'request','lead'),false));
+test('blocks choices after assignment closure',()=>assert.equal(may('closed',false,'request','lead'),false));
+test('blocks choices for a finished scenario even when active',()=>assert.equal(may('active',true,'request','lead'),false));
+test('blocks another team role',()=>assert.equal(may('active',false,'request','analyst'),false));
+test('blocks missing seat actor',()=>assert.equal(may('active',false,'request',null),false));
+test('blocks missing and wrong nodes',()=>{assert.equal(may('active',false,'unknown','lead'),false);assert.equal(may('active',false,'findings','lead'),false)});
+test('blocks inherited prototype nodes',()=>assert.equal(may('active',false,'toString','lead',Object.create({toString:['lead']})),false));
+test('blocks malformed role bindings',()=>{assert.equal(may('active',false,'request','lead',{request:'lead'}),false);assert.equal(may('active',false,'request','lead',null),false)});
+test('does not mutate original node bindings',()=>{const before=JSON.stringify(bindings);may('active',false,'request','lead');assert.equal(JSON.stringify(bindings),before)});
+test('blocks unexpected status instead of treating it as active',()=>assert.equal(may('cancelled',false,'request','lead'),false));
+test('recognizes next node and its correct actor',()=>assert.equal(may('active',false,'findings','analyst'),true));
