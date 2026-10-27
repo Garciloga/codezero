@@ -50,7 +50,8 @@ export function gateExperienceViews(lease: RenderLease, views: ExperienceCandida
       ? {kind:'denied' as const} : views.comparison;
     return {experience,competencies,comparison,enterprise:{kind:'denied'}};
   }
-  // Corporate and personal attempts currently have distinct authorization policies.
+  // This workstream intentionally has no corporate attempt journey or
+  // corporate saved-pair UI contract; the corporate service is distinct.
   const competencies = views.competencies.kind === 'ready' &&
     (views.competencies.source !== 'authorized_canonical_competency_view' ||
      !validCanonicalCompetencySnapshot(views.competencies.snapshot) ||
