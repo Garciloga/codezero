@@ -22,6 +22,7 @@ import {CHAPTER_20_TRANSLATIONS} from './chapter-20.ts';
 import {CHAPTER_21_TRANSLATIONS} from './chapter-21.ts';
 import {CHAPTER_22_TRANSLATIONS} from './chapter-22.ts';
 import {CHAPTER_23_TRANSLATIONS} from './chapter-23.ts';
+import {CHAPTER_24_TRANSLATIONS} from './chapter-24.ts';
 
 export const DETROID_DRAFT_TRANSLATIONS: readonly DetroidTranslationPack[] = [
   ...CHAPTER_02_TRANSLATIONS,...CHAPTER_03_TRANSLATIONS,...CHAPTER_04_TRANSLATIONS,
@@ -43,4 +44,5 @@ export const DETROID_DRAFT_TRANSLATIONS: readonly DetroidTranslationPack[] = [
   ...CHAPTER_21_TRANSLATIONS,
   ...CHAPTER_22_TRANSLATIONS,
   ...CHAPTER_23_TRANSLATIONS,
+  ...CHAPTER_24_TRANSLATIONS,
 ];

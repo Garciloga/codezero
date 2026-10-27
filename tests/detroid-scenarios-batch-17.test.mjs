@@ -27,3 +27,9 @@ for(const p of DETROID_DRAFT_TRANSLATIONS){
     assert.match(p.titles[s.start],/fictional|fictíci|ficti[fv]/,'fictional disclaimer');
   });
 }
+
+test('all 23 candidate chapters have draft packs in en, pt and fr',()=>{
+  const covered=new Set(DETROID_DRAFT_TRANSLATIONS.map(p=>p.scenario));
+  for(const s of DETROID_AUTHORED_SCENARIOS.slice(1))assert.ok(covered.has(s.id),s.id);
+  assert.equal(DETROID_DRAFT_TRANSLATIONS.length,23*3);
+});
