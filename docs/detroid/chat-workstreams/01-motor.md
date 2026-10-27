@@ -423,3 +423,46 @@ Pruebas existentes copiadas **exactamente** y cotejadas:
 Esta regresión **ya no sustituye engine, scenario, causal analysis ni saved comparison**. El `attempt-service.ts` dentro del arnés sigue reducido a sus **tipos** porque el servicio importa `Actor`, `Attempt`, `Dependencies` solo con `import type`. El arnés no contiene la aplicación completa ni valida HTTP, autenticación JWT real, SQL/RLS, atomicidad transaccional o interfaz Android. Faltan el `npm test` íntegro, `npm run typecheck` global, `npm run build`, CI y QA con base PostgreSQL. El defecto resuelto era del **fixture de prueba**, no del algoritmo empresarial.
 
 **Entrega técnica:** nuevo umbral de evidencia con **53/53 regresiones con cálculo y comparador verdaderos**, commits aislados, sin fusionar ni desplegar. **Detroid base 27% conservado, ampliado N/D.**
+
+
+## Bloque 11 — regresión del ciclo de vida entre servicios (2026-10-27)
+
+**Objetivo:** comprobar, con la implementación auténtica de `attemptService`, que los intentos **creados, desarrollados, terminados y renombrados** pueden compararse mediante `savedComparisonService` respetando CAS, revisiones, usuario activo, autorización de ambos y separación multiempresa. No se duplicó motor ni se modificó el servicio central.
+
+### Rama y restricciones
+
+- Rama exclusiva: `feat/detroid-chat-01-motor`, creada originalmente desde `detroid@fd8be3ca651be71040e143ce688a525cc404cf45`.
+- PR #262 continúa **DRAFT** y fuera de este trabajo; sin fusión, despliegue, escritura SQL, cambios en Stripe, Supabase remoto o `main`.
+- Archivo añadido: `tests/detroid-attempt-comparison-lifecycle.test.mjs`. Commit `8dbb0e33015a21867483623bc309b03fcc40927c`.
+- Blob Git del archivo nuevo: `0e3d5e59f420a535d611c8ab3a932457bc92fc9e`, cotejado en el entorno local con `git hash-object` y con GitHub `fetch_file`: **coincidencia exacta**.
+
+### Diez nuevas pruebas de integración
+
+1. Dos intentos iniciados y terminados **mediante `attemptService.start/submit`** son comparables; se verifica el delta real de capacidad `25 → 40`, alineación de secuencia y efecto diferido observado.
+2. No se comparan dos intentos mientras uno siga incompleto, aun cuando el otro ya terminó.
+3. `attemptService.rename` incrementa la revisión; el comparador rechaza la revisión anterior sin cambiar comandos y acepta la nueva.
+4. Un reintento idempotente de `submit` no agrega escritura ni incremento de revisión.
+5. Intentos corporativos, incluso si el usuario es propietario o un líder tiene lectura, quedan fuera de la política de **comparación personal**.
+6. Un actor distinto o inactivo no puede comparar ambos registros.
+7. Revocar la lectura impide la comparación.
+8. La política de comparación ausente o denegada falla de forma cerrada.
+9. Dos decisiones en carrera sobre la misma revisión no generan escritura de última llegada (`compareAndSwap` simulado).
+10. Dieciséis comparaciones de solo lectura concurrentes devuelven el mismo resultado sin alterar datos persistidos ni realizar escrituras.
+
+### Evidencia local
+
+- Se reconstituyó `/mnt/data/detroid11` a partir de fuentes consultadas en GitHub, y se cotejó el hash Git de `lib/detroid/attempt-service.ts` con la rama: **`dfb69b45c796862bad9573f39b07b33186fb01db`**. El archivo y su `attemptService` son **exactos**, no un stub.
+- Se copió `lib/detroid/retrospective.ts` también exacto, hash **`9e19e4e7f973b38201217d9bde85be80bc09864e`**. Motor, escenario, análisis causal, comparador, servicio comparador y huella proceden del corte exacto utilizado en el bloque 10.
+- Se recuperó `tests/detroid-attempt-service.test.mjs` original, blob exacto **`0f1c7223c8646b613c82113814f9d2ff1ad7c72a`**.
+- **PASS 10/10** para el test nuevo con ciclo de vida real y servicio real de comparación.
+- **PASS 8/8** para el test original de `attemptService`, incluidos CAS, lectura de líderes, revocaciones, retrospección y exploración autorizada.
+- **PASS 71/71** para los ocho archivos `tests/detroid-*.test.mjs` presentes en el arnés (53 regresiones del bloque 10 + 8 originales de `attemptService` + 10 de ciclo de vida), `node --experimental-strip-types --test tests/detroid-*.test.mjs`, sin fallos. Log `/mnt/data/detroid11/combined.log`.
+- **PASS** `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/attempt-service.ts lib/detroid/saved-comparison-service.ts lib/detroid/saved-comparison.ts lib/detroid/retrospective.ts lib/detroid/causal-analysis.ts lib/detroid/comparison-snapshot.ts`. En primera ejecución junto a test la llamada excedió el timeout de shell; se repitió **por separado** y terminó `exit=0`.
+
+### Limitación explícita y entrega a Frente 6
+
+- El arnés usa **implementaciones originales y verificadas por hash** de los servicios principales de `attemptService`, comparación, motor y retrospectiva. Los módulos auxiliares no ejercitados en estas rutas (`attempt-list`, `academic-feedback`, `evidence-candidates`, `academic-evidence`, `practice-actions`) se sustituyeron localmente; en particular `practiceActions` retorna `[]`, por lo que este QA **no** certifica las tarjetas de práctica, recibos académicos ni rutas de listas/feedback.
+- El repositorio de pruebas se simula con `Map`, `structuredClone` y compare-and-swap lógico; no es PostgreSQL y no prueba RLS, aislamiento transaccional ni disponibilidad en producción.
+- `attemptService` y `savedComparisonService` siguen siendo servicios independientes con una capa adaptadora confiable como obligación de integración. **No añadir un permiso de comparación a los intentos corporativos por conveniencia**.
+- **NOT RUN**: 30+ tests Detroid completos, `npm test` global, `npm run typecheck` global, `npm run build`, CI del commit, RLS/Postgres/Supabase remoto, API autenticada y QA PC/Android.
+- **Estado:** test de integración cruzada disponible para cherry-pick/reconciliación en rama del Frente 6. No fusionar directamente a `detroid` o `main`. No certificado ni listo para producción. Detroid base **27% conservado**, ampliado N/D hasta corte de calidad integral.
