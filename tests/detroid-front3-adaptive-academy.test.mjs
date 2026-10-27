@@ -199,6 +199,30 @@ test('E22: pending review is distinct from absent catalog availability',()=>{
 test('E23: event newer than the complete history read is rejected',()=>{
  const f=fixture();
  f.history.checkedAt='2026-10-26T19:59:30.000Z';
+ f.catalog.checkedAt=f.history.checkedAt;
+ f.recommendations[0].provenance={...f.recommendations[0].provenance,
+  catalogCheckedAt:f.history.checkedAt,coverageReadAt:f.history.checkedAt};
  f.history.events=[event('a',{changedAt:TIME})];
  assert.throws(()=>plan(f),/INVALID_ACADEMIC_HISTORY/);
+});
+
+test('E24: academy refuses mixing history and catalog across different read clocks',()=>{
+ const f=fixture();
+ f.history.checkedAt='2026-10-26T19:59:30.000Z';
+ assert.throws(()=>plan(f),/INCONSISTENT_ACADEMIC_READ/);
+});
+test('E25: stale canonical coverage provenance cannot accompany current catalog',()=>{
+ const f=fixture();
+ f.recommendations[0].provenance.coverageReadAt='2026-10-26T19:59:59.000Z';
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E26: malformed recommendation provenance is rejected with stable error',()=>{
+ const f=fixture();
+ f.recommendations[0].provenance=null;
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E27: missing catalog item is rejected with stable error',()=>{
+ const f=fixture();
+ f.catalog.items=[null];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
 });
