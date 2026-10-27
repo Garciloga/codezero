@@ -130,8 +130,8 @@ test('role13: compiler-only role assertions are present and excluded from learne
  ];
  for(const named of required)assert.match(file,new RegExp('export type '+named+'\\s*=\\s*Assert<'));
  assert.equal((file.match(/export type [A-Za-z]+ = Assert</g)??[]).length,required.length);
- assert.doesNotMatch(file,/^import (?!type\\b)/m,'runtime import in compiler-only policy');
- assert.doesNotMatch(file,/\\b(?:function|class|new Promise|fetch)\\b/,'compiler contract must have no executable logic');
+ assert.doesNotMatch(file,/^import (?!type\b)/m,'runtime import in compiler-only policy');
+ assert.doesNotMatch(file,/\b(?:function|class|new Promise|fetch)\b/,'compiler contract must have no executable logic');
  for(const relative of ['../lib/detroid/scenarios/index.ts','../lib/detroid/scenarios/public-catalog.ts']){
   assert.doesNotMatch(readFileSync(new URL(relative,import.meta.url),'utf8'),/editorial-role-typecheck/);
  }
