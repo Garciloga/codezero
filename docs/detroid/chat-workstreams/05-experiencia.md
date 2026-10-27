@@ -683,3 +683,56 @@ npm run build
 ```
 
 Investigar cualquier FAIL antes de integrar; verificar payload RSC real sin `sourceRefs`, campos personales, metadata empresarial extra o diccionarios de métricas no utilizados. Ejecutar E2E Android/desktop y RLS multiempresa. PR #262 aún DRAFT, sin certificación ni despliegue. **Porcentaje global Detroid: 27% referencia sin incremento hasta pruebas integradas.**
+
+
+## Bloque 16 — Identidad canónica de efectos observados (2026-10-27)
+
+**Base/aislamiento:** rama exclusiva `feat/detroid-chat-05-experiencia`, descendiente de `fd8be3ca651be71040e143ce688a525cc404cf45`, cambios solo en `app/components/detroid/experience/**` y este documento. PR principal #262 continúa DRAFT, sin merge a `detroid` o `main`, sin producción/Stripe/Supabase remoto. Nombre comercial público **Prisma** y nombre de implementación **Detroid**.
+
+### Hallazgo y solución
+
+La fuente real `lib/detroid/engine.ts` genera cada efecto observado con una clave `<causeSequence>-<effectIndex>` (ordinal de decisión positiva, índice base cero no negativo, ambos enteros seguros). `lib/detroid/retrospective.ts` conserva esa clave junto con `causeSequence` y `observedSequence`. Tras la protección causal del bloque 13, `publicExperienceView` todavía aceptaba un texto arbitrario para `e.key` siempre que fuese no vacío y estuviese dentro del límite. Por ejemplo, una clave `SECRET_REQUEST` o `2-0` junto a `causeSequence:1` podría llegar a las props cliente si el resto de la proyección pasaba la verificación.
+
+Se implementó lo siguiente:
+- **Nuevo `causal-effect-id.ts`**: helper puro `validCausalEffectId(value,causeSequence,seen)`, que exige `<ordinal>-<index>` canónico sin ceros de relleno, origen positivo igual al ordinal declarado, índice entero seguro, longitud máxima 100 y ausencia de identidades repetidas. No extrae datos privados, no asigna scores ni infiere causalidad.
+- **`public-experience.ts`**: importa ese helper en el límite de servidor; preserva un `Set` de identidades ya observadas y devuelve exclusivamente `{kind:'denied'}` si encuentra claves imposibles o duplicadas. Mantiene el soporte para causas observadas en la misma decisión y los efectos diferidos reales del motor.
+- **Nuevo `causal-effect-id.test.mjs`**: 12 regresiones focales de formato, causa equivocada, duplicados, índices válidos y fuera de rango, texto arbitrario, prototipos/otros tipos, inmutabilidad y límites.
+- **`public-experience-causality.test.mjs`**: 4 regresiones adicionales al sanitizador completo para identidad privada inyectada, causa/clave inconsistente, clave repetida y dos efectos legítimos diferentes de una misma decisión. El archivo ahora contiene 15 tests.
+
+### Pruebas ejecutadas y evidencia
+
+En una copia local dentro de `/mnt/data/detroid_front5_block16/app/components/detroid/experience/`, reconstruida de los archivos publicados en GitHub, se ejecutó:
+
+```bash
+node --experimental-strip-types --test causal-effect-id.test.mjs
+tsc --noEmit --strict --skipLibCheck --target ES2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions causal-effect-id.ts
+```
+
+**PASS 12/12, FAIL 0** para el helper; typecheck aislado **PASS** con TypeScript 5.8.3 y Node 22.16.0. `git hash-object` confirmó igualdad exacta de los dos archivos ejecutados con GitHub:
+
+| Archivo | Blob SHA |
+|---|---|
+| `causal-effect-id.ts` | `632d57fc0301d8b0f6d415f624bf5fe5ee1d90ae` |
+| `causal-effect-id.test.mjs` | `2f15aa130810aa7978c4d4e49354e5901564b5a0` |
+
+Se reejecutaron además **13/13 PASS** del filtro de métricas del bloque 15 sobre archivos locales conservados cuyos hashes Git coincidieron con los previamente publicados: verificación focal histórica, no una nueva prueba integral de este cambio.
+
+**NOT RUN / pendiente:** los 15 casos de `public-experience-causality.test.mjs` y los 10 de `engine-to-ui.test.mjs` con fuentes reales del motor y proyección actualizada, suite completa del Frente 5, Next.js full typecheck/build, React SSR/hidratación, E2E permisos/RLS multiempresa y Android. La prueba del helper aislado NO demuestra por sí misma que el montaje React cumpla autorización o que el motor llegue íntegro a la UI.
+
+### Acción para Frente 6
+
+En checkout integrado, ejecutar primero la prueba del motor verdadero y el sanitizador protegido:
+
+```bash
+node --experimental-strip-types --test \
+ app/components/detroid/experience/causal-effect-id.test.mjs \
+ app/components/detroid/experience/public-experience-causality.test.mjs \
+ app/components/detroid/experience/engine-to-ui.test.mjs
+node --experimental-strip-types --test app/components/detroid/experience/*.test.mjs
+npm run typecheck
+npm run build
+```
+
+El servidor debe seguir verificando propietario del intento, revisión exacta, membresía, RLS y cache privado. Los identificadores causales no prueban autorización por sí mismos; solo reducen el riesgo de serializar datos incoherentes. El progreso **Detroid 27%** sigue siendo cifra base conservada, no cambia sin integración/certificación.
