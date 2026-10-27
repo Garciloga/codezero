@@ -7,8 +7,9 @@ const AT='2026-10-26T20:00:00.000Z',now=new Date(AT);
 const scope={subjectUserId:'u1',organizationId:'org-1',canRecommend:true};
 const competencies=Object.keys(COMPETENCIES).map(key=>({
  key,state:key==='diagnosis'?'sufficient':'no_evidence',
- validatedLevel:key==='diagnosis'?2:null,
- requiredLevel:key==='diagnosis'?3:null,
+ validatedLevel:key==='diagnosis'?3:null,
+ independentCaseCount:key==='diagnosis'?3:0,
+ requiredLevel:key==='diagnosis'?4:null,
  belowTargetOnReviewedEvidence:key==='diagnosis'?true:null,
  sourceRefs:key==='diagnosis'?['academic-1']:[],
 }));
