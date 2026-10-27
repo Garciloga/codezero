@@ -103,10 +103,13 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     !sameSubject(scope,history.subjectUserId,history.organizationId) ||
     !ID.test(history.revision || '') || !current(history.checkedAt,now) ||
     !Array.isArray(history.events)) throw Error('HISTORY_UNAVAILABLE');
-  if (!Array.isArray(recommendations) || recommendations.length > 10 ||
+  if (catalog.checkedAt !== history.checkedAt) throw Error('INCONSISTENT_ACADEMIC_READ');
+  if (!Array.isArray(recommendations) || recommendations.length > 50 ||
     history.events.length > 50000 || catalog.items.length > 5000 ||
     catalog.completedItemIds.length > 50000) throw Error('INVALID_ADAPTIVE_SNAPSHOT');
 
+  if (catalog.items.some(item=>!item||typeof item.id!=='string'))
+    throw Error('INVALID_CATALOG_SNAPSHOT');
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
@@ -131,8 +134,12 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
   for (const [ordinal,rec] of recommendations.entries()) {
     if (!rec || !ID.test(rec.activityId) || seen.has(rec.activityId)) throw Error('INVALID_RECOMMENDATIONS');
     seen.add(rec.activityId);
+    if (!rec.provenance || !Array.isArray(rec.competencies) ||
+      rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length)
+      throw Error('STALE_RECOMMENDATIONS');
     if (rec.provenance.catalogRevision !== catalog.revision ||
       rec.provenance.catalogCheckedAt !== catalog.checkedAt ||
+      rec.provenance.coverageReadAt !== catalog.checkedAt ||
       !current(rec.provenance.coverageReadAt,now) ||
       !rec.requiresUserAction || rec.assignsActivity !== false ||
       rec.enrollsUser !== false || rec.awardsCompetency !== false ||
