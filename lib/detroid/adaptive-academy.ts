@@ -62,6 +62,7 @@ export type AdaptiveAcademyPlan = {
   withheldForHumanReview: number;
   withheldForCompletion: number;
   noAuthorizedActivities: boolean;
+  noActionableActivities: boolean;
   /** Counts are about candidate activities, never measures of personal skill. */
   evaluationType: 'learning_navigation_only';
   changesLearningRecords: false;
@@ -123,7 +124,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
 
   const seen = new Set<string>();
   const candidates: {step:AdaptiveNextStep;ordinal:number;priority:number}[] = [];
-  let withheldForHumanReview = 0, withheldForCompletion = 0;
+  let withheldForHumanReview = 0, withheldForCompletion = 0, authorizedRecommendations = 0;
   for (const [ordinal,rec] of recommendations.entries()) {
     if (!rec || !ID.test(rec.activityId) || seen.has(rec.activityId)) throw Error('INVALID_RECOMMENDATIONS');
     seen.add(rec.activityId);
@@ -150,6 +151,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       (item.availableUntil === null || iso(item.availableUntil) && Date.parse(item.availableUntil) > now.getTime()) &&
       item.prerequisiteIds.every(id=>catalogById.has(id) && completed.has(id));
     if (!eligible) continue; // Fail shut on newly withdrawn permission or publication.
+    authorizedRecommendations++;
     if (completed.has(item.id)) {withheldForCompletion++; continue;}
     const event = latest.get(item.id);
     // Do not silently recycle an archived/version-replaced academic record.
@@ -184,7 +186,8 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     contractVersion:1,scope:{subjectUserId:scope.subjectUserId,organizationId:scope.organizationId},
     generatedAt:now.toISOString(),nextSteps:candidates.slice(0,maxNext).map(c=>c.step),
     withheldForHumanReview,withheldForCompletion,
-    noAuthorizedActivities:candidates.length===0,
+    noAuthorizedActivities:authorizedRecommendations===0,
+    noActionableActivities:candidates.length===0,
     evaluationType:'learning_navigation_only',changesLearningRecords:false,
   };
 }
