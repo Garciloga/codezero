@@ -436,3 +436,18 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **Puerta exacta para Frente 6, contrastada con el package.json real:** `npm run typecheck`, `npm run build`, y `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`. El build ejecuta además sus propias validaciones `prebuild`; QA RLS y aislamiento multiempresa deben ejecutarse con lectores/credenciales de ensayo autorizados, nunca desde este PR. No GitHub Actions pago ni CI remoto iniciado. Respetar PR #262 DRAFT y no fusionar/desplegar.
 
 **Avance global:** 27% documentado; cualquier incremento requiere conciliación técnica de Frente 6 y pruebas reales.
+
+
+## Bloque Q · Cobertura completa de pruebas funcionales en entornos aislados (2026-10-27)
+
+**Evidencia nueva comprobada en esta sesión, sin CI de pago:** se recuperaron por GitHub los módulos fuente y las siete suites originales del Frente 3 y se ejecutaron **150 aserciones de los archivos originales** A–C/D/E/D–E/F mediante un evaluador JS aislado en memoria que eliminó exclusivamente las anotaciones TypeScript de copias, reprodujo dependencias reales importadas (matriz, pasaporte, motor, escenario, mapeo) y adaptó `node:test`/`node:assert` a un verificador acotado. Resultados: **A–C 26/26 PASS; D 40/40 PASS; E 43/43 PASS; D/E 15/15 PASS; F 26/26 PASS**, sin errores observados. En A–C el primer intento quedó bloqueado por alias de test `MAPPING` ausente en el adaptador; se corrigió ese alias **solo en memoria** y la ejecución completa pasó 26/26. El fallo del adaptador no se atribuye al código de la rama.
+
+**Evidencia anterior cotejada con el HEAD actual:** G individual **25 PASS** y G corporativo **21 PASS** bajo Node 22.16 con copias exactas verificadas por SHA; los blobs de módulos y tests no han cambiado: `19e092540f2b8824ec90ebe10d9fb877af2e2e7a`, `daed4accf05fdf23c1b628a2f7e9c02916db62ca`, `d643c9736ad7b5f2e3de1cedb55dba05d114c98a`, `651d76cfccfeb55073a4dcf304a6f59fac3fe3cb`.
+
+**Censo conciliado:** 26+40+43+15+26+25+21 = **196 pruebas originales escritas y con alguna ejecución aislada registrada**. No se generaron ni modificaron pruebas o módulos funcionales en el bloque Q: el objetivo fue convertir la deuda de verificación de 150 casos en evidencia comprobable. Las 21 pruebas auxiliares focalizadas históricas de cobertura no se suman al total de 196.
+
+**Limitaciones obligatorias:** el evaluador aislado de las 150 no ejecutó `node:test` ni `node:assert/strict` nativos, sino un adaptador mínimo (incluye comparación profunda vía serialización JSON, distinta de `deepStrictEqual` para tipos especiales). Tampoco ejecutó el compilador TypeScript de toda la app, Next build, RLS, pruebas reales multiempresa, E2E ni Android. Los 46 casos G fueron ejecutados con Node pero en otra sesión/entorno. Por ello **NO afirmar que `npm test`, `npm run typecheck` o `npm run build` pasaron ni que la rama está certificada para fusionar o desplegar**.
+
+**SHA de suites bajo ejecución nueva:** A–C `98b4e673edbe8d2387a0d8176be9e835316d1078`; D `698be601250bae6eaedab13fec2c395b203a1507`; E `163fac249be0c17e5bba3c55738fe225b51f5557`; D/E `e27b2e86224bb5a5162cadd0baa310b5c8a6f6c1`; F `91d9acd98a81653060e289616ddd3b3f8ad1d4e9`.
+
+**Siguiente puerta del Frente 6:** en checkout completo realizar `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`, `npm run typecheck`, `npm run build`, y QA de seguridad RLS y aislamiento multiempresa. Revalidar contraste de cohortes antes de habilitar públicamente. `main`, `detroid`, PR #262 DRAFT y producción continúan fuera de alcance. Avance global: **27% base documentada, sin cambio certificado**.
