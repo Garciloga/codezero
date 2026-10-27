@@ -35,11 +35,22 @@ export function reviewedCompetencyLinks(
 ):ReviewedCompetencyLink[]{
  if(scope?.canRead!==true||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
   ||!Number.isFinite(now.getTime()))throw Error('FORBIDDEN');
+ if(!Array.isArray(signals)||!Array.isArray(reviews))
+  throw Error('INVALID_REVIEW_SNAPSHOT');
  const signalsByKey=new Map<string,DecisionSignal>();
  for(const signal of signals){
-  if(!sameScope(signal.subjectUserId,signal.organizationId,scope))throw Error('FORBIDDEN');
-  if(signalsByKey.has(signal.candidateKey)||!Object.hasOwn(COMPETENCIES,signal.competencyKey)
-   ||signal.provenance.sourceKey!==signal.candidateKey)throw Error('INVALID_DECISION_SIGNALS');
+  if(!signal||signal.subjectUserId!==scope.userId||
+   signal.organizationId!==scope.organizationId)throw Error('FORBIDDEN');
+  if(!signal.candidateKey?.trim()||!signal.independentKey?.trim()||
+   !signal.attemptId?.trim()||!signal.sourceEventId?.trim()||
+   !signal.scenarioId?.trim()||!signal.nodeId?.trim()||
+   !signal.criterionKey?.trim()||!signal.rubricVersion?.trim()||
+   !Number.isSafeInteger(signal.scenarioVersion)||signal.scenarioVersion<1||
+   signalsByKey.has(signal.candidateKey)||!Object.hasOwn(COMPETENCIES,signal.competencyKey)||
+   signal.provenance?.sourceType!=='detroid_committed_decision'||
+   signal.provenance.simulated!==true||
+   signal.provenance.sourceKey!==signal.candidateKey)
+   throw Error('INVALID_DECISION_SIGNALS');
   signalsByKey.set(signal.candidateKey,signal);
  }
  // Validate every historical revision, not just the currently highest one.
