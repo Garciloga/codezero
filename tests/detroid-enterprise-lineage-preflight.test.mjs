@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inspectCorporateLineage} from '../lib/detroid/enterprise/lineage-preflight.ts';
+
+function fixture(){
+ const content={organizationId:'org_a',teamId:'team_a',id:'scenario_a',version:3,
+  scenario:{id:'scenario_a',version:3},actors:[{id:'leader'},{id:'analyst'}],
+  bindings:{nodeActors:{}},rubrics:[{id:'reasoning',requiresHumanReview:true}]};
+ const editorial={state:'published',version:3,contentHash:'a'.repeat(64),publishedAt:'2026-10-27T12:00:00Z',
+  review:{decision:'approve',privacyReviewed:true},content};
+ const assignment={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',scenarioId:'scenario_a',scenarioVersion:3,
+  scenarioHash:'a'.repeat(64),status:'closed',revision:4,seats:[{userId:'member_1',fictionalActorId:'leader'},{userId:'member_2',fictionalActorId:'analyst'}],
+  decisions:[{userId:'member_1',command:{requestId:'decision_a'}},{userId:'member_2',command:{requestId:'decision_b'}}]};
+ const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',submissions:[
+  {participantId:'member_1',status:'reviewed',deliverables:[{id:'del_1',decisionSequences:[1]}],
+   review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'reasoning'}]}},
+  {participantId:'member_2',status:'submitted',deliverables:[{id:'del_2',decisionSequences:[2]}],review:null}
+ ]};
+ return {editorial,assignment,evaluation};
+}
+const result = f => inspectCorporateLineage(f);
+test('valid cross-journal references are compatible',()=>assert.deepEqual(result(fixture()),{status:'compatible',failures:[]}));
+test('does not leak tenant or participant IDs in response',()=>{const r=result(fixture());assert.ok(!JSON.stringify(r).includes('member_1'));assert.ok(!JSON.stringify(r).includes('org_a'));});
+test('cross-company editorial reference blocks',()=>{const f=fixture();f.editorial.content.organizationId='org_b';assert.ok(result(f).failures.includes('SCENARIO_SCOPE_MISMATCH'));});
+test('cross-team editorial reference blocks',()=>{const f=fixture();f.editorial.content.teamId='team_b';assert.ok(result(f).failures.includes('SCENARIO_SCOPE_MISMATCH'));});
+test('outdated scenario version blocks',()=>{const f=fixture();f.assignment.scenarioVersion=2;assert.ok(result(f).failures.includes('SCENARIO_VERSION_MISMATCH'));});
+test('tampered hash blocks',()=>{const f=fixture();f.assignment.scenarioHash='b'.repeat(64);assert.ok(result(f).failures.includes('SCENARIO_HASH_MISMATCH'));});
+test('unreviewed or unapproved scenario blocks',()=>{const f=fixture();f.editorial.review.privacyReviewed=false;assert.ok(result(f).failures.includes('SCENARIO_NOT_APPROVED'));});
+test('archived approved scenario is compatible with historical simulation',()=>{const f=fixture();f.editorial.state='archived';assert.equal(result(f).status,'compatible');});
+test('cannot assign duplicate users or unknown fictional roles',()=>{const a=fixture();a.assignment.seats[1].userId='member_1';assert.ok(result(a).failures.includes('INVALID_SEATS'));const b=fixture();b.assignment.seats[1].fictionalActorId='fake';assert.ok(result(b).failures.includes('INVALID_SEATS'));});
+test('decision by nonparticipant or duplicate request blocks',()=>{const a=fixture();a.assignment.decisions[0].userId='other_member';assert.ok(result(a).failures.includes('INVALID_DECISIONS'));const b=fixture();b.assignment.decisions[1].command.requestId='decision_a';assert.ok(result(b).failures.includes('INVALID_DECISIONS'));});
+test('mismatched evaluation assignment or tenant blocks',()=>{const f=fixture();f.evaluation.assignmentId='other';assert.ok(result(f).failures.includes('EVALUATION_SCOPE_MISMATCH'));});
+test('cannot evaluate an active team assignment',()=>{const f=fixture();f.assignment.status='active';assert.ok(result(f).failures.includes('EVALUATION_REQUIRES_CLOSURE'));});
+test('evaluations cannot reference another participant decision',()=>{const f=fixture();f.evaluation.submissions[0].deliverables[0].decisionSequences=[2];assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));});
+test('all approved rubric references required for reviewed submissions',()=>{const f=fixture();f.evaluation.submissions[0].review.rubricFindings=[{rubricId:'invented'}];assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));});
+test('reviewers cannot be the same as participants',()=>{const f=fixture();f.evaluation.submissions[0].review.reviewerId='member_1';assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));});
+test('duplicate submissions and deliverables block',()=>{const f=fixture();f.evaluation.submissions.push(structuredClone(f.evaluation.submissions[0]));assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));const g=fixture();g.evaluation.submissions[0].deliverables.push(structuredClone(g.evaluation.submissions[0].deliverables[0]));assert.ok(result(g).failures.includes('INVALID_SUBMISSIONS'));});
+test('no evaluation is allowed for assignment-only preintegration check',()=>{const f=fixture();delete f.evaluation;assert.equal(result(f).status,'compatible');});
+test('malformed and missing journal records fail closed',()=>{for(const x of [null,{}, {editorial:{},assignment:{}}, {editorial:{content:{}},assignment:{}}])assert.equal(result(x).status,'blocked');});
