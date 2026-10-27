@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gateExperienceViews} from './integration-gates.ts';
+import {comparisonFixture} from './comparison-fixture.mjs';
 
 const readAt='2026-10-27T07:00:00.000Z';
 const personal={contractVersion:1,context:{kind:'individual',id:null},profileVersion:null,readAt,competencies:[]};
@@ -14,10 +15,7 @@ const views=()=>({experience:{kind:'empty'},
   competencies:{kind:'ready',source:'authorized_canonical_competency_view',snapshot:personal},
   comparison:{kind:'empty'},
   enterprise:{kind:'ready',source:'authorized_enterprise_aggregate_v1',snapshot:company('orgA')}});
-const pair=()=>({kind:'saved_attempt_comparison',scenario:'case1',version:1,
-  basis:'same_scenario_version',sameCase:true,requiresReview:true,grantsIndependentEvidence:false,
-  left:{id:'a',revision:1},right:{id:'b',revision:2},decisions:[],metrics:[],
-  assistance:{left:{guided:0,independent:0},right:{guided:0,independent:0}}});
+const pair=comparisonFixture;
 
 test('loading lease drops all authorized snapshots, without partial access',()=>{
  const gated=gateExperienceViews({kind:'loading'},views());
@@ -35,7 +33,7 @@ test('individual display never receives enterprise dashboard',()=>{
  assert.equal(gated.enterprise.kind,'denied');
 });
 test('corporate display blocks personal journeys and saved-pair comparison',()=>{
- const v=views();v.experience={kind:'ready',journey:{id:'a',revision:1}};
+ const v=views();v.experience={kind:'ready',journey:{id:'attempt_a',revision:3}};
  const gated=gateExperienceViews({kind:'ready',scope:{kind:'organization',organizationId:'orgA'}},v);
  assert.equal(gated.experience.kind,'denied');
  assert.equal(gated.comparison.kind,'denied');
@@ -79,8 +77,8 @@ test('saved pair is hidden without matching pair selection and revision',()=>{
  const v=views();v.comparison={kind:'ready',source:'authorized_personal_comparison',comparison:pair()};
  const scope=individualScope();
  assert.equal(gateExperienceViews({kind:'ready',scope},v).comparison.kind,'denied');
- scope.comparisonPair={left:{id:'a',revision:1},right:{id:'b',revision:2}};
+ scope.comparisonPair={left:{id:'attempt_a',revision:3},right:{id:'attempt_b',revision:8}};
  assert.equal(gateExperienceViews({kind:'ready',scope},v).comparison.kind,'ready');
- scope.comparisonPair.right.revision=3;
+ scope.comparisonPair.right.revision=9;
  assert.equal(gateExperienceViews({kind:'ready',scope},v).comparison.kind,'denied');
 });
