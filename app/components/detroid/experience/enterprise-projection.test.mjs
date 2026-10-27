@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validEnterpriseSnapshot,enterpriseMetricRate,enterprisePage,ENTERPRISE_PAGE_SIZE} from './enterprise-projection.ts';
 
-const published=(metric='participation',numerator=7,denominator=10,population=10)=>({
+const published=(metric='participation',numerator=6,denominator=12,population=12)=>({
   kind:'published',metric,numerator,denominator,population,privacyChecked:true
 });
 const withheld=(metric='participation',reason='small_group')=>({kind:'withheld',metric,reason});
@@ -46,8 +46,8 @@ test('never accepts raw participant lists or cross-scope identifiers in rows',()
   assert.equal(validEnterpriseSnapshot(y),false);
 });
 test('rate is descriptive only when count and denominator are valid',()=>{
-  assert.equal(enterpriseMetricRate(published('participation',7,10,10)),70);
-  assert.equal(enterpriseMetricRate(published('coverage',1,8,12)),12.5);
+  assert.equal(enterpriseMetricRate(published('participation',6,12,12)),50);
+  assert.equal(enterpriseMetricRate(published('coverage',7,14,14)),50);
   assert.equal(enterpriseMetricRate({...published(),numerator:11}),null);
 });
 test('empty campaign/scenario lists are permitted without inventing data',()=>{
@@ -71,4 +71,42 @@ test('aggregate numerator, denominator and population cannot be inconsistent',()
     const x=fixture();x.metrics.participation=c;
     assert.equal(validEnterpriseSnapshot(x),false);
   }
+});
+
+test('rejects published numerator groups of size zero through four within a large cohort',()=>{
+  for(let count=0;count<5;count++){
+    const data=fixture();
+    data.metrics.participation=published('participation',count,20,20);
+    assert.equal(validEnterpriseSnapshot(data),false,'numerator '+count);
+    assert.equal(enterpriseMetricRate(data.metrics.participation),null);
+  }
+});
+test('rejects published complementary cells of size zero through four',()=>{
+  for(let small=0;small<5;small++){
+    const data=fixture();
+    data.campaigns[0].participation=published('participation',20-small,20,20);
+    assert.equal(validEnterpriseSnapshot(data),false,'complement '+small);
+    assert.equal(enterpriseMetricRate(data.campaigns[0].participation),null);
+  }
+});
+test('rejects population-minus-denominator disclosure of one through four',()=>{
+  for(let excluded=1;excluded<5;excluded++){
+    const data=fixture();
+    data.metrics.participation=published('participation',5,10,10+excluded);
+    assert.equal(validEnterpriseSnapshot(data),false,'excluded '+excluded);
+    assert.equal(enterpriseMetricRate(data.metrics.participation),null);
+  }
+});
+test('accepts safely large positive, complementary and excluded groups',()=>{
+  const data=fixture();
+  data.metrics.participation=published('participation',5,10,15);
+  data.scenarios[0].coverage=published('coverage',7,14,14);
+  assert.equal(validEnterpriseSnapshot(data),true);
+  assert.equal(enterpriseMetricRate(data.metrics.participation),50);
+  assert.equal(enterpriseMetricRate(data.scenarios[0].coverage),50);
+});
+test('rejects small published cells in nested scenario coverage',()=>{
+  const data=fixture();
+  data.scenarios[0].coverage=published('coverage',1,12,12);
+  assert.equal(validEnterpriseSnapshot(data),false);
 });
