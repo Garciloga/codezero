@@ -79,7 +79,7 @@ export function projectDetroidPassport(input:{
  const now=input.now??new Date();
  if(!scope?.subjectUserId?.trim()||scope.actorUserId!==scope.subjectUserId
    ||(scope.organizationId!==null&&!scope.organizationId.trim())
-   ||!scope.canReadPassport||!scope.canReadDetroidReviews)throw Error('FORBIDDEN');
+   ||scope.canReadPassport!==true||scope.canReadDetroidReviews!==true)throw Error('FORBIDDEN');
  if(!Number.isFinite(now.getTime()))throw Error('INVALID_READ_TIME');
  if(!academic||academic.complete!==true||!detroid||detroid.complete!==true
    ||!scopeMatches(scope,academic.subjectUserId,academic.organizationId)
