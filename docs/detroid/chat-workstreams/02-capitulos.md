@@ -2511,3 +2511,164 @@ no son puestos asignables.
 sin actualización certificada.** PR #262 DRAFT,
 sin merge ni despliegue; `main`, producción,
 Stripe y Supabase remoto intactos.
+
+---
+
+## Protección runtime del inventario privado y lotes de escenarios (2026-10-27)
+
+### Defecto comprobado antes de la corrección
+
+`scenarios/index.ts` declaraba arrays de escenarios
+como `readonly Scenario[]` y tarjetas de inventario
+con `as const`, pero **ninguno era inmutable en
+runtime**. Evaluando el código original del módulo
+obtenido desde GitHub (blob
+`7373ed3da5d93a2812ff4b86b123cd1806abf979`)
+en V8 con 24 escenarios `mock` sólo para resolver
+sus importaciones, se confirmó:
+
+- `Object.isFrozen(DETROID_CHAPTER_INVENTORY) === false`.
+- `Object.isFrozen(DETROID_CHAPTER_INVENTORY[1]) === false`.
+- `Object.isFrozen(DETROID_AUTHORED_SCENARIOS) === false`.
+- `Object.isFrozen(DETROID_BATCH_01_SCENARIOS) === false`.
+- La asignación `DETROID_CHAPTER_INVENTORY[1].state =
+  'active_sandbox'` **se aceptaba**.
+- `DETROID_BATCH_01_SCENARIOS.push(...)` **se aceptaba**.
+
+Esto no daba acceso al servidor, que debe aplicar
+autorización propia, pero permitía modificar por
+accidente el inventario **editorial/de presentación**
+compartido por módulos y dejar de reflejar el estado
+`candidate_unwired` de capítulos inéditos.
+
+### Corrección acotada sin tocar motor ni narrativas
+
+Commit
+`37a8c37fa54aca567972fdd6871a0bfe8487ebbb`.
+
+Se modificó exclusivamente
+`lib/detroid/scenarios/index.ts`:
+
+- Los ocho arrays `DETROID_BATCH_01..08_SCENARIOS`
+  se crean con `Object.freeze`.
+- `DETROID_AUTHORED_SCENARIOS` también se
+  congela para impedir alteraciones de miembros.
+- `DETROID_CHAPTER_INVENTORY` y **cada una de
+  sus 24 tarjetas** se crean congeladas.
+- Se preserva el shape y el orden originales,
+  **1 `active_sandbox` y 23 `candidate_unwired`**.
+  No se cambió ningún objeto `Scenario`,
+  nodo, elección, delta ni consecuencia.
+
+El congelamiento de arrays es **superficial**:
+no se pretende convertir los árboles internos
+de los escenarios en objetos profundamente
+inmutables. Tampoco es una barrera de
+autorización; el servidor debe impedir por
+separado ejecutar los candidatos 02–24.
+
+Commit
+`7e84f20b622ab5c7edd0097ec84be5f4b23ac4a5`.
+
+Se añadieron dos pruebas a
+`tests/detroid-scenarios-batch-10.test.mjs`
+(ahora **ocho casos escritos**), verificando
+que el inventario y sus 24 tarjetas, las ocho
+listas de capítulos y el índice combinado son
+inmutables, y que cambiar `state`, sustituir
+`scenarioId` o insertar capítulos causa
+`TypeError` en runtime.
+
+### Comprobaciones posteriores reales, delimitadas
+
+Se recuperaron vía conector GitHub la fuente
+actual del índice (blob
+`98ef7a0958dcaa973cd0a40db134dc3a03b5fea4`),
+el catálogo público original, las etapas
+`DETROID_STAGES` y la suite 10 (blob
+`c7e5094d2c4f5fa08becb55c6350b46cb10f7ede`).
+
+Se ejecutaron en V8 las **ocho funciones de
+test reales** de la suite 10, con adaptadores
+mínimos de `node:test` y `assert`, usando
+**marcadores ficticios para los objetos de
+escenarios importados por el índice**:
+**PASS 8/8, FAIL 0**. Se comprobaron estado
+del inventario, congelamiento, orden y forma
+del catálogo público y ausencia de datos
+privados en el catálogo.
+
+Para descartar una regresión de la lógica
+real, se hizo además una reproducción
+independiente del **capítulo 02 original**
+(blob
+`8c06197c21071bf4350a981acf757252b8f3c547`)
+mediante `validateScenario` y `replay` del
+motor original (blob
+`c39e8338ec4011bb26877fd21563c11308b58c10`).
+Fue incluido como segundo miembro del índice
+congelado y se recorrieron sus **132 rutas**
+con dos desenlaces y **124 activaciones de
+efectos diferidos**: PASS, cero errores,
+cero efectos pendientes al terminar.
+Los restantes capítulos para resolver el
+índice V8 fueron `mock`, **no** se atribuye
+a esta prueba una ejecución completa de 24
+escenarios ni de Node.
+
+Se comprobó además que las suites originales
+01–13 mantienen sintaxis JavaScript válida
+en la auditoría precedente; la suite 10
+tiene ahora dos casos nuevos que **NO
+se han ejecutado en Node**. Sigue pendiente
+`npm run typecheck` del repositorio completo.
+
+### Diferencia exacta con Frente 6: siete archivos
+
+En la última lectura, la rama
+`feat/detroid-chat-06-integracion` seguía en
+`c887e158fea1507315d1b719d70140f016e52a84`.
+La reconciliación ya documentada comprende
+seis archivos; al actualizar el índice y suite
+10, la lista exacta pendiente es ahora:
+
+| Archivo | SHA blob vigente Frente 2 | Estado Frente 6 |
+| --- | --- | --- |
+| `lib/detroid/scenarios/index.ts` | `98ef7a0958dcaa973cd0a40db134dc3a03b5fea4` | Copia anterior |
+| `lib/detroid/scenarios/public-catalog.ts` | `0332c153dc380253606a0d6b6a8533b1f7ebba7b` | Copia anterior |
+| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` | Copia anterior |
+| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` | Ausente |
+| `lib/detroid/scenarios/editorial-role-typecheck.ts` | `c2890aeace06d9c80ecf2c7c2cec07522eca12b4` | Ausente |
+| `tests/detroid-scenarios-batch-10.test.mjs` | `c7e5094d2c4f5fa08becb55c6350b46cb10f7ede` | Copia anterior |
+| `tests/detroid-scenarios-batch-13.test.mjs` | `db5939096befa746ecedaa0f2fab4dd99912fe29` | Ausente |
+
+**Traspaso sugerido, NO ejecutado:**
+
+```bash
+git fetch origin feat/detroid-chat-02-capitulos feat/detroid-chat-06-integracion
+git switch feat/detroid-chat-06-integracion
+git restore --source=origin/feat/detroid-chat-02-capitulos -- \
+  lib/detroid/scenarios/index.ts \
+  lib/detroid/scenarios/public-catalog.ts \
+  lib/detroid/scenarios/types.ts \
+  lib/detroid/scenarios/editorial-chapters/role-references.ts \
+  lib/detroid/scenarios/editorial-role-typecheck.ts \
+  tests/detroid-scenarios-batch-10.test.mjs \
+  tests/detroid-scenarios-batch-13.test.mjs
+git diff --check
+node --experimental-strip-types --test tests/detroid-scenarios-batch-*.test.mjs
+npm run typecheck
+```
+
+Antes de cualquier promoción, Frente 6 deberá
+confirmar SHA de ambos árboles y ejecutar
+`npm test`, typecheck, build, aislamiento
+de tenant/RLS, autorización de escenarios,
+cifrado/privacidad y navegador E2E en
+checkout con dependencias. **No despliegue
+ni merge a `detroid` o `main`.**
+
+**Frente 2 narrativas: 24/24 escritas;
+Detroid global: 27% histórico de referencia,
+sin nueva certificación.** PR #262 DRAFT,
+producción, Stripe y Supabase remoto intactos.
