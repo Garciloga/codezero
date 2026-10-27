@@ -416,3 +416,23 @@ npm run build
 Validar los scripts efectivos en `package.json` antes de correr el build; cubrir autorización real RLS, membresía de empresa, aislamiento y diferencia entre cohortes B2B antes de activar UI. No asumir que las pruebas A–O están en verde sin estos pasos. El gemelo corporativo sigue no habilitado públicamente.
 
 **Últimos cambios:** `lib/detroid/learning-recommendations.ts`, `lib/detroid/adaptive-academy.ts`, `lib/detroid/passport-projection.ts`, sus respectivas pruebas D/E/F, y fixture D/E. Todos dentro del Frente 3; sin migraciones ni despliegue.
+
+
+## Bloque P · Protección de invocación directa de Academia y fuentes de permisos
+
+**Problema revisado contra código real:** el adaptador E `selectAdaptiveAcademyNext` puede ejecutarse separadamente de D. Aunque D valida el catálogo, E admitía competencias fuera de la matriz canónica cuando aparecían tanto en la propuesta como en el catálogo, y no exigía campos booleanos auténticos a `item.access`. Una propiedad como `canStart:'true'` era truthy y, si el resto de condiciones coincidía, podía entrar en el conjunto de acciones. También se aceptaban elementos completados/prerrequisitos de tipo numérico por coerción de expresiones regulares en D.
+
+**Cambios registrados en la rama exclusiva:**
+- E valida identificador, versión, fuente-tipo coherente, competencias contra `COMPETENCIES`, unicidad de competencias y prerequisitos, publicación, fecha, título y `featureEnabled` booleano en TODAS las filas recibidas.
+- E exige permiso de `canView`, `canStart`, `entitlementActive` de tipo boolean, `enrollment` dentro de los valores permitidos y sujeto/organización correspondientes al lector. Valores `false` auténticos siguen teniendo comportamiento normal de no autorizar la actividad, no son interpretados como errores.
+- E valida `completedItemIds` y prerequisitos como cadenas sintácticamente válidas, únicas y sin referencia a sí mismo, y rechaza recomendaciones con competencias ajenas a la matriz.
+- D rechaza prerequisitos numéricos, así como `completedItemIds` numéricos o duplicados; antes la expresión `ID.test(number)` admitía el número como cadena implícita.
+- Sin automatizar inscripciones, puntajes, asignaciones, certificados o lecturas sin RLS.
+
+**Regresiones escritas:** cinco nuevas E36–E40 (competencia ficticia en catálogo o propuesta, historial de completados numérico/duplicado, prerequisitos malformados, IDs de rutas), tres E41–E43 (booleans falsificados, fuente-tipo/feature flags y cruce multiempresa) y dos D de coerción de prerequisitos y completados. **10 pruebas nuevas escritas**.
+
+**Censo actual:** A–C 26; D 40; E 43; D/E 15; F 26; G individuo 25; G cohortes 21 = **196 pruebas originales escritas**. De sesiones previas constan **46 pruebas originales ejecutadas** y 21 focalizadas auxiliares PASS en un sandbox aislado; **150 originales no tienen ejecución registrada**. En este bloque no fue posible ejecutar los tests nuevos: el contenedor no tiene checkout Git y github.com no resuelve por DNS; las APIs del conector son accesibles para lectura/escritura pero no ejecutan Node. **No afirmar PASS de TypeScript o tests de este bloque.**
+
+**Puerta exacta para Frente 6, contrastada con el package.json real:** `npm run typecheck`, `npm run build`, y `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs`. El build ejecuta además sus propias validaciones `prebuild`; QA RLS y aislamiento multiempresa deben ejecutarse con lectores/credenciales de ensayo autorizados, nunca desde este PR. No GitHub Actions pago ni CI remoto iniciado. Respetar PR #262 DRAFT y no fusionar/desplegar.
+
+**Avance global:** 27% documentado; cualquier incremento requiere conciliación técnica de Frente 6 y pruebas reales.
