@@ -270,3 +270,39 @@ Reautorizar tras un `await` reduce la ventana de divulgación, pero **no estable
 **Limitación para Frente 6:** incluso una comprobación final desde TypeScript deja una carrera inmediatamente posterior. El adaptador PostgreSQL debe ejecutar la verificación de permisos del actor y de pertenencias al equipo **dentro de la misma transacción y bajo el bloqueo/RLS adecuados**, y rechazar cualquier modificación entre autorización y commit. El contrato solo impone un requisito; hasta que existan y se prueben los adaptadores SQL, esta condición sigue **BLOCKED**. Probar dos conexiones concurrentes, revocaciones entre queries, permisos cross-org, commit/rollback de journal+auditoría+receipt, y fallos del catálogo o plantilla.
 
 No hay nuevas migraciones, no hay escritura a Supabase remoto, no se tocó `detroid`, `main`, PR #262, Stripe ni producción. **Detroid global 27% de referencia**, sin aumento hasta integración y certificación verificables.
+
+
+## Reconciliación con Frente 6 — inventario de hashes y test desbloqueado
+
+### Inspección de integración a 27/10/2026
+
+- Se consultaron de forma **solo lectura** los archivos de `feat/detroid-chat-06-integracion` y de esta rama. La rama integradora tiene trabajo propio, pero algunas versiones del núcleo corporativo son anteriores al endurecimiento de autorización de este frente. No se modificó la rama 06.
+- Comparación desde el corte del integrador `44eda040cab7263d403087f6dc3f9fdbb6489b2f` a esta rama: **29 commits por delante**, 13 archivos en diferencia. Esto no significa que todos estén ausentes de la rama 06: se contrastaron hashes de blobs actuales.
+
+| Recurso | Blob Frente 4 | Blob Frente 6 | Acción requerida |
+|---|---|---|---|
+| `enterprise/evaluation.ts` | `308b79b9ff5f17744bfdeaa9d0b9c14096d961a1` | `cff01571407d0a673df8c79264af2506913f2a95` | Reconciliar `reviewOutcome`, última autorización transaccional y autorización posterior a lectura |
+| `enterprise/team-simulation.ts` | `a6dd8c63be2e1ce20d29c8f34a47da13a6ee2687` | `9d79933ddd3b2023dc2ef3a5bbeadc521736de67` | Reconciliar ocultación de decisiones en sesiones pendientes/cerradas y revalidaciones transaccionales y post-read |
+| `enterprise/versioning.ts` | `c0e2936c2b184fef7b17b2f1565d928e2fa784ad` | `661b039e18a067739af53cec4638f180e2d73e0b` | Reconciliar autorización al final de mutación/lectura; no relajar separación de funciones |
+| `enterprise/editor.ts` | `3a2c5b0dd5849a039974650156bb3c3e24165f38` | `e185d2ba679422bf699b031636864a75e1b40fdb` | **NO sobrescribir**: el Frente 6 introdujo endurecimientos propios y requiere prueba de compatibilidad de anclas |
+| `enterprise/integrity-gate.ts` | `8c37dafb9fb22b15b9b666503f949d10a05053c4` | idéntico | Ya sincronizado: conservar |
+| `enterprise/read-guard.ts` | `816c0bfd632352167b008dc532431144508276fd` | idéntico | Ya sincronizado: conservar |
+| `enterprise/seat-visibility.ts` | `b5b85e4f34298a633815c331d16da046bff5af54` | idéntico | Ya sincronizado: conservar |
+| `enterprise/access.ts`, `analytics.ts`, `lineage-preflight.ts` | idénticos | idénticos | No recopiarlos |
+| `tests/detroid-enterprise-evaluation.test.mjs` | `9cff988d2b490dd7d90016bba880fda9c2108483` | `55b151e307d2d81dbc9d328c137b2fd91717371f` | Integrar nuevas regresiones y revisar fixtures de auditoría |
+| `tests/detroid-enterprise-team-simulation.test.mjs` | `d7a783ea3b9027c82bf2e273e1b0df7d610d3fb6` | `5c9a25c47f16657d3ec5f9e77fa9a535c0678d9a` | Integrar nuevas regresiones, incluyendo corrección de fixture de escenario |
+| `tests/detroid-enterprise-versioning.test.mjs` | `e4a581efef1e52c0adc35f8403e55d98de7f5ddb` | `b9854ce3e51381df8c0106360ebb0470ef48a4bd` | Integrar regresiones de revocación de autor |
+
+### Desbloqueo concreto realizado en esta continuación
+
+- `tests/detroid-enterprise-team-simulation.test.mjs`: se corrigió el `fixture()` para devolver `scenarios: scenarioSource`. Una prueba previamente redactada intenta acceder a `f.scenarios.version`, pero la fixture no exponía esa propiedad; esta prueba habría fallado con `TypeError` antes de ejercitar la revocación de membresía. Commit de corrección `93606f1080700a63883d617c15122559a18624b5`, blob nuevo `d7a783ea3b9027c82bf2e273e1b0df7d610d3fb6`.
+- Esta corrección de fixture es verificable por inspección directa del código, **no** se debe reportar como PASS de ejecución. Continúa pendiente la suite completa con dependencias reales.
+
+### Orden seguro de reconciliación para Frente 6
+
+1. Integrar solo las diferencias necesarias de los tres servicios (`evaluation`, `team-simulation`, `versioning`) y sus tests, sin sustituir el editor divergente ni revertir integridad, linaje, privacidad o read-guard ya idénticos.
+2. Ejecutar `node --test tests/detroid-enterprise-*.test.mjs` y `npm run typecheck` desde un checkout completo con la versión de Node/lockfile declarados. Diferenciar PASS/FAIL/BLOCKED por caso y asociar SHA. No se dispone de esos resultados en esta sesión: la CI oficial solo corre en pushes/PR hacia `main`, no en esta rama.
+3. Correr el harness integrador `scripts/detroid-integration-qa.mjs` y pruebas cruzadas del propio Frente 6 antes de migraciones; no confundir paridad de blob con seguridad real.
+4. Para nuevas tablas/journals, diseñar y verificar RLS, roles, membresía activa en la misma transacción, locking/CAS de revisión e idempotencia en PostgreSQL; seguir bloqueando cualquier producción, publicación, certificación o niveles automáticos hasta QA formal.
+
+**Estado:** se completó inventario de diferencias entre ramas y se reparó una fixture de una prueba aún no ejecutada. No se fusionó ni se creó PR adicional. Detroid global permanece en el 27% de referencia hasta certificación técnica real.
