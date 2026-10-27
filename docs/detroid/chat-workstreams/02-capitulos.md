@@ -1662,3 +1662,129 @@ de integración con **1 de 12 suites ya ejecutada con
 PASS local** (suite 12), y las otras 11 pendientes.
 El **27% global Detroid** sigue siendo referencia previa,
 no porcentaje aumentado por un smoke parcial.
+
+---
+
+## Auditoría sobre el motor original y protección del catálogo (2026-10-27)
+
+Se volvió a inspeccionar GitHub con el PR integrador **#262**
+en `DRAFT` y sin modificar su HEAD. El punto de partida de
+esta continuación en el Frente 2 era
+`3a148bd33cf9dfd4bddc0c70797f968dc712a04d`.
+
+### Validación del motor de la rama sobre todos los escenarios
+
+Ante el bloqueo de DNS del contenedor local para clonar
+`github.com`, se recuperaron mediante el conector
+los 23 archivos completos `chapter-02.ts` …
+`chapter-24.ts`, además del motor original
+`lib/detroid/engine.ts`, blob SHA:
+`c39e8338ec4011bb26877fd21563c11308b58c10`.
+
+Para ejecutar **las funciones originales**, se retiraron
+de la fuente del motor únicamente las declaraciones y
+anotaciones de tipos de TypeScript; se mantuvo la lógica
+JavaScript de `validateScenario`, `replay`,
+`decide` y `learnerView`. El resultado se ejecutó
+en el motor V8 del entorno de herramientas de
+GitHub, no en el runner Node del repositorio.
+Cada `Scenario` se recuperó y parseó desde el blob de
+GitHub correspondiente, sin alterar sus datos.
+
+Se enumeraron exhaustivamente las rutas, y **cada ruta
+terminal se reprodujo con `replay` del motor original**
+sobre su historia completa. Se verificó:
+
+- `validateScenario` de cada candidato: grafo acíclico
+  y nodos alcanzables, IDs y métricas válidos.
+- Número esperado de rutas y **dos desenlaces** por caso,
+  con `finished=true` y `pending=[]`.
+- Eventos por decisión y valores numéricos finitos.
+- **Todos los efectos diferidos programados**
+  activados una única vez en su destino correcto,
+  sin pérdidas o duplicados.
+- Idempotencia de `decide` para una elección inicial por caso;
+  rechazo de conflicto si se altera su justificación.
+- Muestras de `learnerView` a través de dos trayectorias
+  de cada capítulo; ausencia de títulos de escenas futuras
+  o propiedades `pending`/`humanReview` en esas muestras.
+
+| Capítulos | Candidatos | Rutas reproducidas | Efectos diferidos ejecutados | Resultado motor V8 |
+| --- | ---: | ---: | ---: | --- |
+| 02–13 | 12 | 7,684 | 8,648 | PASS |
+| 14–24 | 11 | 30,212 | 37,012 | PASS |
+| **Total** | **23** | **37,896** | **45,660** | **PASS — alcance descrito** |
+
+El total de **45,660 efectos** cuenta activaciones a lo
+largo de todas las rutas alternativas, no sucesos reales.
+El número de rutas no es un conteo de usuarios.
+
+**Limitaciones de la evidencia:** este procedimiento es
+una ejecución *in-memory* del código fuente JavaScript del
+motor tras eliminar las anotaciones TypeScript, **no** una
+ejecución de `node --test` de las suites 01–11,
+**no** `npm run typecheck` de la totalidad del repositorio
+y **no** una prueba de bundle, autorización, Supabase RLS,
+Android ni E2E. Las suites completas 01–11 conservan
+el estado `NOT RUN` en el runner oficial. La suite
+independiente 12 sí fue ejecutada con Node anteriormente,
+con `PASS 9/9` y comprobación de SHA documentada arriba.
+No se debe convertir este resultado en un porcentaje
+certificado de Detroid.
+
+### Corrección preventiva de estado público mutable
+
+Se detectó que `DetroidPublicChapter` era `Readonly`
+**sólo para TypeScript**: antes de esta continuación, los
+objetos y el array `DETROID_PUBLIC_CHAPTER_CATALOG`
+eran modificables en runtime, permitiendo a código de UI
+alterar accidentalmente la etiqueta de disponibilidad
+`unreleased`. Esto no otorgaba acceso al backend,
+pero sí podría mostrar estados incorrectos.
+
+Se actualizó `lib/detroid/scenarios/public-catalog.ts`
+para aplicar `Object.freeze` tanto al array como
+a sus 24 tarjetas. Se añadió un caso de prueba a
+`tests/detroid-scenarios-batch-10.test.mjs`
+(ahora **6 casos**), que comprueba el congelamiento
+y rechaza modificaciones a `availability` y
+agregados al catálogo.
+
+Se ejecutó nuevamente la versión del módulo público
+recuperada desde GitHub en V8 con eliminación mecánica
+de tipos, y se confirmó:
+**8 etapas, 24 títulos idénticos a `DETROID_STAGES`,
+24 tarjetas congeladas, dos intentos de modificación
+rechazados, cero divergencias.**
+
+Commits:
+- `7be4c88df7f8286013cdd67918a86368e0bb09a1`:
+  `Object.freeze` del catálogo y de sus tarjetas.
+- `d0a6e19cfc6db67dcb7c45f8e4e4e59642ca6d9e`:
+  aserciones de inmutabilidad en suite 10.
+
+La prueba del catálogo público sigue siendo
+**una barrera de presentación, no autorización**. El
+Frente 6 debe verificar permisos de acceso en servidor
+antes de exponer cualquier capítulo 2–24. No se
+ha creado ninguna ruta pública o endpoint de nuevos
+capítulos.
+
+### Estado resultante
+
+- Frente 2 autoría: **23/23 escenarios nuevos completos**;
+  catálogo total **24/24** contando el sandbox preexistente.
+- Auditoría del motor original sin tipos: **37,896 rutas
+  y 45,660 efectos diferidos PASS** en V8.
+- Suite 12 con Node: **9/9 PASS** documentado en etapa previa.
+- Suites 01–11 del repositorio: **NO RUN** con Node;
+  `npm run typecheck` global y E2E: **NO RUN**.
+- No cambios a archivos de motor, API, UI, políticas,
+  producción, Stripe, Supabase remoto ni a PR #262.
+- El **27% global de Detroid** sigue siendo valor
+  de referencia sin certificación nueva.
+
+**Entrega para Frente 6:** ejecutar suites 01–12
+y typecheck completos en un checkout autorizado,
+guardar logs, revisar bundle y RLS, y reconciliar
+el catálogo inmutable con el trabajo del Frente 5.
