@@ -161,3 +161,31 @@ test('D: catalog and canonical evidence captured at different instants fail clos
  const input=fixture({coverage:{...coverage,readAt:'2026-10-26T19:59:59.000Z'}});
  assert.throws(()=>recommendLearningActivities(input),/INCONSISTENT_RECOMMENDATION_READ/);
 });
+
+test('D: continuity hint after top 50 can be selected without expanding the user-facing limit',()=>{
+ const ids=Array.from({length:80},(_,i)=>'a'+String(i).padStart(2,'0'));
+ const catalog={...fixture().catalog,items:[...ids.map(id=>item(id)),item('z-resume')]};
+ const out=recommend({catalog,limit:3,priorityActivityIds:['z-resume']});
+ assert.equal(out[0].activityId,'z-resume');
+ assert.equal(out.length,3);
+ assert.equal(out[0].assignsActivity,false);
+});
+test('D: continuity hint never bypasses publication, entitlements or prerequisites',()=>{
+ const catalog={...fixture().catalog,items:[
+  item('unpublished',{publication:'draft'}),
+  item('revoked',{access:{...item('revoked').access,entitlementActive:false}}),
+  item('blocked',{prerequisiteIds:['missing']}),
+  item('eligible'),
+ ]};
+ const out=recommend({catalog,priorityActivityIds:['revoked','unpublished','blocked'],limit:4});
+ assert.deepEqual(out.map(r=>r.activityId),['eligible']);
+});
+test('D: malformed or duplicated continuity hints fail closed',()=>{
+ assert.throws(()=>recommend({priorityActivityIds:['safe','safe']}),/INVALID_RECOMMENDATION_INPUT/);
+ assert.throws(()=>recommend({priorityActivityIds:['unsafe/route']}),/INVALID_RECOMMENDATION_INPUT/);
+});
+
+test('D: corrupt coverage source rows fail with domain error before recommendation selection',()=>{
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:[null]}}),/INVALID_COVERAGE_SNAPSHOT/);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:[{key:'diagnosis'}]}}),/INVALID_COVERAGE_SNAPSHOT/);
+});
