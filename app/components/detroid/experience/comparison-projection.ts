@@ -104,7 +104,8 @@ export function validComparison(value:unknown):value is SavedComparison{
     observed+=(left?.observedDeferred.length??0)+(right?.observedDeferred.length??0);
     if(observed>4096)return false;
   }
-  if(!keys(value.summary,Object.keys(counts))||Object.keys(counts).some(k=>value.summary[k]!==counts[k as keyof typeof counts]))return false;
+  const summary = value.summary as Record<string,unknown>;
+  if(!keys(summary,Object.keys(counts))||Object.keys(counts).some(k=>summary[k]!==counts[k as keyof typeof counts]))return false;
   const metrics=new Set<string>();
   for(const row of value.metrics){
     if(!record(row)||!keys(row,['metric','left','right','difference'])||!validJourneyMetricId(row.metric)||metrics.has(row.metric)||
