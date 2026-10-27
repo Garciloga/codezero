@@ -16,7 +16,7 @@ export const competencyCopy = {
     details:'Ver detalle y procedencia', withheld:'Las referencias de evidencia permanecen en la vista privada de competencias; esta tarjeta solo muestra recuentos.',
     noMatch:'No se encontraron competencias con los filtros seleccionados.',
     previous:'Página anterior', next:'Página siguiente', page:'Página', of:'de',
-    notice:'Cobertura suficiente no equivale a certificación. Una señal provisional no es un nivel validado. No se asignan niveles ni certificados desde Detroid.',
+    notice:'Cobertura suficiente no equivale a certificación. Una señal provisional no es un nivel validado. No se asignan niveles ni certificados desde Prisma.',
   },
   en: {
     title:'Competency intelligence', intro:'Canonical coverage and evidence to guide the next professional practice.',
@@ -33,7 +33,7 @@ export const competencyCopy = {
     details:'View details and provenance', withheld:'Evidence references remain in the private competency view; this card displays counts only.',
     noMatch:'No competencies match the selected filters.',
     previous:'Previous page', next:'Next page', page:'Page', of:'of',
-    notice:'Sufficient coverage is not certification. A provisional signal is not a validated level. Detroid does not award levels or certificates.',
+    notice:'Sufficient coverage is not certification. A provisional signal is not a validated level. Prisma does not award levels or certificates.',
   },
   pt: {
     title:'Inteligência de competências', intro:'Cobertura canônica e evidências para orientar a próxima prática profissional.',
@@ -50,7 +50,7 @@ export const competencyCopy = {
     details:'Ver detalhes e procedência', withheld:'As referências de evidências permanecem na visualização privada; este cartão mostra apenas contagens.',
     noMatch:'Nenhuma competência corresponde aos filtros selecionados.',
     previous:'Página anterior', next:'Próxima página', page:'Página', of:'de',
-    notice:'Cobertura suficiente não é certificação. Um sinal provisório não é um nível validado. Detroid não concede níveis nem certificados.',
+    notice:'Cobertura suficiente não é certificação. Um sinal provisório não é um nível validado. Prisma não concede níveis nem certificados.',
   },
   fr: {
     title:'Intelligence des compétences', intro:'Couverture et preuves canoniques pour guider la prochaine pratique professionnelle.',
@@ -67,7 +67,7 @@ export const competencyCopy = {
     details:'Afficher les détails et la provenance', withheld:'Les références des preuves restent dans la vue privée ; cette carte affiche uniquement les totaux.',
     noMatch:'Aucune compétence ne correspond aux filtres sélectionnés.',
     previous:'Page précédente', next:'Page suivante', page:'Page', of:'sur',
-    notice:'Une couverture suffisante ne vaut pas certification. Un signal provisoire n’est pas un niveau validé. Detroid n’attribue ni niveau ni certificat.',
+    notice:'Une couverture suffisante ne vaut pas certification. Un signal provisoire n’est pas un niveau validé. Prisma n’attribue ni niveau ni certificat.',
   },
 } as const;
 export function copyForCompetencies(locale: Locale) { return competencyCopy[locale] ?? competencyCopy.es; }
