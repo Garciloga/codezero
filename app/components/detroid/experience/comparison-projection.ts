@@ -1,4 +1,5 @@
 import {validPresentationDifferences} from './comparison-differences.ts';
+import {sanitizedJourneyMetrics,validJourneyMetricId} from './journey-input-guards.ts';
 
 /** Matches Frente 1 comparison-presentation.ts wire contract by structure.
  * That file only exists on its isolated branch until Frente 6 reconciles it.
@@ -51,8 +52,7 @@ const validSide=(v:unknown):v is PresentedDecision=>record(v)&&
   whole(v.sequence)&&v.sequence>0&&id(v.choice)&&text(v.label)&&
   signed(v.confidenceDeclared)&&v.confidenceDeclared>=0&&v.confidenceDeclared<=100&&
   (v.assistance==='guided'||v.assistance==='independent');
-const finiteMetrics=(v:unknown):v is Record<string,number>=>record(v)&&Object.keys(v).length<=128&&
-  Object.entries(v).every(([key,value])=>id(key)&&signed(value));
+const finiteMetrics=(v:unknown):v is Record<string,number>=>sanitizedJourneyMetrics(v)!==null;
 const consequences=(v:unknown):v is PresentedConsequences=>record(v)&&
   keys(v,['immediate','observedDeferred','cumulativeFromInitial','descriptiveSignals'])&&
   finiteMetrics(v.immediate)&&finiteMetrics(v.cumulativeFromInitial)&&
@@ -107,7 +107,7 @@ export function validComparison(value:unknown):value is SavedComparison{
   if(!keys(value.summary,Object.keys(counts))||Object.keys(counts).some(k=>value.summary[k]!==counts[k as keyof typeof counts]))return false;
   const metrics=new Set<string>();
   for(const row of value.metrics){
-    if(!record(row)||!keys(row,['metric','left','right','difference'])||!id(row.metric)||metrics.has(row.metric)||
+    if(!record(row)||!keys(row,['metric','left','right','difference'])||!validJourneyMetricId(row.metric)||metrics.has(row.metric)||
       !signed(row.left)||!signed(row.right)||!signed(row.difference)||
       Math.abs(((row.right as number)-(row.left as number))-(row.difference as number))>1e-7)return false;
     metrics.add(row.metric);
