@@ -266,3 +266,39 @@ Ejecución real en la copia parcial `/mnt/data/detroid-motor-check`:
 ### Declaración de estado
 
 **Frente 1, bloques 1–6:** trabajo de código y contratos listo para entrega técnica a integración, **no listo para producción ni certificado**. Los 78 PASS son locales/focalizados. El porcentaje base de Detroid **27% se conserva**; el avance total con alcance ampliado **N/D** hasta contar con una medición verificada del roadmap y QA integradas.
+
+
+## Bloque 7 — huellas estables y protección de instantáneas (2026-10-27)
+
+Se continuó exclusivamente desde la rama `feat/detroid-chat-01-motor`, basada inicialmente en `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 `detroid` DRAFT permanece sin ediciones, igual que `main`, producción, Stripe y Supabase remoto.
+
+### Defecto corregido
+
+El comparador candidato previamente contrastaba dos objetos `Attempt` con `JSON.stringify(second)!==JSON.stringify(first)`. Se detectaron dos fallos de ese procedimiento: **falsos conflictos** si PostgreSQL/repository serializa las mismas propiedades JSON en distinto orden; y **falso negativo** si `repository.read` devuelve la misma referencia de objeto mutable y esa referencia cambia entre `deps.scenario` y la segunda lectura, ya que el primer objeto había cambiado también. El problema fue encontrado mediante inspección y cubierto con tests de regresión.
+
+### Correcciones realizadas
+
+1. **Nuevo** `lib/detroid/comparison-snapshot.ts`: `comparisonSnapshot(value:unknown):string` captura una huella determinista e inmutable de valores JSON confiables del repositorio. Canoniza el orden de propiedades de objetos (incluidas propiedades adicionales de política), conserva el orden de arrays/decisiones y diferencia ausente/null/valor. No interpreta `toJSON` ni acepta prototipos ajenos a objetos simples, ciclos, valores especiales, funciones, `undefined` o números no finitos. Limita la profundidad a 64, las entradas recorridas a 100 000 y la longitud de la huella a 32 millones de caracteres. Esta cadena **no es criptográfica**, ni tiene validez de firma, control de autorización o transacción.
+2. **Modificado** `lib/detroid/saved-comparison-service.ts`: tras la primera lectura/autorización, captura `firstSnapshots=first.map(comparisonSnapshot)` **antes** de esperar por política y escenario. Tras la segunda lectura/autorización, compara una nueva huella con la cadena original; se sigue denegando cualquier cambio en revisión o contenido, y se conserva la revalidación final de política. No se cambió la interfaz pública `savedComparisonService(deps).compare(actor,input)`.
+3. **Nuevos tests** `tests/detroid-comparison-snapshot.test.mjs` (12 pruebas) y `tests/detroid-comparison-snapshot-service.test.mjs` (6 pruebas): equivalencia ante reordenamiento de propiedades; cambios anidados con revisión idéntica; metadatos de autorización; orden de decisiones; `null`/ausencia; mutación de referencia; entrada malformada; profundidad/colecciones; nombres peligrosos de claves; denegación NOT_FOUND; concurrencia read-only.
+
+### Commits de este bloque
+
+- `040d6b854a89d6df2123063f25d7155e79dc385d`: módulo `comparison-snapshot.ts`.
+- `2bb5f088469dfd978437e89ce5414411e2ef09e5`: actualización del servicio dual.
+- `3c8847217fa0924370b307e20cdfe8864a5e3333`: doce pruebas unitarias.
+- `a9d542198369c273650c70a5e8d22ed40a9a3115`: seis pruebas de integración del servicio.
+
+### QA realmente ejecutada
+
+- **PASS 12/12** del módulo de huellas usando `node --experimental-strip-types --test tests/detroid-comparison-snapshot.test.mjs` en una copia local **idéntica**, validada por hash Git.
+- **PASS 18/18** junto con seis pruebas del servicio usando `node --experimental-strip-types --test tests/detroid-*.test.mjs` en la carpeta `/mnt/data/detroid-block7`. **Importante**: las seis pruebas del servicio se ejecutaron con `saved-comparison-service.ts` real y un **doble local** para `compareSavedAttempts` y las declaraciones mínimas del servicio/escenario. Las pruebas del repositorio usan las implementaciones verdaderas; **no se han ejecutado en el checkout real**. Este arnés acota y no certifica la interacción con el motor.
+- **PASS focalizado** de `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/saved-comparison-service.ts` (sobre dependencias mínimas en copia local).
+- Verificación Git `git hash-object` frente a GitHub `fetch_file`: **4/4 archivos coinciden**, incluido el servicio actualizado, el módulo nuevo y las dos pruebas nuevas.
+- **NOT RUN**: suite completa del repositorio, `npm run typecheck` global, build Next.js, CI de commits, pruebas PostgreSQL/RLS, mocks de fallos transaccionales de base de datos, API real y QA web/Android.
+
+### Dependencias, garantías y condiciones para integrar
+
+La huella mejora **solo** la detección de cambios entre dos lecturas observadas, no elimina carreras **después** de la última lectura, ni sustituye `repeatable-read`/`serializable` o RLS. Se necesita adaptador PostgreSQL transaccional del Frente 6 y pruebas reales de cambios concurrentes/visibilidad, además de respuesta HTTP privada `no-store`. Antes de integrar en `detroid`, revisar que los registros persistidos se proyecten a objetos JSON planos sin `undefined`, prototipos especiales ni campos no serializables. Un adaptador de ORM que entregue instancias especiales deberá normalizarlas **en el repositorio confiable**, nunca silenciar campos de autorización en el helper.
+
+El resto de contratos de causalidad, exploración y comparación permanece sin cambios; no se han emitido certificaciones ni se otorga evidencia independiente. **Frente 1: candidato para reconciliación técnica, no certificado ni desplegable todavía. Detroid base: 27% conservado; ampliado: N/D.**
