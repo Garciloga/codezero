@@ -63,3 +63,25 @@ test('the projected view contains no prototype or additional fields',()=>{
  const v=make();v.journey.repository={secrets:true};v.journey.nodes[0].metricsInternal={private:true};
  const x=publicExperienceView(v);assert.equal(x.kind,'ready');assert.equal(JSON.stringify(x).includes('secrets'),false);
 });
+
+test('retains an effect caused and observed in the same valid decision',()=>{
+ const v=make();
+ v.journey.nodes[0].decision.effects=[{key:'1-0',causeSequence:1,observedSequence:1,delta:{trust:2}}];
+ const publicView=publicExperienceView(v);
+ assert.equal(publicView.kind,'ready');
+ assert.deepEqual(publicView.journey.nodes[0].decision.effects,[
+  {key:'1-0',causeSequence:1,observedSequence:1,delta:{trust:2}}
+ ]);
+});
+test('denies observed effects whose earlier cause sequence is missing',()=>{
+ const v=make();
+ v.journey.nodes[0].decision.sequence=2;
+ v.journey.edges[0].sequence=2;
+ v.journey.nodes[0].decision.effects=[{key:'1-0',causeSequence:1,observedSequence:2,delta:{trust:2}}];
+ assert.equal(publicExperienceView(v).kind,'denied');
+});
+test('denies effects falsely attributed to a future decision',()=>{
+ const v=make();
+ v.journey.nodes[0].decision.effects=[{key:'2-0',causeSequence:2,observedSequence:1,delta:{trust:2}}];
+ assert.equal(publicExperienceView(v).kind,'denied');
+});
