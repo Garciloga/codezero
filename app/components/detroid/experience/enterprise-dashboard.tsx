@@ -41,7 +41,7 @@ export default function DetroidEnterpriseDashboard({view,locale}:{view:Enterpris
    view.kind==='unavailable'?t.unavailable:view.kind==='insufficient'?t.insufficient:t.invalid;
  const time=data?new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(data.readAt)):null;
  return <section className={styles.root} lang={locale} aria-labelledby={titleId} aria-busy={view.kind==='loading'}>
-  <header className={styles.header}><p className={styles.eyebrow}>GARCILOGA · DETROID</p>
+  <header className={styles.header}><p className={styles.eyebrow}>GARCILOGA · PRISMA</p>
    <h2 id={titleId}>{t.title}</h2><p>{t.subtitle}</p></header>
   {data&&campaigns&&scenarios?<>
    <p className={styles.date}>{t.readAt}: <time dateTime={data.readAt}>{time}</time></p>
