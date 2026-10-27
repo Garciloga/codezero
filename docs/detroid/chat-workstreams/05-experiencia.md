@@ -736,3 +736,45 @@ npm run build
 ```
 
 El servidor debe seguir verificando propietario del intento, revisión exacta, membresía, RLS y cache privado. Los identificadores causales no prueban autorización por sí mismos; solo reducen el riesgo de serializar datos incoherentes. El progreso **Detroid 27%** sigue siendo cifra base conservada, no cambia sin integración/certificación.
+
+
+## Bloque 17 — Validación de nombres y métricas acorde al motor; cierre de entradas a la UI (27/10/2026)
+
+**Rama exclusiva:** \`feat/detroid-chat-05-experiencia\` sobre la base histórica \`fd8be3ca651be71040e143ce688a525cc404cf45\`. Mantener PR #262 DRAFT y \`detroid\`/\`main\` sin modificar. Todos los cambios de este bloque en \`app/components/detroid/experience/**\` y esta bitácora. Sin despliegue, migraciones, Stripe o Supabase remoto. Marca pública **Garciloga · Prisma**; implementación interna **Detroid**.
+
+### Hallazgos verificables
+
+1. **Claves reservadas en métricas:** el \`metricMap\` del motor (\`lib/detroid/engine.ts\`) rechaza \`__proto__\`, \`constructor\` y \`prototype\`. La anterior función \`metrics\` del sanitizador visual permitía esas claves (\`id(key)\`) y las copiaba a \`{}\`. Esto podía eliminar silenciosamente \`__proto__\` o transportar estructuras inconsistentes; la UI debe rechazar el conjunto entero antes de serializar.
+2. **Nombre de empresa simulada:** \`companyName()\` del motor normaliza NFC, recorta espacios, prohíbe controles y caracteres de formato, prohíbe \`<>\`, y limita a 80 puntos de código Unicode. El validador visual usaba únicamente \`label(j.company,160)\`, más laxo que el contrato canónico.
+3. **Progreso de etapa:** en un \`StageSnapshot\` previo podían viajar \`completedSteps > totalSteps\` o \`0/0\` a las props del widget, aunque el cálculo de porcentaje de \`verifiedStageProgress\` no iba a usar esos valores. El contrato público debe fallar cerrado ante un par numérico imposible, sin inventar porcentajes si uno de los números es \`null\`.
+
+### Código implementado
+
+- **Nuevo \`journey-input-guards.ts\`**: funciones puras \`validSimulatedCompanyName\`, \`sanitizedJourneyMetrics\` y \`validStageCounts\`, sin dependencias de servidor ni escrituras remotas. Copia por lista blanca las métricas válidas, exige objetos planos, nombres autorizados, finitud y máximo de 128 claves; descarta por completo claves reservadas o métricas inválidas. El nombre simulado debe ser una forma canónica ya normalizada por el motor. Los contadores parciales nulos son indeterminados y se conservan sin porcentaje.
+- **\`public-experience.ts\` modificado**: utiliza esas tres funciones dentro de \`publicExperienceView\`. Aplica el mismo validador de métricas a \`decision.before\`, \`decision.after\` y \`observedEffect.delta\`. Continúa pasando a React exclusivamente la proyección sanitizada después de \`gateExperienceViews\`, sin afectar motores, Supabase o APIs.
+- **Nuevo \`journey-input-guards.test.mjs\`**: doce pruebas focales sobre nombres Unicode, normalización NFC, caracteres invisibles/bidireccionales, límites de longitud, clones, claves reservadas, tipos numéricos, prototipos y contadores de etapa coherentes o imposibles.
+- **Nuevo \`journey-input-surface.test.mjs\`**: cinco regresiones estructurales de uso del guard en el sanitizador y del límite \`server-only\`.
+- **\`public-experience.test.mjs\` ampliado**: cuatro regresiones dinámicas del sanitizador completo contra métricas reservadas, empresa simulada malformada, etapas imposibles y etapas coherentes. **Estas cuatro aún no se ejecutaron** junto al archivo completo por faltar checkout integrado.
+
+### Evidencia de QA realizada de verdad
+
+Entorno local Node v22.16.0 / TypeScript 5.8.3, directorio \`/mnt/data/detroid_front5_block17/app/components/detroid/experience\`. Se reconstruyeron los dos archivos puros exactos desde el contenido de GitHub y se ejecutó:
+
+\`\`\`bash
+node --experimental-strip-types --test journey-input-guards.test.mjs
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions journey-input-guards.ts
+\`\`\`
+
+**PASS 12/12, FAIL 0; typecheck focal PASS.** Blobs calculados por \`git hash-object\` coinciden con GitHub:
+- \`journey-input-guards.ts\` → \`41b4c292d4c5abe7ec1a08568017dda9c6fc6bbd\`
+- \`journey-input-guards.test.mjs\` → \`809113ef66fad8a0be8e41b55b33e99227a2fa82\`
+
+Además, lectura directa del código publicado en GitHub y verificación de diez condiciones estáticas: import y uso en las tres rutas de métricas, nombre canónico, conteos de etapa, server-only, puerta de permisos antes de la proyección, exclusión de props brutas, y veto a claves/protocolos de nombre riesgosos. **10/10 verificaciones de texto PASS**, *distintas de los 12 tests ejecutados en Node*. No contar las cinco pruebas del archivo \`journey-input-surface.test.mjs\` ni las cuatro regresiones del sanitizador como ejecutadas.
+
+### Entrega al Frente 6
+
+Ejecutar en un checkout reconciliado (con motores, contratos y dependencias reales) primero \`engine-to-ui.test.mjs\`, \`public-experience.test.mjs\`, \`public-experience-causality.test.mjs\`, \`journey-input-surface.test.mjs\`, y a continuación la suite completa \`app/components/detroid/experience/*.test.mjs\`, \`npm run typecheck\` y \`npm run build\`. Probar efectos con \`causeSequence === observedSequence\`, intento terminado, companyName con caracteres no ASCII, metrics con claves maliciosas, etapa sin denominador y revocación de sesión. Verificar los permisos RLS, aislamiento empresa/usuario, caché privada \`no-store\` y que nunca se serialicen objetos de servidor completos.
+
+**NOT RUN:** build global de Next.js, pruebas React SSR, Playwright, integración del verdadero motor a RSC, QA Android, sesiones autenticadas, RLS o despliegue. Mantener la referencia global **Detroid 27%** y alcance ampliado N/D hasta que el Frente 6 certifique la integración.
