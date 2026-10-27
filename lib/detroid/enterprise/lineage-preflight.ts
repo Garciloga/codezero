@@ -101,8 +101,8 @@ export function inspectCorporateLineage(input: unknown): LineageCheck {
       }
       deliverableIds.add(deliverable.id);
     }
-    if (submission.status === 'reviewed') {
-      if (!record(submission.review) || submission.review.outcome !== 'reviewed' ||
+    if (submission.status === 'reviewed' || submission.status === 'needs_changes') {
+      if (!record(submission.review) || submission.review.outcome !== submission.status ||
           !id(submission.review.reviewerId) || submission.review.reviewerId === submission.participantId ||
           !array(submission.review.rubricFindings)) {failures.push('INVALID_REVIEW_RUBRICS');continue;}
       const findings = submission.review.rubricFindings;
