@@ -2118,3 +2118,132 @@ homologación de siete referencias de puesto y las
 pruebas completas siguen pendientes; el **27% global**
 es un valor histórico de referencia, no un
 porcentaje de certificación actualizado.
+
+---
+
+## Contrato de puestos restringido por TypeScript y delta mínimo al Frente 6 (2026-10-27)
+
+Se identificó que `ChapterEditorial.role.positionKey: string`
+aceptaba cualquier identificador arbitrario incluso bajo
+`tsconfig.json` con `strict: true`; la suite 13
+del bloque anterior detectaba siete claves no canónicas
+en runtime, pero **TypeScript no impedía agregar una
+octava por error editorial**.
+
+### Cambio de tipo controlado
+
+Se actualizó **solo** `lib/detroid/scenarios/types.ts`
+para importar el tipo de primera mano
+`CareerPositionKey` desde `lib/career-guidance.ts`
+e introducir las siguientes uniones:
+
+```ts
+export type DetroidEditorialPersonaKey =
+  | 'operations_manager'
+  | 'individual_professional'
+  | 'learning_development';
+
+export type DetroidEditorialRoleKey =
+  CareerPositionKey | DetroidEditorialPersonaKey;
+```
+
+El campo `ChapterEditorial.role.positionKey` utiliza
+ahora `DetroidEditorialRoleKey`, no `string`.
+Las tres claves adicionales están expresamente marcadas
+como **personajes editoriales, no puestos oficialmente
+disponibles**; ninguna permite asignación laboral,
+evidencia profesional acreditada, certificación ni
+autorización de acceso.
+
+**Revisión de fuente:** `CareerPositionKey` declara
+exactamente **16** claves; `ROLE_WORKFLOWS` contiene
+las mismas 16, sin faltantes ni extras; las **tres**
+`DetroidEditorialPersonaKey` son exactamente las claves
+distintas registradas en las siete excepciones de
+`editorial-chapters/role-references.ts`. La lectura
+previa de los 23 dossiers comprobó que todos utilizan
+una de estas **19** claves y únicamente competencias
+presentes en la matriz oficial.
+
+**Compromisos importantes:** no se cambió
+`lib/career-guidance.ts`, `ROLE_WORKFLOWS`,
+`COMPETENCIES`, código de motor, ramas ajenas ni
+datos narrativos; este es un cambio de tipado editorial,
+no una creación de posiciones en Garciloga.
+
+### Regresión y evidencia
+
+Se añadió un **noveno test** a
+`tests/detroid-scenarios-batch-13.test.mjs`.
+Comprueba en fuente que `ChapterEditorial` emplea
+la unión restringida, que la declaración incluye
+exactamente las tres claves editoriales permitidas
+y que concuerdan con las siete excepciones existentes.
+Además exige que ningún dossier use una clave fuera
+del conjunto de 16 posiciones canónicas y tres
+personajes.
+
+**Comprobación hecha en el conector GitHub:**
+- 16 claves `CareerPositionKey` = 16 claves
+  `ROLE_WORKFLOWS`: **MATCH**.
+- 3 `DetroidEditorialPersonaKey` = 3 claves
+  distintas en las siete excepciones: **MATCH**.
+- Campo `positionKey: DetroidEditorialRoleKey`:
+  **presente** en fuente.
+- Suite 13: **9 casos escritos**. **Aún NO RUN
+  en Node**; pendiente `npm run typecheck` global.
+
+Commits:
+- `34d9556b703ca660a0a3bf522fb6d631e7ef491c`:
+  tipo restringido `DetroidEditorialRoleKey`.
+- `c0a85ca2d53eb0334a1a1ba955dfc608471953b7`:
+  novena prueba de regresión.
+
+### Delta de integración: ahora exactamente cinco archivos
+
+Comparación por SHA de blob con el HEAD observado de
+`feat/detroid-chat-06-integracion`:
+`c887e158fea1507315d1b719d70140f016e52a84`.
+
+| Archivo | Frente 2 | Frente 6 |
+| --- | --- | --- |
+| `lib/detroid/scenarios/public-catalog.ts` | `0332c153dc380253606a0d6b6a8533b1f7ebba7b` | `8f7e024f2c74562c86b360c13eac21e190ff44ed` |
+| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` | `dab715a3cdb0d557e71337585eb26b4def2fdd6a` |
+| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` | **Ausente** |
+| `tests/detroid-scenarios-batch-10.test.mjs` | `ffa6b8cfb203c6f2cf6b062c48e729b2d890f648` | `677c5898f7c751e8503403a817ba41bfe33751a4` |
+| `tests/detroid-scenarios-batch-13.test.mjs` | `2d1490b7287d99d695a815da0d176bec2d0e14dc` | **Ausente** |
+
+El Frente 6 conserva los otros 23 escenarios,
+23 dossiers y registros editoriales y públicos
+sin necesidad de reescribirlos. **Instrucciones
+propuestas para el integrador, no ejecutadas
+por el Frente 2**:
+
+```bash
+git fetch origin feat/detroid-chat-02-capitulos feat/detroid-chat-06-integracion
+git switch feat/detroid-chat-06-integracion
+git restore --source=origin/feat/detroid-chat-02-capitulos -- \
+  lib/detroid/scenarios/public-catalog.ts \
+  lib/detroid/scenarios/types.ts \
+  lib/detroid/scenarios/editorial-chapters/role-references.ts \
+  tests/detroid-scenarios-batch-10.test.mjs \
+  tests/detroid-scenarios-batch-13.test.mjs
+git diff --check
+node --test tests/detroid-scenarios-batch-10.test.mjs \
+  tests/detroid-scenarios-batch-13.test.mjs
+npm run typecheck
+```
+
+Si los tests y el typecheck pasan, el integrador
+deberá registrar SHA, logs y resultados antes de
+concluir el merge **interno de su propia rama**;
+de ninguna manera hacer merge a `detroid` o `main`
+ni desplegar. Cualquier nueva posición canónica
+requiere decisión humana e incorporación explícita
+al catálogo, no un alias automático.
+
+**Frente 2:** 24/24 capítulos escritos y 13 suites
+narrativas disponibles, sin resultados certificados
+de las suites 01–11 y 13 en Node. **Detroid global:
+27% histórico, sin actualización por cantidad de
+commits.** PR #262 DRAFT, producción sin cambios.
