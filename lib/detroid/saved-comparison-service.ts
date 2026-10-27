@@ -19,17 +19,19 @@ const validRevision=(value:unknown):value is number=>Number.isSafeInteger(value)
 export function savedComparisonService(deps:SavedComparisonDependencies){
  return {
   async compare(actor:Actor,input:SavedComparisonInput){
-   if(!actor?.active||!validId(actor.id))throw Error('FORBIDDEN');
+   if(actor?.active!==true||!validId(actor.id))throw Error('FORBIDDEN');
+   const actorId=actor.id;
    if(!input||!validId(input.leftId)||!validId(input.rightId)||input.leftId===input.rightId||
       !validRevision(input.expectedLeftRevision)||!validRevision(input.expectedRightRevision))throw Error('INVALID_COMPARISON');
    const requested=[input.leftId,input.rightId] as const;
    const verify=async(attempts:(Attempt|null)[])=>{
     if(attempts.some((attempt,index)=>!attempt||attempt.id!==requested[index]||
-       attempt.ownerId!==actor.id||attempt.organizationId!==null))throw Error('NOT_FOUND');
+       attempt.ownerId!==actorId||attempt.organizationId!==null))throw Error('NOT_FOUND');
     const owned=attempts as Attempt[];
     // Enforce live read scope for BOTH records, never authorize by comparison partner.
     const permissions=await Promise.all(owned.map(attempt=>deps.access(actor,attempt)));
     if(permissions.some(permission=>permission?.read!==true))throw Error('NOT_FOUND');
+    if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
     return owned;
    };
    const first=await verify(await Promise.all(requested.map(id=>deps.repository.read(id))));
@@ -47,10 +49,17 @@ export function savedComparisonService(deps:SavedComparisonDependencies){
    if(second[0].revision!==input.expectedLeftRevision||second[1].revision!==input.expectedRightRevision||
       second.some((attempt,index)=>comparisonSnapshot(attempt)!==firstSnapshots[index]))throw Error('REVISION_CONFLICT');
    if((await deps.allowSavedComparison?.(actor,second[0],second[1]))!==true)throw Error('COMPARISON_FORBIDDEN');
-   // Final asynchronous policy evaluation might mutate reused attempt references.
-   // Check again before synchronous pure projection; transactions are still required.
-   if(!actor.active||actor.id!==second[0].ownerId||actor.id!==second[1].ownerId)throw Error('FORBIDDEN');
-   if(second.some((attempt,index)=>comparisonSnapshot(attempt)!==firstSnapshots[index]))throw Error('REVISION_CONFLICT');
+   // Policy evaluation can revoke access even after the second repository read.
+   // Recheck BOTH current read scopes, then actor identity and all frozen values.
+   // This is still not a database transaction or protection against later revokes.
+   if(actor.active!==true||actor.id!==actorId||
+      second.some(attempt=>attempt.ownerId!==actorId||attempt.organizationId!==null))throw Error('FORBIDDEN');
+   const finalPermissions=await Promise.all(second.map(attempt=>deps.access(actor,attempt)));
+   if(finalPermissions.some(permission=>permission?.read!==true))throw Error('NOT_FOUND');
+   if(actor.active!==true||actor.id!==actorId||
+      second.some(attempt=>attempt.ownerId!==actorId||attempt.organizationId!==null))throw Error('FORBIDDEN');
+   if(second.some((attempt,index)=>attempt.revision!==[input.expectedLeftRevision,input.expectedRightRevision][index]||
+      comparisonSnapshot(attempt)!==firstSnapshots[index]))throw Error('REVISION_CONFLICT');
    const project=(attempt:Attempt):ComparisonAttempt=>({id:attempt.id,revision:attempt.revision,
     scenarioId:attempt.scenarioId,scenarioVersion:attempt.scenarioVersion,commands:attempt.commands});
    return compareSavedAttempts(scenario,project(second[0]),project(second[1]));
