@@ -208,3 +208,13 @@ Sustituye la tabla de §9 como referencia vigente.
 Pruebas F4: 47/47 PASS (`tests/f4-*.test.mjs`); typecheck y build (225/225) PASS en cada bloque; suite global con 4 fallos preexistentes de `detroid` (§8). Nada desplegado.
 
 **Siguiente trabajo propio desbloqueado: ninguno sustancial.** Lo restante requiere respuesta de F2 (C1–C5), F1 (capítulos/mappings) o decisión editorial/de producto.
+
+## 16. Bloque 7 (27 oct 2026) · Propuesta editorial curso→competencia
+
+- **Epic/subfunción:** G3 correspondencias para los 19 cursos de Academia (#263, publicados por #266 en `main`), prerequisito de G2.
+- **Hallazgo:** `lib/draft-expanded-curriculum.ts` asigna a cada nivel de **todos** los cursos el mismo conjunto de seis focos que reparte las 10 competencias por igual; derivar vínculos automáticamente daría "las 10" para cada curso. La relevancia por curso es una decisión editorial.
+- **Archivos:** `lib/academy-competency-links.ts` (nuevo: `ACADEMY_COURSE_LINK_PROPOSAL`, 19 cursos, 1–3 competencias primarias, `approvedBy/approvedAt` nulos), `lib/competency-registry.ts` (fuente `academy_course`, solo vínculos aprobados, `feedsCanonicalHistory:false`), prueba en `tests/f4-competency-intelligence.test.mjs`.
+- **Regla:** sin aprobación del propietario la propuesta no llega al registro ni al recomendador; la validación exige los 19 cursos, sin duplicados y aprobación con fecha. Aun aprobados, los cursos siguen `requires_assignment` en G2 y no escriben evidencia hasta que F2 conecte su revisión humana con `learning_evidence_history`.
+- **Decisión pendiente (propietario/editorial):** revisar y aprobar la tabla por curso (`lib/academy-competency-links.ts`).
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 49/49 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
+- **Progreso propio:** G3 ~62 %; F4 global ~50 %.

@@ -97,3 +97,13 @@ test('G6 related positions share focus, use canonical state only and never score
  for(const p of r)for(const c of p.competencies)assert.ok(['no_validated_evidence','validated_meets_target','validated_below_target'].includes(c.state));
  assert.ok(!JSON.stringify(r).includes('score'));assert.deepEqual(relatedPositions(null,DEFAULT_JOB_PROFILES,v),[]);
 });
+test('G3 Academy course links are a complete, unapproved editorial proposal that the registry ignores',async()=>{
+ const {ACADEMY_COURSE_LINK_PROPOSAL,validateAcademyLinks,approvedAcademyLinks}=await import('../lib/academy-competency-links.ts');
+ assert.equal(validateAcademyLinks().length,19);assert.ok(ACADEMY_COURSE_LINK_PROPOSAL.every(l=>l.primary.every(k=>k in COMPETENCIES)));
+ assert.deepEqual(approvedAcademyLinks(),[]);
+ assert.ok(!activityCompetencyLinks().some(l=>l.sourceType==='academy_course'));
+ const approved=ACADEMY_COURSE_LINK_PROPOSAL.map((l,i)=>i?l:{...l,approvedBy:'owner',approvedAt:'2026-10-27'});
+ assert.equal(approvedAcademyLinks(approved).length,1);
+ assert.throws(()=>validateAcademyLinks(approved.slice(1)),/ACADEMY_LINKS_INCOMPLETE/);
+ assert.throws(()=>validateAcademyLinks([{...approved[0],approvedAt:null},...approved.slice(1)]),/INVALID_ACADEMY_LINK/);
+});
