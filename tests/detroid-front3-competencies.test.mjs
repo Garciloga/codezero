@@ -243,3 +243,34 @@ test('A-C: private signals, reviews and coverage reject truthy string read grant
  const view=canonicalCompetencyView([],SCOPE,null,NOW);
  assert.throws(()=>diagnoseCompetencyCoverage(view,[],forbidden),/FORBIDDEN/);
 });
+
+test('C: impossible canonical validation levels and objectives are rejected',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ for(const level of [7,-1,2.5,'3']){
+   row.validatedLevel=level;
+   assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ }
+ row.validatedLevel=null;
+ for(const requiredLevel of [99,-1,1.5,'4']){
+   row.requiredLevel=requiredLevel;
+   assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ }
+});
+test('C: invented canonical coverage states cannot silently become missing evidence',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.coverageState='automatically_certified';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+test('C: canonical status must agree with whether a level is actually validated',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.coverageState='sufficient';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ row.validatedLevel=1;
+ row.coverageState='pending_review';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ row.coverageState='sufficient';
+ assert.equal(diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(x=>x.key==='planning').state,'no_evidence');
+});
