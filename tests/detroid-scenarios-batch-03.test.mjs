@@ -181,7 +181,7 @@ test('scenario outcomes do not score a learner or assign professional certificat
 test('increased complexity keeps unchanged first chapter and all earlier chapters distinct',()=>{
  const ids=DETROID_AUTHORED_SCENARIOS.map(s=>s.id);
  assert.equal(ids[0],'account-in-risk');
- assert.deepEqual(ids.slice(7),DETROID_BATCH_03_SCENARIOS.map(x=>x.id));
- assert.equal(new Set(ids).size,10);
+ assert.deepEqual(ids.slice(7,10),DETROID_BATCH_03_SCENARIOS.map(x=>x.id));
+ assert.equal(new Set(ids).size,DETROID_AUTHORED_SCENARIOS.length);
  assert.deepEqual(DETROID_BATCH_03_EDITORIAL.map(x=>x.chapterNumber),[8,9,10]);
 });
