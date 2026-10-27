@@ -2,6 +2,7 @@ import 'server-only';
 import type {Locale} from '../../../../lib/localization/shared';
 import type {ExperienceCandidates, RenderLease} from './integration-gates';
 import {gateExperienceViews} from './integration-gates';
+import {redactCompetencyView} from './competency-public';
 import DetroidExperienceCenter from './experience-center';
 import DetroidDecisionTree from './decision-tree';
 import SavedAttemptComparison from './saved-attempt-comparison';
@@ -32,6 +33,7 @@ const statusCopy = {
  */
 export default function DetroidExperienceSurface({lease,views,locale,metricNames}:SurfaceProps){
   const safe = gateExperienceViews(lease, views);
+  const publicCompetencies = redactCompetencyView(safe.competencies);
   if(lease.kind!=='ready'){
     return <section className={styles.status} lang={locale}
       role={lease.kind==='denied'?'alert':'status'} aria-busy={lease.kind==='loading'}>
@@ -53,12 +55,12 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
             [lease.scope.comparisonPair.left.id,lease.scope.comparisonPair.left.revision,
               lease.scope.comparisonPair.right.id,lease.scope.comparisonPair.right.revision].join(':') : 'no-pair'}
           view={safe.comparison} locale={locale} metricNames={metricNames}/>}
-      {safe.competencies.kind!=='empty'&&
+      {publicCompetencies.kind!=='empty'&&
         <DetroidCompetencyPanel
-          key={safe.competencies.kind==='ready'
-            ? safe.competencies.snapshot.readAt+':'+(safe.competencies.snapshot.profileVersion??'none')
-            : safe.competencies.kind}
-          view={safe.competencies} locale={locale}/>}
+          key={publicCompetencies.kind==='ready'
+            ? publicCompetencies.snapshot.readAt+':'+(publicCompetencies.snapshot.profileVersion??'none')
+            : publicCompetencies.kind}
+          view={publicCompetencies} locale={locale}/>}
     </div>;
   }
 
@@ -66,9 +68,9 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
     <DetroidEnterpriseDashboard
       key={lease.scope.organizationId+':'+(safe.enterprise.kind==='ready'?safe.enterprise.snapshot.readAt:'not-ready')}
       view={safe.enterprise} locale={locale}/>
-    {safe.competencies.kind!=='empty'&&
+    {publicCompetencies.kind!=='empty'&&
       <DetroidCompetencyPanel key={lease.scope.organizationId+':'+
-        (safe.competencies.kind==='ready'?safe.competencies.snapshot.readAt:safe.competencies.kind)}
-        view={safe.competencies} locale={locale}/>}
+        (publicCompetencies.kind==='ready'?publicCompetencies.snapshot.readAt:publicCompetencies.kind)}
+        view={publicCompetencies} locale={locale}/>}
   </div>;
 }
