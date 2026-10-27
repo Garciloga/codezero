@@ -218,3 +218,12 @@ Pruebas F4: 47/47 PASS (`tests/f4-*.test.mjs`); typecheck y build (225/225) PASS
 - **Decisión pendiente (propietario/editorial):** revisar y aprobar la tabla por curso (`lib/academy-competency-links.ts`).
 - **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 49/49 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
 - **Progreso propio:** G3 ~62 %; F4 global ~50 %.
+
+## 17. Bloque 8 (27 oct 2026) · Aprobación de la tabla curso→competencia
+
+- **Decisión:** el propietario aprobó sin cambios la tabla de §16 (19 cursos). Registrada en `lib/academy-competency-links.ts` como `approvedBy: 'owner:Garciloga'`, `approvedAt: '2026-10-27'`.
+- **Efecto:** el registro G3 incluye 19 vínculos `academy_course` (`practice_only`, `feedsCanonicalHistory:false`); `competencyCorrespondences` ya cuenta cursos de Academia por competencia.
+- **Sin cambio en G2:** los cursos siguen excluidos con `requires_assignment`; una sugerencia no abre ni asigna. Tampoco escriben evidencia hasta que F2 conecte su revisión humana con `learning_evidence_history`.
+- **Siguiente uso posible (requiere decisión de producto):** proponer al líder, dentro de su flujo de asignación existente, el curso cuyo vínculo coincide con una brecha observada (propuesta, nunca asignación automática).
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 49/49 PASS; `npm run build` PASS (225/225).
+- **Progreso propio:** G3 ~65 %; F4 global ~51 %.

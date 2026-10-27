@@ -4,10 +4,11 @@ import {DRAFT_COURSES,type DraftCourseKey} from './draft-course-assignment-polic
 /** G3/G2 · EDITORIAL PROPOSAL of primary competencies for the 19 Academy courses
  * (#263, published by #266). Every course's units share one six-focus template that
  * spreads all ten keys evenly, so course-level relevance cannot be derived: it needs
- * an owner decision. Nothing here is consumed until `approvedBy` is set per course. */
+ * an owner decision. Only entries with `approvedBy` reach the registry. */
 export const ACADEMY_LINKS_PROPOSAL_VERSION = 'academy-competency-links-proposal-v1' as const;
 export type AcademyCourseLink = {course: DraftCourseKey; primary: CompetencyKey[]; approvedBy: string|null; approvedAt: string|null};
-const p = (course: DraftCourseKey, ...primary: CompetencyKey[]): AcademyCourseLink => ({course, primary, approvedBy: null, approvedAt: null});
+// Owner approved the whole table unchanged in the F4 session of 2026-10-27.
+const p = (course: DraftCourseKey, ...primary: CompetencyKey[]): AcademyCourseLink => ({course, primary, approvedBy: 'owner:Garciloga', approvedAt: '2026-10-27'});
 export const ACADEMY_COURSE_LINK_PROPOSAL: readonly AcademyCourseLink[] = [
   p('grc_advanced', 'documentation', 'planning', 'diagnosis'), p('red_flags', 'diagnosis', 'data', 'deescalation'),
   p('cross_sell', 'negotiation', 'diagnosis', 'communication'), p('upsell', 'negotiation', 'data', 'communication'),
