@@ -22,8 +22,11 @@ export type ReviewedCompetencyLink={
 };
 const sameScope=(userId:string,organizationId:string|null,scope:DecisionSignalScope)=>
  userId===scope.userId&&organizationId===scope.organizationId;
-const validDate=(value:string,now:Date)=>typeof value==='string'&&Number.isFinite(Date.parse(value))
- &&new Date(value).toISOString()===value&&Date.parse(value)<=now.getTime();
+const validDate=(value:string,now:Date)=>typeof value==='string'
+ &&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)
+ &&!value.startsWith('0000')&&Number.isFinite(Date.parse(value))
+ &&new Date(value).toISOString().slice(0,19)===value.slice(0,19)
+ &&Date.parse(value)<=now.getTime();
 
 /** Latest human correction wins. Reviewed-for-consideration is NOT a score:
  * only the existing academic pipeline may persist valid CompetencyEvidence. */
