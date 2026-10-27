@@ -13,7 +13,7 @@ import {proposeDecisionEvidence} from '../lib/detroid/evidence-candidates.ts';
 const now=new Date('2026-10-26T12:00:00Z'),scope={userId:'u',organizationId:'o'};
 const row=(id,patch={})=>({id,user_id:'u',organization_id:'o',activity_key:id,independent_key:id,kind:'deliverable',competency_scores:{communication:3},assistance:'independent',review_source:'manager',observed_at:'2026-10-01T12:00:00Z',critical_errors:[],...patch});
 const profile=DEFAULT_JOB_PROFILES.find(p=>p.position_key==='customer_success');
-const gates={roleTrainingEnabled:true,customerSuccessEntitled:true,organizationId:'o',now};
+const gates={roleTrainingEnabled:true,customerSuccessEntitled:true,organizationId:'o',now,academyCoursesActive:false};
 const input=(rows=[],patch={})=>({view:canonicalCompetencyView(rows,scope,profile,now),catalog:recommendationCatalog(gates),...recommendationSignals(rows),
  assignedActivityKeys:[],planGoals:[],controls:[],locale:'es',now,...patch});
 
@@ -35,6 +35,14 @@ test('G2 unpublished draft courses (PR #263) and disabled catalogs are never rec
  assert.equal(off.recommendations.length,0);
  const future=recommendationCatalog({...gates,now:new Date('2026-01-01T00:00:00Z')}).filter(i=>i.activityKey.startsWith('weekly-'));
  assert.ok(future.every(i=>i.status==='draft'));
+});
+test('G2 Academy courses published by #266 still need an assignment and are never recommended',()=>{
+ const cat=recommendationCatalog({...gates,academyCoursesActive:true});
+ const academy=cat.filter(i=>i.activityKey.startsWith('draft-course:'));
+ assert.equal(academy.length,19);assert.ok(academy.every(i=>i.status==='published'&&i.requiresAssignment));
+ const r=recommendLearning(input([],{catalog:cat}));
+ assert.equal(r.excluded.filter(e=>e.activityKey.startsWith('draft-course:')&&e.reason==='requires_assignment').length,19);
+ assert.ok(r.recommendations.every(x=>!x.activityKey.startsWith('draft-course:')));
 });
 test('G2 commercial restrictions: without entitlement only the common trunk is eligible',()=>{
  const cat=recommendationCatalog({...gates,customerSuccessEntitled:false});

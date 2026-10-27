@@ -15,11 +15,13 @@ export type CatalogItem = {
   level: number; status: CatalogStatus; entitled: boolean; locales: string[];
   /** Base activity a reevaluation requires (reviewed, 30+ days old). */
   reevaluationOf?: string|null;
+  /** Reachable only through an active corporate assignment: a suggestion cannot open it. */
+  requiresAssignment?: boolean;
 };
 export type CompletedActivity = {activityKey: string; completedAt: string; humanReviewed: boolean};
 export type RecommendationControl = {activityKey: string; state: 'dismissed'|'snoozed'; until?: string|null};
 export type ReasonCode = 'accepted_plan_goal'|'insufficient_evidence_for_target'|'observed_gap_after_review'|'diversify_evidence'|'reevaluation_due'|'exploratory_start';
-export type ExclusionReason = 'not_published'|'not_entitled'|'already_completed'|'awaiting_review'|'already_assigned'|'dismissed'|'snoozed'|'prerequisite_pending'|'no_competency_link';
+export type ExclusionReason = 'not_published'|'not_entitled'|'already_completed'|'awaiting_review'|'already_assigned'|'dismissed'|'snoozed'|'prerequisite_pending'|'no_competency_link'|'requires_assignment';
 
 export type RecommendationInput = {
   view: ReturnType<typeof canonicalCompetencyView>; catalog: CatalogItem[];
@@ -35,6 +37,7 @@ const PRIORITY: Record<ReasonCode, number> = {accepted_plan_goal: 0, reevaluatio
 export function itemExclusion(item: CatalogItem, input: RecommendationInput): ExclusionReason|null {
   const now = input.now.getTime();
   if (item.status !== 'published') return 'not_published';
+  if (item.requiresAssignment) return 'requires_assignment';
   if (!item.entitled) return 'not_entitled';
   if (!item.competencies.length) return 'no_competency_link';
   if (input.pendingReviewActivityKeys.includes(item.activityKey)) return 'awaiting_review';
