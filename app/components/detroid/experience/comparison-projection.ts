@@ -1,3 +1,5 @@
+import {validPresentationDifferences} from './comparison-differences.ts';
+
 /** Matches Frente 1 comparison-presentation.ts wire contract by structure.
  * That file only exists on its isolated branch until Frente 6 reconciles it.
  * NEVER pass the raw return of compareSavedAttempts to a browser component:
@@ -59,14 +61,6 @@ const consequences=(v:unknown):v is PresentedConsequences=>record(v)&&
     whole(e.observedSequence)&&e.observedSequence>0&&id(e.node)&&finiteMetrics(e.delta))&&
   Array.isArray(v.descriptiveSignals)&&v.descriptiveSignals.length<=3&&
   v.descriptiveSignals.every(s=>['multi_metric_impact','mixed_signed_effects','observed_deferred_effect'].includes(s));
-const validDifference=(v:unknown,a:PresentedDecision|null,b:PresentedDecision|null):boolean=>{
-  if(!record(v)||!keys(v,['choiceChanged','reasonChanged','confidenceDelta','sequenceDelta','assistanceChanged'])||
-    Object.keys(v).length!==5)return false;
-  if(!a||!b)return Object.values(v).every(x=>x===null);
-  return v.choiceChanged===(a.choice!==b.choice)&&typeof v.reasonChanged==='boolean'&&
-    signed(v.confidenceDelta)&&Math.abs((b.confidenceDeclared-a.confidenceDeclared)-(v.confidenceDelta as number))<1e-8&&
-    v.sequenceDelta===b.sequence-a.sequence&&v.assistanceChanged===(a.assistance!==b.assistance);
-};
 /** Fail-closed redaction and shape check, NOT authentication or policy proof. */
 export function validComparison(value:unknown):value is SavedComparison{
   if(!record(value)||!keys(value,['schemaVersion','kind','scenario','version','left','right','basis',
@@ -92,7 +86,7 @@ export function validComparison(value:unknown):value is SavedComparison{
       !(row.right===null||validSide(row.right))||(!row.left&&!row.right)||
       !['both','left_only','right_only'].includes(String(row.presence))||!record(row.consequences)||
       !keys(row.consequences,['left','right'])||
-      !validDifference(row.differences,row.left as PresentedDecision|null,row.right as PresentedDecision|null)||
+      !validPresentationDifferences(row.differences,row.left as PresentedDecision|null,row.right as PresentedDecision|null)||
       !(row.consequences.left===null||consequences(row.consequences.left))||
       !(row.consequences.right===null||consequences(row.consequences.right))||
       Boolean(row.left)!==Boolean(row.consequences.left)||
