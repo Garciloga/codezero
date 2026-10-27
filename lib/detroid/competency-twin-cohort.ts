@@ -91,8 +91,8 @@ export function simulateCohortLearningCapacity(input:{
          row.validatedLevel<1||row.validatedLevel>4)))
        throw Error('INVALID_COHORT_COVERAGE');
      seen.add(row.key);
-     // Only availability of sufficient validated EVIDENCE, not talent rank.
-     if(row.validatedLevel!==null&&row.independentCaseCount>=3)
+     // Only level 3+ verified under the existing human-review rubric; not talent rank.
+     if(row.validatedLevel!==null&&row.validatedLevel>=3&&row.independentCaseCount>=3)
        counts.set(row.key,(counts.get(row.key)??0)+1);
    }
  }
@@ -113,7 +113,8 @@ export function simulateCohortLearningCapacity(input:{
      throw Error('INVALID_COHORT_SCENARIO');
    scenarioIds.add(scenario.id);
    const targets=new Set<string>();
-   const trainingSeatCapacity=scenario.seats.map(item=>{
+   const authorizedSeats:CohortLearningScenario['seats']=scenario.seats;
+   const trainingSeatCapacity=authorizedSeats.map(item=>{
      if(!item||!Object.hasOwn(COMPETENCIES,item.competency)||
        targets.has(item.competency)||!Number.isSafeInteger(item.count)||
        item.count<0||item.count>n)throw Error('INVALID_COHORT_CAPACITY');
@@ -122,7 +123,7 @@ export function simulateCohortLearningCapacity(input:{
    }).sort((a,b)=>a.competency.localeCompare(b.competency));
    return {id:scenario.id,trainingSeatCapacity,
      possibleFutureValidatedMembers:null,expectedProductivity:null,
-     assignsTraining:false};
+     assignsTraining:false as const};
  }).sort((a,b)=>a.id.localeCompare(b.id));
  return {contractVersion:1,kind:'cohort_learning_capacity_what_if',
    organizationId:snapshot.organizationId,cohortKey:snapshot.cohortKey,
