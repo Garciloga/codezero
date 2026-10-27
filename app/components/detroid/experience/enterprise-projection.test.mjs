@@ -110,3 +110,10 @@ test('rejects small published cells in nested scenario coverage',()=>{
   data.scenarios[0].coverage=published('coverage',1,12,12);
   assert.equal(validEnterpriseSnapshot(data),false);
 });
+
+test('standalone metric renderer rejects absent privacy verification',()=>{
+  const falseFlag={...published('participation',6,12,12),privacyChecked:false};
+  assert.equal(enterpriseMetricRate(falseFlag),null);
+  const noFlag=published('participation',6,12,12);delete noFlag.privacyChecked;
+  assert.equal(enterpriseMetricRate(noFlag),null);
+});
