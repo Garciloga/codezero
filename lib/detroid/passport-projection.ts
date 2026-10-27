@@ -116,6 +116,9 @@ export function projectDetroidPassport(input:{
      ||!Array.isArray(row.sourceRefs)||new Set(row.sourceRefs).size!==row.sourceRefs.length
      ||!Number.isInteger(row.independentCaseCount)||row.independentCaseCount<0
      ||!Number.isInteger(row.evidenceCount)||row.evidenceCount<0
+     ||row.evidenceCount!==row.sourceRefs.length
+     ||row.independentCaseCount>row.evidenceCount
+     ||(row.lastReviewedAt!==null&&(!stamp(row.lastReviewedAt)||Date.parse(row.lastReviewedAt)>Date.parse(canonical.readAt)))
      ||(row.validatedLevel!==null&&(!Number.isInteger(row.validatedLevel)||
        row.validatedLevel<1||row.validatedLevel>4))
      ||(row.requiredLevel!==null&&(!Number.isInteger(row.requiredLevel)||
