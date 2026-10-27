@@ -1,0 +1,47 @@
+.root{--cmp-bg:var(--user-surface,#fff);--cmp-text:var(--user-text,#152033);--cmp-muted:var(--user-muted,#475467);--cmp-border:var(--user-border,#cbd5e1);--cmp-tint:var(--user-tint,#edf3f0);--cmp-accent:var(--user-accent,#09634d);min-width:0;max-width:100%;width:100%;padding:clamp(.9rem,2vw,1.6rem);border:1px solid var(--cmp-border);border-radius:1rem;background:var(--cmp-bg);color:var(--cmp-text);overflow-wrap:anywhere}
+:global(html[data-appearance="dark"]) .root{--cmp-accent:#6ce9a6}
+.root *{box-sizing:border-box;min-width:0}
+.header h2{font-size:clamp(1.35rem,2.4vw,2rem);margin:.3rem 0;letter-spacing:-.02em}
+.header p{margin:.35rem 0;line-height:1.55}
+.kicker{color:var(--cmp-accent);font-weight:800;font-size:.75rem;letter-spacing:.1em}
+.context{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1.2rem 0}
+.context p{display:flex;flex-direction:column;gap:.35rem;min-width:0;background:var(--cmp-tint);border:1px solid var(--cmp-border);border-radius:.7rem;padding:.75rem;margin:0}
+.context span,.context small{font-size:.8rem;color:var(--cmp-muted)}
+.context strong{font-size:1rem;overflow-wrap:anywhere}
+.section{min-width:0;border-top:1px solid var(--cmp-border);padding-block:1rem}
+.section h3{font-size:1.05rem;margin:0 0 1rem}
+.tableScroll{overflow:auto;max-width:100%;border:1px solid var(--cmp-border);border-radius:.7rem;scrollbar-width:thin}
+.tableScroll table{border-collapse:collapse;width:100%;min-width:34rem;text-align:start;font-variant-numeric:tabular-nums}
+.tableScroll th,.tableScroll td{text-align:start;border-bottom:1px solid var(--cmp-border);padding:.75rem;white-space:normal}
+.tableScroll thead{background:var(--cmp-tint)}
+.tableScroll tbody tr:last-child th,.tableScroll tbody tr:last-child td{border-bottom:0}
+.notice,.note,.footer{color:var(--cmp-muted);font-size:.88rem;line-height:1.55}
+.assistanceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.assistanceGrid>div{background:var(--cmp-tint);padding:.9rem;border-radius:.7rem;border:1px solid var(--cmp-border)}
+.assistanceGrid h4{margin:0 0 .6rem}.assistanceGrid p{margin:.4rem 0}
+.sectionHeading{display:flex;justify-content:space-between;gap:.8rem;align-items:center;flex-wrap:wrap}
+.sectionHeading p{color:var(--cmp-muted);font-size:.9rem}
+.decisionList{display:grid;gap:.9rem;list-style:decimal;padding-inline-start:1.4rem;margin:0}
+.decisionList>li{padding-inline-start:.2rem}
+.decisionCard{border:1px solid var(--cmp-border);border-radius:.8rem;padding:.85rem;background:var(--cmp-bg)}
+.decisionHeading{display:flex;justify-content:space-between;gap:.6rem;align-items:start;flex-wrap:wrap}
+.decisionHeading h4{margin:.1rem 0;font-size:1rem}
+.decisionHeading p{margin:.1rem 0;padding:.28rem .6rem;background:var(--cmp-tint);border-radius:999px;font-size:.8rem;font-weight:650}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.8rem}
+.attemptSide{padding:.85rem;border:1px solid var(--cmp-border);border-radius:.6rem;min-width:0}
+.attemptSide h4{margin:0 0 .75rem;padding-bottom:.5rem;border-bottom:2px solid var(--cmp-accent)}
+.attemptSide p{line-height:1.5;margin:.5rem 0}
+.details{margin:0}.details div{margin:.65rem 0}.details dt{font-weight:650;font-size:.82rem;color:var(--cmp-muted)}
+.details dd{margin:.2rem 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.unknown{color:var(--cmp-muted);font-style:italic}
+.pageControls{display:flex;flex-wrap:wrap;gap:.65rem;justify-content:flex-end;margin-top:1rem}
+.pageControls button{padding:.65rem 1rem;min-height:44px;background:var(--cmp-bg);border:1px solid var(--cmp-border);border-radius:.6rem;color:var(--cmp-text);cursor:pointer;font:inherit}
+.pageControls button:hover:not(:disabled){background:var(--cmp-tint);border-color:var(--cmp-accent)}
+.pageControls button:disabled{opacity:.5;cursor:default}
+.root :focus-visible{outline:3px solid var(--cmp-accent);outline-offset:3px}
+.footer{border-top:1px solid var(--cmp-border);padding-top:.75rem}
+.footer p{margin:.45rem 0}
+.empty{border:1px dashed var(--cmp-border);border-radius:.7rem;padding:1.1rem;background:var(--cmp-tint);line-height:1.5}
+@media(max-width:850px){.context{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.context,.pair,.assistanceGrid{grid-template-columns:minmax(0,1fr)}.root{padding:.75rem}.pageControls button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.root *,.root *::before,.root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
