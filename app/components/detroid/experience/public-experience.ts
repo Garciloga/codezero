@@ -1,21 +1,13 @@
 import type {ExperienceView} from './contracts.ts';
 import type {AttemptJourney} from '../../../../lib/detroid/client';
 import {validCausalEffectId} from './causal-effect-id.ts';
+import {sanitizedJourneyMetrics,validSimulatedCompanyName,validStageCounts} from './journey-input-guards.ts';
 
 const RECORD_ID=/^[a-zA-Z0-9_-]{1,100}$/;
 const own=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
 const id=(v:unknown):v is string=>typeof v==='string'&&RECORD_ID.test(v)&&!['__proto__','constructor','prototype'].includes(v);
 const label=(v:unknown,max=4000):v is string=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const count=(v:unknown):v is number=>Number.isSafeInteger(v)&&(v as number)>=0;
-const metrics=(v:unknown):Record<string,number>|null=>{
- if(!own(v)||Object.keys(v).length>128)return null;
- const output:Record<string,number>={};
- for(const [k,value] of Object.entries(v)){
-  if(!id(k)||!Number.isFinite(value))return null;
-  output[k]=value as number;
- }
- return output;
-};
 /** A strictly bounded, cloned presentation from an authorized personal read.
  * The source may carry repository metadata or private optional fields.
  * Nothing outside this allowlist can be serialized to the browser. */
@@ -24,7 +16,7 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
  if(input.kind!=='ready')return {kind:input.kind};
  const j=input.journey;
  if(!own(j)||!id(j.id)||!count(j.revision)||!id(j.scenario)||
-    !count(j.version)||j.version<1||!label(j.company,160)||!id(j.current)||
+    !count(j.version)||j.version<1||!validSimulatedCompanyName(j.company)||!id(j.current)||
     typeof j.finished!=='boolean'||!Array.isArray(j.nodes)||
     j.nodes.length<1||j.nodes.length>5001||!Array.isArray(j.edges)||
     j.edges.length>5000||!Array.isArray(j.choices)||j.choices.length>1000)return {kind:'denied'};
@@ -51,7 +43,7 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
      (d.assistance!=='guided'&&d.assistance!=='independent')||
      !Array.isArray(d.effects)||d.effects.length>4096)return {kind:'denied'};
   sequences.add(d.sequence);
-  const before=metrics(d.before),after=metrics(d.after);
+  const before=sanitizedJourneyMetrics(d.before),after=sanitizedJourneyMetrics(d.after);
   if(!before||!after)return {kind:'denied'};
   const effects:NonNullable<AttemptJourney['nodes'][number]['decision']>['effects']=[];
   for(const e of d.effects){
@@ -61,7 +53,7 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
       !sequences.has(e.causeSequence))return {kind:'denied'};
    if(!validCausalEffectId(e.key,e.causeSequence,effectKeys))return {kind:'denied'};
    effectKeys.add(e.key);
-   const delta=metrics(e.delta);
+   const delta=sanitizedJourneyMetrics(e.delta);
    if(!delta)return {kind:'denied'};
    if(++effectCount>4096)return {kind:'denied'};
    effects.push({key:e.key,causeSequence:e.causeSequence,observedSequence:e.observedSequence,delta});
@@ -94,7 +86,8 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
   const s=input.stage;
   if(s.source!=='authorized_campaign'||!label(s.title,160)||
    !(s.completedSteps===null||count(s.completedSteps))||
-   !(s.totalSteps===null||count(s.totalSteps)))return {kind:'denied'};
+   !(s.totalSteps===null||count(s.totalSteps))||
+   !validStageCounts(s.completedSteps,s.totalSteps))return {kind:'denied'};
   out.stage={source:'authorized_campaign',title:s.title,completedSteps:s.completedSteps,totalSteps:s.totalSteps};
  }
  if(input.delivery!==undefined&&input.delivery!==null){
