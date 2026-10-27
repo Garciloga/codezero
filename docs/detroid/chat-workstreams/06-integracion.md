@@ -1,5 +1,45 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Noveno bloque · 24 capítulos autorados, política de comparación y nueva UI de efectos observados
+
+**Corte ANTES de este commit de documentación:** `ab4f0790827b663d6c9d8f0b0e19d909ea05efc6`. Diferencia frente a `detroid`: **238 commits** y **130 archivos**; merge-base `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262: `draft:true`, `merged:false`, HEAD idéntico a la base. Sin cambios a `app/api/`, `supabase/`, `.github/`, `package.json` ni `next.config` desde `detroid`. Se conserva la rama aislada `feat/detroid-chat-06-integracion`.
+
+### Avances reconciliados (fuente exacta)
+
+| Frente | Fuente | Integración en rama 06 | Límites |
+| --- | --- | --- | --- |
+| 01 Motor | `675589b3b2444a2d5ee7d7c91072f82bc2bf3474` | `saved-comparison-service.ts`, `tests/detroid-comparison-policy-hardening.test.mjs` | El permiso sólo se acepta si es `true` explícito; se vuelven a comprobar huellas y dueño tras la última evaluación asíncrona de política. Sin serializable SQL/RLS real |
+| 02 Escenarios | `1bfc0a17a5a33358dfba498d21d248c5982534df` | `chapter-23.ts`, `chapter-24.ts`, `index.ts`, `editorial.ts`, octava suite y expectativas armonizadas de las siete suites previas | `23` candidatos `candidate_unwired` y un único capítulo `active_sandbox`; ningún capítulo nuevo conectado a `server.ts` |
+| 03 Competencias | `fd7cb27c065805791dd1416065669163853f5f63` | Academia adaptativa, pipeline y recomendaciones con política anti-starvation, más sus tres pruebas actualizadas | Revisión humana/consistencia de snapshots y catalogación real pendientes; no certificación ni inscripción automática |
+| 04 Corporativo | `44eda040cab7263d403087f6dc3f9fdbb6489b2f` | `enterprise/integrity-gate.ts` con `tests/detroid-enterprise-integrity-gate.test.mjs` | Comprobación hash editorial, validación/replay de escenario y consistencia de auditorías equipo→evaluación; NO autorización RLS, ni transacción |
+| 05 Experiencia | `dac0e7c3e020c548fc66404915d4028210d4c56c` | Comparador muestra sólo consecuencias diferidas efectivamente observadas, etiqueta cambios de razonamiento sin texto privado y usa traducciones ES/EN/PT/FR; UI, copia y pruebas reconciliadas | Preserva validador más restrictivo del integrador y ninguna ruta pública montada |
+
+Se verificaron las copias exactas contra los blobs fuente salvo **diferencias deliberadas** de la rama 06: `saved-attempt-comparison.tsx` usa alias de tipos directamente desde `SavedComparison` para no reemplazar el `comparison-projection.ts` reforzado por el integrador; `comparison-projection.ts` además comprueba que `confidenceDelta` y `sequenceDelta` coincidan con las diferencias de los registros, no sólo su rango o finitez. El Front 05 añadió doce pruebas del DTO, copiadas a `app/components/detroid/experience/comparison-front5-wire-contract.test.mjs`, separadas de las doce pruebas existentes del integrador. Los tests `integration-gates.test.mjs` y `integration-real-contracts.test.mjs` se actualizaron a fixture compartida `comparison-fixture.mjs`, evitando el formato crudo que incluía justificaciones privadas.
+
+### Capítulos y verificación estructural — NO confundirse con tests ejecutados
+
+- **Capítulo 23:** 1,392 rutas terminales; **Capítulo 24:** 4,256. Análisis independiente de los escenarios JSON, sin nodo inalcanzable, efecto diferido pendiente o métrica no finita.
+- **Cobertura de autoría de Detroid:** **24/24 capítulos** con escenario fuente definido, pero solamente el capítulo 1 se sirve en sandbox. Los capítulos 2–24 son 23 candidatos no activados.
+- **37,896 rutas estructurales** acumuladas en los capítulos 2–24. **No** significa que `replay` haya superado 37,896 tests nativos ni que se hayan certificado escrituras/cobros.
+- `tests/detroid-integration-contracts.test.mjs` espera ahora `37,896` rutas de `DETROID_BATCH_01_SCENARIOS` a `DETROID_BATCH_08_SCENARIOS`, inventario `1 active_sandbox / 23 candidate_unwired / 0 editorial_only` y `server.ts` sin menciones a capítulos 2–24. **NOT RUN**.
+
+### Ejecutor y controles del corte
+
+- `scripts/detroid-integration-qa.mjs` incluye ahora **48 archivos de pruebas** únicos: lotes narrativos 01–08, privacidad/comparación, anti-starvation, laboratorios, integridad corporativa y superficies visuales. Se comprobó que los **48 paths existen**, sin duplicados, y seis importaciones de módulos fuente centrales resolvieron rutas relativas reales. Esto es **validación estructural**, no compilación.
+- Node 22.16.0 está disponible en contenedor, pero se volvió a ejecutar `git ls-remote https://github.com/Garciloga/codezero.git HEAD` y falla con `Could not resolve host: github.com`. La conexión GitHub de escritura no aporta checkout local ni ejecución del proyecto. **BLOCKED**: no `node --test` integral, `npm run typecheck`, `npm run build`, Playwright, QA Android ni JWT/RLS/SQL.
+- Los 48 archivos son **suites candidatas NO EJECUTADAS**. Los `6/6 PASS` históricos corresponden exclusivamente al gate local aislado de workstreams, no al repo integrado ni al nuevo SHA. El material de auditoría estructural y los snapshots de GitHub **no son pruebas runtime**.
+- Los adapters reales para la superficie server-only, lectura de portafolio, analítica corporativa y comparador siguen sin habilitar; requieren permisos propios comprobados desde identidad verificada, no booleans del request.
+
+### Pendientes P0 antes de fusionar / activar
+
+1. Ejecutar `node scripts/detroid-integration-qa.mjs --full` en checkout aislado de rama 06 con dependencias y registrar logs por SHA. Resolver `FAIL` y `BLOCKED`, revisar exhaustividad de motor 2–24 y privacidad.
+2. Certificar aislamiento de organización y lectura del propietario mediante SQL/RLS, revocación durante lecturas, journaling/serializable y repetición idempotente, cuatro usuarios QA existentes.
+3. Validar React/Next browser con sesiones y capturas de pantalla móvil/PC, ES/EN/PT/FR, no fugas por serialización del DTO, teclado/a11y, árbol, tabs y widgets.
+4. Revisar escenarios editorialmente (contenido, cronología, diversidad de consecuencias) y verificar permisos/catálogos reales antes de habilitar lote adicional.
+
+**Avance Detroid:** cifra global histórica **27% de referencia**, sin incremento certificado de QA/producción pese al cierre de autoría de escenarios. **No merge / no deploy**; PR #262 DRAFT, main, prod, Stripe y Supabase remoto intactos.
+
+
 ## Octavo bloque — cierre de campos inesperados en el comparador
 
 **Corte técnico auditado:** `0c4e554d09a76d238011cd93861a82e0a04572ea` (**206 commits delante del mismo HEAD `detroid`**, 122 archivos modificados). Los cinco frentes fuente mantienen las implementaciones ya reconciliadas: las diferencias detectadas después del séptimo bloque afectaban exclusivamente los informes de Frente 2 y Frente 5, no el contrato de código.
