@@ -131,7 +131,7 @@ test('D/E: corrected latest completion supersedes older started history hint',()
 });
 test('D/E: human-review correction without canRevise remains withheld, not a revision offer',()=>{
  const x=input(); x.history.events=[
-   event('a00','needs_revision'),
+   {...event('a00','needs_revision'),canRevise:false},
    event('z-resume','started'),
  ];
  const out=planAdaptiveAcademy(x);
