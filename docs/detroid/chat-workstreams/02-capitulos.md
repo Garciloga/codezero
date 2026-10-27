@@ -1997,3 +1997,124 @@ exhaustivo de la aplicación ni de bundles.
   del Frente 6.
 - **Frente 2 autoría: 100%**;
   **Detroid global: 27% histórico no certificado**.
+
+---
+
+## Auditoría de puestos canónicos frente a personajes narrativos (2026-10-27)
+
+**Hallazgo funcional:** los 23 dossiers narrativos tienen
+competencias coherentes con `COMPETENCIES`, pero **7 capítulos
+mencionan `role.positionKey` que no pertenece al catálogo
+actual de 16 posiciones `ROLE_WORKFLOWS`**. El contrato
+`ChapterEditorial.role.positionKey` es de tipo `string`,
+de modo que el typecheck TypeScript normal no detectaría
+por sí solo esta discrepancia. Importa distinguir una
+*perspectiva narrativa* de una *posición vendida, formativa
+o evaluable de Garciloga*.
+
+### Evidencia contra catálogos reales del repositorio
+
+Se leyeron desde la rama real los archivos
+`lib/career-role-workflows.ts` (16 posiciones canónicas),
+`lib/competency-matrix.ts` (10 competencias) y los
+23 `editorial-chapters/chapter-NN.ts`. Se compararon
+todos los `role.positionKey` y todos los
+`role.competencyKeys`.
+
+| Capítulos | Identificador no canónico | Interpretación narrativa |
+| --- | --- | --- |
+| 16, 17, 18, 23 | `operations_manager` | Gestión de operaciones ficticia; no existe ficha canónica aprobada |
+| 19, 24 | `individual_professional` | Persona explorando puestos o planificando su desarrollo; no representa un puesto único |
+| 21 | `learning_development` | Coordinación de aprendizaje; aún no registrada como posición canónica |
+
+**Resultados:** siete referencias no canónicas,
+**ninguna competencia fuera de la matriz**. Los
+23 dossiers mantienen sus títulos y `stageId` exactamente
+alineados con las ocho etapas de `DETROID_STAGES`
+(comprobación directa en lotes 02–09, 10–17 y 18–24).
+No se alteró ningún `Scenario`, delta, nodo,
+consecuencia diferida o papel en los textos del
+caso: las **37,896 rutas** permanecen idénticas.
+
+### Corrección de autoría sin inventar puestos
+
+Se creó el archivo privado editorial
+`lib/detroid/scenarios/editorial-chapters/role-references.ts`
+con **7 excepciones explícitas** y congeladas mediante
+`Object.freeze`. Cada entrada declara
+`status='editorial_persona_only'`,
+`requiresHumanMapping=true`, número de capítulo,
+`positionKey` y explicación. **No es un mapeo, no
+agrega posiciones al catálogo, no autoriza intentos,
+no emite evidencia ni concede acreditaciones**.
+
+La nueva suite
+`tests/detroid-scenarios-batch-13.test.mjs`
+contiene **8 pruebas escritas** para vigilar:
+
+1. Orden y cardinalidad de los 23 dossiers.
+2. Toda referencia a un puesto no canónico se
+   encuentra explícitamente en el registro de excepciones.
+3. Las siete excepciones coinciden con el catálogo
+   actual y no se pueden editar en runtime.
+4. Todas las claves de competencia son oficiales.
+5. Ninguna excepción concede puestos, niveles,
+   acreditaciones o derechos de acceso.
+6. La lista no se importa desde `scenarios/index.ts`
+   ni `scenarios/public-catalog.ts`.
+7. Se conserva el carácter ficticio y la revisión
+   humana con traducciones marcadas como pendientes.
+8. `title` y `stageId` coinciden con
+   `DETROID_STAGES` en todos los capítulos.
+
+**Estado de verificación:** se ejecutó mediante V8
+una comprobación del registro privado con siete entradas
+congeladas, cero filtraciones al catálogo de alumno
+y cero diferencias de puesto/competencias en las siete
+excepciones. Además se compararon todos los 23 dossiers
+frente a la estructura editorial oficial. **No se
+ejecutó la suite 13 en Node**, debido al bloqueo previo
+de red al clonar el checkout privado; se debe
+conservar estado `NOT RUN` para su test formal.
+
+Commits:
+- `516ab86b80b4b6c8f3c98a74c56114c4a9cc343a`:
+  registro privado de excepciones.
+- `822eb374d2fba06ff8f27b2286fb989938fdce00`:
+  pruebas de identidad, competencias y separación.
+- `f834cca0dbd6c5fe962bfa489516d63896cfb01c`:
+  prueba de coherencia título/etapa.
+
+### P0 para el Frente 6 y responsables de catálogo
+
+**No vincular automáticamente** ninguna de estas siete
+perspectivas narrativas con perfiles formativos,
+pasaportes, gemelos de competencias, certificaciones,
+asignación de puestos, permisos de empresa o métricas
+de desempeño. Antes de habilitar esos enlaces, el
+equipo responsable debe decidir para cada una si:
+
+- permanece como **personaje editorial no canónico**
+  sin equivalencia profesional;
+- se crea formalmente una **nueva posición canónica**,
+  con su perfil, descripción, competencias y
+  reglas de revisión aprobados;
+- se mapea a una **posición existente** con
+  evidencia y decisión humana documentada,
+  sin inferir aptitud o acreditación.
+
+**No se escogió arbitrariamente ninguna equivalencia.**
+El Frente 6, que ya incorporó los 23 capítulos y sus
+dossiers de un corte anterior, debe recuperar de este
+frente sólo `role-references.ts`, suite 13 y su
+documentación, además de los dos cambios de
+`public-catalog.ts` y suite 10 ya informados.
+La ejecución de las **13 suites** completas y su
+integración sin conflictos siguen pendientes.
+
+PR `#262` DRAFT, sin merge ni despliegue. Frente 2
+sigue en **100% de autoría narrativa**, pero la
+homologación de siete referencias de puesto y las
+pruebas completas siguen pendientes; el **27% global**
+es un valor histórico de referencia, no un
+porcentaje de certificación actualizado.
