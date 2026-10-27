@@ -1,5 +1,6 @@
 import type {ExperienceView} from './contracts.ts';
 import type {AttemptJourney} from '../../../../lib/detroid/client';
+import {validCausalEffectId} from './causal-effect-id.ts';
 
 const RECORD_ID=/^[a-zA-Z0-9_-]{1,100}$/;
 const own=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
@@ -58,10 +59,7 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
       !count(e.observedSequence)||e.causeSequence<1||e.observedSequence<1||
       e.observedSequence!==d.sequence||e.causeSequence>e.observedSequence||
       !sequences.has(e.causeSequence))return {kind:'denied'};
-   const match=/^([1-9]\d*)-([0-9]+)$/.exec(e.key);
-   if(!match||!Number.isSafeInteger(Number(match[1]))||
-      Number(match[1])!==e.causeSequence||
-      !Number.isSafeInteger(Number(match[2]))||effectKeys.has(e.key))return {kind:'denied'};
+   if(!validCausalEffectId(e.key,e.causeSequence,effectKeys))return {kind:'denied'};
    effectKeys.add(e.key);
    const delta=metrics(e.delta);
    if(!delta)return {kind:'denied'};
