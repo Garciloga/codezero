@@ -161,3 +161,19 @@ test('corrupted evaluation journal is denied rather than returned',async()=>{
  f.rows.get(f.key(f.scope)).organizationId='org-b';
  await assert.rejects(f.service.view('lead',f.scope,'lead'),/EVALUATION_STORE_CORRUPT/);
 });
+
+test('persists a decision outcome on each human review event',async()=>{
+ const f=fixture();
+ await f.service.submit('lead',f.scope,f.request(0),f.deliverables);
+ await f.service.review('reviewer',f.scope,f.request(1),f.review('reviewed'));
+ const row=await f.repository.read(f.scope);
+ assert.deepEqual(row.audit.map(event=>event.reviewOutcome),[null,'reviewed']);
+});
+test('preserves historical needs_changes outcome after a corrected submission',async()=>{
+ const f=fixture();
+ await f.service.submit('lead',f.scope,f.request(0),f.deliverables);
+ await f.service.review('reviewer',f.scope,f.request(1),f.review('needs_changes'));
+ await f.service.submit('lead',f.scope,f.request(2),f.deliverables);
+ const row=await f.repository.read(f.scope);
+ assert.deepEqual(row.audit.map(event=>event.reviewOutcome),[null,'needs_changes',null]);
+});
