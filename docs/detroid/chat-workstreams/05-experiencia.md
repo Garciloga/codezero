@@ -373,3 +373,45 @@ npm run typecheck
 npm run build
 ```
 Después probar que la respuesta JSON entregada al cliente nunca contiene `reason` privado en comparaciones, revocaciones, parejas cruzadas, scope multiempresa, métricas suprimidas, cambios de versión y pruebas visuales/a11y reales. El Frente 5 permanece **candidato técnico, no certificado**.
+
+
+## Bloque 9 · Regresión real de esquema en comparación redactada (27/10/2026)
+
+**Rama exclusiva:** `feat/detroid-chat-05-experiencia`. Base original `fd8be3ca651be71040e143ce688a525cc404cf45`, PR #262 DRAFT. **No** se modificaron `detroid`, `main`, producción, Stripe, Supabase ni archivos de otros frentes.
+
+### Defecto detectado y corrección
+
+El validador previo de `comparison-projection.ts` requería que las cinco diferencias (`choiceChanged`, `reasonChanged`, `confidenceDelta`, `sequenceDelta`, `assistanceChanged`) fueran nulas al comparar un nodo visitado solo por un intento, pero **no exigía que esas cinco claves existieran**. Por ello un objeto de diferencias `{}` o sin alguna de las cinco claves podía superar la validación al observar un único lado. Ese DTO malformado podía producir `undefined` en la UI y violaba el esquema redactado del Frente 1.
+
+Se realizaron cambios acotados:
+- `comparison-differences.ts` (**nuevo**): helper puro `validPresentationDifferences` que exige exactamente cinco claves. Con ambos lados presentes coteja los cambios descriptivos, confianza declarada y secuencia; con un solo lado exige cinco `null` explícitos. Rechaza texto privado, identidades inyectadas, arreglos y registros incompletos. No calcula puntuaciones ni causalidad.
+- `comparison-differences.test.mjs` (**nuevo**): ocho pruebas de regresión con casos válidos de ambos lados y un solo lado, cinco claves faltantes, objeto vacío, inyección de `reason`, tipos/flags incorrectos y entradas malformadas.
+- `comparison-projection.ts` (**refactorizado**): consume el nuevo helper y mantiene validación de DTO `saved_attempt_comparison_presentation`, revisiones, privacidad, métricas, límites y paginación. No importa motores de ramas aún no reconciliadas.
+- `comparison-projection.test.mjs` (**ampliado**): dos escenarios adicionales que faltaban para diferencias parciales y campos no permitidos, sin cambios en fixtures reales del usuario.
+
+### Evidencia ejecutada, sin extrapolar
+
+En Node **v22.16.0** se ejecutaron las pruebas focales de:
+```bash
+node --experimental-strip-types --test \
+  surface-contract.test.mjs \
+  validation/app/components/detroid/experience/comparison-differences.test.mjs
+```
+**Resultado PASS 16/16, FAIL 0.** Son ocho del helper nuevo y ocho del contrato estático del `experience-surface.tsx`. Se ejecutaron en copias locales exactas, con los siguientes `git hash-object` coincidentes con GitHub:
+
+| Archivo | Blob Git exacto |
+|---|---|
+| `comparison-differences.ts` | `ca0c2039ea77609e936605e267eb6605e9fa7b09` |
+| `comparison-differences.test.mjs` | `e9f6f165e9249707b57b5caccd96ba1110202a38` |
+| `experience-surface.tsx` | `c932e433552b2b71ffa3aeb1e9fb485c1eb15973` |
+| `surface-contract.test.mjs` | `1aa741e0381decbf3b892678846de80d621a1d61` |
+
+El helper nuevo pasó además **`tsc --noEmit --strict --skipLibCheck --target ES2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions`** en aislamiento. La rama GitHub conserva el refactor aplicado al validador de DTO original; el **typecheck global de ese módulo** y la suite `comparison-projection.test.mjs` completa con su integración real **NO se ejecutaron** en este corte.
+
+**NO RUN:** `node --test app/components/detroid/experience/*.test.mjs` sobre un checkout completo, `npm run typecheck`, `npm run build`, React SSR/hidratación, tests de autorización reales, RLS, Playwright y Android. No aumentar el porcentaje Detroid por pruebas aisladas: **27% base**, alcance ampliado **N/D**.
+
+### Entrega a Frente 6
+
+Tras reconciliar los seis frentes, verificar que `presentSavedComparison` del Frente 1 produzca el mismo esquema que consume `validComparison` (incluyendo todas las claves de `differences` en nodos no compartidos). Nunca entregar `compareSavedAttempts` directamente a componentes del navegador: contiene texto personal `reason`. Conservar `reasonTextIncluded:false`, un servidor privado con autorización de **ambos** intentos y validación de identidad/tenancy/revisiones, así como revalidación RLS y `no-store`.
+
+Ejecutar todos los `*.test.mjs` de `experience/` (y los de Frente 1) contra los **archivos verdaderos** reconciliados, después el typecheck/build de la aplicación, QA de dos empresas y usuarios, auditoría de serialización de texto privado y accesibilidad en PC/Android. El Frente 5 permanece **candidato técnico aislado, NO CERTIFICADO ni desplegado**.
