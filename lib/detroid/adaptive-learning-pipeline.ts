@@ -25,12 +25,31 @@ export function planAdaptiveAcademy(
   const items = Array.isArray(input.catalog?.items) ? input.catalog.items : [];
   const events = Array.isArray(input.history?.events) ? input.history.events : [];
   const listed = new Set(items.map(item => item?.id));
-  const continuity = [...new Set(events.filter(event =>
-    (event?.state === 'started' || event?.state === 'needs_revision') &&
-    listed.has(event.activityId),
-  ).map(event => event.activityId))].sort();
+  const latest = new Map<string, (typeof events)[number]>();
+  for (const event of events) {
+    if (!event || typeof event.activityId !== 'string' || !listed.has(event.activityId)) continue;
+    const prior = latest.get(event.activityId);
+    if (!prior || event.revision > prior.revision) latest.set(event.activityId,event);
+  }
+  // Only latest known states supply ranking hints. E validates the entire
+  // immutable history, conflicting revisions and current enrollment policy.
+  const continuity: string[] = [];
+  const deferred: string[] = [];
+  for (const event of latest.values()) {
+    if (event.state === 'started' ||
+        (event.state === 'needs_revision' && event.canRevise)) {
+      continuity.push(event.activityId);
+    } else if (event.state === 'submitted' || event.state === 'under_review' ||
+        event.state === 'completed' || event.state === 'reviewed' ||
+        (event.state === 'needs_revision' && !event.canRevise)) {
+      deferred.push(event.activityId);
+    }
+  }
+  continuity.sort();
+  deferred.sort();
   const recommendations = recommendLearningActivities({
     ...input, limit:50, priorityActivityIds:continuity,
+    deferredActivityIds:deferred,
   });
   return selectAdaptiveAcademyNext({
     scope:input.scope,
