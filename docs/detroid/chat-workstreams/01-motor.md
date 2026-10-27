@@ -832,3 +832,50 @@ El gate de bloque 18 **bloquearía correctamente** la fuente si se mantuviera el
 4. No tocar el PR #262 DRAFT ni producción sin certificación completa y autorización posterior.
 
 **No ejecutado en este bloque:** suite completa del repositorio, compilación Next, CI, SQL en QA, pruebas de navegador o Android. **Detroid base 27% conservado, alcance ampliado N/D**. El bloque mejora la preparación del flujo, no convierte el 27% en integración funcional.
+
+
+## Bloque 20 — reautorización de la ruta original de exploración (2026-10-27)
+
+**Objetivo:** corregir un defecto de acceso real en `attemptService.explore`, la ruta antigua usada por el servicio existente de Detroid; no agregar nuevas API, nuevos resultados, motores duplicados ni código de Frente 6. Trabajo realizado solo en `feat/detroid-chat-01-motor` partiendo del HEAD de `detroid` `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 continúa DRAFT.
+
+### Defecto identificado en código original
+
+En `lib/detroid/attempt-service.ts`, el método `explore(actor,id,input)` llamaba a `load`, comprobaba `access.decide`, **esperaba la política asíncrona** `deps.allowExploration(actor,attempt)` y entregaba inmediatamente una exploración con el texto original de decisiones ya recorridas. Si esa política revocaba `access.read` o `access.decide`, desactivaba al actor, cambiaba la identidad o alteraba la revisión/historial, el método podía proyectar una respuesta sin revalidar. `allowExploration` devolviendo un valor truthy no booleano también podía autorizar indebidamente. La exposición de `reason` es inherente al DTO legado y hace relevante la revocación final.
+
+### Corrección de código
+
+**Archivo modificado:** `lib/detroid/attempt-service.ts` (anterior SHA `dfb69b45c796862bad9573f39b07b33186fb01db`, posterior `f7fb12c083ea09dcee56754a34daddfcd90348ad`).
+
+- En el método original `explore` (sin alterar los demás métodos) se exige `actor.active===true`, se conserva `actor.id` y se exige `access.read===true` y `access.decide===true`.
+- Se captura un valor inmutable de `comparisonSnapshot(attempt)` **antes** de esperar la primera política. La política se evalúa dos veces, y solo el booleano exacto `true` autoriza cada paso; la política ausente deniega.
+- Tras la primera política, se **relee** `repository.read(id)`, se verifica mismo intento/propietario/organización, se valida permiso actual de lectura y decisión y se exige misma revisión y misma huella estructural, incluso si el adaptador devuelve referencias reutilizadas.
+- Tras la política final, se repiten identidad/actividad, lectura y decisión, así como la revisión y huella. Solo después se usa el motor `explore(scenario,current.commands,input,true)`.
+- **No cambia el contrato** de parámetros ni el DTO de respuesta del servicio existente. No añade escrituras. Mantiene explícita la limitación: tres revisiones de permisos y una huella no equivalen a una transacción de PostgreSQL/RLS que cubra una revocación posterior al último chequeo.
+- No altera por este trabajo las decisiones de permisos corporativos ya existentes: se exige el `deps.access` confiable por cada solicitud; el control multiempresa final depende del adaptador real de sesión/RLS.
+
+### Evidencia roja/verde, QA focalizada
+
+Nuevo archivo **`tests/detroid-legacy-exploration-access.test.mjs`** con **13 pruebas** sobre el `attemptService` real reconstruido con SHA Git **idéntico al origen**, para: propietario autorizado y sin escrituras; política ausente; política no booleana en ambas consultas; revocación de lectura antes/después; pérdida de permiso `decide`; actor inactivo o truthy no booleano; cambio de identidad/actividad durante política; revisión obsoleta; mutación de historial sin revisión; borrado/cambio de propietario u organización; revocación durante acceso final; y 16 consultas concurrentes.
+
+- El fixture de prueba **se corrigió antes de la entrega** para usar `FIRST_CHAPTER` con decisiones originales completas `request/promise → commitment/check → review/recover` y abrir una exploración desde `forkSequence=2`; con el motor real, el primer nodo recorrido contiene `decision.reason`. Esto evita falsos positivos con un escenario incompleto.
+- **RED**: `node --experimental-strip-types --test tests/detroid-legacy-exploration-access.test.mjs` contra `attempt-service.ts` anterior exacto (Git blob `dfb69b...`): **2 PASS / 11 FAIL**, exit=1, `/mnt/data/detroid20/final_red.log`.
+- **GREEN**: el mismo test contra `attempt-service.ts` corregido exacto (Git blob `f7fb12...`): **13 PASS / 0 FAIL**, exit=0, `/mnt/data/detroid20/final_green.log`.
+- **PASS typecheck focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/attempt-service.ts` (exit=0).
+- Las pruebas y la corrección fueron verificadas por hashes Git locales y con `GitHub fetch_file`:
+  - `attempt-service.ts` = `f7fb12c083ea09dcee56754a34daddfcd90348ad`.
+  - `detroid-legacy-exploration-access.test.mjs` = `98eb37b3d89665b2f9870ca1f80b086996935fc8`.
+  - `comparison-snapshot.ts` sin cambios = `8b69ce91897357b293ec1f2bbef2f9e67969b358`.
+- **Limitación de la QA:** el archivo **completo y exacto** de `attempt-service.ts` se ejecutó realmente, junto con `comparison-snapshot.ts` exacto. Sin embargo, `engine.ts`, `retrospective.ts`, `campaign.ts`, `attempt-list.ts`, `academic-feedback.ts`, `evidence-candidates.ts` y `academic-evidence.ts` se sustituyeron **solo en el arnés local** para aislar los chequeos de autorización; la última ejecución NO es una prueba integral del motor ni prueba que el test ya haya pasado contra el checkout completo. La fuente entregada en GitHub sí importa el `FIRST_CHAPTER` real. La salida original se mantiene compatible en forma, pero necesita revalidarse contra las pruebas originales del repositorio en Frente 6.
+- Commits: `c0c3778d173f5b69398f707d6b70d273ca5e19b9` (corrección de servicio); `312595bb7c3da40f030072638f894a2bf4b7932f` (test inicial); `ea1b090ad3701d36a2dde236d64fca4b63e7e8c3` (fixture completo real).
+
+### Entrega de integración: manifest actualizado
+
+El manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json` se refrescó, preservando el destino `feat/detroid-chat-06-integracion@c887e158fea1507315d1b719d70140f016e52a84`, y congelando nuevo origen `ea1b090ad3701d36a2dde236d64fca4b63e7e8c3`. Comparación de árboles recursivos GitHub sin truncamientos:
+
+- **36 archivos** del Frente 1 frente a la base `detroid`: **20 idénticos en Frente 6**, **11 ausentes**, **5 divergentes** (incluye ahora `lib/detroid/attempt-service.ts` modificado).
+- **93 comprobaciones de completitud y SHA PASS** contra los tres árboles GitHub con hashes reales. **Es una verificación de inventario, no 93 pruebas del motor.**
+- Commit del manifiesto `0d54c901d92871771b62dae4d16612b131a3a699`; blob resultante `dbdd001c83bc3bc361f704e8f5c8c59a7c2cfff7`. El propio archivo de manifiesto posterior al corte está permitido solo como documentación y no autoriza copiar código nuevo automáticamente.
+- Handoff específico: incorporar en Frente 6, con comparación de SHA antes de escribir, **la corrección de la ruta legacy de exploración y su test**; mantener la suite propia de Frente 6 y los demás 20 archivos idénticos. No reemplazar ciegamente `tests/detroid-integration-contracts.test.mjs`.
+- **NOT RUN**: tests originales `detroid-attempt-service.test.mjs` ejecutados sobre el checkout real tras el parche, `npm test` global, typecheck de Next.js completo, build, CI, Auth/JWT real, SQL/RLS/multitenant en QA, web y Android. No afirmar QA integral ni preparación para despliegue.
+
+**Resultado:** defecto real de autorización de la ruta de exploración existente corregido, con evidencia roja/verde y entrega selectiva registrada. La rama 06, PR #262 y producción permanecen intactos. Avance histórico base de Detroid **27% conservado**, alcance ampliado N/D.
