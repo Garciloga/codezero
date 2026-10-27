@@ -239,3 +239,37 @@ test('E29: malformed recommendation explanation fails closed without a raw excep
  const f=fixture();f.recommendations=[rec(item('a'),{explanation:null})];
  assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
 });
+
+test('E30: conflicting old revision cannot hide behind a newer valid revision',()=>{
+ const f=fixture();
+ f.history.events=[
+  event('a',{revision:3,state:'under_review'}),
+  event('a',{revision:1,state:'started'}),
+  event('a',{revision:1,state:'completed'}),
+ ];
+ assert.throws(()=>plan(f),/CONFLICTING_ACADEMIC_REVISION/);
+});
+test('E31: a higher revision cannot predate a lower revision',()=>{
+ const f=fixture();
+ f.history.events=[
+  event('a',{revision:2,state:'needs_revision',canRevise:true,
+    changedAt:'2026-10-26T19:59:00.000Z'}),
+  event('a',{revision:1,state:'under_review',
+    changedAt:'2026-10-26T20:00:00.000Z'}),
+ ];
+ assert.throws(()=>plan(f),/INCONSISTENT_ACADEMIC_CHRONOLOGY/);
+});
+test('E32: shuffled but chronologically valid corrections are deterministic',()=>{
+ const f=fixture();
+ const records=[
+  event('a',{revision:1,state:'started',changedAt:'2026-10-26T19:58:00.000Z'}),
+  event('a',{revision:2,state:'under_review',changedAt:'2026-10-26T19:59:00.000Z'}),
+  event('a',{revision:3,state:'needs_revision',canRevise:true,changedAt:TIME}),
+ ];
+ f.history.events=records;
+ const first=plan(f);
+ f.history.events=[...records].reverse();
+ const second=plan(f);
+ assert.deepEqual(first,second);
+ assert.equal(first.nextSteps[0].action,'revise');
+});
