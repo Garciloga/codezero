@@ -19,9 +19,9 @@ Fecha: 2026-10-26. PR integrador **#262** (`detroid`, DRAFT). Rama de autoría: 
 | 02 | Comprender | Preguntar antes de actuar | Código candidato no conectado |
 | 03 | Comprender | Contrastar información | Código candidato no conectado |
 | 04 | Diagnosticar | Síntomas y causas | Código candidato no conectado |
-| 05 | Diagnosticar | Hipótesis alternativas | Estructura editorial, sin código jugable |
-| 06 | Diagnosticar | Comprobar el diagnóstico | Estructura editorial, sin código jugable |
-| 07 | Priorizar | Impacto y urgencia | Estructura editorial, sin código jugable |
+| 05 | Diagnosticar | Hipótesis alternativas | Código candidato no conectado (lote 02) |
+| 06 | Diagnosticar | Comprobar el diagnóstico | Código candidato no conectado (lote 02) |
+| 07 | Priorizar | Impacto y urgencia | Código candidato no conectado (lote 02) |
 | 08 | Priorizar | Capacidad y compromisos | Estructura editorial, sin código jugable |
 | 09 | Priorizar | Plan defendible | Estructura editorial, sin código jugable |
 | 10 | Ejecutar | Preparar la solución | Estructura editorial, sin código jugable |
@@ -128,3 +128,134 @@ Registrar PASS/FAIL/BLOCKED con SHA del commit exacto tras ejecución; no llamar
 ## Próximo lote al recibir CONTINÚA
 
 Capítulos **05 Hipótesis alternativas**, **06 Comprobar el diagnóstico** y **07 Impacto y urgencia**, bajo la misma rama; primero comprobar HEAD, contratos, no superposición y estado de pruebas pendientes. El siguiente lote será de hasta tres capítulos completos, no scaffolds vacíos.
+
+---
+
+## Lote 02 — capítulos 05, 06, 07 (continuación del Frente 2)
+
+Inicio sobre la rama exclusiva `feat/detroid-chat-02-capitulos`, con HEAD de lote 01
+`348bb6edd928e073f93b2cd418a83d51281c60b1`. El PR principal #262
+continúa `DRAFT` con HEAD `fd8be3ca651be71040e143ce688a525cc404cf45`
+al inicio de este lote. No se tocó el motor, API, interfaz, main, detroid ni producción.
+
+### Entregas por capítulo
+
+| Capítulo | Archivo | Puesto objetivo y empresa ficticia | Nodos | Rutas estructurales | Finales | Profundidad |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 05 · Hipótesis alternativas | `lib/detroid/scenarios/chapter-05.ts` | Project Manager / Bruma Energía | 13 | 396 | 2 | 7–8 elecciones |
+| 06 · Comprobar el diagnóstico | `lib/detroid/scenarios/chapter-06.ts` | Líder de producto / Cauce Digital | 13 | 408 | 2 | 7–8 elecciones |
+| 07 · Impacto y urgencia | `lib/detroid/scenarios/chapter-07.ts` | Gerente de operaciones / Litoral Frío | 13 | 360 | 2 | 7–8 elecciones |
+| **TOTAL LOTE 02** | Tres escenarios reales | Tres contextos simulados distintos | **39** | **1,164** | **6** | Sin capítulos vacíos |
+
+**Todas las cifras de rutas son enumeración determinista de la estructura, no tests de la
+suite Node aprobados.** Los nodos avanzan sin ciclos, cada ruta alcanza terminal
+y los efectos diferidos están dirigidos a nodos futuros comunes. El contador de
+ruta no representa usuarios únicos, evaluación validada ni horas de aprendizaje.
+
+- Capítulo 05: diferenciar sesgo de reporte, defecto de lote, clima y error de instalación;
+  mantener hipótesis rivales, evidencias que las refutan, atribuciones prudentes y
+  negociación con proveedor, Taller y Comercial.
+- Capítulo 06: diseñar y defender comprobación del abandono de activación con estratos,
+  consentimiento, interferencia SSO, comparación por empresa, pérdidas de muestra y
+  limitaciones de causalidad. El supuesto resultado sintético no equivale a ensayo real.
+- Capítulo 07: priorizar incidente de cadena de frío, clientes, personal y presupuesto.
+  Todo inventario no verificado permanece retenido; las variantes no permiten liberar
+  producto sin aprobación de Calidad. La crisis produce repercusiones diferidas.
+
+### Diario causal: decisiones y compromisos
+
+| Capítulo / camino | Consecuencia inmediata | Efecto diferido y lugar |
+| --- | --- | --- |
+| 05 `alert/blame` | confianza +4, presupuesto -11, riesgo +8 | `challenge`: confianza -13 y riesgo +9 |
+| 05 `intervention/replace` | presupuesto -22, confianza +7, riesgo -5 | `review`: presupuesto -8, evidencia +3 |
+| 05 `intervention/train` | presupuesto -9, capacidad -11, riesgo +3 | `review`: evidencia +8, capacidad -3 |
+| 06 `dropoff/incentive` | presupuesto -14, confianza +4, riesgo +8 | `readout`: presupuesto -7, evidencia -5, riesgo +5 |
+| 06 `design/cluster` | presupuesto -16, capacidad -10, evidencia +14 | `readout`: evidencia +12, presupuesto -5 |
+| 06 `design/historical` | presupuesto -5, capacidad -4, riesgo +8 | `readout`: evidencia +2, riesgo +6 |
+| 07 `portfolio/inspect` | presupuesto -16, capacidad -12, evidencia +12 | `followup`: evidencia +9, confianza +4 |
+| 07 `portfolio/external` | presupuesto -26, capacidad -6, confianza +7 | `followup`: presupuesto -8, riesgo +2 |
+| 07 `portfolio/freeze` | presupuesto -9, capacidad +6, confianza -6 | `followup`: confianza -5, evidencia +6 |
+
+**Nota de diseño:** efectos numéricos son magnitudes ficticias y no probabilidades,
+puntuaciones del alumno ni datos financieros reales. Se requieren razones explícitas,
+confianza declarada y revisión humana de entregables; no se atribuye superioridad
+personal a una elección por una sola métrica.
+
+### Inventario y registro modular
+
+- `lib/detroid/scenarios/index.ts`: añade `DETROID_BATCH_02_SCENARIOS`,
+  conserva `DETROID_BATCH_01_SCENARIOS` y `FIRST_CHAPTER`,
+  y presenta 1 capítulo de sandbox, **6 candidatos no conectados** y 17
+  capítulos editoriales pendientes.
+- `lib/detroid/scenarios/editorial.ts`: añade
+  `DETROID_BATCH_02_EDITORIAL`. Contiene actores, incertidumbres,
+  criterios y riesgos narrativos que **no** deben importarse en cliente/API.
+- Tres dossiers `ChapterEditorial` incluyen claves canónicas de competencias.
+  No se importan mapas de evidencia, perfiles evaluados ni certificaciones.
+- Idioma nuevo real: **ES**; traducciones **EN/PT/FR pendientes**.
+- `tests/detroid-scenarios-batch-01.test.mjs`: se actualizaron solo las tres
+  expectativas del inventario de 4 a 7 capítulos con código. Las pruebas del
+  lote 01 conservan sus tres escenarios y aserciones de ejecución.
+- `tests/detroid-scenarios-batch-02.test.mjs`: **21 tests escritos**, cubren
+  las 1,164 rutas con replay, nodos alcanzables, determinismo, idempotencia,
+  efectos diferidos únicos y resueltos, filtros de la vista del participante,
+  referencias editoriales, múltiples finales, errores de autoría y ausencia de
+  resultados de certificación.
+
+### Estado de pruebas y comandos para QA
+
+**QA de repositorio: NOT RUN / pendiente de ejecutar en entorno con dependencias.**
+Los archivos de tests existen, pero no se afirma PASS de Node, typecheck o build,
+ni se reutiliza evidencia de la rama principal para el nuevo lote.
+
+```bash
+node --test tests/detroid-scenarios-batch-01.test.mjs tests/detroid-scenarios-batch-02.test.mjs
+node --test tests/detroid-engine.test.mjs
+npm run typecheck
+```
+
+Evidencias que deberá completar el integrador: logs, SHA exacto, resultado PASS/FAIL,
+consulta de accesos, integración con servicio autorizado, mobile y legibilidad; los
+escenarios *no están activados* por actualizar el índice local.
+
+### Solicitudes al integrador y frentes colindantes
+
+1. **Integrador (Frente 6):** reconciliar escenarios/catálogo de sólo lectura,
+   registrar permisos, versiones, tenant y política por capítulo antes de habilitar
+   acceso; proteger finales futuros, metadata editorial y decisiones.
+2. **Motor (Frente 1):** la interfaz actual sólo permite elecciones y títulos de nodo,
+   sin acciones independientes para interrogar actores, comparar fuentes, usar
+   instrumentos, probabilidades/condiciones explícitas o cambiar recursos en base
+   a umbrales. Se solicita contrato **opcional y determinista** para esos eventos,
+   sin editar `engine.ts` desde este frente.
+3. **Competencias (Frente 3):** cualquier mapeo de nodos a competencia requiere
+   rúbrica, permisos, revisión y diversidad; las métricas narrativas no constituyen
+   nivel validado ni certificación.
+4. **Experiencia (Frente 5):** ofrecer información y preguntas por etapa con textos
+   localizados, teclado, modo claro/oscuro y opciones móviles. No mostrar
+   el dossier completo durante una ejecución.
+5. **Contenido editorial:** revisión de sesgos y escenarios de seguridad; comprobar
+   viabilidad narrativa y traducción humana real ES→EN/PT/FR.
+6. **QA:** no afirmar que las pruebas se ejecutaron hasta disponer de logs reales.
+
+### Commits del lote 02 (separados por cambio)
+
+- Capítulo 05: `b7ac3af67f51b05e00513a627ba5eebf51f4ace7`
+- Capítulo 06: `0ab7f21e02f816ca00e81068b3dde3bc816ff050`
+- Capítulo 07: `63ba6470176a178f622c0f9157c2200d3ca77f37`
+- Registro de nuevos escenarios: `23dc2d405ca1ba78fc3a1d4a185d27bcfd759528`
+- Registro editorial: `503c41ae6b393fa1e07de91901e6f0bc0ab6e36b`
+- Ajuste de inventario para regresión lote 01: `5fa30fbe5cfe7267889e00bdeaa280a34656dae3`
+- Suite nueva: `31eaf6db0bb71e61e56f63732d3afa9247d132c9`
+
+**Siguiente ciclo bajo CONTINÚA:** capítulos 08 `Capacidad y compromisos`,
+09 `Plan defendible` y 10 `Preparar la solución`. Mantener cambios únicamente
+en esta rama, lotes de máximo tres capítulos completos y QA verificable.
+
+### Avance
+
+La referencia global de Detroid continúa en **27%**, sin incremento: el lote no
+está integrado, probado en el repositorio ni desplegado. En este frente hay
+**6/23 capítulos nuevos codificados** (2–7), con **17/23 aún no implementados**.
+El capítulo 1 preexistente se conserva. El porcentaje de capítulos escritos no
+equivale al avance global ni al porcentaje de producto liberado.
