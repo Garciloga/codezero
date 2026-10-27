@@ -380,3 +380,46 @@ Hashes de GitHub iguales a archivos del arnés realmente ejecutados:
 ### Pendientes y entrega a integración
 
 El adaptador real debe devolver booleans explícitos en `deps.access.read` y `deps.allowSavedComparison`. Toda lectura de `Attempt` debe ser JSON plano; la huella solo detecta cambios **entre las lecturas verificadas**, no resuelve carreras después de la última comprobación ni es una transacción. El Frente 6 deberá incorporar snapshot transaccional, sesión y RLS verificadas, y ejecutar el comparador real con la suite completa. No se fusionó ni desplegó nada. **Preparación:** revisión/integración técnica pendiente de QA integral. **Detroid base 27% conservado, alcance ampliado N/D.**
+
+
+## Bloque 10 — regresión del comparador real y reparación de fixture (2026-10-27)
+
+**Límites operativos:** cambios únicamente en `feat/detroid-chat-01-motor`, base original `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 sigue DRAFT, `detroid` y `main` sin modificaciones directas, sin merges, Stripe, RLS remoto ni despliegues.
+
+### Mejora de calidad verificada (no una nueva funcionalidad de negocio)
+
+Los nueve tests nuevos del bloque 9 se habían ejecutado con el servicio verdadero, **pero usando un comparador sustituido** en el arnés. Al repetirlos con el motor y comparador reales, se descubrió que el fixture positivo de `tests/detroid-comparison-policy-hardening.test.mjs` devolvía un escenario ficticio `{id:'sample',version:1}` **sin nodos**. Esto producía `INVALID_SCENARIO` al llegar a `compareSavedAttempts`. En primera regresión real, **37/39 PASS** y dos fallos de fixture (test positivo y test de 20 comparaciones concurrentes).
+
+**Corrección publicada:**
+- `tests/detroid-comparison-policy-hardening.test.mjs` ahora importa `FIRST_CHAPTER` original y crea dos intentos terminados sobre rutas diferentes: `request/promise → commitment/check → review/recover` y `request/investigate → findings/training → commitment/check → review/maintain`.
+- Revisiones esperadas `3` y `4`; IDs propios `left` y `right`. `deps.scenario` retorna el escenario real y no el stub.
+- El test positivo ahora exige el resultado real `capacity: left=25, right=40, difference=15`, `sequenceDifference=1` en `commitment` y origen del efecto diferido del nodo `request` observado en secuencia `2`. Un comparador que solo fabricara `kind:'saved_attempt_comparison'` ya **no puede** aprobarlo.
+- **Commits**: `2c53cd90f6b6c29c75f21e7335873004733c0208` (fixture válido); `b47db12b13a9334dd33a636da07da184f5f8b71b` (aserciones reales). Hash Git del test final cotejado con ejecución local: `ef0b32c65a9bef98737c66cfb17db56628d8258a`.
+
+### Ejecución reproducible en módulos cotejados por hash
+
+Carpeta local: `/mnt/data/detroid10`. No hubo acceso HTTP/DNS a GitHub desde el shell, por lo que se reconstruyeron sus archivos de texto desde GitHub connector y se verificaron con `git hash-object` antes de la regresión. **Los seis módulos computacionales cotejados son exactamente los existentes en la rama**, no dobles:
+- `engine.ts` = `c39e8338ec4011bb26877fd21563c11308b58c10`
+- `campaign.ts` = `6782f186aebbce82c0ba4899b1e96302e4e62ccd`
+- `causal-analysis.ts` = `9224b932598984619bf03d35026b04ec73db8aaa`
+- `saved-comparison.ts` = `84dccdb61955ad157dabf3ef94d50f4e1d4e38e3`
+- `comparison-snapshot.ts` = `8b69ce91897357b293ec1f2bbef2f9e67969b358`
+- `saved-comparison-service.ts` = `15db4f9ba5e745a5efeb8e73e2508b278d3e4126`
+
+Pruebas existentes copiadas **exactamente** y cotejadas:
+- `detroid-saved-comparison.test.mjs` (8) SHA `0a2c66b18bfcad9283721db85eda58b8fffb0eee`.
+- `detroid-saved-comparison-service.test.mjs` (10) SHA `cb98a37c4e91217e633abf90d420ddf473043860`.
+- `detroid-comparison-snapshot.test.mjs` (12) SHA `f77d8f626706bd5e9e19cafa1efae9ddaeb1edbf`.
+- `detroid-comparison-snapshot-structure.test.mjs` (8) SHA `901721585561d4757ee6a34dd707bed70791b9f5`.
+- `detroid-comparison-snapshot-service.test.mjs` (6) SHA `d90b081ec3a3a469f021ec4c54505d47e18cdf93`.
+- `detroid-comparison-policy-hardening.test.mjs` (9), **modificado en este bloque**, SHA `ef0b32c65a9bef98737c66cfb17db56628d8258a`.
+
+**Resultado final:** `node --experimental-strip-types --test tests/detroid-saved-comparison.test.mjs tests/detroid-saved-comparison-service.test.mjs tests/detroid-comparison-policy-hardening.test.mjs tests/detroid-comparison-snapshot.test.mjs tests/detroid-comparison-snapshot-structure.test.mjs tests/detroid-comparison-snapshot-service.test.mjs` → **53 PASS / 0 FAIL**, registrados en `/mnt/data/detroid10/full53.log`.
+
+**Typecheck focalizado PASS**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/engine.ts lib/detroid/campaign.ts lib/detroid/causal-analysis.ts lib/detroid/saved-comparison.ts lib/detroid/comparison-snapshot.ts lib/detroid/saved-comparison-service.ts`. Inicialmente el arnés marcó `TS2345` porque el **stub local de solo tipos** para `attempt-service.ts` declaraba `scenario():{id,version}` en vez del `Scenario` real. Se corrigió **exclusivamente ese stub local** según los tipos reales de GitHub y typecheck = PASS. El archivo real `attempt-service.ts` no se alteró.
+
+### Límites de la certificación
+
+Esta regresión **ya no sustituye engine, scenario, causal analysis ni saved comparison**. El `attempt-service.ts` dentro del arnés sigue reducido a sus **tipos** porque el servicio importa `Actor`, `Attempt`, `Dependencies` solo con `import type`. El arnés no contiene la aplicación completa ni valida HTTP, autenticación JWT real, SQL/RLS, atomicidad transaccional o interfaz Android. Faltan el `npm test` íntegro, `npm run typecheck` global, `npm run build`, CI y QA con base PostgreSQL. El defecto resuelto era del **fixture de prueba**, no del algoritmo empresarial.
+
+**Entrega técnica:** nuevo umbral de evidencia con **53/53 regresiones con cálculo y comparador verdaderos**, commits aislados, sin fusionar ni desplegar. **Detroid base 27% conservado, ampliado N/D.**
