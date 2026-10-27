@@ -97,13 +97,15 @@ test('G6 related positions share focus, use canonical state only and never score
  for(const p of r)for(const c of p.competencies)assert.ok(['no_validated_evidence','validated_meets_target','validated_below_target'].includes(c.state));
  assert.ok(!JSON.stringify(r).includes('score'));assert.deepEqual(relatedPositions(null,DEFAULT_JOB_PROFILES,v),[]);
 });
-test('G3 Academy course links are a complete, unapproved editorial proposal that the registry ignores',async()=>{
+test('G3 Academy course links: owner-approved table reaches the registry as practice-only, never history',async()=>{
  const {ACADEMY_COURSE_LINK_PROPOSAL,validateAcademyLinks,approvedAcademyLinks}=await import('../lib/academy-competency-links.ts');
  assert.equal(validateAcademyLinks().length,19);assert.ok(ACADEMY_COURSE_LINK_PROPOSAL.every(l=>l.primary.every(k=>k in COMPETENCIES)));
- assert.deepEqual(approvedAcademyLinks(),[]);
- assert.ok(!activityCompetencyLinks().some(l=>l.sourceType==='academy_course'));
- const approved=ACADEMY_COURSE_LINK_PROPOSAL.map((l,i)=>i?l:{...l,approvedBy:'owner',approvedAt:'2026-10-27'});
- assert.equal(approvedAcademyLinks(approved).length,1);
- assert.throws(()=>validateAcademyLinks(approved.slice(1)),/ACADEMY_LINKS_INCOMPLETE/);
- assert.throws(()=>validateAcademyLinks([{...approved[0],approvedAt:null},...approved.slice(1)]),/INVALID_ACADEMY_LINK/);
+ assert.equal(approvedAcademyLinks().length,19);assert.ok(approvedAcademyLinks().every(l=>l.approvedBy==='owner:Garciloga'&&l.approvedAt==='2026-10-27'));
+ const academy=activityCompetencyLinks().filter(l=>l.sourceType==='academy_course');
+ assert.equal(academy.length,19);assert.ok(academy.every(l=>l.feedsCanonicalHistory===false&&l.evidenceKind==='practice_only'));
+ validateCompetencyLinks(activityCompetencyLinks());
+ const unapproved=ACADEMY_COURSE_LINK_PROPOSAL.map((l,i)=>i?l:{...l,approvedBy:null,approvedAt:null});
+ assert.equal(approvedAcademyLinks(unapproved).length,18);
+ assert.throws(()=>validateAcademyLinks(unapproved.slice(1)),/ACADEMY_LINKS_INCOMPLETE/);
+ assert.throws(()=>validateAcademyLinks([{...unapproved[1],approvedAt:null},...unapproved.slice(2),unapproved[0]]),/INVALID_ACADEMY_LINK/);
 });
