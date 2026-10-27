@@ -248,3 +248,24 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 **Entregable al Frente 6:** ejecutar la suite de 135 pruebas en checkout aislado; inspeccionar los requisitos de snapshots consistentes bajo RLS; mantener desactivado el gemelo empresarial hasta garantizar protección contra diferencias de cohortes; reconciliar tipos/importaciones con las ramas vecinas, sin autoasignar cursos ni certificar competencias por decisiones simuladas.
 
 **Detroid global:** conservar base reportada 27%, alcance ampliado N/D; sin incremento atribuido a este endurecimiento.
+
+
+## Bloque I · Antibloqueo de recomendaciones por colas de revisión
+
+**Problema confirmado por inspección estática:** cuando el catálogo contenía más de cincuenta prácticas y las primeras estaban en `submitted/under_review`, D priorizaba la cobertura académica, seleccionaba las primeras 50 y E después ocultaba esas propuestas. Una actividad publicada, elegible y todavía accionable al final del catálogo podía quedar invisible sin causa.
+
+**Corrección implementada**
+- `lib/detroid/learning-recommendations.ts` admite `deferredActivityIds` junto a `priorityActivityIds`. Hints de continuación autorizados se consideran primero; opciones accionables nuevas ocupan después las plazas; estados pendientes/revisados se reservan al final para que E los muestre como `withheldForHumanReview` cuando corresponda. Los hints NO conceden permisos ni convierten borradores en cursos iniciables.
+- `lib/detroid/adaptive-learning-pipeline.ts` reconcilia por actividad la revisión más reciente de `AuthorizedAcademicHistory` **solo como prioridad**. `started` y `needs_revision+canRevise` se priorizan. `submitted`, `under_review`, `completed`, `reviewed`, `needs_revision+!canRevise` se difieren. E continúa validando revisiones duplicadas, discrepancias de versión, permisos, históricos y autorizaciones antes de emitir el plan. Cambios de estado obsoletos no se usan como hints activos.
+- `lib/detroid/adaptive-academy.ts`: rechaza catálogos con `access`, `competencies` o `prerequisiteIds` malformados, y recomendaciones con título o `explanation` ausentes, con errores de dominio controlados.
+- `lib/detroid/learning-recommendations.ts`: valida claves contra las 10 competencias canónicas, impide coerción numérica de IDs de catálogo y pistas, y rechaza duplicados/solapamientos de pistas diferidas/prioritarias.
+
+**Reglas que permanecen**: 50 propuestas candidatas como máximo en la integración, 3 actividades visibles por defecto (máximo 5), sin saltos de inscripción/licencia, sin escritura académica y sin certificados. Los contadores `withheld...` se refieren a candidatos seleccionados por D, no a la totalidad del catálogo si excede 50; el integrador NO debe presentarlos como total global.
+
+**QA propuesto en código:** nueva prueba del caso de 80 entregas en revisión con una actividad accionable posterior, verificación de la revisión más reciente, corrección denegada, permisos revocados y entradas malformadas. Inventario actual: A–C 13; D 28; E 29; D/E 14; F 23; G individual 22; G agregado 16 = **145 casos de prueba escritos** (siete archivos).
+
+**Ejecución**: Node **NOT RUN**; TypeScript **NOT RUN**; build **NOT RUN**; permisos RLS E2E **NOT RUN** por falta de checkout completo y acceso GitHub desde el shell. No atribuir PASS de QA a inspección manual. Reconciliación GitHub/sha y aislamiento sí se verifican por conector.
+
+**Pendiente crítico para Frente 6:** usar una lectura de servidor consistente para historial, cobertura y catálogo; probar las 145 aserciones, y revisar que la visualización diferencie "en espera de revisión" de "sin actividades". Solo después considerar UI, habilitación de funciones o despliegue. No editar PR #262, main ni producción desde esta rama.
+
+**Avance Detroid:** 27% base previa; ampliado N/D, sin incremento certificado por esta revisión.
