@@ -131,3 +131,47 @@ test('C: one canonical human-reviewed case is incomplete, not failed',()=>{
  assert.equal(row.validatedLevel,null);
  assert.equal(row.belowTargetOnReviewedEvidence,null);
 });
+
+test('C: three automatically assessed guided cases at level 2 are not a human-reviewed gap',()=>{
+ const evidence=[0,1,2].map(i=>({
+  id:'auto-'+i,user_id:'u1',organization_id:null,activity_key:'guided-practice',
+  independent_key:'family-'+i,kind:'deliverable',
+  competency_scores:{planning:2},assistance:'guided',review_source:'auto',
+  observed_at:'2026-10-25T14:00:00.000Z',critical_errors:[],
+ }));
+ const view=canonicalCompetencyView(evidence,SCOPE,null,NOW);
+ const canonicalRow=view.competencies.find(r=>r.key==='planning');
+ assert.equal(canonicalRow.validatedLevel,2); // Legacy matrix output, not human-demonstrated mastery
+ canonicalRow.requiredLevel=4;
+ const coverage=diagnoseCompetencyCoverage(view,[],SCOPE);
+ const row=coverage.competencies.find(r=>r.key==='planning');
+ assert.equal(row.state,'incomplete');
+ assert.equal(row.validatedLevel,2);
+ assert.equal(row.belowTargetOnReviewedEvidence,null);
+});
+
+test('C: duplicate candidate keys cannot inflate pending-review coverage',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const links=reviewedCompetencyLinks(signals(),[],SCOPE,NOW);
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[links[0],links[0]],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: unknown competency, invalid state and credited simulation are rejected',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const link=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ for(const patch of [
+  {competencyKey:'invented_professional_ability'},
+  {reviewState:'reviewed_and_graded'},
+  {contributesToCanonicalLevel:true},
+  {provenance:{...link.provenance,simulated:false}},
+ ])assert.throws(()=>diagnoseCompetencyCoverage(view,[{...link,...patch}],SCOPE),
+   /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: incomplete canonical and malformed review datasets fail closed',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ assert.throws(()=>diagnoseCompetencyCoverage({...view,competencies:[]},[],SCOPE),
+   /INVALID_CANONICAL_VIEW/);
+ assert.throws(()=>diagnoseCompetencyCoverage(view,null,SCOPE),
+   /INVALID_CANONICAL_VIEW/);
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[null],SCOPE),/FORBIDDEN/);
+});
