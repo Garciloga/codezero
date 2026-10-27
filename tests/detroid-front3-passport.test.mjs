@@ -119,7 +119,8 @@ test('F8: only the owner may open this private projection',()=>{
 test('F9: foreign academic data and Detroid reviews are rejected, not silently filtered',()=>{
  const f=fixture();f.academic.records=[academicRow('x',{user_id:'other'})];
  assert.throws(()=>projection(f),/FORBIDDEN/);
- f.academic.records=[];f.detroid.links=[link('x',{subjectUserId:'other'})];
+ f.academic.records=['acad-1','acad-2','acad-3'].map(id=>academicRow(id));
+ f.detroid.links=[link('x',{subjectUserId:'other'})];
  assert.throws(()=>projection(f),/FORBIDDEN/);
  f.detroid.links=[];f.detroid.organizationId='other-org';
  assert.throws(()=>projection(f),/PASSPORT_SNAPSHOT_UNAVAILABLE/);
