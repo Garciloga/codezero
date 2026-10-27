@@ -163,3 +163,58 @@ import DetroidCompetencyPanel from '@/app/components/detroid/experience/competen
 **Pendientes / NOT RUN:** `npm run typecheck`, `npm run build`, SSR/hidratación con React, pruebas en navegadores reales, teclado y lectores de pantalla asistidos, permisos reales (Auth/RLS), dark/light visual QA y Android web/APK. UI **no conectada, no desplegada**. Mantener Detroid **27% base, ampliado N/D**.
 
 **Siguiente bloque al recibir CONTINÚA:** panel empresarial agregado de campañas, escenarios y participación, con estados de datos insuficientes, privacidad por organización y ausencia de inferencias individuales. Reutilizar los contratos y permisos corporativos del Frente 4, sin crear endpoints nuevos ni fabricar números. Agregar contratos y pruebas en esta misma carpeta, y dejar instrucciones al integrador.
+
+
+## Bloque 5 · Vista empresarial agregada (implementación visual aislada)
+
+Fecha del corte: 2026-10-27. Rama: `feat/detroid-chat-05-experiencia`, iniciada desde SHA `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 continúa DRAFT; no se ha modificado `detroid`, `main`, API, RLS, Stripe, despliegues ni datos reales.
+
+### Revisión previa y dependencias
+
+Se revisó la rama `feat/detroid-chat-04-corporativo`: `lib/detroid/enterprise/contracts.ts`, `team-simulation.ts` y `docs/detroid/chat-workstreams/04-corporativo.md`. Frente 4 define `LaboratoryPermission` (read/edit/review/publish/assign), estados de asignación `pending/active/closed`, estados editoriales `draft/validated/in_review/published/archived`, `AggregateMetric` y exige suprimir cohortes con `n<5` más supresión complementaria. **No existe aún** `lib/detroid/enterprise/analytics.ts` ni consulta segura de métricas agregadas instalada en el corte inspeccionado. Por aislamiento, este frente no importa físicamente la ruta `lib/detroid/enterprise/` que no existe en la base `detroid`: la reconcilia Frente 6.
+
+### Archivos nuevos
+
+- `app/components/detroid/experience/enterprise-projection.ts`: contrato visual estricto `EnterpriseAnalyticsView` con estados `loading`, `empty`, `error`, `denied`, `unavailable`, `insufficient` y `ready`. Snapshot de organización, campañas y escenarios **sin identidades de participantes**. Solo celdas `withheld` sin valores numéricos o `published` con fuente que declara comprobaciones de privacidad, `population>=5`, denominador comprobado y numerador no mayor que denominador. Límite de 100 filas recibidas por colección, máximo cinco renderizadas por página. Claves/estados alineados a Frente 4.
+- `enterprise-projection.test.mjs`: once pruebas contra fixtures explícitamente sintéticos: supresión de grupos pequeños, ausencia total de números en celdas ocultas, supresión complementaria declarada, ámbito, valores finitos, prohibición de `participantIds` y campos inesperados, conteos plausibles, listas vacías y paginación.
+- `enterprise-copy.ts`: textos ES/EN/PT/FR locales.
+- `enterprise-dashboard.tsx`: componente React read-only. Dos métricas agregadas (participación y cobertura), listas de campañas/escenarios con sus estados y paginación independiente, mensajes de insuficiencia y privacidad. No gestiona permisos, fetch, navegación, sesiones, temática ni soporte.
+- `enterprise-dashboard.module.css`: diseño responsive en columnas escritorio/tablet/móvil, controles táctiles de 44px, alto contraste, verde existente `--user-accent`, tema gobernado por Garciloga y `prefers-reduced-motion`.
+
+**No se implementó** la analítica del motor, rankings ni extrapolaciones de aptitud/competencia. Por diseño, no se aceptan listados de miembros, justificaciones individuales, identificadores de otros tenants o métricas ocultas acompañadas de numeradores. El contador de escenarios/asignaciones corresponde al catálogo del snapshot que el futuro servidor apruebe; nunca se interpretará como recuento de personas.
+
+### Integración precisa para Frente 6 (no realizar aquí)
+
+1. Reconciliar los contratos del Frente 4 antes de definir un adaptador empresarial: `AggregateMetric`, `LaboratoryAccessSnapshot`, `LaboratoryAssignment`, flujo editorial y permisos `read` de laboratorio. No vincular `can_view` genérico ni `can_brand` a los permisos de Detroid.
+2. Crear **en otro frente** un servicio de consultas agregadas autenticado. Resolver organización activa, perfil, membresía, equipo, grants y RLS para cada lectura; filtrar SQL siempre por organización y equipo. Revalidar en contexto de la transacción. Nunca confiar en `organizationId` enviado por navegador.
+3. Aplicar en el **servidor** la política de celdas pequeñas `n<5` y supresión complementaria a totales, subtotales, agrupaciones de campaña/escenario, filtros y periodos; prevenir diferenciación entre consultas. Crear `{kind:'withheld',metric:'participation',reason:'small_group'}` o `'complementary'` sin ningún otro campo numérico para métricas suprimidas.
+4. Solo entonces proyectar datos agregados estables a `EnterpriseAggregateSnapshot`, con `privacy:{threshold:5,complementarySuppressionChecked:true}`. Este flag **no demuestra** por sí solo protección: debe producirse exclusivamente después de que se cumpla y audite la política del servidor. No existe tal servicio ahora, por lo que mostrar `{kind:'unavailable'}` hasta la integración.
+5. Dentro de la composición empresarial ya autenticada:
+
+```tsx
+import DetroidEnterpriseDashboard from '@/app/components/detroid/experience/enterprise-dashboard';
+// `snapshot` es una respuesta procesada por el futuro servicio agregado autorizado,
+// no una entrada arbitraria del navegador o datos de muestra en producción.
+<DetroidEnterpriseDashboard
+  key={snapshot.organizationId + ':' + snapshot.readAt}
+  view={{kind:'ready',source:'authorized_enterprise_aggregate_v1',snapshot}}
+  locale={locale}
+/>
+```
+
+6. Ante revocación, cambio de usuario/equipo/empresa, 401/403/404 o revisión incompatible, desmontar y borrar inmediatamente los datos del componente. No mantener datos corporativos previos durante revalidación o cambio de tenant.
+7. Ejecutar QA de tenant A/B, permiso revocado, cohesión entre métricas globales/campañas/escenarios, ataques de diferencia y grupos de cuatro/cinco, numeradores y denominadores, SSR, teclado, lectores de pantalla, tamaños móviles 320/360/390px, tablet y PC en ambos temas y Android web. No confundir QA web Android con generar APK.
+
+### Evidencia verificable de este bloque
+
+- **PASS 11/11** nuevas pruebas del contrato (Node v22.16.0, `--experimental-strip-types`).
+- **PASS 44/44** pruebas locales conjuntas del Frente 5: archivos `contracts.test.mjs`, `tree-projection.test.mjs`, `comparison-projection.test.mjs`, `competency-projection.test.mjs` y `enterprise-projection.test.mjs`.
+- Los hashes `git hash-object` del contrato y prueba locales coinciden con blobs Github **dcb8b8f7deb3bfe5ecd25a92cbf57c9312973a55** y **df448f2ab8605c9558a0d7dc883fcde2442c05a1**.
+- **PASS** `tsc --noEmit --target ES2022 --module esnext --moduleResolution bundler --skipLibCheck app/components/detroid/experience/enterprise-projection.ts` sobre la copia local exacta del contrato.
+- **NOT RUN** `npm run typecheck` en todo el repositorio, `npm run build`, React SSR/hidratación, navegador, RLS, multiempresa remoto, permisos y APK. Los componentes son candidatos **sin integración ni despliegue**.
+
+### Cierre de componentes visuales prioritarios
+
+El Frente 5 dispone ahora de código candidato para los seis conjuntos previstos: (1) centro de experiencia, (2) árbol parcial, (3) comparador, (4) competencias, (5) widgets profesionales, (6) panel empresarial. Esto **no equivale** a que estén disponibles en el SaaS/app. Revisión de compatibilidad, typecheck, tests de componentes, contrato API segura y QA de extremo a extremo se delegan al integrador. **Avance global Detroid: 27% base conservado; ampliado N/D.**
+
+**Siguiente continuación recomendada:** reforzar pruebas y contratos de integración del Frente 5 (React/SSR/a11y cuando el entorno tenga dependencias y coordinación con Frente 6). No crear rutas/endpoints paralelos.
