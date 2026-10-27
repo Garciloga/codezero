@@ -164,3 +164,13 @@ Estimaciones propias sin denominador validado externamente; no suman al 27 % D1�
 - **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 43/43 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
 - **Progreso propio:** G17 ~28 %; F4 global ~45 %.
 - **Pendiente real:** más plantillas (requieren capítulos de F1), seguimiento de aprendizaje post-caso con datos de F2.
+
+## 12. Bloque 4 (27 oct 2026)
+
+- **Epic/subfunción:** G6 competencias transferibles en `/pasaporte`.
+- **Archivos:** `lib/competency-registry.ts` (`relatedPositions`), `app/components/enterprise/competency-transfer.tsx` (nuevo), `app/pasaporte/page.tsx` (una sección), `lib/localization/competency-provenance.ts` (copia `transfer`, 4 idiomas), pruebas en `tests/f4-competency-intelligence.test.mjs` y `tests/f4-competency-ui.test.mjs`.
+- **Reutilizado:** `transferableCompetencies`, perfiles publicados ya leídos por `trainingPerson` (última versión por puesto), vista canónica, títulos de `ROLE_WORKFLOWS` y el mapa de carrera existente (`/role-training/career-map?position=`).
+- **Reglas:** puestos con ≥2 competencias de foco alto compartido, máximo 3, orden por foco compartido y clave; estado solo desde nivel validado; sin puntuación de aptitud, elegibilidad ni oferta. Sin perfil actual o sin relaciones, la sección no se muestra.
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 45/45 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
+- **Progreso propio:** G6 ~50 %; F4 global ~47 %.
+- **Pendiente real:** experiencias Detroid reales y exportación (contratos F2).

@@ -11,6 +11,9 @@ import {localeContext} from '../../lib/localization/server';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
 import CompetencyProvenance from '../components/enterprise/competency-provenance';
 import CompetencyHistory from '../components/enterprise/competency-history';
+import CompetencyTransfer from '../components/enterprise/competency-transfer';
+import {relatedPositions} from '../../lib/competency-registry';
+import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
 
 export const metadata={title:'Mi pasaporte profesional',robots:{index:false,follow:false}};
 export default async function Passport(){
@@ -36,6 +39,9 @@ export default async function Passport(){
     {training&&<CompetencyProvenance view={training.competencyView} locale={locale} evidencePath="/competencies"/>}
     {training&&<CompetencyHistory view={training.competencyView} locale={locale} timeline={passportTimeline(training.evidence,new Date(training.competencyView.readAt))}
       evolution={passportEvolution(training.evidence,{userId:account.user.id,organizationId:org},training.profile,new Date(training.competencyView.readAt))}/>}
+    {training&&<CompetencyTransfer locale={locale} related={relatedPositions(training.profile,training.profiles,training.competencyView)}
+      titles={Object.fromEntries(Object.entries(ROLE_WORKFLOWS).map(([key,value])=>[key,value.title]))}
+      hrefFor={key=>'/role-training/career-map?position='+encodeURIComponent(key)+(org?'&organization_id='+encodeURIComponent(org):'')}/>}
     <div className="gx-destinations"><Link href="/certificates"><span className="gx-icon"><LineIcon kind="certificate"/></span><div><h2>Mis certificados</h2><p>{certificates.error?'Consultar certificados disponibles':`${certificates.count??0} certificados registrados`}</p></div><span aria-hidden="true">↗</span></Link><Link href={'/role-training/career-map'+(org?'?organization_id='+org:'')}><span className="gx-icon"><LineIcon kind="learning"/></span><div><h2>Mi siguiente puesto</h2><p>Explora rutas y requisitos para crecer.</p></div><span aria-hidden="true">↗</span></Link></div>
     <section className="gx-panel"><h2>Proyectos con revisión humana</h2>{uniqueProjects.length?<ul className="gx-projects">{uniqueProjects.slice(0,4).map(e=><li key={e.id}><LineIcon kind="task"/><div><strong translate="no">{e.activity_key}</strong><p>{e.observed_at.slice(0,10)} · Evidencia revisada</p></div></li>)}</ul>:<p>{unavailable?'Los proyectos no están disponibles en este momento.':'Todavía no hay proyectos con revisión humana en este espacio de aprendizaje.'}</p>}<Link className="gx-text-link" href="/portfolio">Elegir qué compartir →</Link></section>
   </main></LocalizedContent>;

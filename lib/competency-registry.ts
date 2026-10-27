@@ -110,3 +110,14 @@ export const COMPETENCY_REGISTRY = {
   version: COMPETENCY_REGISTRY_VERSION, definitionsVersion: COMPETENCY_DEFINITIONS_VERSION,
   definitions: KEYS.map(key => ({key, name: COMPETENCIES[key]})), levels: LEVEL_SEMANTICS,
 } as const;
+
+/** G6 · Positions that share high-weight focus with the current one, for the passport.
+ * Navigation aid only: no fit score, no eligibility and no ranking of people. */
+export function relatedPositions(current: JobProfile|null, profiles: JobProfile[], view: CanonicalView|null, limit = 3) {
+  if (!current) return [];
+  const latest = new Map<string, JobProfile>();
+  for (const p of profiles) if (p.position_key !== current.position_key && (!latest.has(p.position_key) || latest.get(p.position_key)!.version < p.version)) latest.set(p.position_key, p);
+  return [...latest.values()].map(to => ({positionKey: to.position_key, profileVersion: to.version, competencies: transferableCompetencies(current, to, view).filter(r => r.sharedFocus)}))
+    .filter(r => r.competencies.length >= 2)
+    .sort((a, b) => b.competencies.length - a.competencies.length || a.positionKey.localeCompare(b.positionKey)).slice(0, Math.max(0, limit));
+}

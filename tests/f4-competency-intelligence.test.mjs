@@ -89,3 +89,11 @@ test('G3 position competencies and transferable relations use the canonical view
  assert.equal(transferableCompetencies(cs,am,v).find(r=>r.key==='communication').state,'validated_meets_target');
  assert.throws(()=>transferableCompetencies(cs,cs),/SAME_POSITION/);
 });
+test('G6 related positions share focus, use canonical state only and never score people',async()=>{
+ const {relatedPositions}=await import('../lib/competency-registry.ts');
+ const v=view(['a','b','c'].map(id=>row(id)));
+ const r=relatedPositions(profile,[...DEFAULT_JOB_PROFILES,{...profile,version:9}],v);
+ assert.ok(r.length>0&&r.length<=3);assert.ok(r.every(p=>p.positionKey!=='customer_success'&&p.competencies.length>=2));
+ for(const p of r)for(const c of p.competencies)assert.ok(['no_validated_evidence','validated_meets_target','validated_below_target'].includes(c.state));
+ assert.ok(!JSON.stringify(r).includes('score'));assert.deepEqual(relatedPositions(null,DEFAULT_JOB_PROFILES,v),[]);
+});

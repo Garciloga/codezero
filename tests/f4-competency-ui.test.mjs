@@ -49,3 +49,16 @@ test('existing passport and competency surfaces are extended, not recreated (reg
  assert.ok(competencies.includes('readOwnRecommendations(training,account.user.id,org,locale).catch(()=>null)'));
  assert.ok(!/createAdminSupabase/.test(readFileSync('lib/learning-recommendations-reader.ts','utf8')));
 });
+test('G6 transferable section renders four locales, links to the existing career map and hides when empty',async()=>{
+ const {relatedPositions}=await import('../lib/competency-registry.ts');
+ const {DEFAULT_JOB_PROFILES}=await import('../lib/competency-matrix.ts');
+ const Transfer=load('app/components/enterprise/competency-transfer.tsx',{'../../../lib/localization/shared':{LANGUAGE_TAGS},'../../../lib/localization/competency-provenance':{competencyIntelligenceCopy,competencyProvenanceCopy}});
+ const cs=DEFAULT_JOB_PROFILES.find(p=>p.position_key==='customer_success');
+ const related=relatedPositions(cs,DEFAULT_JOB_PROFILES,canonicalCompetencyView([],scope,cs,now));
+ for(const locale of ['es','en','pt','fr']){
+  const t=competencyIntelligenceCopy(locale).transfer,html=renderToStaticMarkup(React.createElement(Transfer,{locale,related,titles:{},hrefFor:k=>'/role-training/career-map?position='+k}));
+  assert.ok(html.includes(t.intro));assert.ok(html.includes(t.states.no_validated_evidence));assert.ok(html.includes('/role-training/career-map?position='));
+ }
+ assert.equal(renderToStaticMarkup(React.createElement(Transfer,{locale:'es',related:[],titles:{},hrefFor:()=>''})),'');
+ assert.ok(readFileSync('app/pasaporte/page.tsx','utf8').includes('<CompetencyTransfer'));
+});
