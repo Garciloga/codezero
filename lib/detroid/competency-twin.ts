@@ -113,7 +113,8 @@ export function simulateCompetencyDevelopment(input:{
      key,name:COMPETENCIES[key],validatedLevel:row.canonicalValidatedLevel,
      requiredLevel:row.requiredLevel,independentCases:row.independentCaseCount,
      minimumCaseCountShortfall:Math.max(0,3-row.independentCaseCount),
-     measuredGap:row.canonicalValidatedLevel!==null&&row.independentCaseCount>=3&&
+     measuredGap:row.canonicalValidatedLevel!==null&&row.canonicalValidatedLevel>=3&&
+       row.independentCaseCount>=3&&
        row.requiredLevel!==null?row.canonicalValidatedLevel<row.requiredLevel:null,
      sourceEvidenceCount:row.canonicalEvidence.length,
      detroidPendingReviewCount:row.detroid.pendingReview,
