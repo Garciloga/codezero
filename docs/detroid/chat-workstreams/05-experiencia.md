@@ -878,3 +878,57 @@ Blobs GitHub verificados contra \`git hash-object\` local:
 Conservar la secuencia exacta \`gateExperienceViews\` → \`publicComparisonView\` → \`publicMetricNames\` → \`SavedAttemptComparison\` y el contrato \`source:'authorized_personal_comparison'\`. No exponer \`SavedComparisonResult\`, razones completas, IDs de requests o consecuencias futuras al navegador. El servicio debe autenticar sesión, comprobar propiedad **de ambos intentos y ambas revisiones**, permisos vigentes, RLS y caché privada **antes** de crear el \`RenderLease\` y los candidatos.
 
 **NOT RUN:** \`engine-to-ui.test.mjs\` con motor y retrospectiva auténticos; los demás bloques del Frente 5 y los otros cinco frentes integrados; \`npm run typecheck\` global, \`npm run build\`, SSR/RSC real, Playwright, revocación de permisos/RLS por tenant, accesibilidad PC/Android/APK. Los 47 PASS son pruebas focales de protección del comparador, **no** certificación SaaS completa. Progreso global Detroid se mantiene como **27% de referencia** hasta reconciliación y QA integral.
+
+
+## Bloque 20 · Estados visuales seguros para revocación y lectura malformada (27/10/2026)
+
+**Alcance y separación:** rama exclusiva \`feat/detroid-chat-05-experiencia\`, base \`fd8be3ca651be71040e143ce688a525cc404cf45\`. Se editaron exclusivamente \`app/components/detroid/experience/**\` y esta bitácora. PR #262 sigue DRAFT; sin merge a \`detroid\` o \`main\`, sin producción, Stripe ni Supabase remoto. **Prisma** es el nombre público; **Detroid**, interno.
+
+### Problema reproducible por inspección
+
+Las tres proyecciones independientes \`publicExperienceView\`, \`redactCompetencyView\` y \`publicEnterpriseView\` antes retornaban \`{kind:view.kind}\` siempre que el estado no fuera \`ready\`. La validación estática de TypeScript no garantiza que un valor leído de adaptador externo cumpla esa unión en tiempo de ejecución: \`kind:'stale'\`, \`undefined\`, un objeto sin estado o un getter que lance error podían atravesar el contrato visual o interrumpir el Server Component. \`publicComparisonView\` ya había corregido el problema en el bloque 19; se aplicó una regla uniforme a los demás paneles.
+
+### Desarrollo incorporado
+
+1. **Nuevo \`public-view-kind.ts\`**: proyección pura de estados conocidos, según lista explícita de cada vista. No conserva datos originales ni pretende autenticar: \`'ready'\` sigue sujeto a la validación posterior de payload, mientras cualquier estado desconocido o getter problemático se convierte en \`'denied'\`.
+2. **Modificado \`public-experience.ts\`**: usa estados permitidos \`loading/empty/error/denied\`; la validación y la copia de un \`ready\` quedan protegidas por \`try/catch\`, para que los datos de recorrido malformados no arrojen errores al RSC.
+3. **Modificado \`competency-public.ts\`**: usa estados permitidos \`loading/empty/error/denied/unavailable\`, conserva validación de la vista canónica y redacción de \`sourceRefs\`, y captura fallos en lectura/copia del snapshot.
+4. **Modificado \`enterprise-public.ts\`**: agrega estado \`insufficient\` a sus estados permitidos, preserva la supresión de asignaciones 1–4 y las métricas agregadas autorizadas; rechaza estados ajenos y getters malformados sin datos anteriores.
+5. **Nuevo \`public-view-kind.test.mjs\`** con ocho pruebas del contrato de estados, payloads descartados, getter hostil, nulos, estados fuera de dominio e inmutabilidad.
+6. **Nuevo \`enterprise-public-status.test.mjs\`** con cinco pruebas de revocación empresarial, estados malformados, getters que lanzan, denegación sin fugas y no mutación.
+7. **Nuevo \`public-view-projections.test.mjs\`** con ocho pruebas para los tres proyectores juntos: estados falsificados, estados transitorios por contexto, getters, candidatos inválidos y aislamiento de payload. El archivo existe en la rama, pero **no fue ejecutado en este corte** y requiere completar la reconstrucción integrada local.
+
+### Evidencia ejecutada
+
+Node v22.16.0, TypeScript 5.8.3. Directorio local de validación: \`/mnt/data/detroid_front5_block20/app/components/detroid/experience/\`. Archivos exactos de GitHub, incluidos \`enterprise-projection.ts\` y \`aggregate-privacy.ts\`; se comprobó \`git hash-object\` local contra el SHA remoto.
+
+\`\`\`bash
+node --experimental-strip-types --test \
+ public-view-kind.test.mjs enterprise-public.test.mjs \
+ enterprise-public-status.test.mjs
+
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+ --module nodenext --moduleResolution nodenext \
+ --allowImportingTsExtensions enterprise-public.ts public-view-kind.ts
+\`\`\`
+
+**PASS 23/23, FAIL 0. Typecheck aislado PASS.** El total incluye ocho pruebas del helper, diez regresiones empresariales preexistentes y cinco nuevas pruebas de revocación empresarial.
+
+| Archivo ejecutado | SHA confirmado |
+|---|---|
+| \`public-view-kind.ts\` | \`460931c05bcd27ec86aafd99953269701aa4bb41\` |
+| \`public-view-kind.test.mjs\` | \`043c9ec9f39e0ccb55d47524c62e6c3088265a6c\` |
+| \`enterprise-public.ts\` | \`f335f35263dba974218475bfa6c3d287a59d727b\` |
+| \`enterprise-public-status.test.mjs\` | \`064fae5f02c11921b32caf578ea0c6f4ea23d196\` |
+| \`enterprise-projection.ts\` | \`3a67a06a09e7b758566911b621af7f0bb8144147\` |
+| \`aggregate-privacy.ts\` | \`5214875556562c73af2a3d47dcaef1b6becf438e\` |
+
+El archivo \`enterprise-public.test.mjs\` histórico de bloque 14 fue ejecutado de nuevo junto a los cinco test nuevos; su contenido local conserva el blob original verificado en ese bloque.
+
+### Limitaciones y seguimiento para el Frente 6
+
+**NO RUN** en este bloque: matriz \`public-view-projections.test.mjs\` para recorrer simultáneamente las tres proyecciones; typecheck estricto completo de \`public-experience.ts\` y \`competency-public.ts\` con tipos reales de \`lib/detroid/client\` y \`canonicalCompetencyView\`; \`engine-to-ui.test.mjs\` con motor verdadero, suite completa del Frente 5, Next \`npm run typecheck\`/\`npm run build\`, SSR/RSC navegador, Auth/RLS y QA Android/PC.
+
+El adaptador autenticado debe invalidar cachés y permisos por persona/organización antes de construir la vista. La lista de estados solo mantiene coherencia de presentación, **no sustituye autenticación, autorización ni supresión empresarial en el servidor**.
+
+Para integración: ejecutar \`node --experimental-strip-types --test app/components/detroid/experience/public-view-projections.test.mjs app/components/detroid/experience/public-view-kind.test.mjs\` junto con las pruebas completas y el build. Revisar \`unknown\`/getter hostil y cambios de ámbito durante carga de comparaciones, competencias y agregados. **Progreso global Detroid: 27% de referencia**, sin incremento sin QA integral.
