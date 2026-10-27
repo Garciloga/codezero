@@ -108,7 +108,9 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     history.events.length > 50000 || catalog.items.length > 5000 ||
     catalog.completedItemIds.length > 50000) throw Error('INVALID_ADAPTIVE_SNAPSHOT');
 
-  if (catalog.items.some(item=>!item||typeof item.id!=='string'))
+  if (catalog.items.some(item=>!item||typeof item.id!=='string'||
+      !Array.isArray(item.competencies)||!Array.isArray(item.prerequisiteIds)||
+      !item.access||typeof item.access!=='object'))
     throw Error('INVALID_CATALOG_SNAPSHOT');
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
@@ -136,6 +138,10 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     seen.add(rec.activityId);
     if (!rec.provenance || !Array.isArray(rec.competencies) ||
       rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length)
+      throw Error('STALE_RECOMMENDATIONS');
+    if (typeof rec.activityId!=='string'||typeof rec.title!=='string'||
+      !Array.isArray(rec.reasonCodes)||!Array.isArray(rec.evidenceRefs)||
+      !rec.explanation||typeof rec.explanation!=='object')
       throw Error('STALE_RECOMMENDATIONS');
     if (rec.provenance.catalogRevision !== catalog.revision ||
       rec.provenance.catalogCheckedAt !== catalog.checkedAt ||
