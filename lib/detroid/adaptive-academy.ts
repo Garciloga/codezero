@@ -104,7 +104,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     !ID.test(history.revision || '') || !current(history.checkedAt,now) ||
     !Array.isArray(history.events)) throw Error('HISTORY_UNAVAILABLE');
   if (catalog.checkedAt !== history.checkedAt) throw Error('INCONSISTENT_ACADEMIC_READ');
-  if (!Array.isArray(recommendations) || recommendations.length > 10 ||
+  if (!Array.isArray(recommendations) || recommendations.length > 50 ||
     history.events.length > 50000 || catalog.items.length > 5000 ||
     catalog.completedItemIds.length > 50000) throw Error('INVALID_ADAPTIVE_SNAPSHOT');
 
