@@ -61,3 +61,20 @@
 
 - Persistencia transaccional aislada, CAS por revisión y reintentos idempotentes; snapshots publicados inmutables, separación autor/revisor, auditoría de transiciones y revocaciones durante la operación.
 - El editor únicamente prepara objetos validados; **no guarda ni publica**. No se cambian API, motor, páginas, Supabase remoto, rama `detroid` ni `main`.
+
+
+## Bloque 3 — Versionado editorial (código aislado, **sin persistencia productiva**)
+
+- `lib/detroid/enterprise/versioning.ts`: servicio de cambios editoriales sobre una colección por `(organizationId, scenarioId)`; `save`, `validate`, `submitForReview`, `review`, `publish`, `archive`, `fork`, `read`.
+- Los estados avanzan `draft → validated → in_review → published → archived`. `request_changes` devuelve a `draft`, limpiando la aprobación anterior. `fork` exige versión anterior publicada o archivada, crea una nueva versión con `review=null`, y recalcula el contenido mediante `prepareCorporateScenarioDraft`.
+- Se separan permisos `edit`/`review`/`publish`, con relectura de contexto/autorización en cada operación y dentro del callback transaccional; **el adaptador SQL futuro debe repetir la autorización bajo bloqueo y RLS**. Los autores y últimos editores no pueden aprobar la misma versión.
+- El revisor humano debe registrar una justificación, decisión y confirmación explícita de revisión de privacidad; ello **no certifica técnicamente** el origen sintético, por lo que queda pendiente el proceso editorial operativo de privacidad y la integración.
+- Las versiones `published` y `archived` no admiten modificaciones de contenido. SHA-256 sobre serialización canónica protege snapshots; el archivo solo modifica metadatos. No existe certificado ni reconocimiento automático de competencias.
+- El contrato `EditorialJournalRepository.transaction` exige transacción **serializable con bloqueo** y commit atómico de versiones, auditoría, revisiones, `requestId` y respuesta idempotente; el SDK Supabase con `SELECT` + `UPDATE` independientes **no satisface** el contrato. NO se implementó adaptador remoto ni migración.
+- `tests/detroid-enterprise-versioning.test.mjs`: 12 pruebas nuevas usando adaptador en memoria con exclusión por organización/escenario (no RLS). Cubren publicación y archivo, hash, bifurcación, dos escrituras simultáneas, idempotencia, revocación, aislamiento, separación de tareas, cambios solicitados, integridad de auditoría y detección de adulteración.
+- Evidencia focalizada local (entorno reconstruido): `node --experimental-strip-types --test tests/detroid-enterprise-*.test.mjs` → **32/32 PASS** (8 seguridad + 12 editor + 12 versionado). `tsc --noEmit -p tsconfig.json` → **PASS** del alcance TypeScript local; se usaron `@types/node` globales en el entorno de prueba, no se instalaron dependencias de producto.
+- Los SHA de blob calculados localmente con `git hash-object` coincidieron con los SHA de GitHub para `versioning.ts` y su prueba, por lo que el código probado es el publicado en esta rama.
+- No hay ejecutor CI/repo completo, migraciones remotas, RLS, servicio HTTP, integración entre frentes, ni despliegue; **no afirmar producción ni BD certificada**.
+- Bloque 4 siguiente: contratos de campañas multiusuario, asignaciones y decisiones compartidas, sin crear un segundo motor; la persistencia corporativa exige un adaptador transaccional y autorización de equipos vigente.
+
+**Avance global Detroid: 27% base, sin incremento por no existir reconciliación/integración ni certificación de infraestructura.**
