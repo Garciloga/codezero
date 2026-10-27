@@ -1,3 +1,4 @@
+import 'server-only';
 import type {Locale} from '../../../../lib/localization/shared';
 import type {ExperienceCandidates, RenderLease} from './integration-gates';
 import {gateExperienceViews} from './integration-gates';
@@ -46,7 +47,7 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
       {safe.experience.kind==='ready'&&
         <DetroidDecisionTree key={safe.experience.journey.id+':'+safe.experience.journey.revision}
           journey={safe.experience.journey} locale={locale}/>}
-      {safe.comparison.kind!=='empty'&&
+      {lease.scope.comparisonPair&&safe.comparison.kind!=='empty'&&
         <SavedAttemptComparison
           key={lease.scope.comparisonPair ?
             [lease.scope.comparisonPair.left.id,lease.scope.comparisonPair.left.revision,
