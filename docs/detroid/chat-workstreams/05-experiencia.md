@@ -322,3 +322,54 @@ npm run build
 Luego certificar pruebas Playwright de sesión privada, permisos/revocación en ambas rutas, empresa A/B y usuarios A/B dentro de la misma empresa, revisión stale, 320/360/390/768/1280/1920px, claro/oscuro, teclado y lector de pantalla. Registrar PASS/FAIL/BLOCKED con SHAs exactos y capturas sin datos sensibles.
 
 **Criterio de cierre:** la nueva composición es código real en su rama aislada pero **no está integrada ni certificada**. No se altera el avance Detroid: **27% base**, ampliado N/D, hasta evidencia de integración validada.
+
+
+## Bloque 8 — Reconciliación visual con frentes 1, 3 y 4 · **Cambio de contrato de comparación**
+
+**Fecha:** 27/10/2026. Rama exclusiva `feat/detroid-chat-05-experiencia` fundada en `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 continúa DRAFT sin escritura ni despliegue. Este bloque corrige una incompatibilidad descubierta en los contratos actuales de ramas paralelas; **reemplaza la instrucción de montaje de comparación del Bloque 3 y su supuesto de justificaciones visibles**.
+
+### Auditoría de compatibilidad
+
+- **Frente 1, motor:** en `feat/detroid-chat-01-motor` existe `lib/detroid/comparison-presentation.ts`: `presentSavedComparison` convierte el resultado sensible de `compareSavedAttempts` al contrato seguro `ComparisonPresentation` con `kind:'saved_attempt_comparison_presentation'`, `schemaVersion:1`, `reasonTextIncluded:false`, confianza autodeclarada, diferencias booleanas de justificación, consecuencias observadas y métricas simuladas. El resultado CRUDO incluye texto `reason`, de uso privado. **Nunca enviar el resultado crudo al navegador.** Se inspeccionó el código real, no solo documentación.
+- **Frente 3, competencias:** el contrato actual `canonicalCompetencyView` conserva `contractVersion:1`, ámbito personal/organizacional, `validatedLevel:null` sin evidencia y cobertura diferenciada. El panel del Bloque 4 permanece como consumidor de ese contrato; ningún nuevo nivel, rúbrica ni recomendación se crea aquí. Los módulos nuevos del Frente 3 todavía requieren integración y QA.
+- **Frente 4, corporativo:** contratos de `LaboratoryPermission`, campañas, asignaciones, revisión y `AggregateMetric` existen en su rama separada. Ningún servicio de estadísticas publicables/seguras fue asumido; el panel corporativo debe permanecer `unavailable` hasta existir autorización real, supresión `n<5`, supresión complementaria y protección contra consultas solapadas.
+
+### Corrección aplicada a archivos exclusivos del Frente 5
+
+1. **`comparison-projection.ts` actualizado:** `SavedComparison` pasa de `ReturnType<typeof compareSavedAttempts>` (sensible) a un tipo estructural **estrictamente equivalente** al wire DTO `ComparisonPresentation` del Frente 1. Evita import físico de esa ruta porque el Frente 1 aún no ha sido reconciliado a `detroid`: de otro modo rompería el typecheck aislado de esta rama. El validador `validComparison` exige `reasonTextIncluded:false`, `schemaVersion:1`, causalidad/simulación etiquetadas, cotas, recuentos y flags consistentes; rechaza campos inesperados `reason`, incluidos objetos anidados con datos no previstos. No realiza autorización/RLS.
+2. **`saved-attempt-comparison.tsx` actualizado:** usa `result.nodes` y `confidenceDeclared`, diferencia `reasonChanged` sin serializar justificaciones escritas, y presenta exclusivamente `observedDeferred` con deltas de métricas de la proyección autorizada. No induce idoneidad, causalidad no observada ni certificación. Conservar énfasis en simulación.
+3. **`comparison-copy.ts` actualizado:** avisos de ocultación y efectos diferidos en ES, EN, PT, FR.
+4. **`comparison-fixture.mjs` nuevo:** DTO de prueba completamente sintético, sin justificaciones privadas.
+5. **`comparison-projection.test.mjs` reemplazado:** 12 casos escritos de aceptación de DTO redactado, denegación del formato crudo, privacidad de campos anidados, nulos por ramas no visitadas, recuentos, cambios falsos, consecuencias diferidas, métricas y paginación.
+6. **`integration-gates.test.mjs` e `integration-real-contracts.test.mjs` actualizados:** los fixtures de comparador se alinean a la respuesta protegida y a los IDs/revisiones `attempt_a:3` / `attempt_b:8`. Conservan la semántica de bloqueo de scopes y permisos de presentación.
+7. La composición de servidor `experience-surface.tsx` y el gate `integration-gates.ts` no cambian interfaces públicas: ya invocan `validComparison` antes de serializar; ahora ese mismo punto rechaza correctamente la respuesta cruda. No se agrega fetch ni servicio nuevo. La importación obsoleta del tipo `SavedComparison` fue limpiada del componente.
+
+### Integración: contrato obligatorio actualizado
+
+**Después** de autorizar al actor y AMBOS intentos desde el servidor, validar revisiones y política, consultar el escenario vigente, ejecutar el servicio privado de Frente 1 y **transformar el resultado con** `presentSavedComparison`. Solo este DTO redactado se pasa a `views.comparison`. Proteger `no-store`, sesión/tenant y revocaciones; la salida `reasonChanged` informa si la justificación cambió pero jamás expone su contenido. No ejecutar `presentSavedComparison` sobre input JSON proporcionado por el cliente. El servicio actual todavía exige adaptadores seguros de repositorio, autorizador y política; no se certifica producción.
+
+```ts
+// Ejemplo de orquestación exclusivamente de SERVIDOR, para el integrador:
+// const raw = await authorizedSavedComparisonService.compare(actor, input);
+// const safe = presentSavedComparison(raw); // elimina texto libre
+// views.comparison = {kind:'ready',source:'authorized_personal_comparison',comparison:safe};
+// NO usar views.comparison.comparison = raw;
+// NO usar compareSavedAttempts(...) como productor de props React.
+```
+
+**Atención:** no conectar rutas/API privadas por cuenta del Frente 5, ni importar `comparison-presentation.ts` de un frente todavía no fusionado. Es función del Frente 6 reconciliar ambos contratos, mantener su semántica y ejecutar typecheck + pruebas de flujo real con ambos intentos.
+
+### QA y estado
+
+- **PASS 15/15 comprobaciones estáticas directas sobre los archivos publicados en GitHub**, verificando código del DTO, rechazo de texto privado, composición protegida, esquema de tests y avisos de idiomas. Son inspecciones de fuentes, **NO equivalen a ejecutar las pruebas Node/React**.
+- **CREATED/UPDATED, NOT RUN** en este corte: pruebas de `comparison-projection.test.mjs`, `integration-gates.test.mjs` y `integration-real-contracts.test.mjs` revisadas. Los 44 PASS de contratos de bloques anteriores y 12 PASS del bloque 6 son históricos, **no reejecutados** aquí. El total de casos del frente aumentó y no debe reportarse como PASS acumulado sin un nuevo ciclo real.
+- **NOT RUN:** `npm run typecheck`, Next `npm run build`, Node con fuentes actuales exactas de las ramas fusionadas, React SSR/DOM y Playwright, QA de revocación/RLS tenant/usuario y Android.
+- Código nuevo/modificado únicamente en `app/components/detroid/experience/` y este documento. Progreso Detroid: **27% base; ampliado N/D**. Sin PR fusionado, sin APK, sin despliegue.
+
+**Siguiente paso real y bloqueador para Frente 6:** reconciliar los módulos verdaderos de `feat/detroid-chat-01-motor` + `feat/detroid-chat-03-competencias` + `feat/detroid-chat-04-corporativo` + este frente, correr:
+```bash
+node --experimental-strip-types --test app/components/detroid/experience/*.test.mjs
+npm run typecheck
+npm run build
+```
+Después probar que la respuesta JSON entregada al cliente nunca contiene `reason` privado en comparaciones, revocaciones, parejas cruzadas, scope multiempresa, métricas suprimidas, cambios de versión y pruebas visuales/a11y reales. El Frente 5 permanece **candidato técnico, no certificado**.
