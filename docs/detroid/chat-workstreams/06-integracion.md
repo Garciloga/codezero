@@ -1,5 +1,43 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Segundo bloque de integración · lotes concurrentes reconciliados
+
+**Corte candidato anterior a esta nota:** `8f05f0ce13d9be06922accd0e6b6a96bb4849d55`. Respecto al SHA base `fd8be3c`, **51 commits y 42 archivos modificados** en rama 06. Los números de archivos/commits descritos más abajo pertenecen al primer corte, no al total vigente.
+
+| Frente | SHA fuente de segundo lote | Diferencia incorporada como candidato, sin activar |
+| --- | --- | --- |
+| 1 | `af75a1b54f0dcd4976ac3333180791af39363cba` | Servicio privado puro `saved-comparison-service.ts`, extensión aditiva del comparador base `saved-comparison.ts`, dos pruebas nuevas |
+| 2 | `31eaf6db0bb71e61e56f63732d3afa9247d132c9` | Capítulos 05–07, registro y dossiers actualizados, pruebas lote 02, revisión de lote 01 |
+| 3 | `ff85968f6c125029f749e4dba198dbabe7e41142` | `learning-recommendations.ts` y sus pruebas; catálogo publicado/autorizado como dependencia externa todavía inexistente |
+| 4 | `b24cf0f28be2cab02b81b669916082228745dbf4` | Nuevo editor corporativo `enterprise/editor.ts`, sin adaptador real ni publicación |
+| 5 | `4de4fca5cd39f1249257c6e0daa8255a959d4c05` | Proyección acotada de árbol de recorrido, traducciones y pruebas de proyección, sin montar en React |
+
+**Hashes:** copias verificadas por igualdad de blob contra su SHA fuente. Excepción deliberada y trazada: `lib/detroid/enterprise/editor.ts` se **endureció después** de copiarlo y ahora difiere del blob del Frente 4. No es copia idéntica, sino corrección propia del Frente 6.
+
+### QA adicional y corrección de seguridad funcional
+
+- **PASS estructural independiente (no ejecutar motor nativo):** capítulos 05–07: 396 + 408 + 360 = **1,164** rutas; junto con 02–04 suman **1,704 rutas**. Recorridos sin nodos inaccesibles, ciclos detectables en rutas terminales, valores no finitos o efectos diferidos aún pendientes. Todos son casos simulados, no QA empresarial.
+- **Prueba cruzada ampliada:** `tests/detroid-integration-contracts.test.mjs` ahora exige 1,704 rutas y mantiene exactamente un capítulo activo sandbox, seis candidatos sin conexión y diecisiete entradas puramente editoriales. **NOT RUN** sobre checkout completo.
+- **Riesgo comprobado por lectura estática del editor:** la versión de origen garantizaba presencia de nodos aprobados, pero no conservaba íntegramente los destinos, deltas y efectos diferidos de elecciones aprobadas. Un borrador podía cambiar la semántica de una elección preaprobada sin abandonar sus identificadores.
+- **Corrección aplicada SOLO en la rama integradora:** commit `ef0e168e29d06fe5390b30ff067ea8a98dcfbb90`. Se obliga a preservar toda elección aprobada en destino, impacto inmediato y reglas diferidas; se permiten nuevas elecciones que satisfagan el validador existente. Es una restricción a reconciliar con la intención editorial del Frente 4, no un permiso para activar plantillas.
+- **Seis pruebas nuevas en `tests/detroid-enterprise-anchor-integration.test.mjs`**, commit `8f05f0ce13d9be06922accd0e6b6a96bb4849d55`: plantilla inmutable, cambios rechazados en delta/destino/diferidos, elección eliminada rechazada y extensión compatible aceptada. **NOT RUN** (falta checkout ejecutable). No declarar PASS a esta corrección hasta su ejecución.
+- Las pruebas `.mjs` bajo `app/components/detroid/experience/` (contracts y tree-projection) **no** están incluidas en el glob estándar `tests/*.test.mjs`. Ejecutarlas explícitamente, además de las suites Detroid.
+
+### Comandos nuevos pendientes de ejecutar en checkout operativo
+
+```bash
+node --test tests/detroid-integration-contracts.test.mjs tests/detroid-enterprise-anchor-integration.test.mjs
+node --test tests/detroid-saved-comparison.test.mjs tests/detroid-comparison-signals.test.mjs tests/detroid-saved-comparison-service.test.mjs
+node --test tests/detroid-scenarios-batch-01.test.mjs tests/detroid-scenarios-batch-02.test.mjs
+node --test tests/detroid-front3-competencies.test.mjs tests/detroid-front3-recommendations.test.mjs tests/detroid-enterprise-contracts.test.mjs
+node --test app/components/detroid/experience/contracts.test.mjs app/components/detroid/experience/tree-projection.test.mjs
+npm run typecheck
+npm run build
+```
+
+**Estado invariable de entrega:** `PASS` solo para los seis tests realmente ejecutados del gate local y las auditorías estructurales independientes descritas; `NOT RUN` para suites Detroid de candidato nuevo, `BLOCKED` para compilación real sin checkout/dependencias, `NOT RUN` para browser/Supabase Auth real. **27% base conservado; ampliado N/D**. PR #262 conserva HEAD `fd8be3ca651be71040e143ce688a525cc404cf45` y sigue DRAFT. Sin main, deploy, migración remota, Stripe ni producción.
+
+
 ## Continuación · reconciliación del frente 3 y QA independiente (mismo corte de base)
 
 - **Rama integradora conservada**; `detroid`/PR #262 no modificados. El origen 3 avanzó a `356d04feb56982f5be431a0f913e099c25af72fe`. Se cotejaron los cuatro blobs de implementación/pruebas contra rama 06. Dos ya eran idénticos; los otros dos se reconciliaron sin sobrescribir cambios divergentes:
