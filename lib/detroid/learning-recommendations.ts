@@ -90,7 +90,7 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   const limit = input.limit ?? 5;
   if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
       (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
-  if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 10)
+  if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 50)
     throw Error('INVALID_RECOMMENDATION_REQUEST');
   if (!catalog || catalog.complete !== true || !scopeEquals(scope, catalog.subjectUserId, catalog.organizationId) ||
       !ID.test(catalog.revision || '') || !snapshotCurrent(catalog.checkedAt, now))
