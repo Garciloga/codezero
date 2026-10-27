@@ -2,6 +2,7 @@ import type {Locale} from '../../../../lib/localization/shared';
 
 export const comparisonCopy = {
   es: {
+    reasonChanged:'Cambió la justificación (texto privado oculto)',reasonUnchanged:'Justificación sin cambios (texto privado oculto)',observedConsequences:'Efectos diferidos observados',observedAt:'Observado en decisión',reasonsRedacted:'Las justificaciones escritas se ocultan por privacidad. Solo se muestra si cambiaron.',
     title:'Comparador de intentos', subtitle:'Contrasta dos recorridos terminados del mismo escenario y versión.',
     loading:'Cargando comparación autorizada…', empty:'Todavía no hay dos intentos disponibles para comparar.',
     error:'No fue posible cargar la comparación. Vuelve a consultar desde el flujo autorizado.',
@@ -23,6 +24,7 @@ export const comparisonCopy = {
     noRanking:'No se asignan ganadores ni se infiere idoneidad profesional.',
   },
   en: {
+    reasonChanged:'Reasoning changed (private text hidden)',reasonUnchanged:'Reasoning unchanged (private text hidden)',observedConsequences:'Observed delayed effects',observedAt:'Observed at decision',reasonsRedacted:'Written reasoning is withheld for privacy. Only the change indicator is shown.',
     title:'Attempt comparison', subtitle:'Contrast two completed routes from the same scenario and version.',
     loading:'Loading authorized comparison…', empty:'Two attempts are not available for comparison yet.',
     error:'Could not load the comparison. Retry through the authorized flow.',
@@ -44,6 +46,7 @@ export const comparisonCopy = {
     noRanking:'No winner or professional suitability is inferred.',
   },
   pt: {
+    reasonChanged:'Justificativa alterada (texto privado oculto)',reasonUnchanged:'Justificativa sem mudanças (texto privado oculto)',observedConsequences:'Efeitos tardios observados',observedAt:'Observado na decisão',reasonsRedacted:'Justificativas escritas são ocultadas por privacidade. Apenas a mudança é indicada.',
     title:'Comparação de tentativas', subtitle:'Compare dois percursos concluídos do mesmo cenário e versão.',
     loading:'Carregando comparação autorizada…', empty:'Ainda não há duas tentativas disponíveis para comparar.',
     error:'Não foi possível carregar a comparação. Tente pelo fluxo autorizado.',
@@ -65,6 +68,7 @@ export const comparisonCopy = {
     noRanking:'Não há vencedores nem inferências sobre aptidão profissional.',
   },
   fr: {
+    reasonChanged:'Justification modifiée (texte privé masqué)',reasonUnchanged:'Justification inchangée (texte privé masqué)',observedConsequences:'Effets différés observés',observedAt:'Observé à la décision',reasonsRedacted:'Les justifications écrites sont masquées. Seul le changement est indiqué.',
     title:'Comparateur de tentatives', subtitle:'Comparez deux parcours terminés du même scénario et de la même version.',
     loading:'Chargement de la comparaison autorisée…', empty:'Deux tentatives ne sont pas encore disponibles.',
     error:'Impossible de charger la comparaison. Réessayez via le parcours autorisé.',
