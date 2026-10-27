@@ -1,67 +1,88 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validComparison, comparisonPage, COMPARISON_PAGE_SIZE} from './comparison-projection.ts';
+import {validComparison,comparisonPage,COMPARISON_PAGE_SIZE} from './comparison-projection.ts';
 
-const attempt = (id, revision) => ({id, revision});
-const decision = (sequence, choice, assistance = 'independent') => ({sequence, choice, label:'Choice '+choice, reason:'Reason', confidence:65, assistance});
-const fixture = () => ({
-  kind:'saved_attempt_comparison', scenario:'chapter-01', version:1,
-  left:attempt('left',2), right:attempt('right',4),
-  basis:'same_scenario_version', sameCase:true, requiresReview:true, grantsIndependentEvidence:false,
-  decisions:[
-    {node:'intro',title:'Intro',left:decision(1,'a'),right:decision(1,'b','guided'),choiceChanged:true,assistanceChanged:true},
-    {node:'fork',title:'Fork',left:decision(2,'c'),right:null,choiceChanged:null,assistanceChanged:null},
-    {node:'other',title:'Other',left:null,right:decision(2,'d'),choiceChanged:null,assistanceChanged:null}
-  ],
-  metrics:[{metric:'trust',left:10,right:15,difference:5},{metric:'risk',left:20,right:12,difference:-8}],
-  assistance:{left:{guided:0,independent:2},right:{guided:1,independent:2}}
+const ref=(id,revision)=>({id,revision});
+const side=(sequence,choice,assistance='independent')=>({
+ sequence,choice,label:'Choice '+choice,confidenceDeclared:65,assistance
 });
-test('allows two distinct authorized projection references from the same scenario/version', () => {
-  assert.equal(validComparison(fixture()), true);
+const diff=(choiceChanged,assistanceChanged,reasonChanged)=>({
+ choiceChanged,assistanceChanged,reasonChanged,confidenceDelta:null,sequenceDelta:null
 });
-test('rejects same ID, bad revision, incomplete comparison policy and wrong basis', () => {
-  for(const patch of [
-    {right:attempt('left',4)}, {left:attempt('left',-1)}, {grantsIndependentEvidence:true},
-    {requiresReview:false}, {sameCase:false}, {basis:'cross_version'}, {version:0}
-  ]) assert.equal(validComparison({...fixture(),...patch}), false);
+const effects={left:null,right:null};
+const row=(node,left,right,differences)=>({
+ node,title:node,presence:left&&right?'both':left?'left_only':'right_only',
+ left,right,differences,consequences:structuredClone(effects)
 });
-test('unvisited nodes remain null, not a changed decision', () => {
-  const c=fixture();
-  assert.equal(c.decisions[1].right,null);
-  assert.equal(c.decisions[1].choiceChanged,null);
-  assert.equal(validComparison(c),true);
-  c.decisions[1].choiceChanged=true;
-  assert.equal(validComparison(c),false);
+const fixture=()=>({
+ schemaVersion:1,kind:'saved_attempt_comparison_presentation',scenario:'chapter-01',version:1,
+ left:ref('left',2),right:ref('right',4),
+ basis:'same_scenario_version',causalBasis:'scenario_rule_replay',
+ outcomesAreSimulated:true,confidenceIsSelfReported:true,requiresReview:true,
+ grantsIndependentEvidence:false,reasonTextIncluded:false,
+ summary:{sharedNodes:1,leftOnlyNodes:1,rightOnlyNodes:1,
+  changedChoices:1,changedReasons:1,changedAssistance:1},
+ nodes:[
+  row('intro',side(1,'a'),side(1,'b','guided'),diff(true,true,true)),
+  row('fork',side(2,'c'),null,diff(null,null,null)),
+  row('other',null,side(2,'d'),diff(null,null,null))
+ ],
+ metrics:[{metric:'trust',left:10,right:15,difference:5},{metric:'risk',left:20,right:12,difference:-8}],
+ assistance:{left:{guided:0,independent:2},right:{guided:1,independent:2}}
 });
-test('compares decisions by node; own sequence numbers need not match', () => {
-  const c=fixture(); c.decisions[0].right.sequence=3;
-  assert.equal(validComparison(c),true);
+test('only the private server redacted comparison is renderable',()=>{
+ assert.equal(validComparison(fixture()),true);
+ const raw={...fixture(),kind:'saved_attempt_comparison',reasonTextIncluded:undefined};
+ assert.equal(validComparison(raw),false);
 });
-test('rejects false change flags, corrupted side data and duplicate node IDs', () => {
-  const badFlags=fixture();badFlags.decisions[0].choiceChanged=false;assert.equal(validComparison(badFlags),false);
-  const badConfidence=fixture();badConfidence.decisions[0].left.confidence=101;assert.equal(validComparison(badConfidence),false);
-  const duplicate=fixture();duplicate.decisions.push({...duplicate.decisions[0]});assert.equal(validComparison(duplicate),false);
+test('free-text reasons or request IDs cannot reenter UI data',()=>{
+ for(const bad of [
+  x=>{x.nodes[0].left.reason='private notes'},
+  x=>{x.nodes[0].right.requestId='request-secret'},
+  x=>{x.nodes[0].reason='private summary'},
+ ]){const x=fixture();bad(x);assert.equal(validComparison(x),false)}
 });
-test('simulated metric arithmetic and finite quantities are required', () => {
-  for(const diff of [Infinity, 999, NaN]) {
-    const c=fixture();c.metrics[0].difference=diff;assert.equal(validComparison(c),false);
-  }
-  const c=fixture();c.assistance.left.guided=-1;assert.equal(validComparison(c),false);
+test('rejects invalid request identity, authorization labels and schema',()=>{
+ for(const patch of [
+  {right:ref('left',4)},{left:ref('left',-1)},{grantsIndependentEvidence:true},
+  {requiresReview:false},{reasonTextIncluded:true},{basis:'cross_version'},
+  {schemaVersion:2},{version:0},{outcomesAreSimulated:false}
+ ])assert.equal(validComparison({...fixture(),...patch}),false);
 });
-test('bounded decision pages preserve first, last and empty states', () => {
-  const rows=Array.from({length:31},(_,index)=>({...fixture().decisions[0],node:'n'+index}));
-  assert.equal(comparisonPage(rows,0).rows.length,COMPARISON_PAGE_SIZE);
-  assert.deepEqual([comparisonPage(rows,999).start,comparisonPage(rows,999).rows.length],[30,1]);
-  assert.deepEqual([comparisonPage([],0).pageCount,comparisonPage([],0).rows.length],[1,0]);
+test('absent sides are not interpreted as changed decisions',()=>{
+ const x=fixture();assert.equal(x.nodes[1].right,null);
+ x.nodes[1].differences.choiceChanged=true;assert.equal(validComparison(x),false);
 });
-test('non-finite page numbers cannot trigger a giant render',()=>{
-  const rows=Array.from({length:10000},(_,index)=>({...fixture().decisions[0],node:'n'+index}));
-  for(const page of [Infinity,NaN,-2,1e20]) assert.ok(comparisonPage(rows,page).rows.length<=COMPARISON_PAGE_SIZE);
+test('flags, summary counts, assistance and confidence stay consistent',()=>{
+ for(const modify of [
+  x=>{x.nodes[0].differences.choiceChanged=false},
+  x=>{x.nodes[0].right.confidenceDeclared=101},
+  x=>{x.nodes[0].left.assistance='manager'},
+  x=>{x.nodes.push({...x.nodes[0]})},
+  x=>{x.summary.changedReasons=0},
+  x=>{x.nodes[0].presence='left_only'},
+  x=>{x.assistance.left.guided=-1},
+ ]){const x=fixture();modify(x);assert.equal(validComparison(x),false)}
 });
-test('malformed nested records fail closed instead of throwing',()=>{
-  for (const malformed of [
-    {...fixture(),assistance:{left:null,right:{guided:1,independent:1}}},
-    {...fixture(),decisions:[{...fixture().decisions[0],left:undefined}]},
-    {...fixture(),left:{revision:1}},
-  ]) assert.doesNotThrow(()=>{assert.equal(validComparison(malformed),false)});
+test('metric differences must be finite and arithmetically consistent',()=>{
+ for(const diff of [Infinity,999,NaN]){
+  const x=fixture();x.metrics[0].difference=diff;assert.equal(validComparison(x),false);
+ }
+});
+test('paginate stable bounded pages without giant renders',()=>{
+ const rows=Array.from({length:31},(_,index)=>({...fixture().nodes[0],node:'n'+index}));
+ assert.equal(comparisonPage(rows,0).rows.length,COMPARISON_PAGE_SIZE);
+ assert.deepEqual([comparisonPage(rows,999).start,comparisonPage(rows,999).rows.length],[30,1]);
+ assert.deepEqual([comparisonPage([],0).pageCount,comparisonPage([],0).rows.length],[1,0]);
+ for(const p of [Infinity,NaN,-2,1e20])
+   assert.ok(comparisonPage(rows,p).rows.length<=COMPARISON_PAGE_SIZE);
+});
+test('malformed nested records fail closed rather than throw',()=>{
+ for(const value of [
+  {...fixture(),assistance:{left:null,right:{guided:1,independent:1}}},
+  {...fixture(),nodes:[{...fixture().nodes[0],left:undefined}]},
+  {...fixture(),left:{revision:1}},
+  {...fixture(),nodes:null},
+  null
+ ])assert.doesNotThrow(()=>assert.equal(validComparison(value),false));
 });
