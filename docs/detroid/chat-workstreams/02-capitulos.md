@@ -2366,3 +2366,26 @@ borrador (no se cuenta como completa hasta revisión); rutas profesionales nueva
 cubierto). Detroid global: **27%** sin cambio.
 
 Pendiente siguiente: packs EN/PT/FR de los capítulos 03–24 con el mismo verificador.
+
+## Bloque 2026-10-27 (3) — traducciones EN/PT/FR de los 23 capítulos candidatos
+
+- `lib/detroid/scenarios/translations/chapter-02.ts` … `chapter-24.ts`: 69 paquetes
+  (23 capítulos × en/pt/fr), cada uno con todos los títulos de nodo y todas las opciones,
+  en la forma `titles`/`choices` que ya consume `presentation-server.ts`.
+- `translations/index.ts`: registro `DETROID_DRAFT_TRANSLATIONS` (solo servidor, no conectado).
+- `tests/detroid-scenarios-batch-17.test.mjs`: **71 PASS**. Verifica por paquete cobertura exacta
+  (sin claves faltantes ni huérfanas), misma versión de escenario, estado `draft_needs_review`,
+  ausencia de texto español sin traducir y conservación del aviso de empresa ficticia; y que
+  los 23 capítulos tienen exactamente en/pt/fr.
+- Commits: `99ad495` … `615f20b` (uno por capítulo o par de capítulos). SHA final: `615f20bb241c21c48647e377ba63c53e83e1532a`.
+
+**No incluido / pendiente:** revisión lingüística humana (todos los paquetes siguen en
+`draft_needs_review`), traducción de dossiers editoriales (`missingLocales` se mantiene a
+propósito) y conexión en `presentation-server.ts` (frente del integrador).
+
+Suites narrativas 01–17 + engine: **PASS** (todas). `npm run typecheck`: **BLOCKED** (sin `node_modules`).
+
+**Editorial: 81%.** Criterios cubiertos: 7/8 (estructura, rutas, diferidos, no cosméticas, no
+dominancia, revisión en dossier, rutas profesionales) + traducción de runtime 23/23 en borrador.
+No se cuenta como completa hasta revisión humana; revisión editorial humana sigue 0/24.
+Detroid global: **27%** sin cambio.
