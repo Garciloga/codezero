@@ -34,9 +34,9 @@ Fecha: 2026-10-26. PR integrador **#262** (`detroid`, DRAFT). Rama de autoría: 
 | 17 | Afrontar consecuencias | Recuperar la situación | Código candidato no conectado (lote 06) |
 | 18 | Afrontar consecuencias | Cambiar el proceso | Código candidato no conectado (lote 06) |
 | 19 | Explorar puestos | Intereses y evidencia | Código candidato no conectado (lote 06) |
-| 20 | Explorar puestos | Caso puente | Estructura editorial, sin código jugable |
-| 21 | Explorar puestos | Revisar la exploración | Estructura editorial, sin código jugable |
-| 22 | Integrar y demostrar | Proyecto integrador | Estructura editorial, sin código jugable |
+| 20 | Explorar puestos | Caso puente | Código candidato no conectado (lote 07) |
+| 21 | Explorar puestos | Revisar la exploración | Código candidato no conectado (lote 07) |
+| 22 | Integrar y demostrar | Proyecto integrador | Código candidato no conectado (lote 07) |
 | 23 | Integrar y demostrar | Caso nuevo | Estructura editorial, sin código jugable |
 | 24 | Integrar y demostrar | Plan de desarrollo | Estructura editorial, sin código jugable |
 
@@ -860,3 +860,181 @@ integración/QA/despliegue.
 21 «Revisar la exploración», 22 «Proyecto integrador». Continuar
 únicamente en esta rama, con tres capítulos completos y sin
 desplegar ni fusionar.
+
+---
+
+## Lote 07 — capítulos 20, 21, 22 (27 octubre 2026)
+
+**Rama:** `feat/detroid-chat-02-capitulos`, continuación del HEAD anterior
+`93425b1293f7c016a2a2281a46485b8145541e79`.
+**PR principal:** #262, `detroid`, DRAFT, SHA verificado al iniciar:
+`fd8be3ca651be71040e143ce688a525cc404cf45`.
+**Límites respetados:** no se modificaron `main`, `detroid`,
+producción, Supabase remoto, Stripe, API, UI, motor ni archivos de
+otros frentes. Sólo cambian escenarios, registros de autoría, tests
+narrativos y esta bitácora.
+
+### Capítulos con implementación candidata
+
+| Número / capítulo | Empresa y caso ficticios | Archivo | Nodos | Rutas estructurales | Decisiones por ruta | Finales |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 20. Caso puente | Savia Cloud: Customer Success → Account Management / analítica | `lib/detroid/scenarios/chapter-20.ts` | 17 | 2,640 | 8–13 | 2 |
+| 21. Revisar la exploración | Umbral Cooperativa: revisar portafolios, voluntariedad y sesgos | `lib/detroid/scenarios/chapter-21.ts` | 17 | 1,284 | 7–12 | 2 |
+| 22. Proyecto integrador | Trama Circular: caso B2B con tres clientes y datos segregados | `lib/detroid/scenarios/chapter-22.ts` | 19 | 8,544 | 10–15 | 2 |
+| **Total del lote** | Tres situaciones empresariales distintas | Tres nuevos `Scenario` y dossiers `ChapterEditorial` | **53** | **12,468** | Ramificaciones de varias etapas | **6** |
+
+**20 — Caso puente.** Transfiere tareas desde diagnóstico de adopción
+hacia negociación comercial y análisis de métricas. Separa obligaciones
+por función y evidencia de autoría, y requiere explicar la ayuda utilizada.
+No se calculan indicadores de ajuste laboral ni se ejecutan contratos.
+No se cruza información individual entre las tres áreas del cliente.
+
+**21 — Revisar la exploración.** Compara portafolios de distinta
+dificultad y asistencia, previene sesgos de selección, explica
+condiciones de accesibilidad y diferencias entre repetición y
+transferencia, y reconoce consentimiento revocable y la opción legítima
+de no cambiar de puesto. No se generan rankings ni evaluaciones
+profesionales vinculantes.
+
+**22 — Proyecto integrador.** Simula comprensión de objetivos,
+diagnóstico y atribución, priorización, autorización multiempresa,
+dependencias, capacidad, negociación, ensayo aislado y consecuencias.
+Tres empresas clientes ficticias nunca comparten datos personales.
+No existe desenlace que otorgue permisos, publique producción ni
+acredite una competencia automáticamente.
+
+Todos los escenarios usan `Scenario` del motor puro existente:
+nodos DAG, opciones `Choice` con `delta` y efectos `later`.
+Los dossiers son materiales de revisión editorial y humana: actores,
+información conocida e incierta, notas de cada nodo no terminal,
+limitaciones, objetivos de puesto y preguntas de revisión. Los
+valores iniciales y cambios representan **recursos simulados**, no
+notas o puntuaciones de los alumnos.
+**Idioma terminado:** español. Inglés, portugués y francés siguen
+registrados como `missingLocales`; no se declaran traducidos.
+
+### Consecuencias ejemplares para reconciliación posterior
+
+| Escenario, nodo/opción | Cambio inmediato ficticio | Cambio diferido ficticio |
+| --- | --- | --- |
+| 20 `transfer/sell` | confianza +6, presupuesto -10, riesgo +12 | `setback`: confianza -14, presupuesto -8, riesgo +11 |
+| 20 `execution/adoption` | capacidad -11, presupuesto -8, confianza +6, evidencia +12, riesgo -5 | `audit`: evidencia +10, confianza +4 |
+| 20 `execution/analysis` | capacidad -12, evidencia +16, presupuesto -5, riesgo -7 | `audit`: evidencia +12, capacidad -3 |
+| 21 `review-request/rank-now` | confianza +6, capacidad +4, riesgo +12 | `audit`: confianza -15, evidencia -9, riesgo +13 |
+| 21 `communication/specific` | capacidad -9, evidencia +16, confianza +5, riesgo -7 | `audit`: confianza +6, evidencia +10 |
+| 22 `mandate/big-promise` | confianza +7, capacidad +4, riesgo +13 | `shock`: confianza -16, riesgo +13, capacidad -12 |
+| 22 `execution/workflow` | capacidad -12, presupuesto -15, evidencia +14, riesgo -7 | `audit`: evidencia +12, confianza +5 |
+| 22 `execution/academy` | capacidad -11, presupuesto -10, evidencia +12, confianza +5, riesgo -5 | `audit`: confianza +6, evidencia +11 |
+| 22 `execution/dashboard` | capacidad -13, presupuesto -9, evidencia +16, riesgo -8 | `audit`: presupuesto -5, evidencia +14 |
+
+### Auditoría estructural de autoría (NO pruebas oficiales Node)
+
+Se releyó el código de GitHub y se recorrieron las ramas posibles,
+aplicando deltas y efectos según el contrato determinista inspeccionado.
+Se auditaron completitud del grafo, unicidad de opciones, claves
+permitidas, finales, disparos causales y una proyección mínima de
+los datos autorizados del nodo actual.
+
+| Control estructural | Cap. 20 | Cap. 21 | Cap. 22 |
+| --- | ---: | ---: | ---: |
+| Rutas enumeradas hasta un final | 2,640 | 1,284 | 8,544 |
+| Finales distintos | 2 | 2 | 2 |
+| Rutas que tuvieron algún efecto diferido | 2,640 | 1,108 | 8,544 |
+| Efectos diferidos programados y aplicados | 3,300 | 1,372 | 10,680 |
+| Efectos pendientes al finalizar | 0 | 0 | 0 |
+| Destinos causales incorrectos/duplicados | 0 | 0 | 0 |
+| Métricas no finitas | 0 | 0 | 0 |
+| Títulos de otras escenas en vista mínima | 0 | 0 | 0 |
+| Resultados numéricos distintos | 2,640 | 1,284 | 8,544 |
+
+**Limitación crítica:** se ejecutó auditoría estructural en memoria
+sobre el material recuperado, no `node --test`, no `replay` real
+del proyecto, no compilación TypeScript, no QA de servicios, no E2E,
+no pruebas RLS y no CI certificado. No se atribuye PASS oficial.
+
+### Catálogo, pruebas y compatibilidad
+
+- `lib/detroid/scenarios/index.ts`: agrega
+  `DETROID_BATCH_07_SCENARIOS`. Nuevo inventario:
+  **1 capítulo sandbox preexistente, 21 candidatos sin conexión al
+  servidor y 2 capítulos solo editoriales** (23–24).
+- `lib/detroid/scenarios/editorial.ts`: agrega
+  `DETROID_BATCH_07_EDITORIAL`, restringido al trabajo editorial.
+- Suites `tests/detroid-scenarios-batch-01.test.mjs` a
+  `batch-06.test.mjs`: expectativas del inventario actualizadas;
+  se mantienen los tests y los escenarios de lotes anteriores.
+- `tests/detroid-scenarios-batch-07.test.mjs`: **21 tests nuevos
+  escritos**, con una prueba de catálogo, seis por capítulo y dos
+  invariantes transversales. Incluyen enumeración completa con el
+  `replay` existente, consecuencias únicas, idempotencia,
+  rechazo de entradas ilegales, campos ocultos, restricciones
+  editoriales y ausencia de clasificaciones profesionales automáticas.
+  Por el mayor número de rutas del capítulo 22, la suite reutiliza
+  resultados de recorridos completos y limita repeticiones innecesarias
+  en aserciones representativas.
+
+Comandos sugeridos de verificación formal en una copia del repositorio
+con Node/TypeScript habilitados:
+
+```bash
+node --test tests/detroid-scenarios-batch-01.test.mjs \
+  tests/detroid-scenarios-batch-02.test.mjs \
+  tests/detroid-scenarios-batch-03.test.mjs \
+  tests/detroid-scenarios-batch-04.test.mjs \
+  tests/detroid-scenarios-batch-05.test.mjs \
+  tests/detroid-scenarios-batch-06.test.mjs \
+  tests/detroid-scenarios-batch-07.test.mjs \
+  tests/detroid-engine.test.mjs
+npm run typecheck
+```
+
+Resultado formal: **NOT RUN**, sin logs de CI de este lote.
+
+### Integración y responsabilidades restantes
+
+1. **Frente 6:** verificar carga por escenario/versión, permisos
+   por tenant, disponibilidad por capítulo y salida de `learnerView`;
+   nunca exponer `ChapterEditorial` ni escenas futuras. Ejecutar
+   pruebas y revisar regresiones antes de proponer integración.
+2. **Frente 1:** si se necesitan observaciones ocultas, árbol causal
+   condicionado o entrevistas dinámicas, proponer extensiones
+   deterministas sin modificar el motor desde Frente 2.
+3. **Frente 3:** mapear fuentes, autoría, asistencia y diversidad de
+   casos a evidencias revisables sin convertir `trust`,
+   `evidence` u otras métricas ficticias en competencia concedida.
+4. **Frente 5:** adaptar narrativas a escritorio y Android,
+   accesibilidad, navegación por etapas y traducciones reales.
+5. **Editorial/QA:** contraste humano por puesto y sector, consistencia
+   de lenguaje y seguridad de contenidos, revisión de condiciones
+   de privacidad y cumplimiento de tests en entorno real.
+
+### Commits del lote 07
+
+- Capítulo 20: `eb901db615545fa03d8622e14806478036a62564`
+- Capítulo 21: `ac2cebb80768c67452297209b4de1019537092bf`
+- Capítulo 22: `bb6e3e31b7af4e254a45cf6261b5995f21dd7f07`
+- Registro de escenarios: `87c4e1e78804aa994b2e53f94631ba6e279c8b56`
+- Registro editorial: `e72f021bd96af7e25278319a44acc40c46baf3d9`
+- Actualización de tests 01–06:
+  `e285c031faa47296325a6ac80009883ba12bde9a`,
+  `c3e03f96799fe40275adf7bd60787f978d28d1fa`,
+  `d4961a32c2c44635307173d645114864301cea47`,
+  `ef3b6f699be970f0194cd9b80b71d6298b0c387d`,
+  `f372d7ee138dbe3e969b51a851318f788c8774b2`,
+  `8d12d68e90b5236f7df519e0e4c21d9f29acb6ad`
+- Suite nueva: `94e1486ad1e7d68eaec104dcf64aa11fcd70394c`
+
+**Progreso del Frente 2:** 21/23 capítulos nuevos codificados
+(**91.3% de cobertura narrativa por capítulos**); permanecen dos
+editoriales pendientes, 23 «Caso nuevo» y 24 «Plan de desarrollo».
+El capítulo 1 preexistente sigue sin modificaciones. Nada del lote 07
+ha sido activado en servidor.
+
+**Porcentaje global Detroid:** conservar **27% de referencia** hasta
+integración, pruebas Node, typecheck, QA, autorizaciones de seguridad
+y verificación de despliegue. No sumar código no integrado a ese valor.
+
+**Siguiente CONTINÚA:** lote 08 final de autoría narrativa:
+capítulos 23 «Caso nuevo» y 24 «Plan de desarrollo», más reconciliación
+global de evidencias del Frente 2 sin modificar motor, producción
+ni `detroid`.
