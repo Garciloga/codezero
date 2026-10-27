@@ -369,7 +369,7 @@ export const CHAPTER_19: Scenario = {
             "budget": -10,
             "capacity": -9,
             "evidence": 10,
-            "trust": 4,
+            "trust": 6,
             "risk": -4
           },
           "later": [
@@ -424,6 +424,7 @@ export const CHAPTER_19: Scenario = {
           "next": "challenge",
           "delta": {
             "capacity": -5,
+            "trust": 7,
             "evidence": 9,
             "risk": -6
           }

@@ -351,7 +351,7 @@ export const CHAPTER_15: Scenario = {
           "label": "Impartir capacitación interna bajo controles vigentes sin anunciar disponibilidad al público",
           "next": "incident",
           "delta": {
-            "capacity": -8,
+            "capacity": -4,
             "budget": -8,
             "evidence": 9,
             "risk": -5
