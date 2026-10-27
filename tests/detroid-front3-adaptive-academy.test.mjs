@@ -60,6 +60,8 @@ test('E4: submitted and under-review activities wait for humans without extra at
     const result=plan(f);
     assert.equal(result.withheldForHumanReview,1);
     assert.deepEqual(result.nextSteps,[]);
+    assert.equal(result.noAuthorizedActivities,false);
+    assert.equal(result.noActionableActivities,true);
   }
 });
 test('E5: completed/reviewed activity is not proposed and does not certify anything',()=>{
@@ -183,4 +185,13 @@ test('E21: withdrawn record may restart only if catalog still grants permission'
   assert.equal(plan(f).nextSteps[0].action,'start');
   f.catalog.items=[item('a',{access:{...access,canStart:false}})];
   assert.equal(plan(f).nextSteps.length,0);
+});
+
+test('E22: pending review is distinct from absent catalog availability',()=>{
+ const f=fixture([item('a')]);
+ f.history.events=[event('a',{state:'under_review'})];
+ const result=plan(f);
+ assert.equal(result.noAuthorizedActivities,false);
+ assert.equal(result.noActionableActivities,true);
+ assert.equal(result.withheldForHumanReview,1);
 });
