@@ -85,3 +85,31 @@ test('denies effects falsely attributed to a future decision',()=>{
  v.journey.nodes[0].decision.effects=[{key:'2-0',causeSequence:2,observedSequence:1,delta:{trust:2}}];
  assert.equal(publicExperienceView(v).kind,'denied');
 });
+
+
+test('rejects inherited or prototype-reserved metric names from authorized-looking journey',()=>{
+ for(const name of ['__proto__','constructor','prototype']){
+  const v=make();
+  v.journey.nodes[0].decision.before=Object.fromEntries([[name,1]]);
+  assert.deepEqual(publicExperienceView(v),{kind:'denied'},name);
+ }
+});
+test('rejects a company display string with hidden directionality or unsafe markup',()=>{
+ for(const company of ['Empresa\u202eInversa','<Empresa>','X'.repeat(81)]){
+  const v=make();v.journey.company=company;
+  assert.deepEqual(publicExperienceView(v),{kind:'denied'});
+ }
+});
+test('rejects impossible campaign stage totals before client serialization',()=>{
+ for(const [completed,total] of [[5,4],[0,0],[NaN,5],[1,-1]]){
+  const v=make();v.stage.completedSteps=completed;v.stage.totalSteps=total;
+  assert.deepEqual(publicExperienceView(v),{kind:'denied'});
+ }
+});
+test('retains a verified bounded stage when engine data is coherent',()=>{
+ const v=make();v.stage.completedSteps=2;v.stage.totalSteps=5;
+ const output=publicExperienceView(v);
+ assert.equal(output.kind,'ready');
+ assert.equal(output.stage.completedSteps,2);
+ assert.equal(output.stage.totalSteps,5);
+});
