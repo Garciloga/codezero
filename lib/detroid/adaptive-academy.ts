@@ -114,7 +114,8 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     if (!ID.test(event.activityId) || !Number.isSafeInteger(event.publishedVersion) ||
       event.publishedVersion < 1 || !Number.isSafeInteger(event.revision) ||
       event.revision < 1 || !iso(event.changedAt) ||
-      Date.parse(event.changedAt)>now.getTime() ||
+      (Date.parse(event.changedAt)>now.getTime() ||
+       Date.parse(event.changedAt)>Date.parse(history.checkedAt)) ||
       !STATES.has(event.state) || typeof event.canRevise !== 'boolean') throw Error('INVALID_ACADEMIC_HISTORY');
     const prev = latest.get(event.activityId);
     if (prev?.revision === event.revision && JSON.stringify(prev) !== JSON.stringify(event))
