@@ -1,5 +1,51 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Quinto bloque · escenarios 11–13 y reconciliación de privacidad entre frentes
+
+**Corte anterior a la actualización de este reporte:** `100d1b6cac6db61336041b340d1a0ac7cdc09a6b`, **122 commits por delante** de `detroid`, **87 archivos con cambios** y mismo ancestro `fd8be3ca651be71040e143ce688a525cc404cf45`. El PR #262 se verificó `draft=true`, `merged=false`, `head=fd8be3ca...`. Ningún archivo de `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config` cambió en esta rama integradora.
+
+### Reconciliación exacta por frente (nuevo lote)
+
+| Frente | SHA de origen fijado | Archivos candidatos incorporados |
+| --- | --- | --- |
+| 01 Motor | `8afc474a356699e000870479cccf798fc7a09115` | `lib/detroid/causal-audit.ts`, `comparison-presentation.ts`, `comparison-presentation-service.ts` y tres pruebas de causalidad y presentación privada |
+| 02 Capítulos | `16842abd520cbb486c0c3ec3e7ae2469a9c77d61` | `chapter-11.ts`, `chapter-12.ts`, `chapter-13.ts`, registro + editorial revisados, nueva suite `tests/detroid-scenarios-batch-04.test.mjs` y expectativas actualizadas de suites 01/02/03 |
+| 03 Competencias | `0fbf7579f0e084b418585dd41272945b4df9f196` | `passport-projection.ts`, `competency-twin.ts`, `competency-twin-cohort.ts` y sus tres suites; `adaptive-academy.ts` reconciliado a blob SHA `67f010f0903c859e22a810723175483b4af7d7b0` |
+| 04 Corporativo | `4a50babe309c099cdb032a524972a1e8485cbfd3` | `enterprise/team-simulation.ts` y `tests/detroid-enterprise-team-simulation.test.mjs`. Es contrato sin repositorio SQL transaccional real |
+| 05 Experiencia | `2f271a6bc0c10f94961612cd1daeb85730bad468` | `competency-projection.ts`, `competency-copy.ts`, `competency-panel.tsx`, CSS y test de proyección. Sigue sin montar en la app |
+
+Las copias desde cada origen se cotejaron por **igualdad de blob SHA**. Hay diferencias **deliberadas y trazadas** en archivos del integrador con cambios entre frentes, como `enterprise/editor.ts`, la vista de comparación y sus pruebas; no son copias idénticas.
+
+### Inventario editorial y análisis independiente
+
+- **Capítulos 11–13:** 960, 848 y 1872 rutas terminales respectivamente: **3680 rutas** inspeccionadas a partir de la estructura literal `Scenario`. Sin nodos inalcanzables, finales con efectos pendientes o métricas no finitas.
+- **Acumulado capítulos 02–13:** **7684 rutas** examinadas, sólo mediante análisis independiente de datos y reglas. **Esto NO significa 7684 tests Node PASS ni certifica el replay nativo.**
+- Inventario del repositorio candidato: **1 capítulo sandbox existente**, **12 candidatos no conectados (02–13)**, **11 capítulos restantes sólo editoriales (14–24)**.
+- `tests/detroid-integration-contracts.test.mjs` actualizado para ejecutar `replay` y causalidad sobre los 4 lotes y exigir **7684 rutas** y el inventario 1/12/11. **NOT RUN**.
+
+### Riesgo detectado y corregido: DTO del comparador privado
+
+Se comprobó una incompatibilidad entre módulos candidatos: `comparison-presentation-service.ts` del Frente 1 envía `ComparisonPresentation` con `reasonTextIncluded:false` y **omite** las razones textuales, mientras que `saved-attempt-comparison.tsx` del Frente 5 esperaba la proyección cruda con `side.reason`.
+
+**Corrección SOLO en rama 06**, no en frentes fuente:
+1. `app/components/detroid/experience/comparison-projection.ts` ahora acepta exclusivamente `saved_attempt_comparison_presentation`, versión 1, valores simulados y sin certificación, distinguiendo presencia y cambios por nodo; una comparación cruda recibe rechazo.
+2. `saved-attempt-comparison.tsx` ahora renderiza `nodes`/ `differences` del DTO privado, usa `confidenceDeclared` y **no renderiza justificaciones de texto libre**.
+3. `comparison-copy.ts` en ES/EN/PT/FR indica que las razones escritas siguen privadas y muestra sólo si cambiaron.
+4. `comparison-projection.test.mjs` se reescribió con **8 casos** para el DTO redacted, rechazo de razones/IDs ocultos, banderas, referencias, sumas e inventario; `tests/detroid-comparison-wire-integration.test.mjs` contiene **3 casos** motor → presentación → proyección UI, con marcador de texto privado que no debe aparecer serializado.
+
+**Estado de la corrección de compatibilidad:** revisada estáticamente y blobs verificados; las **11 pruebas nuevas/reconciliadas están NOT RUN**. No montar UI ni habilitar API hasta ejecutarlas y probar en navegador con sesión autorizada. Persisten dos barreras externas: el adaptador HTTP real debe revalidar permisos sobre ambas revisiones, y la UI debe desmontarse al revocar sesión o perder cualquiera de las revisiones. La comprobación de forma del DTO NO sustituye autorización.
+
+### QA y cobertura
+
+- **PASS 6/6 ejecutadas nuevamente aquí**: `node --test tests/detroid-workstreams-gate.test.mjs` en carpeta local `/mnt/data/detroid-integration`, Node 22.16.0, 0 fallos; prueba del control puro de reconciliación, NO checkout GitHub completo.
+- **PASS estático de rutas**: 9 módulos nuevos verificaron imports relativos contra árbol GitHub del integrador, 0 referencias inexistentes; No es compilación TypeScript.
+- **BLOCKED checkout completo**: `git ls-remote https://github.com/Garciloga/codezero.git HEAD` sigue sin DNS (mensaje `Could not resolve host: github.com`); no `npm ci`, ejecución integral, build, CI ni pruebas de Supabase remoto realizadas.
+- `scripts/detroid-integration-qa.mjs` incorpora ahora **29 archivos de suites**, incluidos los módulos nuevos, revisión corporativa, privacidad en UI, Academy, pasaporte y cohortes; su ejecución en un checkout real sigue **NOT RUN**.
+- **Gates pendientes P0**: suite nativa completa, TypeScript, Next build, RLS/JWT multiempresa, revisión de datos compartidos/revocación, concurrencia de diario de equipos, y suprimir consultas de cohortes superpuestas que puedan desanonimizar (el simulador sólo ofrece mínimos 10/5, no controles de consultas repetidas). **P1** browser accesibilidad responsive y QA móvil, editoriales, traducciones.
+- No se realizaron fusiones, despliegues, migraciones, activación de registros o pagos. **Avance base Detroid: 27%**; alcance expandido N/D y validación integral BLOQUEADA.
+
+
+
 ## Cuarto bloque · motor de exploración, capítulos 08–10 y comparador visual
 
 **Corte verificado antes del commit documental:** `f6c1a6c386f07b59a38243e1fd168ef47e1a6d01`; `85 commits` y `63 archivos modificados` sobre `detroid`, con merge-base original `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 **DRAFT**, sin merge; rama principal y producción intactas. Los recuentos 26/42/50 en secciones anteriores documentan cortes históricos, no la cifra actual.
