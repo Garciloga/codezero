@@ -78,3 +78,48 @@ Y posteriormente las pruebas de componente con React y E2E de permisos/visual. E
 ## Siguiente bloque cuando el usuario escriba CONTINÚA
 
 Crear `saved-attempt-comparison` exclusivamente presentacional y tipado, consumiendo la proyección del servicio autorizador por desarrollar (del candidato puro `lib/detroid/saved-comparison.ts`). Vista responsive lado a lado/apilada con diferencias de decisiones, ayuda, razonamiento y métricas simuladas, nulos para nodos no visitados, estados vacíos/errores y mensaje de no evidencia independiente. No acceder a dos intentos directamente desde este frente; el integrador deberá conectar servicio/API seguros y revocación de ambos.
+
+
+## Bloque 3 · Comparador de intentos guardados (candidato UI aislado)
+
+Fecha: 2026-10-26. Se conserva la misma rama exclusiva con base histórica `fd8be3ca651be71040e143ce688a525cc404cf45`. Código agregado **sin conectar** `saved-comparison.ts` a ningún servicio/API real ni exponer datos personales.
+
+Archivos nuevos bajo `app/components/detroid/experience/`:
+- `comparison-projection.ts`: contrato `SavedComparison = ReturnType<typeof compareSavedAttempts>` del motor actual, discriminador explícito `source: 'authorized_personal_comparison'`, validaciones defensivas de IDs/revisiones diferentes, versión/caso, decisiones por nodo, ausencia `null`, asistencia y métricas finitas, y paginación acotada a seis filas.
+- `comparison-projection.test.mjs`: nueve escenarios focales de autorización *declarada en la proyección*, nulos de bifurcaciones, secuencias independientes, corrupción de contrato, métrica inválida y paginación de 10 000 filas sintéticas. **No prueban autorización real del servidor.**
+- `comparison-copy.ts`: ES/EN/PT/FR sin editar la localización compartida.
+- `saved-attempt-comparison.tsx`: presentación solo lectura, con estados loading/empty/error/denied/unavailable, dos columnas para elecciones/justificaciones/confianza declarada, fila de asistencia individual, métricas finales B−A, paginación accesible y avisos sobre evidencia no independiente.
+- `saved-attempt-comparison.module.css`: tarjetas de alto contraste con tokens actuales de Garciloga, verde de marca, responsive con columnas apiladas en móvil, foco de teclado y movimiento reducido.
+
+**Límite semántico:** el candidato `lib/detroid/saved-comparison.ts` ofrece diferencias de métricas finales simuladas, no consecuencias causales por decisión ni mejora temporal calibrada. La UI no atribuye efectos que este contrato no expone. Tampoco muestra puntajes de competencias, clasificaciones de aptitud laboral, ganador, nivel, certificado o evidencia independiente. Cuando un nodo no aparece en uno de los recorridos, se muestra *no visitado*, no *elección incorrecta*. Las etiquetas A/B no son cronológicas.
+
+### Integración pendiente para Frente 6
+
+El futuro servicio necesita autenticar al usuario, validar propiedad personal de **ambos** intentos, comprobar revocación/permisos en cada lectura, id y revisión esperados de cada intento, ambos terminados y mismo escenario/versionado confiable del servidor, y política de comparación. Nunca aceptar comandos ni métricas producidos por el navegador. El comparador puro del frente 1 **no es un límite de autorización**.
+
+Tras esa validación, el integrador podrá componer:
+
+```tsx
+import SavedAttemptComparison from '@/app/components/detroid/experience/saved-attempt-comparison';
+// `value` ya se obtuvo con permisos vigentes de AMBOS intentos; no desde JSON libre del navegador.
+<SavedAttemptComparison
+  key={value.left.id + ':' + value.left.revision + ':' + value.right.id + ':' + value.right.revision}
+  locale={locale}
+  metricNames={detroidCopy(locale).journey.metricNames}
+  view={{kind:'ready',source:'authorized_personal_comparison',comparison:value}}
+/>
+```
+
+Hasta disponer de API privada con `no-store` y revisiones exactas, usar `view={{kind:'unavailable'}}`. El controlador debe retirar los dos intentos inmediatamente ante 401/403/404, cambios de identidad, revocación y conflictos 409; un estado `denied` debe recibir **cero datos de comparación**. No persistir razones personales en el cliente ni compartirlas entre empresas. Sin permiso real no debe existir ninguna pantalla accesible con la comparación.
+
+### Validación de este corte
+
+- **PASS 9/9** focales: `node --experimental-strip-types --test app/components/detroid/experience/comparison-projection.test.mjs`, Node v22.16.0 local.
+- **PASS 23/23** acumuladas del Frente 5 (5 contratos iniciales + 9 árbol + 9 comparación), con las tres pruebas `*.test.mjs` invocadas explícitamente.
+- **PASS (sintaxis)**: `typescript.transpileModule` sobre tres archivos TypeScript/TSX de este bloque, 0 errores de sintaxis; no es un typecheck completo.
+- **NOT RUN**: `npm run typecheck`, `npm run build`, React SSR/hidratación, Playwright, lectores de pantalla reales, Android en dispositivo y APK.
+- **NOT INTEGRATED/NOT DEPLOYED**: la UI es candidata y aislada en GitHub.
+- Ningún incremento del progreso: Detroid **27% base**, ampliado **N/D**.
+
+**Próximo bloque solicitado con CONTINÚA:** panel visual de competencias, enlazable exclusivamente a la lectura canónica de `lib/detroid/competency-view.ts` mediante props autorizadas. Mostrar cobertura suficiente/pendiente/insuficiente, evidencias y objetivos requeridos sin convertir nulos en nivel 0, sin niveles inventados ni certificaciones. No reemplazar `competency-matrix.ts` ni editar APIs.
+
