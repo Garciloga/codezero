@@ -131,3 +131,51 @@ El primer intento local de `node --test` sin bandera falló por `ERR_UNKNOWN_FIL
 **Contrato para Frente 6:** `presentExploration` debe ejecutarse solo tras autenticar y autorizar intentos terminados en servidor, con política confiable; el argumento `allowed` no puede provenir de JSON cliente. La API futura debe hacer control de revisiones, no-store, RLS y no enviar el escenario entero. Web/Android deben respetar `outcomeDifferences:null` para rutas incompletas y nunca atribuir competencias certificadas.
 
 **Preparación para integración:** candidato para revisión y pruebas en checkout completo, no certificado ni listo para despliegue. **Avance Detroid base 27% conservado; alcance ampliado N/D**.
+
+## Bloque 4 — auditoría causal reconciliada (2026-10-27)
+
+**Base inalterada:** `fd8be3ca651be71040e143ce688a525cc404cf45`. Rama única `feat/detroid-chat-01-motor`, sin fusionar a `detroid`/ `main`, sin SQL, UI, Stripe, producción ni cambios en Supabase remoto.
+
+### Código
+
+- **Nuevo** `lib/detroid/causal-audit.ts`: `auditObservedCausality(scenario,commands):CausalAudit` crea una proyección `schemaVersion:1` solo para un intento completado **previamente autorizado**. Depende de `replay` y `analyzeObservedConsequences`, **no** implementa un motor nuevo ni crea/reescribe intentos.
+- Para cada decisión observada devuelve `before`, `after`, `observedChange`, `cumulativeFromInitial`, `appliedEffects`. Cada efecto describe momento inmediato/diferido, decisión de origen, secuencia de observación y cambio declarado por las reglas del escenario; el resumen `sources` agrupa únicamente causas ejecutadas y efectos observados.
+- Reproduce en el **orden original de aplicación del motor** las alteraciones de métricas y contrasta valores numéricos exactos con `Event.after`; si difieren, falla con `CAUSAL_AUDIT_MISMATCH`. Diferencias no finitas fallan con `CAUSAL_AUDIT_OVERFLOW`, o `CAUSAL_OVERFLOW` desde el módulo precedente.
+- Límites para proyección JSON: máximo **1024 comandos recibidos**, **4096 observaciones** y **65536 celdas de métricas** por historiales/observaciones. El límite de observaciones se comprueba después de construir la proyección interna, por lo que limita la **salida**, no reemplaza límites de cómputo al cargar escenarios enormes.
+- Garantías descriptivas: `consistency:'exact_replay'`, `causalBasis:'scenario_rule_replay'`, `requiresReview:true`, `outcomesAreSimulated:true`, `grantsIndependentEvidence:false`. No se pretende demostrar causalidad del mundo real ni competencia profesional. No divulga comandos con `requestId`, efectos `pending`, nodos alternativos, rúbrica ni nodos que no fueron visitados.
+
+**Nuevas pruebas** `tests/detroid-causal-audit.test.mjs`:
+1. reconciliación inmediata y diferida por paso;
+2. dos causas con diferidos activados en la misma decisión, conservando el orden del motor;
+3. exclusión de reglas futuras no activadas y ramas nunca recorridas;
+4. reintentos idempotentes e inmutabilidad;
+5. rechazo de intentos incompletos/comandos inválidos;
+6. límites de entrada y proyección;
+7. overflow de diferencias pese a métricas finales finitas;
+8. cobertura de todas las rutas finalizadas del primer escenario;
+9. dieciséis auditorías concurrentes de solo lectura.
+
+### Commits y verificación
+
+- `56b1b15639e58c0ef15d4b95975f1dad2f59b03d`: nuevo módulo.
+- `041c9817fbf8463911ebaf02b4bb229beb81da06`: nueve pruebas.
+
+**Hashes de blob cotejados en GitHub con `git hash-object` de los archivos locales ejecutados:**
+- `lib/detroid/causal-audit.ts`: `3241127009e66120fc9d942c38c0128f59389b80`.
+- `tests/detroid-causal-audit.test.mjs`: `896453a8ec909ddd8ce8f80dedd67cb42f5e49e4`.
+
+Ejecución real en la copia parcial `/mnt/data/detroid-motor-check`:
+- **PASS 9/9** `node --experimental-strip-types --test tests/detroid-causal-audit.test.mjs`.
+- **PASS 50/50** `node --experimental-strip-types --test tests/detroid-*.test.mjs` para los seis archivos de prueba **presentes en la copia**, no todas las pruebas `detroid-*.test.mjs` existentes en GitHub.
+- **PASS** `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/causal-analysis.ts lib/detroid/causal-audit.ts lib/detroid/saved-comparison.ts lib/detroid/saved-comparison-service.ts lib/detroid/exploration-presentation.ts`. Solo typecheck focalizado local.
+- Primer escenario límite de la nueva prueba numérica falló por **fixture incapaz de desbordar**. Se corrigió el fixture y se repitió: resultado final 9/9 PASS. No se ocultó el fallo de diseño de la prueba.
+- **NOT RUN**: checkout integral, `npm test` global, `npm run typecheck` completo, `npm run build`, CI de commits nuevos, RLS/PostgreSQL, HTTP, navegadores y dispositivos Android. La carpeta local emplea sustituto de `practice-actions.ts` y un `campaign.ts` reproducido del archivo inspeccionado.
+
+### Contrato para Frente 6 — integración maestra
+
+- Invocar `auditObservedCausality` **solo después** de cargar intento finalizado mediante dependencia de repositorio confiable, comprobar sesión verificada, propiedad, permisos vigentes, escenario inmutable y política en servidor. Esta función es pura: **no autentica**.
+- No aceptar del cliente los `commands`, `scenario` ni `allowed`. No revelar el grafo del escenario. El servidor construye la entrada desde fuentes autorizadas y responde con política `no-store` tras controles de revisión.
+- `CausalAudit.schemaVersion=1` se puede proyectar a tablas/árboles de web y Android; mostrar el nexo `source.sequence → observedSequence` exclusivamente como vínculo dentro de simulación, nunca como diagnóstico causal del desempeño real.
+- La auditoría conserva `steps` y `sources` para trazabilidad; no es prueba de independencia académica o certificación. El integrador debe completar pruebas DB/RLS, casos concurrentes reales y regresiones del repositorio completo.
+
+**Preparación para integración:** candidato de código con 50 tests focalizados PASS, pendiente de certificación técnica integral. **Avance base Detroid 27% conservado; alcance ampliado N/D.** No se aumenta el porcentaje por código sin validar en el sistema completo.
