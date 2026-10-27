@@ -15,7 +15,7 @@ type CanonicalView=ReturnType<typeof canonicalCompetencyView>;
 export function diagnoseCompetencyCoverage(
  view:CanonicalView,links:readonly ReviewedCompetencyLink[],scope:DecisionSignalScope,
 ){
- if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
+ if(scope?.canRead!==true||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
   ||(scope.organizationId===null?(view?.context?.kind!=='individual'||view.context.id!==null)
    :(view?.context?.kind!=='organization'||view.context.id!==scope.organizationId)))throw Error('FORBIDDEN');
  if(!view||!Array.isArray(view.competencies)||!Array.isArray(links)||
