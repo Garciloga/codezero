@@ -1,5 +1,40 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Undécimo bloque · proyecciones seguras, nuevas reglas de acceso y 62 suites
+
+**Corte de integración anterior a este documento:** `11c80233f43c7435474a370d505bc338fc9c027d`. Rama exclusiva `feat/detroid-chat-06-integracion`, **350 commits** y **176 archivos** distintos respecto de `detroid`, merge-base `fd8be3ca651be71040e143ce688a525cc404cf45`. PR principal #262 permanece DRAFT sin merge; `detroid` no se modificó. Sin cambios en `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config`.
+
+### Reconciliación exacta de los cinco frentes
+
+| Frente | SHA fuente auditado | Incorporado en la rama integradora | Seguridad/límite |
+| --- | --- | --- | --- |
+| 01 Motor | `ff2e2d0c050fb8b16b31b3d1ca5c097f052948db` | `causal-audit-service.ts` y suites `detroid-causal-audit-service`, `detroid-attempt-comparison-lifecycle` | Servicio de lectura privado: actor propietario activo, lectura de permiso explícito, política previa/posterior, huellas de snapshot y revisión fija. Sin endpoint de producción; requiere transacción/RLS |
+| 02 Escenarios | `3a148bd33cf9dfd4bddc0c70797f968dc712a04d` | `scenarios/public-catalog.ts`, `metric-semantics.ts`, suites narrativas 10/11/12 | Catálogo de 24 capítulos con `sandbox/unreleased` y sin IDs o reglas privadas. Métricas narrativas firmadas NO son porcentajes, calificaciones, desempeño real, certificados ni dinero |
+| 03 Competencias | `d9f411b461d030ecb01c8d83aa229531ef46a2a6` | `competency-coverage.ts`, `competency-twin.ts`, `competency-twin-cohort.ts`, tres suites actualizadas | Proveniencia de revisión humana y validación de snapshots; gemelos como proyecciones hipotéticas, sin asignación automática de competencias |
+| 04 Corporativo | `150c804597696908725f4e31bfe4cb8de245884e` | `enterprise/read-guard.ts`, `seat-visibility.ts`, actualizaciones de `evaluation.ts`, `team-simulation.ts`, `versioning.ts`, cinco suites correlacionadas | Permisos revalidados antes/después de lectura asíncrona, restricciones por rol y revisión de versión. No reemplazan transacciones SQL/RLS |
+| 05 Experiencia | `35b2879bbdb62790b54a92d77a4dc179fde740e3` | `public-experience.ts`, `competency-public.ts`, `experience-surface.tsx`, widgets y pruebas estáticas/públicas | Composición sólo servidor; clonación acotada de un recorrido autorizado y eliminación de referencias internas de evidencia antes de serializar props React. UI desacoplada de API pública |
+
+**Conflicto controlado:** `saved-attempt-comparison.tsx` usa la versión nueva de la vista del Frente 05, pero importa los tipos de decisión/consecuencia desde `SavedComparison` del integrador en lugar de los tipos locales de la rama fuente. De este modo conserva `comparison-projection.ts` del Frente 06, que aplica el conjunto de campos permitido, revisa cambios/efectos y sigue negando comparaciones con texto libre de razones no depurado. El componente no usa `side.reason` ni `side.requestId`. Este ajuste específico no forma parte de la comparación de blobs sin diferencias.
+
+### Verificaciones que SÍ se realizaron
+
+- Comparación de árboles GitHub de las ramas a sus commits fuente: **36/36 archivos seleccionados con SHA Git de blob exactamente igual** al origen: 3 motor, 5 capítulos/semántica, 6 competencias, 10 corporativo y 12 interfaz. La personalización de imports del comparador se valida por revisión de contenido.
+- `scripts/detroid-integration-qa.mjs`: **62 archivos de suites** registrados, **62 rutas existentes** y **0 duplicados** en el árbol GitHub `11c80233...`. Se añadieron 11 suites nuevas: 2 causal/comparación, 3 narrativa, 2 laboratorios y 4 experiencias/competencias.
+- Auditoría estática de importaciones relativas: **11 módulos fuente** sin destino faltante, y **62 archivos de suite** revisados en cuatro lotes. La única coincidencia aparente se debió a la cadena literal de una aserción editorial `from './editorial-chapters/chapter-...'`, NO una importación ejecutable. En consecuencia, no hay evidencia de importaciones relativas realmente inexistentes en esa revisión.
+- El catálogo del Frente 2 declara exactamente un capítulo `sandbox` y 23 `unreleased`; `lib/detroid/server.ts` no se modificó ni recibió rutas nuevas.
+- Node `v22.16.0` y `tsc` están instalados en el contenedor local. Sin embargo, `/mnt/data` no contiene checkout del proyecto y `git ls-remote https://github.com/Garciloga/codezero.git HEAD` continúa fallando por DNS (`Could not resolve host: github.com`). No se usaron credenciales remotas ni se modificó producción.
+
+### Verificaciones que NO se realizaron / blockers P0
+
+- Las **62 suites NO se ejecutaron juntas** en el SHA integrador, aunque algunos frentes informen PASS de pruebas aisladas. No se reclaman 62 PASS; sólo 62 suites preparadas e inspeccionadas.
+- `npm run typecheck`, `npm run build`, Playwright, auditoría de chunks client/server, Android y RLS/SQL multiempresa permanecen **BLOCKED** por falta de checkout completo/dependencias y adaptadores reales.
+- Los servicios de auditoría causal y laboratorio corporativo están **desconectados** de cualquier API pública de esta rama. Antes de la activación es obligatorio probar revocación y cambio de propietario/tenant entre lecturas, concurrencia, CAS, journaling y permisos por usuario.
+- La proyección `publicExperienceView` muestra la razón escrita del **propietario autorizado** si ya es parte de su recorrido autorizado. No utilizar esta vista para comparar intentos ajenos, agregados ni escenarios multiempresa; en el comparador la razón se redacciona.
+- El nuevo catálogo y las métricas hipotéticas permiten diseñar rutas/navegación, pero los capítulos 2–24 siguen sin validaciones de liberación, contenido localizable en cuatro idiomas ni asignaciones de usuarios.
+
+**Estado global:** 24/24 capítulos con código, 37,896 rutas narrativas estructurales de los capítulos 2–24 como evidencia anterior, 1 sandbox + 23 candidatos no activados. **Avance 27% de referencia**, sin incremento certificado. **No merge / no deploy / no modificación de `detroid`, `main`, Supabase remoto, Stripe o producción**.
+
+
 ## Décimo bloque · aislamiento editorial, correcciones transversales y 51 suites QA
 
 **Corte de rama antes de documentar:** `e7bf10ac3e501078f2e5d7158d57fad64984ac41`. Rama exclusiva `feat/detroid-chat-06-integracion`, **309 commits por delante**, **158 archivos modificados** frente a `detroid`; ancestro `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 **DRAFT / no fusionado** y `detroid` conserva el HEAD base. Ningún cambio al árbol de `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config` respecto a `detroid`.
