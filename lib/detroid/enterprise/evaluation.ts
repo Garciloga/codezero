@@ -19,7 +19,7 @@ export type EvaluationSubmission = {
     /** No competency levels, awards, personnel ranking or automatic certificates. */
   };
 };
-export type EvaluationAudit = {sequence:number;participantId:string;actorId:string;action:'submit'|'review';requestId:string;at:string};
+export type EvaluationAudit = {sequence:number;participantId:string;actorId:string;action:'submit'|'review';requestId:string;at:string;reviewOutcome:'reviewed'|'needs_changes'|null};
 export type EvaluationReceipt = {assignmentId:string;participantId:string;revision:number;submissionRevision:number;status:EvaluationSubmission['status']};
 export type EvaluationJournal = TeamScope & {
   revision:number; submissions:EvaluationSubmission[]; audit:EvaluationAudit[];
@@ -159,7 +159,7 @@ export function corporateEvaluationService(deps:{
         submission.status=review!.outcome;submission.review={...review!,reviewerId:actor,reviewedAt:instant};submission.revision++;
       }
       record.revision++;
-      record.audit.push({sequence:record.revision,participantId:req.participantId,actorId:actor,action,requestId:req.requestId,at:instant});
+      record.audit.push({sequence:record.revision,participantId:req.participantId,actorId:actor,action,requestId:req.requestId,at:instant,reviewOutcome:action==='review'?submission!.review!.outcome:null});
       const receipt:EvaluationReceipt={assignmentId:scope.assignmentId,participantId:req.participantId,revision:record.revision,submissionRevision:submission!.revision,status:submission!.status};
       record.requests[req.requestId]={actorId:actor,fingerprint,receipt:copy(receipt)};
       return {next:record,receipt};
