@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {requireLaboratoryPermission} from './access.ts';
+import {readWithFreshAuthorization} from './read-guard.ts';
 import {editorialHash, type EditorialVersion} from './versioning.ts';
 import type {TeamAggregate, TeamRosterSource, PublishedCorporateScenarioSource, TeamScope} from './team-simulation.ts';
 import type {LaboratoryAccessSource} from './contracts.ts';
@@ -124,8 +125,8 @@ export function corporateEvaluationService(deps:{
        version.review?.decision!=='approve'||!version.review.privacyReviewed)reject('TEAM_EVALUATION_UNAVAILABLE');
     return {team,version};
   }
-  async function participant(actor:string,scope:TeamScope,team:TeamAggregate):Promise<void>{
-    if(!id(actor)||!team.seats.some(s=>s.userId===actor))reject('NOT_FOUND');
+  async function participant(actor:string,scope:TeamScope,team?:TeamAggregate):Promise<void>{
+    if(!id(actor)||(team&&!team.seats.some(s=>s.userId===actor)))reject('NOT_FOUND');
     const member=await deps.roster.member(actor,scope.organizationId,scope.teamId);
     if(!member||member.userId!==actor||member.organizationId!==scope.organizationId||member.teamId!==scope.teamId||
       !member.profileActive||!member.organizationActive||!member.membershipActive||!member.teamActive||!member.teamMemberActive)reject('NOT_FOUND');
@@ -170,12 +171,21 @@ export function corporateEvaluationService(deps:{
     review:(actor:string,scope:TeamScope,req:EvaluationRequest,review:EvaluationReviewInput)=>mutate(actor,scope,req,'review',review),
     async view(actor:string,scope:TeamScope,participantId:string):Promise<EvaluationSubmission|null>{
       checkScope(scope);if(!id(actor)||!id(participantId))reject('NOT_FOUND');
-      const {team}=await context(scope);
-      if(!team.seats.some(seat=>seat.userId===participantId))reject('NOT_FOUND');
-      if(actor===participantId)await participant(actor,scope,team);
-      else await requireLaboratoryPermission(deps.access,actor,scope,'review');
-      const current=checkJournal(await deps.repository.read(scope),scope);
-      return copy(current?.submissions.find(s=>s.participantId===participantId)??null);
+      const authorize=async(team?:TeamAggregate)=>{
+        if(actor===participantId)await participant(actor,scope,team);
+        else await requireLaboratoryPermission(deps.access,actor,scope,'review');
+      };
+      const result=await readWithFreshAuthorization(
+        async()=>{await authorize();},
+        async()=>{
+          const {team}=await context(scope);
+          if(!team.seats.some(seat=>seat.userId===participantId))reject('NOT_FOUND');
+          const current=checkJournal(await deps.repository.read(scope),scope);
+          return {team,submission:copy(current?.submissions.find(s=>s.participantId===participantId)??null)};
+        },
+        async({team})=>{await authorize(team);},
+      );
+      return result.submission;
     },
   };
 }
