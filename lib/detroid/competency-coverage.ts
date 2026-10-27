@@ -1,0 +1,49 @@
+import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
+import type {canonicalCompetencyView} from './competency-view.ts';
+import type {DecisionSignalScope} from './decision-signals.ts';
+import type {ReviewedCompetencyLink} from './reviewed-competency-links.ts';
+export type CoverageState='sufficient'|'incomplete'|'pending_review'|'no_evidence';
+type CanonicalView=ReturnType<typeof canonicalCompetencyView>;
+
+/** Pure coverage/read model. Caller must supply authorized, freshly read snapshots.
+ * Never confuse missing data, pending reviews or rejected evidence with failure. */
+export function diagnoseCompetencyCoverage(
+ view:CanonicalView,links:readonly ReviewedCompetencyLink[],scope:DecisionSignalScope,
+){
+ if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
+  ||(scope.organizationId===null?(view.context.kind!=='individual'||view.context.id!==null)
+   :(view.context.kind!=='organization'||view.context.id!==scope.organizationId)))throw Error('FORBIDDEN');
+ if(links.some(l=>l.subjectUserId!==scope.userId||l.organizationId!==scope.organizationId))throw Error('FORBIDDEN');
+ const keys=new Set<string>();
+ for(const row of view.competencies){
+  if(!Object.hasOwn(COMPETENCIES,row.key)||keys.has(row.key))throw Error('INVALID_CANONICAL_VIEW');
+  keys.add(row.key);
+ }
+ if(keys.size!==Object.keys(COMPETENCIES).length)throw Error('INVALID_CANONICAL_VIEW');
+ const competencies=view.competencies.map(row=>{
+  const current=links.filter(l=>l.competencyKey===row.key);
+  const pending=current.filter(l=>l.reviewState==='pending_review').length;
+  const awaiting=current.filter(l=>l.reviewState==='reviewed_for_consideration').length;
+  const rejected=current.filter(l=>l.reviewState==='rejected').length;
+  const state:CoverageState=row.validatedLevel!==null&&row.independentCaseCount>=3?'sufficient'
+   :row.evidenceCount>0?'incomplete':pending+awaiting>0?'pending_review':'no_evidence';
+  return {
+   key:row.key as CompetencyKey,name:COMPETENCIES[row.key],state,
+   validatedLevel:row.validatedLevel,requiredLevel:row.requiredLevel,
+   // A missing/insufficient assessment never becomes a measured negative gap.
+   belowTargetOnReviewedEvidence:state==='sufficient'&&row.requiredLevel!==null
+    ?row.validatedLevel!<row.requiredLevel:null,
+   independentCaseCount:row.independentCaseCount,canonicalEvidenceCount:row.evidenceCount,
+   pendingReviewCount:pending,awaitingCanonicalReconciliationCount:awaiting,rejectedReviewCount:rejected,
+   sourceRefs:row.sourceRefs,decisionSourceKeys:current.map(l=>l.candidateKey),
+  };
+ });
+ return {
+  contractVersion:1 as const,context:view.context,readAt:view.readAt,canonicalProfileVersion:view.profileVersion,
+  totals:{sufficient:competencies.filter(r=>r.state==='sufficient').length,
+   incomplete:competencies.filter(r=>r.state==='incomplete').length,
+   pendingReview:competencies.filter(r=>r.state==='pending_review').length,
+   noEvidence:competencies.filter(r=>r.state==='no_evidence').length},
+  competencies,awardsCompetency:false as const,awardsCertificate:false as const,
+ };
+}
