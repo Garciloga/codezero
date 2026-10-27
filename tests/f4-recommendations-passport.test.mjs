@@ -39,7 +39,7 @@ test('G2 unpublished draft courses (PR #263) and disabled catalogs are never rec
 test('G2 Academy courses published by #266 still need an assignment and are never recommended',()=>{
  const cat=recommendationCatalog({...gates,academyCoursesActive:true});
  const academy=cat.filter(i=>i.activityKey.startsWith('draft-course:'));
- assert.equal(academy.length,19);assert.ok(academy.every(i=>i.status==='published'&&i.requiresAssignment));
+ assert.equal(academy.length,19);assert.ok(academy.every(i=>i.status==='published'&&i.requiresAssignment&&i.competencies.length>=1));
  const r=recommendLearning(input([],{catalog:cat}));
  assert.equal(r.excluded.filter(e=>e.activityKey.startsWith('draft-course:')&&e.reason==='requires_assignment').length,19);
  assert.ok(r.recommendations.every(x=>!x.activityKey.startsWith('draft-course:')));

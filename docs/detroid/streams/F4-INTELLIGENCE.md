@@ -237,3 +237,9 @@ Pruebas F4: 47/47 PASS (`tests/f4-*.test.mjs`); typecheck y build (225/225) PASS
 - **Integración propuesta (no realizada):** en el formulario de asignación existente, prellenar curso/competencia/énfasis desde una propuesta aceptada por el líder; fecha la decide el líder.
 - **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 54/54 PASS; `npm run build` PASS (225/225).
 - **Progreso propio:** G2 ~45 %; F4 global ~52 %.
+
+## 19. Bloque 10 (27 oct 2026) · Consistencia del catálogo
+
+- `lib/learning-recommendation-catalog.ts`: los 19 cursos de Academia exponen las competencias aprobadas (§17) para auditoría; siguen excluidos con `not_published` (gate apagado) o `requires_assignment` (gate encendido). Prueba ajustada en `tests/f4-recommendations-passport.test.mjs`.
+- **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 54/54 PASS; `npm run build` PASS (225/225).
+- **Estado:** el trabajo propio de F4 que no depende de otros frentes queda completo en este corte (~52 %). Lo restante depende de C1–C5 (F2), permisos empresariales estables, capítulos de F1 y la integración de vistas que no son de F4.
