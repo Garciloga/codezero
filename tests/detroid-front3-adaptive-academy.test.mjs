@@ -295,3 +295,34 @@ test('E35: duplicate source references and invalid target levels are not exporte
  }})];
  assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
 });
+
+test('E36: direct selector refuses a fictional competency in current catalog',()=>{
+ const invented=item('a',{competencies:['fabricated_certification']});
+ const f=fixture([invented]);
+ f.recommendations=[rec(invented,{competencies:['fabricated_certification']})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E37: direct selector refuses fictional competencies within otherwise valid proposals',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{competencies:['fabricated_certification']})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E38: completed IDs cannot be numeric, duplicated or silently coerced',()=>{
+ const f=fixture();
+ f.catalog.completedItemIds=[123];
+ assert.throws(()=>plan(f),/INVALID_COMPLETION_SNAPSHOT/);
+ f.catalog.completedItemIds=['a','a'];
+ assert.throws(()=>plan(f),/INVALID_COMPLETION_SNAPSHOT/);
+});
+test('E39: malformed and self-referencing prerequisites cannot enter the selector',()=>{
+ const f=fixture();
+ f.catalog.items=[item('a',{prerequisiteIds:[123]})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{prerequisiteIds:['a']})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E40: IDs of published learning activities cannot contain unsafe path segments',()=>{
+ const f=fixture();
+ f.catalog.items=[item('../foreign-context')];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
