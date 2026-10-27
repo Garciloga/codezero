@@ -1,5 +1,6 @@
 import type {Actor,Attempt,Dependencies} from './attempt-service.ts';
 import {compareSavedAttempts,type ComparisonAttempt} from './saved-comparison.ts';
+import {comparisonSnapshot} from './comparison-snapshot.ts';
 
 export type SavedComparisonInput={
  leftId:string;rightId:string;expectedLeftRevision:number;expectedRightRevision:number;
@@ -32,6 +33,9 @@ export function savedComparisonService(deps:SavedComparisonDependencies){
     return owned;
    };
    const first=await verify(await Promise.all(requested.map(id=>deps.repository.read(id))));
+   // Capture value fingerprints before awaiting policy/scenario resolution. DB adapters
+   // may reuse mutable object references between reads.
+   const firstSnapshots=first.map(comparisonSnapshot);
    if(first[0].revision!==input.expectedLeftRevision||first[1].revision!==input.expectedRightRevision)throw Error('REVISION_CONFLICT');
    if(first[0].scenarioId!==first[1].scenarioId||first[0].scenarioVersion!==first[1].scenarioVersion)throw Error('COMPARISON_VERSION_MISMATCH');
    if(!deps.allowSavedComparison||!await deps.allowSavedComparison(actor,first[0],first[1]))throw Error('COMPARISON_FORBIDDEN');
@@ -41,7 +45,7 @@ export function savedComparisonService(deps:SavedComparisonDependencies){
    // Production adapters must still enforce snapshot reads and RLS in the database.
    const second=await verify(await Promise.all(requested.map(id=>deps.repository.read(id))));
    if(second[0].revision!==input.expectedLeftRevision||second[1].revision!==input.expectedRightRevision||
-      second.some((attempt,index)=>JSON.stringify(attempt)!==JSON.stringify(first[index])))throw Error('REVISION_CONFLICT');
+      second.some((attempt,index)=>comparisonSnapshot(attempt)!==firstSnapshots[index]))throw Error('REVISION_CONFLICT');
    if(!await deps.allowSavedComparison?.(actor,second[0],second[1]))throw Error('COMPARISON_FORBIDDEN');
    const project=(attempt:Attempt):ComparisonAttempt=>({id:attempt.id,revision:attempt.revision,
     scenarioId:attempt.scenarioId,scenarioVersion:attempt.scenarioVersion,commands:attempt.commands});
