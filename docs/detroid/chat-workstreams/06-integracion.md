@@ -1,5 +1,44 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Sexto bloque — reconciliación del lote 05, Academia D→E y evaluación corporativa
+
+**Corte fuente al iniciar:**
+- Integrador `a474a08caf1174d3e5a071248c2769899aeecb25`.
+- Frente 1 `cca534eb1f4988ec569775de453fda6f0057896f`.
+- Frente 2 `cc7e80da5a1375c7fc6b0bc7861e87ba9ef9a3b5`.
+- Frente 3 `1c932c31ce2c023f7a24457065e035dfd6ff1110`.
+- Frente 4 `4ff26e8e0e614f4287444ef45f28d40091b57075`.
+- Frente 5 `52243034dada81a6efe25f4d4b8023be9cf3b3cd`.
+
+**Corte final anterior a esta nota:** `7d5f043d2e093b25e10d5d57c97e07d727047eb6`: **150 commits por delante** del original de `detroid`, **100 archivos modificados**, merge-base `fd8be3ca651be71040e143ce688a525cc404cf45`; PR #262 DRAFT, SHA de `detroid` intacto. Ninguna modificación a `app/api/`, `supabase/`, `.github/`, package o next.config.
+
+### Integraciones candidatas, no publicadas
+
+- **Narrativa, Frente 2:** se copiaron los capítulos **14, 15 y 16** con `index.ts` y `editorial.ts` actualizados y la suite `tests/detroid-scenarios-batch-05.test.mjs`; se reconciliaron las expectativas de los cuatro lotes anteriores. Copias exactas por comparación de blob SHA a la rama fuente. Inventario candidato: 1 capítulo sandbox, **15 capítulos no conectados (02–16)**, **8 editoriales pendientes (17–24)**.
+- **Academia y Skills Intelligence, Frente 3:** se cotejaron y actualizaron conjuntamente `learning-recommendations.ts`, `adaptive-academy.ts`, `adaptive-learning-pipeline.ts` y sus pruebas (recomendaciones, siguiente acción, pipeline y cohorte). El límite común pasó coherentemente a **50 recomendaciones candidatas por iteración**, de las que se conservan las próximas acciones autorizadas en el resultado; una sugerencia no inscribe ni certifica. Se añadió `tests/detroid-front3-adaptive-pipeline.test.mjs`. Los snapshots actuales deben provenir de lectores vivos y autorizados; no basta un booleano del cliente.
+- **Motor, Frente 1:** existía un conflicto por nombre en `tests/detroid-integration-contracts.test.mjs`. En lugar de sobrescribir la suite general del Frente 6, se añadió la misma suite del Frente 1 como `tests/detroid-front1-crossmodule-contracts.test.mjs` (12 tests escritos), preservando sus imports relativos desde `tests/`.
+- **Corporativo, Frente 4:** se incorporó `lib/detroid/enterprise/evaluation.ts` y `tests/detroid-enterprise-evaluation.test.mjs`. Trabajan con participantes y revisión humana sobre una simulación cerrada; contienen contratos de repo SERIALIZABLE/RLS y referencias publicadas, pero **no** implementan ni certifican un adaptador SQL remoto. No crean calificaciones automáticas ni certificados.
+- **Experiencia, Frente 5:** se incorporaron `enterprise-projection.ts`, `enterprise-copy.ts`, `enterprise-dashboard.tsx`, `enterprise-dashboard.module.css` y `enterprise-projection.test.mjs`. Es vista agregada no montada; su validación de forma no demuestra que el servidor haya aplicado privacidad y supresión complementaria de grupos pequeños.
+
+### Auditoría propia del contenido
+
+Auditoría independiente de los datos `Scenario` (lectura del literal de GitHub, recorrido completo de ramas y aplicación de métricas y efectos): capítulo 14 = **1416** rutas, capítulo 15 = **2136**, capítulo 16 = **3024**, lote = **6576**. Sin nodos no alcanzables, ciclos en rutas recorridas, fin no válido, métricas no finitas ni efectos diferidos pendientes. Acumulado capítulos 02–16 = **14260 rutas estructurales**. **NO son tests Node, prueba de motor completo, CI ni QA E2E**. Las traducciones reales y aprobación editorial siguen pendientes.
+
+### Nuevos gates codificados (NOT RUN)
+
+- `tests/detroid-integration-contracts.test.mjs` actualizado para importar cinco lotes y recorrer **14260** rutas con replay nativo, validar inventario 1/15/8 y garantizar que `server.ts` no sirva capítulos 02–16.
+- `scripts/detroid-integration-qa.mjs` ahora enumera **34 archivos de pruebas**: lotes 01–05, Academia D→E, pasaporte/gemelos, autorización, editor/versionado/evaluación/team, UI y suites cruzadas. Comprobación estática en GitHub: **34/34 rutas de tests existentes y ninguna duplicada**. Sigue siendo runner local de QA, **NO EJECUTADO** en checkout completo. `--full` requiere que primero pasen tests; añade `npm run typecheck` y build **local sin despliegue**.
+- Verificación estática de importaciones relativas en **10 archivos clave** del nuevo corte contra árbol GitHub (`3288` entradas), con **0 importaciones faltantes**. No equivale a TypeScript, resolución efectiva de paquetes ni runtime.
+- Intento de acceso de repositorio desde contenedor: `git ls-remote https://github.com/Garciloga/codezero.git HEAD` → `Could not resolve host: github.com`. El conector de GitHub sí ha permitido leer y comitear blobs, pero no ejecutar el checkout completo en este entorno.
+
+### Condiciones de certificación que siguen bloqueadas
+
+**P0:** pasar 34 archivos de suite reales, build y typecheck; resolver fallos observados, no asumir PASS por pruebas escritas. **P0:** autorización JWT y RLS de dos empresas reales QA, revocación de permisos entre pasos, transacciones serializables e idempotencia contra una base QA; controles de privacidad para agregaciones (incluidas consultas superpuestas y celdas complementarias). **P1:** accesibilidad/teclado/móvil del dashboard, árbol y comparador; serialización segura de la proyección, localización editorial completa EN/PT/FR y aprobación humana de capítulos. No activar APIs, nuevos capítulos ni certificaciones antes de esos gates.
+
+**Política inalterada:** avance Detroid referencia **27%** (ampliado N/D), PR #262 DRAFT, sin merge, deploy, edición en producción, Stripe, Supabase remoto ni `main`.
+
+
+
 ## Quinto bloque · escenarios 11–13 y reconciliación de privacidad entre frentes
 
 **Corte anterior a la actualización de este reporte:** `100d1b6cac6db61336041b340d1a0ac7cdc09a6b`, **122 commits por delante** de `detroid`, **87 archivos con cambios** y mismo ancestro `fd8be3ca651be71040e143ce688a525cc404cf45`. El PR #262 se verificó `draft=true`, `merged=false`, `head=fd8be3ca...`. Ningún archivo de `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config` cambió en esta rama integradora.
