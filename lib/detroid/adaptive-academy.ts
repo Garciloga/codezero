@@ -91,7 +91,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
   const {scope,catalog,recommendations,history} = input;
   const now = input.now ?? new Date();
   const maxNext = input.maxNext ?? 3;
-  if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
+  if (scope?.canRecommend !== true || !scope.subjectUserId?.trim() ||
     (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
   if (!Number.isFinite(now.getTime()) || !Number.isInteger(maxNext) || maxNext < 1 || maxNext > 5)
     throw Error('INVALID_ADAPTIVE_REQUEST');
@@ -204,7 +204,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       rec.provenance.catalogCheckedAt !== catalog.checkedAt ||
       rec.provenance.coverageReadAt !== catalog.checkedAt ||
       !current(rec.provenance.coverageReadAt,now) ||
-      !rec.requiresUserAction || rec.assignsActivity !== false ||
+      rec.requiresUserAction !== true || rec.assignsActivity !== false ||
       rec.enrollsUser !== false || rec.awardsCompetency !== false ||
       !Array.isArray(rec.reasonCodes) || !Array.isArray(rec.evidenceRefs) ||
       !Array.isArray(rec.competencies)) throw Error('STALE_RECOMMENDATIONS');
