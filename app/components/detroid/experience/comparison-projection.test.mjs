@@ -98,3 +98,35 @@ test('unknown difference fields cannot hide additional serialized data',()=>{
   const x=comparisonFixture();x.nodes[0].differences.userId='secret';
   assert.equal(validComparison(x),false);
 });
+
+test('rejects prototype-pollution identifiers in every nested compared metric map',()=>{
+ const keys=['__proto__','constructor','prototype'];
+ const locations=[
+   x=>x.nodes[0].consequences.left.immediate,
+   x=>x.nodes[0].consequences.right.cumulativeFromInitial,
+ ];
+ for(const key of keys){
+  for(const locate of locations){
+   const x=comparisonFixture();
+   Object.defineProperty(locate(x),key,{enumerable:true,configurable:true,value:1});
+   assert.equal(validComparison(x),false,key);
+  }
+  const y=comparisonFixture();
+  y.nodes[0].consequences.left.observedDeferred=[
+   {observedSequence:2,node:'step_two',delta:Object.fromEntries([[key,1]])}
+  ];
+  assert.equal(validComparison(y),false,'deferred '+key);
+ }
+});
+test('rejects reserved and invalid top-level metric identifiers',()=>{
+ for(const key of ['__proto__','constructor','prototype','bad.key',' ']){
+  const x=comparisonFixture();x.metrics[0].metric=key;
+  assert.equal(validComparison(x),false,key);
+ }
+});
+test('the normal redacted comparison still passes after shared metric validation',()=>{
+ const x=comparisonFixture();
+ assert.equal(validComparison(x),true);
+ assert.equal(JSON.stringify(x).includes('reasonText'),true); // policy marker only
+ assert.equal(Object.hasOwn(x.nodes[0].left,'reason'),false);
+});
