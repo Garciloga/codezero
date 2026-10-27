@@ -1,5 +1,40 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Décimo bloque · aislamiento editorial, correcciones transversales y 51 suites QA
+
+**Corte de rama antes de documentar:** `e7bf10ac3e501078f2e5d7158d57fad64984ac41`. Rama exclusiva `feat/detroid-chat-06-integracion`, **309 commits por delante**, **158 archivos modificados** frente a `detroid`; ancestro `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 **DRAFT / no fusionado** y `detroid` conserva el HEAD base. Ningún cambio al árbol de `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config` respecto a `detroid`.
+
+### Frente 2 — separación editorial obligatoria y equivalencia estructural
+
+Fuente: `b1803ac1deeb9a00709030478045b72df72f433a`. Se migraron los **23** `lib/detroid/scenarios/chapter-02.ts` … `chapter-24.ts` a su forma sin metadatos `CHAPTER_NN_EDITORIAL`, sin guías editoriales, dictámenes de revisión humana ni anotaciones privadas de diseño. Se crearon los **23** archivos `lib/detroid/scenarios/editorial-chapters/chapter-02.ts` … `chapter-24.ts` y se reemplazó `lib/detroid/scenarios/editorial.ts` para importarlos **únicamente desde su registro privado**. Nuevo `tests/detroid-scenarios-batch-09.test.mjs`, además del parche `batch-03`.
+
+**Comprobaciones reales efectuadas sin compilar:** los 23 objetos JSON literales `CHAPTER_NN: Scenario` fueron comparados *antes de cada reemplazo* con sus versiones originales de la rama 06 por igualdad estructural; **23/23 sin cambios** en nodos, rutas ni deltas. Una comparación independiente de árboles GitHub confirmó **48/48 SHA de blob idénticos** al Frente 2 fuente: 23 escenarios, 23 dossiers separados, registro editorial y suite 09. El registro público `scenarios/index.ts` y `lib/detroid/server.ts` no importan `editorial-chapters`; el servidor aún sirve sólo el capítulo 1. **37,896 rutas estructurales previamente auditadas permanecen iguales**. Esta equivalencia no demuestra que el bundle de Next excluya los expedientes hasta que se haga un build.
+
+### Frente 3 — continuidad y tipos
+
+Fuente `3e9b5538ad4ddbc570500685f4b0f93d0d4bfb59`. Reconciliados `competency-coverage.ts`, `competency-twin.ts`, `competency-twin-cohort.ts`, `learning-recommendations.ts` y las suites afectadas (`front3-competencies`, `front3-competency-twin`, `front3-adaptive-pipeline`, `front3-recommendations`). Correcciones frente a snapshots inválidos y errores de TypeScript encontrados en el frente aislado. Se verificaron **6/6 blobs de fuente seleccionados** por igualdad SHA contra la rama 06; las demás actualizaciones recibieron commit y revisión del origen. No se activa concesión automática de competencias.
+
+### Frente 4 — integridad corporativa
+
+Fuente `43e1390b0856f06b83f7662c352435b5c219cf6f`. Reconciliados `enterprise/evaluation.ts` y `enterprise/integrity-gate.ts`, con pruebas `detroid-enterprise-evaluation` y `detroid-enterprise-integrity-gate`. **4/4 blobs SHA** idénticos al origen. Los métodos continúan dependiendo de adapters de confianza, RLS y transacciones; ninguna lectura/actualización a Supabase remoto fue realizada.
+
+### Frente 5 — privacidad de tasas y de diferencias
+
+Fuente `7ce1495228c0f74b854c4f3b43ec5e49b88680c8`. Incorporados `aggregate-privacy.ts`, `comparison-differences.ts` y pruebas de cada uno. `enterprise-projection.ts` y su suite ahora comprueban supresión de grupos pequeños tanto en el numerador como en su complemento y la población excluida. **6/6 blobs seleccionados** idénticos al Frente 5. Se actualizó la suite conservada del Frente 5 `comparison-front5-wire-contract.test.mjs` sin sobreescribir las pruebas de privacidad del integrador.
+
+`comparison-projection.ts` del Frente 6 **no** fue sustituido por un validador menos restrictivo; integra ahora `validPresentationDifferences` como control adicional de igualdad real de cambios en elección, ayuda, confianza y secuencia, sin aceptar campos extra ni razones de texto. Es una comprobación adicional previa a la serialización visual, no una autorización.
+
+### QA, evidencia y bloqueos
+
+- `scripts/detroid-integration-qa.mjs` registra **51 archivos de suites únicas**, añadiendo batch 09, `aggregate-privacy.test.mjs` y `comparison-differences.test.mjs`.
+- Auditoría **estática** del árbol GitHub `e7bf10ac...`: **51/51 paths presentes**, 0 duplicados; importaciones relativas verificadas en **9 archivos centrales**, 0 destinos faltantes; `index.ts` y `server.ts` sin fugas obvias al material editorial. No es ejecución Node ni análisis de bundle.
+- **NOT RUN** en este checkout: las 51 suites, TypeScript, Next build, browser, RLS, SQL y QA E2E. El contenedor no dispone del checkout del repositorio; conexión Git directa a GitHub todavía falla DNS (`Could not resolve host: github.com`). Los PASS locales que documentan frentes individuales **no equivalen** al PASS del integrador.
+- Bloqueos **P0**: ejecutar runner en rama 06 con SHA fijo; revisar incompatibilidades TypeScript, Next server/client imports, no inclusión de dossiers en chunks client, aislamiento multiempresa/autorización real, instantáneas/revocación y sellado de cohorts; no habilitar capítulos 2–24 hasta certificar.
+- **Avance global de referencia: 27%**, **sin mejora certificada** por estos commits; la autoría 24/24 es un hito específico, no porcentaje total nuevo.
+
+**No fusionar, no desplegar, no modificar `detroid`, `main`, producción, Stripe ni Supabase remoto.**
+
+
 ## Noveno bloque · 24 capítulos autorados, política de comparación y nueva UI de efectos observados
 
 **Corte ANTES de este commit de documentación:** `ab4f0790827b663d6c9d8f0b0e19d909ea05efc6`. Diferencia frente a `detroid`: **238 commits** y **130 archivos**; merge-base `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262: `draft:true`, `merged:false`, HEAD idéntico a la base. Sin cambios a `app/api/`, `supabase/`, `.github/`, `package.json` ni `next.config` desde `detroid`. Se conserva la rama aislada `feat/detroid-chat-06-integracion`.
