@@ -174,3 +174,10 @@ Estimaciones propias sin denominador validado externamente; no suman al 27 % D1�
 - **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 45/45 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
 - **Progreso propio:** G6 ~50 %; F4 global ~47 %.
 - **Pendiente real:** experiencias Detroid reales y exportación (contratos F2).
+
+## 13. Bloque 5 (27 oct 2026)
+
+- **Entrega:** especificación de contratos para F2 en `docs/detroid/streams/F4-CONTRACT-REQUESTS-F2.md`: C1 controles durables de recomendaciones, C2 lector de intentos terminados para el pasaporte, C3 exportación privada y revocable, C4 persistencia del laboratorio, C5 lectura agregada de cobertura.
+- **Base verificada en el repositorio:** autoridad `codezero_private.organization_access` (política `training_history_read`), tablas `learning_assignments` y `learning_development_plans`, paginación estable del índice privado de intentos (#262 bloque 19).
+- **Sin código ni SQL instalado**; bocetos ilustrativos, F2 decide esquema y migraciones.
+- **Progreso propio:** sin cambio funcional; F4 global ~47 %.
