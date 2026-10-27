@@ -2435,3 +2435,8 @@ Auditoría: capítulos 02–24 tienen 3–5 efectos `later`, salvo **cap. 10 con
 Nueva aserción en `batch-14`: todo capítulo candidato tiene ≥3 consecuencias diferidas (falla sobre
 el contenido previo: «has 1»). Versión del escenario se mantiene en 1 (nunca servido). Los paquetes de
 traducción no cambian (no se alteró texto). Suites 01–18 + engine: **PASS**. Editorial: **85%**. Global: **27%**.
+
+## Verificación final 2026-10-27
+
+Con dependencias instaladas (`npm ci --ignore-scripts`): `npm run typecheck` (`tsc --noEmit`) **PASS, exit 0**.
+Las 38 suites `tests/detroid-*.test.mjs` (incluidas las antes BLOCKED por falta de `typescript`) **PASS**, 0 fallos.
