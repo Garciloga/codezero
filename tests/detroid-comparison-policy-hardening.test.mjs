@@ -20,6 +20,9 @@ test('true read and true policy on both checks return authorized comparison',asy
  const f=fixture(),result=await f.service.compare(f.actor,input);
  assert.equal(result.kind,'saved_attempt_comparison');
  assert.deepEqual(result.left,{id:'left',revision:3});
+ assert.deepEqual(result.metrics.find(metric=>metric.metric==='capacity'),{metric:'capacity',left:25,right:40,difference:15});
+ assert.equal(result.decisions.find(decision=>decision.node==='commitment').sequenceDifference,1);
+ assert.equal(result.decisions.find(decision=>decision.node==='request').leftConsequences.observedDeferred[0].observedSequence,2);
 });
 test('truthy-but-not-boolean access responses fail closed',async()=>{
  for(const read of ['yes',1,{},[],null,undefined]){
