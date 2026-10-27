@@ -1,5 +1,41 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Séptimo bloque — capítulos 17–22, privacidad de snapshots y superficies con leases
+
+**Corte antes del commit documental:** `63fcc36d17103383ff2df6b63fc8d46614cdc86f` (**202 commits delante de `detroid`; 122 archivos modificados**). Merge-base de la rama integradora y `detroid`: `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262: `draft:true`, `merged:false`, HEAD del PR sin variación. Ningún archivo en `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config` cambió en la rama 06. Estos totales son fotografía del corte; no son horas, pruebas completadas ni avance global.
+
+### Origen, reconciliación y aislamiento
+
+| Frente | SHA fuente integrado | Incorporación concreta | Gate/observación |
+| --- | --- | --- | --- |
+| 01 Motor | `3ffa9fde064461f713ee5c69747368d17f17ef45`; endurecimiento `9333e6b2d52d50efeaff03d5026cbe4c0cc8a460` | `comparison-snapshot.ts`, `saved-comparison-service.ts` y pruebas `comparison-snapshot*.test.mjs` | Huellas canónicas antes/después de lecturas asincrónicas; rechazar propiedades no enumerables, símbolos y getters. **Sin transacción SQL / RLS real** |
+| 02 Capítulos | `93425b1293f7c016a2a2281a46485b8145541e79`; lote 07 `94e1486ad1e7d68eaec104dcf64aa11fcd70394c` | Capítulos 17–22, índices `index.ts` / `editorial.ts`, `batch-06/07` y expectativas de las demás suites | `DETROID_BATCH_07_SCENARIOS` sólo candidatos, `server.ts` no importa los lotes |
+| 03 Competencias | `e1e6e7a9ffde88bed049dce15df105fbac0dce62`; continuidad `7df2b15c16f3c9080599c26767988fcad8cd4771` | Nuevas guardas para `competency-twin`/pasaporte, tests, y prioridad de actividades `started/needs_revision` incluso fuera de las 50 recomendaciones iniciales | No debe reinscribir, certificar ni escribir registros; catálogo, objetivos e historial DEBEN leerse con el mismo contexto autorizado |
+| 04 Corporativo | `4405c0d7adb82799036769714c7a1a0b4f26917a`; preflight `e573a9da2eb02977e5422347a8786da765391705` | `enterprise/analytics.ts` + 13 tests y `enterprise/lineage-preflight.ts` + tests: tendencias mensuales agregadas, supresión complementaria, correspondencia editor → equipo → revisión | El preflight inspecciona referencias pero NO verifica hash canónico por sí solo ni garantiza RLS, permisos, transacciones o anonimato ante consultas repetidas |
+| 05 Experiencia | `4b168aaa91d2b71784f3e1da997015b5fb3f1c19`; composición `fff9b63f940d51acd7d266c491e9b871cf2d4379` | `integration-gates.ts` + tests, `experience-surface.tsx` + CSS + tests estáticas | Vista de servidor con lease y proyecciones autorizadas; no hay llamada real de autenticación ni ruta conectada. El lease no equivale a RLS |
+
+**Resolución de un conflicto real de integración de tests:** el Frente 05 había escrito `integration-real-contracts.test.mjs` con un comparador crudo `saved_attempt_comparison`. El Frente 06 previamente adoptó por privacidad el DTO `saved_attempt_comparison_presentation` con `reasonTextIncluded:false`; importar el test original lo habría hecho fallar incluso en el caso de autorización normal. En **`3602fadc23a02f08114a4d4287a20e8a79899dc9`** se adoptó una fixture redacted con contadores y `nodes/differences`, y el caso negativo prueba una discrepancia `choiceChanged` del DTO real; NO se debilitó la validación ni se reintrodujeron justificaciones. Test actualizado: **NOT RUN**, debe ejecutar en checkout completo.
+
+### Evidencia diferenciada
+
+- **Capítulos 17–19:** 1,128 / 2,928 / 1,464 = **5,520 rutas** evaluadas mediante inspección del grafo; ningún nodo faltante, diferido pendiente o métrica no finita.
+- **Capítulos 20–22:** 2,640 / 1,284 / 8,544 = **12,468 rutas** evaluadas con el mismo inspector, sin errores estructurales.
+- **Acumulado capítulos 02–22:** **32,248 rutas estructurales**. Inventario **1 sandbox** + **21 candidatos `candidate_unwired`** (02–22) + **2 editoriales** (23–24). Los lotes NO están servidos al cliente. El título 'PASS estructural' no autoriza declarar 32,248 tests Node PASS.
+- `tests/detroid-integration-contracts.test.mjs` se actualizó para exigir los siete lotes, **32,248 rutas nativas esperadas** y conservar el guard de `server.ts`. La suite **NO SE EJECUTÓ**: la auditoría estructural no sustituye `replay`.
+- `scripts/detroid-integration-qa.mjs` incluye ahora **44 archivos de pruebas** únicos. El árbol GitHub en `63fcc36d...` demostró **44/44 rutas existentes y 0 duplicados**, más las 21 rutas de archivo de escenario presentes. Se verificaron importaciones relativas de ocho módulos clave sin destinos inexistentes. Estos son controles de metadatos/estructura, NO ejecución TypeScript/Node/Next.
+- **BLOCKED**: no existe checkout materializado en el contenedor de esta ejecución. Node 22.16.0 disponible, pero `git ls-remote https://github.com/Garciloga/codezero.git HEAD` falla con `Could not resolve host: github.com`. No atribuir PASS a los 44 tests ni a `npm run typecheck`, `npm run build`, CI, Android, Playwright o QA remota. El paquete declara los scripts `typecheck` y `build`; el runner sólo podrá usarlos cuando haya checkout completo y dependencias locales.
+
+### Pendientes para certificación y decisión de producto
+
+1. **P0**: ejecutar el runner en rama 06 con SHA registrado y `--full`; revisar suites 44, resolver FAIL y revisar fugas de privacidad, integridad de snapshots y efectos por todas las rutas.
+2. **P0**: probar SQL/RLS con 4 usuarios QA, lecturas/forks concurrentes de equipo y editor, autorizaciones y revocaciones con snapshots coherentes. Los contratos puramente en memoria no acreditan estos controles.
+3. **P0**: diseñar adaptador de lectura autenticada que genere `RenderLease` **server-side** desde sesión confiable. No aceptar lease ni `ExperienceCandidates` desde el request ni usar cachés entre usuarios.
+4. **P0 privacidad**: `corporateAnalyticsProjection` entrega tasas mensuales redondeadas/suprimidas; `EnterpriseAggregateSnapshot` exige métricas de participación y cobertura con otro contrato. **No se deben mapear automáticamente** como porcentajes inventados o identidades de equipos; falta una proyección de servidor explícita, verificación de presupuesto de consultas y supresión complementaria a nivel de base.
+5. **P1**: ejecutar Playwright a11y/responsive (PC/Android), revisar ES y traducciones faltantes, completar capítulos 23/24 en su frente y revisión narrativa humana.
+
+**Detroid global:** avance base **27%** de referencia, sin incremento certificado; alcance ampliado **N/D**. **No fusionar ni desplegar**, no tocar Stripe, Supabase remoto, `detroid`, `main` o PR #262. La rama 06 es sólo una candidata no activada.
+
+
 ## Sexto bloque — reconciliación del lote 05, Academia D→E y evaluación corporativa
 
 **Corte fuente al iniciar:**
