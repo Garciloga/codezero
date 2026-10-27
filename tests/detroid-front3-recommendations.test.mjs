@@ -7,6 +7,7 @@ const scope={subjectUserId:'alice',organizationId:'org-1',canRecommend:true};
 const rows=[
  ['communication','incomplete'],['diagnosis','sufficient'],['planning','no_evidence'],
  ['data','pending_review'],['technical','sufficient'],
+ ...['prioritization','documentation','deescalation','negotiation','collaboration'].map(key=>[key,'no_evidence']),
 ].map(([key,state])=>({
  key, state, validatedLevel:state==='sufficient'?3:null,
  independentCaseCount:state==='sufficient'?3:0,
@@ -261,5 +262,17 @@ test('D: insufficient evidence cannot manufacture a measured-gap boolean',()=>{
  const altered=coverage.competencies.map(row=>row.key==='planning'
    ?{...row,belowTargetOnReviewedEvidence:false}:row);
  assert.throws(()=>recommend({coverage:{...coverage,competencies:altered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+
+test('D: partial canonical matrices fail closed rather than silently omitting skills',()=>{
+ const partial=coverage.competencies.slice(0,5);
+ assert.equal(coverage.competencies.length,10);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:partial}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: ten-row coverage with missing canonical key and a duplicate cannot pass',()=>{
+ const broken=[...coverage.competencies.slice(0,9),coverage.competencies[0]];
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:broken}}),
   /INVALID_COVERAGE_SNAPSHOT/);
 });
