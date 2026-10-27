@@ -340,3 +340,43 @@ El adaptador de repositorio debe entregar registros **JSON propios enumerables, 
 Para integración, ejecutar las pruebas existentes del comparador, autorizar ambos intentos, conservar el contrato de privacidad de texto libre y probar con una transacción real una actualización concurrente después de la última comprobación. Conciliar solo en rama del Frente 6, sin tocar directamente el borrador central.
 
 **Resultado: candidato técnico mejorado; no certificado ni desplegado. Porcentaje base Detroid 27% conservado; alcance ampliado N/D.**
+
+
+## Bloque 9 — cierre de autorización estricta y última política (2026-10-27)
+
+**Alcance confirmado:** rama única `feat/detroid-chat-01-motor`, PR maestro #262 `detroid` DRAFT sin ediciones, sin merge, despliegue, SQL, producción ni Stripe. Base de referencia `fd8be3ca651be71040e143ce688a525cc404cf45`.
+
+### Riesgos detectados
+
+La versión previa de `savedComparisonService` comprobaba `!permission.read` y `!await deps.allowSavedComparison(...)`, lo cual podía aceptar **valores truthy distintos del booleano `true`** devueltos por un adaptador defectuoso (p. ej., `"yes"`, `1`, `{}`). Además, la última llamada asíncrona a `allowSavedComparison` podía mutar objetos `Attempt` reutilizados **después** de la última comparación de huellas, dejando la proyección con datos distintos de los autorizados.
+
+### Solución
+
+- **Modificado** `lib/detroid/saved-comparison-service.ts`: los accesos a ambos intentos exigen `permission?.read===true` en ambas lecturas, y ambas evaluaciones de política requieren resultado estrictamente `true`.
+- Tras la segunda consulta de política, antes de la proyección síncrona, se verifica que el actor siga activo y posea ambos intentos. Se coteja **de nuevo** cada `comparisonSnapshot` contra su cadena original capturada antes de la primera política; cualquier mutación de historial o revisión provoca `REVISION_CONFLICT`.
+- Se mantienen versiones, propiedad personal, autorización individual para ambos registros y política deny-by-default. No se cambia el formato de `ComparisonPresentation`.
+- **Nuevo** `tests/detroid-comparison-policy-hardening.test.mjs`: 9 pruebas para autorización correcta, respuestas no booleanas, mutaciones en la política final, cambio de titular/revisión, revocación del actor y 20 comparaciones read-only concurrentes.
+
+### Commits y fuentes verificadas
+
+1. `455196b5e17c689f2ed9aa39834aba18cf73a4a4` — autorización estricta y revalidación post-política.
+2. `671fc60adc8aed971575b6bf14463e5fb4c6afdd` — 9 casos de regresión.
+
+Hashes de GitHub iguales a archivos del arnés realmente ejecutados:
+- Servicio actualizado: `15db4f9ba5e745a5efeb8e73e2508b278d3e4126`.
+- Test nuevo: `c58b6ac29f0a8df19b5217f06507f1393071bb38`.
+- Fuente original de `comparison-snapshot.ts`: `8b69ce91897357b293ec1f2bbef2f9e67969b358`.
+- Prueba original de huellas: `f77d8f626706bd5e9e19cafa1efae9ddaeb1edbf`.
+- Prueba de descriptores: `901721585561d4757ee6a34dd707bed70791b9f5`.
+
+### QA ejecutada — límites estrictos
+
+- **PASS 9/9**: nuevo test del servicio en `/mnt/data/detroid9`. Primera ejecución había fallado por un error de test: se generaron registros con ID `a/b` mientras se consultaban `left/right`. Se corrigió el **fixture** (no el motor) y se repitió.
+- **PASS 29/29**: comando `node --experimental-strip-types --test tests/detroid-*.test.mjs` en esa misma carpeta local, integrando las 9 nuevas con las **12 pruebas originales** recuperadas desde GitHub para las huellas y **8 de descriptores**, con módulos ejecutados cotejados por hashes Git.
+- **PASS focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/saved-comparison-service.ts` en `/mnt/data/detroid9`.
+- **Advertencia crítica de alcance**: el arnés usa el `saved-comparison-service.ts` **real y exacto**, y el `comparison-snapshot.ts` **real y exacto**. `attempt-service.ts` se limita a declaraciones locales de tipos y `saved-comparison.ts` se sustituye por una proyección sencilla **solo para las 9 pruebas de autorización**. Por tanto, las 29 PASS **NO** validan el motor real de comparación ni el servicio con la base/ORM. La validación del comparador contra fuentes reales sigue pendiente.
+- **NOT RUN**: suite completa (30+ tests Detroid), `npm test` global, `npm run typecheck` integral, `npm run build`, CI, API Next.js, PostgreSQL con RLS y transacciones, pruebas PC/Android.
+
+### Pendientes y entrega a integración
+
+El adaptador real debe devolver booleans explícitos en `deps.access.read` y `deps.allowSavedComparison`. Toda lectura de `Attempt` debe ser JSON plano; la huella solo detecta cambios **entre las lecturas verificadas**, no resuelve carreras después de la última comprobación ni es una transacción. El Frente 6 deberá incorporar snapshot transaccional, sesión y RLS verificadas, y ejecutar el comparador real con la suite completa. No se fusionó ni desplegó nada. **Preparación:** revisión/integración técnica pendiente de QA integral. **Detroid base 27% conservado, alcance ampliado N/D.**
