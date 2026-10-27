@@ -50,3 +50,12 @@ test('client outline is independent of candidate scenario and editorial payloads
   assert.ok(!json.includes('"'+sensitive+'"'));
  }
 });
+
+test('public catalog and each chapter card are frozen against accidental runtime release',()=>{
+ assert.equal(Object.isFrozen(DETROID_PUBLIC_CHAPTER_CATALOG),true);
+ for(const card of DETROID_PUBLIC_CHAPTER_CATALOG)assert.equal(Object.isFrozen(card),true);
+ assert.throws(()=>{DETROID_PUBLIC_CHAPTER_CATALOG[1].availability='sandbox';},TypeError);
+ assert.throws(()=>{DETROID_PUBLIC_CHAPTER_CATALOG.push({chapterNumber:25});},TypeError);
+ assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG.length,24);
+ assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG[1].availability,'unreleased');
+});
