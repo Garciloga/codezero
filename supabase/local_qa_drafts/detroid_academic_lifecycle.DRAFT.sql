@@ -5,7 +5,7 @@ create function public.read_detroid_academic_lifecycle(p_actor uuid,p_attempt te
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare source codezero_private.detroid_attempts%rowtype;
  link codezero_private.detroid_academic_submissions%rowtype;
- reviews bigint; linked boolean; latest jsonb;
+ reviews bigint; linked boolean; latest jsonb; supersedes uuid;
 begin
  perform 1 from public.profiles where id=p_actor and status='active' for share;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
@@ -28,6 +28,22 @@ begin
   (jsonb_agg(jsonb_build_object('id',h.id,'reviewedAt',to_char(h.observed_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
    'reevaluationOf',h.reevaluation_of,'rubricVersion',h.rubric_version) order by h.observed_at desc,h.id desc)->0)
  into reviews,linked,latest from history h;
+ -- Optional additive ledger: older QA installations remain readable without it.
+ -- Never reinterpret reassessment links as proof of a newer review request.
+ if to_regclass('codezero_private.detroid_review_requests') is not null then
+  select linked or exists(
+   select 1 from codezero_private.detroid_review_requests r
+   join public.learning_evidence_history cur on cur.id=r.review_id
+   join public.learning_evidence_history prior on prior.id=r.expected_review_id
+   where r.submission_id=link.submission_id and cur.submission_id=link.submission_id and prior.submission_id=link.submission_id
+    and cur.user_id=p_actor and prior.user_id=p_actor and cur.organization_id is null and prior.organization_id is null
+    and cur.activity_key=link.activity_key and prior.activity_key=link.activity_key
+    and cur.review_source in ('admin','manager') and prior.review_source in ('admin','manager')
+  ) into linked;
+  select r.expected_review_id into supersedes from codezero_private.detroid_review_requests r
+   where r.submission_id=link.submission_id and r.review_id=(latest->>'id')::uuid;
+  if latest is not null then latest=latest||jsonb_build_object('supersedesReviewId',supersedes);end if;
+ end if;
  -- Legacy review RPC validates p_expected but does not persist it as a parent
  -- link. Multiple rows without that link cannot certify correction provenance.
  return jsonb_build_object('attemptId',source.id,'revision',source.revision,'submissionId',link.submission_id,'sourceRevision',link.source_revision,

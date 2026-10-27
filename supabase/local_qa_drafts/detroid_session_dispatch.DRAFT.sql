@@ -48,6 +48,9 @@ begin
   return public.read_detroid_case_feedback(p_actor,p_args->>'p_attempt',(p_args->>'p_before_at')::timestamptz,(p_args->>'p_before_id')::uuid);
  when 'read_detroid_academic_lifecycle' then
   return public.read_detroid_academic_lifecycle(p_actor,p_args->>'p_attempt');
+ when 'review_detroid_case_evidence' then
+  return public.review_detroid_case_evidence(p_actor,(p_args->>'p_request')::uuid,(p_args->>'p_submission')::uuid,(p_args->>'p_expected')::uuid,
+   p_args->'p_scores',p_args->>'p_feedback',array(select jsonb_array_elements_text(p_args->'p_errors')),p_args->>'p_assistance');
  when 'read_detroid_comparison_pair' then
   -- One snapshot, deterministic row lock order. No metrics accepted from caller.
   select jsonb_agg(jsonb_build_object('id',a.id,'ownerId',a.owner_id,'organizationId',null,

@@ -3,7 +3,7 @@
 Fecha: 2026-10-26 UTC. Rama exclusiva: `work/detroid-262-backend`.
 Cierre del bloque: 2026-10-27 UTC, sin ampliar autorización operativa sobre QA.
 Base de trabajo: PR #262, `fd8be3ca651be71040e143ce688a525cc404cf45`.
-Estado vigente: comparación v1 conectada en backend sandbox y lectores aditivos preparados/probados localmente; instalación QA y certificación Auth pendientes. No apto para activación. El bloque 2 al final actualiza los bloqueadores del bloque 1.
+Estado vigente: comparación v1, lectores aditivos y revisión humana idempotente conectados en backend sandbox y probados localmente; instalación QA y certificación Auth pendientes. No apto para activación. Los bloques posteriores actualizan los bloqueadores históricos del bloque 1.
 
 ## Reconciliación verificada
 
@@ -213,3 +213,62 @@ Resultados finales del bloque 2:
 - PostgreSQL independiente: conserva evidencia del bloque 1; no se repitió en bloque 2. Nuevos lectores SQL probados con PGlite/identidad simulada, no con Auth/JWT/RLS reales. Sin navegador, migración QA, activación ni despliegue.
 
 Avance técnico vigente estimado F2: **65%**. Comparación v1 conectada localmente, lifecycle y lector de procedencia entregados. Permanecen: instalación QA explícitamente autorizada, Auth/JWT/RLS reales, cadena durable/idempotente de correcciones, contrato de acciones F1, controles durables de recomendaciones, laboratorio y permisos corporativos completos. La disponibilidad del comparador ya no depende de una prueba NOT RUN, pero su activación sigue bloqueada por el gate operativo. Sin integración unilateral, merge, despliegue, flags, Stripe o APK.
+
+## Bloque 3 · revisión humana e idempotencia · 27 octubre
+
+### Reconciliación y propiedad
+
+#262 sigue OPEN/DRAFT con HEAD `fd8be3c`; main sigue en `f180d12e`. El conector GitHub observa F1 `6de0e3cce05849a9d6511e3bab4f4b0cf5df78f2`, F3 `51e0453e59f7dc2a5d42658c2800c6097f0c0995` y F4 `b4fea7a8edf61ed17ebc6fd08de505677afa09d7`. F1 amplía campañas/efectos heredados; F4 amplía laboratorio/transferibilidad. Se leyeron sus handoffs sin integrar sus archivos ni cambiar sus estimaciones. F1 advierte que los capítulos con estado heredado NO son intentos aislados comparables con v1; F2 mantiene su política de comparación limitada al capítulo v1.
+
+`git fetch` dejó de disponer de autenticación en shell (no pudo leer usuario). Se mantiene la lectura/publicación mediante el conector GitHub autorizado, sin buscar ni imprimir credenciales. Esto no modifica el estado de CI ni justifica cambios de workflows.
+
+QA, consulta de catálogo únicamente: existen `learning_project_review_votes`, `detroid_attempts` y `detroid_academic_submissions`; no existe ledger equivalente de solicitudes de revisión directa Detroid. Los votos de proyectos tienen otro contrato/alcance y no se duplican ni reemplazan. La nueva tabla privada se justifica exclusivamente por idempotencia y trazabilidad de las revisiones directas personales. Ningún objeto remoto se creó o modificó.
+
+### Extensión transaccional de revisión
+
+`detroid_human_review.DRAFT.sql` prepara `codezero_private.detroid_review_requests`: request UUID, actor, entrega, revisión anterior, resultado, hash SHA-256 del comando y fecha. RLS habilitada; sin políticas ni grants cliente; service_role recibe SELECT/INSERT, sin UPDATE/DELETE. No se duplica feedback, puntuaciones, borrador, nombres ni credenciales en el ledger. Son referencias privadas mínimas para demostrar quién emitió qué transición y recuperar su recibo.
+
+`review_detroid_case_evidence` delega la calificación y escritura canónica en la RPC **existente** `review_training_practice`. No hay motor de evaluación nuevo, modificación de rúbrica ni asignación de nivel. Limita su alcance a entregas personales Detroid enlazadas, sin flujo de proyecto. Reautoriza admin/owner y titular activo antes de consultar un recibo idempotente, impide autoevaluación y usa la sesión concreta del dispatcher. Supervisor/manager corporativos conservan su flujo académico existente; este bloque no les concede acceso a prácticas personales.
+
+La transacción bloquea la entrega, serializa la request, verifica cuerpo/actor/entrega/revisión esperada y escribe revisión+ledger juntos. Misma request y mismo cuerpo devuelven el mismo reviewId, incluso después de correcciones posteriores; mismo request con cuerpo distinto produce REQUEST_CONFLICT. Otra request con una cabeza obsoleta produce REVIEW_CONFLICT. Si falla la inserción del ledger se revierte también la revisión, sin evidencia huérfana. Revocación de sesión, retirada de rol o desactivación de titular deniegan los reintentos antes de exponer el recibo.
+
+### Historial y empate temporal
+
+Se conserva el significado de `reevaluation_of` como referencia académica de reevaluación; **no se sobrescriben registros previos** para simular una cadena de correcciones. El predecessor explícito nuevo se guarda como `expected_review_id` en el ledger.
+
+Un trigger invocador, acotado a NUEVAS revisiones humanas personales con enlace Detroid real, asigna `observed_at = greatest(clock_timestamp(), último observed_at + 1 microsegundo)` bajo bloqueo de entrega. Así, varias revisiones dentro de una misma transacción no comparten el `now()` inicial ni dependen del orden aleatorio de UUID para determinar la vigente. No cambia marcas históricas ni eventos de otros módulos. El orden de bloqueo coincide con la revisión académica (entrega antes de insertar historial).
+
+El lifecycle detecta el ledger si está instalado; valida que revisión y predecessor pertenecen a la misma entrega/persona/actividad/contexto antes de marcar `correction:'recorded'`. Añade opcionalmente `latestReview.supersedesReviewId`. Sin ledger o para correcciones históricas no enlazadas conserva `unknown`; no inventa procedencia ni reinterpreta `reevaluationOf`. El contrato conserva `validation:'canonical_read_required'`.
+
+### Integración compatible con el formulario existente
+
+Se ajusta únicamente el backend de `app/api/role-training/review/route.ts`, como parte de la propiedad de integración de revisión humana de F2. El formulario, destino, campos, revisión humana y ruta académica existentes se conservan; no se crea otra pantalla ni endpoint. Solo las entregas personales de la actividad Detroid, con su gate sandbox activo, se dirigen al nuevo servicio. No hay fallback a la RPC sin sesión si falla el dispatcher o la instalación.
+
+Los formularios directos antiguos no tienen requestId. Para mantener compatibilidad, el servidor deriva un UUID estable de versión de protocolo+actor verificado+entrega+revisión esperada; esto identifica una transición CAS. El cliente también puede aportar `request_id` explícito. Duplicados, puntuaciones no canónicas, campos de actor/tenant, cuerpo malformado y valores no previstos se rechazan. Un envío perdido se repite con el mismo formulario sin crear otra revisión; cambiar su cuerpo tras confirmar produce conflicto.
+
+Tras éxito se mantiene la redirección al contexto personal con no-store y Vary privado. El productor de avisos existente conserva su clave de deduplicación y no se añaden productores ni canales; en las pruebas está sustituido por un mock, sin envíos reales. La ruta de otras actividades académicas permanece en su RPC original, verificada mediante regresión HTTP.
+
+### Contratos y dependencias para consolidación
+
+- F3: no necesita cambiar el formulario. Puede mantener el cuerpo exacto al reintentar; 409 exige recuperar la revisión vigente antes de una corrección nueva. Nunca tratar 503 como ausencia de revisión: la escritura pudo confirmarse y el recibo debe recuperarse con la misma request.
+- F4: `supersedesReviewId` es procedencia de corrección, no una reevaluación de desempeño ni una concesión de nivel. Sus lectores canónicos siguen siendo autoridad. No se cambian sus vistas ni fórmulas.
+- Instalación autorizada futura: comprobar catálogo/ACL/definiciones actuales; preparar ledger/RPC/trigger de revisión; lector lifecycle actualizado; dispatcher actualizado. Los DRAFT no son instaladores reejecutables. No ejecutar migraciones históricas existentes ni habilitar el gate antes de conciliar todos los prerrequisitos.
+- Los escritores legacy que no pasen por el ledger todavía pueden producir historial sin predecessor explícito. La ruta Detroid sandbox aquí conectada ya no hace ese bypass; no se declara migrado todo escritor académico de otros módulos ni producción.
+
+### Pruebas del bloque 3
+
+Pruebas nuevas: decoder cerrado y clave legacy por actor/cabeza; primer envío/corrección/reintento después de correcciones; cuerpo cambiado; revisión obsoleta; tres revisiones en una transacción con tiempos estrictamente crecientes; carreras CAS; retirada de rol, logout, autoevaluación y denegación ACL; rollback al fallar ledger; POST académico antiguo sin requestId; privacidad y regresión de otras actividades. No se silencian fallos ni se confunde el ledger con validación de competencias.
+
+Prueba PostgreSQL 17 con **conexiones independientes** y migración académica original completa: observó `pg_stat_activity.wait_event_type='Lock'` en dos revisiones competidoras y en revocación de sesión; exactamente una cabeza se confirma, reintentos recuperan el mismo reviewId y la segunda sesión válida puede recuperar el recibo cuando la primera ya está revocada. PASS (1 caso). Auth son tablas fixture: no certifica JWT/Auth/RLS Supabase remoto.
+
+Reproducción independiente: contenedor local VACÍO `detroid-f2-*`, sin red/puertos/volúmenes persistentes; `DETROID_F2_REVIEW_POSTGRES_CONTAINER=<nombre> node --test --test-isolation=none tests/detroid-f2-review-postgres.test.mjs`. Usa `tests/helpers/detroid-f2-review-foundation.sql` y la migración académica existente sin modificar. No apuntar a una base compartida ni reutilizar un contenedor ya inicializado. Eliminarlo con su volumen al acabar.
+
+Resultados finales del bloque 3:
+
+- `node --test --test-isolation=none --test-reporter=tap tests/detroid-*.test.mjs tests/notification-email-pipeline.test.mjs`: **164 PASS, 0 FAIL, 2 SKIP**, 166 casos descubiertos. Los dos omitidos son PostgreSQL independiente optativo.
+- La prueba optativa nueva de revisión PostgreSQL se ejecutó por separado: **1 PASS**, con bloqueo observado y migración académica original. La prueba independiente antigua de intentos conserva su evidencia del bloque 1; no se repitió aquí.
+- `npm run typecheck`: PASS.
+- `GARCILOGA_BUILD_CPUS=2 npm run build`: PASS; TypeScript y **225/225** páginas estáticas.
+- `git diff --check`: PASS. Sin npm test global, navegador ni Auth/JWT/RLS remoto. No se modificaron workflows.
+
+Estimación técnica vigente F2: **70%**. La cadena de correcciones nuevas y sus reintentos quedan implementados localmente. Pendientes: aprobación operativa e instalación QA, Auth/JWT/RLS reales, permisos y publicación corporativa completos, persistencia versionada de acciones/campañas F1, controles durables de recomendaciones y consolidación conjunta. Los datos históricos sin vínculo siguen sin certificarse. Sin merge, despliegue, flags, SQL remoto, Stripe ni APK.

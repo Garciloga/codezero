@@ -10,11 +10,22 @@ import {FIRST_CHAPTER} from './campaign';
 import {FIRST_CHAPTER_EVIDENCE_MAPPING} from './evidence-mapping';
 import {roleTrainingEnabled} from '../role-training-policy';
 import {detroidSessionIdentity,sessionBoundDetroidClient} from './session-client';
+import {supabaseDetroidHumanReview} from './human-review';
 import {supabaseAcademicEvidence,supabaseAcademicEvidenceReader,supabaseAcademicFeedbackReader,supabaseAcademicLifecycleReader} from './supabase-academic-evidence';
 
 /** Initial API is sandbox-only until corporate policy and release are reconciled. */
 export function detroidEnabled(env:Record<string,string|undefined>=process.env){
  return env.CODEZERO_DETROID==='1'&&workspaceSandboxEnabled(env);
+}
+/** Existing academic review UI; personal Detroid reviewers are live admins only. */
+export async function detroidReviewerSession(){
+ if(!detroidEnabled()||!roleTrainingEnabled())return null;
+ const session=await workspaceUser();if(!session)return null;
+ if(!['owner','admin'].includes(session.profile.role))throw Error('FORBIDDEN');
+ const {data:verified,error}=await session.supabase.auth.getClaims();if(error||!verified)return null;
+ const identity=detroidSessionIdentity(session.user.id,verified.claims);
+ const client=sessionBoundDetroidClient(createAdminSupabase(),identity);
+ return {actor:{id:session.user.id,active:true},review:supabaseDetroidHumanReview(client,session.user.id)};
 }
 export async function personalDetroidSession(){
  if(!detroidEnabled())return null;
