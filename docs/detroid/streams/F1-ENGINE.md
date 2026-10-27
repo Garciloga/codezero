@@ -1,6 +1,6 @@
 # Frente 1 · motor y simulaciones Detroid
 
-Último bloque: **27 octubre 2026 · auditoría por particiones con frontera agotada**, detallado al final. Los cortes 35%/40% de los bloques anteriores son históricos; la estimación propia actual es **45%**, sin modificar el avance global del PR.
+Último bloque: **27 octubre 2026 · paquete candidato de revisión editorial**, detallado al final. Los cortes anteriores conservan su evidencia; la estimación propia se mantiene en **45%** porque preparar materiales no equivale a realizar la calibración profesional. No se modifica el avance global del PR.
 
 Corte inicial: 26 octubre 2026. Repositorio: Garciloga/codezero. PR de referencia: [#262](https://github.com/Garciloga/codezero/pull/262), OPEN/DRAFT al iniciar. HEAD inspeccionado mediante GitHub y `git fetch origin pull/262/head`: `fd8be3ca651be71040e143ce688a525cc404cf45`, igual al corte solicitado. Rama exclusiva creada desde ese HEAD: `work/detroid-262-engine`. El 27 de octubre `git ls-remote` volvió a confirmar ese mismo HEAD remoto de detroid y `fa68d7e7378ee688a58cc0b1f813828888665de4` como corte F1 previo. No se incorporó main ni se modificó la rama detroid.
 
@@ -263,3 +263,85 @@ Auditoría por particiones y alcanzabilidad de consultas/decisiones de la refere
 Estimación orientativa propia: **45%** frente al 40% anterior. El incremento corresponde a cerrar la exploración mecánica de la referencia con un mecanismo acotado y reproducible, no a contenido publicado o niveles concedidos. No cambia la estimación global del PR.
 
 Bloqueador real para validar profesionalmente y ampliar contenido: pilotaje editorial y calibración de criterios/dificultad. Frente 2 conserva la responsabilidad de persistencia, autorización y presentación. Siguiente tarea no duplicada: preparar un paquete de revisión editorial con alternativas defendibles y discrepancias registrables, antes de publicar variantes o completar el segundo capítulo.
+
+## Bloque 5 · paquete de revisión editorial, 27 octubre 2026
+
+Base: `f90b9e942be9c4a3daf73eeab4fb532f20f53011`, misma rama exclusiva. Se volvió a comprobar #262 OPEN/DRAFT, HEAD `fd8be3ca651be71040e143ce688a525cc404cf45` y rama F1 idéntica a esa base de trabajo. No se mezclaron cambios de otros frentes.
+
+### Entrega y material preparado
+
+Se preparan materiales sintéticos para que profesionales puedan revisar la referencia. No hay juicios reales registrados, revisión humana efectuada, árbitro automático ni declaración de calibración.
+
+- Nuevo `lib/detroid/f1-reference-editorial.ts`: referenceEditorialPacket genera un paquete versionado para cada variante ya existente. Cada paquete contiene 20 muestras sintéticas y cinco preguntas de revisión. Son dos representaciones de la misma familia de caso, no 40 casos independientes ni capítulos adicionales.
+- Las muestras recorren intentos terminados por replayF1, conservan las consultas y designan una única decisión/criterio objetivo. El contexto de otras decisiones es sintético y no se evalúa como trabajo profesional.
+- Cobertura: ocho criterios de la rúbrica candidata. Tres propuestas económicas potencialmente defendibles (precio condicionado a valor, menor alcance y concesión sujeta a autorización); dos formas de presentar forecast (categorías y rango condicionado).
+- Hay contrastes de la misma opción con justificaciones distintas en propuesta y forecast. Así se puede discutir si la rúbrica evalúa hechos, inferencias, incertidumbre y comprobación, en lugar de premiar el identificador de la opción elegida.
+- La muestra de recuperación sigue una promesa previa real dentro de su replay y su impacto observado; no fabrica éxito por elegir recuperar. La de mantener el plan utiliza la ruta investigada y exige explicar el umbral de cambio. No se comparan como si tuvieran idénticas premisas.
+- Cada muestra incluye una posición editorial candidata y una nota para desafiarla. No son respuestas correctas, criterios humanos ya aprobados o juicios que el comparador deba reproducir. No se asignan puntajes ni niveles.
+
+| Criterio | Contrastes preparados |
+| --- | --- |
+| scope | Investigar, escalar con propósito y prometer sin respaldo como contraste crítico. |
+| value | Entrevista refutable y sesión acotada como prueba diagnóstica. |
+| stakeholders | Acordar alcance o solicitar revisión de una concesión sin confundirla con autorización. |
+| commercial-timing | Compromiso condicionado frente a expansión aún sin valor/presupuesto demostrados. |
+| recovery | Corregir una promesa original frente a mantener provisionalmente un plan investigado. |
+| proposal | Tres alternativas económicas y un contraste de la misma opción con inferencia de autoridad no sustentada. |
+| forecast-evidence | Categorías o rango condicionado; contraste que confunde confianza con compra confirmada. |
+| learning | Comprobar valor pendiente o reducir compromiso con un nuevo checkpoint, sin declarar verificación ya realizada. |
+
+### Validación y comparación de juicios
+
+Nuevo `lib/detroid/f1-editorial-validation.ts`:
+
+- validateF1EditorialPacket comprueba identidad/versionado, límites, intentos terminados y correspondencia real entre muestra, secuencia objetivo y criterio. Permite un paquete parcial, pero su cobertura muestra los criterios ausentes; no lo convierte en paquete completo por validarlo.
+- blindF1EditorialSample presenta contexto, información consultada, fuentes consultables, opciones disponibles, métricas/recursos anteriores y decisiones ya observadas antes del objetivo. La historia previa permite revisar una recuperación sin mostrar resultados posteriores a ella.
+- Esta proyección excluye la posición candidata, notas editoriales de la muestra, resultados futuros, confianza declarada numérica, ayuda y requestId. Conserva íntegro el razonamiento escrito, incluso si el propio texto menciona confianza: no se reescribe para inducir otro juicio. Es una vista para revisión editorial, no la interfaz del participante.
+- compareF1EditorialJudgments utiliza reviewF1 para validar juicios y cadenas de correcciones de cada par muestra/revisor. No implementa otro registro académico. El mismo requestId se puede reintentar; cambiarlo exige una corrección explícita que apunte al juicio vigente del mismo revisor.
+- Los juicios llevan packetId y packetVersion. Se rechazan mezclas de paquetes/versiones, muestras inexistentes y correcciones que intentan sustituir el juicio de otra persona.
+- La comparación distingue awaiting_reviews, agreement y disagreement. agreementBasis=outcome_label_only: coincidir en una etiqueta no demuestra coincidir en el razonamiento, acertar o validar la rúbrica. Se conservan comentarios e historia para revisar esas diferencias.
+- Los recuentos muestran muestras con al menos dos identidades de revisor, coincidencias, discrepancias, pendientes y denominador total. No se calcula un ganador, un nivel de competencia, una probabilidad de aptitud ni una exactitud contra las notas candidatas.
+- Incluso con unanimidad completa, publicationReady=false, calibrationStatus=pending_professional_validation, grantsValidatedCompetency=false y grantsIndependentEvidence=false. La unanimidad de fixtures de prueba no acredita una revisión profesional real.
+- Límites: 48 muestras por paquete, 20 preguntas, 16 identidades de revisor y 1.024 entradas de juicio/corrección; textos de hasta 4.000 caracteres. No hay IO, timestamps inventados, endpoints o escritura de evidencias.
+
+### Contratos para el Frente 2 y protocolo propuesto
+
+| Contrato | Uso previsto |
+| --- | --- |
+| F1EditorialPacket, F1EditorialSample, referenceEditorialPacket | Registro editorial interno e inmutable por packetVersion, ligado a escenario/rúbrica/dificultad. Nunca presentarlo como intento de un participante o contenido jugable adicional. |
+| F1BlindEditorialSample, blindF1EditorialSample | Lectura por revisor autorizado antes de consultar propuestas de autores o resultados futuros. No enviar el paquete completo junto con la muestra ciega. |
+| F1EditorialJudgment | Juicio por muestra e identidad estable del revisor, con versión del paquete y corrección explícita. La identidad debe derivarse del servicio; recibir dos IDs no prueba por sí solo independencia entre personas. |
+| F1EditorialComparison, compareF1EditorialJudgments | Mostrar cobertura, recuentos con denominador, discrepancias e historia. Reconciliar con la infraestructura editorial/académica existente antes de persistir; no crear un segundo expediente de calificaciones. |
+
+Protocolo propuesto, todavía no ejecutado:
+
+1. Profesionales autorizados revisan las muestras por criterio usando la proyección ciega y registran su razonamiento sin ver la posición editorial candidata.
+2. Se contrastan juicios y comentarios, distinguiendo insuficiencia de evidencia de un problema de criterio. Se revisan los casos de igual etiqueta con explicaciones contradictorias, no solo las discrepancias de etiquetas.
+3. Se documentan ambigüedades de rúbrica, información o alternativas y la evidencia necesaria para resolverlas. Las correcciones conservan los juicios originales y su procedencia.
+4. Si cambia el material de evaluación, se publica una nueva versión editorial por el flujo autorizado; no se modifica retroactivamente el significado de intentos o revisiones anteriores.
+5. El pilotaje observa comprensión, duración y efecto real de las restricciones. La diferencia de recursos entre v2/v3 sigue sin ser una dificultad profesional calibrada por el hecho de tener otro nombre o conteo técnico.
+
+Este bloque no contacta revisores, envía mensajes, publica paquetes aprobados en producto, crea tablas ni cambia permisos. La autorización, política editorial, procedencia real del revisor, fechas, persistencia y presentación permanecen en el Frente 2. Las muestras candidatas no sustituyen el pilotaje del primer caso antes de ampliar capítulos.
+
+### Archivos, QA y alcance
+
+Archivos nuevos: `lib/detroid/f1-editorial-validation.ts`, `lib/detroid/f1-reference-editorial.ts` y `tests/detroid-retrospective-editorial.test.mjs`. Se actualiza exclusivamente este documento en docs; se conservan sin cambios los escenarios v1/v2/v3 y los módulos/firmas compartidos anteriores.
+
+Las diez pruebas nuevas cubren las dos variantes, cobertura de criterios, opciones defendibles candidatas, contraste de razonamiento para la misma opción, aislamiento temporal de la muestra ciega, recuperación con causa, acuerdo/discrepancia, reintentos/correcciones, mezcla de versiones, límites y ausencia de certificación incluso con unanimidad sintética.
+
+| Comando | Resultado real |
+| --- | --- |
+| `node --test --test-isolation=none tests/detroid-retrospective-editorial.test.mjs` | **10/10 PASS** durante el desarrollo; las diez también se ejecutan en las suites finales. |
+| `node --test --test-isolation=none tests/detroid-engine.test.mjs tests/detroid-engine-f1.test.mjs tests/detroid-engine-campaign.test.mjs tests/detroid-engine-audit-reference.test.mjs tests/detroid-progress.test.mjs tests/detroid-retrospective.test.mjs tests/detroid-retrospective-editorial.test.mjs tests/detroid-practice-actions.test.mjs tests/detroid-saved-comparison.test.mjs` | **79/79 PASS** focales. |
+| `node --test --test-isolation=none tests/detroid-*.test.mjs tests/competency-matrix.test.mjs tests/training-plans.test.mjs tests/enfoque-experience.test.mjs tests/f6-mobile-shell.test.mjs` | **202/202 PASS** regresión ampliada. |
+| `npm run typecheck` | **PASS**. |
+| `npm run build` | **PASS**, prebuild, compilación, TypeScript y 225/225 páginas estáticas. |
+| `git diff --check` | **PASS**. |
+
+Los 79 están incluidos en los 202. Los resultados de los bloques anteriores conservan su corte. Logs locales: `/tmp/detroid-f1-editorial-*.log`. Las pruebas con juicios sintéticos validan el transporte y la lógica pura; no cuentan como revisores profesionales ni resultados de calibración. No se ejecutó npm test global ni QA nueva de navegador/Auth/RLS remoto.
+
+Material de revisión y validadores puros: **IMPLEMENTADO**. Calibración profesional, diferenciación de dificultad y pilotaje: **PENDIENTES / NOT RUN**. No hay un revisor humano nuevo ni una revisión real por haber ejecutado pruebas.
+
+Estimación orientativa propia: se conserva **45%**. El paquete elimina preparación técnica pendiente, pero no se añade avance por una calibración aún no realizada ni por contenido no publicado. Los 23 capítulos restantes siguen pendientes.
+
+Bloqueador real para avanzar en validación profesional: revisión y pilotaje con profesionales; para producto, integración autorizada del Frente 2. Siguiente tarea no duplicada: obtener esa revisión y convertir sus observaciones en una revisión editorial versionada, sin declarar de antemano el resultado ni multiplicar capítulos todavía.
