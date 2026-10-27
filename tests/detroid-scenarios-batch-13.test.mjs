@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {ROLE_WORKFLOWS} from '../lib/career-role-workflows.ts';
+import {COMPETENCIES} from '../lib/competency-matrix.ts';
+import {
+ DETROID_BATCH_01_EDITORIAL,DETROID_BATCH_02_EDITORIAL,DETROID_BATCH_03_EDITORIAL,
+ DETROID_BATCH_04_EDITORIAL,DETROID_BATCH_05_EDITORIAL,DETROID_BATCH_06_EDITORIAL,
+ DETROID_BATCH_07_EDITORIAL,DETROID_BATCH_08_EDITORIAL
+} from '../lib/detroid/scenarios/editorial.ts';
+import {DETROID_EDITORIAL_ROLE_EXCEPTIONS} from '../lib/detroid/scenarios/editorial-chapters/role-references.ts';
+
+const editorials=[
+ ...DETROID_BATCH_01_EDITORIAL,...DETROID_BATCH_02_EDITORIAL,
+ ...DETROID_BATCH_03_EDITORIAL,...DETROID_BATCH_04_EDITORIAL,
+ ...DETROID_BATCH_05_EDITORIAL,...DETROID_BATCH_06_EDITORIAL,
+ ...DETROID_BATCH_07_EDITORIAL,...DETROID_BATCH_08_EDITORIAL
+];
+const canonicalRoles=new Set(Object.keys(ROLE_WORKFLOWS));
+const canonicalCompetencies=new Set(Object.keys(COMPETENCIES));
+const exceptions=new Map(DETROID_EDITORIAL_ROLE_EXCEPTIONS.map(e=>[e.chapterNumber,e]));
+
+test('role13: all 23 editor dossiers match the ordered chapter inventory',()=>{
+ assert.equal(editorials.length,23);
+ assert.deepEqual(editorials.map(e=>e.chapterNumber),Array.from({length:23},(_,i)=>i+2));
+ assert.equal(new Set(editorials.map(e=>e.chapterNumber)).size,23);
+});
+
+test('role13: each noncanonical role is explicitly marked as editorial persona only',()=>{
+ assert.equal(exceptions.size,DETROID_EDITORIAL_ROLE_EXCEPTIONS.length,'duplicate chapter exception');
+ for(const dossier of editorials){
+  const canonical=canonicalRoles.has(dossier.role.positionKey);
+  const exception=exceptions.get(dossier.chapterNumber);
+  if(canonical)assert.equal(exception,undefined,'remove obsolete exception after catalog approval');
+  else{
+   assert.ok(exception,'unreviewed noncanonical role at chapter '+dossier.chapterNumber);
+   assert.equal(exception.positionKey,dossier.role.positionKey);
+   assert.equal(exception.status,'editorial_persona_only');
+   assert.equal(exception.requiresHumanMapping,true);
+  }
+ }
+});
+
+test('role13: seven named exceptions match the existing roster, not invented entitlements',()=>{
+ assert.deepEqual([...exceptions.keys()].sort((a,b)=>a-b),[16,17,18,19,21,23,24]);
+ const mismatch=DETROID_EDITORIAL_ROLE_EXCEPTIONS.filter(e=>canonicalRoles.has(e.positionKey));
+ assert.deepEqual(mismatch,[],'canonicalized key requires removing the editorial-only exception');
+ for(const e of DETROID_EDITORIAL_ROLE_EXCEPTIONS){
+  assert.ok(e.reason.length>=60);
+  assert.ok(Object.isFrozen(e));
+  assert.ok(!Object.hasOwn(e,'replacementPositionKey'));
+  assert.ok(!Object.hasOwn(e,'autoApproved'));
+ }
+ assert.equal(Object.isFrozen(DETROID_EDITORIAL_ROLE_EXCEPTIONS),true);
+});
+
+test('role13: all competency keys already exist in the canonical competency matrix',()=>{
+ for(const dossier of editorials){
+  assert.ok(dossier.role.competencyKeys.length>=3,'empty competency list at '+dossier.chapterNumber);
+  assert.equal(new Set(dossier.role.competencyKeys).size,dossier.role.competencyKeys.length,'duplicated competency key');
+  for(const key of dossier.role.competencyKeys)assert.ok(canonicalCompetencies.has(key),'unsupported '+key+' at '+dossier.chapterNumber);
+ }
+});
+
+test('role13: unresolved chapter personas never become automatic badges, jobs or certification',()=>{
+ for(const e of DETROID_EDITORIAL_ROLE_EXCEPTIONS){
+  const data=Object.keys(e);
+  assert.deepEqual(data.sort(),['chapterNumber','positionKey','reason','status','requiresHumanMapping'].sort());
+  assert.ok(!data.some(k=>/grant|score|level|certificate|jobFit|promotion|entitlement/i.test(k)));
+ }
+});
+
+test('role13: no editorial persona list is imported into a learner-facing chapter module',()=>{
+ const source=relative=>readFileSync(new URL(relative,import.meta.url),'utf8');
+ for(const relative of ['../lib/detroid/scenarios/index.ts','../lib/detroid/scenarios/public-catalog.ts']){
+  const text=source(relative);
+  assert.doesNotMatch(text,/role-references|EDITORIAL_ROLE_EXCEPTIONS|editorial-chapters/);
+ }
+});
+
+test('role13: noncanonical roles remain explicit blockers for automatic competency links',()=>{
+ for(const dossier of editorials){
+  if(!exceptions.has(dossier.chapterNumber))continue;
+  assert.equal(canonicalRoles.has(dossier.role.positionKey),false);
+  assert.deepEqual(dossier.missingLocales,['en','pt','fr']);
+  assert.equal(dossier.company.fictional,true);
+  assert.ok(dossier.humanReview.questions.length>=4);
+ }
+});
