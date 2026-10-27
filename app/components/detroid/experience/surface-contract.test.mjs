@@ -22,8 +22,8 @@ test('the tree is mounted exclusively with gated, ready personal attempt data',(
   assert.match(source,/journey=\{publicExperience\.journey\}/);
 });
 test('comparison needs a selected pair and exact protected read',()=>{
-  assert.match(source,/lease\.scope\.comparisonPair&&safe\.comparison\.kind!=='empty'/);
-  assert.match(source,/view=\{safe\.comparison\}/);
+  assert.match(source,/lease\.scope\.comparisonPair&&publicComparison\.kind!=='empty'/);
+  assert.match(source,/view=\{publicComparison\}/);
 });
 test('corporate view uses only gated aggregate and cannot mount personal decision tree',()=>{
   const corporateStart=source.indexOf('return <div className={styles.root} lang={locale}>',source.indexOf('if(lease.scope.kind'));
