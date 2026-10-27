@@ -13,7 +13,9 @@ const rows=[
  independentCaseCount:state==='sufficient'?3:0,
  requiredLevel:state==='sufficient'?(key==='diagnosis'?4:3):null,
  belowTargetOnReviewedEvidence:key==='diagnosis'?true:key==='technical'?false:null,
- sourceRefs:key==='diagnosis'?['review-1']:[],
+ sourceRefs:key==='diagnosis'?['review-1','review-2','review-3']
+   :key==='technical'?['technical-1','technical-2','technical-3']
+   :key==='communication'?['communication-1']:[],
 }));
 const coverage={contractVersion:1,context:{kind:'organization',id:'org-1'},readAt:AT,
  competencies:rows,canonicalProfileVersion:1};
@@ -36,7 +38,7 @@ test('D: only a current, published, permitted and startable catalog item is sugg
  assert.deepEqual(result.map(r=>r.activityId),['practice-a']);
  assert.equal(result[0].reasonCodes[0],'reviewed_gap');
  assert.equal(result[0].explanation.documentedGap,true);
- assert.deepEqual(result[0].evidenceRefs,['review-1']);
+ assert.deepEqual(result[0].evidenceRefs,['review-1','review-2','review-3']);
  assert.equal(result[0].provenance.catalogRevision,'catalog-v1');
  assert.equal(result[0].assignsActivity,false);
  assert.equal(result[0].enrollsUser,false);
@@ -274,5 +276,24 @@ test('D: partial canonical matrices fail closed rather than silently omitting sk
 test('D: ten-row coverage with missing canonical key and a duplicate cannot pass',()=>{
  const broken=[...coverage.competencies.slice(0,9),coverage.competencies[0]];
  assert.throws(()=>recommend({coverage:{...coverage,competencies:broken}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+
+test('D: reviewed level cannot claim more independent cases than available sources',()=>{
+ const tampered=coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,sourceRefs:['review-1']}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: duplicated source references cannot create a fabricated reviewed gap',()=>{
+ const tampered=coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,sourceRefs:['review-1','review-1','review-2']}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: incomplete evidence status requires at least one actual canonical source',()=>{
+ const tampered=coverage.competencies.map(row=>row.key==='communication'
+  ?{...row,sourceRefs:[]}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
   /INVALID_COVERAGE_SNAPSHOT/);
 });
