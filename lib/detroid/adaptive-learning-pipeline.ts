@@ -18,7 +18,16 @@ export function planAdaptiveAcademy(
     maxNext?: number;
   },
 ): AdaptiveAcademyPlan {
-  const recommendations = recommendLearningActivities({...input, limit:50});
+  // These are navigation hints, not proof of eligibility. D rechecks the authorized
+  // current catalog and E validates the entire human-reviewed history before return.
+  // Resolve duplicate history revisions by deduping IDs; never treat a raw state
+  // as an academic award or as permission to reopen a submission.
+  const continuity = [...new Set(input.history?.events?.filter(event =>
+    event?.state === 'started' || event?.state === 'needs_revision',
+  ).map(event => event.activityId) ?? [])].sort();
+  const recommendations = recommendLearningActivities({
+    ...input, limit:50, priorityActivityIds:continuity,
+  });
   return selectAdaptiveAcademyNext({
     scope:input.scope,
     catalog:input.catalog,
