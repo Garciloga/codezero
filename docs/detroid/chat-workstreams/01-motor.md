@@ -750,3 +750,37 @@ El comando del verificador debe ejecutarse desde la copia del Frente 1 o mediant
 La ejecución en repositorios sintéticos **no demuestra** `npm test` global, `typecheck` integral, `build`, CI del proyecto, JWT, RLS/SQL real, UI ni Android. No se importaron los 5 faltantes ni se resolvieron los 4 conflictos, porque la reconciliación de la rama 06 corresponde al Frente 6; esta herramienta solo verifica el estado antes de esa operación. Una rama limpia supone **REVIEW_REQUIRED**, nunca permiso automático de integración.
 
 **Avance base Detroid: 27% conservado; alcance ampliado N/D.** No desplegar ni dar por certificado al PR #262.
+
+
+## Bloque 18 — protección de cambios posteriores al manifiesto (2026-10-27)
+
+**Rama de trabajo:** exclusivamente `feat/detroid-chat-01-motor`. Base `detroid@fd8be3ca651be71040e143ce688a525cc404cf45`, PR #262 DRAFT. El HEAD observado de Frente 6 permaneció en `c887e158fea1507315d1b719d70140f016e52a84` mientras se trabajó. Sin fusionar, desplegar, instalar migraciones, consultar SQL remoto, activar rutas ni tocar Stripe.
+
+### Riesgo confirmado en el control de integración
+
+El verificador de bloque 17 emitía la nota `SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF`, pero conservaba `status:'REVIEW_REQUIRED'` **para cualquier** cambio de la rama fuente posterior al commit congelado, mientras sus 29 blobs inventariados coincidieran. Así, alguien podía añadir un módulo nuevo a Frente 1 que nunca figuró en el manifiesto, y la herramienta no lo bloquearía. Además, no comprobaba si el commit congelado seguía siendo ancestro del HEAD de origen.
+
+### Solución mínima y determinista
+
+Se modificó **`scripts/detroid-front1-handoff-check.mjs`**, sin cambiar los contratos de negocio:
+
+1. Cuando `sourceHead` difiere de `source.commit`, compara el inventario exacto de cambios con `git diff --name-only -z --diff-filter=ACDMRT <commit-congelado> <sourceHead>`. Requiere una lista realmente comprobada, de lo contrario emite `SOURCE_DELTA_UNVERIFIED`.
+2. Comprueba la ascendencia del corte con `git merge-base --is-ancestor`: si hubo reescritura/desvío de historial, `SOURCE_HISTORY_NOT_VERIFIED`.
+3. Solo tolera cambios posteriores **no entregables y explícitamente definidos** en `docs/detroid/chat-workstreams/01-motor.md`, `01-handoff-06.json`, `scripts/detroid-front1-handoff-check.mjs`, `tests/detroid-front1-handoff-check.test.mjs`. Cualquier otro archivo nuevo/modificado eliminado, especialmente en `lib/detroid/`, bloquea mediante `SOURCE_UNREVIEWED_CHANGE`, incluso cuando los 29 SHA originales permanecen intactos.
+4. Verifica las 29 rutas congeladas **contra el árbol del commit fijado `manifest.source.commit`**, no contra el HEAD de origen movible. Esto evita confundir documentación actualizada con los blobs que realmente se aprobaron para revisión selectiva. La documentación nueva queda fuera del paquete congelado hasta una revalidación específica.
+5. Conserva el gate de `DESTINATION_HEAD_CHANGED`, `BLOB_DRIFT`, validación de rutas/SHA, `REVIEW_REQUIRED` ≠ aprobación, `canMerge:false`, `certified:false`, `readyForPr262:false`. No añade ningún comando Git de escritura.
+
+### Pruebas ejecutadas y evidencia
+
+- **16/16 PASS**, `node --test tests/detroid-front1-handoff-check.test.mjs` en copia local `/mnt/data/detroid17` con repositorios Git temporales por test. Cinco nuevos casos cubren: documentación/herramienta permitidas, reporte actualizado separado del paquete congelado, reescritura de historia, delta no verificado y bloqueo del CLI al aparecer un archivo `lib/detroid/` sin inventariar. Se actualizaron las expectativas de pruebas anteriores que antes aceptaban indebidamente `scripts/new-handoff-check.mjs`.
+- El primer ciclo de los 16 tests tuvo **13 PASS / 3 FAIL** por fixture (`git add .` incorporaba involuntariamente `handoff.json` a un commit sintético y una aserción usaba el nombre de error previo); tras corregir la preparación, **16/16 PASS** sin cambiar criterios de autorización.
+- Sintaxis PASS: `node --check scripts/detroid-front1-handoff-check.mjs`.
+- Commits: `3e45d8ed9d826a9f8f307d82ae974f5fbbdd8145` (gate), `f4ae2911664799363ff8e096babdf9fd65e1fb01` (tests).
+- Código y test **cotejados por blobs Git en la ejecución y GitHub**: script `29e51ee1a06b92fe9b05faab4c84b9236dad9585`; test `fefa941baebee7058360ddd914cc69a1b19a423e`.
+- Se contrastó adicionalmente el origen congelado `6c8a363f94fbf1f8e49c3aba451bfc3ce8d3ec65` contra HEAD actual de Frente 1 con **GitHub compare_commits**: 7 commits nuevos, **4 archivos únicos modificados, todos dentro de la lista exacta permitida** (el informe, el manifiesto y los dos archivos del verificador); ninguna nueva modificación de código de negocio fuera del paquete congelado. Frente 6 y PR #262 DRAFT sin movimientos observados.
+
+### Advertencias obligatorias para Frente 6
+
+El manifiesto sigue siendo un **corte congelado** de los 29 archivos en la fuente original; la versión posterior de este informe no se incorpora automáticamente al paquete. Solo `feat/detroid-chat-06-integracion` debe decidir el traslado de los 5 ausentes y reconciliación de los 4 divergentes. Recalcular el manifiesto si avanzan las rutas de código entregables o el destino. Una `REVIEW_REQUIRED` **jamás** equivale a `READY_TO_MERGE`.
+
+**NOT RUN**: checkout completo y la suite global de Detroid, typecheck Next.js, build, CI, PostgreSQL/RLS, pruebas de sesión JWT, navegador/Android. Estas son pruebas del **protocolo Git de integración**, no del simulador ni del SaaS. Avance base Detroid **27% conservado**, alcance ampliado N/D.
