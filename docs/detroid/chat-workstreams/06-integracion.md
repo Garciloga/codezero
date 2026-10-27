@@ -1,5 +1,32 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Octavo bloque — cierre de campos inesperados en el comparador
+
+**Corte técnico auditado:** `0c4e554d09a76d238011cd93861a82e0a04572ea` (**206 commits delante del mismo HEAD `detroid`**, 122 archivos modificados). Los cinco frentes fuente mantienen las implementaciones ya reconciliadas: las diferencias detectadas después del séptimo bloque afectaban exclusivamente los informes de Frente 2 y Frente 5, no el contrato de código.
+
+### Hallazgo P0 y código correctivo
+
+La pantalla de comparación usaba `validComparison` para autorizar un DTO ya validado en el servidor, pero la validación sólo negaba determinadas claves de privacidad (`reason`, `requestId`, etc.). Una carga con **otra clave no reconocida** (por ejemplo, `ownerUserId` en una consecuencia, un identificador personal en `summary`, o una nota de auditoría en `metrics`) podía superar las comprobaciones anteriores. Si se transmitía el DTO completo como props React, esa carga extra podía cruzar el límite de serialización al navegador aunque no se dibujara.
+
+Se endureció **sólo la rama 06**, sin modificar el contrato fuente del Frente 1:
+- `app/components/detroid/experience/comparison-projection.ts` acepta **exactamente** los campos de la proyección depurada, desde la raíz hasta referencias, contadores, métricas, decisiones, diferencias y efectos diferidos; rechaza símbolos, propiedades propias no enumerables, métodos y getters sin acceder a su valor.
+- Se comprueban rango/finitez de números, estructura de consecuencias simuladas, señales descriptivas permitidas, topes de 1024 nodos y 4096 efectos diferidos, correspondencia de presencia `both/left_only/right_only` y sumas de `summary`.
+- Se conservan los comportamientos anteriores: paginado, rechazo de comparación cruda, ausencia de certificación automática y texto libre redactado.
+- **Commits:** `25a959a8bddce87e71fd892e3f3e6c2bac940e0e` (validador), `f3e94ff7addb8cd6a2a6a13d0d84e6b892835892` (ajustes de tipos y comparaciones booleanas), `0c4e554d09a76d238011cd93861a82e0a04572ea` (cuatro casos adicionales de regresión).
+- `app/components/detroid/experience/comparison-projection.test.mjs` contiene ahora **12 casos declarados**: se añadieron rechazo de campos privados en cualquier nivel, consecuencia válida estricta, getters/símbolos maliciosos y rechazo de señales o deltas corruptos. El test de integración real motor→presentación→UI sigue asociado al runner existente.
+
+**Estado de certificación:** el código y tests se guardaron y verificaron por SHA de blob GitHub. **Las pruebas nuevas NO SE EJECUTARON**, y este hardening no es una prueba de ausencia de fugas en React Flight sin navegador, servidor y autorización reales. `tsconfig.json` sigue con `strict:true`; TypeScript **NOT RUN** en checkout.
+
+### Preflight y bloqueo reproducibles
+
+- Se cotejaron las rutas de importación de seis archivos centrales y el listado de las 44 suites declaradas en `scripts/detroid-integration-qa.mjs` contra el árbol GitHub en `0c4e554d...`: **0 imports relativos ausentes**, **44/44 rutas de suite presentes**, **0 duplicados**. Es un control estructural de metadatos, no ejecución de pruebas.
+- Se consultaron los estados del commit y el inventario de workflow runs de GitHub: **sin checks de estado ni runs de PR asociados a ese SHA en esas consultas**. No asignar PASS ni FAIL a CI.
+- El contenedor accesible en esta sesión tiene Node 22.16.0, pero `git ls-remote` al remoto devuelve **`Could not resolve host: github.com`**. No hay checkout del repo ni dependencias Next instaladas para ejecutar las 44 suites, `npm run typecheck` o `npm run build`. **BLOCKED** ejecución integral; no simular ni convertir revisión estática en QA.
+- El preflight del editor corporativo, el informe de privacidad agregada y el guard de superficie de servidor continúan candidatos. Todos requieren pruebas JWT/RLS multiempresa y transacciones reales antes de montaje o publicación.
+
+**PR #262:** mantener DRAFT. Sin merge, sin despliegue, sin modificación de `detroid`, `main`, Supabase remoto, Stripe ni producción. **Avance base: 27% de referencia sin cambio certificado**; alcance ampliado N/D. Próximo paso P0 es validar tipado y suites con código real, corregir cualquier FAIL y certificar la no exposición de propiedades inesperadas en serialización de React con sesión de propietario/cuenta ajena.
+
+
 ## Séptimo bloque — capítulos 17–22, privacidad de snapshots y superficies con leases
 
 **Corte antes del commit documental:** `63fcc36d17103383ff2df6b63fc8d46614cdc86f` (**202 commits delante de `detroid`; 122 archivos modificados**). Merge-base de la rama integradora y `detroid`: `fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262: `draft:true`, `merged:false`, HEAD del PR sin variación. Ningún archivo en `app/api/`, `supabase/`, `.github/`, `package.json` o `next.config` cambió en la rama 06. Estos totales son fotografía del corte; no son horas, pruebas completadas ni avance global.
