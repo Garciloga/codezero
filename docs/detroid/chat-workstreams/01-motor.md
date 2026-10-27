@@ -784,3 +784,51 @@ Se modificó **`scripts/detroid-front1-handoff-check.mjs`**, sin cambiar los con
 El manifiesto sigue siendo un **corte congelado** de los 29 archivos en la fuente original; la versión posterior de este informe no se incorpora automáticamente al paquete. Solo `feat/detroid-chat-06-integracion` debe decidir el traslado de los 5 ausentes y reconciliación de los 4 divergentes. Recalcular el manifiesto si avanzan las rutas de código entregables o el destino. Una `REVIEW_REQUIRED` **jamás** equivale a `READY_TO_MERGE`.
 
 **NOT RUN**: checkout completo y la suite global de Detroid, typecheck Next.js, build, CI, PostgreSQL/RLS, pruebas de sesión JWT, navegador/Android. Estas son pruebas del **protocolo Git de integración**, no del simulador ni del SaaS. Avance base Detroid **27% conservado**, alcance ampliado N/D.
+
+
+## Bloque 19 — punto único privado de consulta e inventario de reconciliación actualizado (2026-10-27)
+
+**Límites:** desarrollo solamente sobre `feat/detroid-chat-01-motor`; `detroid@fd8be3ca651be71040e143ce688a525cc404cf45` y PR #262 se mantienen DRAFT. Frente 6 sin modificaciones directas. No fusionar, desplegar, crear rutas HTTP, ejecutar SQL remoto, instalar migraciones o modificar Stripe.
+
+### Hallazgo en el estado de integración real
+
+La revisión read-only del Frente 6 (`c887e158fea1507315d1b719d70140f016e52a84`) confirmó que `lib/detroid/server.ts` construye el `attemptService` original mediante `personalDetroidSession`; **no instancia** `comparisonPresentationService`, `causalAuditService` ni `explorationPresentationService`. Tampoco existen esos servicios como funciones visibles en `server.ts`. Esto constituye un **bloqueo de conexión**, no un defecto de sus algoritmos: el código todavía no está instalado como un flujo privado usable mediante sesiones verificadas y adaptación PostgreSQL/RLS.
+
+### Código de integración candidato
+
+- Nuevo **`lib/detroid/private-read-services.ts`** exporta `privateReadServices(deps)`, fábrica server-side sin endpoint HTTP, que compone **los servicios previamente desarrollados**, no reimplementa comparaciones, motor ni autorización.
+- Entrada `PrivateReadDependencies` exige repositorio, acceso y escenarios con sus tres políticas opcionales y confiables; cada política ausente **deniega su operación**.
+- Superficie pública interna, inmutable con `Object.freeze`: `compare(actor, {leftId,rightId,expectedLeftRevision,expectedRightRevision})`, `audit(actor,{attemptId,expectedRevision})`, `explore(actor,{attemptId,expectedRevision,exploration})`.
+- **Privacidad:** la función `compare` **no** llama directamente al comparador bruto; utiliza `comparisonPresentationService` y su DTO `saved_attempt_comparison_presentation` que redacta `reason`, `requestId` y comandos. La exploración **sí puede incluir texto original del propietario**, preserva las comprobaciones de propietario personal y `read+decide`. La auditoría mantiene `requiresReview` y no concede independencia/certificación.
+- **Sin conexión productiva:** el actor debe provenir de una sesión del servidor verificada, el repositorio de un adaptador con autorización PostgreSQL/RLS y escenarios de un registro confiable. No reutilizar un `Actor` o policy enviado por el cliente. La fábrica no implementa transacciones, evita duplicar `personalDetroidSession` y no añade ningún endpoint.
+
+### QA focalizada
+
+- Nuevo **`tests/detroid-private-read-services.test.mjs`**, **9 pruebas**: superficie mínima sin raw, políticas ausentes, salida comparativa redactada, auditoría/exploración personales, revocación read, distinción `decide`, actor ajeno/inactivo y organización distinta, revisiones obsoletas, y ocho rondas concurrentes de los tres servicios sin escrituras.
+- **PASS 9/9**, `node --experimental-strip-types --test tests/detroid-private-read-services.test.mjs`, arnés `/mnt/data/detroid19` en Node 22.16.0.
+- **PASS TypeScript focalizado**, `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/private-read-services.ts` (sin salida; código 0). Una importación de tipo incorrecta de `ComparisonPresentation` fue detectada y corregida **antes del commit**; las corridas finales están en PASS.
+- **Limitación:** el arnés usa implementaciones reales SHA-cotejadas de los **servicios de autorización** (comparación, auditoría causal y exploración) y `comparisonSnapshot`, **pero las proyecciones del motor y redacción final son dobles locales**. Se valida la composición, frontera de permisos y forma mínima de salida, **no el motor narrativo/cálculo completo**, ni SQL/RLS real, ni HTTP/Android.
+- Los archivos nuevos se comprobaron idénticos por SHA Git en GitHub y el local:
+  - `lib/detroid/private-read-services.ts` = `c39fa3a84726259f73269328b22367ebd6f168d4`.
+  - `tests/detroid-private-read-services.test.mjs` = `a968c43b5d7379586a496bd3c35f32602ca80a62`.
+- Commits: `8926920089fd12113f4ca9c112226422ee77f4c3` (fábrica) y `4764b095555c226989ca91105fb8a46c47d46f21` (tests). 
+
+### Refresco requerido del manifiesto del bloque 16
+
+El gate de bloque 18 **bloquearía correctamente** la fuente si se mantuviera el corte previo, al aparecer nuevos archivos de código. Para corregirlo, se **refrescó el manifiesto** `docs/detroid/chat-workstreams/01-handoff-06.json` sin tocar el destino:
+
+- Nueva fuente congelada: `4764b095555c226989ca91105fb8a46c47d46f21`; destino 06 congelado `c887e158fea1507315d1b719d70140f016e52a84`; `detroid` base `fd8be3ca651be71040e143ce688a525cc404cf45`.
+- **34 archivos** modificados/agregados respecto a la base: **20 IN_SYNC, 10 MISSING, 4 DIVERGENT**. Los 10 ausentes incluyen 3 artefactos de protocolo/documentación (informe, manifiesto, gate + test; en realidad 4 documentos/herramientas) y las piezas funcionales/focales todavía no importadas. No afirmar que los 10 son módulos comerciales faltantes.
+- Se conservó la decisión **PRESERVE_DESTINATION** para `tests/detroid-integration-contracts.test.mjs` del Frente 6; no sobreescribirlo. Los archivos ya idénticos no requieren nueva copia.
+- **88/88 comprobaciones estructurales de hashes PASS** contra los árboles GitHub recursivos y no truncados de los tres SHA; estas comprobaciones certifican el **inventario de entrega**, no la aplicación.
+- Commit de actualización del manifiesto: `7bf7f93a1bafd75acffa5681e2a42b20577f9c86`. Su contenido actualizado queda excluido de entrega automática por la propia disciplina del manifest (la revisión conserva el corte inmutable `source.commit`).
+- Antes de cualquier operación en Frente 6, volver a comprobar HEAD, SHAs de los paths pendientes y el gate read-only. Un `REVIEW_REQUIRED` no es aptitud para merge.
+
+### Entrega al Frente 6, aún pendiente
+
+1. Integrar selectivamente `privateReadServices(deps)` en un **adaptador server-only** bajo sesión real, no por request JSON. No alterar la política `detroidEnabled` ni activar nuevos casos por defecto.
+2. Aportar `allowSavedComparison`, `allowCausalAudit` y `allowExploration` como reglas confiables. Comparación, auditoría y exploración siguen siendo solo lecturas.
+3. Ejecutar sobre **el nuevo SHA integrado** todas las pruebas de `tests/detroid-*.test.mjs`, `npm run typecheck`, `npm run build`, tests de aislamiento multiempresa/RLS y revisión de mensajes HTTP/no-store/campos sensibles. El resultado bruto del comparador jamás debe entregarse a clientes.
+4. No tocar el PR #262 DRAFT ni producción sin certificación completa y autorización posterior.
+
+**No ejecutado en este bloque:** suite completa del repositorio, compilación Next, CI, SQL en QA, pruebas de navegador o Android. **Detroid base 27% conservado, alcance ampliado N/D**. El bloque mejora la preparación del flujo, no convierte el 27% en integración funcional.
