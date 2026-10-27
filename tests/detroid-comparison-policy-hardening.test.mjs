@@ -1,22 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {savedComparisonService} from '../lib/detroid/saved-comparison-service.ts';
-const input={leftId:'left',rightId:'right',expectedLeftRevision:2,expectedRightRevision:2};
-const cmd=(id)=>({requestId:id,node:'request',choice:'promise',reason:'Reviso el contexto profesional antes de decidir.',confidence:72,assistance:'independent'});
-const make=(id)=>({id,ownerId:'owner',organizationId:null,scenarioId:'sample',scenarioVersion:1,company:'Fictional company',revision:2,commands:[cmd(id)]});
+import {FIRST_CHAPTER as scenario} from '../lib/detroid/campaign.ts';
+const input={leftId:'left',rightId:'right',expectedLeftRevision:3,expectedRightRevision:4};
+const cmd=(node,choice)=>({requestId:node,node,choice,reason:'Reviso el contexto profesional antes de decidir.',confidence:72,assistance:'independent'});
+const original=[cmd('request','promise'),cmd('commitment','check'),cmd('review','recover')];
+const alternative=[cmd('request','investigate'),cmd('findings','training'),cmd('commitment','check'),cmd('review','maintain')];
+const make=(id,commands)=>({id,ownerId:'owner',organizationId:null,scenarioId:scenario.id,scenarioVersion:scenario.version,company:'Fictional company',revision:commands.length,commands});
 function fixture(){
  const actor={id:'owner',active:true};
- const rows=new Map([['left',make('left')],['right',make('right')]]);
+ const rows=new Map([['left',make('left',original)],['right',make('right',alternative)]]);
  let access=async()=>({read:true,decide:false,configure:false});
  let policy=async()=>true;
  let calls=0;
- const deps={repository:{async read(id){return rows.get(id)??null;}},access:(...args)=>access(...args),scenario:async()=>({id:'sample',version:1}),allowSavedComparison:async(...args)=>{calls++;return policy(...args,calls)}};
+ const deps={repository:{async read(id){return rows.get(id)??null;}},access:(...args)=>access(...args),scenario:async()=>scenario,allowSavedComparison:async(...args)=>{calls++;return policy(...args,calls)}};
  return {actor,rows,deps,service:savedComparisonService(deps),setAccess:fn=>access=fn,setPolicy:fn=>policy=fn};
 }
 test('true read and true policy on both checks return authorized comparison',async()=>{
  const f=fixture(),result=await f.service.compare(f.actor,input);
  assert.equal(result.kind,'saved_attempt_comparison');
- assert.deepEqual(result.left,{id:'left',revision:2});
+ assert.deepEqual(result.left,{id:'left',revision:3});
 });
 test('truthy-but-not-boolean access responses fail closed',async()=>{
  for(const read of ['yes',1,{},[],null,undefined]){
