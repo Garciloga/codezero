@@ -82,7 +82,36 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
        !Array.isArray(evaluation.submissions)||
        evaluation.submissions.some(s=>!Number.isSafeInteger(s.revision)||s.revision<1||
          (s.status==='reviewed'&&s.review?.outcome!=='reviewed')||
-         (s.status==='submitted'&&s.review!==null)))errors.push('INVALID_EVALUATION_AUDIT');
+         (s.status==='needs_changes'&&s.review?.outcome!=='needs_changes')||
+         (s.status==='submitted'&&s.review!==null))){
+      errors.push('INVALID_EVALUATION_AUDIT');
+    }else{
+      // Interleaved participants are allowed, but each participant must submit,
+      // receive human review, then submit again only after changes were requested.
+      const grouped=new Map<string,typeof audit>();
+      for(const event of audit){
+        const events=grouped.get(event.participantId)??[];
+        events.push(event);grouped.set(event.participantId,events);
+      }
+      const submitted=new Set(evaluation.submissions.map(s=>s.participantId));
+      if([...grouped.keys()].some(id=>!submitted.has(id)))errors.push('INVALID_EVALUATION_AUDIT');
+      for(const submission of evaluation.submissions){
+        const events=grouped.get(submission.participantId)??[];
+        if(events.length!==submission.revision||events.length===0){errors.push('INVALID_EVALUATION_AUDIT');continue;}
+        if(events.some((event,i)=>i%2===0
+          ?event.action!=='submit'||event.actorId!==submission.participantId
+          :event.action!=='review'||event.actorId===submission.participantId)){
+          errors.push('INVALID_EVALUATION_AUDIT');continue;
+        }
+        const last=events[events.length-1];
+        if(submission.status==='submitted'){
+          if(last.action!=='submit')errors.push('INVALID_EVALUATION_AUDIT');
+        }else if(last.action!=='review'||!submission.review||
+          last.actorId!==submission.review.reviewerId){
+          errors.push('INVALID_EVALUATION_AUDIT');
+        }
+      }
+    }
   }
   return finish(errors);
 }
