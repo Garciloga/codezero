@@ -228,3 +228,23 @@ Esta revisión se realizó exclusivamente en la rama `feat/detroid-chat-03-compe
 7. P1: `npm run build` y E2E en QA. Sin despliegue, merge o activación por este frente.
 
 **Corte de validación:** solo `GitHub READBACK/BRANCH ISOLATION: PASS`. El avance global Detroid permanece **27% (base documentada), alcance ampliado N/D**, sin aumento por commits ni pruebas no ejecutadas.
+
+
+## Bloque H · Continuidad académica e integridad de entradas (revisión incremental)
+
+**Objetivo:** garantizar que una práctica personal ya iniciada o devuelta para corrección no desaparezca del plan por quedar después de los primeros cincuenta candidatos del recomendador.
+
+**Cambios**
+- `lib/detroid/learning-recommendations.ts`: parámetro opcional `priorityActivityIds` para continuidad, limitado a IDs válidos, únicos, máximo 5000 y nunca capaz de omitir controles de publicación, prerequisitos, acceso, permiso de inicio, inscripción o entitlement. Solo puede adelantar propuestas que el motor D ya considera elegibles. Sin pistas de continuidad, conserva el orden del recomendador original.
+- `lib/detroid/adaptive-learning-pipeline.ts`: extrae pistas de `started` y `needs_revision` del historial previamente obtenido por servidor, limitándolas a actividades que aún figuran en el catálogo. El historial completo sigue siendo validado por E; las pistas NO son permiso, inscripción ni calificación. Corrige el comportamiento de documentos rotos (sin arrays) para devolver errores de dominio en lugar de `TypeError`.
+- `lib/detroid/learning-recommendations.ts`: antes de construir la tabla de cobertura, valida filas nulas y referencias no-array para rechazar entradas malformadas con `INVALID_COVERAGE_SNAPSHOT`.
+- `tests/detroid-front3-recommendations.test.mjs`: ahora 23 casos, incluyendo continuidad posterior al top-50, permisos revocados, prerequisitos y cobertura malformada.
+- `tests/detroid-front3-adaptive-pipeline.test.mjs`: ahora 11 casos, incluyendo continuidad con más de 80 actividades, historial de 120 actividades retiradas, licencia revocada, respuesta sin concesiones académicas y snapshots ausentes/malformados.
+
+**Preservación de invariantes:** D puede considerar hasta 50 recomendaciones internas, E muestra por defecto 3 y máximo 5 pasos. `awardsCompetency=false`, `approvesReview=false`, `enrollsUser=false`; no se escribe evidencia, se abren cursos ni se emiten certificados. Un título retirado, sin licencia o bloqueado por prerequisito no se rescata con una pista de continuidad.
+
+**QA de esta revisión:** 135 casos escritos en 7 archivos de tests (13 A–C, 23 D, 27 E, 11 D/E, 23 F, 22 G personal y 16 G agregado). **NODE NOT RUN, TYPECHECK NOT RUN, BUILD NOT RUN y QA RLS NOT RUN** porque el contenedor no tiene checkout del repositorio y no resuelve GitHub por DNS. Verificado por conector que el commit de revisión no tenía estados CI ni workflow runs de PR asociados; ausencia de CI no es señal de PASS/FAIL. Sin disparar GitHub Actions ni desplegar.
+
+**Entregable al Frente 6:** ejecutar la suite de 135 pruebas en checkout aislado; inspeccionar los requisitos de snapshots consistentes bajo RLS; mantener desactivado el gemelo empresarial hasta garantizar protección contra diferencias de cohortes; reconciliar tipos/importaciones con las ramas vecinas, sin autoasignar cursos ni certificar competencias por decisiones simuladas.
+
+**Detroid global:** conservar base reportada 27%, alcance ampliado N/D; sin incremento atribuido a este endurecimiento.
