@@ -29,6 +29,8 @@ export interface OfficeTask {
   qaResult?: QaResult | null;
   approvalEventId?: string | null;
   releaseAuthorizationId?: string | null;
+  mergeSha?: string | null;
+  title?: string;
   stateSince?: string;
   updatedAt?: string;
 }
@@ -57,7 +59,20 @@ export interface OfficeConfigShape {
   readonly ownerSignedPolicy: boolean;
   readonly ciVerified: boolean;
 }
+export interface Delegation {
+  id?: string | number;
+  delegateId: string;
+  signedByOwner: boolean;
+  signedAt?: string;
+  expiresAt: string;
+  revokedAt?: string | null;
+  maxTier: RiskTier;
+  requireCi?: boolean;
+}
 export interface TransitionContext {
+  delegation?: Delegation;
+  mergeSha?: string;
+  releaseOrderId?: string;
   now?: string;
   eventId?: string;
   reason?: string;
@@ -86,6 +101,15 @@ export declare const ROSTER: Readonly<Record<string, RosterEntry>>;
 export declare const OFFICE_CONFIG: OfficeConfigShape;
 export declare const EVIDENCE_REQUIREMENTS: Readonly<Record<TaskKind, { review: readonly string[]; waiting: readonly string[] }>>;
 export declare const TRANSITIONS: readonly Readonly<{ from: TaskState; to: TaskState; role: EdgeRole }>[];
+export declare const DELEGATE_ID: "michael";
+export declare const DELEGATION_MAX_DAYS: 90;
+export declare const OFFICE_CONTROL_PATHS: readonly RegExp[];
+export declare function touchesOfficeControls(files?: string[]): boolean;
+export declare function ciEvidenceGreen(evidence?: Record<string, unknown> | null): boolean;
+export declare function delegateGuard(
+  task: OfficeTask, toState: TaskState, actor: Actor | null, delegation: Delegation | undefined,
+  options?: { now?: string; evidence?: Record<string, unknown>; qa?: QaResult | null; mergeSha?: string; releaseOrderId?: string },
+): { code: string; message: string } | null;
 export declare const DEFAULT_SLA_MINUTES: Readonly<Record<string, number>>;
 
 export declare function can(agentId: string, permission: string): boolean;
@@ -104,3 +128,11 @@ export declare function officeMinutesBetween(from: string | Date, to: string | D
 export declare function staleTasks(tasks: { id: string; state: TaskState; stateSince?: string }[], now?: Date, sla?: Record<string, number>): { id: string; state: TaskState; officeMinutes: number; sla: number }[];
 export declare function missedHeartbeats(lastSeenById: Record<string, string | undefined> | undefined, now?: Date, windowMinutes?: number): string[];
 export declare function autonomyLevel(outcomes: string[] | undefined, options?: { minSample?: number; maxReworkRate?: number }): { level: "normal" | "supervised"; reworkRate: number | "NO MEDIDO"; sample: number };
+export interface BoardingZoneRow {
+  id: string; title: string | null; kind: TaskKind; riskTier: RiskTier | null; state: "APPROVED" | "READY_FOR_RELEASE";
+  stage: string; sha: string | null; mergeSha: string | null; since: string | null; waitingOfficeMinutes: number | "NO MEDIDO";
+}
+export declare function boardingZoneReport(tasks: OfficeTask[] | undefined, now?: Date): {
+  readonly total: number; readonly approvedPendingMerge: number; readonly mergedWaitingDeploy: number;
+  readonly deployPolicy: string; readonly rows: BoardingZoneRow[];
+};
