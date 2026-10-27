@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DETROID_STAGES} from '../lib/detroid/campaign.ts';
 import {DETROID_PUBLIC_CHAPTER_CATALOG} from '../lib/detroid/scenarios/public-catalog.ts';
-import {DETROID_CHAPTER_INVENTORY} from '../lib/detroid/scenarios/index.ts';
+import {
+ DETROID_CHAPTER_INVENTORY,DETROID_AUTHORED_SCENARIOS,
+ DETROID_BATCH_01_SCENARIOS,DETROID_BATCH_02_SCENARIOS,
+ DETROID_BATCH_03_SCENARIOS,DETROID_BATCH_04_SCENARIOS,
+ DETROID_BATCH_05_SCENARIOS,DETROID_BATCH_06_SCENARIOS,
+ DETROID_BATCH_07_SCENARIOS,DETROID_BATCH_08_SCENARIOS,
+} from '../lib/detroid/scenarios/index.ts';
 
 const read=(relative)=>readFileSync(new URL(relative,import.meta.url),'utf8');
 const forbidden=['scenarioId','scenarioVersion','initial','metrics','nodes','choices','delta','later','pending','events','editorial','humanReview','competencyLevel','certificate'];
@@ -58,4 +64,34 @@ test('public catalog and each chapter card are frozen against accidental runtime
  assert.throws(()=>{DETROID_PUBLIC_CHAPTER_CATALOG.push({chapterNumber:25});},TypeError);
  assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG.length,24);
  assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG[1].availability,'unreleased');
+});
+
+
+test('editorial inventory has immutable release-state snapshots, not writable flags',()=>{
+ assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
+ assert.equal(Object.isFrozen(DETROID_CHAPTER_INVENTORY),true);
+ for(const item of DETROID_CHAPTER_INVENTORY)assert.equal(Object.isFrozen(item),true);
+ assert.throws(()=>{DETROID_CHAPTER_INVENTORY[1].state='active_sandbox';},TypeError);
+ assert.throws(()=>{DETROID_CHAPTER_INVENTORY[1].scenarioId='account-in-risk';},TypeError);
+ assert.throws(()=>{DETROID_CHAPTER_INVENTORY.push({chapterNumber:25});},TypeError);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(item=>item.state==='active_sandbox').length,1);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(item=>item.state==='candidate_unwired').length,23);
+});
+
+test('internal authored registry and candidate batches have immutable membership',()=>{
+ const batches=[
+  DETROID_BATCH_01_SCENARIOS,DETROID_BATCH_02_SCENARIOS,
+  DETROID_BATCH_03_SCENARIOS,DETROID_BATCH_04_SCENARIOS,
+  DETROID_BATCH_05_SCENARIOS,DETROID_BATCH_06_SCENARIOS,
+  DETROID_BATCH_07_SCENARIOS,DETROID_BATCH_08_SCENARIOS,
+ ];
+ assert.equal(batches.reduce((sum,batch)=>sum+batch.length,0),23);
+ for(const batch of batches)assert.equal(Object.isFrozen(batch),true);
+ assert.equal(Object.isFrozen(DETROID_AUTHORED_SCENARIOS),true);
+ assert.equal(DETROID_AUTHORED_SCENARIOS.length,24);
+ assert.throws(()=>{DETROID_BATCH_01_SCENARIOS.push(DETROID_AUTHORED_SCENARIOS[0]);},TypeError);
+ assert.throws(()=>{DETROID_AUTHORED_SCENARIOS[1]=DETROID_AUTHORED_SCENARIOS[0];},TypeError);
+ assert.equal(DETROID_BATCH_01_SCENARIOS.length,3);
+ assert.equal(DETROID_AUTHORED_SCENARIOS[0].id,'account-in-risk');
+ assert.equal(DETROID_AUTHORED_SCENARIOS[1].id,DETROID_BATCH_01_SCENARIOS[0].id);
 });
