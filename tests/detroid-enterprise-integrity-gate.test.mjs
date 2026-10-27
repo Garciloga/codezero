@@ -14,10 +14,10 @@ function fixture(){
  const command={requestId:'decision_1',node:'start',choice:'proceed',reason:'This is a sufficiently long fictional explanation.',confidence:75,assistance:'independent'};
  const assignment={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',scenarioId:'case_a',scenarioVersion:1,scenarioHash:digest,
   revision:4,status:'closed',seats:[{userId:'member_1',fictionalActorId:'lead'},{userId:'member_2',fictionalActorId:'analyst'}],decisions:[{userId:'member_1',command}],audit:[
-   {sequence:1,action:'create',actorId:'admin_1',requestId:'create_1'},
-   {sequence:2,action:'activate',actorId:'admin_1',requestId:'activate_1'},
-   {sequence:3,action:'decide',actorId:'member_1',requestId:'decision_1'},
-   {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1'}]};
+   {sequence:1,action:'create',actorId:'admin_1',requestId:'create_1',scenarioVersion:1},
+   {sequence:2,action:'activate',actorId:'admin_1',requestId:'activate_1',scenarioVersion:1},
+   {sequence:3,action:'decide',actorId:'member_1',requestId:'decision_1',scenarioVersion:1},
+   {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1',scenarioVersion:1}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
  audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed'}],
  submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
@@ -88,4 +88,14 @@ test('rejects an uncovered future node even before assignment activation',()=>{
  x.assignment.status='pending';x.assignment.decisions=[];x.assignment.revision=1;
  x.assignment.audit=x.assignment.audit.slice(0,1);delete x.evaluation;
  assert.ok(errors(x).includes('INVALID_TEAM_COVERAGE'));
+});
+
+
+test('rejects a team audit event points to a mismatched scenario version',()=>{
+ const x=fixture();x.assignment.audit[2].scenarioVersion=999;
+ assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));
+});
+test('rejects a team audit event missing its scenario version',()=>{
+ const x=fixture();delete x.assignment.audit[1].scenarioVersion;
+ assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));
 });
