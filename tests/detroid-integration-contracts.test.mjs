@@ -6,7 +6,7 @@ import {resolve,dirname} from 'node:path';
 
 import {replay,validateScenario,learnerView} from '../lib/detroid/engine.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
-import {DETROID_BATCH_01_SCENARIOS,DETROID_BATCH_02_SCENARIOS,DETROID_BATCH_03_SCENARIOS,DETROID_CHAPTER_INVENTORY} from '../lib/detroid/scenarios/index.ts';
+import {DETROID_BATCH_01_SCENARIOS,DETROID_BATCH_02_SCENARIOS,DETROID_BATCH_03_SCENARIOS,DETROID_BATCH_04_SCENARIOS,DETROID_CHAPTER_INVENTORY} from '../lib/detroid/scenarios/index.ts';
 import {analyzeObservedConsequences} from '../lib/detroid/causal-analysis.ts';
 import {mayUseLaboratory} from '../lib/detroid/enterprise/access.ts';
 import {canonicalCompetencyView} from '../lib/detroid/competency-view.ts';
@@ -29,12 +29,13 @@ function forEveryPath(scenario,assertPath){
  return walk([]);
 }
 
-test('integration: chapter candidates use the existing engine, with 4004 complete scenario paths',()=>{
+test('integration: chapter candidates use the existing engine, with 7684 complete scenario paths',()=>{
  assert.equal(DETROID_BATCH_01_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_02_SCENARIOS.length,3);
  assert.equal(DETROID_BATCH_03_SCENARIOS.length,3);
- const expected=[132,192,216,396,408,360,396,1008,896];
- [...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS].forEach((scenario,index)=>{
+ assert.equal(DETROID_BATCH_04_SCENARIOS.length,3);
+ const expected=[132,192,216,396,408,360,396,1008,896,960,848,1872];
+ [...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS,...DETROID_BATCH_04_SCENARIOS].forEach((scenario,index)=>{
   assert.doesNotThrow(()=>validateScenario(scenario));
   const completed=forEveryPath(scenario,(commands,state)=>{
    assert.equal(state.pending.length,0);
@@ -55,14 +56,14 @@ test('integration: chapter candidates use the existing engine, with 4004 complet
 test('integration: chapter inventory must never report unreleased cases as active',()=>{
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='candidate_unwired').length,9);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='editorial_only').length,14);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='candidate_unwired').length,12);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='editorial_only').length,11);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,FIRST_CHAPTER.id);
 });
 test('integration: the current server registry must remain restricted to the existing sandbox scenario',async()=>{
  const server=await readFile(resolve(ROOT,'lib/detroid/server.ts'),'utf8');
  assert.match(server,/id===FIRST_CHAPTER\.id&&version===FIRST_CHAPTER\.version/);
- for(const forbidden of ['CHAPTER_02','CHAPTER_03','CHAPTER_04','CHAPTER_05','CHAPTER_06','CHAPTER_07','CHAPTER_08','CHAPTER_09','CHAPTER_10','DETROID_BATCH_01_SCENARIOS','DETROID_BATCH_02_SCENARIOS','DETROID_BATCH_03_SCENARIOS','scenarios/index','enterprise/access','experience-center']){
+ for(const forbidden of ['CHAPTER_02','CHAPTER_03','CHAPTER_04','CHAPTER_05','CHAPTER_06','CHAPTER_07','CHAPTER_08','CHAPTER_09','CHAPTER_10','CHAPTER_11','CHAPTER_12','CHAPTER_13','DETROID_BATCH_01_SCENARIOS','DETROID_BATCH_02_SCENARIOS','DETROID_BATCH_03_SCENARIOS','DETROID_BATCH_04_SCENARIOS','scenarios/index','enterprise/access','experience-center']){
   assert.equal(server.includes(forbidden),false,forbidden+' cannot be activated by a staged integration');
  }
 });
