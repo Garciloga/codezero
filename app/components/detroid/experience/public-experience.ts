@@ -36,11 +36,14 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
      !(raw.decision===null||own(raw.decision)))return {kind:'denied'};
   seen.add(raw.id);
   if(raw.decision===null){
+   if(raw.id!==j.current||j.nodes.length!==nodes.length+1||
+      raw.status!==(j.finished?'completed':'current'))return {kind:'denied'};
    nodes.push({id:raw.id,title:raw.title,status:raw.status as 'visited'|'current'|'completed',decision:null});
    continue;
   }
+  if(raw.status!=='visited')return {kind:'denied'};
   const d=raw.decision as Record<string,unknown>;
-  if(!count(d.sequence)||d.sequence<1||sequences.has(d.sequence)||
+  if(!count(d.sequence)||d.sequence!==nodes.length+1||sequences.has(d.sequence)||
      !id(d.choice)||!label(d.label,500)||!label(d.reason,4000)||
      !count(d.confidence)||d.confidence>100||
      (d.assistance!=='guided'&&d.assistance!=='independent')||
@@ -63,11 +66,14 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
    decision:{sequence:d.sequence,choice:d.choice,label:d.label,reason:d.reason,
     confidence:d.confidence,assistance:d.assistance,before,after,effects}});
  }
- if(!seen.has(j.current))return {kind:'denied'};
+ if(j.nodes.length!==sequences.size+1||nodes.at(-1)?.id!==j.current||
+    nodes.at(-1)?.decision!==null||j.edges.length!==sequences.size)return {kind:'denied'};
  const edges:AttemptJourney['edges']=[];
  for(const e of j.edges){
+  const expected=nodes[edges.length],next=nodes[edges.length+1];
   if(!own(e)||!id(e.from)||!id(e.to)||!seen.has(e.from)||!seen.has(e.to)||
-     !count(e.sequence)||e.sequence<1||!sequences.has(e.sequence))return {kind:'denied'};
+     !count(e.sequence)||e.sequence<1||!sequences.has(e.sequence)||
+     e.sequence!==edges.length+1||e.from!==expected?.id||e.to!==next?.id)return {kind:'denied'};
   edges.push({from:e.from,to:e.to,sequence:e.sequence});
  }
  const choices:AttemptJourney['choices']=[];
