@@ -113,7 +113,8 @@ export function simulateCompetencyDevelopment(input:{
      key,name:COMPETENCIES[key],validatedLevel:row.canonicalValidatedLevel,
      requiredLevel:row.requiredLevel,independentCases:row.independentCaseCount,
      minimumCaseCountShortfall:Math.max(0,3-row.independentCaseCount),
-     measuredGap:row.canonicalValidatedLevel!==null&&row.independentCaseCount>=3&&
+     measuredGap:row.canonicalValidatedLevel!==null&&row.canonicalValidatedLevel>=3&&
+       row.independentCaseCount>=3&&
        row.requiredLevel!==null?row.canonicalValidatedLevel<row.requiredLevel:null,
      sourceEvidenceCount:row.canonicalEvidence.length,
      detroidPendingReviewCount:row.detroid.pendingReview,
@@ -140,14 +141,16 @@ export function simulateCompetencyDevelopment(input:{
    available.set(step.activityId,step);
  }
  const scenarioIds=new Set<string>();
- const projected:TwinScenarioProjection[]=scenarios.map(scenario=>{
+ const typedScenarios:readonly TwinScenario[]=scenarios;
+ const projected:TwinScenarioProjection[]=typedScenarios.map(scenario=>{
    if(!scenario||!scenarioId.test(scenario.id)||scenarioIds.has(scenario.id)||
      !Array.isArray(scenario.activityIds)||scenario.activityIds.length>5||
      new Set(scenario.activityIds).size!==scenario.activityIds.length||
      scenario.activityIds.some(id=>typeof id!=='string'||!available.has(id)))
      throw Error('UNAUTHORIZED_TWIN_SCENARIO');
    scenarioIds.add(scenario.id);
-   const selected=[...scenario.activityIds].sort().map(id=>available.get(id)!);
+   const activityIds:readonly string[]=scenario.activityIds;
+   const selected=[...activityIds].sort().map(id=>available.get(id)!);
    const counts=new Map<CompetencyKey,number>();
    for(const step of selected)
      for(const key of step.competencies)counts.set(key,(counts.get(key)??0)+1);
@@ -164,8 +167,8 @@ export function simulateCompetencyDevelopment(input:{
      addressedCompetencies:counts.size,
      denominatorCanonicalCompetencies:baseline.length,
      newlyAddressedRelativeToNoPlan:counts.size,
-     rows,forecastsPerformance:false,forecastsMastery:false,
-     assignsActivities:false,enrollsUsers:false,awardsCompetencies:false,
+     rows,forecastsPerformance:false as const,forecastsMastery:false as const,
+     assignsActivities:false as const,enrollsUsers:false as const,awardsCompetencies:false as const,
    };
  }).sort((a,b)=>a.id.localeCompare(b.id));
  return {contractVersion:1,kind:'competency_development_what_if',
