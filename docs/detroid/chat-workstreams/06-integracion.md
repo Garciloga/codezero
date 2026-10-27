@@ -1,0 +1,85 @@
+# Detroid · Frente 6 — integración candidata y reconciliación técnica
+
+**Corte:** 2026-10-26 · **Repositorio:** Garciloga/codezero · **PR principal:** #262 (OPEN/DRAFT, no modificado).
+**Rama exclusiva:** `feat/detroid-chat-06-integracion`.
+**HEAD de base inmutable:** `fd8be3ca651be71040e143ce688a525cc404cf45` (`detroid`).
+**Integración anterior a este reporte:** `cf443f22bd5bd037ff7cf9b6a1991f14ea8c8406`.
+
+## 1. Código incorporado REALMENTE a la rama 06
+
+Los cinco frentes se incorporaron por **copias explícitas de blobs GitHub** (no merge de ramas de origen ni reescritura de sus historias). Cada archivo integrado se volvió a leer desde la rama 06 y su blob SHA coincidió con el de la fuente. Quedan como **candidatos aislados y no conectados**; la presencia del código no equivale a funcionamiento integrado o certificado.
+
+| Frente | SHA fuente fijado para copiar | Código nuevo en rama 06 | Pruebas copiadas |
+| --- | --- | --- | --- |
+| 1 Motor | `fe3bd9331281a840fcdcc308e28b943e6c0ba069` | `lib/detroid/causal-analysis.ts` | `tests/detroid-causal-analysis.test.mjs` |
+| 2 Capítulos | `348bb6edd928e073f93b2cd418a83d51281c60b1` | `lib/detroid/scenarios/{types,chapter-02,chapter-03,chapter-04,index,editorial}.ts` | `tests/detroid-scenarios-batch-01.test.mjs` |
+| 3 Competencias | `e0001cae6cbf7e650142b39f3e918279210da962` | `lib/detroid/{decision-signals,reviewed-competency-links,competency-coverage}.ts` | `tests/detroid-front3-competencies.test.mjs` |
+| 4 Corporativo | `4243c85372a51ad6e65b9e8dd28cd76d900fd62e` | `lib/detroid/enterprise/{contracts,access,synthetic-company}.ts` | `tests/detroid-enterprise-contracts.test.mjs` |
+| 5 Experiencia | `183e5053218878dd60c8683eac687d2b52c2ccd8` | `app/components/detroid/experience/{contracts.ts,copy.ts,professional-widgets.tsx,experience-center.tsx,experience.module.css}` | `app/components/detroid/experience/contracts.test.mjs` |
+
+Se añadieron exclusivamente para el Frente 6: `scripts/detroid-workstreams-gate.mjs` y `tests/detroid-workstreams-gate.test.mjs`. Se preservaron `detroid`, `main`, fuente de competencias, pasaporte, API, SQL, migraciones, producción, Stripe y Supabase remoto. Los informes de los frentes siguen perteneciendo a sus ramas originales; este es el informe central de la candidata.
+
+La comparación `lib/detroid/saved-comparison.ts` ya existía en el HEAD base: **no** se duplicó ni se sustituyó. El motor `engine.ts` y el registro activo `server.ts` tampoco se modificaron.
+
+## 2. Inspección y compatibilidad preliminar
+
+Los cinco SHA fuente descienden del mismo corte `fd8be3ca...`; se compararon con `detroid`. En los cambios observados, los archivos de implementación de distintos frentes no se pisan entre sí. No se encontraron conflictos de ruta en los blobs **copiados**. Esto NO demuestra ausencia de conflictos semánticos ni compilación Next/TypeScript.
+
+- **Motor:** nuevo análisis causal puro, solo tras replay de intento terminado, sin inferencia causal empírica.
+- **Capítulos:** capítulos 2–4, registro editorial de 24 con 20 solo conceptuales; **no** están registrados como jugables en el servicio actual. Dossiers editoriales deben quedar fuera del bundle de participante.
+- **Competencias:** proyecciones de señales y revisión humana, conservando `competency-matrix` y `canonicalCompetencyView`. El booleano `canRead` en un objeto de entrada NO sustituye autenticación real.
+- **Corporativo:** contratos y política de permisos de laboratorio; sin adaptador SQL ni RLS. El adaptador de intentos personales actual no soporta organizaciones y NO se conectó a estos contratos.
+- **Experiencia:** seis widgets presentacionales, cuatro idiomas y CSS responsive; sin montaje en `app/detroid/page.tsx`, sin llamadas a API y sin interacción de usuario real.
+
+## 3. Evidencias PASS / FAIL / BLOCKED / NOT RUN
+
+| Verificación | Resultado en esta integración | Límite |
+| --- | --- | --- |
+| Cinco ramas, ancestro base y diferencias reales | **PASS** | Consultas de GitHub por refs; pueden avanzar después del corte fijado |
+| Copia exacta de 23 archivos de los frentes (código y pruebas) | **PASS** | Comparación de blob SHA original/candidata; no demuestra ejecución |
+| Pruebas locales del nuevo gate `tests/detroid-workstreams-gate.test.mjs` | **PASS 6/6** | Ejecutadas en Node 22.16.0 sobre copia local de los dos archivos del gate; no en checkout completo |
+| Pruebas propias de escenarios, motor, competencias, corporativo y widgets sobre rama 06 | **NOT RUN** | Sin checkout del repositorio y dependencias; no atribuir resultados aislados de otros frentes |
+| `npm run typecheck`, `npm run build`, regresión `competency-matrix` | **BLOCKED** | Sin clon/dependencias operativas para ejecutar proyecto |
+| Browser / Android / accesibilidad / responsive real | **NOT RUN** | CSS estático no certifica tamaños ni interacción |
+| Auth/JWT/RLS Supabase QA, tenant cruzado, revocación y transacciones concurrentes | **NOT RUN** | Sin instalación QA ni sesiones verificadas; prohibido tocar remoto |
+| Servicio/API real, persistencia y conexiones de integración | **NOT RUN** | Los componentes nuevos no están conectados deliberadamente |
+| Workflows base del SHA `fd8be3c` | **FAIL** | CodeZero CI 40405531958, Security 40405531976, Release certification evidence 40405531959; causa técnica no confirmada, sin pruebas ejecutadas de rama 06 |
+
+Resultados aislados declarados por autores de origen: frente 1 **7/7** y TypeScript focal PASS; frente 4 **8/8** y TypeScript focal PASS; frente 5 **5/5** en Node aislado. Frente 2 declara 17 pruebas **NOT RUN**, frente 3 declara 10 pruebas **NOT RUN**. No se suman resultados de autoría para fingir la ejecución conjunta de la candidata.
+
+## 4. Riesgos y conflictos pendientes
+
+1. **Principal riesgo funcional:** todavía falta conectar, bajo una sola política de acceso, motor → registro de escenarios → intento → revisión/candidatos → widgets. Evitar añadir rutas o motores paralelos.
+2. **Seguridad corporativa:** `mayUseLaboratory` es política pura, no autorización SQL. Requiere actor de sesión, pertenencia activa, permisos explícitos, RLS y revalidación transaccional; no habilitar multiempresa usando `supabase-attempt-repository.ts` personal.
+3. **Competencias:** no insertar señales en `learning_evidence_history` sin revisión humana y correspondencia académica canónica. Repeticiones del mismo caso no cuentan como independencia.
+4. **Contenido:** capítulos 2–4 están solamente en español y sin QA completa; cualquier `editorial.ts` tiene notas privadas y nunca debe importarse desde la API/cliente del participante.
+5. **UI:** componentes CSS/React todavía sin montaje, build, interacción de teclado, lector de pantalla, sesión revocada o prueba responsive. El test de contrato del frente 5 vive fuera de `tests/*.test.mjs` y requiere ejecución explícita.
+6. **B0 y migraciones:** falta reconciliación completa con `main` y esquema de QA real. SQL Detroid continúa DRAFT local; no instalar sin aprobación explícita.
+7. **Control de ramas concurrentes:** revisar si los HEAD de origen avanzan después de los SHA fijados; comparar diferencias nuevas antes de importar más cambios. No sobreescribir código ya incorporado sin inspección.
+
+**Defectos de código comprobados en rama 06:** no se ejecutó compilación para demostrar defectos de runtime; ninguno debe etiquetarse PASS. **Bloqueos comprobados:** falta entorno completo de ejecución y evidencias de Auth/RLS/browser; CI base reporta FAIL de causa no confirmada.
+
+## 5. Gate reproducible y orden de integración
+
+`node --test tests/detroid-workstreams-gate.test.mjs` verifica por fixtures faltantes, divergencia, colisiones y revisión de archivos sensibles.
+
+Tras obtener checkout completo y **actualizar únicamente las referencias remotas de lectura** a las cinco ramas, ejecutar:
+
+```bash
+node scripts/detroid-workstreams-gate.mjs
+node --experimental-strip-types --test tests/detroid-causal-analysis.test.mjs tests/detroid-scenarios-batch-01.test.mjs tests/detroid-front3-competencies.test.mjs tests/detroid-enterprise-contracts.test.mjs
+node --experimental-strip-types --test app/components/detroid/experience/contracts.test.mjs tests/detroid-workstreams-gate.test.mjs
+node --experimental-strip-types --test tests/detroid-saved-comparison.test.mjs tests/detroid-competency-view.test.mjs tests/competency-matrix.test.mjs
+npm run typecheck
+npm run build
+```
+
+El gate es **read-only/offline**, marca `BLOCKED` ante un frente sin commits/informe o archivos compartidos y aun con resultados limpios devuelve `REVIEW_REQUIRED`, **jamás certificado**. No sustituye TypeScript, build, Auth o browser. La validación E2E debe cubrir dos tenants/roles, pérdida de permisos durante solicitudes, errores/estados vacíos, historiales/revisiones, la ausencia de narrativa futura y los breakpoints reales.
+
+Orden para siguiente ciclo: (1) cotejar origen frente a candidata; (2) pruebas de módulos puros y esquema; (3) revisar contratos y adaptadores reales; (4) conectar escenarios y API **solo tras autorizaciones**; (5) conectar widgets privados; (6) QA completa; (7) revisión humana de seguridad/editorial; (8) plantear incorporación a PR #262 preservando DRAFT hasta el gate.
+
+## 6. Porcentaje y decisión de PR
+
+**Alcance base D1–D14: 27% conservado.** No aumentar por cantidad de capítulos, archivos, commits o cobertura escrita. Alcance ampliado: **N/D**, ya que todavía no hay denominador integral verificable de épicas nuevas. Ningún D/epic completo. La candidata 06 tiene código real y trazabilidad, pero **NO está lista para incorporar al PR #262 como candidato certificado**.
+
+Para pasar de DRAFT a candidato certificado hacen falta: todas las pruebas focales/regresión PASS sobre SHA exacto de 06; `typecheck` y `build` PASS; inventario/CI sin bloqueos críticos; seguridad Auth/RLS/aislamiento multiempresa y revocación reales; escenarios completos y revisiones; UI responsive/accesibilidad/browser; API/persistencia/evidencia canónica sin concesiones automáticas; coherencia con `main` y aprobación explícita antes de cualquier instalación/migración. No hacer merge ni deploy en este estado.
