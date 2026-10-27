@@ -139,3 +139,17 @@ Intermitente: `detroid-academic-evidence` "feedback pagination…" (`REVIEW_CONF
 | **F4 global (ponderado G3 > G2/G6 > G13/G17)** | | **~40 %** |
 
 Estimaciones propias sin denominador validado externamente; no suman al 27 % D1–D14 del PR #262 ni lo modifican.
+
+
+## 10. Bloque 2 (27 oct 2026)
+
+- **Epic/subfunción:** G13 lector autorizado + presentación agregada; G3 semántica de niveles 0–4 localizada (ES/EN/PT/FR) visible en la procedencia.
+- **Archivos:** nuevos `lib/competency-coverage-reader.ts`, `app/components/enterprise/competency-coverage.tsx`, `tests/f4-coverage-reader.test.mjs`; modificados `lib/localization/competency-provenance.ts` (copias `coverage` y `levels`), `app/components/enterprise/competency-provenance.tsx` (leyenda de niveles), `tests/detroid-competency-provenance.test.mjs` (mock del nuevo import).
+- **Reutilizado:** sesión RLS de `workspaceUser`, comprobación actor/organización activa de `role-training-reader`, `readWorkspacePages`, `canonicalCompetencyView`, `teamCoverage`.
+- **Duplicado evitado:** `/teams/[org]/readiness` mide **práctica de drills por persona** (`enterprise-readiness`); G13 mide **evidencia canónica agregada**. No se reemplaza ni se toca esa página.
+- **Decisión:** el lector exige `authorizedUserIds` de la misma autoridad que concede historial al líder; quien queda fuera se excluye (no cuenta como cero). Lecturas parciales ⇒ `COVERAGE_DATA_UNAVAILABLE` (no se sesga el denominador). Sin `service_role`.
+- **No cableado a página:** las páginas `/teams/*` no son de F4 y los permisos empresariales siguen inestables. Punto de integración propuesto: sección en `/teams/[org]/readiness` o `/inicio` modo `company`, pasando las personas ya autorizadas por `organizationView`.
+- **Contrato F2:** confirmar que `organization_team_members` y `learning_evidence_history` bajo `training_history_read` devuelven exactamente el conjunto autorizado al líder; RPC agregada si la lectura completa por organización resulta costosa.
+- **Pruebas:** `tsc --noEmit` PASS; `npm run build` PASS (225/225); `tests/f4-*.test.mjs` + provenance + localization-quality: 51/52, único fallo preexistente (§8). Auditoría de traducciones: 0 problemas en archivos F4.
+- **Progreso propio:** G13 ~35 %, G3 ~60 %; F4 global ~43 %.
+- **Pendiente real:** cableado en página empresarial tras permisos estables, supresión complementaria entre segmentos, invalidación de caché por cambio de membresía.
