@@ -34,7 +34,7 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
   if(!record(snapshot))return finish(['INVALID_LINKS']);
   const {editorial,assignment,evaluation}=snapshot as unknown as CorporateIntegrationSnapshot;
   const errors:CorporateIntegrityFailure[]=[];
-  const chronology=inspectCorporateAuditTimeline(editorial.publishedAt,assignment.audit,evaluation?.audit);
+  const chronology=inspectCorporateAuditTimeline(editorial.publishedAt,assignment.audit,evaluation?.audit,evaluation?.submissions);
   if(!chronology.teamValid)errors.push('INVALID_TEAM_AUDIT');
   if(evaluation!==undefined&&evaluation!==null&&!chronology.evaluationValid)
     errors.push('INVALID_EVALUATION_AUDIT');
