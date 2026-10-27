@@ -185,6 +185,11 @@ export function corporateTeamService(deps:{
       row.audit.push({sequence:row.revision,actorId:actor,action,requestId:request.requestId,scenarioVersion:row.scenarioVersion,at:instant});
       const result=reply(row,version.content.scenario);
       row.requests[request.requestId]={actorId:actor,fingerprint:signature,receipt:structuredClone(result)};
+      // Recheck within the transaction after async scenario / roster lookups.
+      if(action==='decide')await requireMember(deps.roster,actor,scope);
+      else await requireLaboratoryPermission(deps.access,actor,scope,'assign');
+      if(action==='create'||action==='activate')
+        for(const seat of row.seats)await requireMember(deps.roster,seat.userId,scope);
       return {next:row,result};
     });
   }
