@@ -2396,3 +2396,118 @@ ni CI/Node de las suites 01–11 y 13; sólo la suite
 `detroid`, `main`, PR #262, Stripe, Supabase
 remoto o producción. Autoría Frente 2 100%;
 Detroid global 27% de referencia no recertificado.
+
+---
+
+## QA real de TypeScript aislado y pruebas de mutación (2026-10-27)
+
+### Corrección de la brecha de evidencia anterior
+
+El acceso DNS del contenedor al checkout GitHub privado
+continúa bloqueado (`git ls-remote`: `Could not resolve
+host: github.com`). **No se ejecutó** el
+`npm run typecheck` integral del proyecto, ni una suite
+de integración con Supabase o servidor.
+
+Sí se logró **ejecutar TypeScript 5.8.3 real** sobre los
+tres archivos originales relevantes para la política
+editorial. Fueron copiados al entorno de prueba aislado,
+y sus hashes calculados mediante `git hash-object`
+coincidieron exactamente con los blobs del Frente 2:
+
+| Archivo original | SHA de blob confirmado en GitHub y local |
+| --- | --- |
+| `lib/detroid/scenarios/editorial-role-typecheck.ts` | `c2890aeace06d9c80ecf2c7c2cec07522eca12b4` |
+| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` |
+| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` |
+
+Las dependencias externas `CareerPositionKey`,
+`ROLE_WORKFLOWS`, `CompetencyKey` y `Scenario`
+se declararon como **stubs tipados exclusivamente
+para la prueba aislada**. El conjunto de 16 claves de
+puestos y 10 claves de competencia provino de la
+lectura anterior de los catálogos reales del repositorio,
+pero **los cuerpos ejecutables completos de esos módulos
+NO estuvieron presentes**.
+
+Comando que sí se ejecutó en contenedor real:
+
+```bash
+tsc --strict --noEmit --target ES2022 \
+  --module nodenext --moduleResolution nodenext \
+  --allowImportingTsExtensions --skipLibCheck \
+  lib/detroid/scenarios/editorial-role-typecheck.ts negative.ts
+```
+
+**PASS sin errores**, incluyendo tres pruebas
+`@ts-expect-error` que exigían rechazar identificadores
+de trabajo o de personaje inventados. El archivo
+`negative.ts` fue **sólo fixture local temporal**:
+no se incorporó al repositorio.
+
+### Cuatro pruebas de mutación de la política
+
+Se alteraron **sólo copias locales temporales** y
+se ejecutó de nuevo el compilador con el guard
+editorial original. En los cuatro intentos hubo
+errores del compilador (rechazo esperado):
+
+| Mutación probada | Resultado tsc aislado |
+| --- | --- |
+| Ampliar `ChapterEditorial.role.positionKey` a `string` | RECHAZADA (1 error) |
+| Añadir personaje `invented_role` a la unión | RECHAZADA (2 errores) |
+| Excluir `developer` del conjunto de roles canónicos del fixture | RECHAZADA (1 error) |
+| Cambiar la clave `learning_development` por `customer_success` en un registro editorial | RECHAZADA (1 error) |
+
+Después se restauraron todas las copias locales;
+`tsc` volvió a **PASS** y se reconfirmaron los
+**tres SHA originales**. Esta evidencia demuestra
+que las aserciones detectan las mutaciones ensayadas
+en el entorno tipado aislado. **No** demuestra que
+el repositorio completo compile o que se hayan
+ejecutado los tests Node 01–11 y 13.
+
+### Otras comprobaciones de esta continuación
+
+- La suite fuente
+  `tests/detroid-scenarios-batch-10.test.mjs`
+  se ejecutó en V8, con un adaptador mínimo de
+  `test` y `assert`, sobre las ocho etapas y
+  el catálogo original recuperado por GitHub:
+  **6/6 callbacks PASS**, incluidas mutaciones
+  prohibidas en `Object.freeze`. No es Node CI.
+- Se recuperaron todas las **13 suites escritas**
+  en GitHub y se verificó que su código JavaScript
+  restante tiene **sintaxis válida 13/13** tras
+  omitir los imports ESM para el análisis.
+  Se contaron **109 llamadas textuales**
+  `test(` en fuente; no confundirlas con el
+  total dinámico de casos ejecutados.
+- En la última comparación de GitHub, la rama
+  06 mantenía **seis archivos** del Frente 2
+  ausentes o antiguos:
+  `public-catalog.ts`, `types.ts`,
+  `editorial-chapters/role-references.ts`,
+  `editorial-role-typecheck.ts`,
+  `batch-10.test.mjs` y `batch-13.test.mjs`.
+  Sin cambio autorizado sobre esa rama.
+
+### Handoff y criterios de cierre
+
+El Frente 6 debe recuperar esos seis archivos,
+ejecutar `node --experimental-strip-types --test
+tests/detroid-scenarios-batch-*.test.mjs`
+y **`npm run typecheck` completo en checkout real
+con dependencias**, registrar SHA, logs de
+PASS/FAIL y corregir los errores reales. Después
+debe revisar build, privacidad de bundle, controles
+de acceso multiempresa/RLS y autorización de
+publicación. No se ha dado permiso para publicar
+capítulos 2–24. Los personajes no canónicos
+no son puestos asignables.
+
+**Frente 2: 24/24 capítulos con autoría cerrada.**
+**Detroid global: 27% histórico de referencia,
+sin actualización certificada.** PR #262 DRAFT,
+sin merge ni despliegue; `main`, producción,
+Stripe y Supabase remoto intactos.
