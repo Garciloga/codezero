@@ -177,3 +177,23 @@ test('preserves historical needs_changes outcome after a corrected submission',a
  const row=await f.repository.read(f.scope);
  assert.deepEqual(row.audit.map(event=>event.reviewOutcome),[null,'needs_changes',null]);
 });
+
+test('reviewer revoked while evaluation journal loads cannot receive deliverables',async()=>{
+ const f=fixture();await f.service.submit('lead',f.scope,f.request(0),f.deliverables);
+ const read=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{const result=await read(scope);f.users.get('reviewer').active=false;return result;};
+ await assert.rejects(f.service.view('reviewer',f.scope,'lead'),/NOT_FOUND/);
+});
+test('participant revoked while evaluation journal loads cannot receive own deliverables',async()=>{
+ const f=fixture();await f.service.submit('lead',f.scope,f.request(0),f.deliverables);
+ const read=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{const result=await read(scope);f.users.get('lead').active=false;return result;};
+ await assert.rejects(f.service.view('lead',f.scope,'lead'),/NOT_FOUND/);
+});
+test('unauthorized evaluation reviewer is rejected before loading team scenario',async()=>{
+ const f=fixture();f.users.get('reviewer').active=false;
+ let loaded=0;const read=f.team.read.bind(f.team);
+ f.team.read=async (...args)=>{loaded++;return read(...args);};
+ await assert.rejects(f.service.view('reviewer',f.scope,'lead'),/NOT_FOUND/);
+ assert.equal(loaded,0);
+});
