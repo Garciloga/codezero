@@ -51,7 +51,7 @@ function fixture(){
  const command=(node,choice,requestId)=>({requestId,node,choice,reason:'Evalué los hechos y las alternativas disponibles.',confidence:80,assistance:'independent'});
  const create=()=>service.create('admin',scope,req(0),'corp_case',1,seats);
  const start=async()=>{const created=await create();const activated=await service.activate('admin',scope,req(created.revision));return activated;};
- return {scope,staff,access,roster,published,scenario,service,repository,seats,req,command,create,start,rows,key,
+ return {scope,staff,access,roster,scenarios:scenarioSource,published,scenario,service,repository,seats,req,command,create,start,rows,key,
   setWrongOrg:x=>wrongOrg=x,setWrongTeam:x=>wrongTeam=x};
 }
 test('assignment creates pending then activates only published version with live team seats',async()=>{
