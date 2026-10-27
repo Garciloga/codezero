@@ -1347,3 +1347,115 @@ de certificación.
 la rama, revisar el bundle, verificar el aislamiento multiempresa
 y documentar PASS/FAIL/BLOCKED por SHA antes de considerar
 integración.** No fusionar ni desplegar automáticamente.
+
+---
+
+## Preparación de integración — catálogo público desacoplado (2026-10-27)
+
+**Objetivo:** reducir el riesgo de exponer por accidente escenarios
+no publicados al construir la navegación de Garciloga para PC/Android,
+sin activar ningún capítulo nuevo en el servidor.
+
+### Nuevo contrato de presentación segura
+
+Se creó `lib/detroid/scenarios/public-catalog.ts` con la
+exportación `DETROID_PUBLIC_CHAPTER_CATALOG` y el tipo
+`DetroidPublicChapter`. Su salida tiene exactamente:
+
+- `chapterNumber`, `stageId`, `stageTitle`, `title`, `locale`
+  y `availability`.
+- `availability='sandbox'` sólo para capítulo 1.
+- `availability='unreleased'` para capítulos 2–24.
+- **Sin** identificador de escenario, versión, opciones,
+  nodos narrativos, métricas, efectos, comandos ni dossiers
+  editoriales; la visibilidad de una tarjeta nunca significa
+  autorización de inicio de simulación.
+
+Para garantizar un límite de importación efectivo, este archivo
+**no importa ningún otro módulo**. Duplica únicamente los
+títulos públicos de `DETROID_STAGES`, y las pruebas
+los comparan de manera exacta para detectar cambios no
+sincronizados. La opción de importar `campaign.ts`
+se descartó porque ese archivo incorpora el capítulo 1
+de sandbox como valor ejecutable y no es necesario
+para renderizar el catálogo.
+
+**Verificación de fuentes recuperadas:** 8 etapas y 24 títulos
+iguales a la referencia del proyecto; cero importaciones
+del módulo público; lista de 23 imports numerados ordenados en
+el registro de autoría. Este control es estático, no un build
+o una prueba E2E.
+
+### Cinco casos nuevos de regresión
+
+`tests/detroid-scenarios-batch-10.test.mjs` cubre:
+
+1. Integridad de 8 etapas y 24 títulos públicos.
+2. Estado sandbox exclusivamente en capítulo 1.
+3. Exclusión de campos de escenario privados y
+   metadatos editoriales de tarjetas públicas.
+4. Módulo de catálogo sin importaciones y con títulos
+   autónomos.
+5. Ausencia de exposición de estructuras de escenas
+   y valores de decisión en el esquema público.
+
+**Commits:**
+- `5c949a6b1ccb10209ac7f8805ef90b903c398cef`:
+  primera versión del catálogo.
+- `a408a772d280aaf1d9d2688f4b92d37fa059dec5`:
+  primera suite de pruebas.
+- `c373ec335c8b53e5731eb9b04061d7798f192061`:
+  catálogo sin importaciones, evitando arrastrar incluso
+  la escena inicial del sandbox.
+- `e71db1b254b098bfaed96b9e32e58ca265f13a45`:
+  actualización de la prueba de cero dependencias.
+
+### Comprobación del servidor existente (sólo lectura)
+
+Se inspeccionó `lib/detroid/server.ts` en la rama. Actualmente
+utiliza `FIRST_CHAPTER` para la resolución de escenarios y
+comprueba `detroidEnabled` y sesión autorizada.
+**No se cambió ese archivo ni se abrió una ruta de ejecución
+para candidatos.** El catálogo nuevo no participa
+automáticamente en la autorización de servicios.
+
+### Bloqueo de validación oficial
+
+Se intentó `git ls-remote https://github.com/Garciloga/codezero.git HEAD`
+en el contenedor de pruebas disponible. El entorno devolvió:
+`Could not resolve host: github.com`. El contenedor dispone
+de Node v22, pero no tiene acceso de red para clonar este
+repositorio privado; no se usó GitHub Actions para ejecutar
+test suites en esta rama.
+
+**Consecuencia:** `npm ci`, `npm run typecheck`,
+`node --test tests/detroid-scenarios-batch-*.test.mjs`,
+`npm test`, E2E y revisión de bundles siguen
+**NOT RUN / BLOCKED por entorno**, no `PASS`.
+Las comprobaciones de metadatos y contenido hechas mediante
+lectura de fuentes no sustituyen dichas ejecuciones.
+
+### Entrega priorizada al Frente 6
+
+1. Ejecutar las **10 suites narrativas** 01–10 con Node en
+   repositorio auténtico y registrar SHA, total y resultados
+   PASS/FAIL/BLOCKED (además de `npm run typecheck` y CI).
+2. Revisar el árbol de importaciones y el bundle cliente:
+   la UI puede importar exclusivamente
+   `public-catalog.ts` para listar los capítulos, pero **no**
+   `scenarios/index.ts` ni `scenarios/editorial.ts`.
+3. Verificar en servidor permisos por usuario/tenant y
+   gate de disponibilidad antes de habilitar candidatos.
+   La marca `unreleased` es metadata, no control de acceso.
+4. Si se cambian nombres en `DETROID_STAGES`,
+   actualizar el catálogo espejo y verificar sus pruebas
+   de igualdad antes de integrarlo.
+5. Mantener separados los efectos sintéticos de casos
+   profesionales de cualquier evaluación de competencias,
+   empleo, finanzas reales o emisión de certificados.
+
+**Alcance de este frente:** catálogo preparado, 24 capítulos
+codificados y 23 candidatos sin conectar. No merge,
+no despliegue, no modificaciones a `main`, `detroid`,
+producción, Stripe ni Supabase remoto. El **27% global**
+es solamente una referencia anterior no recertificada.
