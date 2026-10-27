@@ -1,3 +1,4 @@
+import {COMPETENCIES} from '../competency-matrix.ts';
 import type {
   AuthorizedLearningCatalog, LearningRecommendation, LearningRecommendationScope,
 } from './learning-recommendations.ts';
@@ -108,12 +109,21 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     history.events.length > 50000 || catalog.items.length > 5000 ||
     catalog.completedItemIds.length > 50000) throw Error('INVALID_ADAPTIVE_SNAPSHOT');
 
-  if (catalog.items.some(item=>!item||typeof item.id!=='string'||
-      !Array.isArray(item.competencies)||!Array.isArray(item.prerequisiteIds)||
+  if (catalog.items.some(item=>!item||typeof item.id!=='string'||!ID.test(item.id)||
+      !Number.isSafeInteger(item.version)||item.version<1||
+      !Array.isArray(item.competencies)||item.competencies.length===0||
+      new Set(item.competencies).size!==item.competencies.length||
+      item.competencies.some(key=>!Object.hasOwn(COMPETENCIES,key))||
+      !Array.isArray(item.prerequisiteIds)||
+      new Set(item.prerequisiteIds).size!==item.prerequisiteIds.length||
+      item.prerequisiteIds.some(id=>typeof id!=='string'||!ID.test(id)||id===item.id)||
       !item.access||typeof item.access!=='object'))
     throw Error('INVALID_CATALOG_SNAPSHOT');
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
+  if (catalog.completedItemIds.some(id=>typeof id!=='string'||!ID.test(id))||
+      new Set(catalog.completedItemIds).size!==catalog.completedItemIds.length)
+    throw Error('INVALID_COMPLETION_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
   // Validate *all* academic revisions, including superseded revisions.
   // Checking conflicts only against the latest could silently discard a
@@ -151,7 +161,8 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     if (!rec || !ID.test(rec.activityId) || seen.has(rec.activityId)) throw Error('INVALID_RECOMMENDATIONS');
     seen.add(rec.activityId);
     if (!rec.provenance || !Array.isArray(rec.competencies) ||
-      rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length)
+      rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length||
+      rec.competencies.some(key=>!Object.hasOwn(COMPETENCIES,key)))
       throw Error('STALE_RECOMMENDATIONS');
     if (typeof rec.activityId!=='string'||typeof rec.title!=='string'||
       !Array.isArray(rec.reasonCodes)||rec.reasonCodes.length===0||
