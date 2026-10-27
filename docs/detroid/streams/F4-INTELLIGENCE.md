@@ -191,3 +191,20 @@ Estimaciones propias sin denominador validado externamente; no suman al 27 % D1�
 - **Límite conocido:** la protección cubre la diferencia filtrado vs. total en una misma lectura; combinaciones de varios filtros o lecturas en fechas con roster distinto requieren control en servidor (C5).
 - **Pruebas:** `tsc` PASS; `tests/f4-*.test.mjs` 47/47 PASS; auditoría de traducciones 0 problemas F4; `npm run build` PASS (225/225).
 - **Progreso propio:** G13 ~42 %; F4 global ~49 %.
+
+## 15. Estado consolidado (27 oct 2026, tras bloques 1–6)
+
+Sustituye la tabla de §9 como referencia vigente.
+
+| Epic | Implementado + probado local | Bloqueado por | Propio |
+| --- | --- | --- | --- |
+| G3 Mapa universal | Registro versionado (477 vínculos), procedencia por nodo, estados, diversidad, comparación as-of, semántica 0–4 localizada | Decisión editorial (dimensiones de carrera, vínculos de cursos editoriales) | ~60 % |
+| G2 Academia adaptativa | Recomendador, catálogo real con gates, lector RLS, panel en `/competencies` | C1 (controles durables), vínculos de cursos publicados | ~40 % |
+| G6 Pasaporte | Historial, etapas, evolución, casos, transferibles, experiencias Detroid (dominio) | C2 (intentos), C3 (exportación) | ~50 % |
+| G13 Gemelo | Modelo agregado, supresión mínima y complementaria, serie por periodo, lector RLS, componente | C5 + permisos empresariales para cablear página | ~42 % |
+| G17 Laboratorio | Plantillas aprobadas, criterios localizados, propuestas, evaluación diferenciada, acompañamiento | C4, capítulos nuevos de F1 | ~28 % |
+| **F4 global** | | | **~49 %** |
+
+Pruebas F4: 47/47 PASS (`tests/f4-*.test.mjs`); typecheck y build (225/225) PASS en cada bloque; suite global con 4 fallos preexistentes de `detroid` (§8). Nada desplegado.
+
+**Siguiente trabajo propio desbloqueado: ninguno sustancial.** Lo restante requiere respuesta de F2 (C1–C5), F1 (capítulos/mappings) o decisión editorial/de producto.
