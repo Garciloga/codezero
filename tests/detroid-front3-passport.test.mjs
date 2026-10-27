@@ -198,3 +198,19 @@ test('F20: output ordering stays deterministic regardless of source insertion or
  const b=fixture();b.detroid.links=[...a.detroid.links].reverse();
  assert.deepEqual(projection(a),projection(b));
 });
+
+test('F21: canonical source count must match the evidentiary ledger references',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').evidenceCount=4;
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+test('F22: independent case count cannot exceed the source evidence count',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').independentCaseCount=4;
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+test('F23: last reviewed time after the common read barrier is impossible',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').lastReviewedAt='2027-01-01T00:00:00.000Z';
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
