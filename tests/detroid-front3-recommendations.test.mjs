@@ -140,3 +140,14 @@ test('D: unknown goal, duplicate catalog entry, invalid dependency and duplicate
  assert.throws(()=>recommend({catalog:{...baseline,items:[item('a',{prerequisiteIds:['a']})]}}),/INVALID_CATALOG_SNAPSHOT/);
  assert.throws(()=>recommend({coverage:{...coverage,competencies:[...rows,rows[0]]}}),/INVALID_COVERAGE_SNAPSHOT/);
 });
+
+test('D: a published course cannot impersonate a practice source',()=>{
+ const item1=item('bad-source',{source:'published_course',kind:'practice'});
+ assert.throws(()=>recommend({catalog:{...fixture().catalog,items:[item1]}}),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('D: a revoked feature or missing entitlement never turns into a fallback course',()=>{
+ const draft=item('hidden',{publication:'draft'});
+ const disabled=item('disabled',{featureEnabled:false});
+ const denied=item('no-access',{access:{...item('no-access').access,canStart:false}});
+ assert.deepEqual(recommend({catalog:{...fixture().catalog,items:[draft,disabled,denied]}}),[]);
+});
