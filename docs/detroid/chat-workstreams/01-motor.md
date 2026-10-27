@@ -302,3 +302,41 @@ El comparador candidato previamente contrastaba dos objetos `Attempt` con `JSON.
 La huella mejora **solo** la detección de cambios entre dos lecturas observadas, no elimina carreras **después** de la última lectura, ni sustituye `repeatable-read`/`serializable` o RLS. Se necesita adaptador PostgreSQL transaccional del Frente 6 y pruebas reales de cambios concurrentes/visibilidad, además de respuesta HTTP privada `no-store`. Antes de integrar en `detroid`, revisar que los registros persistidos se proyecten a objetos JSON planos sin `undefined`, prototipos especiales ni campos no serializables. Un adaptador de ORM que entregue instancias especiales deberá normalizarlas **en el repositorio confiable**, nunca silenciar campos de autorización en el helper.
 
 El resto de contratos de causalidad, exploración y comparación permanece sin cambios; no se han emitido certificaciones ni se otorga evidencia independiente. **Frente 1: candidato para reconciliación técnica, no certificado ni desplegable todavía. Detroid base: 27% conservado; ampliado: N/D.**
+
+
+## Bloque 8 — descriptores seguros de huellas y regresión con fuentes reales (2026-10-27)
+
+**Rama exclusiva:** `feat/detroid-chat-01-motor`, desde la base original `fd8be3ca651be71040e143ce688a525cc404cf45`. El PR #262 sigue DRAFT, `detroid` y `main` intactos, sin SQL, Supabase remoto, Stripe, producción ni despliegue.
+
+### Auditoría
+
+Se enumeraron las carpetas originales vía GitHub: **30 archivos de prueba con prefijo `detroid-`** en `tests/` y **28 módulos** en `lib/detroid/` al iniciar este bloque. Se recuperaron la prueba original `tests/detroid-comparison-snapshot.test.mjs` (hash Git `f77d8f626706bd5e9e19cafa1efae9ddaeb1edbf`) y el módulo `comparison-snapshot.ts` desde la rama de trabajo. No fue posible realizar `git clone` desde el entorno local por error de resolución DNS hacia GitHub; no se usaron herramientas ni cuentas de producción.
+
+### Defecto corregido
+
+El serializador anterior construía huellas mediante `Object.keys(item)` y accesos `item[key]`: podía **ignorar** propiedades con símbolos o no enumerables y podía **ejecutar getters** no confiables mientras tomaba la huella. Aunque los intentos deben provenir de objetos JSON del repositorio, el servicio no debe omitir metadatos de un objeto accidentalmente especial ni provocar efectos colaterales durante la validación.
+
+- **Archivo modificado:** `lib/detroid/comparison-snapshot.ts`.
+- Utiliza `Reflect.ownKeys` y `Object.getOwnPropertyDescriptor` para leer **solo valores propios enumerables** de objetos planos. Rechaza claves `Symbol`, descriptores getter/setter y propiedades no enumerables; para arrays mantiene `length` como la única propiedad no enumerable permitida, y exige índices propios enumerables normales. No ejecuta getters ni omite campos implícitamente.
+- Conserva comparación independiente del orden de propiedades y sensible al orden de comandos. Admite objetos JSON planos, congelados y diccionarios sin prototipo. Mantiene límites existentes de profundidad, entradas y longitud.
+- **Nuevo test:** `tests/detroid-comparison-snapshot-structure.test.mjs` con ocho pruebas para símbolos, metadatos no enumerables, getters no ejecutados, propiedades extra/ocultas en arrays, objetos congelados y diccionarios sin prototipo.
+
+### Commits y hashes exactos
+
+- Commit del módulo: `77fa6c18d49d63e417221a24003e85546b3b166d`; hash Git de contenido local publicado `8b69ce91897357b293ec1f2bbef2f9e67969b358`.
+- Commit de pruebas: `8ae8c75339780e96132bf7c9adb1eea51df19b52`; hash Git local publicado `901721585561d4757ee6a34dd707bed70791b9f5`.
+- Los dos hashes fueron consultados de nuevo en GitHub y **coinciden con los archivos locales ejecutados**.
+
+### QA efectivamente ejecutada
+
+- **PASS 20/20**: `node --experimental-strip-types --test tests/detroid-comparison-snapshot.test.mjs tests/detroid-comparison-snapshot-structure.test.mjs` en `/mnt/data/detroid8`, con el test original de la rama **recuperado textualmente** y verificado por hash (12/12) y el nuevo (8/8), sobre el módulo corregido exacto.
+- **PASS** typecheck focalizado de `lib/detroid/comparison-snapshot.ts` mediante `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck`.
+- **NOT RUN**: suite íntegra de los 30 tests Detroid, `npm test` global (351 archivos existentes en el directorio tests, sin confirmar que todos sean pruebas ejecutables), `npm run typecheck` integral, build Next, GitHub CI, Supabase/RLS, transacciones PostgreSQL, pruebas API, navegación real y Android. Las pruebas de este bloque verifican el serializador; **no acreditan** la integración completa con `savedComparisonService`.
+
+### Riesgos y entrega a Frente 6
+
+El adaptador de repositorio debe entregar registros **JSON propios enumerables, sin getters, símbolos, objetos ORM especiales ni campos ocultos**. Si necesita normalización, esta se aplica en el repositorio confiable con esquema explícito; nunca se eliminan metadatos de autorización arbitrariamente para hacer pasar la huella. Esta huella es detector defensivo entre dos lecturas, **no** es hash criptográfico, snapshot transaccional ni sustituto de RLS.
+
+Para integración, ejecutar las pruebas existentes del comparador, autorizar ambos intentos, conservar el contrato de privacidad de texto libre y probar con una transacción real una actualización concurrente después de la última comprobación. Conciliar solo en rama del Frente 6, sin tocar directamente el borrador central.
+
+**Resultado: candidato técnico mejorado; no certificado ni desplegado. Porcentaje base Detroid 27% conservado; alcance ampliado N/D.**
