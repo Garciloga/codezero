@@ -1,5 +1,13 @@
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
+## Addendum de revisión estática — aislamiento de fallos en tests del editor
+
+El nuevo caso negativo de desvío de una elección aprobada no podía atribuir de forma inequívoca el rechazo a la protección de anclas, ya que dejaba un nodo sin acceso y `validateScenario` fallaba antes. Se corrigió el fixture de `tests/detroid-enterprise-anchor-integration.test.mjs` en `925768f2f3ac45f2e20599427236604434344ec2`: conserva una vía separada hacia el nodo original y prueba específicamente que una elección aprobada no puede desviarse a otra ancla, aunque el grafo sea alcanzable. **Estado de esta suite: NOT RUN** hasta ejecutar el checkout completo; esta corrección es revisión estática, no prueba PASS.
+
+**Próximo control P0:** correr conjuntamente `tests/detroid-enterprise-editor.test.mjs` y `tests/detroid-enterprise-anchor-integration.test.mjs`; resolver cualquier aserción contradictoria antes de permitir acceso corporativo, servicio de versionado, migraciones o ruta UI. Conservar SHA de ejecución y evidencia de CI. El porcentaje base sigue **27%**.
+
+
+
 ## Tercer bloque de reconciliación — editor, academia, árbol y control de cambios concurrentes
 
 **Corte verificado antes de este commit documental:** `851577b5653cfddf90cebdc680dc008262e1686c`. Respecto al HEAD original de `detroid` (`fd8be3ca651be71040e143ce688a525cc404cf45`), la rama 06 contiene **63 commits y 50 archivos modificados**; el ancestro común sigue siendo dicho HEAD. No hay rutas modificadas de `app/api`, `supabase`, `.github`, `package.json` ni `next.config` entre las diferencias de esta rama.
