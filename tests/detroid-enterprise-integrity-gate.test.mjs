@@ -20,7 +20,7 @@ function fixture(){
    {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1',scenarioVersion:1,at:'2026-10-27T20:25:00.000Z'}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
  audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:30:00.000Z'},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T20:40:00.000Z'}],
- submissions:[{participantId:'member_1',revision:2,status:'reviewed',deliverables:[{id:'evidence_1',kind:'analysis',body:'A fictional explanation of the decision with supporting context.',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'r1'}]}}]};
+ submissions:[{participantId:'member_1',revision:2,status:'reviewed',submittedAt:'2026-10-27T20:30:00.000Z',deliverables:[{id:'evidence_1',kind:'analysis',body:'A fictional explanation of the decision with supporting context.',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',reviewedAt:'2026-10-27T20:40:00.000Z',rubricFindings:[{rubricId:'r1'}]}}]};
  return {editorial,assignment,evaluation};
 }
 const errors=x=>verifyCorporateIntegrity(x).failures;
@@ -53,8 +53,8 @@ test('rejects a review audit attributed to a different reviewer',()=>{const x=fi
 test('rejects an invalid needs_changes outcome paired with a completed review',()=>{const x=fixture();x.evaluation.submissions[0].status='needs_changes';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects a submission revision inconsistent with its audit history',()=>{const x=fixture();x.evaluation.submissions[0].revision=1;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects audit events for a participant with no submission',()=>{const x=fixture();x.evaluation.audit.push({sequence:3,requestId:'orphan_1',actorId:'member_2',action:'submit',participantId:'member_2'});x.evaluation.revision=3;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
-test('accepts a legitimate request-changes then resubmit-review cycle',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'},{sequence:4,requestId:'rereview_1',actorId:'reviewer_2',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T21:00:00.000Z'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;x.evaluation.submissions[0].review.reviewerId='reviewer_2';assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
-test('accepts a correction resubmitted but still awaiting a new review',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'});x.evaluation.revision=3;x.evaluation.submissions[0].revision=3;x.evaluation.submissions[0].status='submitted';x.evaluation.submissions[0].review=null;assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
+test('accepts a legitimate request-changes then resubmit-review cycle',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'},{sequence:4,requestId:'rereview_1',actorId:'reviewer_2',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T21:00:00.000Z'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;x.evaluation.submissions[0].review.reviewerId='reviewer_2';x.evaluation.submissions[0].submittedAt='2026-10-27T20:50:00.000Z';x.evaluation.submissions[0].review.reviewedAt='2026-10-27T21:00:00.000Z';assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
+test('accepts a correction resubmitted but still awaiting a new review',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'});x.evaluation.revision=3;x.evaluation.submissions[0].revision=3;x.evaluation.submissions[0].status='submitted';x.evaluation.submissions[0].review=null;x.evaluation.submissions[0].submittedAt='2026-10-27T20:50:00.000Z';assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
 test('rejects two consecutive submissions without intervening review',()=>{const x=fixture();x.evaluation.audit[1].action='submit';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 
 test('rejects an accepted review being followed by an illicit resubmission',()=>{const x=fixture();x.evaluation.audit.push({sequence:3,requestId:'r3',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null},{sequence:4,requestId:'r4',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
@@ -127,5 +127,25 @@ test('permits equal time instants across events from a frozen test clock',()=>{
  const x=fixture();const at='2026-10-27T20:20:00.000Z';
  x.assignment.audit.forEach(event=>{event.at=at});
  x.evaluation.audit.forEach(event=>{event.at=at});
+ x.evaluation.submissions[0].submittedAt=at;
+ x.evaluation.submissions[0].review.reviewedAt=at;
  assert.deepEqual(verifyCorporateIntegrity(x),{status:'compatible',failures:[]});
+});
+
+
+test('rejects forged latest delivery timestamp despite a valid audit chain',()=>{
+ const x=fixture();
+ x.evaluation.submissions[0].submittedAt='2026-10-27T20:01:00.000Z';
+ assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));
+});
+test('rejects forged human review timestamp despite valid event order',()=>{
+ const x=fixture();
+ x.evaluation.submissions[0].review.reviewedAt='2026-10-27T20:02:00.000Z';
+ assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));
+});
+test('rejects omitted delivery and reviewer timestamps',()=>{
+ const a=fixture();delete a.evaluation.submissions[0].submittedAt;
+ assert.ok(errors(a).includes('INVALID_EVALUATION_AUDIT'));
+ const b=fixture();delete b.evaluation.submissions[0].review.reviewedAt;
+ assert.ok(errors(b).includes('INVALID_EVALUATION_AUDIT'));
 });
