@@ -197,7 +197,10 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         (gap === true ? 30 : row.state === 'incomplete' ? 20 :
           row.state === 'no_evidence' ? 12 : row.state === 'pending_review' ? 3 : -30);
       return {key, row, goalTarget, gap, reason, priority};
-    }).filter(m => m.priority >= 0).sort((a,b) => b.priority - a.priority ||
+    }// A still-authorized activity already started before the skill was met
+    // remains navigable. Its reason is reinforcement, NEVER a fabricated gap.
+    ).filter(m => m.priority >= 0 || priorityActivityIds.includes(item.id))
+      .sort((a,b) => b.priority - a.priority ||
       (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     if (!matching.length) return [];
     const best = matching[0];
