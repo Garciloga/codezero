@@ -272,5 +272,6 @@ test('C: canonical status must agree with whether a level is actually validated'
  row.coverageState='pending_review';
  assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
  row.coverageState='sufficient';
- assert.equal(diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(x=>x.key==='planning').state,'no_evidence');
+ row.evidenceCount=1;row.independentCaseCount=1;row.sourceRefs=['e1'];
+ assert.equal(diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(x=>x.key==='planning').state,'incomplete');
 });
