@@ -175,3 +175,24 @@ test('untrusted extra command fields are not persisted and inactive role sees no
  assert.equal(row.decisions[0].command.secretExternalRecord,undefined);
  const next=await f.service.view('analyst',f.scope);assert.ok(next.choices.length>0);
 });
+
+test('pending team view does not expose decision choices before activation',async()=>{
+ const f=fixture();await f.create();
+ const pending=await f.service.view('lead',f.scope);
+ assert.equal(pending.status,'pending');assert.deepEqual(pending.choices,[]);
+ const opened=await f.service.activate('admin',f.scope,f.req(1));
+ assert.equal(opened.status,'active');
+ const active=await f.service.view('lead',f.scope);
+ assert.ok(active.choices.length>0);
+});
+test('closed team view does not expose decision choices to former participants',async()=>{
+ const f=fixture();await f.start();let rev=2;
+ for(const [user,node,choice] of [['lead','request','investigate'],['analyst','findings','ask'],['lead','coordination','scope'],['analyst','commitment','check'],['lead','review','recover']]){
+   const reqId='closepath'+rev;
+   const receipt=await f.service.submit(user,f.scope,f.req(rev,reqId),f.command(node,choice,reqId));
+   rev=receipt.revision;
+ }
+ await f.service.close('admin',f.scope,f.req(rev));
+ const closed=await f.service.view('lead',f.scope);
+ assert.equal(closed.status,'closed');assert.equal(closed.finished,true);assert.deepEqual(closed.choices,[]);
+});
