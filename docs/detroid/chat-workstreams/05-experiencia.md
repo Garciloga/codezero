@@ -552,3 +552,33 @@ El nombre **comercial público** en este módulo es **Prisma** dentro de **Garci
 Conservar montaje a través de `DetroidExperienceSurface` **solo en servidor**, para aplicar `gateExperienceViews` → `publicExperienceView` y `redactCompetencyView` antes de pasar props a React. No entregar respuestas brutas `readJourney`, intentos persistidos ni `Journey` con propiedades privadas directamente a clientes. Las decisiones contienen `reason` del propio actor: **el servidor debe comprobar propiedad exacta, permisos vigentes, sesión y RLS en cada lectura**, además de no reutilizar cachés entre sujetos. `publicExperienceView` minimiza, pero no autentica ni reemplaza RLS.
 
 Conservación de la marca: usar **Prisma** exclusivamente en la UI/marketing públicos de este módulo; `Detroid` en carpetas, contratos internos y workstreams técnicos. En el checkout reconciliado ejecutar `node --experimental-strip-types --test app/components/detroid/experience/*.test.mjs`, `npm run typecheck`, `npm run build`, pruebas de API/tenancy, redacción de payloads, E2E PC/Android y QA claro/oscuro con capturas. No atribuir a pruebas focales la certificación del SaaS: **avance base Detroid 27%**, ampliado N/D.
+
+
+## Bloque 13 · Corrección de efectos causales y continuidad del recorrido (27/10/2026)
+
+**Ámbito:** `feat/detroid-chat-05-experiencia`, basada en `fd8be3ca651be71040e143ce688a525cc404cf45`. Solo `app/components/detroid/experience/` y esta bitácora; sin modificación directa de `detroid`, `main`, PR #262, Supabase remoto, Stripe ni producción. Nombre público de módulo: **Prisma**; identificadores técnicos: **Detroid**.
+
+### Defecto reproducible confirmado en el motor existente
+
+La combinación de `lib/detroid/engine.ts` y `lib/detroid/retrospective.ts` admite que la acción escogida programe una consecuencia `later` cuyo nodo de activación sea el destino de la **misma decisión**. El motor registra el evento y el efecto con `causeSequence === observedSequence`. En cambio, el sanitizador `publicExperienceView` introducido en el bloque 12 había exigido `causeSequence < observedSequence`, por lo cual descartaba como `denied` una respuesta válida autorizada. Hallazgo verificado contra las fuentes de `detroid` en GitHub, no una hipótesis.
+
+### Código corregido
+
+1. **`public-experience.ts`**: permite `causeSequence === observedSequence` para consecuencias efectivamente observadas en la misma decisión; continúa rechazando secuencias del futuro y ahora exige que cada causa referida exista en la secuencia ya registrada. La proyección sigue siendo de solo lectura y el límite RSC conserva la lista blanca de propiedades y datos personales.
+2. El sanitizador verifica la **estructura histórica exacta** producida por `retrospective.journey`: la decisión número `n` está en el nodo observado `n`, los eventos intermedios son `visited`, el último nodo es el `current` o `completed` correcto y carece de decisión, las `edges` se corresponden exactamente con cada transición observada y su ordinal, y no faltan enlaces. Datos falsos o incompletos fallan como `{kind:'denied'}`. No infiere destinos alternativos ni modifica el motor.
+3. **`public-experience.test.mjs`**: tres regresiones añadidas, incluido efecto simultáneo permitido, causa anterior inexistente y causa futura rechazada.
+4. **Nuevo `public-experience-causality.test.mjs`**: 11 pruebas focales reproducibles con objeto de recorrido sintético: experiencia válida, efecto simultáneo permitido, causas futuras/ausentes, secuencia observada equivocada, eliminación de campos privados, ordinals saltados, arista con dirección inventada, arista ausente, posición incorrecta del nodo actual y finalización válida sin opciones.
+
+### Verificación efectivamente ejecutada
+
+- **PASS 11/11, FAIL 0**, mediante `node --experimental-strip-types --test causality.test.mjs` en Node v22.16.0 con copia local del archivo exacto de la rama.
+- Los hashes obtenidos mediante `git hash-object` **coinciden bit a bit** con GitHub: `public-experience.ts` = `734192fc34c7a0b22a0923485e4afb6e2cd5103d`; la suite, copiada como `causality.test.mjs` para ejecutar = `5064d34dcd876fdc7dae8e8b635642f76f7e4e51` (GitHub: `public-experience-causality.test.mjs`).
+- **PASS** en `tsc --noEmit --strict --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext --allowImportingTsExtensions` para el `public-experience.ts` exacto, **con declaraciones locales mínimas** de `AttemptJourney` y `ExperienceView` compatibles en estructura con el contrato inspeccionado. No se debe equiparar a typecheck del repositorio con dependencias reales.
+- **NOT RUN**: la suite completa del Frente 5 en un checkout íntegro; la ejecución de los 15 casos del archivo histórico `public-experience.test.mjs` en este corte; `npm run typecheck` global, `npm run build`, React SSR, Playwright, pruebas de sesión, RLS multiempresa o QA de Android.
+- La inspección de `engine.ts` y `retrospective.ts` confirma la compatibilidad semántica del efecto simultáneo; queda pendiente una prueba E2E desde la ejecución real del motor hasta React.
+
+### Entrega y criterio de integración
+
+En la rama de integración del **Frente 6**, reconciliar las fuentes exactas y validar que todo `Journey` emitido por el motor tenga decisiones enumeradas desde 1, nodo final actual y aristas coherentes. Ejecutar `public-experience-causality.test.mjs` y `public-experience.test.mjs` junto a los E2E de decisiones con efectos inmediatos y diferidos. No enviar `Scenario` ni el objeto persistido bruto al cliente. La razón textual del intento propio sigue disponible solo al actor explícitamente autorizado, con lectura servidor `no-store`, identidad, permisos, RLS y aislamiento de caché. No usar `RenderLease` como sustituto de autenticación.
+
+**Avance global Detroid:** 27% de referencia, no incrementado por pruebas focales. Candidato de código, **NO integrado, certificado ni desplegado**.
