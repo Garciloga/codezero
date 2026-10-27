@@ -2,6 +2,7 @@ import {attemptListCursor,type AttemptListPage,type PersonalAttempts} from './at
 import {feedbackCursor,type AcademicFeedback} from './academic-feedback.ts';
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
+import {comparisonSnapshot} from './comparison-snapshot.ts';
 import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
 import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
 
@@ -130,10 +131,38 @@ export function attemptService(deps:Dependencies){
    return deps.submitEvidence(actor,attempt,clean);
   },
   async explore(actor:Actor,id:string,input:ExplorationInput){
+   // The original route returns free-text reasons: authorize both before and
+   // after the async policy, even when the store reuses mutable row objects.
+   if(actor?.active!==true||!actor.id)throw Error('FORBIDDEN');
+   const actorId=actor.id;
    const {attempt,access,scenario}=await load(actor,id);
-   if(!access.decide)throw Error('FORBIDDEN');
-   const allowed=await deps.allowExploration?.(actor,attempt)??false;
-   return {id:attempt.id,revision:attempt.revision,...explore(scenario,attempt.commands,input,allowed)};
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   if(access.read!==true||access.decide!==true)throw Error('FORBIDDEN');
+   const snapshot=comparisonSnapshot(attempt);
+   const policy=deps.allowExploration;
+   if(!policy||(await policy(actor,attempt))!==true)throw Error('EXPLORATION_FORBIDDEN');
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   const current=await deps.repository.read(id);
+   if(!current||current.id!==attempt.id||current.ownerId!==attempt.ownerId||
+      current.organizationId!==attempt.organizationId)throw Error('NOT_FOUND');
+   const rights=await deps.access(actor,current);
+   if(rights?.read!==true)throw Error('NOT_FOUND');
+   if(rights.decide!==true)throw Error('FORBIDDEN');
+   if(current.revision!==attempt.revision||comparisonSnapshot(current)!==snapshot)
+    throw Error('REVISION_CONFLICT');
+   if((await policy(actor,current))!==true)throw Error('EXPLORATION_FORBIDDEN');
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   const finalRights=await deps.access(actor,current);
+   if(finalRights?.read!==true)throw Error('NOT_FOUND');
+   if(finalRights.decide!==true)throw Error('FORBIDDEN');
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   if(current.id!==attempt.id||current.ownerId!==attempt.ownerId||
+      current.organizationId!==attempt.organizationId||
+      current.revision!==attempt.revision||comparisonSnapshot(current)!==snapshot)
+    throw Error('REVISION_CONFLICT');
+   // Snapshot/rechecks narrow races; only a transactional RLS adapter can close
+   // database-level revocation windows. Keep the legacy exploration DTO.
+   return {id:current.id,revision:current.revision,...explore(scenario,current.commands,input,true)};
   },
  };
 }
