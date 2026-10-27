@@ -31,6 +31,22 @@ export async function personalAttemptAccess(actor:Actor,attempt:Attempt):Promise
  return {read:own,decide:own,configure:own};
 }
 
+/** Prepared comparison adapter. Use the session-bound client; never connect this
+ * to a product route before F1 approval and the dispatcher SQL authorization. */
+export function supabaseComparisonPair(client:Pick<SupabaseClient,'rpc'>){
+ return async(actor:Actor,left:string,right:string):Promise<Attempt[]>=>{
+  if(!actor.active||!actor.id)throw Error('FORBIDDEN');
+  if(left===right||![left,right].every(id=>/^[a-zA-Z0-9_-]{1,100}$/.test(id)))throw Error('INVALID_COMPARISON');
+  const {data,error}=await client.rpc('read_detroid_comparison_pair',{p_actor:actor.id,p_left:left,p_right:right});
+  if(error)throw Error(error.code==='42501'?'FORBIDDEN':error.message?.includes('NOT_FOUND')?'NOT_FOUND':'COMPARISON_UNAVAILABLE');
+  if(!Array.isArray(data)||data.length!==2||new Set(data.map(row=>row?.id)).size!==2
+   ||data.some(row=>!row||![left,right].includes(row.id)||row.ownerId!==actor.id||row.organizationId!==null
+    ||typeof row.scenarioId!=='string'||!Number.isSafeInteger(row.scenarioVersion)||row.scenarioVersion<1
+    ||!Number.isSafeInteger(row.revision)||row.revision<0||!Array.isArray(row.commands)))throw Error('INVALID_STORE_RESPONSE');
+  return data as Attempt[];
+ };
+}
+
 /** Separate metadata read: listing never loads or returns the command history. */
 export function supabaseAttemptLister(client:Pick<SupabaseClient,'rpc'>){
  return async(actor:Actor,before:string|null):Promise<AttemptListPage>=>{

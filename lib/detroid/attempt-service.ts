@@ -51,7 +51,16 @@ export function attemptService(deps:Dependencies){
    const scenario=await deps.scenario(input.scenarioId,input.scenarioVersion);
    if(!scenario||scenario.id!==input.scenarioId||scenario.version!==input.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
    validateScenario(scenario);
-   if(!await deps.repository.insert(attempt))throw Error('ATTEMPT_EXISTS');
+   if(!await deps.repository.insert(attempt)){
+    // Lost start response: reuse only an identical, still-initial personal record.
+    const saved=await deps.repository.read(attempt.id);
+    if(!saved||saved.ownerId!==actor.id||saved.organizationId!==attempt.organizationId
+     ||saved.scenarioId!==attempt.scenarioId||saved.scenarioVersion!==attempt.scenarioVersion
+     ||saved.company!==attempt.company||saved.revision!==0||saved.commands.length!==0)throw Error('ATTEMPT_EXISTS');
+    const current=await deps.access(actor,saved);
+    if(!current.read||!current.decide||!current.configure)throw Error('FORBIDDEN');
+    return view(saved,scenario);
+   }
    return view(attempt,scenario);
   },
   async attempts(actor:Actor,before:string|null=null):Promise<PersonalAttempts>{
@@ -123,11 +132,17 @@ export function attemptService(deps:Dependencies){
   async submitEvidence(actor:Actor,id:string,expectedRevision:number,input:AcademicEvidenceInput){
    const {attempt,access,scenario}=await load(actor,id);
    if(!access.decide||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
-   if(!Number.isSafeInteger(expectedRevision)||attempt.revision!==expectedRevision)throw Error('REVISION_CONFLICT');
+   if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw Error('REVISION_CONFLICT');
    const clean=decodeAcademicEvidence(input);if(!clean)throw Error('INVALID_EVIDENCE_SUBMISSION');
+   if(attempt.revision!==expectedRevision){
+    const receipt=await deps.readEvidence?.(actor,attempt);
+    if(!receipt||receipt.sourceRevision!==expectedRevision||receipt.submissionId!==clean.requestId)throw Error('REVISION_CONFLICT');
+   }
    if(!replay(scenario,attempt.commands).finished)throw Error('ATTEMPT_NOT_FINISHED');
    if(!deps.submitEvidence)throw Error('ACADEMIC_SUBMISSION_UNAVAILABLE');
-   return deps.submitEvidence(actor,attempt,clean);
+   // RPC compares the persisted payload on retries; it never creates another
+   // submission or accepts a changed draft against the original request ID.
+   return deps.submitEvidence(actor,{...attempt,revision:expectedRevision},clean);
   },
   async explore(actor:Actor,id:string,input:ExplorationInput){
    const {attempt,access,scenario}=await load(actor,id);

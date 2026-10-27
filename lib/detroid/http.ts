@@ -30,7 +30,7 @@ export function decodeWrite(value:unknown):WriteRequest|null{
  if(value.action==='rename'&&exact(value,['action','id','revision','company'])&&typeof value.company==='string')return value as WriteRequest;
  return null;
 }
-export function privateJson(value:unknown,status=200){return Response.json(value,{status,headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'}});}
+export function privateJson(value:unknown,status=200){return Response.json(value,{status,headers:{'Cache-Control':'private, no-store','Vary':'Cookie, Authorization','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'}});}
 export function failure(error:unknown){
  const code=error instanceof Error?error.message:'';
  if(code==='NOT_FOUND')return privateJson({error:code},404);
