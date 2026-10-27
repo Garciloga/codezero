@@ -5,6 +5,7 @@ import {WEEKLY_CASES} from './weekly-cases.ts';
 import {ROLE_SKILLS,ROLE_SKILLS_VERSION} from './role-skills.ts';
 import {CAREER_DIMENSIONS,type CareerDimension} from './career-guidance.ts';
 import {detroidNodeProvenance} from './detroid/evidence-mapping.ts';
+import {ACADEMY_LINKS_PROPOSAL_VERSION,approvedAcademyLinks} from './academy-competency-links.ts';
 import type {canonicalCompetencyView} from './detroid/competency-view.ts';
 
 /** G3 · Universal competency map. A read-only registry OVER the canonical matrix:
@@ -14,7 +15,7 @@ import type {canonicalCompetencyView} from './detroid/competency-view.ts';
 export const COMPETENCY_REGISTRY_VERSION = 'competency-registry-v1' as const;
 const KEYS = Object.keys(COMPETENCIES) as CompetencyKey[];
 
-export type CompetencySourceType = 'role_training'|'professional_route'|'weekly_case'|'role_skill_drill'|'detroid_node';
+export type CompetencySourceType = 'role_training'|'professional_route'|'weekly_case'|'role_skill_drill'|'detroid_node'|'academy_course';
 export type ActivityCompetencyLink = {
   sourceType: CompetencySourceType; sourceKey: string; sourceVersion: string;
   competencies: CompetencyKey[]; evidenceKind: EvidenceKind|'decision_observation'|'practice_only';
@@ -40,6 +41,9 @@ export function activityCompetencyLinks(): ActivityCompetencyLink[] {
     ...detroidNodeProvenance().map(n => ({sourceType: 'detroid_node' as const, sourceKey: n.nodeRef, sourceVersion: String(n.scenarioVersion),
       competencies: [...n.competencies], evidenceKind: 'decision_observation' as const, rubricVersion: n.rubricVersion,
       criterionKey: n.criterionKey, feedsCanonicalHistory: false})),
+    // Academy courses: only owner-approved editorial links; history wiring is pending (F2).
+    ...approvedAcademyLinks().map(l => ({sourceType: 'academy_course' as const, sourceKey: l.course, sourceVersion: ACADEMY_LINKS_PROPOSAL_VERSION,
+      competencies: [...l.primary], evidenceKind: 'practice_only' as const, rubricVersion: null, criterionKey: null, feedsCanonicalHistory: false})),
   ];
 }
 
@@ -62,7 +66,7 @@ export function validateCompetencyLinks(links: readonly ActivityCompetencyLink[]
 export function competencyCorrespondences(links: readonly ActivityCompetencyLink[] = validateCompetencyLinks(activityCompetencyLinks())) {
   return KEYS.map(key => {
     const sources = links.filter(l => l.competencies.includes(key));
-    const bySource = Object.fromEntries((['role_training','professional_route','weekly_case','role_skill_drill','detroid_node'] as const)
+    const bySource = Object.fromEntries((['role_training','professional_route','weekly_case','role_skill_drill','detroid_node','academy_course'] as const)
       .map(type => [type, sources.filter(s => s.sourceType === type).length])) as Record<CompetencySourceType, number>;
     return {key, name: COMPETENCIES[key], bySource,
       canonicalSources: sources.filter(s => s.feedsCanonicalHistory).length,
