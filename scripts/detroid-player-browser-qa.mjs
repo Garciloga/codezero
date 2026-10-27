@@ -13,6 +13,7 @@ import {loadTs} from '../tests/helpers/load-typescript.mjs';
 import {attemptService} from '../lib/detroid/attempt-service.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {detroidCopy} from '../lib/localization/detroid.ts';
+import {detroidJourneyNavigationCopy} from '../lib/localization/detroid-journey-navigation.ts';
 const {supabaseAttemptRepository,personalAttemptAccess,supabaseAttemptLister}=loadTs('lib/detroid/supabase-attempt-repository.ts');
 const {presentJourney}=loadTs('lib/detroid/presentation-server.ts');
 const {supabaseAcademicEvidence,supabaseAcademicEvidenceReader,supabaseAcademicFeedbackReader}=loadTs('lib/detroid/supabase-academic-evidence.ts');
@@ -30,9 +31,9 @@ try{
   '../../../lib/detroid/server':{detroidEnabled:()=>true,personalDetroidSession:async()=>signed?{actor,service}:null},
   '../../../lib/rate-limit':{consumeRateLimit:async()=>({allowed:true})},
  });
- for(const [name,path] of [['review-summary','app/components/detroid-review-summary.tsx'],['experience','app/components/detroid-experience.tsx'],['experience-copy','lib/localization/detroid-experience.ts'],['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts'],['feedback','app/components/detroid-feedback.tsx'],['feedback-records','app/components/detroid-feedback-records.tsx'],['feedback-contract','lib/detroid/academic-feedback.ts'],['attempts','app/components/detroid-attempts.tsx'],['attempt-records','app/components/detroid-attempt-records.tsx'],['attempt-list','lib/detroid/attempt-list.ts']]){
+ for(const [name,path] of [['journey-navigation-copy','lib/localization/detroid-journey-navigation.ts'],['review-summary','app/components/detroid-review-summary.tsx'],['experience','app/components/detroid-experience.tsx'],['experience-copy','lib/localization/detroid-experience.ts'],['player','app/components/detroid-player.tsx'],['analysis','app/components/detroid-analysis.tsx'],['journey','app/components/detroid-journey.tsx'],['client','lib/detroid/client.ts'],['submission','app/components/detroid-submission.tsx'],['receipt','lib/detroid/academic-receipt.ts'],['practice','app/components/detroid-practice-actions.tsx'],['practice-contract','lib/detroid/practice-action-contract.ts'],['feedback','app/components/detroid-feedback.tsx'],['feedback-records','app/components/detroid-feedback-records.tsx'],['feedback-contract','lib/detroid/academic-feedback.ts'],['attempts','app/components/detroid-attempts.tsx'],['attempt-records','app/components/detroid-attempt-records.tsx'],['attempt-list','lib/detroid/attempt-list.ts']]){
   let source=await readFile(join(root,path),'utf8');
-  source=source.replace("'./detroid-review-summary'","'./review-summary.cjs'").replace("'./detroid-experience'","'./experience.cjs'").replace("'../../lib/localization/detroid-experience'","'./experience-copy.cjs'").replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'").replace("'./detroid-feedback'","'./feedback.cjs'").replace("'./detroid-feedback-records'","'./feedback-records.cjs'").replace("'./academic-feedback.ts'","'./feedback-contract.cjs'").replace("'./detroid-attempts'","'./attempts.cjs'").replace("'./detroid-attempt-records'","'./attempt-records.cjs'").replace("'./attempt-list.ts'","'./attempt-list.cjs'");
+  source=source.replace("'../../lib/localization/detroid-journey-navigation'","'./journey-navigation-copy.cjs'").replace("'./detroid-review-summary'","'./review-summary.cjs'").replace("'./detroid-experience'","'./experience.cjs'").replace("'../../lib/localization/detroid-experience'","'./experience-copy.cjs'").replace(/^import '\.\/[^']+\.css';$/gm,'').replace("'./detroid-journey'","'./journey.cjs'").replace("'./detroid-analysis'","'./analysis.cjs'").replace("'../../lib/detroid/client'","'./client.cjs'").replace("'./detroid-submission'","'./submission.cjs'").replace("'./academic-receipt.ts'","'./receipt.cjs'").replace("'./detroid-practice-actions'","'./practice.cjs'").replace("'./practice-action-contract.ts'","'./practice-contract.cjs'").replace("'./detroid-feedback'","'./feedback.cjs'").replace("'./detroid-feedback-records'","'./feedback-records.cjs'").replace("'./academic-feedback.ts'","'./feedback-contract.cjs'").replace("'./detroid-attempts'","'./attempts.cjs'").replace("'./detroid-attempt-records'","'./attempt-records.cjs'").replace("'./attempt-list.ts'","'./attempt-list.cjs'");
   await writeFile(join(folder,name+'.cjs'),ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText);
  }
  await writeFile(join(folder,'entry.cjs'),`const React=require('react');const {createRoot}=require('react-dom/client');const Player=require('./player.cjs').default;createRoot(document.getElementById('root')).render(React.createElement(Player,window.fixture));`);
@@ -196,6 +197,9 @@ try{
  await analysis.locator('select').first().selectOption('2');
  await analysis.getByRole('button',{name:a.open,exact:true}).click();
  await expect(analysis.locator('.detroid-journey .detroid-path li')).toHaveCount(2);checks++;
+ check(await analysis.locator('.detroid-journey[data-kind="exploration"] [data-origin="shared"]').count()===1,'Fork two labels exactly one preserved decision');
+ check(await analysis.locator('[data-origin="simulated"]').count()===1,'Only authorized fork point is marked as exploration');
+
  await expect(analysis.locator('h3[tabindex="-1"]').last()).toBeFocused();checks++;
  await page.getByRole('link',{name:t.resumeLink,exact:true}).focus();
  await releaseHeld();
@@ -224,6 +228,10 @@ try{
  await expect(analysis.getByRole('radio',{name:'Mantener el plan y documentar el riesgo pendiente',exact:true})).toBeEnabled();
  await tryChoice('Mantener el plan y documentar el riesgo pendiente');
  const comparison=analysis.getByRole('table',{name:a.comparison,exact:true});await expect(comparison).toBeVisible();checks++;
+ await page.screenshot({path:join(folder,'exploration-complete-mobile.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:900});await page.screenshot({path:join(folder,'exploration-complete-desktop.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+
  await expect(comparison.getByRole('row').filter({hasText:'Capacidad'})).toContainText('+15');checks++;
  check(JSON.stringify(await supabaseAttemptRepository(client,owner).read(id))===JSON.stringify(beforeExploration),'Completed comparison leaves every stored field unchanged');
  await analysis.getByRole('button',{name:a.close,exact:true}).click();
@@ -256,6 +264,12 @@ try{
   await localizedAnalysis.getByRole('button',{name:copy.analysis.open,exact:true}).click();
   await expect(localizedAnalysis.getByRole('radio').first()).toBeEnabled();checks++;
   check(await localizedAnalysis.locator('.detroid-journey .detroid-path li').count()===1,'Translated preview exposes only fork scene');
+  const navigation=detroidJourneyNavigationCopy(locale);
+  check(await localizedAnalysis.getByText(navigation.explorationNotice,{exact:true}).count()===1,'Localized branch notice explicitly separates independent evidence');
+  check(await page.locator('.detroid-journey[data-kind="original"]').count()===1,'Saved journey remains separate from exploration');
+  await localizedAnalysis.getByRole('button',{name:navigation.fork+' · 1',exact:true}).click();
+  check(await localizedAnalysis.locator('.detroid-path button').first().evaluate(button=>button===document.activeElement),'Return to fork restores local keyboard focus');
+
   check(await localizedAnalysis.getByRole('table',{name:copy.analysis.comparison,exact:true}).count()===0,'Translated preview withholds comparison');
  }
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:join(folder,'player-mobile.png'),fullPage:true});

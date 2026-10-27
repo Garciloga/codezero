@@ -8,7 +8,8 @@ import {join,resolve} from 'node:path';
 import ts from 'typescript';
 import webpackPackage from 'next/dist/compiled/webpack/webpack.js';
 import {chromium} from 'playwright';
-import {journey} from '../lib/detroid/retrospective.ts';
+import {journey,explore} from '../lib/detroid/retrospective.ts';
+import {detroidJourneyNavigationCopy} from '../lib/localization/detroid-journey-navigation.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 const root=resolve(import.meta.dirname,'..'),folder=await mkdtemp(join(tmpdir(),'detroid-journey-qa-'));
 let browser;
@@ -23,9 +24,11 @@ try{
  const complete=[cmd('request','promise'),cmd('commitment','check'),cmd('review','recover')];
  const css=await readFile(join(root,'app/components/detroid-journey.css'),'utf8');
  for(const [name,commands] of [['active',complete.slice(0,1)],['complete',complete]]){
-  const fixture={journey:journey(FIRST_CHAPTER,commands),company:'Horizonte <simulada>',labels,lang:'es'};
+  const fixture={journey:journey(FIRST_CHAPTER,commands),company:'Horizonte <simulada>',labels,lang:'es',navigation:detroidJourneyNavigationCopy('es')};
   await writeFile(join(folder,name+'.html'),`<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;margin:8px}${css}</style></head><body><main id="root"></main><script>window.fixture=${JSON.stringify(fixture).replaceAll('<','\\u003c')}</script><script src="bundle.js"></script></body></html>`);
  }
+ const branchFixture={journey:explore(FIRST_CHAPTER,complete,{forkSequence:2,commands:[]},true).journey,company:'DEVELOPMENT · Horizonte',labels,lang:'es',kind:'exploration',forkSequence:2,navigation:detroidJourneyNavigationCopy('es')};
+ await writeFile(join(folder,'exploration.html'),`<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px system-ui;margin:8px}${css}</style></head><body><main id="root"></main><script>window.fixture=${JSON.stringify(branchFixture).replaceAll('<','\\u003c')}</script><script src="bundle.js"></script></body></html>`);
  browser=await chromium.launch({headless:true,executablePath:process.env.DETROID_CHROMIUM??'/usr/bin/chromium'});
  const page=await browser.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const bundle=await readFile(join(folder,'bundle.js'),'utf8');
@@ -46,6 +49,12 @@ try{
   check(await view.evaluate(element=>element.scrollWidth>element.clientWidth)||width===1280,'Journey scroll stays inside viewport');
   check(await page.locator('[aria-current="step"]').evaluate(button=>{const box=button.closest('.detroid-viewport').getBoundingClientRect(),rect=button.getBoundingClientRect();return rect.left>=box.left&&rect.right<=box.right;}),'Resume reveals current node inside viewport');
   check(await page.evaluate(()=>document.activeElement===document.body),'Resume does not steal keyboard focus');
+  const navigation=detroidJourneyNavigationCopy('es');
+  await page.getByRole('button',{name:navigation.previous,exact:true}).click();
+  check(await page.locator('.detroid-path button').nth(2).evaluate(button=>button===document.activeElement),'Previous visible point focuses locally');
+  await page.getByRole('button',{name:navigation.next,exact:true}).click();
+  check(await page.getByRole('button',{name:navigation.next,exact:true}).isDisabled(),'Next stops at last authorized point');
+  check(await page.getByText(navigation.originalNotice,{exact:true}).count()===1,'Saved simulation never claims validated competence');
   const overview=page.locator('.detroid-overview');
   check(await overview.getByRole('button').count()===4,'Overview contains authorized nodes only');
   await overview.getByRole('button').first().click();
@@ -79,6 +88,22 @@ try{
  await page.screenshot({path:join(folder,'mobile.png'),fullPage:true});
  await page.setViewportSize({width:1440,height:900});await openFixture('complete');await page.getByRole('heading',{name:'Mi recorrido'}).waitFor();
  await page.screenshot({path:join(folder,'desktop.png'),fullPage:true});
+ for(const width of [320,360,390,412,480,960,1440])for(const theme of ['light','dark']){
+  await page.setViewportSize({width,height:900});await openFixture('exploration');await page.getByRole('heading',{name:'Mi recorrido'}).waitFor();
+  await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+  const navigation=detroidJourneyNavigationCopy('es');
+  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Exploration has no page overflow: '+width+'/'+theme);
+  check(await page.locator('[data-origin="shared"]').count()===1&&await page.locator('[data-origin="simulated"]').count()===1,'Shared prefix and fork are explicitly labeled');
+  check(await page.getByText(navigation.explorationNotice,{exact:true}).count()===1,'Temporary/no independent evidence notice persists');
+  check(!(await page.locator('body').textContent()).includes('Llegó la revisión'),'Exploration does not expose its future');
+  await page.getByRole('button',{name:navigation.previous,exact:true}).click();
+  check(await page.getByRole('button',{name:navigation.previous,exact:true}).isDisabled(),'Previous stops at first known point');
+  await page.getByRole('button',{name:navigation.fork+' · 2',exact:true}).click();
+  check(await page.locator('.detroid-path button').nth(1).evaluate(button=>button===document.activeElement),'Fork control focuses authorized branching point');
+  check(await page.locator('[data-origin="shared"]').evaluate(button=>getComputedStyle(button).borderTopStyle)==='solid'&&await page.locator('[data-origin="simulated"]').evaluate(button=>getComputedStyle(button).borderTopStyle)==='dashed','Path distinction uses more than color');
+ }
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:join(folder,'exploration-mobile.png'),fullPage:true});
+ await page.setViewportSize({width:1440,height:900});await page.screenshot({path:join(folder,'exploration-desktop.png'),fullPage:true});
  check(errors.length===0,'Browser runtime errors: '+errors.join(', '));
  console.log(JSON.stringify({status:'PASS',checks,viewports:[320,360,390,412,480,960,1440],themes:['light','dark'],fixture:'isolated component; simulated data',artifacts:folder}));
 }catch(error){console.error('Detroid journey QA failed. Artifacts: '+folder);throw error;}
