@@ -63,7 +63,8 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
     const ids=audit.map(event=>event.requestId);
     const activated=audit.filter(event=>event.action==='activate').length;
     const closed=audit.filter(event=>event.action==='close').length;
-    if(new Set(ids).size!==ids.length||activated!==(assignment.status==='pending'?0:1)||
+    if(audit.some(event=>event.scenarioVersion!==assignment.scenarioVersion)||
+      new Set(ids).size!==ids.length||activated!==(assignment.status==='pending'?0:1)||
       closed!==(assignment.status==='closed'?1:0)||
       audit.some(event=>!['create','activate','decide','close'].includes(event.action))||
       audit.filter(event=>event.action==='create').length!==1||decisions.length!==assignment.decisions.length||
