@@ -115,7 +115,10 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
-  const latest = new Map<string,AdaptiveActivityEvent>();
+  // Validate *all* academic revisions, including superseded revisions.
+  // Checking conflicts only against the latest could silently discard a
+  // forged earlier correction if a newer event happened to be read first.
+  const revisions = new Map<string,Map<number,AdaptiveActivityEvent>>();
   for (const event of history.events) {
     if (!event || !sameSubject(scope,event.subjectUserId,event.organizationId)) throw Error('FORBIDDEN');
     if (!ID.test(event.activityId) || !Number.isSafeInteger(event.publishedVersion) ||
@@ -124,10 +127,21 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       (Date.parse(event.changedAt)>now.getTime() ||
        Date.parse(event.changedAt)>Date.parse(history.checkedAt)) ||
       !STATES.has(event.state) || typeof event.canRevise !== 'boolean') throw Error('INVALID_ACADEMIC_HISTORY');
-    const prev = latest.get(event.activityId);
-    if (prev?.revision === event.revision && JSON.stringify(prev) !== JSON.stringify(event))
+    const perActivity = revisions.get(event.activityId) ?? new Map<number,AdaptiveActivityEvent>();
+    const prior = perActivity.get(event.revision);
+    if (prior && JSON.stringify(prior) !== JSON.stringify(event))
       throw Error('CONFLICTING_ACADEMIC_REVISION');
-    if (!prev || event.revision > prev.revision) latest.set(event.activityId,event);
+    perActivity.set(event.revision,event);
+    revisions.set(event.activityId,perActivity);
+  }
+  const latest = new Map<string,AdaptiveActivityEvent>();
+  for (const [activityId,perActivity] of revisions) {
+    const ordered = [...perActivity.values()].sort((a,b)=>a.revision-b.revision);
+    for (let i=1;i<ordered.length;i++) {
+      if (Date.parse(ordered[i].changedAt)<Date.parse(ordered[i-1].changedAt))
+        throw Error('INCONSISTENT_ACADEMIC_CHRONOLOGY');
+    }
+    latest.set(activityId,ordered[ordered.length-1]);
   }
 
   const seen = new Set<string>();
