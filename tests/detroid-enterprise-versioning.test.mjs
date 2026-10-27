@@ -143,3 +143,25 @@ test('save requires native editor validation, no direct publication, future vers
  await assert.rejects(f.service.save('author',f.req(0,2),{...f.input,version:2,scenario:{...f.input.scenario,version:2}}),/FORK_REQUIRED/);
  assert.equal((await f.repository.read(f.input)),null);
 });
+
+test('author revoked during approved template lookup cannot commit editorial save',async()=>{
+ const f=fixture();
+ const previous=f.templates.getApprovedTemplate.bind(f.templates);
+ f.templates.getApprovedTemplate=async(...args)=>{
+  const approved=await previous(...args);
+  f.actors.get('author').active=false;
+  return approved;
+ };
+ await assert.rejects(f.service.save('author',f.req(0),f.input),/NOT_FOUND/);
+ assert.equal(await f.repository.read(f.input),null);
+});
+test('author revoked during editorial read cannot receive private scenario',async()=>{
+ const f=fixture();await f.service.save('author',f.req(0),f.input);
+ const previous=f.repository.read.bind(f.repository);
+ f.repository.read=async scope=>{
+  const result=await previous(scope);
+  f.actors.get('author').active=false;
+  return result;
+ };
+ await assert.rejects(f.service.read('author',{organizationId:f.org,teamId:null,scenarioId:f.scenarioId,version:1}),/NOT_FOUND/);
+});
