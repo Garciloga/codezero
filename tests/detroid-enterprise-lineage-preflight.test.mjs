@@ -12,9 +12,9 @@ function fixture(){
   scenarioHash:'a'.repeat(64),status:'closed',revision:4,seats:[{userId:'member_1',fictionalActorId:'leader'},{userId:'member_2',fictionalActorId:'analyst'}],
   decisions:[{userId:'member_1',command:{requestId:'decision_a'}},{userId:'member_2',command:{requestId:'decision_b'}}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',submissions:[
-  {participantId:'member_1',status:'reviewed',deliverables:[{id:'del_1',decisionSequences:[1]}],
+  {participantId:'member_1',status:'reviewed',deliverables:[{id:'del_1',kind:'analysis',body:'Reviewed fictional decision and context.',decisionSequences:[1]}],
    review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'reasoning'}]}},
-  {participantId:'member_2',status:'submitted',deliverables:[{id:'del_2',decisionSequences:[2]}],review:null}
+  {participantId:'member_2',status:'submitted',deliverables:[{id:'del_2',kind:'action_plan',body:'Reviewed fictional follow-up and next steps.',decisionSequences:[2]}],review:null}
  ]};
  return {editorial,assignment,evaluation};
 }
@@ -61,4 +61,45 @@ test('needs_changes submission rejects mismatch between status and review outcom
 test('needs_changes with independent reviewer and every approved rubric remains compatible',()=>{
  const f=fixture();const s=f.evaluation.submissions[0];s.status='needs_changes';s.review.outcome='needs_changes';
  assert.deepEqual(result(f),{status:'compatible',failures:[]});
+});
+
+
+test('rejects an evaluation that claims reviewed status without any evidence',()=>{
+ const f=fixture(); f.evaluation.submissions[0].deliverables=[];
+ assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+});
+test('rejects more than eight deliverables in one submission',()=>{
+ const f=fixture();const source=f.evaluation.submissions[0].deliverables[0];
+ f.evaluation.submissions[0].deliverables=Array.from({length:9},(_,i)=>({...source,id:'deliverable_'+i}));
+ assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+});
+test('rejects a forged unrecognized evidence kind',()=>{
+ const f=fixture();f.evaluation.submissions[0].deliverables[0].kind='automatically_certified';
+ assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+});
+test('rejects evidence with missing or undersized explanatory text',()=>{
+ for(const body of [undefined,'', 'Short reason']){
+  const f=fixture();f.evaluation.submissions[0].deliverables[0].body=body;
+  assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+ }
+});
+test('rejects oversized text and control characters in an evidence body',()=>{
+ for(const body of ['A'.repeat(3001),'Adequate length with hidden\u0000 control']){
+  const f=fixture();f.evaluation.submissions[0].deliverables[0].body=body;
+  assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+ }
+});
+test('rejects evidence contact details and external links in corporate journal',()=>{
+ for(const body of ['Explained details at jane@example.com','Reviewed external case https://example.com']){
+  const f=fixture();f.evaluation.submissions[0].deliverables[0].body=body;
+  assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
+ }
+});
+test('retains legitimate reviewed and submitted deliverables with valid text and kind',()=>{
+ const f=fixture();assert.deepEqual(result(f),{status:'compatible',failures:[]});
+});
+
+test('cannot coerce a forged object into a permitted evidence kind',()=>{
+ const f=fixture();f.evaluation.submissions[0].deliverables[0].kind={toString:()=> 'analysis'};
+ assert.ok(result(f).failures.includes('INVALID_SUBMISSIONS'));
 });
