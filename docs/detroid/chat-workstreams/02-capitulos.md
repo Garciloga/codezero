@@ -2275,3 +2275,55 @@ La ejecución TypeScript real debe seguir con
 integración maestra y queda fuera del Frente 2.** Esta
 aclaración evita un falso `FAIL` causado únicamente por
 la extensión de archivo.
+
+## Bloque 2026-10-27 — auditoría de dilemas reales y ejecución verificada
+
+Rama de entrega: `claude/detroid-narrative-architecture-pehjzy`, creada desde
+`origin/feat/detroid-chat-02-capitulos@0218010` (commits previos conservados).
+
+### Ejecución real (Node v22.22.0, `--experimental-strip-types`)
+
+Suites narrativas 01–13 y `detroid-engine`: **PASS** (204 casos, 0 fallos).
+Esto sustituye el estado `NOT RUN` de los lotes anteriores para este entorno.
+Suites de otros frentes que importan `typescript` (journey, page, http…):
+**BLOCKED** por ausencia de `node_modules`; no se atribuyen a este frente.
+`npm run typecheck`: **BLOCKED** (sin dependencias instaladas).
+
+### Defecto encontrado y corregido
+
+Auditoría de dominancia (efecto inmediato + diferido; polaridad de
+`metric-semantics.ts`, riesgo invertido) entre opciones que llevan al mismo nodo.
+Cinco opciones eran peores en todas las métricas — alternativas sin dilema real:
+
+| Capítulo / nodo | Opción dominada | Cambio | Justificación |
+| --- | --- | --- | --- |
+| 02 `proposal` | `broad` | confianza +6 → +10 | El patrocinador ve cobertura inmediata |
+| 13 `execution` | `staged` | capacidad −7 → −4 | Pruebas sintéticas consumen menos equipo |
+| 15 `distribution` | `internal` | capacidad −8 → −4 | Capacitación interna es más ligera |
+| 19 `options` | `project-route` | confianza +4 → +6 | La mentoría humana genera relación |
+| 19 `governance` | `consent` | + confianza +7 | Incluir criterios de terceros genera respaldo |
+
+Versiones de escenario: se mantienen en 1 porque ningún candidato ha sido servido
+(no existen intentos persistidos) y las suites 01/08/09 fijan `version===1`.
+Si el integrador ya hubiera persistido intentos de 02/13/15/19, debe subir versión.
+
+### Nueva suite: `tests/detroid-scenarios-batch-14.test.mjs` (72 casos)
+
+Por cada uno de los 24 capítulos: sin alternativas cosméticas, sin dominancia
+estricta, y todo efecto `later` alcanzable desde la opción que lo origina.
+Prueba de regresión: sobre el contenido previo **4 FAIL**; tras la corrección **72 PASS**.
+
+### Entrega al integrador (Maestro 4)
+
+- SHA: `551c5f0724126dd72b5a09d337ffab074fb174cf`.
+- Archivos: `lib/detroid/scenarios/chapter-{02,13,15,19}.ts`, `tests/detroid-scenarios-batch-14.test.mjs`.
+- Contratos: sin cambios en `engine.ts`, `Scenario`, `Command`, API, UI ni permisos.
+- Dependencias: ninguna nueva.
+- Comando: `node --experimental-strip-types --test tests/detroid-scenarios-batch-*.test.mjs`.
+
+### Porcentaje editorial (criterios verificables, 8 criterios × 24 capítulos)
+
+Cumplidos y probados: estructura válida, rutas completas sin huérfanos, efectos
+diferidos alcanzables, sin alternativas cosméticas, sin dominancia, revisión/
+retrospectiva en dossier (6/8). Pendientes: EN/PT/FR (0/24) y revisión humana
+editorial (0/24). **Editorial: 75%.** Detroid global se mantiene en **27%** (sin integración).
