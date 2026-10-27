@@ -86,9 +86,20 @@ export function simulateCohortLearningCapacity(input:{
    const seen=new Set<string>();
    for(const row of member.view.competencies){
      if(!row||!Object.hasOwn(COMPETENCIES,row.key)||seen.has(row.key)||
+       row.name!==COMPETENCIES[row.key as CompetencyKey]||
+       !Array.isArray(row.sourceRefs)||
+       new Set(row.sourceRefs).size!==row.sourceRefs.length||
+       row.sourceRefs.some((ref:unknown)=>typeof ref!=='string'||!ref.trim())||
+       !Number.isSafeInteger(row.evidenceCount)||row.evidenceCount<0||
+       row.evidenceCount!==row.sourceRefs.length||
        !Number.isSafeInteger(row.independentCaseCount)||row.independentCaseCount<0||
+       row.independentCaseCount>row.evidenceCount||
+       (row.lastReviewedAt!==null&&(!validDate(row.lastReviewedAt)||
+         Date.parse(row.lastReviewedAt)>Date.parse(snapshot.asOf)))||
        (row.validatedLevel!==null&&(!Number.isInteger(row.validatedLevel)||
-         row.validatedLevel<1||row.validatedLevel>4)))
+         row.validatedLevel<1||row.validatedLevel>4||
+         (row.validatedLevel>=3&&
+          (row.independentCaseCount<3||row.lastReviewedAt===null)))))
        throw Error('INVALID_COHORT_COVERAGE');
      seen.add(row.key);
      // Only level 3+ verified under the existing human-review rubric; not talent rank.
