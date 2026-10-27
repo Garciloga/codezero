@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {decide, learnerView, replay, type Command, type Metrics, type Scenario} from '../engine.ts';
 import {requireLaboratoryPermission} from './access.ts';
+import {canShowTeamChoices} from './seat-visibility.ts';
 import {editorialHash, type EditorialVersion} from './versioning.ts';
 import type {LaboratoryAccessSource} from './contracts.ts';
 
@@ -209,7 +210,7 @@ export function corporateTeamService(deps:{
       const {row,version}=await authorizedRead(actor,scope);
       const safe=learnerView(version.content.scenario,row.decisions.map(x=>x.command));
       const own=row.seats.find(s=>s.userId===actor)?.fictionalActorId??null;
-      const canChoose=own!==null&&version.content.bindings.nodeActors[safe.node]?.includes(own);
+      const canChoose=canShowTeamChoices(row.status,safe.finished,safe.node,own,version.content.bindings.nodeActors);
       return {...safe,choices:canChoose?safe.choices:[],assignmentId:row.assignmentId,revision:row.revision,status:row.status,
         ownActorId:own,
         // No future nodes, team member identities, raw reasons or pending effects.
