@@ -239,3 +239,14 @@ test('D: a claimed reviewed gap with no required target is rejected',()=>{
  assert.throws(()=>recommend({coverage:{...coverage,competencies:inconsistent}}),
   /INVALID_COVERAGE_SNAPSHOT/);
 });
+
+test('D: existing authorized started practice can continue after its skill goal is met',()=>{
+ const catalog={...fixture().catalog,
+  items:[item('already-started',{competencies:['technical']})]};
+ const out=recommend({catalog,goals:[{key:'technical',target:2}],
+  priorityActivityIds:['already-started']});
+ assert.deepEqual(out.map(r=>r.activityId),['already-started']);
+ assert.deepEqual(out[0].reasonCodes,['goal_reinforcement']);
+ assert.equal(out[0].explanation.documentedGap,false);
+ assert.equal(out[0].awardsCompetency,false);
+});
