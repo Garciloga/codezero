@@ -6,7 +6,7 @@ import {comparisonPage, validComparison, type ComparisonView, type SavedComparis
 import {copyForComparison, type ComparisonCopy} from './comparison-copy';
 import styles from './saved-attempt-comparison.module.css';
 
-type DecisionSide = SavedComparison['decisions'][number]['left'];
+type DecisionSide = SavedComparison['nodes'][number]['left'];
 
 function AttemptDecision({side, heading, t}: {side: DecisionSide; heading: string; t: ComparisonCopy}) {
   return <section className={styles.attemptSide} aria-label={heading}>
@@ -14,10 +14,10 @@ function AttemptDecision({side, heading, t}: {side: DecisionSide; heading: strin
     {side === null ? <p className={styles.unknown}>{t.notVisited}</p> : <>
       <p><strong>{t.selected}:</strong> {side.label}</p>
       <dl className={styles.details}>
-        <div><dt>{t.confidence}</dt><dd>{side.confidence}%</dd></div>
+        <div><dt>{t.confidence}</dt><dd>{side.confidenceDeclared}%</dd></div>
         <div><dt>{t.assistance}</dt><dd>{side.assistance === 'guided' ? t.guided : t.independent}</dd></div>
-        <div><dt>{t.reason}</dt><dd className={styles.reason}>{side.reason}</dd></div>
       </dl>
+      <p className={styles.unknown}>{t.privateReason}</p>
     </>}
   </section>;
 }
@@ -33,7 +33,7 @@ export default function SavedAttemptComparison({view, locale, metricNames}: {
     ? view.comparison : null;
   const comparisonKey = result ? [result.scenario, result.version, result.left.id, result.left.revision, result.right.id, result.right.revision].join(':') : '';
   useEffect(() => { setPageIndex(0); }, [comparisonKey]);
-  const page = result ? comparisonPage(result.decisions, pageIndex) : null;
+  const page = result ? comparisonPage(result.nodes, pageIndex) : null;
   const stateText = view.kind === 'loading' ? t.loading : view.kind === 'empty' ? t.empty :
     view.kind === 'error' ? t.error : view.kind === 'denied' ? t.denied :
     view.kind === 'unavailable' ? t.unavailable : t.invalid;
@@ -73,8 +73,9 @@ export default function SavedAttemptComparison({view, locale, metricNames}: {
         {page.rows.length ? <ol className={styles.decisionList} start={page.start + 1}>
           {page.rows.map(row => <li key={row.node}>
             <article className={styles.decisionCard}>
-              <div className={styles.decisionHeading}><h4>{row.title}</h4><p>{row.choiceChanged === null ? t.incomparable : row.choiceChanged ? t.different : t.same}</p></div>
-              {row.assistanceChanged !== null && <p className={styles.note}>{row.assistanceChanged ? t.helpDifferent : t.helpSame}</p>}
+              <div className={styles.decisionHeading}><h4>{row.title}</h4><p>{row.differences.choiceChanged === null ? t.incomparable : row.differences.choiceChanged ? t.different : t.same}</p></div>
+              {row.differences.reasonChanged === true && <p className={styles.note}>{t.reasonChanged}</p>}
+              {row.differences.assistanceChanged !== null && <p className={styles.note}>{row.differences.assistanceChanged ? t.helpDifferent : t.helpSame}</p>}
               <div className={styles.pair}>
                 <AttemptDecision side={row.left} heading={t.left} t={t}/>
                 <AttemptDecision side={row.right} heading={t.right} t={t}/>
