@@ -518,3 +518,46 @@ Esta regresión **ya no sustituye engine, scenario, causal analysis ni saved com
 5. **NOT RUN**: checkout/CI global, `npm test` completo, `npm run typecheck` global, `npm run build`, tests RLS reales, migraciones, validación HTTP en sesión real ni web/Android. Algunos módulos auxiliares de `attemptService` no ejercitados se sustituyen localmente en la copia de QA, pero la auditoría y sus dependencias ejecutadas son copias exactas.
 
 **Resultado:** módulo candidato de seguridad y nueva frontera de lectura verificados por pruebas focalizadas, aún sin integración productiva. **Detroid base 27% conservado; alcance ampliado N/D** hasta QA integral y reconciliación por Frente 6.
+
+
+## Bloque 13 — autorización de exploraciones personales (2026-10-27)
+
+**Estado de partida**: rama `feat/detroid-chat-01-motor` con 43 commits sobre `detroid@fd8be3ca651be71040e143ce688a525cc404cf45`; PR #262 DRAFT. No hay cambios en `detroid`, `main`, Stripe, Supabase remoto, API, web o Android. La funcionalidad **no** queda activada.
+
+### Riesgo detectado y solución
+
+`presentExploration(scenario,original,input,allowed)` y `explore` son funciones puras y no validan el dueño del intento; además, la presentación **contiene el texto libre** `decision.reason` para las decisiones ya recorridas. Por lo tanto, una futura API que invocara esta proyección sin autorizar primero al actor expondría narrativas privadas. El permiso `allowed:boolean` no debe proceder del cliente.
+
+Se añadió **`lib/detroid/exploration-presentation-service.ts`**:
+- `explorationPresentationService(deps).explore(verifiedActor,{attemptId,expectedRevision,exploration:{forkSequence,commands}})`.
+- `Actor`, `Scenario`, historial original y política salen de dependencias confiables del servidor; únicamente el ID, revisión y comandos **hipotéticos** de la alternativa provienen de la solicitud. Las alternativas se validan de nuevo en el motor existente; **jamás se escriben** en los intentos guardados.
+- Exige `actor.active === true`, identidad válida, intento **personal y propio**, permisos vivos estrictos `read===true` **y** `decide===true` en ambas lecturas y en una tercera verificación; y `deps.allowExploration` explícita con dos respuestas booleanas `true`. El acceso corporativo y ajeno falla como `NOT_FOUND`. La política ausente deniega `EXPLORATION_FORBIDDEN`.
+- Verifica revisión y escenario/versionado de fuente confiable, captura `comparisonSnapshot(first)`, relee el intento y verifica la huella **después** de las llamadas a política. Si cambia el actor, revisión o historial en ese intervalo, deniega antes de proyectar.
+- La salida reutiliza `ExplorationPresentation.schemaVersion=1`, agregando `id` y `revision` del intento autorizado. Muestra exclusivamente la ruta ya recorrida, opciones **actuales** y diferencias de métricas **solo** cuando termina la ruta alternativa.
+- Límites preliminares antes de lectura: ID válido, revisión entera segura no negativa, `forkSequence` entero seguro positivo y máximo 1024 comandos alternativos. La validación semántica adicional permanece en `explore`/`replay`, que tienen límites ligados al escenario. Sin certificación automática (`grantsIndependentEvidence:false`).
+- **Diferencia crítica de privacidad**: esta proyección sí incluye `reason` de decisiones recorridas. No confundir con `comparisonPresentationService`, que redacta textos de razones. Se requiere uso exclusivo del propietario antes de implementar cualquier vista para líderes de equipos.
+
+### Pruebas y evidencia de procedencia
+
+Archivo nuevo: **`tests/detroid-exploration-presentation-service.test.mjs`** con **13 pruebas** de: apertura de alternativas sin spoilers, recorrido terminado, política denegada o no booleana, intento ajeno/corporativo, permisos `read+decide`, actor revocado/mutado, validación temprana, revisión/escenario obsoletos, intentos incompletos, carrera de revisión, mutación de historial durante política final, alternativas inválidas/idempotencia y 16 exploraciones read-only concurrentes.
+
+- **PASS 13/13**: `cd /mnt/data/detroid13 && node --experimental-strip-types --test tests/detroid-exploration-presentation-service.test.mjs`.
+- **PASS focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/exploration-presentation-service.ts lib/detroid/engine.ts lib/detroid/campaign.ts lib/detroid/retrospective.ts lib/detroid/exploration-presentation.ts lib/detroid/comparison-snapshot.ts`. Inicialmente un stub local de `practiceActions` sin argumento dio un error de tipos. Su firma **se corrigió solamente en el arnés**, sin cambiar el repositorio, y el typecheck final terminó PASS.
+- El arnés contiene los archivos **idénticos por blob Git SHA** a los reales del repositorio:
+  - `engine.ts`: `c39e8338ec4011bb26877fd21563c11308b58c10`
+  - `campaign.ts`: `6782f186aebbce82c0ba4899b1e96302e4e62ccd`
+  - `retrospective.ts`: `9e19e4e7f973b38201217d9bde85be80bc09864e`
+  - `exploration-presentation.ts`: `bf49831a89a73ab200bcbfae061f0567bbef5aaf`
+  - `comparison-snapshot.ts`: `8b69ce91897357b293ec1f2bbef2f9e67969b358`
+- **Dos archivos nuevos**, confirmados en GitHub por SHA idéntico al resultado local `git hash-object`:
+  - `exploration-presentation-service.ts`: `1ecf2eca532b53049bc8d176b1754f6d9265b395`
+  - `detroid-exploration-presentation-service.test.mjs`: `eef6e84519a953d1e6195a11f19ed5c798417c6f`
+- Commits: `236de361f85a7fe8f9fab4ab58685f0b5ce48aa6` (servicio) y `9ebea12867bdf073156d4c76052f53c373c4554b` (pruebas).
+
+### Límite de alcance / contrato para Frente 6
+
+El arnés reemplaza **solo** el módulo importado como `import type` (`attempt-service.ts`) por declaraciones de tipos compatibles y usa una implementación local vacía de `practiceActions`; no prueba la creación de tarjetas de práctica. Los módulos de decisión, retrospectiva y presentación realmente ejercitados coinciden con GitHub por SHA. **No se ha ejecutado** el checkout completo, `npm test`, `npm run typecheck` global, build Next, CI, HTTP con JWT, transacciones PostgreSQL/RLS, navegación web ni Android.
+
+Las dobles lecturas y huellas **NO** constituyen una transacción consistente. Frente 6 debe implementar el adaptador PostgreSQL con RLS/membresía actual, políticas expresas `allowExploration`, sesión firmada, control de caché `no-store`, prueba de revocación concurrente y manejo de errores que no revele existencia de registros ajenos. La API privada debería aceptar únicamente el esquema `SavedExplorationRequest` y jamás serializar el `Scenario` completo.
+
+**Estado**: candidato aislado en Frente 1, listo para revisión y reconciliación, **no integrado, no certificado y no desplegado**. El porcentaje base de Detroid permanece en **27%** (sin nueva medición), alcance ampliado N/D.
