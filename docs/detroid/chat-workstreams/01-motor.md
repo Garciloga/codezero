@@ -608,3 +608,50 @@ Arnés local `/mnt/data/detroid14`, Node v22.16 y TypeScript v5.8.3:
 `savedComparisonService(deps)` exige ahora **tres** revisiones de permisos por cada registro, sin que ello signifique consistencia transaccional: una revocación posterior a la última consulta aún puede ocurrir. Reconciliar en `feat/detroid-chat-06-integracion`; diseñar transacción de lectura y autorización de base de datos con RLS, claves de versión estables y pruebas reales de revocación concurrente. **No exponer `compareSavedAttempts` directamente**: contiene texto libre `reason`. Usar servicio autorizado más `comparisonPresentationService` (DTO minimizado). No activar pagos, certificaciones ni funcionalidades públicas.
 
 **Estado:** corrección aislada y regresión roja/verde ejecutada, sin certificación integral ni despliegue. **Avance base Detroid: 27% conservado; alcance ampliado N/D**.
+
+
+## Bloque 15 — matriz de autorización cruzada de tres servicios (2026-10-27)
+
+**Rama**: `feat/detroid-chat-01-motor`, creada originalmente desde `detroid@fd8be3ca651be71040e143ce688a525cc404cf45`. PR #262 permanece DRAFT; no se escribe en `detroid`, `main`, producción, Stripe, Supabase remoto ni en archivos de los demás frentes.
+
+### Hallazgo y parche confirmado mediante rojo/verde
+
+Al contrastar `savedComparisonService`, `causalAuditService` y `explorationPresentationService`, se encontró una inconsistencia: el servicio de **auditoría causal** comprobaba `!actor?.active` (verdadero/no verdadero) tanto antes de leer como después de las políticas asíncronas. Un adaptador defectuoso podría asignar `actor.active='yes'`, valor truthy diferente de `true`, y permitir auditoría en lugar de denegar. Las otras dos entradas privadas exigían `actor.active===true`.
+
+**Corrección mínima en** `lib/detroid/causal-audit-service.ts`: la lectura inicial y las dos verificaciones finales exigen `actor.active===true` estrictamente. Sin cambios de la interfaz, políticas, algoritmos de efectos o API. No se introduce abstracción paralela.
+
+- **Versión anterior exacta** `causal-audit-service.ts` SHA `c6615b232905bc847c8dc567ff58f2db6b96b412`: **10/11 PASS, 1 FAIL** con la matriz nueva (`/mnt/data/detroid15/red.log`, exit=1). El fallo concreto fue el caso de `actor.active` truthy no booleano.
+- **Versión corregida exacta** SHA `620c0906fb168acc89f6fa87ae071d91345a1bc6`: **11/11 PASS, 0 FAIL** (`/mnt/data/detroid15/green.log`, exit=0).
+- Commit del parche: `28cf89f6d40e75dbe4870a9b07d6276644c3c2b5`.
+
+### Matriz compartida, distinta de una nueva funcionalidad comercial
+
+**Nuevo archivo** `tests/detroid-private-boundary-matrix.test.mjs`, 11 pruebas sobre las **tres fronteras privadas auténticas**, usando el mismo repositorio simulado con propiedad y políticas independientes:
+1. propietario personal autorizado obtiene respuestas para comparación, auditoría y exploración, sin escrituras;
+2. actor inactivo o `active` truthy no booleano denegado antes de leer;
+3. otro propietario, intentos corporativos y cuentas de tercero no revelan registros;
+4. política específica deshabilitada no otorga ni revoca implícitamente las otras;
+5. ambas consultas de política exigen `true` estricto, nunca `'yes'`, número u objeto;
+6. revocación de lectura en la última política deniega en las tres fronteras;
+7. permiso `decide` solo es necesario para exploración, no para auditoría o comparación;
+8. revisión persistida obsoleta rechazada uniformemente;
+9. modificación de comandos en referencias reutilizadas, con la misma revisión, bloqueada;
+10. cambio de identidad durante última política rechazado;
+11. ocho rondas concurrentes con tres lecturas por ronda (24 operaciones) conservan el repositorio y las salidas deterministas.
+
+**Commit de pruebas** `07c839bb146099a22eca68714a38cefb5d7cb542`; SHA Git del nuevo test, publicado y comparado con local: `c24bbde260e60de2c6b75aee474f365a948ea178`. SHA de la corrección también cotejado en GitHub: `620c0906fb168acc89f6fa87ae071d91345a1bc6`.
+
+### Evidencia y alcance veraz
+
+- Carpeta `/mnt/data/detroid15` con Node 22.16 y TypeScript 5.8.3.
+- **PASS 11/11** `node --experimental-strip-types --test tests/detroid-private-boundary-matrix.test.mjs`.
+- **PASS** `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/saved-comparison-service.ts lib/detroid/causal-audit-service.ts lib/detroid/exploration-presentation-service.ts`.
+- **Origen auténtico verificado por SHA**: `saved-comparison-service.ts` (blob `1f1e3b7288df75de3aad9df699211f7fab7961d4`, actualizado bloque 14); `causal-audit-service.ts` corregido; `exploration-presentation-service.ts` (blob `1ecf2eca532b53049bc8d176b1754f6d9265b395`); `comparison-snapshot.ts` (blob `8b69ce91897357b293ec1f2bbef2f9e67969b358`).
+- **Limitación crucial**: el arnés emplea los **tres servicios de autorización y huella idénticos a GitHub**, pero sustituye **localmente** `saved-comparison.ts`, `causal-audit.ts`, `exploration-presentation.ts`, `campaign.ts` y las declaraciones `attempt-service.ts`. Por ello el verde valida controles, políticas, revisiones, simultaneidad y lectura, **NO** cálculos causales, narrativa, salida final UI ni ejecución real de base de datos. No afirmar 11 pruebas E2E.
+- **NOT RUN** en este bloque: suite focalizada anterior de 83/83, suite completa de los 30+ tests Detroid, `npm test`, `npm run typecheck` global, Next build, CI, transacciones PostgreSQL/RLS, JWT, web/Android. No se revisó seguridad HTTP ni se desplegó.
+
+### Handoff inmediato a Frente 6
+
+Los tres servicios ahora exigen `actor.active===true`. La matriz puede correr como regresión aislada sobre el checkout del repositorio sin el arnés parcial. En integración real, registrar el SHA, ejecutar los tests originales del motor junto a esta matriz y probar con usuario propio, usuario ajeno y empresa distinta en un PostgreSQL de QA con RLS. Requerir transacciones consistentes para asegurar que autorización, lectura y proyección comparten un corte de datos; el doble `read` con huellas **no** sustituye una transacción ni una garantía contra revocaciones futuras. La exploración revela justificaciones privadas, por lo que conservar autorización de propietario y `decide`. El comparador que entrega la UI debe pasar siempre por `comparisonPresentationService` para redactar los textos.
+
+**Resultado:** incoherencia de autenticación corregida y regresión compartida publicada; sigue pendiente integración y QA integral. Indicador base Detroid **27% conservado**, ampliado N/D, sin incremento arbitrario.
