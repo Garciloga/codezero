@@ -26,7 +26,7 @@ export default function DetroidCompetencyPanel({view,locale}: {view: PublicCompe
   const formatNumber=(value:number)=>new Intl.NumberFormat(locale).format(value);
   const statusLabel=(status:PublicCompetencyRow['coverageState'])=>t[status];
   return <section className={styles.root} lang={locale} aria-labelledby={heading} aria-busy={view.kind==='loading'}>
-    <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · DETROID</p><h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
+    <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · PRISMA</p><h2 id={heading}>{t.title}</h2><p>{t.intro}</p></header>
     {snapshot&&page&&counts?<>
       <div className={styles.context}>
         <span>{snapshot.context.kind==='individual'?t.individual:t.organization}</span>
