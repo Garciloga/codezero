@@ -67,6 +67,10 @@ test('editor rejects a new intermediate path that bypasses the approved destinat
  input.scenario.nodes.push({id:'consult_first',title:'Revisión interna ficticia del caso',
   choices:[{id:'bypass',label:'Saltar el diagnóstico de la plantilla',
    next:'coordination',delta:{capacity:-2}}]});
+ // Keep the original findings node reachable, so the native DAG validator
+ // passes and it is specifically the protected target invariant that denies.
+ first.choices.push({id:'retain_findings',label:'Consultar el diagnóstico original del caso.',
+  next:'findings',delta:{}});
  input.bindings.nodeActors.consult_first=['mentor'];
  assert.throws(()=>validateEditorContent(input,approved),/INVALID_EDITOR_INPUT/);
 });
