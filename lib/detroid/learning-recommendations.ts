@@ -113,6 +113,8 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       priorityActivityIds.some(id => !ID.test(id)) ||
       new Set(priorityActivityIds).size !== priorityActivityIds.length)
     throw Error('INVALID_RECOMMENDATION_INPUT');
+  if (coverage.competencies.some(row => !row || typeof row.key !== 'string' ||
+      !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
   if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
       !coverage.competencies.every(row => ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state)))
