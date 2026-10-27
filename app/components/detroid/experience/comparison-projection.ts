@@ -1,4 +1,5 @@
 import type {ComparisonPresentation} from '../../../../lib/detroid/comparison-presentation';
+import {validPresentationDifferences} from './comparison-differences.ts';
 
 /** The server must authorize BOTH attempt revisions and deliver a REDACTED DTO.
  * This validator is a serialization defense, not authentication or RLS. */
@@ -96,7 +97,11 @@ export function validComparison(value:unknown):value is SavedComparison{
      ||!validText(row.node,100)||nodes.has(row.node)||!validText(row.title)
      ||!side(row.left)||!side(row.right)
      ||!['both','left_only','right_only'].includes(String(row.presence))
-     ||!differences(row.differences)||!exact(row.consequences,['left','right'])
+     ||!differences(row.differences)
+     ||!validPresentationDifferences(row.differences,
+       row.left as SavedComparison['nodes'][number]['left'],
+       row.right as SavedComparison['nodes'][number]['right'])
+     ||!exact(row.consequences,['left','right'])
      ||!consequence(row.consequences.left)||!consequence(row.consequences.right))return false;
    nodes.add(row.node);
    const delta=row.differences as SavedComparison['nodes'][number]['differences'];
