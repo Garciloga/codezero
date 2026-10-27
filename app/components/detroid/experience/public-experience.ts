@@ -1,6 +1,7 @@
 import type {ExperienceView} from './contracts.ts';
 import type {AttemptJourney} from '../../../../lib/detroid/client';
 import {validCausalEffectId} from './causal-effect-id.ts';
+import {publicViewKind} from './public-view-kind.ts';
 import {sanitizedJourneyMetrics,validSimulatedCompanyName,validStageCounts} from './journey-input-guards.ts';
 
 const RECORD_ID=/^[a-zA-Z0-9_-]{1,100}$/;
@@ -12,9 +13,11 @@ const count=(v:unknown):v is number=>Number.isSafeInteger(v)&&(v as number)>=0;
  * The source may carry repository metadata or private optional fields.
  * Nothing outside this allowlist can be serialized to the browser. */
 export function publicExperienceView(input:ExperienceView):ExperienceView{
- if(!input||typeof input!=='object')return {kind:'denied'};
- if(input.kind!=='ready')return {kind:input.kind};
- const j=input.journey;
+ const state=publicViewKind(input,['loading','empty','error','denied'] as const);
+ if(state!=='ready')return {kind:state};
+ try{
+ const ready=input as Extract<ExperienceView,{kind:'ready'}>;
+ const j=ready.journey;
  if(!own(j)||!id(j.id)||!count(j.revision)||!id(j.scenario)||
     !count(j.version)||j.version<1||!validSimulatedCompanyName(j.company)||!id(j.current)||
     typeof j.finished!=='boolean'||!Array.isArray(j.nodes)||
@@ -82,32 +85,32 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
  const journey:AttemptJourney={id:j.id,revision:j.revision,company:j.company,
   scenario:j.scenario,version:j.version,finished:j.finished,current:j.current,nodes,edges,choices};
  const out:Extract<ExperienceView,{kind:'ready'}>={kind:'ready',journey};
- if(input.stage!==undefined&&input.stage!==null){
-  const s=input.stage;
+ if(ready.stage!==undefined&&ready.stage!==null){
+  const s=ready.stage;
   if(s.source!=='authorized_campaign'||!label(s.title,160)||
    !(s.completedSteps===null||count(s.completedSteps))||
    !(s.totalSteps===null||count(s.totalSteps))||
    !validStageCounts(s.completedSteps,s.totalSteps))return {kind:'denied'};
   out.stage={source:'authorized_campaign',title:s.title,completedSteps:s.completedSteps,totalSteps:s.totalSteps};
  }
- if(input.delivery!==undefined&&input.delivery!==null){
-  const d=input.delivery;
+ if(ready.delivery!==undefined&&ready.delivery!==null){
+  const d=ready.delivery;
   if(d.kind==='unknown')out.delivery={kind:'unknown'};
   else if(d.source==='authorized_submission'&&['not_submitted','pending_review','reviewed'].includes(d.kind))
    out.delivery={kind:d.kind,source:'authorized_submission'};
   else return {kind:'denied'};
  }
- if(input.nextPractice!==undefined&&input.nextPractice!==null){
-  const p=input.nextPractice;
+ if(ready.nextPractice!==undefined&&ready.nextPractice!==null){
+  const p=ready.nextPractice;
   if(p.source!=='authorized_debrief'||!label(p.title,500)||
      !label(p.objective,1000)||!label(p.criterion,1000))return {kind:'denied'};
   out.nextPractice={source:'authorized_debrief',title:p.title,objective:p.objective,criterion:p.criterion};
  }
- if(input.goals!==undefined&&input.goals!==null){
-  if(!Array.isArray(input.goals)||input.goals.length>100)return {kind:'denied'};
+ if(ready.goals!==undefined&&ready.goals!==null){
+  if(!Array.isArray(ready.goals)||ready.goals.length>100)return {kind:'denied'};
   const ids=new Set<string>();
   const publicGoals:NonNullable<Extract<ExperienceView,{kind:'ready'}>['goals']>[number][]=[];
-  for(const g of input.goals){
+  for(const g of ready.goals){
    if(!own(g)||g.source!=='authorized_plan'||!id(g.id)||ids.has(g.id)||
       !label(g.title,500)||!['unknown','pending','in_progress','completed'].includes(String(g.status)))
      return {kind:'denied'};
@@ -117,4 +120,5 @@ export function publicExperienceView(input:ExperienceView):ExperienceView{
   out.goals=publicGoals;
  }
  return out;
+ }catch{return {kind:'denied'};}
 }
