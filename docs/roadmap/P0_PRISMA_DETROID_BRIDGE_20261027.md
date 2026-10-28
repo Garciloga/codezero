@@ -46,3 +46,11 @@ El adaptador cumple pruebas unitarias de contrato en copia aislada. Esto NO acre
 ## Refinamiento de integridad de indicadores
 
 El view model Starter bloquea además evidencias sin `organizationId` explícito, identidad de empresa inválida, completaciones/observaciones fechadas en el futuro y deduplicados inestables de evidencias académicas. El contador de capítulos se mantiene basado solo en contenido realmente publicado, nunca en índices editoriales. Tres pruebas regresivas adicionales PASS en Node aislado. Esto sigue siendo un adaptador puro, **no integrado aún a la sesión server-only de PR #262**.
+
+
+## Continuación · determinismo en evidencias Prisma Starter
+
+- `starterPrismaDashboardView` compara fechas mediante `Date.parse` para detectar instantes equivalentes aunque las representaciones ISO difieran (p. ej., `Z` y `+00:00`).
+- Ante observaciones del mismo ID/instante se conserva el nivel menor, con orden estable por competencia en caso de empate completo; las fortalezas de la misma competencia también prefieren el nivel más conservador si comparten instante.
+- Nueva regresión `tests/p0-prisma-starter-view.test.mjs` invierte el orden de dos observaciones equivalentes y exige la misma fortaleza de nivel 1 en ambos casos.
+- Esta corrección **no** implica que Prisma #262 ya esté conectado al servicio ni que existan datos de evidencias reales en QA. Certificación y QA móvil/escritorio continúan pendientes.
