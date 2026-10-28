@@ -1,3 +1,7 @@
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {changedPaths,overlappingPaths,ORBIT_X_REFS,workstreamPreflight} from '../scripts/orbit-x-workstream-preflight.mjs';
@@ -21,6 +25,55 @@ test('detects shared-file edits across independent branches without duplicating 
  assert.deepEqual(overlaps,[{file:'app/components/shared.css',fronts:['design','mobile','prisma']}]);
  assert.deepEqual(overlappingPaths({master:['a'],design:['b'],prisma:[],mobile:[]}),[]);
 });
+
+test('preflight uses fetched remote commits, detects conflicts, and never edits git refs',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'orbit-4front-'));
+ const original=process.cwd();
+ const git=(...args)=>{
+  const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});
+  assert.equal(r.status,0,'git '+args.join(' ')+' '+r.stderr);
+  return r.stdout.trim();
+ };
+ try{
+  git('init','-b','main');
+  git('config','user.email','orbit-qa@example.invalid');
+  git('config','user.name','Orbit QA');
+  writeFileSync(join(dir,'root.txt'),'base');
+  git('add','.');git('commit','-m','base');
+  const base=git('rev-parse','HEAD');
+  const refs={master:'orbit-master',design:'orbit-design',prisma:'orbit-prisma',mobile:'orbit-mobile'};
+  for(const [front,name] of Object.entries(refs)){
+   git('checkout','-b',name,base);
+   writeFileSync(join(dir,front+'.txt'),front);
+   git('add','.');git('commit','-m',front);
+   git('update-ref','refs/remotes/origin/'+name,git('rev-parse','HEAD'));
+   // A local branch deliberately points to the old base to test freshness.
+   if(front==='design')git('reset','--hard',base);
+  }
+  git('checkout','main');
+  process.chdir(dir);
+  const before=git('show-ref');
+  const first=workstreamPreflight(base,refs);
+  assert.equal(first.status,'FILE_DISJOINT');
+  assert.equal(first.changed.design,1,'must use remote SHA, not stale local branch');
+  assert.ok(first.resolvedHeads.design.source.startsWith('refs/remotes/origin/'));
+  assert.notEqual(first.resolvedHeads.design.sha,base);
+  assert.equal(git('show-ref'),before,'read-only: never move any refs');
+  // Simulate another worker touching the same filename as an existing front.
+  git('checkout','-b','orbit-conflict',base);
+  writeFileSync(join(dir,'master.txt'),'overlap');
+  git('add','.');git('commit','-m','overlap');
+  git('update-ref','refs/remotes/origin/orbit-conflict',git('rev-parse','HEAD'));
+  git('checkout','main');
+  const collision=workstreamPreflight(base,{...refs,mobile:'orbit-conflict'});
+  assert.equal(collision.status,'CONFLICT');
+  assert.deepEqual(collision.conflicts,[{file:'master.txt',fronts:['master','mobile']}]);
+  const missing=workstreamPreflight(base,{...refs,mobile:'unfetched-branch'});
+  assert.equal(missing.status,'BLOCKED');
+  assert.equal(missing.missing[0].front,'mobile');
+ }finally{process.chdir(original);rmSync(dir,{recursive:true,force:true});}
+});
+
 test('preflight references remain isolated and refuse an unpinned base',()=>{
  assert.equal(Object.keys(ORBIT_X_REFS).length,4);
  assert.equal(ORBIT_X_REFS.master,'feat/orbit-x-integral-20261028');
