@@ -6,7 +6,7 @@
   "repository": "Garciloga/codezero",
   "source": {
     "branch": "feat/detroid-chat-01-motor",
-    "commit": "443ed01b67f2add3fcbbe2c4c05bf4354528f2c4"
+    "commit": "3d167a19b3637889aa33d072a6ddb7a25a532ae9"
   },
   "destination": {
     "branch": "feat/detroid-chat-06-integracion",
@@ -24,12 +24,8 @@
     "divergent": 5,
     "rereview": [
       "docs/detroid/chat-workstreams/01-motor.md",
-      "lib/detroid/causal-audit-service.ts",
-      "lib/detroid/exploration-presentation-service.ts",
-      "lib/detroid/saved-comparison-service.ts",
-      "scripts/detroid-front1-handoff-check.mjs",
-      "tests/detroid-legacy-exploration-access.test.mjs",
-      "tests/detroid-private-boundary-matrix.test.mjs"
+      "lib/detroid/attempt-service.ts",
+      "tests/detroid-attempt-lifecycle-access.test.mjs"
     ],
     "CI": "NOT_VERIFIED",
     "runtime": "NOT_VERIFIED",
@@ -39,15 +35,15 @@
   "missing": [
     {
       "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
-      "from": "6f3dd25c548e36e69b61dffc40d870f65b3de02e",
+      "from": "bd37f75a1cda3464d5a1cddbb252b2026f19d15d",
       "action": "PRESERVE_AS_PROVENANCE_ONLY",
       "reason": "This frozen manifest is not a source artifact for runtime integration."
     },
     {
       "path": "docs/detroid/chat-workstreams/01-motor.md",
-      "from": "90c54cecc823669d39fb0d0c2465b04bb14efabf",
+      "from": "0c59bd17028a5c2895440faacbc8018cf30a8498",
       "action": "COPY_AS_REPORT",
-      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (4713766 -> 90c54ce); re-review required. Previous note: Handoff provenance and original tests"
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (90c54ce -> 0c59bd1); re-review required. Previous note: Handoff provenance and original tests"
     },
     {
       "path": "lib/detroid/exploration-presentation-service.ts",
@@ -75,9 +71,9 @@
     },
     {
       "path": "tests/detroid-attempt-lifecycle-access.test.mjs",
-      "from": "7a5373bb10b40c8072ca64210eb89bf8a79c2436",
+      "from": "7ee68969cb9131bf856ae759f6c83a8048f6d9a7",
       "action": "IMPORT_WITH_LIVE_ACCESS_RECHECK",
-      "reason": "Twelve regression cases for read revocation and start authorization across asynchronous scenario resolution; QA locally used small auxiliary stubs."
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (7a5373b -> 7ee6896); re-review required. Previous note: Twelve regression cases for read revocation and start authorization across asynchronous scenario resolution; QA locally used small auxiliary stubs."
     },
     {
       "path": "tests/detroid-comparison-final-access.test.mjs",
@@ -125,9 +121,9 @@
   "different": [
     {
       "path": "lib/detroid/attempt-service.ts",
-      "from": "6e67c6fe8d490a53c89a5d20decc81d08764c5de",
+      "from": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
       "action": "RECONCILE_LIVE_ACCESS_AND_LEGACY_EXPLORATION",
-      "reason": "Supersedes prior front1 attempt-service fix; now strict active/read checks and post-scenario authorization plus legacy exploration rechecks. Do not override unrelated modifications in front6 without diff.",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (6e67c6f -> ecfbc51); re-review required. Previous note: Supersedes prior front1 attempt-service fix; now strict active/read checks and post-scenario authorization plus legacy exploration rechecks. Do not override unrelated modifications in front6 without diff.",
       "destination": "dfb69b45c796862bad9573f39b07b33186fb01db"
     },
     {
