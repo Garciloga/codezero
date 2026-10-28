@@ -38,6 +38,20 @@ export function overlappingPaths(sets){
   .map(([file,fronts])=>({file,fronts:fronts.sort()}))
   .sort((a,b)=>a.file.localeCompare(b.file));
 }
+/** Static cross-file integration risks, even if no filename is shared.
+ * Warnings are review prompts, never evidence of failing runtime behavior. */
+export function integrationWarnings(changes){
+ const has=(front,re)=>(changes[front]??[]).some(file=>re.test(file));
+ const risks=[];
+ if(has('design',/\.(?:css|tsx)$/)&&has('mobile',/\.css$/))
+  risks.push({code:'CSS_CASCADE_REVIEW',detail:'Review global theme, layout and mobile viewport rules together in light and dark modes.'});
+ if(has('mobile',/(?:vivo-shell|mobile-tabs|orbit-navigation)\.tsx$/)&&has('master',/^app\/analytics\//))
+  risks.push({code:'ANALYTICS_NAVIGATION_SMOKE',detail:'Verify authorized Analytics tabs, filters and exports remain reachable in the mobile shell.'});
+ if(has('prisma',/app\/components\/detroid\/experience\//)&&has('mobile',/(?:mobile-viewport|mobile-shell|mobile-nav|orbit-navigation)/))
+  risks.push({code:'PRISMA_MOBILE_INTERACTION',detail:'Verify minimap/zoom and safe-area behavior together in mobile browser and Android WebView.'});
+ return risks;
+}
+
 function git(...args){
  const output=spawnSync('git',args,{encoding:'utf8',maxBuffer:2*1024*1024});
  return output.status===0?output.stdout.trim():null;
@@ -70,8 +84,9 @@ export function workstreamPreflight(base,refs=ORBIT_X_REFS){
   changes[front]=changedPaths(diff);
  }
  const conflicts=overlappingPaths(changes);
+ const warnings=integrationWarnings(changes);
  const status=conflicts.length?'CONFLICT':missing.length||diverged.length?'BLOCKED':'FILE_DISJOINT';
- return {status,base,refs,resolvedHeads,changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),missing,diverged,conflicts,
+ return {status,base,refs,resolvedHeads,changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),missing,diverged,conflicts,warnings,
   caveat:'No file overlap proves neither typecheck nor runtime compatibility. Run full integration tests before any merge.'};
 }
 function runCli(){
@@ -90,6 +105,7 @@ function runCli(){
   for(const item of report.missing)console.log('BLOCKED missing '+item.front+': '+item.ref);
   for(const item of report.diverged)console.log('BLOCKED diverged '+item.front+': '+item.ref);
   for(const item of report.conflicts)console.log('CONFLICT '+item.file+' · '+item.fronts.join(' / '));
+  for(const item of report.warnings)console.log('REVIEW '+item.code+' · '+item.detail);
  }
  process.exitCode=report.status==='FILE_DISJOINT'?0:report.status==='CONFLICT'?1:2;
 }
