@@ -208,3 +208,28 @@ Se incorporó un **acceso por número** al historial de Prisma, disponible tanto
 En la comparación inicial de la entrega, la rama maestra estaba **61 commits por delante de la base de F2**, sin cambios en archivos exclusivos \`app/components/detroid/experience/\` ni en esta bitácora con respecto al SHA inicial. Es un dato del instante de comparación; la rama maestra continúa moviéndose. Se mantiene el aislamiento: sin merge, sin rebase y sin modificaciones a \`main\`, PR #262, PR maestro #284, motores, RLS, competencias, Stripe, producción o Android nativo.
 
 **Avance estimado propio F2: 72% (+6 pp desde 66%).** Es avance de desarrollo y verificación aislada, no certificación ni indicador maestro. **PR #286 DRAFT · NO MERGE · NO DEPLOY.**
+
+
+## Octava entrega · relaciones causales navegables por teclado y móvil (2026-10-28)
+
+### Implementación
+
+- \`causal-navigation.ts\`: proyección de texto exclusivamente a partir de \`TreeWindow.nodes\` y \`TreeWindow.links\` ya autorizados. Reutiliza \`projectCausalPresentation(window,-1,'all')\`, descarta rutas ordinarias, vínculos inválidos/duplicados y extremos fuera de la ventana. Copia solamente el índice y título de los extremos y la secuencia causal registrada; no lee escenarios, puntuaciones, certificaciones ni rutas futuras.
+- \`decision-tree.tsx\`: nueva sección nativa \`details/summary\` para explorar las relaciones observadas. Cada conexión ofrece dos botones accesibles para saltar, con enfoque, al origen registrado o a la consecuencia observada. Funciona en presentación de etapas y en lienzo; no requiere un puntero preciso para seleccionar una línea SVG y no ejecuta decisiones.
+- \`decision-tree.module.css\`: tarjetas de relaciones con foco y controles táctiles de 44px, disposición vertical en móvil. Sin afectar el panel global ni Android.
+- \`tree-copy.ts\`: encabezado, instrucciones, origen/consecuencia y estado sin vínculos en ES/EN/PT/FR.
+
+### Verificaciones ejecutadas (no confundir con CI)
+
+- Nuevas pruebas \`causal-navigation.test.mjs\`: **8 PASS** (relaciones registradas, títulos autorizados, causalidad conocida, límites de ventana, duplicados, secuencias inválidas, vacío y metadatos privados).
+- Regresión local completa de las **66 pruebas de utilidades** ejecutada con \`node --experimental-strip-types --test ./*.test.mjs\`: **66 PASS, 0 FAIL** en Node v22.16.0. Se preservan las 58 pruebas anteriores.
+- TypeScript 5.8.3 aislado de \`causal-navigation.ts\` y \`causal-visual.ts\`, utilizando declaración local fiel \`node.title\` para \`TreeWindow\`: **PASS** con \`--noEmit --strict\`. No es el typecheck de Next.
+- \`git hash-object\` para archivos de pruebas ejecutados y sus helpers coincide exactamente con los blobs GitHub: helper \`31ca86ea4bd58cf25712286b1de7c3ec020c65ea\`; prueba \`a9f67ae8940d17423f6b1eb5efbfebbd9bf6f14b\`.
+- **15/15 verificaciones estáticas** de integración sobre los archivos de la rama GitHub: navegación a ambos extremos, textos, ausencia de links no observados, estado vacío, estilos encapsulados y copys locales.
+- ReactDOMServer: **las siete pruebas previas aún están preparadas, no ejecutadas**. El contenedor no tiene \`react\`/\`react-dom\`, y \`npm view react@19.1.0\` falló con \`EAI_AGAIN\` ante \`registry.npmjs.org\`. No se elevó a PASS ni se ejecutaron GitHub Actions. Build Next.js, pruebas interactivas de teclado, Android real, RLS y la revisión de compatibilidad con master siguen pendientes.
+
+### Estado y aislamiento
+
+La base maestra avanza en paralelo. PR F2 #286 permanece DRAFT y sin fusión o despliegue. No cambió el motor de simulación, el contrato de permisos, Supabase, Stripe, PR #262, Analytics, los demás frentes ni archivos de la rama maestra.
+
+**Avance estimado F2: 77% (+5 pp desde el 72% anterior)**. El avance es del código y de validación aislada. No certifica una entrega en producción ni altera métricas del PR maestro.
