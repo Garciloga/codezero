@@ -765,5 +765,6 @@
   "Actividad baja": "Low activity",
   "Actividad moderada": "Moderate activity",
   "Actividad alta": "High activity",
-  "Actividad máxima": "Highest activity"
+  "Actividad máxima": "Highest activity",
+  "No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.": "No activity observations are available for this period. No artificial intensity is displayed."
 }
