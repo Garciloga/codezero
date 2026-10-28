@@ -140,3 +140,11 @@
 - Dos casos Node nuevos: preservar `/*literal*/` dentro de URL + líneas y recorrer un repositorio temporal de tres hojas con import duplicado, ciclo implícito, comentarios y strings. No hay efectos fuera del directorio temporal.
 - La suite F1 cuenta ahora con **28 contratos**. El inventario de CSS histórico completo sigue pendiente de ejecución en un checkout; se incorpora una prueba autocontenida de `collectStyles` que sí puede ejecutarse sin toda la colección heredada.
 - Avance estimado exclusivo Frente 1: **90% (+5 pp sobre 85%)** tras nuevas verificaciones; no modifica el avance global Orbit X.
+### Evidencia final de la continuación 9
+
+- Código lexer y fixtures `d849ce1cb54598e476c201173acd5f8d3ab9e5b7`: preserva `/*literal*/` dentro de URLs CSS y evita imports ficticios comentados o dentro de strings. El fixture incluye importaciones repetidas y un ciclo entre `one.css`/`two.css`.
+- **27/28 contratos PASS** ejecutados en V8 sobre funciones extraídas de los archivos exactos de GitHub, con lectura de archivos simulada para fixtures temporales. La única prueba bloqueada es el inventario completo de todas las hojas CSS, porque no se dispone de una copia completa del repositorio. No equivale a Node test nativo.
+- Reconciliación con maestro al SHA `a85aa2b5e841854a29993a74e4b659d708b95490`, commit de dos padres `cd022e71544f7ff5eb7a752c608a08bb7208971a`. Comparación inmediata: **20 commits por delante y cero detrás**, solo ocho archivos F1 distintos del maestro. Esta evidencia caduca si el maestro vuelve a cambiar.
+- Ejecutar en checkout real (sin Actions): `node --test tests/orbit-x-design-system.test.mjs`; `node scripts/orbit-x-style-audit.mjs --json`; `node scripts/orbit-x-contrast-audit.mjs --json`; `npm run typecheck`. No se han corrido aún y por tanto no se certifican.
+- Estimación de implementación F1: **90% (+5 pp desde 85%)**. Falta Node nativo, compilación Next.js, QA visual de tema programado/paletas personalizadas/Windows High Contrast y Android WebView.
+- Seguridad operativa: rama F1 exclusivamente, PR #285 DRAFT, **NO MERGE / NO DEPLOY**; sin alterar progreso global Orbit X ni `main` ni producción.
