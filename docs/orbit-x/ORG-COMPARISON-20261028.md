@@ -44,3 +44,10 @@ Se ampliaron pruebas en `tests/business-intelligence-http.test.mjs` que comprueb
 Se evaluaron bloques del adaptador HTTP obtenidos directamente de GitHub con fuentes y respuestas simuladas: **3 de 3** solicitudes sin permiso negadas sin lectura y **9 de 9** coincidencias/discordancias de fechas, fuente, tenant y segmento clasificadas como se esperaba. **No se ejecutó el `node --test` completo, ni un Postgres real, ni el build Next.**
 
 La funcionalidad de comparativas corporativas sigue basada en el agregado organizacional certificado; estos cambios no habilitan segmentos, cohortes ni información individual.
+
+
+## Validación adicional de variaciones
+
+La proyección `organizationComparisonRows` impide mostrar variaciones porcentuales si una fuente BI defectuosa devuelve `comparisonStatus='valid'` con **base anterior cero**, cambio no finito o una caída inferior a -100% para conteos no negativos. Los valores de conteo originales no se alteran y la variación pasa a `—` para evitar explicaciones aritméticas falsas. Se añadieron pruebas de regresión; **6 de 6** escenarios aislados de la función real pasaron, entre ellos la caída legítima del -100%.
+
+En conjunto, el adaptador de exportación rechaza detalle sin permiso antes de la lectura, valida ambos rangos UTC antes de generar archivos y no envía `Content-Disposition` ante datos inválidos. La interfaz de comparativas y las descargas **no añaden** acceso por equipo ni personal. La suite completa, el build Next, Postgres y Android siguen pendientes de ejecución.
