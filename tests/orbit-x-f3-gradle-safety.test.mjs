@@ -13,7 +13,7 @@ function scenario(callback) {
  const scriptDir=join(root,'scripts'),android=join(root,'mobile','android');
  mkdirSync(scriptDir,{recursive:true});mkdirSync(android,{recursive:true});
  writeFileSync(join(scriptDir,'build-orbit-android.sh'),buildScript);
- const sdk=join(root,'sdk');mkdirSync(sdk);
+ const sdk=join(root,'sdk');mkdirSync(join(sdk,'platforms','android-36'),{recursive:true});
  const call=(extra={})=>spawnSync('bash',[join(scriptDir,'build-orbit-android.sh')],{
    encoding:'utf8',timeout:4000,env:{...process.env,ANDROID_HOME:sdk,ANDROID_SDK_ROOT:'',...extra}
  });
@@ -94,5 +94,16 @@ test('F3 Gradle: only review/debug tasks are forwarded and a nonempty APK is req
   assert.doesNotMatch(received,/:app:assembleRelease|:app:publish/);
   assert.match(result.stdout,/Candidate:/);
   assert.ok(existsSync(join(android,'app/build/outputs/apk/debug/app-debug.apk')));
+ });
+});
+
+
+test('F3 Gradle: a nonempty Android path without API 36 is BLOCKED',()=>{
+ scenario(({root,call})=>{
+  const incomplete=join(root,'sdk-incomplete');mkdirSync(incomplete);
+  const result=call({ANDROID_HOME:incomplete});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/Android SDK platform 36 is required/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
  });
 });
