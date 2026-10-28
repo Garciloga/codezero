@@ -71,19 +71,19 @@ export function csvCell(value:string|number|null){
  const safe=/^\s*[=+@-]/u.test(clean)?"'"+clean:clean;
  return '"'+safe.replace(/"/g,'""')+'"';
 }
-export function personalAnalyticsRows({readAt,progressAvailable,evidenceAvailable,row}:{readAt:string;progressAvailable:boolean;evidenceAvailable:boolean;row:PersonalRow|undefined}){
- const rows:(string|number|null)[][]=[['Garciloga · informe personal autorizado'],['Fecha de consulta',readAt],
-  ['Alcance','Mi información personal; no incluye datos de compañeros ni decisiones privadas de Prisma'],
-  ['Indicador','Valor'],['Actividades asignadas',progressAvailable&&row?row.total:null],
-  ['Actividades completadas',progressAvailable&&row?row.completed:null],['Avance porcentual',progressAvailable&&row?row.percent:null],
-  [],['Competencia','Nivel con evidencia suficiente /4','Evidencias consideradas','Nivel objetivo /4']];
+export function personalAnalyticsRows({readAt,progressAvailable,evidenceAvailable,row}:{readAt:string;progressAvailable:boolean;evidenceAvailable:boolean;row:PersonalRow|undefined},t:(key:string)=>string=(key)=>key){
+ const rows:(string|number|null)[][]=[[t('Garciloga · informe personal autorizado')],[t('Fecha de consulta'),readAt],
+  [t('Alcance'),t('Mi información personal; no incluye datos de compañeros ni decisiones privadas de Prisma')],
+  [t('Indicador'),t('Valor')],[t('Actividades asignadas'),progressAvailable&&row?row.total:null],
+  [t('Actividades completadas'),progressAvailable&&row?row.completed:null],[t('Avance porcentual'),progressAvailable&&row?row.percent:null],
+  [],[t('Competencia'),t('Nivel con evidencia suficiente /4'),t('Evidencias consideradas'),t('Nivel objetivo /4')]];
  if(evidenceAvailable&&row)for(const c of row.competencies)rows.push([c.name,c.count>=3?c.level:null,c.count,c.expected]);
- rows.push([],['Nota','Los valores vacíos no equivalen a cero. La formación y la simulación no constituyen una certificación ni una decisión laboral.']);
+ rows.push([],[t('Nota'),t('Los valores vacíos no equivalen a cero. La formación y la simulación no constituyen una certificación ni una decisión laboral.')]);
  return rows;
 }
 
 /** Spreadsheet and CSV exports share a single explicit personal-data allowlist. */
-export function personalAnalyticsCsv(input:Parameters<typeof personalAnalyticsRows>[0]){
- const rows=personalAnalyticsRows(input);
+export function personalAnalyticsCsv(input:Parameters<typeof personalAnalyticsRows>[0],t:(key:string)=>string=(key)=>key){
+ const rows=personalAnalyticsRows(input,t);
  return '\ufeff'+rows.map(values=>values.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
