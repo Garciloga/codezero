@@ -315,3 +315,18 @@ test('D: recommendation authorization is literal true, not a truthy string',()=>
  assert.throws(()=>recommend({scope:{...scope,canRecommend:'true'}}),/FORBIDDEN/);
  assert.throws(()=>recommend({scope:{...scope,canRecommend:1}}),/FORBIDDEN/);
 });
+
+test('D: catalog eligibility preserves microseconds at published availability boundaries',()=>{
+ const f=fixture();
+ f.catalog.items=[item('practice-a',{availableFrom:'2026-10-26T20:00:00.000001Z'})];
+ assert.equal(recommendLearningActivities(f).length,0);
+ f.catalog.items=[item('practice-a',{availableUntil:'2026-10-26T20:00:00.000001Z'})];
+ assert.equal(recommendLearningActivities(f).length,1);
+});
+test('D: snapshots recorded one microsecond after now are not current reads',()=>{
+ const f=fixture();
+ f.catalog.checkedAt='2026-10-26T20:00:00.000001Z';
+ assert.throws(()=>recommendLearningActivities(f),/CATALOG_UNAVAILABLE/);
+ f.catalog.checkedAt=AT;f.coverage={...coverage,readAt:'2026-10-26T20:00:00.000001Z'};
+ assert.throws(()=>recommendLearningActivities(f),/COVERAGE_UNAVAILABLE/);
+});
