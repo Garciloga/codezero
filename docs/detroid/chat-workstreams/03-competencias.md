@@ -656,3 +656,17 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 - Garantías: no guarda nada, requiere propuesta del gerente y aceptación de la persona, no asigna actividades, no es juicio de desempeño.
 
 **Pruebas reales contra lo que corre la API:** `tests/detroid-development-plan-draft.test.mjs` **6/6**, usando el catálogo real `TRAINING_ACTIVITIES` y verificando cada meta con `validDevelopmentGoals` y con `findTrainingActivity(...).competencies.includes(key)`, los mismos chequeos que hace `app/api/development-plan` antes de guardar. Añadido al índice de contratos del maestro 4. Suite Detroid **396/396**, `tsc` 0 errores (verificado antes del commit).
+
+## Maestro 3 · 27 oct 2026 — lectores de servidor para rutas, evolución y planes
+
+**Decisión:** no se crearon consultas nuevas. Ya existía `readTrainingPerson` (`lib/role-training-reader.ts`), que lee con la sesión del usuario (nunca cliente admin), repite las comprobaciones de membresía y organización activas, se apoya en la RLS `training_history_read`, lee `learning_evidence_history` (historial, no la tabla mutable `learning_evidence`) y los perfiles publicados `learning_job_profiles`, y aplica el alcance canónico `scopedCompetencyEvidence`.
+
+**Nuevo:** `lib/detroid/competency-intelligence-reader.ts`, que envuelve ese lector:
+- `readPositionRoutes`: privado del dueño. Usa la versión publicada más reciente de cada puesto (`latestJobProfiles`); falla si la persona no tiene puesto actual o si se pide un puesto inexistente.
+- `readCompetencyEvolution`: privado del dueño, sobre la evidencia canónica del lector.
+- `readDevelopmentPlanDraft`: la persona puede ser otro miembro (flujo del gerente); como en `app/api/development-plan`, la RLS existente decide si esta sesión puede leerla.
+- Si la sesión no es la dueña en las proyecciones privadas, devuelve `null` **sin consultar nada**, indistinguible de "no encontrado".
+
+**Pruebas:** `tests/detroid-competency-intelligence-reader.test.mjs` **6/6**, con el mismo estilo de transporte simulado que `detroid-training-reader.test.mjs` (filtros, orden, paginación y errores inyectados; no certifica Postgres/RLS). Cubre: versión más reciente del perfil, filtro de organización en la evidencia, cero consultas para terceros, evolución idéntica a la proyección pura sobre la evidencia del lector, borrador válido para la API de planes, actor no miembro → `null`, error del proveedor → `TRAINING_DATA_UNAVAILABLE`. Suite Detroid **402/402**, `tsc` 0 errores (verificado antes del commit).
+
+**Pendiente:** handlers en `app/` que llamen a estos lectores con `roleTrainingSession()` (toca al maestro 4 junto con la UI), y que el catálogo del puerto venga de un lector servidor del catálogo publicado.
