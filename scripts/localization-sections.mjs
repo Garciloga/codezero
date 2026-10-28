@@ -17,8 +17,26 @@ const publicOnly=new Set(['app/components/product-overview.tsx','app/components/
 // The admin scan includes the components directory, but never renders public chrome or the company illustration.
 const adminExcluded=new Set(['app/components/public-header.tsx','app/components/public-footer.tsx','app/components/company-demo.tsx'].map(p=>path.resolve(p)));
 function keysFor(roots,group){const keys=new Set(),seen=new Set();function visit(p){if(!fs.existsSync(p)||seen.has(p)||serverRenderedOnly.has(path.resolve(p))||(group!='public'&&publicOnly.has(path.resolve(p)))||(group==='admin'&&adminExcluded.has(path.resolve(p)))||(group!=='focus'&&focusOnly.has(path.resolve(p)))||(group!=='learning'&&learningOnly.has(path.resolve(p))))return;seen.add(p);if(fs.statSync(p).isDirectory()){for(const e of fs.readdirSync(p))visit(path.join(p,e));return;}if(!/\.(tsx|ts)$/.test(p)||p.includes('/localization/'))return;const src=fs.readFileSync(p,'utf8');for(const k of authoredStrings(p,src))keys.add(k);for(const m of src.matchAll(/(?:from|import)\s*['"](\.[^'"]+)['"]/g)){const base=path.resolve(path.dirname(p),m[1]);for(const suffix of ['','.ts','.tsx','/index.ts','/index.tsx'])if(fs.existsSync(base+suffix)&&fs.statSync(base+suffix).isFile()){visit(base+suffix);break;}}}for(const root of roots)visit(root);return keys;}
+// Analytics translates explicit t('key') calls and fixed labels on canonical
+// DTOs. Generic authored-string heuristics alone miss short labels like "Nivel"
+// or metrics selected dynamically through t(measure.label).
+const ANALYTICS_DTO_LABELS=[
+ 'Completadas','Pendientes','Sin clasificación canónica',
+ 'Usuarios activos al corte','Usuarios registrados al corte',
+ 'Eventos de actividad','Personas activas en plantilla','personas','eventos',
+];
 const common=keysFor(groups.common);const summaries={};
-for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=keysFor(roots,group);if(group==='learning')for(const label of Object.values(DASHBOARD_WIDGET_LABELS))keys.add(label);for(const item of PRODUCT_ROADMAP)for(const field of ['label','audience','detail','gate'])keys.add(item[field]);for(const k of common)keys.add(k);const dict=Object.fromEntries(Object.entries(full).filter(([k])=>keys.has(k)));const bytes=Buffer.byteLength(JSON.stringify(dict));summaries[locale][group]=bytes;if(group==='public'&&bytes>=summaries[locale].before/2)throw Error('PUBLIC_CATALOG_BUDGET');if(bytes>230000)throw Error('SECTION_CATALOG_BUDGET '+locale+' '+group+' '+bytes);fs.mkdirSync('lib/localization/sections',{recursive:true});fs.writeFileSync(`lib/localization/sections/${locale}-${group}.json`,JSON.stringify(dict)+'\n');}}
+for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=keysFor(roots,group);
+ if(group==='analytics'){
+  for(const label of ANALYTICS_DTO_LABELS)keys.add(label);
+  // The interactive copy uses a deliberately literal t('...') grammar.
+  // Include even short keys that Spanish-word heuristics cannot recognize.
+  for(const file of roots){
+   const src=fs.readFileSync(file,'utf8');
+   for(const match of src.matchAll(/\\bt\\(\\s*(['"])([^'"]+)\\1\\s*\\)/g))keys.add(match[2]);
+  }
+ }
+ if(group==='learning')for(const label of Object.values(DASHBOARD_WIDGET_LABELS))keys.add(label);for(const item of PRODUCT_ROADMAP)for(const field of ['label','audience','detail','gate'])keys.add(item[field]);for(const k of common)keys.add(k);const dict=Object.fromEntries(Object.entries(full).filter(([k])=>keys.has(k)));const bytes=Buffer.byteLength(JSON.stringify(dict));summaries[locale][group]=bytes;if(group==='public'&&bytes>=summaries[locale].before/2)throw Error('PUBLIC_CATALOG_BUDGET');if(bytes>230000)throw Error('SECTION_CATALOG_BUDGET '+locale+' '+group+' '+bytes);fs.mkdirSync('lib/localization/sections',{recursive:true});fs.writeFileSync(`lib/localization/sections/${locale}-${group}.json`,JSON.stringify(dict)+'\n');}}
 fs.writeFileSync('docs/localization-section-sizes.json',JSON.stringify(summaries,null,2)+'\n');console.log(summaries);
 
 
