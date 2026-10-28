@@ -85,3 +85,27 @@ test('F3 launcher: QA retains only intended fixed relative destinations',()=>{
  assert.match(native,/"dashboard" -> homeUrl \+ "inicio"/);
  assert.match(native,/"help" -> homeUrl \+ "help\/tickets"/);
 });
+
+
+test('F3 theme: offline panel refresh retains visibility, alpha and focus',()=>{
+ const begin=native.indexOf('private fun refreshOfflinePanelTheme()');
+ const end=native.indexOf('override fun onConfigurationChanged(',begin);
+ assert.ok(begin>=0&&end>begin);
+ const method=native.slice(begin,end);
+ assert.match(config,/refreshOfflinePanelTheme\(\)/);
+ assert.match(method,/val visibility = previous\.visibility/);
+ assert.match(method,/val alpha = previous\.alpha/);
+ assert.match(method,/val hadFocus = previous\.hasFocus\(\)/);
+ assert.match(method,/replacement\.visibility = visibility/);
+ assert.match(method,/replacement\.alpha = alpha/);
+ assert.match(method,/root\.addView\(replacement, index, layout\)/);
+ assert.match(method,/if \(hadFocus\) replacement\.getChildAt\(3\)\?\.requestFocus\(\)/);
+});
+
+test('F3 theme: offline refresh never destroys browser or changes navigation',()=>{
+ const begin=native.indexOf('private fun refreshOfflinePanelTheme()');
+ const end=native.indexOf('override fun onConfigurationChanged(',begin);
+ const method=native.slice(begin,end);
+ assert.doesNotMatch(method,/browser\.destroy\(\)|browser\.loadUrl\(|root\.removeView\(browser\)/);
+ assert.match(method,/root\.requestApplyInsets\(\)/);
+});
