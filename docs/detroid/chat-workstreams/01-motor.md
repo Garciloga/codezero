@@ -952,3 +952,39 @@ Commits: `2aa0217` (fix), `f9bf43d` (tests).
 **Avance base Detroid 27% conservado; alcance ampliado N/D.**
 
 **Adenda tras rebase sobre `93ac3d5`:** la rama remota avanzó en paralelo (bloque 20 de exploración legada y re-verificación de acceso tras `await` del escenario, `6838548`). Ese HEAD remoto **ya estaba en rojo**: `6838548` añade un `access()` extra que contradice el conteo `accesses:3` fijado en `312595b`. Se ajustó la expectativa a `accesses:4` (el control adicional es intencional y más estricto; no se tocó código). Tras rebase: **Detroid 343/343 PASS**, `tsc --noEmit` PASS. Este bloque se renumera como 22 (los bloques 20 y 21 los publicó en paralelo otra sesión).
+
+
+## Bloque 23 — manifiesto de entrega generado desde Git (2026-10-27)
+
+**Alcance:** solo `feat/detroid-chat-01-motor`. Frente 6 (`c887e158`), `detroid` (`fd8be3ca`) y PR #262 DRAFT sin tocar.
+
+### Problema
+
+Tras el bloque 22 el gate del bloque 18 bloqueaba correctamente (`SOURCE_UNREVIEWED_CHANGE` en los tres servicios privados). Los manifiestos anteriores se refrescaban a mano, lo que ya había producido desfases de conteo y riesgo de perder notas de revisión.
+
+### Código
+
+- **Nuevo `scripts/detroid-front1-handoff-manifest.mjs`**: `buildHandoffManifest()` (pura) y `generateFromGit()` (solo lectura: `rev-parse`, `merge-base`, `diff --name-only`, `ls-tree`; sin fetch, checkout ni escritura de refs). Clasifica `base..source` contra el árbol destino en unchanged/missing/different, ordena por ruta, valida el resultado con `validateHandoffManifest` del gate existente y siempre emite `REVIEW_REQUIRED`, `readyToMerge:false`.
+- Conserva acción y razón revisadas del manifiesto anterior; si el blob fuente cambió, lo lista en `proof.rereview` y antepone una marca de re-revisión **sin apilar** notas. Si cambia la categoría (ausente → divergente) descarta la acción vieja. Rechaza borrados, duplicados, SHA inválidos, rutas inseguras y fuentes fuera de la base.
+- `scripts/detroid-front1-handoff-check.mjs`: el generador y su test se añaden a la lista de herramientas no entregables. Sin otro cambio de criterio.
+- **Nuevo `tests/detroid-front1-handoff-manifest.test.mjs`**: 7 pruebas (determinismo, herencia y re-revisión, cambio de categoría, entradas inválidas, repos Git temporales reales, fuente fuera de base, manifiesto versionado válido).
+
+### Manifiesto regenerado
+
+- Fuente congelada `443ed01b67f2add3fcbbe2c4c05bf4354528f2c4`, destino `c887e158fea1507315d1b719d70140f016e52a84`, base `fd8be3ca651be71040e143ce688a525cc404cf45`.
+- **39 archivos: 20 idénticos, 14 ausentes, 5 divergentes.** `proof.rereview`: los tres servicios privados, `detroid-private-boundary-matrix`, `detroid-legacy-exploration-access` y este diario.
+- Gate: **REVIEW_REQUIRED sin issues** (solo la nota esperada `SOURCE_HEAD_MOVED_REVALIDATE_FULL_DIFF`).
+
+### Evidencia (checkout completo)
+
+| Verificación | Estado |
+| --- | --- |
+| Generador + gate (`node --test`) | **PASS 23/23** (un primer FAIL real de la regex anti-apilado se corrigió antes del commit) |
+| Detroid completo | **PASS 350/350** |
+| `tsc --noEmit` | **PASS** |
+| `npm test` global | **2087/2091**; los mismos 4 FAIL preexistentes ajenos a Detroid |
+| PostgreSQL/RLS, HTTP, CI, navegador, Android | **NOT RUN** |
+
+**Uso para Frente 6:** `node scripts/detroid-front1-handoff-manifest.mjs` (stdout) o `--write`; después `node scripts/detroid-front1-handoff-check.mjs`. Regenerar ante cualquier movimiento de fuente o destino. `REVIEW_REQUIRED` nunca equivale a aprobación.
+
+**Avance base Detroid 27% conservado; alcance ampliado N/D.**
