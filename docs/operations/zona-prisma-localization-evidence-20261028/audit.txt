@@ -1,0 +1,2 @@
+Unreleased narratives (not reachable from app runtime): 5970 pending translations; not certified.
+Translation audit: 15992 authored occurrences; 0 missing translations.

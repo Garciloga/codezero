@@ -23,3 +23,14 @@ Las traducciones de cursos ZA-01, recuperación externa ZA-03, aprobación de ca
 La evidencia del código final se registra en ZONA_PRISMA_LOCALIZATION_VALIDATION_20261028.json, con SHA y hashes de logs. Los resultados del merge anterior se conservan como historia, sin atribuirlos a este cambio.
 
 Rollback: revertir el commit de código de esta corrección mediante revisión. Regenerar localization-sections.mjs y ejecutar el auditor; al revertir reaparecería el fallo anterior. No hay SQL remoto ni migración que deshacer. No activar propuestas de rúbricas para compensar una reversión del registro runtime.
+
+## Resultado final
+
+- Auditor: PASS; 15.992 ocurrencias examinadas, cero faltantes activos, cero warnings.
+- Batería completa: 3.696 PASS, cero FAIL y cero SKIP sobre el SHA de código 7c03d0eb.
+- Pruebas específicas del harness independiente de artefactos generados: 6 PASS sobre 3a66889d; sólo difiere el archivo de tests, con todos los árboles runtime idénticos.
+- TypeScript y build: PASS; 224 páginas generadas, SHA de código 7c03d0eb.
+- 23 paquetes narrativos / 69 variantes de idioma con estructura completa; aprobación humana pendiente.
+- Se mantienen 5.970 ocurrencias editoriales inéditas pendientes, fuera del grafo de la aplicación. No se presentan como traducciones terminadas.
+
+Los logs completos y sus hashes se conservan en el manifiesto de validación. El auditor y el test de cero faltantes no reciben excepciones nuevas.
