@@ -23,7 +23,7 @@ export async function POST(req:Request){
  // The legacy route is not scoped by enterprise position; forbid learning
  // actions for company learners, including requests without organization_id.
  if(positionLockEnabled()){
-  const membershipAction=['submit','diploma','position','weekly_assign','reinforce'].includes(action);
+  const membershipAction=['submit','diploma','position','weekly_assign','reinforce','profile'].includes(action);
   if(!org&&membershipAction){
    const {data:companyLearners,error:learnerError}=await session.supabase
     .from('organization_memberships').select('organization_id')
