@@ -112,7 +112,7 @@ try{
  assert.equal((await reserve(learner,grantId,reservationKey)).rows[0].id,r1);
  assert.equal((await query('select count(*)::int n from public.p0_discount_checkout_reservations')).rows[0].n,1);
  pass('idempotent capacity reservation under grant row lock');
- await expectDenied('reservation cap prevents second concurrent checkout',()=>reserve(learner,grantId,secondKey),'DISCOUNT_CAPACITY_EXHAUSTED');
+ await expectDenied('reservation cap prevents second checkout while first reservation remains active',()=>reserve(learner,grantId,secondKey),'DISCOUNT_CAPACITY_EXHAUSTED');
  await expectDenied('foreign actor cannot reuse checkout request',()=>reserve(outsider,grantId,reservationKey),'DISCOUNT_NOT_ASSIGNED_TO_USER');
  await expectDenied('checkout request cannot be rebound to wrong plan',()=>reserve(learner,grantId,mismatchKey,'pro'),'DISCOUNT_GRANT_NOT_ELIGIBLE');
  await expectDenied('foreign actor cannot release reservation',()=>release(outsider,reservationKey),'DISCOUNT_RESERVATION_NOT_FOUND');
@@ -121,6 +121,18 @@ try{
  const r2=(await reserve(learner,grantId,secondKey)).rows[0].id;
  assert.notEqual(r2,r1);
  pass('release is idempotent and restores capacity to a new request');
+ await query("update public.p0_discount_checkout_reservations set created_at=clock_timestamp()-interval '1 hour',expires_at=clock_timestamp()-interval '30 minutes' where checkout_request_id=$1",[secondKey]);
+ await expectDenied('expired reservation cannot be replayed',
+  ()=>reserve(learner,grantId,secondKey),'DISCOUNT_CHECKOUT_REQUEST_CONFLICT');
+ const thirdKey=uuid(53);
+ assert.ok((await reserve(learner,grantId,thirdKey)).rows[0].id);
+ pass('expired reservation stops consuming capacity without being silently reused');
+ await release(learner,thirdKey);
+ await query('update public.p0_discount_grants set redemptions=1 where id=$1',[grantId]);
+ await expectDenied('captured redemption count keeps capacity exhausted',
+  ()=>reserve(learner,grantId,uuid(54)),'DISCOUNT_CAPACITY_EXHAUSTED');
+ await query('update public.p0_discount_grants set redemptions=0 where id=$1',[grantId]);
+
 
 
  await expectDenied('replayed identifier with changed grant percent fails',()=>createGrant(owner,grantId,'user',learner,null,35),'IDEMPOTENCY_PAYLOAD_CONFLICT_OR_REVOKED');
