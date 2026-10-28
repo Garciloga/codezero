@@ -80,6 +80,8 @@ class MainActivity : Activity() {
     private var systemBack: OnBackInvokedCallback? = null
     // Ignore duplicate Back gestures while evaluating the trusted WebView menu state.
     private var backDecisionPending = false
+    private var backDecisionToken = 0L
+    private var backDecisionTimeout: Runnable? = null
     private var topScrim: View? = null
     private var bottomScrim: View? = null
     private var firstPageShown = false
@@ -337,8 +339,8 @@ class MainActivity : Activity() {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                // The prior page may never answer the Back menu query once navigation begins.
-                backDecisionPending = false
+                // Cancel old menu decisions before the new document loads.
+                invalidateBackDecision()
                 isMainFrameUnavailable = false
                 errorPanel.visibility = View.GONE
                 showProgress(5)
@@ -356,8 +358,8 @@ class MainActivity : Activity() {
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-                // Next.js may change routes without a new main-frame load.
-                backDecisionPending = false
+                // Next.js route changes invalidate older menu callbacks too.
+                invalidateBackDecision()
                 if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
                 super.doUpdateVisitedHistory(view, url, isReload)
                 syncChromeWithPage(view, url)
@@ -905,6 +907,14 @@ class MainActivity : Activity() {
      * before changing WebView history. This is Android -> trusted WebView only:
      * no JavaScript bridge and no changes to role-based navigation permissions.
      */
+    /** Invalidates callbacks from pages that have navigated or gone away. UI thread only. */
+    private fun invalidateBackDecision() {
+        backDecisionToken += 1
+        backDecisionPending = false
+        backDecisionTimeout?.let { chromeHandler.removeCallbacks(it) }
+        backDecisionTimeout = null
+    }
+
     private fun navigateBack() {
         if (!::browser.isInitialized) {
             finish()
@@ -914,6 +924,13 @@ class MainActivity : Activity() {
         val currentUrl = browser.url
         if (currentUrl != null && isTrustedOrigin(Uri.parse(currentUrl))) {
             backDecisionPending = true
+            val token = ++backDecisionToken
+            // A stalled WebView callback must not disable Android Back indefinitely.
+            val timeout = Runnable {
+                if (token == backDecisionToken) invalidateBackDecision()
+            }
+            backDecisionTimeout = timeout
+            chromeHandler.postDelayed(timeout, 1500L)
             val closeMenu = "(function() {" +
                 "if (window.innerWidth > 900) return false;" +
                 "var menu = document.querySelector('details.vivo-mobile-navigation[open]');" +
@@ -924,6 +941,10 @@ class MainActivity : Activity() {
                 "return true;" +
                 "})()"
             browser.evaluateJavascript(closeMenu) { result ->
+                // Ignore responses from earlier documents or expired requests.
+                if (token != backDecisionToken) return@evaluateJavascript
+                backDecisionTimeout?.let { chromeHandler.removeCallbacks(it) }
+                backDecisionTimeout = null
                 backDecisionPending = false
                 if (isFinishing || isDestroyed) return@evaluateJavascript
                 if (result?.trim() == "true") return@evaluateJavascript
@@ -1007,6 +1028,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        invalidateBackDecision()
         pendingAudioPermission?.deny()
         pendingAudioPermission = null
         pendingCameraPermission?.deny()
