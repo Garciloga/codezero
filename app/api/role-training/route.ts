@@ -20,6 +20,12 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,60000);}catch{return new Response(null,{status:413});}
  const action=String(f.get('action')??''),orgRaw=String(f.get('organization_id')??''),org=orgRaw||null;
  if(org&&!isUuid(org))return new Response(null,{status:400});
+ if(!org&&positionLockEnabled()&&['submit','diploma','position'].includes(action)){
+  const {data:teams,error:teamsError}=await session.supabase.from('organization_memberships')
+   .select('organization_id').eq('user_id',session.user.id).eq('active',true)
+   .not('learning_position_key','is',null).limit(1);
+  if(teamsError||teams?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
+ }
  // Legacy route training does not carry role-to-activity guarantees. In sandbox,
  // an employee with a verified company assignment must use /positions instead.
  // Manager-to-employee assignment is retained and DB still decides authority.
