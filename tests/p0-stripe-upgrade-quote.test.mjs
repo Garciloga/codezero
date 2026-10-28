@@ -15,7 +15,7 @@ test('builds a read-only Stripe preview from the current base item and unchanged
  assert.equal(r.parameters.subscription_details.proration_date,15000);
  assert.equal(r.parameters.subscription_details.proration_behavior,'always_invoice');
 });
-test('rejects чуж customer, wrong existing price, extra subscription items and pending changes',()=>{
+test('rejects foreign customer, wrong existing price, extra subscription items and pending changes',()=>{
  const invalid=[
  {...request,customerId:'cus_other'},
  {...request,currentPriceId:'price_other'},
