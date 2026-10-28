@@ -3,7 +3,7 @@
  */
 export type Metrics = Record<string, number>;
 export type Effect = { at: string; delta: Metrics };
-export type Choice = { id: string; label: string; next: string; delta: Metrics; later?: Effect[] };
+export type Choice = { id: string; label: string; next: string; delta: Metrics; later?: Effect[]; minimumMetrics?: Metrics };
 export type Scene = { id: string; title: string; terminal?: boolean; choices: Choice[] };
 export type Scenario = { id: string; version: number; start: string; initial: Metrics; nodes: Scene[] };
 export type Command = { requestId: string; node: string; choice: string; reason: string; confidence: number; assistance: 'independent'|'guided' };
@@ -28,6 +28,7 @@ export function validateScenario(s: Scenario): void {
     for (const c of n.choices) {
       if (!id(c.id) || !c.label?.trim() || !nodes.has(c.next)) fail('INVALID_CHOICE');
       metricMap(c.delta,keys);
+      if(c.minimumMetrics!==undefined)metricMap(c.minimumMetrics,keys);
       for (const effect of c.later ?? []) { if (!nodes.has(effect.at)) fail('INVALID_EFFECT'); metricMap(effect.delta,keys); }
     }
   }
@@ -53,6 +54,7 @@ function apply(s: Scenario, state: State, input: Command): State {
   if (state.finished || input.node !== state.node) fail('STALE_DECISION');
   const choice = s.nodes.find(n=>n.id===state.node)!.choices.find(c=>c.id===input.choice);
   if (!choice) fail('INVALID_TRANSITION');
+  if(!choiceEligible(choice,state.metrics))fail('INVALID_TRANSITION');
   const metrics = {...state.metrics};
   const add = (delta: Metrics) => { for (const [k,v] of Object.entries(delta)) { const next = metrics[k]+v; if (!Number.isFinite(next)) fail('METRIC_OVERFLOW'); metrics[k]=next; } };
   add(choice.delta); const sequence = state.events.length+1;
@@ -66,6 +68,16 @@ export function replay(s: Scenario, commands: Command[]): State {
   validateScenario(s); if (commands.length > s.nodes.length) fail('TOO_MANY_COMMANDS');
   return commands.reduce((state,c)=>apply(s,state,c),initial(s));
 }
+/** Apply one command to a state previously produced by replay/advance on the
+ * same validated scenario. Equivalent to decide(s, commandsOf(state), command)
+ * without re-validating and re-replaying the prefix; callers that loop over
+ * many commands (exploration) stay linear instead of quadratic.
+ */
+export function advance(s: Scenario, state: State, command: Command): State {
+  if (state.scenario !== s.id || state.version !== s.version) fail('STATE_SCENARIO_MISMATCH');
+  if (state.events.length > s.nodes.length) fail('TOO_MANY_COMMANDS');
+  return apply(s,state,command);
+}
 export function decide(s: Scenario, commands: Command[], command: Command): State {
   const state = replay(s,commands); return apply(s,state,command);
 }
@@ -75,8 +87,14 @@ export function companyName(value: unknown): string {
   if (!name || [...name].length > 80 || /[\p{Cc}\p{Cf}<>]/u.test(name)) fail('INVALID_COMPANY_NAME');
   return name;
 }
+/** Native predicates belong to an immutable scenario version. Historical
+ * versions without predicates replay exactly as before. Never accept metrics
+ * supplied by a client in place of a replayed State. */
+export function choiceEligible(choice:Choice,metrics:Metrics){
+ return Object.entries(choice.minimumMetrics??{}).every(([key,min])=>Number.isFinite(metrics[key])&&metrics[key]>=min);
+}
 /** Safe view for an active attempt: no future nodes, deltas or pending effects. */
 export function learnerView(s: Scenario, commands: Command[]) {
   const state = replay(s,commands), node = s.nodes.find(n=>n.id===state.node)!;
-  return {scenario:s.id,version:s.version,node:node.id,title:node.title,finished:state.finished,metrics:{...state.metrics},decisions:state.events.length,choices:node.choices.map(c=>({id:c.id,label:c.label}))};
+  return {scenario:s.id,version:s.version,node:node.id,title:node.title,finished:state.finished,metrics:{...state.metrics},decisions:state.events.length,choices:node.choices.filter(c=>choiceEligible(c,state.metrics)).map(c=>({id:c.id,label:c.label}))};
 }

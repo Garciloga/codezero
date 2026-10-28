@@ -11,6 +11,8 @@ export const LEVEL_LABELS = ['Sin evidencia suficiente','Reconoce','Aplica con a
 export const ACTIVITY_WEIGHTS = { exercise: 1, deliverable: 3, project: 5, capstone: 8 } as const;
 export type EvidenceKind = keyof typeof ACTIVITY_WEIGHTS;
 export type CompetencyEvidence = {
+  /** Existing practice-submission provenance when selected by the canonical reader. */
+  submission_id?: string | null;
   id: string; user_id: string; organization_id: string | null; activity_key: string; independent_key: string;
   kind: EvidenceKind; competency_scores: Partial<Record<CompetencyKey, number>>;
   assistance: 'recognition'|'guided'|'independent'; review_source: 'auto'|'self'|'manager'|'admin';

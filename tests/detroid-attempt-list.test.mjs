@@ -16,7 +16,7 @@ const {supabaseAttemptRepository,personalAttemptAccess,supabaseAttemptLister}=lo
 const owner='11111111-1111-4111-8111-111111111111',outsider='22222222-2222-4222-8222-222222222222',actor={id:owner,active:true};
 async function fixture(){
  const db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.profiles(id uuid primary key,status text not null);grant select,update on public.profiles to service_role;insert into public.profiles values('${owner}','active'),('${outsider}','active');`);
- await db.exec(fs.readFileSync('supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql','utf8'));await db.exec('set role service_role');return db;
+ await db.exec(fs.readFileSync('supabase/migrations/20261028045100_detroid_attempt_store.sql','utf8'));await db.exec('set role service_role');return db;
 }
 function client(db){return {async rpc(name,a){
  const map={list_detroid_attempts:['select public.list_detroid_attempts($1,$2,$3) result',[a.p_actor,a.p_before_at,a.p_before_id]],detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[a.p_actor,a.p_action,a.p_id,a.p_expected,a.p_attempt]]};

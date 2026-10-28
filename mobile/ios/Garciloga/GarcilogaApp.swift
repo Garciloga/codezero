@@ -132,6 +132,7 @@ struct MobileLearningView: View {
         }
         // WidgetKit may open only the fixed launcher URL, never auth/security commands.
         .onOpenURL { url in
+            if browser.openPrismaWidget(url) { return }
             guard url.scheme == "garciloga" && url.host == "open" &&
                 (url.path.isEmpty || url.path == "/") else { return }
             browser.retry()

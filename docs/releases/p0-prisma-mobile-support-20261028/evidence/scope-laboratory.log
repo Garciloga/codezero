@@ -1,0 +1,38 @@
+PASS owner sees all own-org journals, never another org
+PASS team-scoped reviewer sees only their team
+PASS read grant, learner, suspended admin and other-org owner see nothing of org A
+PASS authenticated users cannot write journals, audit or seals directly
+PASS reviewer records review: revision and audit advance atomically
+PASS same request replays idempotently; altered payload conflicts
+PASS self-review and review without a pending submission are denied
+PASS stale expected revision is rejected (compare-and-swap)
+PASS other team, other org, read-only and suspended get uniform NOT_FOUND
+PASS revoked grant takes effect on the next call
+PASS deactivated membership or organization blocks even the owner
+PASS sealed cohort cannot be modified, even by the RPC
+PASS audit rows are immutable even for superuser path
+PASS sealed facts only for sealed month, team-scoped reviewer, active members
+PASS assign-grant creates a pending assignment with server-side cohort month
+PASS create requires the exact published scenario snapshot
+PASS create rejects non-team seats, duplicates, readers and other organizations
+PASS state machine: no decide before activate; aggregate must match computed state
+PASS only an active seat holder decides; managers and non-seats cannot
+PASS team command idempotency and compare-and-swap
+PASS no submission before closing; close requires assign grant
+PASS seat holder submits once; non-seats cannot; review follows; resubmit only after changes
+PASS sealing: owner/admin only, closed past months only, then immutable
+PASS participant cannot read raw aggregates, only own seat; lab reader sees team assignments
+PASS editorial: edit grant saves, validates and submits; read-only and other org cannot
+PASS editorial: no skipping states and no content change after validation
+PASS editorial: author cannot review own scenario; approval needs privacy review
+PASS editorial: publish after human approval; published content is immutable; archive is terminal
+PASS editorial: fork only from published/archived; other versions cannot be altered on the way
+PASS service read: seat holder gets aggregate; non-seat, other org and null actor do not
+PASS authenticated users cannot call service entry points or private _as impls
+PASS service decide re-verifies p_actor: seat holder succeeds, a forged manager actor cannot
+PASS org analytics seal: owner/admin only, month elapsed, every active team sealed first
+PASS sealed facts are frozen: later evidence changes or deletions do not alter them
+PASS cohort facts: server path with org-wide read only; no direct table or JWT access
+PASS anon role cannot execute RPCs
+PASS server authorization snapshot excludes other tenants and revoked actors; JWT clients cannot impersonate actors
+detroid laboratory prepared migration: 37 checks PASS (local PGlite only)

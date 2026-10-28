@@ -122,6 +122,13 @@ export function companyLibraryService(deps: {repository: CompanyLibraryRepositor
   }
   type Req = CompanyScope & {version: number; expectedRevision: number; requestId: string};
   return {
+    async read(actor:string,scope:CompanyScope){
+      await requireLaboratoryPermission(deps.access,actor,scope,'read');
+      const current=integrity(await deps.repository.read(scope),scope);
+      await requireLaboratoryPermission(deps.access,actor,scope,'read');
+      return current?{revision:current.revision,versions:structuredClone(current.versions),
+        audit:current.audit.map(({sequence,version,action,actorId,at,from,to})=>({sequence,version,action,actorId,at,from,to}))}:null;
+    },
     save: (actor: string, req: Req, input: SimulatedCompanyInput) => act(actor, 'save', req, {input}),
     submitForReview: (actor: string, req: Req) => act(actor, 'submit_review', req),
     review: (actor: string, req: Req, decision: 'approve' | 'request_changes', privacyReviewed: boolean) => act(actor, 'review', req, {decision, privacyReviewed}),

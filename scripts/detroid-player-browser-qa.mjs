@@ -23,7 +23,7 @@ const check=(condition,message)=>{if(!condition)throw Error(message);checks++;};
 try{
  const client={async rpc(name,args){
   const queries={list_detroid_attempts:['select public.list_detroid_attempts($1,$2,$3) result',[args.p_actor,args.p_before_at,args.p_before_id]],read_detroid_case_feedback:['select public.read_detroid_case_feedback($1,$2,$3,$4) result',[args.p_actor,args.p_attempt,args.p_before_at,args.p_before_id]],detroid_attempt_store:['select public.detroid_attempt_store($1,$2,$3,$4,$5) result',[args.p_actor,args.p_action,args.p_id,args.p_expected,args.p_attempt]],submit_detroid_case_evidence:['select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[args.p_actor,args.p_attempt,args.p_expected,args.p_request,args.p_draft,args.p_assistance]],read_detroid_case_evidence:['select public.read_detroid_case_evidence($1,$2) result',[args.p_actor,args.p_attempt]]};
-  try{const [sql,values]=queries[name];return {data:(await db.query(sql,values)).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code}};}
+  try{const [sql,values]=queries[name];return {data:(await db.query(sql,values)).rows[0].result,error:null};}catch(error){return {data:null,error:{code:error.code,message:error.message}};}
  }};
  const service=attemptService({listAttempts:supabaseAttemptLister(client),repository:supabaseAttemptRepository(client,owner),access:personalAttemptAccess,scenario:async()=>FIRST_CHAPTER,allowExploration:async()=>true,submitEvidence:supabaseAcademicEvidence(client),readEvidence:supabaseAcademicEvidenceReader(client),readFeedback:supabaseAcademicFeedbackReader(client)});
  const handlers=loadTs('app/api/detroid/route.ts',{

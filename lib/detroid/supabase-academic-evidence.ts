@@ -1,4 +1,6 @@
 import 'server-only';
+import {DETROID_ACADEMIC_ACTIVITY_KEY} from './academic-receipt.ts';
+import {chapterRubric} from './chapter-academics';
 import {feedbackCursor,validAcademicFeedback,type AcademicFeedback} from './academic-feedback.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Actor,Attempt} from './attempt-service';
@@ -11,9 +13,11 @@ export function supabaseAcademicEvidence(client:Pick<SupabaseClient,'rpc'>){
   return async(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>=>{
     if(!actor.active||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
     if(!decodeAcademicEvidence(input))throw Error('INVALID_EVIDENCE_SUBMISSION');
-    const {data,error}=await client.rpc('submit_detroid_case_evidence',{
+    const rubric=chapterRubric(attempt.scenarioId,attempt.scenarioVersion);
+    if(rubric&&rubric.reviewStatus!=='approved')throw Error('DETROID_ACTIVITY_UNAVAILABLE');
+    const {data,error}=await client.rpc(rubric?'submit_detroid_chapter_evidence':'submit_detroid_case_evidence',{
       p_actor:actor.id,p_attempt:attempt.id,p_expected:attempt.revision,
-      p_request:input.requestId,p_draft:input.draft,p_assistance:input.assistance,
+      p_request:input.requestId,p_draft:input.draft,p_assistance:input.assistance,...(rubric?{p_binding_hash:rubric.bindingHash}:{}),
     });
     if(error){
       if(error.code==='42501')throw Error('FORBIDDEN');
@@ -21,7 +25,7 @@ export function supabaseAcademicEvidence(client:Pick<SupabaseClient,'rpc'>){
         .find(code=>error.message?.includes(code));
       throw Error(code??'ACADEMIC_SUBMISSION_UNAVAILABLE');
     }
-    if(!validAcademicReceipt(data,attempt.id)||data.submissionId!==input.requestId||data.sourceRevision!==attempt.revision)throw Error('INVALID_ACADEMIC_RECEIPT');
+    if(!validAcademicReceipt(data,attempt.id)||data.submissionId!==input.requestId||data.sourceRevision!==attempt.revision||data.activityKey!==(rubric?.activityKey??DETROID_ACADEMIC_ACTIVITY_KEY))throw Error('INVALID_ACADEMIC_RECEIPT');
     return data as AcademicEvidenceReceipt;
   };
 }
@@ -31,7 +35,7 @@ export function supabaseAcademicEvidenceReader(client:Pick<SupabaseClient,'rpc'>
   const {data,error}=await client.rpc('read_detroid_case_evidence',{p_actor:actor.id,p_attempt:attempt.id});
   if(error)throw Error(error.code==='42501'?'FORBIDDEN':'ACADEMIC_SUBMISSION_UNAVAILABLE');
   if(data===null)return null;
-  if(!validAcademicReceipt(data,attempt.id)||data.sourceRevision>attempt.revision)throw Error('INVALID_ACADEMIC_RECEIPT');
+  if(!validAcademicReceipt(data,attempt.id)||data.sourceRevision>attempt.revision||data.activityKey!==(chapterRubric(attempt.scenarioId,attempt.scenarioVersion)?.activityKey??DETROID_ACADEMIC_ACTIVITY_KEY))throw Error('INVALID_ACADEMIC_RECEIPT');
   return data;
  };
 }

@@ -2,6 +2,7 @@ import {attemptListCursor,type AttemptListPage,type PersonalAttempts} from './at
 import {feedbackCursor,type AcademicFeedback} from './academic-feedback.ts';
 import {companyName,decide,learnerView,replay,validateScenario,type Command,type Scenario} from './engine.ts';
 import {journey,debrief,explore,type ExplorationInput} from './retrospective.ts';
+import {comparisonSnapshot} from './comparison-snapshot.ts';
 import {proposeDecisionEvidence,type EvidenceMapping} from './evidence-candidates.ts';
 import {decodeAcademicEvidence,type AcademicEvidenceInput,type AcademicEvidenceReceipt} from './academic-evidence.ts';
 
@@ -33,12 +34,27 @@ export interface Dependencies {
  readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
 }
 export function attemptService(deps:Dependencies){
- const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
+ const active=(actor:Actor)=>{if(typeof actor?.id!=='string'||!actor.id||actor.active!==true)throw Error('FORBIDDEN');};
  async function load(actor:Actor,id:string){
-  active(actor);const attempt=await deps.repository.read(id);if(!attempt)throw Error('NOT_FOUND');
-  const access=await deps.access(actor,attempt);if(!access.read)throw Error('NOT_FOUND');
+  active(actor);
+  const actorId=actor.id;
+  const attempt=await deps.repository.read(id);if(!attempt)throw Error('NOT_FOUND');
+  const firstAccess=await deps.access(actor,attempt);
+  if(firstAccess?.read!==true)throw Error('NOT_FOUND');
+  active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
+  const fingerprint=comparisonSnapshot(attempt);
   const scenario=await deps.scenario(attempt.scenarioId,attempt.scenarioVersion);
   if(!scenario||scenario.id!==attempt.scenarioId||scenario.version!==attempt.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+  // A structurally corrupt registry entry fails closed as a contract error,
+  // instead of surfacing an engine TypeError from replay/learnerView.
+  try{validateScenario(scenario);}catch{throw Error('SCENARIO_UNAVAILABLE');}
+  // Scenario lookup may await a remote registry while membership is revoked.
+  // Revalidate live read rights after that await, not only before it.
+  active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
+  const access=await deps.access(actor,attempt);
+  if(access?.read!==true)throw Error('NOT_FOUND');
+  active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
+  if(comparisonSnapshot(attempt)!==fingerprint)throw Error('REVISION_CONFLICT');
   return {attempt,access,scenario};
  }
  const view=(attempt:Attempt,scenario:Scenario)=>({id:attempt.id,company:attempt.company,organizationId:attempt.organizationId,revision:attempt.revision,...learnerView(scenario,attempt.commands)});
@@ -47,10 +63,17 @@ export function attemptService(deps:Dependencies){
    active(actor);
    if(!/^[a-zA-Z0-9_-]{1,100}$/.test(input.id))throw Error('INVALID_ID');
    const attempt:Attempt={id:input.id,ownerId:actor.id,organizationId:input.organizationId,scenarioId:input.scenarioId,scenarioVersion:input.scenarioVersion,company:companyName(input.company),revision:0,commands:[]};
-   const access=await deps.access(actor,attempt);if(!access.read||!access.decide||!access.configure)throw Error('FORBIDDEN');
+   const access=await deps.access(actor,attempt);
+   if(access?.read!==true||access.decide!==true||access.configure!==true)throw Error('FORBIDDEN');
+   active(actor);if(actor.id!==attempt.ownerId)throw Error('FORBIDDEN');
    const scenario=await deps.scenario(input.scenarioId,input.scenarioVersion);
    if(!scenario||scenario.id!==input.scenarioId||scenario.version!==input.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
    validateScenario(scenario);
+   // Avoid INSERT after async scenario resolution with stale actor permissions.
+   active(actor);if(actor.id!==attempt.ownerId)throw Error('FORBIDDEN');
+   const finalAccess=await deps.access(actor,attempt);
+   if(finalAccess?.read!==true||finalAccess.decide!==true||finalAccess.configure!==true)throw Error('FORBIDDEN');
+   active(actor);if(actor.id!==attempt.ownerId)throw Error('FORBIDDEN');
    if(!await deps.repository.insert(attempt))throw Error('ATTEMPT_EXISTS');
    return view(attempt,scenario);
   },
@@ -130,10 +153,38 @@ export function attemptService(deps:Dependencies){
    return deps.submitEvidence(actor,attempt,clean);
   },
   async explore(actor:Actor,id:string,input:ExplorationInput){
+   // The original route returns free-text reasons: authorize both before and
+   // after the async policy, even when the store reuses mutable row objects.
+   if(actor?.active!==true||!actor.id)throw Error('FORBIDDEN');
+   const actorId=actor.id;
    const {attempt,access,scenario}=await load(actor,id);
-   if(!access.decide)throw Error('FORBIDDEN');
-   const allowed=await deps.allowExploration?.(actor,attempt)??false;
-   return {id:attempt.id,revision:attempt.revision,...explore(scenario,attempt.commands,input,allowed)};
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   if(access.read!==true||access.decide!==true)throw Error('FORBIDDEN');
+   const snapshot=comparisonSnapshot(attempt);
+   const policy=deps.allowExploration;
+   if(!policy||(await policy(actor,attempt))!==true)throw Error('EXPLORATION_FORBIDDEN');
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   const current=await deps.repository.read(id);
+   if(!current||current.id!==attempt.id||current.ownerId!==attempt.ownerId||
+      current.organizationId!==attempt.organizationId)throw Error('NOT_FOUND');
+   const rights=await deps.access(actor,current);
+   if(rights?.read!==true)throw Error('NOT_FOUND');
+   if(rights.decide!==true)throw Error('FORBIDDEN');
+   if(current.revision!==attempt.revision||comparisonSnapshot(current)!==snapshot)
+    throw Error('REVISION_CONFLICT');
+   if((await policy(actor,current))!==true)throw Error('EXPLORATION_FORBIDDEN');
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   const finalRights=await deps.access(actor,current);
+   if(finalRights?.read!==true)throw Error('NOT_FOUND');
+   if(finalRights.decide!==true)throw Error('FORBIDDEN');
+   if(actor.active!==true||actor.id!==actorId)throw Error('FORBIDDEN');
+   if(current.id!==attempt.id||current.ownerId!==attempt.ownerId||
+      current.organizationId!==attempt.organizationId||
+      current.revision!==attempt.revision||comparisonSnapshot(current)!==snapshot)
+    throw Error('REVISION_CONFLICT');
+   // Snapshot/rechecks narrow races; only a transactional RLS adapter can close
+   // database-level revocation windows. Keep the legacy exploration DTO.
+   return {id:current.id,revision:current.revision,...explore(scenario,current.commands,input,true)};
   },
  };
 }

@@ -9,7 +9,7 @@ import {attemptService} from '../lib/detroid/attempt-service.ts';
 import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 const {supabaseAttemptRepository,personalAttemptAccess}=loadTs('lib/detroid/supabase-attempt-repository.ts');
 const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
-const sql=await readFile(new URL('../supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql',import.meta.url),'utf8');
+const sql=await readFile(new URL('../supabase/migrations/20261028045100_detroid_attempt_store.sql',import.meta.url),'utf8');
 const initial={id:'attempt-1',ownerId:owner,organizationId:null,scenarioId:FIRST_CHAPTER.id,scenarioVersion:1,company:'Horizonte',revision:0,commands:[]};
 const command={requestId:'r1',node:'request',choice:'promise',reason:'Revisé los compromisos y sus impactos.',confidence:70,assistance:'independent'};
 async function fixture(path){
@@ -25,6 +25,13 @@ function client(db){return {async rpc(name,args){
 async function store(db,actor,action,attempt=initial,expected=null){
  return (await db.query('select public.detroid_attempt_store($1,$2,$3,$4,$5) as result',[actor,action,attempt.id,expected,attempt])).rows[0].result;
 }
+
+test('fresh-install attempt migration rejects previously installed QA schema',async()=>{
+ const db=await fixture();
+ try{
+  await assert.rejects(()=>db.exec(sql),/DETROID_ATTEMPT_SCHEMA_PREEXISTS_RECONCILE_FIRST/);
+ }finally{await db.close();}
+});
 
 test('file-backed PostgreSQL survives close and reopen, with replay from a fresh service',async()=>{
  const folder=await mkdtemp(join(tmpdir(),'detroid-store-'));let db;
@@ -62,6 +69,10 @@ test('database forbids history rewrite, scenario changes and repeated request ID
   await assert.rejects(store(db,owner,'compare_and_swap',{...initial,revision:2},1),/HISTORY_CONFLICT/);
   await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,scenarioVersion:2},1),/IMMUTABLE_ATTEMPT/);
   await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,commands:[command,command]},1),/IDEMPOTENCY_CONFLICT/);
+  await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,commands:[command,{...command,requestId:null}]},1),/INVALID_REQUEST_ID/);
+  for(const bad of ['', 'contains spaces', 'bad/char', 'a'.repeat(101), 42]){
+    await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,commands:[command,{...command,requestId:bad}]},1),/INVALID_REQUEST_ID/);
+  }
   const renamed=await store(db,owner,'compare_and_swap',{...first,revision:2,company:'Compañía Nueva'},1);
   assert.equal(renamed.attempt.commands.length,1);assert.equal(renamed.attempt.company,'Compañía Nueva');
  }finally{await db.close();}
@@ -132,5 +143,17 @@ test('HTTP handlers run the real service and SQL store: save, retry, resume, con
   rate=false;assert.equal((await post({action:'rename',id:initial.id,revision:3,company:'Otra'})).status,429);rate=true;
   await db.exec('reset role');await db.query('update public.profiles set status=$1 where id=$2',['inactive',owner]);await db.exec('set role service_role');
   assert.equal((await get()).status,403);
+ }finally{await db.close();}
+});
+
+test('private RPC rejects malformed request identity without persisting a partial revision',async()=>{
+ const db=await fixture();try{
+  await db.exec('set role service_role');await store(db,owner,'insert');
+  for(const requestId of [undefined,null,42,{},[],true,'../private','a'.repeat(101)]){
+   await assert.rejects(store(db,owner,'compare_and_swap',{...initial,revision:1,commands:[{...command,requestId}]},0),/INVALID_REQUEST_ID/);
+   const saved=(await store(db,owner,'read')).attempt;
+   assert.equal(saved.revision,0);assert.deepEqual(saved.commands,[]);
+  }
+  assert.equal((await store(db,owner,'compare_and_swap',{...initial,revision:1,commands:[command]},0)).applied,true);
  }finally{await db.close();}
 });

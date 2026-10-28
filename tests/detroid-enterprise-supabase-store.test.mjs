@@ -84,7 +84,7 @@ test.before(async () => {
    create table public.learning_evidence(organization_id uuid not null, user_id uuid not null, activity_key text not null,
      completed boolean not null, observed_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
    grant usage on schema public to authenticated, anon, service_role;`);
-  await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql', import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261027220000_detroid_laboratory_rls.sql', import.meta.url), 'utf8'));
   for (const u of [ADMIN, LEAD, ANALYST, MANAGER, OUTSIDER]) {
     await db.query('insert into auth.users values ($1)', [u]); await db.query(`insert into public.profiles values ($1,'active')`, [u]);
   }
@@ -328,4 +328,19 @@ test('fictional company library: full lifecycle through SQL; DB refuses bypasses
   await assert.rejects(db.query(`update public.detroid_company_versions set content_hash=$1 where company_id='andina'`, ['b'.repeat(64)]), /IMMUTABLE_EDITORIAL_VERSION/);
   const audit = (await db.query(`select action, actor_id from public.detroid_company_audit where company_id='andina' order by sequence`)).rows;
   assert.deepEqual(audit.map(a => [a.action, a.actor_id]), [['save', ADMIN], ['submit_review', ADMIN], ['review', ADMIN2], ['publish', ADMIN2]]);
+});
+
+test('management dispatcher -> real company service -> JWT RPC persists one audited write and rejects cross-tenant/revoked grants',async()=>{
+ const {executeManagement,decodeManagement}=await import('../lib/detroid/enterprise/management.ts');
+ const {access}=teamService(ADMIN);
+ const session=u=>({actorId:u,access,revalidate:async()=>true,company:companyLibraryService({repository:supabaseCompanyLibraryRepository(clientFor(u)),access})});
+ const command={kind:'company',action:'save',organizationId:ORG,resourceId:'http_ficticia',version:1,expectedRevision:0,requestId:'http-save',payload:{name:'Empresa ficticia',sector:'Logística',context:'Organización ficticia para comprobar la coordinación de entregas.',challenges:['Aclarar alcance'],resources:['Equipo ficticio'],objectives:['Verificar capacidad']}};
+ assert.ok(decodeManagement(command));const first=await executeManagement(session(ADMIN),command);assert.equal(first.revision,1);
+ assert.deepEqual(await executeManagement(session(ADMIN),command),first);
+ const read=await session(ADMIN).company.read(ADMIN,{organizationId:ORG,companyId:'http_ficticia'});assert.equal(read.revision,1);assert.equal(read.audit.length,1);assert.ok(!('requests' in read));
+ await assert.rejects(executeManagement(session(OUTSIDER),command),/NOT_FOUND/);
+ await assert.rejects(executeManagement(session(ADMIN),{...command,expectedRevision:1,requestId:'http-self',action:'publish',payload:undefined}),/HUMAN_APPROVAL_REQUIRED/);
+ await db.query('update organization_memberships set active=false where user_id=$1 and organization_id=$2',[ADMIN,ORG]);
+ try{await assert.rejects(executeManagement(session(ADMIN),command),/NOT_FOUND/);await assert.rejects(session(ADMIN).company.read(ADMIN,{organizationId:ORG,companyId:'http_ficticia'}),/NOT_FOUND/);}finally{await db.query('update organization_memberships set active=true where user_id=$1 and organization_id=$2',[ADMIN,ORG]);}
+ assert.equal((await db.query("select count(*)::int n from detroid_company_audit where company_id='http_ficticia'")).rows[0].n,1);
 });

@@ -1,0 +1,59 @@
+{
+  "codeRevision": "e769dfebd1be1bc971d97ef3854842a14d73c5c9",
+  "previousDeliveryRevision": "a9d360a9e09d06aca757813246264c65a20964b1",
+  "branch": "integration/p0-prisma-mobile-support-20261028",
+  "pullRequest": "https://github.com/Garciloga/codezero/pull/280",
+  "recordedAt": "2026-10-28T09:55:28.363784+00:00",
+  "runtimeTrees": {
+    "app": "1a2e3d5e6fde3a57bc71c6c182d89d2ecceac0cd",
+    "lib": "f87effe2437574e6da523668ff74b10049ee7e5b",
+    "supabase": "6f1c14c98b968e652de55e9833c8d59e7331d1b4",
+    "scripts": "7714577e2b4006705cee01686bf6a6d43d165694",
+    "mobile": "8571e6944531f491ae8a81c79d0bbd0099992f54",
+    "package.json": "4938e8996cd0c12c7be9bd96f913451b131253a8",
+    "package-lock.json": "b203d0158e4deefdefaeea83f1d48db36b18e8fd",
+    "next.config.ts": "7a93900a1ddd1e3c36c47db45f2c60fa5e2286c5"
+  },
+  "developmentTasks": 57,
+  "integrationTasks": 55,
+  "totalTasks": 60,
+  "results": {
+    "nodeTests": {
+      "status": "PASS",
+      "passed": 1923,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "nextBuild": {
+      "status": "PASS",
+      "exitCode": 0,
+      "staticPages": 224,
+      "typescript": "PASS"
+    },
+    "androidResourceXML": {
+      "status": "PASS",
+      "files": 21,
+      "resourceCompilation": false
+    },
+    "boarding": {
+      "status": "INCOMPLETE_CODE",
+      "exitCode": 2,
+      "qaRequired": false
+    },
+    "androidNativeBuild": "NOT_RUN",
+    "swiftXcodeBuild": "NOT_RUN",
+    "nativeDevice": "NOT_RUN",
+    "remoteAuthRLS": "NOT_RUN",
+    "browserE2E": "NOT_RUN",
+    "apkSignatureAndDistribution": "NOT_RUN",
+    "productionDeployment": "NOT_RUN"
+  },
+  "evidenceSha256": {
+    "continuation-node-tests.log": "138d401c9e273c48da96ec147cc1ff115882de80b8ff16a7d9c366b4f9a79b04",
+    "continuation-next-build.log": "1eaf470f05239b9446683f787d4a2535bdf8e10abd8b7e2be4d7cbd6d73aa910",
+    "continuation-boarding.json": "427ce8f0a1f1be68712f1878ebb3a3acdc85d160c5be63363f2bd55dda8318b9",
+    "continuation-android-xml.json": "4aea7e0aaebcfc4b5d775a4726b5fa26567c2d1f06a1feaab7daeca5a844deca"
+  },
+  "scope": "No native compilation, no device certification. Documentation-only closure must preserve runtimeTrees."
+}

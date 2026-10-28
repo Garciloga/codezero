@@ -14,12 +14,15 @@ function fixture(){
  const path={id:'attempt-1',revision:0,company:'Horizonte',...journey(FIRST_CHAPTER,[])};
  const mocks={
   'next/navigation':{notFound(){throw Error('PAGE_NOT_FOUND');},redirect(url){throw Error('REDIRECT:'+url);}},
-  '../../lib/detroid/server':{detroidEnabled:()=>enabled,personalDetroidSession:async()=>signed?{actor:{id:'owner'},service:{journey:async()=>{reads++;if(error)throw Error(error);return path;}}}:null},
+  '../../lib/detroid/server':{detroidEnabled:()=>enabled,prismaExperienceEnabled:()=>false,personalDetroidSession:async()=>signed?{actor:{id:'owner'},plan:'pro',revalidate:async()=>true,service:{journey:async()=>{reads++;if(error)throw Error(error);return path;}}}:null},
   '../../lib/localization/server':{localeContext:async()=>({locale:'en'})},
   '../../lib/detroid/presentation-server':{presentJourney},
   '../../lib/detroid/http':loadTs('lib/detroid/http.ts'),
   '../../lib/localization/detroid':{detroidCopy},
   '../components/detroid-player':{default:()=>null},
+  '../components/p0/prisma-starter-dashboard':{default:()=>null},
+  '../../lib/detroid/chapter-runtime':loadTs('lib/detroid/chapter-runtime.ts'),
+  '../../lib/detroid/starter-dashboard':loadTs('lib/detroid/starter-dashboard.ts'),
  };
  const code=ts.transpileModule(readFileSync('app/detroid/page.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
  new Function('require','exports',code)(name=>mocks[name]??require(name),exports);
@@ -32,11 +35,11 @@ test('page checks activation, identity, query and attempt authorization before e
  f=fixture();f.fail('NOT_FOUND');await assert.rejects(f.page({attempt:'attempt-1'}),/PAGE_NOT_FOUND/);
 });
 test('page delivers only authorized localized state and separates account/attempt component identity',async()=>{
- const f=fixture(),page=await f.page({attempt:'attempt-1'}),player=page.props.children;
+ const f=fixture(),page=await f.page({attempt:'attempt-1'}),player=page.props.children[1];
  assert.equal(player.key,'owner:attempt-1');assert.equal(player.props.initial.nodes.length,1);
  assert.equal(player.props.initial.nodes[0].title,'The customer wants a resolution date before renewing. The scope is still unknown.');
  assert.equal(player.props.copy.start,'Start my story');assert.equal(player.props.locale,'en');
- const start=await fixture().page({});assert.equal(start.props.children.props.initial,null);
+ const start=await fixture().page({});assert.equal(start.props.children[1].props.initial,null);
 });
 test('four locales translate every reached scene without changing evidence or revealing future text',()=>{
  function walk(commands){

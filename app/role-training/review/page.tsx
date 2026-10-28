@@ -15,15 +15,32 @@ import {localeContext} from '../../../lib/localization/server';
 import Link from 'next/link';
 import {mobileEvidenceEnabled} from '../../../lib/mobile-evidence';
 import {reviewerMobileEvidence} from '../../../lib/mobile-evidence-review';
+import {prismaReviewActivity} from '../../../lib/detroid/chapter-academics';
 import {DETROID_CASE_ACTIVITY} from '../../../lib/detroid/academic-evidence';
+import {learningReviewerAccess} from '../../../lib/p0/learning-reviewer-access.mjs';
 type Submission={id:string;user_id:string;organization_id:string|null;activity_id:number;draft:string;assistance:string;created_at:string};
 export default async function TrainingReview({searchParams}:{searchParams:Promise<{organization_id?:string}>}){
  if(!roleTrainingEnabled())notFound();const session=await roleTrainingSession();if(!session)redirect('/login');
  const org=(await searchParams).organization_id??null,privileged=['owner','admin'].includes(session.profile.role);
  const {locale}=await localeContext();
  const advanced=advancedCopyFor(locale);
- if(org&&!isUuid(org))notFound();let leader=privileged;
- if(!privileged){if(!org)notFound();const {data:m}=await session.supabase.from('organization_memberships').select('role').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).single();if(!m)notFound();leader=['owner','admin','manager','supervisor'].includes(m.role);}
+ if(org&&!isUuid(org))notFound();
+ // Enforce reviewer authorization BEFORE querying submission content.
+ // A learner's active membership is not equivalent to reviewer permission.
+ let membership=null;
+ if(!privileged&&org){
+  const {data,error}=await session.supabase.from('organization_memberships')
+    .select('user_id,organization_id,active,role')
+    .eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();
+  if(error)notFound();
+  membership=data;
+ }
+ const access=learningReviewerAccess({
+  platformRole:session.profile.role,organizationId:org,
+  membership,userId:session.user.id
+ });
+ if(!access.allowed)notFound();
+ const leader=true;
  const reader=privileged?createAdminSupabase():session.supabase;
  const [r,history,runs,votes,catalogResult]=await Promise.all([
  readWorkspacePages<Submission>((a,b)=>{let q=reader.from('learning_practice_submissions').select('id,user_id,organization_id,activity_id,draft,assistance,created_at');if(org)q=q.eq('organization_id',org);return q.order('created_at').order('id').range(a,b);}),
@@ -32,7 +49,7 @@ export default async function TrainingReview({searchParams}:{searchParams:Promis
  readWorkspacePages<ReviewVote>((a,b)=>{let q=reader.from('learning_project_review_votes').select('id,submission_id,stage_index,user_id,decision,feedback,observed_at').eq('user_id',session.user.id);if(org)q=q.eq('organization_id',org);return q.order('observed_at',{ascending:false}).order('id',{ascending:false}).range(a,b);}),
  reader.from('learning_activity_catalog').select('id,content_key')]);
  if(r.error||catalogResult.error||history.error||runs.error||votes.error)throw Error('REVIEW_DATA_UNAVAILABLE');
- const eligible=(r.data??[]).flatMap(s=>{const key=catalogResult.data?.find(c=>c.id===s.activity_id)?.content_key??'',curriculum=positionItem(key),activity=curriculum?{...curriculum.source,key:curriculum.key,title:curriculum.title.es,kind:curriculum.type==='project'?'project' as const:curriculum.source.kind}:key===ADVANCED_ACTIVITY_KEY?{key:ADVANCED_ACTIVITY_KEY,title:advanced.heading,kind:'deliverable' as const,competencies:[...ADVANCED_COMPETENCIES],rubric:[...advanced.reviewRubric],sourceRubric:[] as string[]}:key===DETROID_CASE_ACTIVITY.key?DETROID_CASE_ACTIVITY:findTrainingActivity(key),run=runs.data?.find(x=>x.submission_id===s.id);if(!activity||activity.kind==='exercise'||s.user_id===session.user.id||!run&&(!leader||!privileged&&activity.kind==='capstone'))return [];return [{s,activity,run}];});
+ const eligible=(r.data??[]).flatMap(s=>{const key=catalogResult.data?.find(c=>c.id===s.activity_id)?.content_key??'',curriculum=positionItem(key),activity=curriculum?{...curriculum.source,key:curriculum.key,title:curriculum.title.es,kind:curriculum.type==='project'?'project' as const:curriculum.source.kind}:key===ADVANCED_ACTIVITY_KEY?{key:ADVANCED_ACTIVITY_KEY,title:advanced.heading,kind:'deliverable' as const,competencies:[...ADVANCED_COMPETENCIES],rubric:[...advanced.reviewRubric],sourceRubric:[] as string[]}:prismaReviewActivity(key)??findTrainingActivity(key),run=runs.data?.find(x=>x.submission_id===s.id);if(!activity||activity.kind==='exercise'||s.user_id===session.user.id||!run&&(!leader||!privileged&&activity.kind==='capstone'))return [];return [{s,activity,run}];});
  // PR #220 · M3/M12: evidence attached from the phone, only what this reviewer may see.
  const mobileEvidence=mobileEvidenceEnabled()?await reviewerMobileEvidence(session.user.id,eligible.map(e=>e.s.id)):new Map<string,{id:string;kind:string;note:string|null;created_at:string}[]>();
  return <LocalizedContent><main className="wrap"><h1>Revisión humana · formación por puesto</h1><p>{TRAINING_NOTICE}</p><p>Supervisores y managers califican entregables y proyectos dentro de su alcance. Si el proyecto tiene flujo, únicamente revisan las personas elegidas en el paso activo. Capstones: Administración.</p><Link href={'/role-training'+(org?'?organization_id='+org:'')}>Volver al aprendizaje</Link>{org&&leader&&<> · <Link href={`/role-training/approval-flow?organization_id=${org}`}>Configurar flujo opcional</Link></>}

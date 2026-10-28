@@ -15,10 +15,20 @@ import {hasCustomerSuccessCourse} from '../../../lib/customer-success-course';
 import {isUuid} from '../../../lib/workspace-sandbox';
 import {codeRuntimeConfiguration} from '../../../lib/code-runtime-policy';
 import {serverTranslator} from '../../../lib/localization/server';
+import {positionLockEnabled} from '../../../lib/p0/position-lock-server';
 export default async function MixedRoute({searchParams}:{searchParams:Promise<{unit?:string;step?:string;type?:string;organization_id?:string;result?:string}>}){
  if(!await mixedReleaseEnabled())notFound();const session=await roleTrainingSession();if(!session)redirect('/login');
  if(!hasCustomerSuccessCourse(session.profile))redirect('/role-training');
  const query=await searchParams,org=query.organization_id??null;if(org&&!isUuid(org))notFound();
+ // Until Prisma/Detroid's mixed-content entitlement is integrated, business
+ // membership may not open this unscoped legacy content, even by omitting org.
+ if(positionLockEnabled()){
+  if(org)notFound();
+  const {data:teams,error:teamError}=await session.supabase.from('organization_memberships')
+   .select('organization_id').eq('user_id',session.user.id).eq('active',true)
+   .or('role.eq.learner,learning_position_key.not.is.null').limit(1);
+  if(teamError||teams?.length)notFound();
+ }
  if(org){const {data,error}=await session.supabase.from('organization_memberships').select('user_id').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();if(error||!data)notFound();}
  const person=await trainingPerson(session.user.id,org);if(!person)notFound();
  const selected=query.unit??MIXED_UNITS.find(u=>u.positions.includes(person.profile?.position_key??''))?.key??MIXED_UNITS[0].key;

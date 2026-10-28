@@ -35,6 +35,8 @@ android {
         versionCode = 10
         versionName = "1.2.1"
         buildConfigField("String", "APP_URL", "\"$garcilogaUrl\"")
+        // Fixed Prisma launcher only. Never enabled in a distributable release.
+        buildConfigField("boolean", "PRISMA_WIDGET_PREVIEW", "false")
         buildConfigField("String", "FCM_PROJECT_ID", "\"$fcmProjectId\"")
         buildConfigField("String", "FCM_APP_ID", "\"$fcmAppId\"")
         buildConfigField("String", "FCM_API_KEY", "\"$fcmApiKey\"")
@@ -56,11 +58,13 @@ android {
 
     buildTypes {
         getByName("debug") {
+            buildConfigField("boolean", "PRISMA_WIDGET_PREVIEW", (optionalProperty("prismaWidgetPreview") == "true").toString())
             isDebuggable = true
             isMinifyEnabled = false
         }
         getByName("release") {
             isDebuggable = false
+            buildConfigField("boolean", "PRISMA_WIDGET_PREVIEW", "false")
             isMinifyEnabled = false
             // No se incluyen llaves de firma; firmar únicamente desde tu equipo.
         }

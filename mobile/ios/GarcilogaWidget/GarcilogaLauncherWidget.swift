@@ -80,6 +80,11 @@ private struct GarcilogaLauncherView: View {
                 .tracking(1.5)
                 .foregroundColor(Color(red: 0.73, green: 0.94, blue: 0.82))
             Spacer(minLength: 0)
+            if PrismaWidgetRoute.enabled && entry.summary != nil {
+                Link("Prisma →", destination: PrismaWidgetRoute.launcher)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundColor(.white)
+            }
             if let summary = entry.summary {
                 Text(privateTitle(summary.pendingAssignments))
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
