@@ -26,6 +26,10 @@ const createGrant=(actor,id,scope='user',user=learner,organization=null,percent=
  query('select public.p0_discount_grant_create($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as id',[
   actor,id,scope,user,organization,plan,percent,'test_coupon_20',
   '2030-01-01T00:00:00Z','2030-12-01T00:00:00Z',1]);
+const reserve=(actor,grant,request,plan='starter')=>
+ query('select public.p0_discount_reserve_checkout($1,$2,$3,$4) id',[actor,grant,request,plan]);
+const release=(actor,request)=>
+ query('select public.p0_discount_release_checkout($1,$2) released',[actor,request]);
 const assign=(actor,target,organization,position='account_manager')=>
  query('select public.set_training_position($1,$2,$3,$4)',[actor,target,organization,position]);
 
@@ -87,6 +91,7 @@ try{
   grant execute on function public.set_training_position(uuid,uuid,uuid,text) to service_role;
  `);
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_commercial_tickets.DRAFT.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_discount_checkout_reservations.DRAFT.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql',import.meta.url),'utf8'));
  pass('both SQL drafts load successfully in disposable PostgreSQL');
  assert.equal((await query('select count(*)::int n from public.support_tickets where plan_at_creation is null')).rows[0].n,1);
@@ -102,6 +107,22 @@ try{
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
  pass('idempotent retry creates no duplicate event');
 
+ const reservationKey=uuid(50),secondKey=uuid(51),mismatchKey=uuid(52);
+ const r1=(await reserve(learner,grantId,reservationKey)).rows[0].id;
+ assert.equal((await reserve(learner,grantId,reservationKey)).rows[0].id,r1);
+ assert.equal((await query('select count(*)::int n from public.p0_discount_checkout_reservations')).rows[0].n,1);
+ pass('idempotent capacity reservation under grant row lock');
+ await expectDenied('reservation cap prevents second concurrent checkout',()=>reserve(learner,grantId,secondKey),'DISCOUNT_CAPACITY_EXHAUSTED');
+ await expectDenied('foreign actor cannot reuse checkout request',()=>reserve(outsider,grantId,reservationKey),'DISCOUNT_NOT_ASSIGNED_TO_USER');
+ await expectDenied('checkout request cannot be rebound to wrong plan',()=>reserve(learner,grantId,mismatchKey,'pro'),'DISCOUNT_GRANT_NOT_ELIGIBLE');
+ await expectDenied('foreign actor cannot release reservation',()=>release(outsider,reservationKey),'DISCOUNT_RESERVATION_NOT_FOUND');
+ assert.equal((await release(learner,reservationKey)).rows[0].released,true);
+ assert.equal((await release(learner,reservationKey)).rows[0].released,true);
+ const r2=(await reserve(learner,grantId,secondKey)).rows[0].id;
+ assert.notEqual(r2,r1);
+ pass('release is idempotent and restores capacity to a new request');
+
+
  await expectDenied('replayed identifier with changed grant percent fails',()=>createGrant(owner,grantId,'user',learner,null,35),'IDEMPOTENCY_PAYLOAD_CONFLICT_OR_REVOKED');
  await expectDenied('non-owner cannot issue discount',()=>createGrant(manager,uuid(33)),'OWNER_REQUIRED');
  await expectDenied('suspended owner cannot issue discount',()=>createGrant(inactive,uuid(34)),'OWNER_REQUIRED');
@@ -111,12 +132,18 @@ try{
 
  assert.equal((await createGrant(owner,teamGrantId,'team',null,org)).rows[0].id,teamGrantId);
  pass('active-organization team grant is accepted');
+ assert.ok((await reserve(learner,teamGrantId,uuid(56))).rows[0].id);
+ pass('team member reserves active-organization promotion');
+ await expectDenied('non-member cannot reserve team promotion',
+  ()=>reserve(outsider,teamGrantId,uuid(57)),'DISCOUNT_TEAM_MEMBERSHIP_REQUIRED');
 
  const revoked=await query('select public.p0_discount_grant_revoke($1,$2) as revoked',[owner,grantId]);
  assert.equal(revoked.rows[0].revoked,true);
  await query('select public.p0_discount_grant_revoke($1,$2)',[owner,grantId]);
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events where grant_id=$1',[grantId])).rows[0].n,2);
  pass('revocation is atomic and idempotent without repeat audit');
+ await expectDenied('revoked discount cannot create a checkout reservation',
+  ()=>reserve(learner,grantId,uuid(58)),'DISCOUNT_GRANT_NOT_ELIGIBLE');
  await expectDenied('revoked ID cannot silently be reactivated',()=>createGrant(owner,grantId),'IDEMPOTENCY_PAYLOAD_CONFLICT_OR_REVOKED');
  await expectDenied('outsider cannot revoke someone else\'s grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[outsider,teamGrantId]),'OWNER_REQUIRED');
 
@@ -141,6 +168,10 @@ try{
 
  await db.exec('reset role;set role authenticated');
  await expectDenied('authenticated cannot list private grants',()=>query('select * from public.p0_discount_grants'),'permission denied');
+ await expectDenied('authenticated cannot access checkout reservations',
+  ()=>query('select * from public.p0_discount_checkout_reservations'),'permission denied');
+ await expectDenied('authenticated cannot reserve promotional capacity',
+  ()=>reserve(learner,teamGrantId,uuid(59)),'permission denied');
  await expectDenied('authenticated cannot issue private grants',()=>createGrant(owner,uuid(40)),'permission denied');
  await expectDenied('authenticated cannot call position assignment',()=>assign(manager,learner,org),'permission denied');
  await db.exec('reset role;set role anon');
