@@ -64,12 +64,24 @@ if(target){
   const empty=await requireSuccess('Exclusive empty DB preflight',
    ['-c',"select to_regclass('public.profiles') is null and to_regclass('public.p0_discount_grants') is null"]);
   if(empty!=='t')throw Error('DISPOSABLE_DATABASE_NOT_EMPTY');
+  const nonSystem=await requireSuccess('No existing user tables',['-c',
+   "select count(*)::int from pg_class c join pg_namespace n on n.oid=c.relnamespace "+
+   "where c.relkind in ('r','p','m','v') and n.nspname not in ('pg_catalog','information_schema') "+
+   "and n.nspname not like 'pg_toast%'"]);
+  if(Number(nonSystem)!==0)throw Error('DISPOSABLE_DATABASE_NOT_EMPTY');
+  const sharedRoles=await requireSuccess('No preexisting shared cluster roles',['-c',
+   "select count(*)::int from pg_roles where rolname in ('anon','authenticated','service_role')"]);
+  if(Number(sharedRoles)!==0)throw Error('DISPOSABLE_POSTGRES_CLUSTER_NOT_FRESH');
+  const superuser=await requireSuccess('Dedicated container superuser',['-c',
+   "select current_setting('is_superuser')"]);
+  if(superuser!=='on')throw Error('DISPOSABLE_POSTGRES_SUPERUSER_REQUIRED');
   for(const file of [
    'scripts/p0-disposable-postgres-fixture.sql',
    'supabase/local_qa_drafts/p0_commercial_tickets.DRAFT.sql',
    'supabase/local_qa_drafts/p0_discount_checkout_reservations.DRAFT.sql',
    'supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql'
-  ])await requireSuccess('Load synthetic fixture '+file,['-f',join(root,file)]);
+  ])await requireSuccess('Load synthetic fixture '+file,
+   [file==='scripts/p0-disposable-postgres-fixture.sql'?'-1':'-X','-f',join(root,file)]);
   await requireSuccess('Create one-slot owner grant',['-c',
    "set role service_role; select public.p0_discount_grant_create("+
    "'"+owner+"','"+grant+"','user','"+learner+"',null,'starter',20,'test_coupon_20',"+
