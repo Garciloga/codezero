@@ -27,6 +27,12 @@ export default async function OperatorTickets({searchParams}:Props){
   if(priority)query=query.eq('priority',priority);
   const {data:tickets,count,error}=await query;
   if(error) return <main className="wrap" role="alert">{t.error}</main>;
+  // Owner-only attribution from trusted profile records; never trust a ticket-supplied plan.
+  const customerIds=[...new Set((tickets??[]).map(ticket=>ticket.user_id).filter(Boolean))];
+  const {data:customerProfiles,error:customerError}=customerIds.length
+    ?await admin.from('profiles').select('id,full_name,email,plan_name').in('id',customerIds)
+    :{data:[],error:null};
+  const byCustomer=new Map((customerProfiles??[]).map(profile=>[profile.id,profile]));
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const overdue=(value:string|null)=>Boolean(value&&Date.parse(value)<Date.now());
   return <main className="wrap">
@@ -57,6 +63,9 @@ export default async function OperatorTickets({searchParams}:Props){
             <p className="muted">{t.status}: {t[ticket.status as keyof typeof t]??ticket.status}
               {' · '}{t.priority}: {t[ticket.priority as keyof typeof t]??ticket.priority}
               {' · '}{t.assigned}: {ticket.assigned_to?t.assigned:t.unassigned}</p>
+            <p className="muted">Reportado por: <span translate="no">{customerError?'No disponible':(byCustomer.get(ticket.user_id)?.full_name||byCustomer.get(ticket.user_id)?.email||ticket.user_id)}</span>
+              {' · '}Plan actual: {customerError?'No disponible':(byCustomer.get(ticket.user_id)?.plan_name||'No disponible')}
+              {' · '}Fecha de reporte: {stamp(ticket.created_at)}</p>
             <p className="muted">{t.updated}: {stamp(ticket.updated_at)}
               {(responseLate||resolutionLate)&&<strong> · {t.overdue}</strong>}</p>
             <span className="muted">{t.detail} →</span>
