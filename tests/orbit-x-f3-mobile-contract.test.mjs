@@ -231,3 +231,15 @@ test("F3: Android Back does not consume hidden SSR disclosure and supports legac
  assert.match(browser,/legacy focus API falls back to parameterless focus/);
  assert.match(browser,/runInNewContext\(closeMenu/);
 });
+
+
+test("F3: modified link clicks preserve the current disclosure and keyboard focus",()=>{
+ const shell=source("app/components/vivo-shell.tsx");
+ const testSource=source("tests/orbit-x-f3-menu-click.test.mjs");
+ assert.match(shell,/event\.defaultPrevented \|\| event\.button !== 0/);
+ assert.match(shell,/event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
+ assert.match(shell,/target instanceof Element && target\.closest\("a"\)/);
+ assert.match(testSource,/runInNewContext\('\(function\(event\)\{'/);
+ assert.match(testSource,/new tab \(Ctrl\)/);
+ assert.match(testSource,/keyboard activation without pointer detail/);
+});
