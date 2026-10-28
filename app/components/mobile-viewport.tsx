@@ -1,11 +1,11 @@
 'use client';
 import {useEffect} from 'react';
-import {isKeyboardEditor,mobileViewportState,nextMobileViewportBaseline} from '../../lib/mobile-viewport';
+import {isKeyboardEditor,mobileViewportState,nextMobileViewportBaseline,shouldHideMobileDock} from '../../lib/mobile-viewport';
 /** Shared by browsers, Android WebView and WKWebView. No native bridge, storage or network. */
 export default function MobileViewport(){
  useEffect(()=>{
   const root=document.documentElement,viewport=window.visualViewport;
-  let frame=0,baselineHeight=window.innerHeight,baselineWidth=window.innerWidth,wasKeyboard=false;
+  let frame=0,baselineHeight=window.innerHeight,baselineWidth=window.innerWidth,wasKeyboard=false,focusScrollPending=false;
   const update=()=>{
    const editing=isKeyboardEditor(document.activeElement),width=window.innerWidth;
    const baseline=nextMobileViewportBaseline({
@@ -24,22 +24,24 @@ export default function MobileViewport(){
     }
     return;
    }
-   const keyboard=width<=900&&state.keyboard;
+   const keyboard=shouldHideMobileDock({keyboard:state.keyboard,previousKeyboard:wasKeyboard,editing,baselineHeight,visibleHeight:state.height,width});
    root.style.setProperty('--gx-visible-height',state.height+'px');root.style.setProperty('--gx-visible-top',state.top+'px');
    if(keyboard)root.dataset.mobileKeyboard='true';else delete root.dataset.mobileKeyboard;
-   if(keyboard&&!wasKeyboard&&document.activeElement instanceof HTMLElement){
+   if(keyboard&&(!wasKeyboard||focusScrollPending)&&editing&&document.activeElement instanceof HTMLElement){
     const field=document.activeElement,rect=field.getBoundingClientRect();
     if(rect.bottom>state.top+state.height-16||rect.top<state.top+16)field.scrollIntoView({block:'nearest',behavior:'instant'});
    }
    wasKeyboard=keyboard;
+   focusScrollPending=false;
   };
   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update);};
+  const onFocus=()=>{focusScrollPending=true;schedule();};
   window.addEventListener('resize',schedule);window.addEventListener('orientationchange',schedule);
-  document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);
+  document.addEventListener('focusin',onFocus);document.addEventListener('focusout',schedule);
   viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',schedule);
   const resume=()=>{if(!document.hidden)schedule();};document.addEventListener('visibilitychange',resume);
   schedule();
-  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);document.removeEventListener('focusin',schedule);document.removeEventListener('focusout',schedule);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',schedule);document.removeEventListener('visibilitychange',resume);delete root.dataset.mobileKeyboard;root.style.removeProperty('--gx-visible-height');root.style.removeProperty('--gx-visible-top');};
+  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);document.removeEventListener('focusin',onFocus);document.removeEventListener('focusout',schedule);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',schedule);document.removeEventListener('visibilitychange',resume);delete root.dataset.mobileKeyboard;root.style.removeProperty('--gx-visible-height');root.style.removeProperty('--gx-visible-top');};
  },[]);
  return null;
 }
