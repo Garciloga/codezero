@@ -47,6 +47,7 @@ import "./support-launcher.css";
 import "./inicio-android-stability-20261024.css";
 import "./eco-360.css";
 import "./sala-espera-menu-legibility-20261024.css";
+import "./orbit-x-design-system.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
