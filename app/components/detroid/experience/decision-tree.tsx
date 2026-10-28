@@ -1,10 +1,11 @@
 'use client';
 
-import {useEffect,useId,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
+import {useEffect,useId,useRef,useState,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
 import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-projection';
 import {copyForTree} from './tree-copy';
+import {minimapFraction,minimapTarget,minimapKeyboardTarget} from './minimap-viewport';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -83,6 +84,32 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   if(!journey)return;const target=indexForRecordedSequence(journey,sequence);
   if(target!==null)navigate(target,true);
  }
+ // Map operations only scroll the current authorized window; they never select a decision.
+ function minimapContext(){
+  const surface=viewport.current;
+  return surface?{surface,bounds:{worldWidth:boardWidth,worldHeight:boardHeight,zoom,
+   viewportWidth:surface.clientWidth,viewportHeight:surface.clientHeight}}:null;
+ }
+ function scrollToMinimap(x:number,y:number){
+  const context=minimapContext();if(!context)return;
+  context.surface.scrollTo({...minimapTarget(x,y,context.bounds),behavior:'auto'});
+ }
+ function onMinimapClick(event:MouseEvent<HTMLButtonElement>){
+  if(event.detail===0){
+   // Enter/Space on the map re-centers the selected *known* node.
+   const p=point(selected-window!.start);
+   scrollToMinimap((p.x+NODE_WIDTH/2)/boardWidth,(p.y+NODE_HEIGHT/2)/boardHeight);return;
+  }
+  const fraction=minimapFraction(event.clientX,event.clientY,event.currentTarget.getBoundingClientRect());
+  if(fraction)scrollToMinimap(fraction.x,fraction.y);
+ }
+ function onMinimapKey(event:KeyboardEvent<HTMLButtonElement>){
+  const context=minimapContext();if(!context)return;
+  const target=minimapKeyboardTarget({left:context.surface.scrollLeft,top:context.surface.scrollTop},
+   event.key,context.bounds);
+  if(!target)return;
+  event.preventDefault();context.surface.scrollTo({...target,behavior:'auto'});
+ }
  const status=(value:Journey['nodes'][number]['status'])=>value==='current'?t.active:value==='completed'?t.done:t.visited;
  const formattedDelta=(delta:Record<string,number>)=>Object.entries(delta)
   .map(([metric,value])=>metric+': '+(value>0?'+':'')+value).join('; ');
@@ -155,11 +182,13 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    </div>
    <nav className={styles.minimap} aria-label={t.minimap}>
     <span>{t.minimap}</span>
-    <svg className={styles.overview} viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">
+    <button type="button" className={styles.minimapControl} aria-label={t.minimapHelp}
+     title={t.minimapHelp} onClick={onMinimapClick} onKeyDown={onMinimapKey}>
+    <svg className={styles.overview} preserveAspectRatio="none" viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">
      {window.links.filter(l=>l.kind==='path').map(l=>{const a=point(l.from-window.start),b=point(l.to-window.start);return <path key={l.from+':'+l.to} d={'M '+(a.x+NODE_WIDTH/2)+' '+(a.y+NODE_HEIGHT/2)+' L '+(b.x+NODE_WIDTH/2)+' '+(b.y+NODE_HEIGHT/2)} stroke="currentColor" fill="none" strokeWidth="6"/>;})}
      {window.nodes.map(({index})=>{const p=point(index-window.start);return <rect key={index} x={p.x} y={p.y} width={NODE_WIDTH} height={NODE_HEIGHT} rx="16" fill="currentColor" opacity={index===selected?1:.3}/>;})}
      <rect x={visibleArea.left} y={visibleArea.top} width={Math.min(boardWidth,visibleArea.width)} height={Math.min(boardHeight,visibleArea.height)} fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="12 6"/>
-    </svg>
+    </svg></button>
     <div>{window.nodes.map(({index,node})=><button type="button" key={index+':'+node.id} aria-label={(index+1)+': '+node.title} aria-pressed={index===selected} onClick={()=>navigate(index,true)}><span>{index+1}</span></button>)}</div>
    </nav>
    </div>}
