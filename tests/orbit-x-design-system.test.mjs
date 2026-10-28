@@ -425,3 +425,24 @@ test("F1 consolidates shadowed Executive radii without changing logo or the fina
  assert.ok(structure.includes('html[data-design="vivo"] .vivo-sidebar .vivo-logo, html[data-design="vivo"] .vivo-logo { font-family: var(--exec-serif)'),
   "historical Garciloga logo treatment is out of scope");
 });
+
+
+test("F1 distinguishes identical CSS declarations from true conflicts before proposing removal", async () => {
+ const {analyzeSources}=await import("../scripts/orbit-x-style-audit.mjs");
+ const result=analyzeSources([
+  {filename:"legacy.css",content:'.card{color:#142b24;box-shadow:none;} @media(max-width:700px){.card{color:blue}}'},
+  {filename:"new.css",content:'.card{color:#142b24;box-shadow:0 2px 8px #000;} @media(max-width:700px){.card{color:red}}'},
+  {filename:"dark.css",content:'@media(prefers-color-scheme:dark){.card{color:#142b24}}'},
+ ]);
+ assert.equal(result.repeatedValueCandidates,1);
+ assert.equal(result.repeatedValueHotspots[0].property,"color");
+ assert.equal(result.repeatedValueHotspots[0].value,"#142b24");
+ assert.deepEqual(result.repeatedValueHotspots[0].files,["legacy.css","new.css"]);
+ assert.equal(result.collisionCandidates,2,"different shadow and media color remain separate conflicts");
+ const noFalse=analyzeSources([
+  {filename:"x.css",content:".card{color:green!important;}"},
+  {filename:"y.css",content:".card{color:green;}"}
+ ]);
+ assert.equal(noFalse.repeatedValueCandidates,0,"different importance must never be auto-deduplicated");
+ assert.equal(noFalse.collisionCandidates,0,"same authored value alone is not a differing-value conflict");
+});
