@@ -75,8 +75,17 @@ export function crossfrontImports(base){
    if(!line)continue;
    const [status,...names]=line.split('\t');
    if(!/^(?:A|C\d*|D|M|R\d*|T|U)$/.test(status))throw Error('INVALID_GIT_DIFF');
-   for(const file of names){
-    if(!file)continue;
+   // A rename deletes the old path. A copy keeps the original path.
+   // Ignoring this distinction can falsely approve an import of a removed file.
+   if(status.startsWith('R')){
+    if(names.length!==2)throw Error('INVALID_GIT_RENAME');
+    virtual.delete(names[0]);
+   }else if(status.startsWith('C')){
+    if(names.length!==2)throw Error('INVALID_GIT_COPY');
+   }else if(names.length!==1)throw Error('INVALID_GIT_DIFF_PATHS');
+   const targets=status.startsWith('R')||status.startsWith('C')?[names[1]]:names;
+   for(const file of targets){
+    if(!file)throw Error('INVALID_GIT_DIFF_PATHS');
     if(git('cat-file','-e',head.sha+':'+file)===null){virtual.delete(file);continue;}
     virtual.add(file);
     if(SOURCE.test(file))sources.push({front,sha:head.sha,file});
