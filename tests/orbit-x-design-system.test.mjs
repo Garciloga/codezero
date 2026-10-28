@@ -546,3 +546,23 @@ test("F1 CSS evidence includes exact source lines, values and a bounded reviewer
  assert.equal(large.repeatedValueHotspots[0].locations.length,16);
  assert.equal(large.repeatedValueHotspots[0].locationsTruncated,true);
 });
+
+
+test("F1 interactive workspace controls have a visible keyboard focus outline", () => {
+  const css = read("app/orbit-x-design-system.css");
+  const rule = css.match(/html\[data-design="vivo"\] \.vivo-content :is\(\s*a\[href\],[\s\S]*?\):focus-visible\s*\{([^}]*)\}/)?.[0] ?? "";
+  for (const part of ['a[href]','button','input','select','textarea','summary',
+    '[role="button"]','[role="tab"]','[role="switch"]','[tabindex]:not([tabindex="-1"])']) {
+    assert.ok(rule.includes(part), "Missing keyboard target: "+part);
+  }
+  assert.match(rule, /outline:\s*3px solid var\(--vivo-focus/);
+  assert.match(rule, /outline-offset:\s*3px/);
+  assert.doesNotMatch(rule, /!important|\.public-site|\.vivo-logo/);
+});
+
+test("F1 general workspace focus is independent of animations and uses system forced-colors", () => {
+  const css = read("app/orbit-x-design-system.css");
+  const controls = css.indexOf('html[data-design="vivo"] .vivo-content :is(\n  a[href], button');
+  assert.ok(controls > 0 && controls < css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  assert.match(read("app/custom-appearance.css"), /@media \(forced-colors: active\)[\s\S]*?\.vivo-content :focus-visible[\s\S]*?outline-color:\s*Highlight !important/);
+});

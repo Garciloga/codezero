@@ -211,3 +211,10 @@ Se amplió `tests/orbit-x-design-system.test.mjs` para exigir orden de hojas, au
 - Verificado en V8 ejecutando código real del auditor: contraste oficial foco/canvas **4.62:1 claro**, **10.62:1 oscuro**, ambos superiores a 3:1. `14/14` Executive y `24/24` fixture de paleta personalizada; un foco blanco sobre canvas blanco falla aunque resalte sobre tarjeta negra.
 - Añadidos **2 tests Node** de regresión. Las verificaciones V8 no sustituyen `node --test`, compilación Next, CSS calculado, Android WebView ni QA visual.
 - **Avance estimado F1 permanece 94% (+0)** hasta ejecutar certificados nativos y visuales. Rama DRAFT, sin fusión ni despliegue.
+
+
+## Continuación 14 — foco completo de teclado
+
+- Foco visible de 3px en enlaces, botones, inputs, selects, textarea, summary, roles ARIA button/tab/switch y tabindex, limitado a .vivo-content. No se modifica logo ni páginas públicas.
+- Dos contratos nuevos sobre foco y reduced-motion / forced-colors. Total redactados: 40.
+- Sigue sin ejecutarse la suite Node nativa, build Next o CSS calculado en PC/Android. F1 permanece **94% (+0 pp)**, PR DRAFT sin fusión ni despliegue.

@@ -63,6 +63,15 @@ html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinatio
   outline: 3px solid var(--vivo-focus, var(--ds-focus, var(--vivo-primary)));
   outline-offset: 3px;
 }
+/* Keyboard focus across workspace controls; no public branding changes. */
+html[data-design="vivo"] .vivo-content :is(
+  a[href], button, input, select, textarea, summary,
+  [role="button"], [role="tab"], [role="switch"],
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 3px solid var(--vivo-focus, var(--ds-focus, var(--vivo-primary)));
+  outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a) {
