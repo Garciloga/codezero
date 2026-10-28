@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {relativeImports,importCandidates,missingRelativeImports,crossfrontImports} from '../scripts/orbit-x-crossfront-imports.mjs';
+import {relativeImports,importCandidates,missingRelativeImports,crossfrontImports,removedImportNeedles} from '../scripts/orbit-x-crossfront-imports.mjs';
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -62,7 +62,14 @@ test('missing relative imports are actionable and do not claim the repository wa
 });
 
 
-test('four-branch git fixture catches an import to a file renamed away by another front',()=>{
+test('baseline dependency search covers index modules and excludes unrelated assets',()=>{
+ assert.deepEqual(removedImportNeedles([
+  'src/core/engine.ts','src/analytics/index.ts','app/styles/colors.css',
+  'assets/logo.png','src/core/engine.ts','lib/content.json'
+ ]),['analytics','colors','content','engine']);
+});
+
+test('unchanged baseline consumers of renamed files are scanned across four workstreams',()=>{
  const temp=mkdtempSync(join(tmpdir(),'orbit-import-gate-'));
  const cwd=process.cwd();
  const git=(...args)=>{
@@ -87,8 +94,10 @@ test('four-branch git fixture catches an import to a file renamed away by anothe
   };
   for(const [front,name] of Object.entries(refs)){
    git('checkout','-b',name,base);
-   if(front==='master')writeFileSync(join(temp,'src','consumer.ts'),
-    "import {original} from './original';\nexport const value=original; // modified in master\n");
+   // Master changes only a different source: the baseline consumer stays
+   // untouched, so changed-file-only checks would incorrectly pass.
+   if(front==='master')writeFileSync(join(temp,'src','master.ts'),
+    "export const master=1;\n");
    if(front==='design')git('mv','src/original.ts','src/renamed.ts');
    if(front==='prisma')writeFileSync(join(temp,'src','prisma.ts'),'export const prisma=1;\n');
    if(front==='mobile')writeFileSync(join(temp,'src','mobile.ts'),'export const mobile=1;\n');
@@ -100,10 +109,12 @@ test('four-branch git fixture catches an import to a file renamed away by anothe
   const report=crossfrontImports(base);
   assert.equal(report.status,'MISSING_IMPORTS');
   assert.deepEqual(report.missing,[{
-   file:'src/consumer.ts',specifier:'./original',front:'master'
+   file:'src/consumer.ts',specifier:'./original',front:'baseline'
   }]);
   assert.deepEqual(report.semanticWarnings,[]);
   // A missing file in an otherwise file-disjoint integration is still unsafe.
   assert.equal(report.sourceFilesChecked,4);
+  assert.equal(report.deletedPathsChecked,1);
+  assert.equal(report.baselineImportersChecked,1);
  }finally{process.chdir(cwd);rmSync(temp,{recursive:true,force:true});}
 });
