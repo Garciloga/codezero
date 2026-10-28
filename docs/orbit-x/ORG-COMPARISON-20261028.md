@@ -1,0 +1,32 @@
+# Orbit X · Comparativa organizacional autorizada
+
+Fecha: 28/10/2026 · PR maestro #284 · Sin despliegues
+
+## Funcionalidad añadida
+
+La vista **Analytics → Tendencias**, cuando se consulta una empresa con permisos de administrador/propietario, presenta una comparativa de **dos periodos UTC consecutivos** y de igual longitud con cuatro series canónicas:
+- Usuarios activos al corte (snapshot, personas).
+- Usuarios registrados al corte (snapshot, personas).
+- Eventos de actividad (flujo, eventos).
+- Personas activas en plantilla (snapshot, personas).
+
+Esta vista obtiene exclusivamente la proyección `OrbitBusinessView` desde `orbitBusinessView`; la fuente `loadBIReport` ya exige sesión y permisos organizacionales. No se agregan llamadas adicionales, no se crea un servicio RLS nuevo, ni se serializan observaciones detalladas, equipos, cohortes, identidades o decisiones privadas de Prisma.
+
+`organizationComparisonRows()` permite solo cuatro claves conocidas, rechaza duplicados y claves ajenas y conserva el significado exacto de los valores recibidos. Únicamente muestra una variación porcentual si el servicio BI ya la declaró `comparisonStatus === 'valid'` con ambas medidas disponibles; no recalcula cocientes ni fabrica ceros cuando falta información. Las columnas incluyen unidades, cobertura actual/anterior y el estado de la comparación.
+
+La presentación `OrbitBusinessComparison` es un componente servidor, con encabezados accesibles `scope=col`/`scope=row`; reutiliza la superficie y scroll responsive ya existente. Traduce desde el idioma autorizado de sesión con `serverTranslator`, incluidos motivos de comparación, y conserva nombres y unidades canónicas.
+
+## Evidencia y límites
+
+- `lib/orbit-business-comparison.ts`: proyección minimizada y tipos.
+- `app/components/orbit-business-comparison.tsx`: tabla responsive y estados.
+- `app/components/orbit-business-panel.tsx`: conexión **solo a la sección Tendencias**.
+- `tests/orbit-x-business-comparison.test.mjs`: verificación de dos periodos, cuatro claves, valores/variación, datos ausentes, origen/tenant no permitido, privacidad, rótulos y navegación.
+- Catálogos EN/PT/FR actualizados con 21 claves revisadas por idioma. Se inspeccionó que no faltan rótulos estáticos ni estados de comparación.
+- Se ejecutaron **10 comprobaciones aisladas de la función real de proyección** cargada de GitHub y todas fueron conformes; **no es un resultado de `node --test` en un checkout completo**.
+
+**Condiciones para ver datos:** BI en vivo aprobado y lectura autorizada a nivel de empresa, con datos de la vista aprobada. Si la fuente no está configurada o no cumple contrato, la pantalla conserva el mensaje de no disponibilidad existente.
+
+**No se considera completo OX-44.** La comparación agrupada por equipos sigue bloqueada hasta contar con un contrato corporativo expreso contra inferencias, poblaciones pequeñas y comparaciones diferenciales. No se ha habilitado una forma alternativa de visualizar personas o revelar información de otros usuarios.
+
+**No hay merge, despliegue ni cambio en Stripe o Supabase remoto.** La compilación Next, la suite Node y CI siguen pendientes de ejecución.
