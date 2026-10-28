@@ -19,6 +19,8 @@ const POST_FREEZE_NONDELIVERY=new Set([
  'docs/detroid/chat-workstreams/01-handoff-06.json',
  'scripts/detroid-front1-handoff-check.mjs',
  'tests/detroid-front1-handoff-check.test.mjs',
+ 'scripts/detroid-front1-handoff-manifest.mjs',
+ 'tests/detroid-front1-handoff-manifest.test.mjs',
 ]);
 
 function fail(message){throw Error('HANDOFF_MANIFEST_INVALID: '+message);}
