@@ -15,6 +15,10 @@ export async function readOwnOrbitReport(filters:ReturnType<typeof parseOrbitAna
  const available=dashboardAvailability(data.errors);
  // Read failures must not produce an apparently complete downloadable report.
  if(!available.progress||!available.evidence)throw new OrbitReportError(503);
- return {readAt:data.readAt,progressAvailable:available.progress,evidenceAvailable:available.evidence,
-  row:data.rows.find(row=>row.user_id===account.user.id)};
+ // A valid but out-of-scope team/program filter can produce no personal row.
+ // Never return an apparently successful spreadsheet without an authorized
+ // snapshot (including when a link was manually constructed).
+ const row=data.rows.find(row=>row.user_id===account.user.id);
+ if(!row)throw new OrbitReportError(503);
+ return {readAt:data.readAt,progressAvailable:available.progress,evidenceAvailable:available.evidence,row};
 }

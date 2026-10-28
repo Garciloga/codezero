@@ -56,6 +56,11 @@ test('duplicate and invalid parameters reject without calling loader',async()=>{
   [base+'&format=csv&scope=private',400,'INVALID_SCOPE'],
   [base+'&format=csv&from=2026-10-02',400,'AMBIGUOUS_QUERY'],
   [base+'&format=csv&from=',400,'AMBIGUOUS_QUERY'],
+  [base+'&format=csv&user_id=other-user',400,'INVALID_QUERY'],
+  [base+'&format=xlsx&organization_id='+other,400,'INVALID_QUERY'],
+  [base+'&format=csv&team=private',400,'INVALID_QUERY'],
+  [base+'&format=xlsx&lang=en',400,'INVALID_QUERY'],
+  [base+'&format=csv&scope=summary&extra=1',400,'INVALID_QUERY'],
   ['http://localhost:3000/api/bi/'+org+'/export?from=not-a-date&to=2026-10-01&format=csv',400,'INVALID_QUERY'],
  ];
  for(const [url,status,code] of examples){

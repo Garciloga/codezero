@@ -301,9 +301,13 @@
         "lib/orbit-report.ts",
         "lib/business-intelligence/export.mjs",
         "app/analytics/export/route.ts",
-        "tests/orbit-x-personal-xlsx.test.mjs"
+        "tests/orbit-x-personal-xlsx.test.mjs",
+        "tests/orbit-x-personal-report-i18n.test.mjs",
+        "docs/orbit-x/workstreams/00-master-integration.md",
+        "lib/business-intelligence/http-export.mjs",
+        "tests/business-intelligence-http.test.mjs"
       ],
-      "note": "CSV y Excel personal (.xlsx) comparten proyección de datos y autorización de sesión; BI empresarial conserva cuatro exportaciones CSV/XLSX. Nuevas pruebas de tipos, ZIP, fórmulas y rechazo de scopes. Informes avanzados autorizados por equipo y validación end-to-end siguen pendientes; estado parcial."
+      "note": "CSV/Excel personales comparten autorización de sesión, filas canónicas, rechazo de información parcial y traducción fija por idioma. Exportaciones BI corporativas rechazan parámetros no reconocidos antes de cargar datos; 5 escenarios de regresión añadidos. Informes avanzados autorizados por equipo y validación Next/CI siguen pendientes; estado partial."
     },
     {
       "id": "OX-34",
