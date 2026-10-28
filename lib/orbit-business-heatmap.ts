@@ -17,7 +17,7 @@ export function organizationActivityHeatmap(data:OrbitBusinessView):
  // Reject malformed/rolled-over dates and mismatched end dates rather than
  // rendering a plausible-looking heatmap for the wrong UTC window.
  const strictDay=(value:string)=>{
-  if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)||value.startsWith('0000-'))return null;
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value.startsWith('0000-'))return null;
   const ms=Date.parse(value+'T00:00:00.000Z');
   return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms:null;
  };
