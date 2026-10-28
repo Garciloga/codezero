@@ -267,6 +267,10 @@ html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
     width:21px;
     height:21px;
   }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a:focus-visible {
+    outline:3px solid var(--vivo-focus,var(--vivo-primary));
+    outline-offset:-3px;
+  }
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {
     display:block;
     min-height:0;
@@ -317,7 +321,7 @@ html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
     font-size:20px;
   }
   html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary {min-width:66px;padding-inline:8px;}
-  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {font-size:11px;}
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a > span {font-size:12px;}
 }
 @media(prefers-reduced-motion:reduce) {
   html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation > summary::after {transition:none;}
