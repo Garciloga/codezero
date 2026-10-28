@@ -11,6 +11,8 @@ const db=new PGlite();
 const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const owner=uuid(1),manager=uuid(2),learner=uuid(3),outsider=uuid(4),inactive=uuid(5);
 const org=uuid(20),closedOrg=uuid(21),grantId=uuid(30),teamGrantId=uuid(31);
+const startsAt=new Date(Date.now()-60000).toISOString();
+const endsAt=new Date(Date.now()+30*86400000).toISOString();
 const query=(sql,args=[])=>db.query(sql,args);
 const expectDenied=async (description,action,expected)=>{
  if(typeof expected!=='string'||!expected.trim())throw Error('EXPECTED_SQL_ERROR_REQUIRED');
@@ -25,7 +27,7 @@ const pass=(description)=>{checks++;console.log('PASS',description);};
 const createGrant=(actor,id,scope='user',user=learner,organization=null,percent=20,plan='starter')=>
  query('select public.p0_discount_grant_create($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as id',[
   actor,id,scope,user,organization,plan,percent,'test_coupon_20',
-  '2030-01-01T00:00:00Z','2030-12-01T00:00:00Z',1]);
+  startsAt,endsAt,1]);
 const reserve=(actor,grant,request,plan='starter')=>
  query('select public.p0_discount_reserve_checkout($1,$2,$3,$4) id',[actor,grant,request,plan]);
 const release=(actor,request)=>
@@ -106,6 +108,12 @@ try{
  assert.equal((await createGrant(owner,grantId)).rows[0].id,grantId);
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
  pass('idempotent retry creates no duplicate event');
+ const futureGrant=uuid(61);
+ await createGrant(owner,futureGrant);
+ await query("update public.p0_discount_grants set starts_at=clock_timestamp()+interval '1 day' where id=$1",[futureGrant]);
+ await expectDenied('future grant cannot reserve before its start date',
+  ()=>reserve(learner,futureGrant,uuid(62)),'DISCOUNT_GRANT_NOT_ELIGIBLE');
+
 
  const reservationKey=uuid(50),secondKey=uuid(51),mismatchKey=uuid(52);
  const r1=(await reserve(learner,grantId,reservationKey)).rows[0].id;
