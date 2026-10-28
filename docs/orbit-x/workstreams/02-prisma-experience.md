@@ -256,3 +256,30 @@ El lienzo dibujaba líneas de **opciones actuales aún no seleccionadas** con \`
 - La rama maestra cambia en paralelo y necesita reconciliación antes de integrar. No se realizó merge, rebase ni despliegue.
 
 **Avance estimado propio de F2: 80% (+3 pp desde 77%).** Es progreso funcional aislado, no certificación ni indicador maestro. PR #286 permanece DRAFT.
+
+
+## Décima entrega · resumen no evaluativo de variaciones observadas (28/10/2026)
+
+### Objetivo y entrega real
+
+El inspector del árbol permitía consultar métricas individuales, pero carecía de un resumen legible cuando el recorrido ya contenía múltiples indicadores simulados. Se implementó un panel compacto **sin calificación, riesgo inferido ni asociación de competencias**:
+
+- \`metric-change-summary.ts\`: función pura \`summarizeObservedMetricChanges(metrics)\` que clasifica únicamente las variaciones de filas \`InspectorMetric\` ya autorizadas en cuatro recuentos: aumentaron, disminuyeron, sin cambio o sin comparación. Exige valores antes/después/variación finitos y preserva la ausencia; ignora entradas más allá de 128 filas, el límite del contrato de métricas del inspector. No combina valores, no genera puntajes globales, porcentajes, criterios de mejora o certificaciones.
+- \`decision-inspector.tsx\`: muestra un resumen semántico \`dl/dt/dd\` dentro del disclosure de métricas **solo cuando existen filas autorizadas**. Conserva íntegramente la tabla histórica, las visualizaciones individuales, el saldo de riesgo y los vínculos hacia competencias validadas.
+- \`decision-inspector.module.css\`: cuatro tarjetas compactas en escritorio y dos columnas bajo 500 px, con tokens de la paleta Garciloga y sin semáforos por «desempeño».
+- \`inspector-copy.ts\`: título, cuatro categorías y nota explícita de interpretación neutral en ES, EN, PT y FR.
+- \`metric-change-summary.test.mjs\`: 9 regresiones sobre diferencias positivas/negativas/cero, ausencias, overflow, valores negativos, entradas vacías, límite de 128 y no mutación ni generación de puntuación.
+
+### Evidencia ejecutada
+
+- **75/75 PASS** en \`node --experimental-strip-types --test ./*.test.mjs\`, carpeta de utilidades aisladas en Node v22.16.0: 66 pruebas anteriores y 9 nuevas.
+- **TypeScript 5.8.3 PASS aislado**: \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck metric-change-summary.ts\`.
+- Los hashes locales \`git hash-object\` de los archivos efectivamente probados coinciden con sus blobs en GitHub: \`metric-change-summary.ts\` = \`a8c3ca51d80bb1396e5fee63e0a742870dfb4e3e\`; \`metric-change-summary.test.mjs\` = \`0ece3d896c621071adde37f61183927613c6100c\`.
+- **17/17 inspecciones estáticas PASS** del código publicado: límites y semántica de datos, integración con \`model.metrics\`, traducción, estados vacíos y CSS scoped. Estas inspecciones **no reemplazan** un render real de React.
+- **Bloqueos pendientes:** siete tests ReactDOMServer ya preparados pero sin ejecutar (React y ReactDOM no están instalados en el contenedor), build Next, typecheck completo del repositorio, navegación real en Chrome/Android y comprobación de integración entre ramas. No se ejecutaron Actions, despliegues o cambios en datos remotos.
+
+### Estado e integración
+
+Se consultaron las ramas maestro Orbit X #284 y F2 #286. La verificación directa de GitHub REST mostró el PR #286 como \`mergeable: true\`, \`mergeable_state: clean\`; el snapshot normalizado temporalmente había reportado \`mergeable: false\`, por lo que la fusión no puede inferirse de un único snapshot durante recomputaciones. **No se fusionó ni rebasó.** El PR se mantiene DRAFT y debe reconciliarse y someterse a verificación integral antes de integración.
+
+**Estimación independiente F2: 84% (+4 pp desde 80%)**. Esta cifra expresa avance de código y validación aislada, no QA final ni aprobación de producción. Los porcentajes maestros no cambian. Se mantienen intactos motor, rutas futuras, permisos, Stripe, Supabase, PR #262 y producción.
