@@ -29,6 +29,7 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
   results:[],
   pendingExternalGates:[
    'SQL RPCs/RLS on disposable PostgreSQL',
+   'Independent 20-client PostgreSQL capacity and lock test in local disposable cluster',
    'Stripe Test invoice and coupon redemptions (no live charges)',
    'Prisma #262 server-side entitlements and chapter authorization',
    'Desktop/Android visual and interaction review',
