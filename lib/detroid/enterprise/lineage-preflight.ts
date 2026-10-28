@@ -28,6 +28,23 @@ const validEvidenceText = (v: unknown): v is string =>
   typeof v === 'string' && [...v.normalize('NFC').trim()].length >= 20 &&
   [...v.normalize('NFC').trim()].length <= 3000 &&
   !/[\p{Cc}\p{Cf}<>]/u.test(v) && !CONTACT.test(v);
+/** Same text and catalog-reference envelope as corporateEvaluationService.reviewPayload. */
+const validReviewText = (v: unknown, min: number, max: number): v is string =>
+  typeof v === 'string' && [...v.normalize('NFC').trim()].length >= min &&
+  [...v.normalize('NFC').trim()].length <= max &&
+  !/[\p{Cc}\p{Cf}<>]/u.test(v) && !CONTACT.test(v);
+const validReviewPayload = (review: JsonRecord): boolean => {
+  if (!validReviewText(review.notes,20,1200) || !array(review.learningNotes) ||
+      review.learningNotes.length > 8 || !review.learningNotes.every(note=>validReviewText(note,12,600)) ||
+      !array(review.developmentActions) || review.developmentActions.length > 8) return false;
+  const used = new Set<string>();
+  for (const action of review.developmentActions) {
+    if (!record(action) || !id(action.activityKey) || used.has(action.activityKey) ||
+        !validReviewText(action.rationale,12,500)) return false;
+    used.add(action.activityKey);
+  }
+  return true;
+};
 const sortUniq = (a: LineageFailure[]) => [...new Set(a)].sort();
 const finish = (failures: LineageFailure[]): LineageCheck => {
   const unique = sortUniq(failures);
@@ -112,11 +129,15 @@ export function inspectCorporateLineage(input: unknown): LineageCheck {
     if (submission.status === 'reviewed' || submission.status === 'needs_changes') {
       if (!record(submission.review) || submission.review.outcome !== submission.status ||
           !id(submission.review.reviewerId) || submission.review.reviewerId === submission.participantId ||
-          !array(submission.review.rubricFindings)) {failures.push('INVALID_REVIEW_RUBRICS');continue;}
+          !array(submission.review.rubricFindings) || !validReviewPayload(submission.review)) {
+        failures.push('INVALID_REVIEW_RUBRICS');continue;
+      }
       const findings = submission.review.rubricFindings;
       const actual = findings.map(f => record(f) ? f.rubricId : null);
       if (actual.length !== rubricIds.size || new Set(actual).size !== rubricIds.size ||
-          actual.some(x=>!id(x) || !rubricIds.has(x))) failures.push('INVALID_REVIEW_RUBRICS');
+          actual.some(x=>!id(x) || !rubricIds.has(x)) ||
+          findings.some(f=>!record(f) || !['supported','partial','not_supported'].includes(String(f.finding)) ||
+            !validReviewText(f.observation,12,800))) failures.push('INVALID_REVIEW_RUBRICS');
     } else if (submission.status === 'submitted' && submission.review !== null) {
       failures.push('INVALID_SUBMISSIONS');
     }
