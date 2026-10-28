@@ -33,6 +33,13 @@ export default async function OperatorTickets({searchParams}:Props){
     ?await admin.from('profiles').select('id,full_name,email,plan_name').in('id',customerIds)
     :{data:[],error:null};
   const byCustomer=new Map((customerProfiles??[]).map(profile=>[profile.id,profile]));
+  const historyEnabled=process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_P0_TICKET_HISTORY==='1';
+  const ticketIds=(tickets??[]).map(ticket=>ticket.id);
+  const history=historyEnabled&&ticketIds.length
+    ?await admin.from('support_tickets').select('id,plan_at_creation').in('id',ticketIds)
+    :null;
+  const historicPlans=new Map((history?.data??[]).map(t=>[t.id,t.plan_at_creation]));
+ 
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const overdue=(value:string|null)=>Boolean(value&&Date.parse(value)<Date.now());
   return <main className="wrap">
@@ -65,7 +72,8 @@ export default async function OperatorTickets({searchParams}:Props){
               {' · '}{t.assigned}: {ticket.assigned_to?t.assigned:t.unassigned}</p>
             <p className="muted">Reportado por: <span translate="no">{customerError?'No disponible':(byCustomer.get(ticket.user_id)?.full_name||byCustomer.get(ticket.user_id)?.email||ticket.user_id)}</span>
               {' · '}Plan actual: {customerError?'No disponible':(byCustomer.get(ticket.user_id)?.plan_name||'No disponible')}
-              {' · '}Fecha de reporte: {stamp(ticket.created_at)}</p>
+              {' · '}Fecha de reporte: {stamp(ticket.created_at)}
+              {historyEnabled&&<> {' · '}Plan al reportar: {history?.error?'No disponible':(historicPlans.get(ticket.id)||'Sin registro histórico')}</>}</p>
             <p className="muted">{t.updated}: {stamp(ticket.updated_at)}
               {(responseLate||resolutionLate)&&<strong> · {t.overdue}</strong>}</p>
             <span className="muted">{t.detail} →</span>
