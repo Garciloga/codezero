@@ -1,0 +1,122 @@
+
+> codezero-saas@0.1.0 p0:boarding
+> node --experimental-strip-types scripts/p0-boarding-check.mjs
+
+(node:15607) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/detroid/p0-integration-gates.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "revision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+  "branch": "integration/p0-prisma-mobile-support-20261028",
+  "dirty": false,
+  "rows": [
+    {
+      "p0": "Prisma: seis frentes",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    },
+    {
+      "p0": "Prisma: seguridad/RLS",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    },
+    {
+      "p0": "Prisma: evidencia académica",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    },
+    {
+      "p0": "Prisma: preparación PC/Android",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    },
+    {
+      "p0": "Descargas APK/iOS",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    },
+    {
+      "p0": "Soporte y capturas",
+      "development": 100,
+      "integration": 100,
+      "pending": []
+    }
+  ],
+  "assessment": {
+    "candidateRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+    "readyForBoarding": true,
+    "invalidInput": false,
+    "pending": [],
+    "certification": {
+      "candidateRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+      "readyForReview": false,
+      "invalidInput": false,
+      "passed": 0,
+      "total": 10,
+      "gates": [
+        {
+          "gate": "six_fronts_reconciled",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "typescript",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "next_build",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "unit_regression",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "real_session_auth",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "tenant_rls",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "postgres_concurrency",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "academic_human_review",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "browser_e2e",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        },
+        {
+          "gate": "android_device",
+          "status": "BLOCKED",
+          "reason": "MISSING"
+        }
+      ]
+    },
+    "productionApproved": false
+  }
+}
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

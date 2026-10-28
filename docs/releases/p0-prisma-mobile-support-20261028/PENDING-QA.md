@@ -21,3 +21,7 @@ Actualización de pendientes de código: la academia/evolución personal y los l
 ## Cierre de código de la continuación
 
 Referencia actual: FINAL-SCOPE.md, CHECKPOINT.md y scope-validation.json. Se conservan los estados externos pendientes (aprobaciones, dispositivos, certificación y publicación) separados del porcentaje de implementación. No se activaron funciones públicas, pagos ni artefactos nuevos.
+
+## Evidencia del cierre de código
+
+`scope-validation.json` fija el SHA de código y los logs verificables: 1.955 tests Node PASS, 37 comprobaciones locales SQL PASS, TypeScript PASS y build con 224 páginas PASS (árboles de entrada equivalentes registrados). El chequeo de Sala permite revisión del candidato y conserva productionApproved=false. No se ejecutó QA/E2E de navegador, compilación nativa, dispositivo físico, instalación remota ni certificación. Los resultados anteriores permanecen históricos.
