@@ -80,3 +80,11 @@ test("F1 read-only auditor detects only cross-file differing declarations", asyn
   assert.ok(graph.directLayoutImports>=44);
   assert.ok(graph.cssImports>=24);
 });
+
+
+test("F1 avoids overriding inherited container theme foreground", () => {
+  const css = read("app/orbit-x-design-system.css");
+  const root = css.match(/html\[data-design="vivo"\] \.vivo-content\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(root, /--ox-ink:\s*var\(--vivo-text\)/);
+  assert.doesNotMatch(root, /^\s*color\s*:/m);
+});

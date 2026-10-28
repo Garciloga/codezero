@@ -24,7 +24,7 @@ html[data-design="vivo"] .vivo-content {
   --g26-card-radius: var(--ox-radius-card);
   --g26-card-border: var(--ox-line);
   --g26-shadow: var(--ox-shadow-card);
-  color: var(--ox-ink);
+  /* Let legacy theme and custom palettes own the container text color. */
   font-family: var(--ox-font-body);
 }
 

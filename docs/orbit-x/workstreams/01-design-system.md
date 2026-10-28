@@ -49,3 +49,9 @@
 
 - Estimación Frente 1: **35 %**; incremento **+15 pp** sobre el corte anterior de 20 %. Sin cambios al avance global de Orbit X.
 - Pendientes: validar CSS calculado en navegador, retirar redundancias verificadas y realizar pruebas en modo programado, temas personalizados y WebView.
+## Diagnóstico CSS dirigido — 13 archivos (corte 2)
+
+- Auditoría de contenido real de GitHub en 13 hojas visuales: **68 declaraciones `!important`**; **3 candidatos** de mismo selector/propiedad con valores diferentes en archivos distintos (no equivale a errores CSS computados).
+- Candidato 1: `html[data-design="vivo"] .vivo-content` color redefinido por Unified, Living y la nueva capa F1; se elimina el color explícito de F1 para conservar la precedencia del tema histórico y las preferencias de usuario.
+- Candidatos 2 y 3: tipografía `font-size` y `line-height` del selector de tabs móviles entre `garciloga-unified-experience-20261024.css` e `inicio-legibility-20261024.css`. **Dependencia F3 Android/móvil**: no se cambian selectores ni archivo de navegación.
+- Los resultados corresponden a muestra de 13 hojas, no a todas las importaciones. Es necesario ejecutar el auditor completo y contrastar el navegador en escritorio/WebView antes de eliminar overrides.
