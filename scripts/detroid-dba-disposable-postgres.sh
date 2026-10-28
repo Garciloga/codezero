@@ -31,9 +31,9 @@ cleanup() {
   rm -rf "$shimdir"
 }
 trap cleanup EXIT INT TERM
-# No published host port and no external network. Mount SQL in read-only mode.
+# No published host port and no external network. Mount only versioned SQL in read-only mode; never mount .env or app secrets.
 docker run -d --rm --name "$container" --network none \
-  -v "$repo_root:$repo_root:ro" \
+  -v "$repo_root/supabase/migrations:$repo_root/supabase/migrations:ro" \
   -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=detroid_test_cas \
   "$image" postgres -c port=54322 -c listen_addresses=127.0.0.1 >/dev/null
 for i in $(seq 1 60); do
