@@ -127,3 +127,13 @@
 .jumpForm button{border-color:var(--tree-border);background:var(--tree-tint);color:var(--tree-ink)}
 .jumpForm .jumpError{flex-basis:100%;font-size:.78rem;color:var(--tree-ink);font-weight:700}
 @media(max-width:560px){.jumpForm{flex:1 1 100%;gap:10px}.jumpForm label{flex:1 1 100%}.jumpForm input{flex:1 1 80px}.jumpForm button{flex:1 0 80px}}
+
+/* Keyboard/touch alternative to the SVG-only observed causal lines. */
+.causalNavigator{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper);padding:5px 10px;margin:.75rem 0}
+.causalNavigator summary{cursor:pointer;font-weight:750;min-height:44px;display:list-item;padding:10px;line-height:1.45}
+.causalNavigator>p{color:var(--tree-muted);font-size:.84rem;line-height:1.5;margin:4px 10px 10px}
+.causalNavigator ol{display:grid;gap:8px;list-style:decimal;margin:4px 10px 10px;padding-inline-start:25px}
+.causalNavigator li{padding:10px;border:1px solid var(--tree-border);border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+.causalNavigator button{min-height:44px;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint);padding:6px 10px;text-align:start;margin:3px;border-radius:9px}
+.causalNavigator button:hover{border-color:var(--tree-accent)}
+@media(max-width:560px){.causalNavigator button{width:100%;margin:4px 0}.causalNavigator li>span[aria-hidden]{display:none}}

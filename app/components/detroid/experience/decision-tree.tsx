@@ -11,6 +11,7 @@ import {projectCausalPresentation,type CausalPresentation} from './causal-visual
 import {projectChoicePage} from './choice-page';
 import {canExposeCurrentChoiceLabels} from './choice-visibility';
 import {recordedTreeJump} from './tree-jump';
+import {recordedCausalNavigation} from './causal-navigation';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -56,6 +57,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const knownChoicePage=projectChoicePage(canShowChoices?journey?.choices:[],choicePage);
  const knownChoices=showChoices?knownChoicePage.items:[];
  const causalView=window?projectCausalPresentation(window,selected,causalMode):{total:0,related:0,connections:[]};
+ const causalItems=window?recordedCausalNavigation(window):[];
 
  const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
  const boardWidth=width+(knownChoices.length?STEP_X:0);
@@ -223,6 +225,22 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <output aria-live="polite">{t.causal}: {causalView.connections.length} / {causalView.total}</output>
    </div>}
    <p className={styles.help}>{t.keyHelp}</p>
+   <details className={styles.causalNavigator}>
+    <summary>{t.causalNavigate} ({causalItems.length})</summary>
+    <p>{t.causalNavigateHelp}</p>
+    {causalItems.length?<ol>
+     {causalItems.map(item=><li key={item.from+':'+item.to}>
+      <span>{t.causal}: </span>
+      <button type="button" onClick={()=>navigate(item.from,true)}>
+       {t.causalSource} {item.from+1} · {item.fromTitle}
+      </button>
+      <span aria-hidden="true"> → </span>
+      <button type="button" onClick={()=>navigate(item.to,true)}>
+       {t.causalTarget} {item.to+1} · {item.toTitle}
+      </button>
+     </li>)}
+    </ol>:<p>{t.noObservedCausalLinks}</p>}
+   </details>
    <div className={styles.legend} aria-label={t.path}>
     <span><i className={styles.pathKey} aria-hidden="true"/> {t.path}</span>
     <span><i className={styles.causalKey} aria-hidden="true"/> {t.causal}</span>
