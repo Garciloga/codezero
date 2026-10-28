@@ -156,3 +156,16 @@ Se amplió la sección `Analytics → Tendencias` del maestro, **sin cambiar los
 **Pruebas de revisión:** 11/11 contratos estáticos de vista móvil; 10/10 controles aislados del mapa; 11/11 del cableado/CSS/idiomas; 9/9 comprobaciones de integración aislada `generateReport → orbitBusinessView → organizationActivityHeatmap` usando las funciones obtenidas de GitHub. **No** se ha ejecutado el build Next, la batería de Node, los escenarios E2E reales ni Android WebView.
 
 **Catálogo actualizado:** OX-30 pasa de `missing` a `partial`; quedan pendientes la visualización segura por grupos y certificación. Total **29 implementados, 8 parciales, 1 faltante** = **76,3% de entregables completos (+0,0 pp)**.
+
+
+## OX-06 · Primer cierre parcial del CSS histórico en Frente 1
+
+Frente Diseño (PR #285, rama `feat/orbit-x-f1-design-system`) realizó una consolidación **real, conservadora y no fusionada**:
+
+- Eliminó dos declaraciones antiguas de `border-radius` en `app/executive-structure-20261022.css` para los mismos selectores `.gx-kpi` y `.gx-mission`, previamente sobrescritos en `executive-refinement.css` y capas posteriores.
+- Actualizó `scripts/orbit-x-style-audit.mjs` para mostrar `repeatedValueCandidates` y `repeatedValueHotspots` de idéntico selector, propiedad, contexto, valor e importancia en archivos distintos; no elimina CSS automáticamente.
+- Agregó dos tests de regresión a `tests/orbit-x-design-system.test.mjs`: orden de cascada, efectos posteriores preservados, logotipo intacto, clasificación de repetidos y prioridad `!important`.
+- Evidencia aislada: **8 hojas CSS reales / 608 declaraciones**, **5 colisiones diferentes pendientes** y **1 repetición de valor**; validación de funciones/hojas: **9/9 verificaciones**, y ejecución aislada de las dos nuevas pruebas con las funciones reales: **2/2 PASS**. Los demás CSS no se declararon limpios.
+- Las colisiones restantes incluyen identidad del logotipo y colores de selección/acento; son dependientes de tema y no se tocan sin revisar estilos calculados reales en claro, oscuro, paletas personalizadas y WebView.
+
+Por eso el catálogo `docs/orbit-x/implementation-progress.json` modifica **OX-06: missing → partial**, referenciando explícitamente el PR #285 y sus archivos en **otra rama**, sin afirmar que sus commits se hayan incorporado al PR maestro. El total es **29 completos, 9 parciales y 0 completamente ausentes**, con **76,3 % (+0,0 puntos)** de implementación completa. Esta métrica sigue sin certificar un merge, build, navegador, Android o GitHub Actions; no se autoriza producción.
