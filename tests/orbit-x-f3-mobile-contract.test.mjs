@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+
+const source=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+
+test("F3: five dock links share five CSS tracks in both mobile layers",()=>{
+ const tabs=source("app/components/mobile-tabs.tsx");
+ const breathing=source("app/mobile-nav-breathing-20261022.css");
+ const shell=source("app/f6-mobile-shell-20261022.css");
+ assert.match(tabs,/const links=\[/);
+ assert.match(breathing,/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+ assert.match(shell,/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+ assert.doesNotMatch(breathing,/grid-template-columns:\s*repeat\(4/);
+ assert.doesNotMatch(shell,/grid-template-columns:\s*repeat\(4/);
+ assert.match(shell,/min-height:60px;/);
+});
+
+test("F3: organization membership alone cannot expose the Teams dock tab",()=>{
+ const tabs=source("app/components/mobile-tabs.tsx");
+ const shell=source("app/components/vivo-shell.tsx");
+ assert.match(tabs,/const showTeams=Boolean\(orgId&&teamTabAllowed\)/);
+ assert.match(tabs,/href:showTeams\?"/);
+ assert.match(tabs,/label:showTeams\?/);
+ assert.match(shell,/teamTabAllowed=\{Boolean\(team\)\}/);
+ assert.match(shell,/const team = role && \(role !== "learner" \|\| org\?\.can_view_teams\)/);
+});
+
+test("F3: active subsection is scrolled horizontally without moving the document",()=>{
+ const nav=source("app/components/orbit-navigation.tsx");
+ const css=source("app/components/orbit-navigation.module.css");
+ assert.match(nav,/tabsRef=useRef<HTMLElement>\(null\)/);
+ assert.match(nav,/tabs\.scrollTo\(\{left:Math\.max\(0,left\),behavior:'auto'\}\)/);
+ assert.doesNotMatch(nav,/scrollIntoView/);
+ assert.match(css,/@media \(max-width: 900px\)/);
+ assert.match(css,/scroll-snap-type:x proximity/);
+ assert.match(css,/overscroll-behavior-x:contain/);
+});
+
+test("F3: native and browser WebViews reserve only their respective system insets",()=>{
+ const shell=source("app/f6-mobile-shell-20261022.css");
+ const viewport=source("app/mobile-viewport.css");
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ assert.match(shell,/padding-bottom:calc\(76px \+ env\(safe-area-inset-bottom,0px\)\)/);
+ assert.match(shell,/\[data-native-insets="true"\] \.vivo-shell\s*\{\s*padding-bottom:76px/);
+ assert.match(viewport,/data-mobile-keyboard="true"\] \.garciloga-mobile-tabs/);
+ assert.match(viewport,/@media \(max-width:900px\) and \(max-height:500px\)/);
+ assert.match(native,/webViewSupportsSafeArea = webViewMajorVersion >= 136/);
+ assert.match(native,/val webTop = if \(webViewSupportsSafeArea\) 0 else bars\.top/);
+ assert.doesNotMatch(native,/addJavascriptInterface\s*\(/);
+});
+
+test("F3: all eight destinations remain server-filtered by the existing Orbit navigator",()=>{
+ const navigation=source("lib/orbit-navigation.ts");
+ const shell=source("app/components/vivo-shell.tsx");
+ const expected=["INICIO","ACADEMIA","PERSONAS","EQUIPOS","PRISMA","ANALÍTICA","OPERACIÓN","ADMINISTRACIÓN"];
+ for(const title of expected)assert.ok(navigation.includes("'"+title+"'"),title);
+ assert.match(navigation,/filter\(\(\[,items\]\)=>items\.length\)/);
+ assert.match(shell,/orbitNavigation\(legacyGroups,/);
+ assert.match(shell,/prismaActive\?\[\[/);
+});
+
+test("F3: test APK script is review-only and never signs or uploads builds",()=>{
+ const script=source("scripts/build-orbit-android.sh");
+ assert.match(script,/\-PgarcilogaReview=true/);
+ assert.match(script,/:app:testDebugUnitTest :app:assembleDebug/);
+ assert.match(script,/gradle\/wrapper\/gradle-wrapper\.jar/);
+ assert.doesNotMatch(script,/assembleRelease|publish|upload|signingConfig/);
+});
