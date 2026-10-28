@@ -326,3 +326,21 @@ test('B: unavailable review and signal datasets do not create authorized links',
  assert.throws(()=>reviewedCompetencyLinks(null,[],SCOPE,NOW),/INVALID_REVIEW_SNAPSHOT/);
  assert.throws(()=>reviewedCompetencyLinks([],null,SCOPE,NOW),/INVALID_REVIEW_SNAPSHOT/);
 });
+
+test('B: review chronology retains microsecond ordering within a millisecond',()=>{
+ const signal=signals()[0],first=review(signal,{
+   reviewedAt:'2026-10-26T19:00:00.123900Z'}),
+  reversed=review(signal,{reviewId:'rev2',revision:2,
+   reviewedAt:'2026-10-26T19:00:00.123100Z'});
+ assert.throws(()=>reviewedCompetencyLinks([signal],[reversed,first],SCOPE,NOW),
+   /INCONSISTENT_REVIEW_CHRONOLOGY/);
+ reversed.reviewedAt='2026-10-26T19:00:00.123901Z';
+ assert.equal(reviewedCompetencyLinks([signal],[reversed,first],SCOPE,NOW)[0].reviewRevision,2);
+});
+test('B: microsecond review after the current authorization read is future-dated',()=>{
+ const signal=signals()[0],at=new Date('2026-10-26T20:00:00.000Z');
+ assert.throws(()=>reviewedCompetencyLinks([signal],[review(signal,{
+  reviewedAt:'2026-10-26T20:00:00.000001Z'})],SCOPE,at),/INVALID_HUMAN_REVIEW/);
+ assert.equal(reviewedCompetencyLinks([signal],[review(signal,{
+  reviewedAt:'2026-10-26T20:00:00.000000Z'})],SCOPE,at)[0].reviewRevision,1);
+});
