@@ -918,7 +918,6 @@ Se renovó el manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json`, fij
 
 **Resultado:** corrección puntual con regresión roja/verde del servicio original; integración pendiente. Porcentaje histórico base Detroid **27% conservado**, alcance ampliado N/D.
 ## Bloque 22 — primera regresión en checkout completo y escenario corrupto fail-closed (2026-10-27)
-## Bloque 22 — primera regresión en checkout completo y escenario corrupto fail-closed (2026-10-27)
 
 **Alcance:** solo `feat/detroid-chat-01-motor`. PR #262 sigue DRAFT. Sin tocar `detroid`, `main`, Frente 6, Supabase remoto, Stripe ni producción.
 
