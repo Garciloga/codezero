@@ -393,3 +393,25 @@ El inspector ya respetaba el contrato de 128 métricas por decisión, pero rende
 La rama maestra sigue cambiando en paralelo. No se tocó la rama maestro #284, main, PR #262, rutas futuras, motor, competencias, permisos/RLS, Stripe, Supabase remoto, Android nativo ni producción. No se fusionó ni se desplegó.
 
 **Avance estimado exclusivo Frente 2: 90% (+1 pp respecto del 89% anterior)**, sin modificar el porcentaje del PR maestro. El 10% restante consiste esencialmente en validación de ReactDOM/Next/Android y reconciliación con master; el porcentaje no implica aprobación para producción.
+
+
+## Decimoquinta entrega · paginación por selección y cálculo estable del inspector (2026-10-28)
+
+### Hallazgo y corrección
+
+La paginación previa vinculaba cada estado de página a su nodo seleccionado, pero conservaba internamente la selección y las páginas de ese nodo al abandonar la vista. Si un usuario abría, por ejemplo, la página 8 de métricas en el nodo A, pasaba al nodo B (sin interactuar con sus páginas) y volvía a A, el inspector podía recuperar la página 8 anterior, en lugar de abrir la primera página. Este comportamiento no revelaba datos nuevos, pero era sorprendente y dificultaba la navegación móvil.
+
+- \`inspector-paging.ts\`: estado de presentación único, con \`selected\`, \`metricsPage\` y \`effectsPage\`. \`pagesForSelectedNode\` preserva el estado cuando permanece la selección y **restablece ambas páginas** ante cualquier nodo nuevo. \`selectInspectorPage\` modifica únicamente el paginador solicitado, valida enteros y alinea la selección de manera atómica.
+- \`decision-inspector.tsx\`: sustituye dos estados independientes por \`pageState\` único. La primera pintura de un nodo nuevo usa \`alignedPages\` (página 0) sin esperar al efecto; \`useEffect\` reconcilia el estado persistido después del cambio de selección para impedir recuperar páginas obsoletas al regresar. Los controles de avance/retroceso de métricas y consecuencias usan el mismo contrato. Se añadió \`useMemo\` a \`decisionInspector(journey,selected)\` para evitar reconstruir su modelo recorriendo hasta 5,001 nodos al avanzar páginas sin cambiar de decisión.
+- No hay cambios de motor, decisiones, escenarios, métricas, permisos, saldo de riesgo, certificaciones ni estado de producción. La vista completa continúa disponible mediante sus páginas autorizadas.
+
+### Evidencia ejecutada
+
+- \`inspector-paging.test.mjs\` aporta **10 nuevas pruebas unitarias**: preservación de estado en el mismo nodo, independencia de paginadores, cambio A→B→A, eventos de página tras cambio de nodo, índices negativos/inválidos, estado inmutable y secuencias rápidas de selección.
+- Ejecutado localmente \`node --experimental-strip-types --test ./*.test.mjs\`: **113/113 PASS** (103 existentes + 10 nuevos), cero fallos, Node v22.16.0.
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck inspector-paging.ts\`: **PASS aislado**. No es el typecheck de Next.js.
+- Los archivos realmente probados tienen hashes Git locales idénticos a los blobs del PR: \`inspector-paging.ts\` = \`6d271c81a62d7380bdfd807fabf0fae1a2724046\`; \`inspector-paging.test.mjs\` = \`c05aaa125bcc4e201812d2ac95679f9cd5cb1365\`.
+- **13/13 comprobaciones estáticas** de estado conectado al TSX publicado; \`useMemo\` verificable en la versión posterior del componente. Los 10 tests ReactDOMServer del frente permanecen **preparados, pero no ejecutados**: \`react\`, \`react-dom/server\` y \`next\` no se pueden resolver en el contenedor. No hubo build integral, QA Android, CI ni prueba de foco real.
+- La rama maestra avanza en paralelo. Se mantiene PR #286 en DRAFT sin fusión, rebase o despliegue.
+
+**Estimación de avance exclusiva de F2: 91% (+1 pp desde 90%).** La estimación solo refleja desarrollo y regresión aislada, no aprobación de producción ni incremento del indicador maestro.
