@@ -123,6 +123,22 @@ try{
  assert.equal((await reserve(learner,grantId,reservationKey)).rows[0].id,r1);
  assert.equal((await query('select count(*)::int n from public.p0_discount_checkout_reservations')).rows[0].n,1);
  pass('idempotent capacity reservation under grant row lock');
+ const fullTtl=(await query(
+  "select extract(epoch from (expires_at-created_at))::int as seconds from public.p0_discount_checkout_reservations where checkout_request_id=$1",
+  [reservationKey])).rows[0].seconds;
+ assert.equal(Number(fullTtl),900);
+ pass('long-lived discount reservations are limited to exactly 15 minutes');
+ const nearExpiryGrant=uuid(65),nearExpiryRequest=uuid(66);
+ await createGrant(owner,nearExpiryGrant);
+ await query("update public.p0_discount_grants set expires_at=clock_timestamp()+interval '90 seconds' where id=$1",[nearExpiryGrant]);
+ await reserve(learner,nearExpiryGrant,nearExpiryRequest);
+ const nearExpiry=(await query(
+  "select r.expires_at<=g.expires_at as within_grant_window, extract(epoch from (r.expires_at-r.created_at))::int as seconds from public.p0_discount_checkout_reservations r join public.p0_discount_grants g on g.id=r.grant_id where r.checkout_request_id=$1",
+  [nearExpiryRequest])).rows[0];
+ assert.equal(nearExpiry.within_grant_window,true);
+ assert.ok(Number(nearExpiry.seconds)>0&&Number(nearExpiry.seconds)<=90);
+ pass('checkout reservation expires no later than the discount grant');
+
  await expectDenied('reservation cap prevents second checkout while first reservation remains active',()=>reserve(learner,grantId,secondKey),'DISCOUNT_CAPACITY_EXHAUSTED');
  await expectDenied('foreign actor cannot reuse checkout request',()=>reserve(outsider,grantId,reservationKey),'DISCOUNT_NOT_ASSIGNED_TO_USER');
  await expectDenied('checkout request cannot be rebound to wrong plan',()=>reserve(learner,grantId,mismatchKey,'pro'),'DISCOUNT_GRANT_NOT_ELIGIBLE');
