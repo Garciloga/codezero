@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {prismaAcademyEnabled} from '../../../lib/detroid/learning-server';
 import styles from './page.module.css';
 import {notFound,redirect} from 'next/navigation';
 import {prismaExperienceEnabled,personalDetroidSession} from '../../../lib/detroid/server';
@@ -36,7 +37,7 @@ export default async function PrismaExperience({searchParams}:{searchParams:Prom
   <header><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1></header>
   <nav aria-label={t.title} style={{display:'flex',gap:'1rem',flexWrap:'wrap',marginBlock:'1rem'}}>
    <Link href={params.attempt?'/detroid?attempt='+encodeURIComponent(params.attempt as string):'/detroid'}>{t.back}</Link>
-   <Link href="/competencies">{t.skills}</Link><Link href="/pasaporte">{t.passport}</Link><Link href="/role-training">{t.learning}</Link>
+   {prismaAcademyEnabled()&&<Link href="/detroid/academia">{({es:'Academia y evolución',en:'Academy and evolution',pt:'Academia e evolução',fr:'Académie et évolution'})[locale]}</Link>}<Link href="/detroid/capitulos">{({es:'Capítulos',en:'Chapters',pt:'Capítulos',fr:'Chapitres'})[locale]}</Link><Link href="/competencies">{t.skills}</Link><Link href="/pasaporte">{t.passport}</Link><Link href="/role-training">{t.learning}</Link>
   </nav>
   <p>{t.choose}</p>
   <form action="/detroid/experiencia" className={styles.form}>

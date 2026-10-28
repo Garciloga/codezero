@@ -8,6 +8,15 @@ const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fisca
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ // Prepared Prisma relations added after the production snapshot. This is a
+ // classification of candidate schemas, not a claim of remote installation.
+ {match:/^public\.detroid_(evaluation_journals|team_assignments|team_assignment_seats|editorial_scenarios|company_library)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.detroid_(evaluation_audit|team_assignment_audit|editorial_audit|company_audit)$/,c:{domain:'learning',pii:'sensitive',role:'log',retention:R.audit}},
+ {match:/^public\.detroid_(editorial_versions|company_versions)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.detroid_(team_review_seals|org_analytics_cohorts)$/,c:{domain:'learning',pii:'sensitive',role:'derived',retention:R.company}},
+ {match:/^codezero_private\.detroid_(attempts|academic_submissions)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^codezero_private\.detroid_chapter_rubrics$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.catalog}},
+ {match:/^codezero_private\.laboratory_grants$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.company}},
  // F8 tables integrated from Zona; classification does not claim they exist in the production snapshot.
  {match:/^public\.notification_email_preferences$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.notification_email_templates$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},

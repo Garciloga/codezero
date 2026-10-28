@@ -66,7 +66,7 @@ test('integration: chapter inventory must never report unreleased cases as activ
 });
 test('integration: the current server registry must remain restricted to the existing sandbox scenario',async()=>{
  const server=await readFile(resolve(ROOT,'lib/detroid/server.ts'),'utf8');
- assert.match(server,/id===FIRST_CHAPTER\.id&&version===FIRST_CHAPTER\.version/);
+ assert.match(server,/personalChapterEntitled\(identity,id,version\)\?runtimeChapter\(id,version\):null/);
  for(const forbidden of ['CHAPTER_02','CHAPTER_03','CHAPTER_04','CHAPTER_05','CHAPTER_06','CHAPTER_07','CHAPTER_08','CHAPTER_09','CHAPTER_10','CHAPTER_11','CHAPTER_12','CHAPTER_13','CHAPTER_14','CHAPTER_15','CHAPTER_16','CHAPTER_17','CHAPTER_18','CHAPTER_19','CHAPTER_20','CHAPTER_21','CHAPTER_22','CHAPTER_23','CHAPTER_24','DETROID_BATCH_01_SCENARIOS','DETROID_BATCH_02_SCENARIOS','DETROID_BATCH_03_SCENARIOS','DETROID_BATCH_04_SCENARIOS','DETROID_BATCH_05_SCENARIOS','DETROID_BATCH_06_SCENARIOS','DETROID_BATCH_07_SCENARIOS','DETROID_BATCH_08_SCENARIOS','scenarios/index','enterprise/access','experience-center']){
   assert.equal(server.includes(forbidden),false,forbidden+' cannot be activated by a staged integration');
  }

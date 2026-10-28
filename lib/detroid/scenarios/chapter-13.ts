@@ -362,7 +362,7 @@ export const CHAPTER_13: Scenario = {
           "label": "Realizar montaje aislado y pruebas sintéticas sin abrir tráfico a producción",
           "next": "disruption",
           "delta": {
-            "capacity": -7,
+            "capacity": -4,
             "budget": -13,
             "trust": 3,
             "risk": -4

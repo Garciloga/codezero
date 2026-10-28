@@ -1,0 +1,33 @@
+{
+  "schema": "supabase_migrations.schema_migrations",
+  "source_project": "garciloga-qa",
+  "captured_on": "2026-10-28",
+  "purpose": "Immutable audit snapshot of the three already-applied historical Detroid migrations. Not executable migration instructions; never repair/alter remote history based solely on this manifest.",
+  "separator": "PostgreSQL array_to_string(statements, E'\\n')",
+  "entries": [
+    {
+      "version": "20261026204828",
+      "name": "detroid_personal_evidence_qa_20261026",
+      "statement_count": 1,
+      "md5": "f67db521e75bb75e93f0968e7f2c8496",
+      "octets": 12729,
+      "file": "20261026204828_detroid_personal_evidence_qa_20261026.history.sql"
+    },
+    {
+      "version": "20261026212756",
+      "name": "detroid_feedback_reader_qa_20261026",
+      "statement_count": 1,
+      "md5": "792a517a9588919023bb491a3c44ab8b",
+      "octets": 2582,
+      "file": "20261026212756_detroid_feedback_reader_qa_20261026.history.sql"
+    },
+    {
+      "version": "20261026215000",
+      "name": "detroid_attempt_index_qa_20261026",
+      "statement_count": 1,
+      "md5": "b1bdfb3a83add6e8756430b45e8d90b8",
+      "octets": 1958,
+      "file": "20261026215000_detroid_attempt_index_qa_20261026.history.sql"
+    }
+  ]
+}

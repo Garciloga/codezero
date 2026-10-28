@@ -29,3 +29,12 @@ test('F8 notification data is explicitly classified without hiding future tables
  for(const [name,role] of Object.entries(roles)){const entry=dc.classify('public.notification_email_'+name);assert.ok(entry,name);assert.equal(entry.pii,'personal');assert.equal(entry.role,role);assert.ok(entry.owner&&entry.retention);}
  assert.equal(dc.classify('public.notification_email_unknown_future_table'),null);
 });
+
+test('Prisma candidate journals, provenance and audits are classified without implicitly approving future tables',()=>{
+ for(const table of ['detroid_evaluation_journals','detroid_team_assignments','detroid_team_assignment_seats','detroid_editorial_scenarios','detroid_company_library']){
+  const c=dc.classify('public.'+table);assert.equal(c.pii,'sensitive');assert.equal(c.role,'truth');assert.ok(c.owner&&c.retention);
+ }
+ for(const table of ['detroid_evaluation_audit','detroid_team_assignment_audit','detroid_editorial_audit','detroid_company_audit'])assert.equal(dc.classify('public.'+table).role,'log');
+ assert.equal(dc.classify('public.detroid_unknown_future_table'),null);
+ assert.equal(dc.classify('codezero_private.detroid_attempts').pii,'sensitive');
+});

@@ -11,7 +11,7 @@ import DetroidSubmission from './detroid-submission';
 import DetroidAttempts from './detroid-attempts';
 import './detroid-player.css';
 
-export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=false}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;experienceEnabled?:boolean}){
+export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=false,chapter=1}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;experienceEnabled?:boolean;chapter?:number}){
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
  const [choice,setChoice]=useState(''),[reason,setReason]=useState(''),[confidence,setConfidence]=useState('50'),[assistance,setAssistance]=useState<'independent'|'guided'>('independent');
  const [pending,setPending]=useState<WriteRequest|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null),[confirmed,setConfirmed]=useState(false);
@@ -46,7 +46,7 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
   }finally{clearTimeout(timer);if(controller.current===abort){setBusy(false);flight.current=false;}}
  }
  function send(input:WriteRequest){if(flight.current)return;setPending(input);void run(input);}
- function start(event:FormEvent){event.preventDefault();send({action:'start',id:crypto.randomUUID(),company});}
+ function start(event:FormEvent){event.preventDefault();send({action:'start',id:crypto.randomUUID(),company,...(chapter===1?{}:{chapter})});}
  function submit(event:FormEvent){
   event.preventDefault();if(!attempt)return;
   send({action:'submit',id:attempt.id,revision:attempt.revision,command:{requestId:crypto.randomUUID(),node:attempt.current,choice,reason,confidence:Number(confidence),assistance}});
@@ -64,7 +64,7 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    {experienceEnabled&&<p><a href={'/detroid/experiencia?attempt='+encodeURIComponent(attempt.id)}>Prisma · {({es:'Ver mi experiencia',en:'View my experience',pt:'Ver minha experiência',fr:'Voir mon expérience'})[locale]}</a></p>}
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
-   <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
+   <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company,...(chapter===1?{}:{chapter})});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
    {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p><DetroidSubmission key={attempt.id} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/><DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>
     <legend tabIndex={-1}>{t.decision}</legend><p>{attempt.nodes.find(node=>node.id===attempt.current)?.title}</p>
     {attempt.choices.map(option=><label className="detroid-option" key={option.id}><input type="radio" name={prefix+'-choice'} value={option.id} checked={choice===option.id} onChange={()=>setChoice(option.id)} required/>{option.label}</label>)}

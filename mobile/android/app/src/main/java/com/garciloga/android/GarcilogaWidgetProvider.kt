@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import android.view.View
 import java.util.Calendar
 
 /**
@@ -53,6 +54,18 @@ class GarcilogaWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_subtitle, context.getString(prompts[day % prompts.size]))
             }
             views.setOnClickPendingIntent(R.id.widget_root, open)
+            // A fixed launcher grants no access. The web server authenticates
+            // again; widget tokens keep their existing counts-only scope.
+            val prismaPreview = BuildConfig.DEBUG && BuildConfig.PRISMA_WIDGET_PREVIEW && (summary != null || cached != null)
+            views.setViewVisibility(R.id.widget_prisma, if (prismaPreview) View.VISIBLE else View.GONE)
+            if (prismaPreview) {
+                val prisma = Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    putExtra(MainActivity.EXTRA_HREF, "/detroid/experiencia")
+                }
+                views.setOnClickPendingIntent(R.id.widget_prisma, PendingIntent.getActivity(context, 1, prisma,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            }
             manager.updateAppWidget(id, views)
         }
     }

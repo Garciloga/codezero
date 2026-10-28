@@ -106,7 +106,7 @@ test('metric metadata is a dedicated presentation contract, not a scenario or sc
 test('server currently resolves only the original sandbox scenario and not 23 unreleased candidates',()=>{
  const source=readFileSync(new URL('../lib/detroid/server.ts',import.meta.url),'utf8');
  assert.match(source,/import \{FIRST_CHAPTER\} from ['"]\.\/campaign['"]/);
- assert.match(source,/id===FIRST_CHAPTER\.id&&version===FIRST_CHAPTER\.version/);
+ assert.match(source,/personalChapterEntitled\(identity,id,version\)\?runtimeChapter\(id,version\):null/);
  assert.match(source,/detroidEnabled\(\)/);
  assert.doesNotMatch(source,/DETROID_AUTHORED_SCENARIOS|DETROID_BATCH_\d\d_SCENARIOS|from ['"]\.\/scenarios\/index/);
 });

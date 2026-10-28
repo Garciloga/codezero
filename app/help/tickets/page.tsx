@@ -12,6 +12,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const {data:profile}=await supabase.from('profiles').select('full_name,plan_name').eq('id',user.id).maybeSingle();
 
   const { data: tickets } = await supabase
     .from("support_tickets")
@@ -38,6 +39,8 @@ export default async function TicketsPage({ searchParams }: PageProps) {
 
       <section className="card" style={{marginTop:18}}>
         <h2>Abrir un ticket</h2>
+        <p className="muted">{profile?.full_name||'Usuario'} · {user.email||'Correo no disponible'} · ID: <span style={{overflowWrap:'anywhere'}}>{user.id}</span></p>
+        <p className="muted">Plan actual: {profile?.plan_name||'No disponible'}. La fecha y hora se registran en el servidor. El plan histórico se muestra cuando existe un registro al crear el ticket.</p>
         <form action="/api/support/tickets" method="post" encType="multipart/form-data" style={{display:"grid",gap:12,maxWidth:780}}>
           <input type="hidden" name="request_id" value={randomUUID()} />
           <input type="hidden" name="original_query" value={q} />
@@ -63,7 +66,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
           <textarea id="ticket-description" name="description" rows={8} minLength={10} maxLength={8000} required placeholder="Qué intentabas hacer, qué ocurrió y qué esperabas que ocurriera." style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
           <label htmlFor="ticket-evidence"><b>Captura de pantalla (opcional)</b></label>
           <input id="ticket-evidence" name="evidence" type="file" accept="image/png,image/jpeg,image/webp" style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
-          <p className="muted" style={{fontSize:13}}>JPG, PNG o WebP hasta 2 MB. No incluyas contraseñas, datos sensibles ni información confidencial en el texto o la imagen.</p>
+          <p className="muted" style={{fontSize:13}}>JPG, PNG o WebP hasta 2 MiB. No incluyas contraseñas, datos sensibles ni información confidencial en el texto o la imagen.</p>
           <button className="btn" type="submit">Crear ticket</button>
         </form>
       </section>

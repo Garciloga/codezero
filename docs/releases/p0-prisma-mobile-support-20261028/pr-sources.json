@@ -1,0 +1,62 @@
+[
+  {
+    "number": 262,
+    "url": "https://github.com/Garciloga/codezero/pull/262",
+    "state": "open",
+    "draft": true,
+    "head": "detroid",
+    "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+    "base": "main",
+    "baseSha": "65540705506a2a143b3fb2779e53dfcddd9c86fd"
+  },
+  {
+    "number": 273,
+    "url": "https://github.com/Garciloga/codezero/pull/273",
+    "state": "open",
+    "draft": true,
+    "head": "feat/detroid-p0-integracion-gates-20261027",
+    "sha": "aeea0caad983c925bdcbba995ce0bd9b18791d2c",
+    "base": "detroid",
+    "baseSha": "fd8be3ca651be71040e143ce688a525cc404cf45"
+  },
+  {
+    "number": 274,
+    "url": "https://github.com/Garciloga/codezero/pull/274",
+    "state": "open",
+    "draft": true,
+    "head": "feat/p0-commercial-experience-20261027",
+    "sha": "cf351bd5c73e4c95f75110245bbd83af2ae166cd",
+    "base": "main",
+    "baseSha": "0f99ac02f44683f386f011ec92c0a5c0e815c876"
+  },
+  {
+    "number": 267,
+    "url": "https://github.com/Garciloga/codezero/pull/267",
+    "state": "open",
+    "draft": true,
+    "head": "planning/zona-de-abordaje-20261026",
+    "sha": "b7b70b14b216085f18387dc3b8f3536f9e913b2d",
+    "base": "main",
+    "baseSha": "f180d12e5f82db9bd58bc4ab7e40c28c6e1ca0a2"
+  },
+  {
+    "number": 272,
+    "url": "https://github.com/Garciloga/codezero/pull/272",
+    "state": "open",
+    "draft": false,
+    "head": "claude/detroid-narrative-architecture-pehjzy",
+    "sha": "d5c09473723f27d9889c90e226635be87e880a3f",
+    "base": "detroid",
+    "baseSha": "fd8be3ca651be71040e143ce688a525cc404cf45"
+  },
+  {
+    "number": 276,
+    "url": "https://github.com/Garciloga/codezero/pull/276",
+    "state": "open",
+    "draft": true,
+    "head": "feat/detroid-dba-concurrency-migrations",
+    "sha": "2a6e4e4347cdff9b354aa33e2994caa2154fa508",
+    "base": "detroid",
+    "baseSha": "616b58be362b22cdba9400e3757fc87427ab0dbe"
+  }
+]

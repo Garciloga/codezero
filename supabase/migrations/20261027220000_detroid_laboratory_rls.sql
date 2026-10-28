@@ -1,10 +1,12 @@
--- DRAFT ONLY — Detroid corporate laboratory persistence (Frente 04).
--- NOT a migration: do not apply to remote/production. Validated only in local PGlite
+-- Prepared migration — Detroid corporate laboratory persistence (Frente 04).
+-- Not applied remotely. Apply only to a reconciled isolated database. Validated in local PGlite
 -- (scripts/detroid-laboratory-db-check.mjs). Mirrors lib/detroid/enterprise/access.ts
 -- (mayUseLaboratory) and the EvaluationRepository / SealedTeamReviewSource contracts.
 --
 -- Depends on existing: public.profiles, public.organizations, public.organization_memberships,
 -- public.organization_teams, public.organization_team_members, auth.uid().
+
+create schema if not exists codezero_private;
 
 -- 1. Explicit laboratory grants. No implicit grants from can_brand / can_view / can_invite / manager role.
 create table codezero_private.laboratory_grants (
@@ -937,4 +939,27 @@ grant execute on function public.detroid_apply_company_action(uuid,text,integer,
 -- * Lab/manager flows call the JWT functions with the user's session; only participant flows use service_role.
 -- * Scenario graph validity stays in TS (shared engine); SQL trusts it only for content, not for
 --   tenancy, rights, status or revision. Evaluation journal content likewise.
--- * Review by a real DBA before moving anything into supabase/migrations.
+-- * Human DBA review remains pending before installation; promotion to a prepared
+--   migration is authorized for this candidate and does not install the schema.
+
+-- Trusted read bridge: actor is bound to getUser() in the server. No JWT client
+-- can impersonate another actor through this RPC. No mutable user_metadata.
+create function public.detroid_laboratory_access_snapshot(p_actor uuid,p_org uuid)
+returns jsonb language sql stable security invoker set search_path='' as $$
+ select jsonb_build_object(
+  'profile',jsonb_build_object('id',p.id,'status',p.status),
+  'organization',jsonb_build_object('id',o.id,'active',o.active),
+  'membership',jsonb_build_object('organizationId',m.organization_id,'userId',m.user_id,'role',m.role,'active',m.active),
+  'laboratoryGrants',coalesce((select jsonb_agg(jsonb_build_object(
+    'organizationId',g.organization_id,'userId',g.user_id,'permission',g.permission,'teamId',g.team_id,'active',g.active))
+    from codezero_private.laboratory_grants g where g.organization_id=p_org and g.user_id=p_actor and g.active),'[]'::jsonb))
+ from public.profiles p
+ join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org and m.active
+ join public.organizations o on o.id=m.organization_id and o.active
+ where p.id=p_actor and p.status='active'
+$$;
+revoke all on function public.detroid_laboratory_access_snapshot(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.detroid_laboratory_access_snapshot(uuid,uuid) to service_role;
+grant usage on schema codezero_private to service_role;
+grant select on codezero_private.laboratory_grants to service_role;
+grant select on public.profiles,public.organizations,public.organization_memberships to service_role;
