@@ -136,6 +136,11 @@ html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
     margin:0;
     font-size:16px;
   }
+  /* The shell is SSR-open for desktop navigation. Hide the mobile panel
+     before hydration until React applies the viewport-specific open state. */
+  html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation:not([data-navigation-ready="true"]) > nav {
+    display:none!important;
+  }
   html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open] > nav {
     position:absolute;
     z-index:120;
