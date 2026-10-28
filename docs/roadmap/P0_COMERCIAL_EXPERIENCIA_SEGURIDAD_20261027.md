@@ -215,3 +215,19 @@ Zona de abordaje: **0/5 P0 certificados**. Mantener PR #274 DRAFT, sin producci�
 - Todos los SQL continúan `supabase/local_qa_drafts/*.DRAFT.sql`; sin aplicar migraciones ni conectar descuentos al cobro. Sin tocar Prisma/Detroid #262, Stripe Live o producción. **0/5 P0 certificados para Zona de abordaje**.
 
 **Puerta siguiente:** obtener un runner operativo, ejecutar `npm ci`, `npm run test:p0:db`, `npm run typecheck`, `npm run build` y documentar PASS/FAIL por SHA; revisar las migraciones antiguas QA antes de cualquier instalación.
+
+
+## Continuación · cinco P0 + certificación manual sin Actions
+
+**Desarrollo realizado en PR #274 (DRAFT, sin despliegue):**
+1. **Puestos empresa:** `learningReviewerAccess` con política pura, declaración TS y cuatro regresiones. `app/role-training/review/page.tsx` rechaza cualquier miembro learner/inactivo/ajeno antes de leer entregas o evidencias; owner/admin global conserva el alcance explícito anterior.
+2. **Upgrade:** `summarizeStripeUpgradePreview` rechaza líneas Stripe Test con importes no enteros, moneda ajena y amount_due negativo. `app/p0/upgrade/upgrade-quote-client.tsx` muestra el crédito por tiempo sin usar como abono positivo sobre la factura; cotización sigue siendo solo lectura, no activa pagos.
+3. **Prisma Starter:** solo se muestran etapas publicadas (o sin campo status por compatibilidad con catálogo previo). Las etapas DRAFT no aparecen como siguiente etapa ni incrementan progreso; dos regresiones nuevas.
+4. **Tickets:** `supportTicketPlanHistory` evita usar el plan **actual** para inventar uno histórico; lista y detalle del desk presentan ambos por separado y revelan claramente tickets anteriores sin snapshot. Tres pruebas nuevas.
+5. **Descuentos:** se conservan el validador UUID corregido, las reservas SQL atómicas DRAFT, vencimiento, límites y aislamiento. No se autoriza aún Checkout/Webhook: deben pasar Stripe Test y PostgreSQL reales.
+
+**Alternativa a Actions:** `scripts/p0-manual-qa.mjs` y `npm run test:p0:offline` producen JSON por SHA, con tests Node, sintaxis, control de archivos de migración/pago y estado explícito PASS/FAIL/BLOCKED. Es lectura local, sin red o credenciales y siempre `arrivalEligible=false`. Instrucciones y matriz por módulo: `docs/roadmap/P0_QA_MANUAL_SIN_ACTIONS_20261027.md`.
+
+**Evidencia honesta actual:** 48/48 pruebas unitarias Node PASS (copia parcial), 0 FAIL. En esa copia, el script offline tuvo 2 checks PASS y 4 BLOCKED porque no contenía Git y los tres SQL completos; no es una evaluación del checkout completo. 12/12 comprobaciones estructurales de integración del código conformes. **PostgreSQL PGlite, typecheck, build, Stripe Test, E2E PC/Android y CI siguen sin ejecutar:** 0/5 P0 certificados.
+
+Mantener PR #274 en DRAFT, sin fusionar ni tocar Stripe Live, QA remoto, producción o PR #262.
