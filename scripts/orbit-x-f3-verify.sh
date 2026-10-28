@@ -23,6 +23,7 @@ node --test \
   tests/orbit-x-f3-android-back-js.test.mjs \
   tests/orbit-x-f3-menu-click.test.mjs \
   tests/orbit-x-f3-mobile-contract.test.mjs \
+  tests/orbit-x-f3-mobile-height-ci.test.mjs \
   tests/orbit-x-f3-review-config.test.mjs \
   tests/orbit-x-f3-tabs.test.mjs \
   tests/mobile-toolkit-contract.test.mjs \
