@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **60% (+5 puntos porcentuales desde la entrega anterior de 55%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **63% (+3 puntos porcentuales desde la entrega anterior de 60%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -34,7 +34,7 @@
 Desde un checkout actualizado de esta rama:
 
 ```bash
-node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs
+node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs tests/orbit-x-f3-browser-runner.test.mjs
 node --test tests/mobile-toolkit-contract.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs
 npm run typecheck
 ```
@@ -124,3 +124,15 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Pendientes:** smoke de Chromium con CSS real ejecutado en checkout, tests completos de Next/TypeScript, SDK/Gradle y dispositivos Android, modo claro/oscuro, TalkBack, IME, captura de pantallas y reconciliación final. Sin ejecución de GitHub Actions, merge, deploy o firma/publicación de APK.
 
 **Avance estimado Frente 3: 60% (+5 pp desde 55%)**; avance global Orbit X sin modificaciones.
+
+
+## Continuación F3 · diagnóstico de Chromium y navegación Escape (28 octubre 2026)
+
+- Se intentó ejecutar realmente `scripts/orbit-x-f3-browser-smoke.mjs` en Chromium 144 del entorno disponible con un fixture móvil **sintético**. El navegador no devolvió DOM y terminó con `ETIMEDOUT`. **Estado: BLOCKED**; no implica un fallo ni un PASS de las pantallas de Garciloga. El entorno carece además de checkout completo, por lo que esta ejecución sirve para diagnosticar el runner, no para validar todas las hojas CSS originales.
+- **Runner corregido:** aísla `--user-data-dir` en una carpeta temporal, deshabilita actividad de red/background, diferencia ejecución fallida, señal, timeout, salida vacía y DOM no devuelto. Estas condiciones generan **BLOCKED / código 2** sin atribuirse falsamente a defectos de CSS. El script limpia su carpeta temporal. Blob Git validado tras la corrección: `76c36cc039a09ff15f88f7bf3babec7f52d32d0f`.
+- **Pruebas nuevas ejecutadas:** `tests/orbit-x-f3-browser-runner.test.mjs` **3/3 PASS**; simula navegador que termina sin DOM o falla con un error, y verifica ausencia de operaciones de red/despliegue. Se confirmó que su archivo local corresponde exactamente al blob GitHub `8b3f6c8b59df29f135f60dfb1010ee0f343facee`. No se simula una pantalla visual aprobada.
+- **Accesibilidad:** `VivoShell` solo gestiona Escape si el menú de navegación móvil está abierto, ejecuta `preventDefault` y `stopPropagation` antes de cerrarlo y devuelve el foco al `summary`. Así evita activar en paralelo atajos globales de Escape como el modo enfoque.
+- **Regresiones preparadas:** la suite de contratos F3 aumenta de 12 a **14** casos para cubrir Escape y diagnóstico del navegador. Estos tests de lectura integral de repositorio todavía no se han ejecutado contra un checkout completo.
+- **Validación local aislada reproducida en esta entrega:** `node --test` de pruebas del runner, gate Gradle y geometría del viewport **18/18 PASS**, además de **7/7** casos previos de pestañas, con hashes de fuentes contrastados con GitHub. Ninguno de esos PASS equivale a ejecución Next integrada, Android SDK, APK compilada, pruebas físicas o TalkBack.
+
+**Avance estimado F3: 63% (+3 pp desde 60%)**. Quedan bloqueadas la prueba responsive con Chromium funcional y CSS íntegro, la compilación Next/Gradle, el dispositivo físico y la reconciliación final. El avance global Orbit X no se modificó; no se fusionó ni desplegó nada.
