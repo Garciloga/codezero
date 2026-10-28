@@ -124,3 +124,57 @@ test('real engine replay and redacted public journey do not mutate commands or s
  assert.equal(safe.kind,'ready');
  assert.equal(JSON.stringify([s,inputs]),before);
 });
+
+test('pending effects whose trigger never occurs do not enter the public journey',()=>{
+ const s=scenario();s.nodes[0].choices[0].later.push({at:'discovery',delta:{trust:900}});
+ const input=commands(),state=replay(s,input);
+ assert.equal(state.pending.length,1);
+ const publicView=publicExperienceView({kind:'ready',journey:{...journey(s,input),
+   id:'attempt_2',revision:3,company:'Empresa simulada'}});
+ assert.equal(publicView.kind,'ready');
+ assert.equal(JSON.stringify(publicView).includes('900'),false);
+ assert.equal(JSON.stringify(publicView).includes('pending'),false);
+});
+test('a legitimate terminal-start scenario renders a completed single-node journey',()=>{
+ const s={id:'terminal_start',version:1,start:'done',initial:{trust:1},
+  nodes:[{id:'done',title:'Terminado',terminal:true,choices:[]}]};
+ const publicView=publicExperienceView({kind:'ready',journey:{...journey(s,[]),
+   id:'attempt_3',revision:0,company:'Empresa simulada'}});
+ assert.equal(publicView.kind,'ready');
+ assert.equal(publicView.journey.finished,true);
+ assert.equal(publicView.journey.nodes.length,1);
+ assert.equal(publicView.journey.nodes[0].status,'completed');
+ assert.deepEqual(publicView.journey.choices,[]);
+});
+test('retrying the identical request does not create a second recorded decision',()=>{
+ const first=commands()[0],inputs=[first,{...first}];
+ const recorded=replay(scenario(),inputs);
+ assert.equal(recorded.events.length,1);
+ const publicView=publicExperienceView({kind:'ready',journey:{...journey(scenario(),inputs),
+   id:'attempt_4',revision:1,company:'Empresa simulada'}});
+ assert.equal(publicView.kind,'ready');
+ assert.equal(publicView.journey.edges.length,1);
+ assert.equal(publicView.journey.nodes[0].decision.sequence,1);
+});
+test('the public journey preserves finite observed metrics without recalculating a score',()=>{
+ const s=scenario(),inputs=commands().slice(0,2),state=replay(s,inputs);
+ const publicView=publicExperienceView({kind:'ready',journey:{...journey(s,inputs),
+  id:'attempt_5',revision:2,company:'Empresa simulada'}});
+ assert.equal(publicView.kind,'ready');
+ assert.deepEqual(publicView.journey.nodes[1].decision.after,state.events[1].after);
+ assert.equal(publicView.journey.nodes[1].decision.after.trust,45);
+ assert.equal(publicView.journey.nodes[1].decision.after.value,14);
+});
+test('simulated Unicode company name remains canonical across the engine and UI',()=>{
+ const s=scenario(),path=journey(s,commands().slice(0,1));
+ const publicView=publicExperienceView({kind:'ready',journey:{...path,
+   id:'attempt_6',revision:1,company:'Café de formación'}});
+ assert.equal(publicView.kind,'ready');
+ assert.equal(publicView.journey.company,'Café de formación');
+});
+test('untrusted control characters in a company label are not sent to React',()=>{
+ const path=journey(scenario(),[]);
+ const publicView=publicExperienceView({kind:'ready',journey:{...path,
+   id:'attempt_7',revision:0,company:'Simulada\u202eInvierte'}});
+ assert.deepEqual(publicView,{kind:'denied'});
+});
