@@ -496,3 +496,22 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Para maestro 4:** modelo de presentación = `TeamRecommendationReport`. Mostrar `status: 'suppressed'` como "datos insuficientes para proteger la privacidad", nunca como cero.
 
 **BLOCKED:** adaptador SQL de `getSealedTeamReviews`, sello inmutable, RLS por equipo y prueba de revocación concurrente. Sin migraciones remotas.
+
+## Maestro 3 · 27 oct 2026 — persistencia SQL + RLS (draft, validado localmente)
+
+**Archivo:** `supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql`. Está en `drafts/`, **no** en `migrations/`: no se aplica a ningún entorno. No se ejecutó nada contra Supabase remoto.
+
+**Contenido:**
+- `codezero_private.laboratory_grants`: permisos explícitos por organización, opcionalmente por equipo. Sin permisos implícitos.
+- `codezero_private.lab_may(org, team, permiso)`: réplica SQL de `mayUseLaboratory`. Exige perfil activo, organización activa y membresía activa; `owner`/`admin`, o un grant activo del permiso exacto con alcance de organización o del mismo equipo.
+- `detroid_evaluation_journals`, `detroid_evaluation_audit`, `detroid_team_review_seals` con RLS: solo lectura para quien tenga `review` en ese equipo. Los usuarios no pueden escribir directo; auditoría y sellos son inmutables por trigger; una cohorte sellada no se puede modificar.
+- `detroid_record_evaluation_review`: en una sola transacción hace bloqueo de fila, revalidación de permisos **después** del bloqueo, compare-and-swap de revisión, idempotencia por `request_id` + huella, y auditoría. Errores uniformes `NOT_FOUND` para evitar sondeo entre empresas.
+- `detroid_sealed_team_reviews`: implementación SQL de `SealedTeamReviewSource`; solo cohortes selladas, solo miembros activos, `sealedAt` en UTC ISO con milisegundos.
+
+**Validación real:** `npm run test:detroid-db` (PGlite en memoria) → **14/14 PASS**. Primera ejecución: FAIL — las políticas RLS no podían evaluar `lab_may` porque se le había revocado `EXECUTE` a todos. Corregido con `grant execute … to authenticated`; la función solo responde sobre el propio `auth.uid()`.
+
+**Sigue BLOCKED antes de mover a `migrations/`:**
+- RPCs de escritura para entregas, asignaciones de equipo (crear, activar, decidir, cerrar) y sellado (solo owner/admin).
+- Prueba de revocación concurrente con dos conexiones reales; PGlite es de una sola conexión.
+- El servidor debe llamar con el JWT del usuario, nunca con `service_role`.
+- Revisión por un DBA.

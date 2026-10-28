@@ -29,7 +29,8 @@
     "test:review:scope": "node scripts/review-scope-tests.mjs",
     "test:review:auth": "playwright test --config=playwright.review.config.mjs",
     "test:review:database": "node scripts/draft-course-import-db-check.mjs && node scripts/draft-course-practice-db-check.mjs && node scripts/draft-course-production-migration-db-check.mjs && node scripts/draft-course-assignment-db-check.mjs && node scripts/academic-activity-db-check.mjs && node scripts/people-development-db-check.mjs",
-    "test:review:restore": "node scripts/review-course-restore.mjs"
+    "test:review:restore": "node scripts/review-course-restore.mjs",
+    "test:detroid-db": "node scripts/detroid-laboratory-db-check.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
