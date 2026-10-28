@@ -93,7 +93,7 @@ begin
  if p_grant_id is null or p_actor is null or (p_scope is null or p_scope not in ('user','team')) or (p_plan is null or p_plan not in ('starter','pro'))
    or p_percent is null or p_percent not between 5 and 80 or p_percent % 5 <> 0
    or p_coupon is null or length(p_coupon) not between 3 and 128
-   or p_start is null or (p_end is not null and p_end<=p_start)
+   or p_start is null or (p_end is not null and (p_end<=p_start or p_end<=clock_timestamp()))
    or (p_max is not null and p_max not between 1 and 10000)
  then raise exception 'INVALID_GRANT' using errcode='22023'; end if;
  if p_scope='user' then
