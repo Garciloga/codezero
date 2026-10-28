@@ -47,6 +47,15 @@ test('whole-organization comparison refuses unauthorized source and tenant and n
  const compared=organizationComparisonRows(changed);
  assert.equal(compared[2].previous,null);
  assert.equal(compared[2].changePct,null,'missing baseline never yields an arbitrary percentage');
+ // Defensive display check: even if a stale source marks bad ratios
+ // "valid", zero denominators and impossible losses never show a delta.
+ const invalidRatios=[{previous:0,change:100},{previous:2,change:-101},
+  {previous:2,change:Number.POSITIVE_INFINITY}];
+ for(const ratio of invalidRatios){
+  const tampered={...data,measures:data.measures.map(m=>m.key==='activity_events'
+   ?{...m,status:'valid',...ratio}:m)};
+  assert.equal(organizationComparisonRows(tampered)[2].changePct,null);
+ }
  const bad={...data,measures:[...data.measures,{...data.measures[0],key:'user_private_data'}]};
  assert.deepEqual(organizationComparisonRows(bad),[]);
  assert.deepEqual(organizationComparisonRows({...data,measures:data.measures.slice(0,3)}),[]);
