@@ -43,7 +43,9 @@ test("F3: native and browser WebViews reserve only their respective system inset
  const viewport=source("app/mobile-viewport.css");
  const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
  assert.match(shell,/padding-bottom:calc\(76px \+ env\(safe-area-inset-bottom,0px\)\)/);
- assert.match(shell,/\[data-native-insets="true"\] \.vivo-shell\s*\{\s*padding-bottom:76px/);
+ assert.doesNotMatch(shell,/\[data-native-insets="true"\] \.vivo-shell/);
+ assert.doesNotMatch(viewport,/\[data-native-insets="true"\] \.vivo-shell/);
+ assert.doesNotMatch(source("app/mobile-nav-breathing-20261022.css"),/\[data-native-insets="true"\] \.vivo-shell/);
  assert.match(viewport,/data-mobile-keyboard="true"\] \.garciloga-mobile-tabs/);
  assert.match(viewport,/@media \(max-width:900px\) and \(max-height:500px\)/);
  assert.match(native,/webViewSupportsSafeArea = webViewMajorVersion >= 136/);
