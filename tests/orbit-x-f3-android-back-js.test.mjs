@@ -18,10 +18,10 @@ const closeMenu=segments.map(item=>JSON.parse('"'+item[1]+'"')).join('');
 assert.ok(closeMenu.startsWith('(function() {'));
 assert.ok(closeMenu.endsWith('})()'));
 
-function simulate({width=390,hasMenu=true,hasSummary=true,focus}={}){
+function simulate({width=390,hasMenu=true,ready=true,hasSummary=true,focus}={}){
  let calls=0;
  const trigger={focus(...args){calls++;focus?.(...args)}};
- const menu=hasMenu?{open:true,querySelector:selector=>
+ const menu=hasMenu?{open:true,dataset:{navigationReady:ready?'true':undefined},querySelector:selector=>
   selector==='summary'&&hasSummary?trigger:null}:null;
  const document={querySelector:selector=>
   selector==='details.vivo-mobile-navigation[open]'?menu:null};
@@ -39,6 +39,13 @@ test('F3 Android Back JS: mobile menu closes before WebView history changes',()=
 
 test('F3 Android Back JS: desktop disclosure is not dismissed',()=>{
  const actual=simulate({width:1280});
+ assert.equal(actual.result,false);
+ assert.equal(actual.menu.open,true);
+ assert.equal(actual.focusCalls,0);
+});
+
+test('F3 Android Back JS: invisible SSR-open menu does not consume Android Back',()=>{
+ const actual=simulate({ready:false});
  assert.equal(actual.result,false);
  assert.equal(actual.menu.open,true);
  assert.equal(actual.focusCalls,0);
