@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-28",
+  "sharedBaseSha": "22ba9176203ed9fb70023a228a993e559875f3e1",
+  "source": "Live GitHub PR metadata and pinned compare endpoint, NOT checkout test or merge",
+  "branches": {
+    "master": {
+      "pr": 284,
+      "base": "main",
+      "head": "feat/orbit-x-integral-20261028",
+      "sha": "a42aa8d175be3c95ff0e8dc8d5a1e3c691265e69",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 20,
+      "files": [
+        "app/analytics/export/route.ts",
+        "docs/orbit-x/PERSONAL-XLSX-20261028.md",
+        "docs/orbit-x/implementation-progress.json",
+        "docs/orbit-x/workstreams/00-master-integration.md",
+        "lib/localization/en-client-extension.json",
+        "lib/localization/fr-client-extension.json",
+        "lib/localization/pt-client-extension.json",
+        "lib/orbit-analytics-view.ts",
+        "lib/orbit-report-server.ts",
+        "lib/orbit-report.ts",
+        "scripts/orbit-x-workstream-preflight.mjs",
+        "tests/orbit-x-personal-report-i18n.test.mjs",
+        "tests/orbit-x-personal-xlsx.test.mjs",
+        "tests/orbit-x-workstream-preflight.test.mjs"
+      ]
+    },
+    "design": {
+      "pr": 285,
+      "base": "feat/orbit-x-integral-20261028",
+      "head": "feat/orbit-x-f1-design-system",
+      "sha": "7ae1f7ed78a8ff9b8080d69455cf36c4d1ce0f27",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 4,
+      "files": [
+        "app/layout.tsx",
+        "app/orbit-x-design-system.css",
+        "docs/orbit-x/workstreams/01-design-system.md",
+        "scripts/orbit-x-style-audit.mjs",
+        "tests/orbit-x-design-system.test.mjs"
+      ]
+    },
+    "prisma": {
+      "pr": 286,
+      "base": "feat/orbit-x-integral-20261028",
+      "head": "feat/orbit-x-f2-prisma-experience",
+      "sha": "b517ac51256af4231dfc345dad9154968e10c916",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 5,
+      "files": [
+        "app/components/detroid/experience/decision-inspector.module.css",
+        "app/components/detroid/experience/decision-inspector.tsx",
+        "app/components/detroid/experience/decision-tree.module.css",
+        "app/components/detroid/experience/decision-tree.tsx",
+        "app/components/detroid/experience/minimap-viewport.test.mjs",
+        "app/components/detroid/experience/minimap-viewport.ts",
+        "app/components/detroid/experience/tree-copy.ts",
+        "app/components/detroid/experience/tree-zoom.test.mjs",
+        "app/components/detroid/experience/tree-zoom.ts",
+        "docs/orbit-x/workstreams/02-prisma-experience.md"
+      ]
+    },
+    "mobile": {
+      "pr": 287,
+      "base": "feat/orbit-x-integral-20261028",
+      "head": "feat/orbit-x-f3-mobile-android",
+      "sha": "bf04f2147476e7efcba043e9f59642c12b4fcc42",
+      "open": true,
+      "draft": true,
+      "merged": false,
+      "commitsSinceSharedBase": 21,
+      "files": [
+        "app/components/mobile-tabs.tsx",
+        "app/components/orbit-navigation.module.css",
+        "app/components/orbit-navigation.tsx",
+        "app/components/vivo-shell.tsx",
+        "app/f6-mobile-shell-20261022.css",
+        "app/mobile-nav-breathing-20261022.css",
+        "app/mobile-viewport.css",
+        "docs/orbit-x/workstreams/03-mobile-android.md",
+        "mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt",
+        "scripts/build-orbit-android.sh",
+        "tests/orbit-x-f3-mobile-contract.test.mjs",
+        "tests/orbit-x-f3-viewport.test.mjs"
+      ]
+    }
+  },
+  "filesInConflict": [],
+  "semanticSmokeReviewRequired": [
+    "PRISMA_MOBILE_INTERACTION"
+  ],
+  "checks": {
+    "fourOpenDraftPRs": true,
+    "allBasedOnSharedSHA": true,
+    "filenameDisjoint": true
+  },
+  "releaseStatus": "DRAFT_NO_MERGE_NO_DEPLOY",
+  "limitations": [
+    "This is a frozen SHA snapshot; rerun for any new commit.",
+    "Filename disjointness does not validate dependency or runtime compatibility.",
+    "CI, Security, Release evidence and Android browser/device verification not certified."
+  ]
+}
