@@ -193,3 +193,16 @@ test("F3: clicking outside a mobile menu does not leave focus in hidden content"
  assert.match(shell,/if \(focusWasInside\) menu\.current\.querySelector\("summary"\)\?\.focus\(\{preventScroll:true\}\)/);
  assert.match(shell,/document\.addEventListener\("pointerdown", closeOutside, \{ passive: true \}\)/);
 });
+
+
+test("F3: React viewport keeps IME baseline through blur and resets zoom marker",()=>{
+ const component=source("app/components/mobile-viewport.tsx");
+ const geometry=source("lib/mobile-viewport.ts");
+ assert.match(component,/nextMobileViewportBaseline\(\{/);
+ assert.match(component,/baselineHeight=baseline\.height/);
+ assert.match(component,/baselineWidth=baseline\.width/);
+ assert.match(component,/Math\.abs\(\(viewport\?\.scale\?\?1\)-1\)>\.05/);
+ assert.doesNotMatch(component,/else if\(!editing\)baselineHeight=window\.innerHeight/);
+ assert.match(geometry,/visibleHeight>=baselineHeight-24/);
+ assert.match(geometry,/Math\.abs\(width-baselineWidth\)>40/);
+});
