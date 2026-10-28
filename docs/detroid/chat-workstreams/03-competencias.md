@@ -629,3 +629,16 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 **Pruebas:** `tests/detroid-competency-evolution.test.mjs` **6/6**. Hallazgo durante el ciclo: el primer diseño recortaba meses futuros a "ahora" y repetía puntos; ahora los rechaza. Añadido al índice de contratos del maestro 4. Suite Detroid **390/390**, `tsc` 0 errores (verificado antes del commit).
 
 **Pendiente:** lector servidor de evidencia por persona y contexto (hoy solo pruebas) y exposición en una ruta.
+
+## Maestro 3 · 27 oct 2026 — planes de desarrollo individual (punto 7 de la auditoría)
+
+**Antes:** la app ya tenía planes (`lib/development-plan.ts`, `app/api/development-plan`: el gerente propone, la persona acepta o comenta). Detroid solo leía las metas.
+
+**Nuevo:** `lib/detroid/development-plan-draft.ts` → `draftDevelopmentGoals` (`contractVersion 1`, `kind 'development_plan_draft'`). Prellena hasta 3 metas para el formulario **existente**; no crea un segundo sistema de planes.
+- Fuente: una ruta de `projectPositionRoutes` (puesto destino) o, sin ruta, las expectativas del puesto actual.
+- Prioridad: brecha con evidencia revisada, luego evidencia insuficiente, luego sin evidencia; lo cubierto nunca aparece.
+- Cada meta lleva una actividad del catálogo de formación que entrena esa competencia (si no hay, no se inventa: no hay meta).
+- Rechaza una ruta cuyos niveles no coinciden con el perfil actual (ruta vieja o de otra persona).
+- Garantías: no guarda nada, requiere propuesta del gerente y aceptación de la persona, no asigna actividades, no es juicio de desempeño.
+
+**Pruebas reales contra lo que corre la API:** `tests/detroid-development-plan-draft.test.mjs` **6/6**, usando el catálogo real `TRAINING_ACTIVITIES` y verificando cada meta con `validDevelopmentGoals` y con `findTrainingActivity(...).competencies.includes(key)`, los mismos chequeos que hace `app/api/development-plan` antes de guardar. Añadido al índice de contratos del maestro 4. Suite Detroid **396/396**, `tsc` 0 errores (verificado antes del commit).
