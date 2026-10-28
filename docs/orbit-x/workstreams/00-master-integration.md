@@ -26,9 +26,9 @@ node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a9
 node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a993e559875f3e1 --json
 ```
 
-El preflight es **solo lectura**; compara cada rama por separado con la misma base, conserva nombres originales y nuevos en renombres/copias, y detecta archivos modificados por dos o más frentes. No crea commits, no fusiona, no ejecuta pipelines ni consulta servicios externos.
+El preflight es **solo lectura**; prioriza las referencias `origin/*` recién actualizadas sobre ramas locales potencialmente obsoletas, fija el SHA de cada lectura, compara cada rama por separado con la misma base, conserva nombres originales y nuevos en renombres/copias, y detecta archivos modificados por dos o más frentes. No crea commits, no fusiona, no ejecuta pipelines ni consulta servicios externos.
 
-- **PASS (exit 0):** las cuatro ramas están accesibles, descienden de la base y no modifican archivos idénticos. No implica que sean compatibles semánticamente.
+- **FILE_DISJOINT (exit 0):** las cuatro ramas están accesibles, descienden de la base y no modifican archivos idénticos. **No es un PASS de compilación o aceptación**; solo significa que la integración puede pasar a revisión funcional.
 - **CONFLICT (exit 1):** hay al menos un archivo modificado por varios frentes; exige revisión manual antes de reconciliar.
 - **BLOCKED (exit 2):** faltan ramas, hay ramas divergentes o no se dispone del SHA base. Nunca se interpreta como ausencia de conflictos.
 
@@ -49,3 +49,16 @@ El preflight es **solo lectura**; compara cada rama por separado con la misma ba
 **Validación realizada aquí:** las funciones de detección de archivos y colisiones pasaron 10/10 escenarios JS aislados; las filas reales del reporte superaron una revisión funcional con los tres idiomas y ausencia de evidencia. **No equivale** a ejecutar las suites Node de checkout, CI, seguridad, Next, Android o una integración de las cuatro ramas.
 
 **Métrica conservadora:** 29 implementados, 6 parciales y 3 pendientes: **76,3%, +0,0 puntos**. OX-33 sigue parcial por informes autorizados de equipos.
+
+## Corte de ramas verificadas (SHA fijados)
+
+Al corte del 28/10/2026, GitHub devolvió los siguientes PR abiertos como borradores y comparables con el SHA común anterior:
+
+| Frente | PR | SHA observado | Commits adicionales respecto a la base | Archivos distintos |
+| --- | --- | --- | ---: | ---: |
+| Maestro | #284 | `ac39270b6a4b81420ecfc5f4af5afd8ad6d119e8` | 17 | 14 |
+| Diseño | #285 | `7ae1f7ed78a8ff9b8080d69455cf36c4d1ce0f27` | 4 | 5 |
+| Prisma | #286 | `b517ac51256af4231dfc345dad9154968e10c916` | 5 | 10 |
+| Móvil | #287 | `bf04f2147476e7efcba043e9f59642c12b4fcc42` | 21 | 12 |
+
+Resultado para **exactamente esos cuatro SHA**: cero archivos en común cambiados desde el SHA base y ninguna divergencia ancestral. **No se realizaron fusiones.** Los agentes pueden continuar haciendo commits; ese resultado caduca al cambiar cualquier SHA y debe volver a comprobarse inmediatamente antes de una integración. No acredita pruebas de regresión, compilación, permisos, traducciones, Android ni funcionamiento visual conjunto.
