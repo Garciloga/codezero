@@ -1,0 +1,57 @@
+# Garciloga · QA manual P0 sin GitHub Actions
+
+**Scope:** PR #274, branch `feat/p0-commercial-experience-20261027`. **No fusionar ni desplegar**. Detroid/Prisma PR #262 DRAFT permanece independiente. Este procedimiento no requiere runners de GitHub y nunca reemplaza la certificación E2E, SQL o facturación.
+
+## 1. Pruebas sin dependencias externas
+
+Desde un **checkout limpio** del PR, con Node.js compatible con el proyecto:
+
+```bash
+node scripts/p0-manual-qa.mjs > /tmp/garciloga-p0-qa.json
+# Alternativa npm si ya está disponible:
+npm run test:p0:offline > /tmp/garciloga-p0-qa.json
+```
+
+El comando:
+- Lee el SHA y rama reales, revisa que el árbol Git esté limpio.
+- Descubre y ejecuta pruebas `tests/p0-*.test.mjs` y verifica sintaxis de `lib/p0/*.mjs` y de scripts P0 sin requerir `node_modules`.
+- Comprueba la presencia de los tres borradores SQL y que no haya cambios inesperados de migraciones o de rutas de pago de producción.
+- Entrega JSON con PASS/FAIL/BLOCKED, fecha y SHA. El resultado `arrivalEligible` siempre es **false**. Un código de salida 2 significa **bloqueado**, no aprobado.
+
+En una copia parcial (sin .git o sin los tres SQL DRAFT), la salida contendrá BLOCKED aunque los tests Node pasen. **No usar ese resultado para autorizar un despliegue.**
+
+## 2. Matriz de las cinco funciones P0
+
+| P0 | Qué se puede verificar sin Actions | Qué queda por certificar |
+|---|---|---|
+| Descuentos 5–80% | Validación de UUID, autorización, selección de cupón, borrador de reservas, expiración y capacidad mediante tests Node/estáticos | PGlite y PostgreSQL con múltiples conexiones, Stripe Test, firma del webhook, cobro/reembolso y cuota real |
+| Starter con un capítulo Prisma | Un solo capítulo publicado, ocultamiento de etapas no publicadas, indicadores sin registros futuros/ajenos ni falsas certificaciones | Integración segura de sesiones Prisma/Detroid #262, datos reales QA, PC/Android |
+| Upgrade prorrateado | Contrato de cotización Stripe Test, validación de monto/moneda, crédito mostrado como deducción, rechazo de facturas corruptas | Cotización contra una suscripción Stripe Test real, confirmación, factura y webhooks; **no hay actualización live** |
+| Tickets | Plan al crear versus plan actual, historial ausente no reconstruido a partir del plan vigente | Ejecutar trigger de historial inmutable y probar SQL con permisos, ticket anterior y concurrente |
+| Puestos asignados por empresa | Permisos del manager, prohibición de autoasignación, revisión restringida por equipo, aislamiento de evidencias | RPC/RLS con rol y tenant real, pruebas de bypass desde API, PC/Android |
+
+## 3. Certificación manual con dependencias instaladas
+
+En un checkout **sin archivos .env con secretos de producción**, cuando se disponga del registro npm:
+
+```bash
+npm ci
+npm run test:p0:db
+npm run typecheck
+npm run build
+npm run test:p0:readiness
+```
+
+`npm run test:p0:readiness` valida Node, SQL PGlite, TypeScript y build con configuraciones inertes. No conecta a Stripe Live. Para escenarios de concurrencia entre conexiones y RLS real, usar una base PostgreSQL aislada con datos ficticios. Registrar SHA, versión Node, comandos, resultado, fecha y fallos reproducibles. Las pruebas Stripe Test y Android se registran como evidencias independientes.
+
+## 4. Situación verificada al crear este documento
+
+- **48/48 tests Node PASS** en la copia local parcial (no es un checkout completo), 0 FAIL.
+- El verificador offline ejecutado en esa copia: pruebas Node y sintaxis PASS; **4 verificaciones BLOCKED** por ausencia de Git/SQL/archivos del repositorio completo. Su `arrivalEligible` es **false**.
+- 12/12 revisiones estructurales de código realizado en GitHub (autorización temprana, aislamiento, facturación, UI y gate) conformes.
+- **PostgreSQL, TypeScript completo, Next.js build, Stripe Test, certificación PC/Android y GitHub Actions pendientes**. 0/5 P0 certificados para Zona de abordaje.
+- Nada de esto cambia producción, Stripe Live, Supabase QA remota o PR #262.
+
+## 5. Criterio para Zona de abordaje
+
+Cada P0 exige sus casos de prueba ejecutados realmente, validación de acceso y tenant, cero regresiones críticas y reporte reproducible por el SHA exacto. El PR permanece DRAFT hasta obtener evidencia suficiente. Los resultados BLOCKED **no** cuentan como PASS.
