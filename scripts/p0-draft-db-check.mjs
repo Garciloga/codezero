@@ -12,8 +12,12 @@ const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const owner=uuid(1),manager=uuid(2),learner=uuid(3),outsider=uuid(4),inactive=uuid(5);
 const org=uuid(20),closedOrg=uuid(21),grantId=uuid(30),teamGrantId=uuid(31);
 const query=(sql,args=[])=>db.query(sql,args);
-const expectDenied=async (description,action)=>{
- await assert.rejects(action,undefined,description);
+const expectDenied=async (description,action,expected)=>{
+ if(typeof expected!=='string'||!expected.trim())throw Error('EXPECTED_SQL_ERROR_REQUIRED');
+ await assert.rejects(action,error=>{
+  assert.match(String(error?.message??error),new RegExp(expected,'i'),description);
+  return true;
+ });
  checks++;console.log('PASS',description);
 };
 let checks=0;
@@ -98,12 +102,12 @@ try{
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
  pass('idempotent retry creates no duplicate event');
 
- await expectDenied('replayed identifier with changed grant percent fails',()=>createGrant(owner,grantId,'user',learner,null,35));
- await expectDenied('non-owner cannot issue discount',()=>createGrant(manager,uuid(33)));
- await expectDenied('suspended owner cannot issue discount',()=>createGrant(inactive,uuid(34)));
- await expectDenied('nonowner cannot revoke grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[manager,grantId]));
- await expectDenied('team grant cannot target inactive organization',()=>createGrant(owner,uuid(35),'team',null,closedOrg));
- await expectDenied('invalid percentage cannot be issued',()=>createGrant(owner,uuid(36),'user',learner,null,81));
+ await expectDenied('replayed identifier with changed grant percent fails',()=>createGrant(owner,grantId,'user',learner,null,35),'IDEMPOTENCY_PAYLOAD_CONFLICT_OR_REVOKED');
+ await expectDenied('non-owner cannot issue discount',()=>createGrant(manager,uuid(33)),'OWNER_REQUIRED');
+ await expectDenied('suspended owner cannot issue discount',()=>createGrant(inactive,uuid(34)),'OWNER_REQUIRED');
+ await expectDenied('nonowner cannot revoke grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[manager,grantId]),'OWNER_REQUIRED');
+ await expectDenied('team grant cannot target inactive organization',()=>createGrant(owner,uuid(35),'team',null,closedOrg),'INVALID_TEAM');
+ await expectDenied('invalid percentage cannot be issued',()=>createGrant(owner,uuid(36),'user',learner,null,81),'INVALID_GRANT');
 
  assert.equal((await createGrant(owner,teamGrantId,'team',null,org)).rows[0].id,teamGrantId);
  pass('active-organization team grant is accepted');
@@ -113,21 +117,21 @@ try{
  await query('select public.p0_discount_grant_revoke($1,$2)',[owner,grantId]);
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events where grant_id=$1',[grantId])).rows[0].n,2);
  pass('revocation is atomic and idempotent without repeat audit');
- await expectDenied('revoked ID cannot silently be reactivated',()=>createGrant(owner,grantId));
- await expectDenied('outsider cannot revoke someone else\'s grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[outsider,teamGrantId]));
+ await expectDenied('revoked ID cannot silently be reactivated',()=>createGrant(owner,grantId),'IDEMPOTENCY_PAYLOAD_CONFLICT_OR_REVOKED');
+ await expectDenied('outsider cannot revoke someone else\'s grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[outsider,teamGrantId]),'OWNER_REQUIRED');
 
  await query('insert into public.support_tickets(user_id) values ($1)',[learner]);
  assert.equal((await query('select plan_at_creation from public.support_tickets order by id desc limit 1')).rows[0].plan_at_creation,'starter');
  await query('update public.profiles set plan_name=$1 where id=$2',['pro',learner]);
  assert.equal((await query('select plan_at_creation from public.support_tickets order by id desc limit 1')).rows[0].plan_at_creation,'starter');
  pass('ticket plan snapshot remains the creation-time plan after upgrade');
- await expectDenied('ticket plan history cannot be overwritten',()=>query('update public.support_tickets set plan_at_creation=$1',['pro']));
- await expectDenied('ticket author cannot be overwritten',()=>query('update public.support_tickets set user_id=$1',[outsider]));
+ await expectDenied('ticket plan history cannot be overwritten',()=>query('update public.support_tickets set plan_at_creation=$1',['pro']),'TICKET_HISTORY_IMMUTABLE');
+ await expectDenied('ticket author cannot be overwritten',()=>query('update public.support_tickets set user_id=$1',[outsider]),'TICKET_HISTORY_IMMUTABLE');
 
- await expectDenied('company learner cannot self-reassign',()=>assign(learner,learner,org));
- await expectDenied('company owner cannot self-reassign',()=>assign(owner,owner,org));
- await expectDenied('nonmanager cannot reassign colleagues',()=>assign(learner,owner,org));
- await expectDenied('cross-company manager is blocked',()=>assign(manager,outsider,closedOrg));
+ await expectDenied('company learner cannot self-reassign',()=>assign(learner,learner,org),'COMPANY_POSITION_MANAGER_REQUIRED');
+ await expectDenied('company owner cannot self-reassign',()=>assign(owner,owner,org),'COMPANY_POSITION_MANAGER_REQUIRED');
+ await expectDenied('nonmanager cannot reassign colleagues',()=>assign(learner,owner,org),'COMPANY_POSITION_MANAGER_REQUIRED');
+ await expectDenied('cross-company manager is blocked',()=>assign(manager,outsider,closedOrg),'COMPANY_POSITION_MANAGER_REQUIRED');
  await assign(manager,learner,org);
  assert.equal((await query('select learning_position_key from public.organization_memberships where organization_id=$1 and user_id=$2',[org,learner])).rows[0].learning_position_key,'account_manager');
  pass('authorized manager assigns colleague with explicit org authorization');
@@ -136,11 +140,11 @@ try{
  pass('personal position selection remains self-service outside organization');
 
  await db.exec('reset role;set role authenticated');
- await expectDenied('authenticated cannot list private grants',()=>query('select * from public.p0_discount_grants'));
- await expectDenied('authenticated cannot issue private grants',()=>createGrant(owner,uuid(40)));
- await expectDenied('authenticated cannot call position assignment',()=>assign(manager,learner,org));
+ await expectDenied('authenticated cannot list private grants',()=>query('select * from public.p0_discount_grants'),'permission denied');
+ await expectDenied('authenticated cannot issue private grants',()=>createGrant(owner,uuid(40)),'permission denied');
+ await expectDenied('authenticated cannot call position assignment',()=>assign(manager,learner,org),'permission denied');
  await db.exec('reset role;set role anon');
- await expectDenied('anonymous cannot call assignment',()=>assign(manager,learner,org));
+ await expectDenied('anonymous cannot call assignment',()=>assign(manager,learner,org),'permission denied');
  await db.exec('reset role');
 
  console.log(JSON.stringify({suite:'garciloga-p0-sql-disposable-v1',checks,pass:checks,fail:0,environment:'in-memory-PGlite',remoteWrites:0}));
