@@ -150,6 +150,12 @@ export function analyzeSources(sources) {
     }
   }
   const hotspots = [], sameValueCandidates = [];
+  // Auditors need the exact source location and declared value; file names
+  // alone are insufficient to review cascade-sensitive legacy rules.
+  // This is read-only evidence, NEVER an instruction to remove CSS.
+  const sourceLocations=(group)=>group.slice(0,16).map(item=>({
+    filename:item.filename,line:item.line,value:item.value,important:item.important
+  }));
   for (const group of groups.values()) {
     const files = [...new Set(group.map((item) => item.filename))];
     const values = [...new Set(group.map((item) => item.value))];
@@ -163,7 +169,8 @@ export function analyzeSources(sources) {
         selector:group[0].selector,property:group[0].property,
         context:group[0].context,nestingPath:group[0].nestingPath,
         value:values[0],files,occurrences:group.length,
-        important:group[0].important
+        important:group[0].important,
+        locations:sourceLocations(group),locationsTruncated:group.length>16
       });
       continue;
     }
@@ -173,7 +180,8 @@ export function analyzeSources(sources) {
       context: group[0].context, nestingPath: group[0].nestingPath,
       files, values: values.length,
       occurrences: group.length,
-      important: group.some((item) => item.important)
+      important: group.some((item) => item.important),
+      locations:sourceLocations(group),locationsTruncated:group.length>16
     });
   }
   hotspots.sort((a,b) => b.files.length - a.files.length ||
