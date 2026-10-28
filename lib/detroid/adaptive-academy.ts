@@ -1,4 +1,5 @@
 import {COMPETENCIES} from '../competency-matrix.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 import type {
   AuthorizedLearningCatalog, LearningRecommendation, LearningRecommendationScope,
 } from './learning-recommendations.ts';
@@ -77,7 +78,8 @@ const iso = (value: unknown): value is string =>
   !value.startsWith('0000') && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().slice(0,19) === value.slice(0,19);
 const current = (value: unknown, now: Date) => iso(value) &&
-  Date.parse(value) <= now.getTime() && now.getTime()-Date.parse(value) <= 120000;
+  !utcAfter(value,now.toISOString()) &&
+  !utcBefore(value,new Date(now.getTime()-120000).toISOString());
 const sameSubject = (scope: LearningRecommendationScope, user: string, org: string | null) =>
   user === scope.subjectUserId && org === scope.organizationId;
 const STATES = new Set<AdaptiveActivityEvent['state']>([
@@ -150,8 +152,8 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     if (!ID.test(event.activityId) || !Number.isSafeInteger(event.publishedVersion) ||
       event.publishedVersion < 1 || !Number.isSafeInteger(event.revision) ||
       event.revision < 1 || !iso(event.changedAt) ||
-      (Date.parse(event.changedAt)>now.getTime() ||
-       Date.parse(event.changedAt)>Date.parse(history.checkedAt)) ||
+      (utcAfter(event.changedAt,now.toISOString()) ||
+       utcAfter(event.changedAt,history.checkedAt)) ||
       !STATES.has(event.state) || typeof event.canRevise !== 'boolean') throw Error('INVALID_ACADEMIC_HISTORY');
     const perActivity = revisions.get(event.activityId) ?? new Map<number,AdaptiveActivityEvent>();
     const prior = perActivity.get(event.revision);
@@ -164,7 +166,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
   for (const [activityId,perActivity] of revisions) {
     const ordered = [...perActivity.values()].sort((a,b)=>a.revision-b.revision);
     for (let i=1;i<ordered.length;i++) {
-      if (Date.parse(ordered[i].changedAt)<Date.parse(ordered[i-1].changedAt))
+      if (utcBefore(ordered[i].changedAt,ordered[i-1].changedAt))
         throw Error('INCONSISTENT_ACADEMIC_CHRONOLOGY');
     }
     latest.set(activityId,ordered[ordered.length-1]);
@@ -220,8 +222,8 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       item.access.canView && item.access.canStart && item.access.entitlementActive &&
       (item.kind === 'course' ? item.access.enrollment === 'eligible' :
         item.access.enrollment === 'not_required') &&
-      (item.availableFrom === null || iso(item.availableFrom) && Date.parse(item.availableFrom) <= now.getTime()) &&
-      (item.availableUntil === null || iso(item.availableUntil) && Date.parse(item.availableUntil) > now.getTime()) &&
+      (item.availableFrom === null || iso(item.availableFrom) && !utcAfter(item.availableFrom,now.toISOString())) &&
+      (item.availableUntil === null || iso(item.availableUntil) && utcAfter(item.availableUntil,now.toISOString())) &&
       item.prerequisiteIds.every(id=>catalogById.has(id) && completed.has(id));
     if (!eligible) continue; // Fail shut on newly withdrawn permission or publication.
     authorizedRecommendations++;
