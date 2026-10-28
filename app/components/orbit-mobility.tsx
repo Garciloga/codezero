@@ -34,13 +34,23 @@ export default function OrbitMobility({data,cells,destinations}:{
   {shown===null?<p role="status">Sin datos disponibles para comparar objetivos y evidencia.</p>:!shown.targets.length?<p role="status">Sin objetivos disponibles para esta selección y los filtros actuales.</p>:<>
    <p role="status" aria-live="polite">Comparación: {heading}. {shown.met} de {shown.targets.length} objetivos observados alcanzados · {shown.gaps} brechas observadas · {shown.unknown} sin evidencia suficiente.</p>
    <p className={styles.muted}>Solo se comparan las competencias incluidas en el filtro personal actual. La evidencia insuficiente nunca cuenta como brecha ni como nivel cero.</p>
-   <div className={styles.scroll} tabIndex={0} role="region" aria-label={'Brechas personales para '+heading}>
+   <div className={styles.mobilityTableScroll} tabIndex={0} role="region" aria-label={'Brechas personales para '+heading+': tabla'}>
     <table>
      <caption>Competencias y objetivos · {heading}</caption>
      <thead><tr><th scope="col">Competencia</th><th scope="col">Nivel observado</th><th scope="col">Objetivo</th><th scope="col">Brecha</th></tr></thead>
      <tbody>{shown.targets.map(c=><tr key={c.key}><th scope="row">{c.name}</th><td>{c.level===null?'Sin evidencia suficiente':c.level+'/4'}</td><td>{c.expected}/4</td><td>{c.gap===null?'No evaluable':c.gap===0?'Objetivo alcanzado':c.gap+' niveles por desarrollar'}</td></tr>)}</tbody>
     </table>
    </div>
+   <ul className={styles.mobilityCards} aria-label={'Brechas personales para '+heading+': tarjetas'}>
+    {shown.targets.map(c=><li key={c.key} className={styles.mobilityCard}>
+     <h3>{c.name}</h3>
+     <dl>
+      <div><dt>Nivel observado</dt><dd>{c.level===null?'Sin evidencia suficiente':c.level+'/4'}</dd></div>
+      <div><dt>Objetivo</dt><dd>{c.expected}/4</dd></div>
+      <div><dt>Brecha</dt><dd>{c.gap===null?'No evaluable':c.gap===0?'Objetivo alcanzado':c.gap+' niveles por desarrollar'}</dd></div>
+     </dl>
+    </li>)}
+   </ul>
   </>}
   <p className={styles.muted}>La comparación exploratoria permanece solo en esta pantalla; el informe personal exportado conserva los objetivos del perfil asignado.</p>
   <div className={styles.actions}>
