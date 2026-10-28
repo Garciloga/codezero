@@ -157,3 +157,19 @@ El runner de concurrencia independiente ahora se niega a utilizar **cualquier ba
 - Suite `tests/detroid-dba-disposable-runner-contract.test.mjs` exige específicamente montaje SQL limitado y rechaza el montaje completo de la raíz.
 - **Ejecución real Node v22.16.0, versión actual idéntica a GitHub:** 2 PASS, 0 FAIL; `bash -n` PASS. Huellas FNV1a: shell `e77ef7f2` (2204 caracteres), pruebas `33b8b889` (1175 caracteres).
 - La instancia PostgreSQL en Docker **no fue arrancada** porque el runtime no tiene Docker ni PGlite. Sin cambios en QA ni producción.
+
+## Incidencia Windows CRLF en PGlite — fallo real de usuario, corrección 28/10
+- Fallo reproducible en PowerShell: `tests/detroid-dba-existing-qa-upgrade.test.mjs`, huella PGlite `c94e3f62e9f0b814f700ab64d826817d` versus huella esperada de QA `4f2611ad6bd3459f304ed001f7e0c3e3`. Varios tests de rechazo de drift también fallaban porque el mismo supuesto de huella base era incorrecto para Windows.
+- **Causa confirmada con SELECT real en Supabase QA:** `md5(replace(prosrc,chr(10),chr(13)||chr(10)))='c94e3f62e9f0b814f700ab64d826817d'`. Es exactamente la huella observada por el usuario, producto de los finales de línea CRLF del checkout en Windows, no una transformación distinta de la lógica PL/pgSQL.
+- **Corrección:** `tests/detroid-dba-existing-qa-upgrade.test.mjs` normaliza únicamente los tres archivos SQL de fixture, upgrade y rollback a LF en memoria antes de `db.exec`. Los *guards* estrictos de huella SHA/MD5 de las migraciones remotas siguen intactos.
+- **Regresión:** `tests/detroid-dba-windows-line-endings.test.mjs` comprueba ambas huellas conocidas y verifica que la suite cargue las tres piezas mediante `loadSqlFixture`. Integrado al gate `--contracts-only`.
+- **Segundo problema de Windows anticipado:** el harness multiconexión ya no necesita un script `psql` intermedio POSIX. En modo Docker utiliza `docker exec -i ... psql` desde Node y pasa el SQL como `/detroid-migrations/...sql`. En Git Bash se convierte el directorio host con `cygpath -m` y se evita MSYS path rewriting con `MSYS_NO_PATHCONV=1`. El montaje sigue restringido a `supabase/migrations`, solo lectura, `--network none`, sin puertos. El harness rechaza nombres de contenedor ajenos a `detroid-dba-test-<pid>`.
+- **Validación de código realizada aquí:** se comprobaron los predicados de contrato de Docker mediante evaluador JavaScript y se verificó que el harness nuevo compila sintácticamente. **No afirmar PASS de PGlite ni de Docker PostgreSQL en este runtime**; se requiere reejecutar las pruebas reales en PowerShell desde la rama actualizada.
+- **Comandos PowerShell para usuario:**
+```powershell
+cd "$HOME\OneDrive\Desktop\garciloga-qa-local\codezero"
+git pull --ff-only
+node .\scripts\detroid-dba-gate.mjs --contracts-only
+& "$env:ProgramFiles\Git\bin\bash.exe" ./scripts/detroid-dba-disposable-postgres.sh
+```
+- Mantener PR #276 en DRAFT; sin merge, sin migraciones QA ni producción.
