@@ -32,6 +32,23 @@ test('resolution covers TS, JSX, CSS, JSON, index and bundler JS-to-TS conventio
  assert.ok(importCandidates(file,'./components').includes('app/components/detroid/experience/components/index.tsx'));
  assert.deepEqual(importCandidates(file,'../../../../../outside'),[],'never inspect paths outside repository');
 });
+test('CSS @import dependencies are checked without parsing examples in comments or external URLs',()=>{
+ const stylesheet=[
+  '/* @import "./old.css"; */',
+  '@import "./tokens.css";',
+  '@import url(\'../mobile-viewport.css\');',
+  '@import url("../shared/responsive.css") screen and (max-width:700px);',
+  '@import "https://fonts.example.invalid/fonts.css";',
+ ].join('\n');
+ assert.deepEqual(relativeImports(stylesheet,'app/orbit-x-design-system.css'),[
+  '../mobile-viewport.css','../shared/responsive.css','./tokens.css'
+ ]);
+ const files=new Set(['app/tokens.css','mobile-viewport.css']);
+ assert.deepEqual(missingRelativeImports(stylesheet,'app/orbit-x-design-system.css',files),[
+  {file:'app/orbit-x-design-system.css',specifier:'../shared/responsive.css'}
+ ]);
+});
+
 test('missing relative imports are actionable and do not claim the repository was built',()=>{
  const file='app/components/detroid/experience/decision-tree.tsx';
  const source="import {a} from './tree-zoom';\nimport styles from './decision-tree.module.css';\nimport {b} from './missing';";
