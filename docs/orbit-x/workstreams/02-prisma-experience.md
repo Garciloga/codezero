@@ -59,3 +59,35 @@ El cambio no implica ajuste de \`main\`, PR #262, rama maestra de #284, tablas, 
 ### Avance del Frente 2 (indicador aislado)
 
 **32% (+14 puntos porcentuales frente al 18% anterior).** Es una estimación del desarrollo de este frente, no la métrica maestra ni aceptación de producción. Falta refinar indicadores espaciales y de riesgo, probar la interacción integrada, mejorar los escenarios vacíos/error y certificar comportamiento responsive/teclado con sesiones autorizadas.
+
+
+## Tercera entrega: foco causal y lectura del riesgo narrativo
+
+Fecha: 2026-10-28. Rama `feat/orbit-x-f2-prisma-experience`. Sin alteraciones a la rama principal del PR #284.
+
+### Cambios funcionales
+
+- `causal-visual.ts`: proyección exclusivamente visual de las conexiones `observed_cause` ya registradas en `TreeWindow`. Filtra índices fuera de ventana, secuencias inválidas y duplicados; nunca deriva enlaces de métricas, alternativas o escenarios.
+- `decision-tree.tsx`: selector de relaciones causales con tres modos (`all`, `focused`, `hidden`). La línea de ruta `path` permanece siempre visible; el modo enfocado representa sólo conexiones registradas incidentes en la selección. Se muestra conteo visible/registrado y se destaca la relación con el nodo elegido.
+- Opciones conocidas: la pintura del árbol ahora requiere que el último nodo coincida con `journey.current`, tenga estado `current`, no posea decisión registrada y el intento no esté terminado. La lista sólo clona `id` y `label`, nunca transiciones, cambios de métricas ni futuro oculto.
+- `risk-indicator.ts` y `decision-inspector.tsx`: se añade clasificación **direccional**, no de severidad: aumento, disminución, sin variación o ausencia de datos sobre el saldo ficticio `risk` ya autorizado. Se muestran antes/después/variación mediante `dl/dt/dd`; ninguna puntuación de éxito, riesgo real o competencia nueva.
+- CSS Modules encapsulados e instrucciones/etiquetas en ES/EN/PT/FR. No se introducen dependencias nuevas ni se modifica navegación global.
+
+### Pruebas ejecutadas y evidencia
+
+- `causal-visual.test.mjs`: **8 PASS**; `risk-indicator.test.mjs`: **5 PASS** en Node 22.16 con type stripping.
+- Repetición de regresiones de cámara (`tree-zoom.test.mjs`, 10) y minimapa (`minimap-viewport.test.mjs`, 9): **32 PASS / 0 FAIL** combinados en carpeta local de utilidades exactas.
+- TypeScript 5.8.3 aislado de las cuatro utilidades: **PASS** con interfaces de tipos mínimas para imports de tipo. No acredita el typecheck de todo el repositorio.
+- Comparación de los hashes Git de los cuatro archivos nuevos con blobs GitHub: **coincidencia exacta**.
+- **18/18 verificaciones estáticas** sobre los TSX, CSS Modules, copys y helpers realmente publicados en GitHub. No equivalen a pruebas de hidratación ni de interacción React.
+- **Pendientes:** pruebas ReactDOM integradas, build de Next, comportamiento real de puntero/teclado, pantallas móviles y Android, políticas RLS remotas; se evita consumir GitHub Actions innecesariamente.
+
+### Bloqueos y decisiones de arquitectura
+
+- No se ha recibido una fuente autoritativa de competencias por decisión: el inspector conserva su mensaje de ausencia y no convierte las métricas ficticias en certificación.
+- La línea causal significa *efecto observado dentro del intento simulado*, no causalidad causal inferida de resultados profesionales reales.
+- El PR maestro avanzó independientemente. Reconciliar diferencias antes de cualquier integración. DRAFT; sin merge, deploy, cambios en Stripe, Supabase, datos productivos o APK.
+
+### Avance exclusivo del Frente 2
+
+**44% (+12 puntos porcentuales desde el 32% anterior).** Estimación funcional interna, no indicador maestro ni certificación. Siguientes actividades: prueba DOM y de dispositivos, estados vacíos/error, interacción responsive y reconciliación con la rama maestra.
