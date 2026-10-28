@@ -109,3 +109,21 @@ test("F3: the opened module menu is bounded by the visual viewport when IME appe
  assert.match(viewport,/\[data-mobile-keyboard="true"\] \.vivo-shell \.vivo-mobile-navigation\[open\]>nav\{max-height:max\(112px,min\(68dvh/);
  assert.match(viewport,/var\(--gx-visible-height,100dvh\) - 116px/);
 });
+
+test("F3: rapid Android Back gestures are coalesced while the trusted page is evaluated",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const block=native.slice(native.indexOf("private fun navigateBack()"),native.indexOf("@Deprecated(\"Usado para Android 12"));
+ assert.match(native,/private var backDecisionPending = false/);
+ assert.match(block,/if \(backDecisionPending\) return/);
+ assert.match(block,/backDecisionPending = true/);
+ assert.match(block,/browser\.evaluateJavascript\(closeMenu\) \{ result ->\s*backDecisionPending = false/);
+ assert.match(block,/if \(browser\.url != currentUrl\) return@evaluateJavascript/);
+ assert.doesNotMatch(native,/addJavascriptInterface\s*\(/);
+});
+
+test("F3: dock labels remain bounded to two lines with full accessible names",()=>{
+ const css=source("app/f6-mobile-shell-20261022.css");
+ const tabs=source("app/components/mobile-tabs.tsx");
+ assert.match(css,/max-height:2\.5em;\s*overflow:hidden;/);
+ assert.match(tabs,/aria-label=\{item\.label\} title=\{item\.label\}/);
+});
