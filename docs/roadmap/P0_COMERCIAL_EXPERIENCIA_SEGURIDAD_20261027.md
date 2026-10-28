@@ -268,3 +268,12 @@ Las restricciones P0 siguen siendo **sandbox-only** hasta reconciliar las RPC y 
 - Ambas suites incluidas en los controles manuales y de readiness, sin usar GitHub Actions.
 
 **Evidencia:** `node --test tests/p0-*.test.mjs` en copia parcial: **53/53 PASS**; no constituye revisión SQL, compilación completa, integración Stripe ni E2E. Mantener **0/5 P0 certificados**. Ningún cambio en producción, Stripe Live, migraciones remotas ni Prisma/Detroid PR #262.
+
+
+## Continuación · seguridad Stripe y confiabilidad de QA offline
+
+- `buildUpgradePreviewIntent` valida prefijos concretos de Stripe: `sub_` para suscripción, `si_` para elemento y `price_` para precio; antes una regex genérica admitía referencias de tipo incorrecto. Se agregó una regresión con seis ejemplos adversarios sin iniciar ningún cobro.
+- `parseDiscountAuthoringInput` y `selectCheckoutDiscount` usan un validador horario RFC3339 compartido: no aceptan fechas sin offset, overflow de horas ni fechas imposibles; conservan compatibilidad con microsegundos PostgreSQL.
+- `scripts/p0-manual-qa.mjs` usa el nuevo contrato `manualGateStatus`: todas las pruebas offline PASS no pueden producir exit 0 mientras falten certificaciones externas. Un SQL DRAFT presente pero inseguro es FAIL. Cuatro tests unitarios nuevos de política más cuatro de calendario y uno de IDs Stripe.
+- **Evidencia ejecutada en espejo parcial:** 64/64 Node PASS, sintaxis Node verificada, verificador offline exit 2 (BLOCKED) como se esperaba. Este resultado no reemplaza el checkout completo, typecheck Next.js, PostgreSQL, Stripe Test, E2E ni la certificación de CI para el SHA.
+- Mantener **PR #274 DRAFT, 0/5 P0 certificados**. Sin fusiones, despliegues, Stripe Live, migraciones Supabase remotas o cambios al PR #262.
