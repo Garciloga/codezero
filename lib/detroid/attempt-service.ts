@@ -34,12 +34,24 @@ export interface Dependencies {
  readEvidence?(actor:Actor,attempt:Attempt):Promise<AcademicEvidenceReceipt|null>;
 }
 export function attemptService(deps:Dependencies){
- const active=(actor:Actor)=>{if(!actor?.id||!actor.active)throw Error('FORBIDDEN');};
+ const active=(actor:Actor)=>{if(typeof actor?.id!=='string'||!actor.id||actor.active!==true)throw Error('FORBIDDEN');};
  async function load(actor:Actor,id:string){
-  active(actor);const attempt=await deps.repository.read(id);if(!attempt)throw Error('NOT_FOUND');
-  const access=await deps.access(actor,attempt);if(!access.read)throw Error('NOT_FOUND');
+  active(actor);
+  const actorId=actor.id;
+  const attempt=await deps.repository.read(id);if(!attempt)throw Error('NOT_FOUND');
+  const firstAccess=await deps.access(actor,attempt);
+  if(firstAccess?.read!==true)throw Error('NOT_FOUND');
+  active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
+  const fingerprint=comparisonSnapshot(attempt);
   const scenario=await deps.scenario(attempt.scenarioId,attempt.scenarioVersion);
   if(!scenario||scenario.id!==attempt.scenarioId||scenario.version!==attempt.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+  // Scenario lookup may await a remote registry while membership is revoked.
+  // Revalidate live read rights after that await, not only before it.
+  active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
+  const access=await deps.access(actor,attempt);
+  if(access?.read!==true)throw Error('NOT_FOUND');
+  active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
+  if(comparisonSnapshot(attempt)!==fingerprint)throw Error('REVISION_CONFLICT');
   return {attempt,access,scenario};
  }
  const view=(attempt:Attempt,scenario:Scenario)=>({id:attempt.id,company:attempt.company,organizationId:attempt.organizationId,revision:attempt.revision,...learnerView(scenario,attempt.commands)});
@@ -48,10 +60,17 @@ export function attemptService(deps:Dependencies){
    active(actor);
    if(!/^[a-zA-Z0-9_-]{1,100}$/.test(input.id))throw Error('INVALID_ID');
    const attempt:Attempt={id:input.id,ownerId:actor.id,organizationId:input.organizationId,scenarioId:input.scenarioId,scenarioVersion:input.scenarioVersion,company:companyName(input.company),revision:0,commands:[]};
-   const access=await deps.access(actor,attempt);if(!access.read||!access.decide||!access.configure)throw Error('FORBIDDEN');
+   const access=await deps.access(actor,attempt);
+   if(access?.read!==true||access.decide!==true||access.configure!==true)throw Error('FORBIDDEN');
+   active(actor);if(actor.id!==attempt.ownerId)throw Error('FORBIDDEN');
    const scenario=await deps.scenario(input.scenarioId,input.scenarioVersion);
    if(!scenario||scenario.id!==input.scenarioId||scenario.version!==input.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
    validateScenario(scenario);
+   // Avoid INSERT after async scenario resolution with stale actor permissions.
+   active(actor);if(actor.id!==attempt.ownerId)throw Error('FORBIDDEN');
+   const finalAccess=await deps.access(actor,attempt);
+   if(finalAccess?.read!==true||finalAccess.decide!==true||finalAccess.configure!==true)throw Error('FORBIDDEN');
+   active(actor);if(actor.id!==attempt.ownerId)throw Error('FORBIDDEN');
    if(!await deps.repository.insert(attempt))throw Error('ATTEMPT_EXISTS');
    return view(attempt,scenario);
   },
