@@ -8,6 +8,29 @@ import {spawnSync} from 'node:child_process';
 const buildScript=readFileSync(new URL('../scripts/build-orbit-android.sh',import.meta.url),'utf8');
 const gradlew=readFileSync(new URL('../mobile/android/gradlew',import.meta.url),'utf8');
 
+// Small synthetic ZIP: not an Android APK. This only exercises archive and
+// package-name gates with a separately mocked, SDK-scoped aapt executable.
+const ZIP_FIXTURE='UEsDBBQAAAAAACC0XF1saxBhDgAAAA4AAAATAAAAQW5kcm9pZE1hbmlmZXN0LnhtbHN5bnRoZXRpYy1vbmx5UEsBAhQDFAAAAAAAILRcXWxrEGEOAAAADgAAABMAAAAAAAAAAAAAAIABAAAAAEFuZHJvaWRNYW5pZmVzdC54bWxQSwUGAAAAAAEAAQBBAAAAPwAAAAAA';
+function fakeAapt(sdk,packageName='com.garciloga.android.review'){
+ const bin=join(sdk,'build-tools','36.0.0');mkdirSync(bin,{recursive:true});
+ writeFileSync(join(bin,'aapt'),
+   "#!/bin/sh\\ncat <<'EOF'\\npackage: name='"+packageName+"' versionCode='11' versionName='1.3.0-review-orbit-f3'\\nEOF\\n",
+   {mode:0o755});
+}
+function fakeGradle(root,apkContent){
+ const bin=join(root,'bin');mkdirSync(bin,{recursive:true});
+ const args=join(root,'actual-args');
+ const fixture=join(root,'fixture.apk');writeFileSync(fixture,apkContent);
+ writeFileSync(join(bin,'gradle'),
+  '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "Gradle 8.13"; exit 0; fi\n'+
+  'printf "%s\\n" "$@" > "'+args+'"\n'+
+  'mkdir -p app/build/outputs/apk/debug\n'+
+  'cp "'+fixture+'" app/build/outputs/apk/debug/app-debug.apk\n',
+  {mode:0o755});
+ return {bin,args};
+}
+
+
 function scenario(callback) {
  const root=mkdtempSync(join(tmpdir(),'garciloga-f3-gradle-'));
  const scriptDir=join(root,'scripts'),android=join(root,'mobile','android');
@@ -76,15 +99,10 @@ test('F3 Gradle: a successful fake command without an APK is still BLOCKED',()=>
  });
 });
 
-test('F3 Gradle: only review/debug tasks are forwarded and a nonempty APK is required',()=>{
- scenario(({root,android,call})=>{
-  const bin=join(root,'bin');mkdirSync(bin);
-  const args=join(root,'actual-args');
-  writeFileSync(join(bin,'gradle'),
-    '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "Gradle 8.13"; exit 0; fi\n'+
-    'printf "%s\\n" "$@" > "'+args+'"\n'+
-    'mkdir -p app/build/outputs/apk/debug\nprintf "synthetic-not-a-real-apk" > app/build/outputs/apk/debug/app-debug.apk\n',
-    {mode:0o755});
+test('F3 Gradle: valid synthetic archive with expected mocked QA package passes gates',()=>{
+ scenario(({root,android,sdk,call})=>{
+  fakeAapt(sdk);
+  const {bin,args}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
   const result=call({PATH:bin+':'+process.env.PATH});
   assert.equal(result.status,0,result.stderr);
   const received=readFileSync(args,'utf8');
@@ -97,6 +115,37 @@ test('F3 Gradle: only review/debug tasks are forwarded and a nonempty APK is req
  });
 });
 
+test('F3 Gradle: a nonempty but invalid APK archive is BLOCKED',()=>{
+ scenario(({root,sdk,call})=>{
+  fakeAapt(sdk);
+  const {bin}=fakeGradle(root,Buffer.from('not-a-zip'));
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/not a readable ZIP archive/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: a valid ZIP with the wrong mocked package is BLOCKED',()=>{
+ scenario(({root,sdk,call})=>{
+  fakeAapt(sdk,'com.example.unrelated');
+  const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/APK does not declare the isolated/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: no SDK aapt is BLOCKED even if a ZIP exists',()=>{
+ scenario(({root,call})=>{
+  const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/build-tools\/aapt is required/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
 
 test('F3 Gradle: a nonempty Android path without API 36 is BLOCKED',()=>{
  scenario(({root,call})=>{
