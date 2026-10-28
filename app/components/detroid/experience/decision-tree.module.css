@@ -13,7 +13,7 @@
 .toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
 .root button{font:inherit;min-height:44px;max-width:100%;white-space:normal;border-radius:.65rem;cursor:pointer}
 .toolbar button,.textPagination button{padding:.6rem .8rem;color:var(--tree-ink);background:var(--tree-paper);border:1px solid var(--tree-border)}
-.toolbar button:hover:not(:disabled),.textPagination button:hover:not(:disabled),.causeButton:hover{background:var(--tree-tint);border-color:var(--tree-accent)}
+.toolbar button:hover:not(:disabled),.textPagination button:hover:not(:disabled){background:var(--tree-tint);border-color:var(--tree-accent)}
 .root button:disabled{opacity:.5;cursor:not-allowed}
 .root :focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
 .toolbar output{min-width:3.4rem;text-align:center;font-variant-numeric:tabular-nums}
@@ -45,11 +45,6 @@
 .choice{font-size:.78rem;line-height:1.2;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .node[data-active="true"]{border-color:var(--tree-accent);box-shadow:inset 0 0 0 1px var(--tree-accent),0 8px 20px rgba(0,0,0,.12)}
 .node[data-current="true"] .ordinal{color:var(--tree-accent)}
-.details{border:1px solid var(--tree-border);border-top:3px solid var(--tree-accent);border-radius:16px;background:var(--tree-paper);padding:.75rem clamp(.75rem,2vw,1.25rem);margin-top:0;min-width:0;max-height:640px;overflow:auto;scrollbar-width:thin}
-.details h3,.details h4{margin:.5rem 0;font-size:1rem}
-.details p,.details li{line-height:1.55}
-.details ul{padding-inline-start:1.4rem}
-.causeButton{background:var(--tree-paper);color:var(--tree-accent);border:1px solid var(--tree-border);padding:.35rem .65rem;text-decoration:underline}
 .textAlternative{margin-top:1rem;border-top:1px solid var(--tree-border);padding-top:.6rem}
 .textAlternative summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
 .textAlternative li{line-height:1.55;margin:.8rem 0;padding-left:.35rem}
@@ -70,7 +65,7 @@
 .stageContent{display:grid;gap:8px;min-width:0;line-height:1.5;overflow-wrap:anywhere}
 .stageContent small{color:var(--tree-muted)}
 .stageContent>span{font-size:.85rem}
-@media(max-width:1100px){.canvasLayout{grid-template-columns:minmax(0,1fr)}.details{max-height:none}}
+@media(max-width:1100px){.canvasLayout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.root{padding:.75rem}.toolbar button{flex:1 1 42%;min-width:0}.toolbar output{flex:0 0 auto}.viewport{height:360px}}
 @media(prefers-reduced-motion:reduce){.root *,.root *::before,.root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 

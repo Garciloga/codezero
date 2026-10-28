@@ -29,3 +29,7 @@ Con las mismas variables de entorno, `node docs/orbit-x/qa/bi-qa.cjs` repite las
 ## Panel de Equipos
 
 `node docs/orbit-x/qa/team-hub-qa.cjs`, con las mismas variables de entorno, comprueba el panel de Equipos, el acceso móvil, el progreso propio, los controles existentes y su renovación al cambiar empresa/opciones. Los lectores de organización y tarjetas, el guard de sesión y fetch están sustituidos: ninguna activación de prueba llega al endpoint remoto. Incluye una respuesta tardía del contexto anterior y la revocación de opciones. Los resultados se guardan en `team-hub-qa.json`. No acredita el comportamiento nativo, RLS ni la APK.
+
+## Inspector contextual Prisma
+
+`node docs/orbit-x/qa/inspector-qa.cjs`, con las mismas variables, renderiza el inspector real y comprueba selección, navegación causal y limpieza al retirar la proyección. Usa DTO de recorrido sintéticos ya autorizados; no carga escenarios ni invoca servicios. Registra `inspector-qa.json`. Las métricas antes/después, la comparación visual por indicador y los efectos son ficticios de QA. No acredita sesiones, RLS, hidratación Next, layout nativo ni Android. La asociación canónica por decisión permanece sin fuente en el contrato actual y no se inventa.

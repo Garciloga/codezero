@@ -6,6 +6,7 @@ import {redactCompetencyView} from './competency-public';
 import {publicExperienceView} from './public-experience';
 import {publicEnterpriseView} from './enterprise-public';
 import {publicMetricNames} from './metric-names-public';
+import {observedMetricRows} from './decision-inspector-model';
 import {publicComparisonView} from './public-comparison';
 import DetroidExperienceCenter from './experience-center';
 import DetroidDecisionTree from './decision-tree';
@@ -39,6 +40,7 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
   const safe = gateExperienceViews(lease, views);
   const publicCompetencies = redactCompetencyView(safe.competencies);
   const publicExperience = publicExperienceView(safe.experience);
+  const treeNames=publicExperience.kind==='ready'?publicMetricNames(observedMetricRows(publicExperience.journey),metricNames):undefined;
   const publicEnterprise = publicEnterpriseView(safe.enterprise);
   const publicComparison = publicComparisonView(safe.comparison);
   const publicNames = publicComparison.kind==='ready'
@@ -57,7 +59,7 @@ export default function DetroidExperienceSurface({lease,views,locale,metricNames
         view={publicExperience} locale={locale}/>
       {publicExperience.kind==='ready'&&
         <DetroidDecisionTree key={publicExperience.journey.id+':'+publicExperience.journey.revision}
-          journey={publicExperience.journey} locale={locale}/>}
+          journey={publicExperience.journey} locale={locale} stageTitle={publicExperience.stage?.title} metricNames={treeNames}/>}
       {lease.scope.comparisonPair&&publicComparison.kind!=='empty'&&
         <SavedAttemptComparison
           key={lease.scope.comparisonPair ?

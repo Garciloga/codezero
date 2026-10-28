@@ -6,6 +6,7 @@ import type {Locale} from '../../../../lib/localization/shared';
 import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-projection';
 import {copyForTree} from './tree-copy';
 import DecisionStages from './decision-stages';
+import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
 
 const STEP_X=248,NODE_WIDTH=194,NODE_HEIGHT=132,BOARD_HEIGHT=425;
@@ -13,7 +14,7 @@ const point=(slot:number)=>({x:24+slot*STEP_X,y:74+(slot%2)*136});
 
 /** Rendering-only: pass authorized Journey; clear or remount on access/revision changes.
  * Do not pass Scenario or unrevealed branches to the browser. */
-export default function DetroidDecisionTree({journey,locale}:{journey:Journey|null;locale:Locale}){
+export default function DetroidDecisionTree({journey,locale,stageTitle,metricNames}:{journey:Journey|null;locale:Locale;stageTitle?:string;metricNames?:Readonly<Record<string,string>>}){
  const t=copyForTree(locale), heading=useId(),detailId=useId(),markerId=useId();
  const viewport=useRef<HTMLDivElement>(null),nodeRefs=useRef(new Map<number,HTMLButtonElement>()),keyboardFocus=useRef(false);
  const [selectedIndex,setSelectedIndex]=useState(()=>Math.max(0,(journey?.nodes.length??1)-1));
@@ -31,7 +32,6 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
  const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
  const window=journey?projectTreeWindow(journey,selected):null;
- const currentNode=journey?.nodes[selected]??null;
  const width=48+(window?.nodes.length??0)*STEP_X,isCurrent=selected===total-1;
  const knownChoices=isCurrent&&!journey?.finished&&showChoices?journey?.choices??[]:[];
  const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
@@ -66,7 +66,14 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
   update();surface.addEventListener('scroll',update,{passive:true});const observer=new ResizeObserver(update);observer.observe(surface);
   return()=>{surface.removeEventListener('scroll',update);observer.disconnect();};
  },[zoom,total,window?.start,boardWidth,presentation]);
- function navigate(next:number,focus=false){keyboardFocus.current=focus;setSelectedIndex(clampTreeIndex(next,total));}
+ function navigate(next:number,focus=false){
+  const target=clampTreeIndex(next,total);
+  if(focus&&target===selected){
+   (presentation==='stages'?stageRefs.current:nodeRefs.current).get(target)?.focus({preventScroll:true});
+   keyboardFocus.current=false;return;
+  }
+  keyboardFocus.current=focus;setSelectedIndex(target);
+ }
  function handleKey(event:KeyboardEvent<HTMLButtonElement>,index:number){
   const next=event.key==='ArrowRight'?index+1:event.key==='ArrowLeft'?index-1:
    event.key==='Home'?0:event.key==='End'?total-1:null;
@@ -156,24 +163,8 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
     <div>{window.nodes.map(({index,node})=><button type="button" key={index+':'+node.id} aria-label={(index+1)+': '+node.title} aria-pressed={index===selected} onClick={()=>navigate(index,true)}><span>{index+1}</span></button>)}</div>
    </nav>
    </div>}
-   <section id={detailId} className={styles.details} aria-live="polite" aria-atomic="true">
-    <p className={styles.kicker}>{t.simulation}</p>
-    <h3>{t.selected}: {selected+1} · {currentNode?.title}</h3>
-    <p>{status(currentNode!.status)}</p>
-    {currentNode?.decision?<>
-     <p><strong>{currentNode.decision.label}</strong></p>
-     <p><strong>{t.reason}:</strong> {currentNode.decision.reason}</p>
-     <p>{t.confidence}: {currentNode.decision.confidence}% · {currentNode.decision.assistance==='guided'?t.guided:t.independent}</p>
-     <h4>{t.effects}</h4>
-     {currentNode.decision.effects.length?<ul>{currentNode.decision.effects.map(effect=>
-      <li key={effect.key}><span>{t.effectFrom} </span>
-       <button type="button" className={styles.causeButton} onClick={()=>focusCause(effect.causeSequence)}>{effect.causeSequence}</button>
-       <span>; {t.effectNow} {effect.observedSequence}: {formattedDelta(effect.delta)}</span>
-      </li>)}</ul>:<p>{t.noEffects}</p>}
-    </>:isCurrent&&!journey.finished?<>
-     <h4>{t.choices}</h4>{journey.choices.length?<ul>{journey.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{t.noChoices}</p>}
-    </>:null}
-   </section>
+   <DecisionInspector id={detailId} journey={journey} selected={selected} locale={locale}
+    stageTitle={stageTitle} metricNames={metricNames} onCause={focusCause}/>
    </div>
    <details className={styles.textAlternative}><summary>{t.showText}</summary>
     <p>{t.page}: {window.start+1}–{window.end} {t.of} {total}</p>

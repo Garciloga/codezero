@@ -1,0 +1,25 @@
+.root{border:1px solid var(--tree-border);border-top:3px solid var(--tree-accent);border-radius:16px;background:var(--tree-paper);color:var(--tree-ink);padding:.75rem clamp(.75rem,2vw,1.25rem);min-width:0;max-height:640px;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.root h3,.root h4{margin:.75rem 0;font-size:1rem}
+.root p,.root li{line-height:1.55}
+.root ul{padding-inline-start:1.4rem}
+.root button,.root a{color:var(--tree-accent);min-height:44px;display:inline-flex;align-items:center}
+.root button{font:inherit;background:var(--tree-paper);border:1px solid var(--tree-border);border-radius:.65rem;padding:.35rem .65rem;text-decoration:underline;cursor:pointer}
+.root button:hover{background:var(--tree-tint);border-color:var(--tree-accent)}
+.root :focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+.kicker{font-size:.76rem;font-weight:800;letter-spacing:.11em;color:var(--tree-accent)}
+.note{font-size:.82rem;color:var(--tree-muted)}
+.scroll{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.scroll table{width:100%;border-collapse:collapse;font-size:.8rem}
+.scroll th,.scroll td{padding:10px 8px;text-align:start;border-bottom:1px solid var(--tree-border);font-variant-numeric:tabular-nums}
+.scroll caption{text-align:start;padding-block:8px;font-weight:700}
+@media(max-width:1100px){.root{max-height:none}}
+
+.preview{margin-block:12px;border:1px solid var(--tree-border);border-radius:12px;padding:10px}
+.preview summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-weight:700}
+.previewItem{display:grid;gap:6px;padding-block:12px;border-bottom:1px solid var(--tree-border)}
+.previewItem small{font-variant-numeric:tabular-nums}
+.track{height:12px;position:relative;background:var(--tree-tint);border-radius:5px}
+.track i{position:absolute;height:100%;border-radius:5px;box-sizing:border-box}
+.track span{position:absolute;inset-block:0;left:50%;border-inline-start:1px solid var(--tree-muted)}
+.before{border:1px dashed var(--tree-accent);background:color-mix(in srgb,var(--tree-accent) 20%,var(--tree-paper))}
+.after{background:var(--tree-accent)}
