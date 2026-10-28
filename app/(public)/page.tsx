@@ -27,7 +27,7 @@ export default async function Home() {
       <span className="pill">GARCILOGA EN MÓVIL</span>
       <h2 id="downloads-title">Descarga nuestra aplicación</h2>
       <p>La versión Android oficial ya puede descargarse directamente. Accede a la plataforma desde la app o el navegador; Google Play y App Store aún no están disponibles.</p>
-      <Link className="btn secondary" href="/descargas">Ver opciones de descarga</Link>
+      <Link prefetch={false} className="btn secondary" href="/descargas">Ver opciones de descarga</Link>
     </section>
     <section className="public-section card visual-demo-entry" aria-labelledby="visual-demo-heading">
       <span className="pill">Demostración · Datos ficticios</span>
