@@ -733,5 +733,22 @@
   "Filtros no válidos para el informe personal.": "Filtros inválidos para o relatório pessoal.",
   "El informe personal no está disponible.": "O relatório pessoal não está disponível.",
   "Descargar informe personal CSV →": "Baixar relatório pessoal CSV →",
-  "Descargar informe personal Excel →": "Baixar relatório pessoal Excel →"
+  "Descargar informe personal Excel →": "Baixar relatório pessoal Excel →",
+  "Comparativa empresarial autorizada": "Comparação empresarial autorizada",
+  "Comparativa organizacional · dos periodos UTC": "Comparação organizacional · dois períodos UTC",
+  "Únicamente indicadores de toda la organización, sin equipos, cohortes ni personas. La variación se muestra solo cuando la fuente considera comparables ambos periodos.": "Somente indicadores de toda a organização, sem equipes, coortes ou pessoas. A variação aparece apenas quando a fonte considera os dois períodos comparáveis.",
+  "Ventana anterior:": "Janela anterior:",
+  "Ventana actual:": "Janela atual:",
+  "Unidad": "Unidade",
+  "Periodo anterior": "Período anterior",
+  "Periodo actual": "Período atual",
+  "Variación": "Variação",
+  "Estado": "Estado",
+  "«Sin datos» no equivale a cero. Las fotografías de personas no se acumulan entre días y estas cifras no acreditan competencias profesionales.": "«Sem dados» não equivale a zero. Retratos diários de pessoas não devem ser somados entre dias, e estes números não certificam competências profissionais.",
+  "Comparable": "Comparável",
+  "Sin datos actuales": "Sem dados atuais",
+  "Sin datos anteriores": "Sem dados anteriores",
+  "Corte actual desactualizado": "Corte atual desatualizado",
+  "Corte anterior desactualizado": "Corte anterior desatualizado",
+  "Base anterior igual a cero": "Base anterior igual a zero"
 }
