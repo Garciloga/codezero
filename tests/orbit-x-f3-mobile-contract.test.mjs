@@ -127,3 +127,19 @@ test("F3: dock labels remain bounded to two lines with full accessible names",()
  assert.match(css,/max-height:2\.5em;\s*overflow:hidden;/);
  assert.match(tabs,/aria-label=\{item\.label\} title=\{item\.label\}/);
 });
+
+
+test("F3: Escape only dismisses an open mobile navigation disclosure",()=>{
+ const shell=source("app/components/vivo-shell.tsx");
+ assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\("\(max-width:900px\)"\)\.matches/);
+ assert.match(shell,/event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*menu\.current\.open = false;/);
+ assert.match(shell,/menu\.current\.querySelector\("summary"\)\?\.focus\(\)/);
+});
+
+test("F3: Chromium smoke distinguishes unavailable browser from layout failure",()=>{
+ const runner=source("scripts/orbit-x-f3-browser-smoke.mjs");
+ assert.match(runner,/process\.exitCode=2/);
+ assert.match(runner,/BLOCKED: Chromium did not complete/);
+ assert.match(runner,/--user-data-dir=/);
+ assert.match(runner,/--disable-background-networking/);
+});
