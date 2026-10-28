@@ -454,3 +454,32 @@ Se consultaron por GitHub cuatro PR DRAFT y se compararon **desde la base compar
 - **10 smoke tests ReactDOMServer preparados, no ejecutados**: en este contenedor no están instalados \`react\`, \`react-dom/server\` ni \`next\`. Tampoco es posible confirmar build Next, typecheck TSX integrado, Android real, CSS cruzado o RLS remoto.
 - No se invocaron GitHub Actions ni se creó checkout de integración, merge, rebase o despliegue. Prisma y los demás frentes permanecen autónomos.
 - **Avance estimado exclusivo F2: 92% (+1 pp desde 91%)** por menor coste de renderizado y evidencia de preflight, **sin** certificación de integración, sin mover el indicador maestro.
+
+
+## Decimoséptima entrega · paginación consistente de opciones al regresar al punto actual (2026-10-28)
+
+### Error y corrección
+
+El árbol mantenía el estado \`choicePage\` independientemente de \`selected\`: tras ver la página 6 de opciones conocidas del punto actual, consultar un nodo histórico y volver al punto actual, la vista de etapas, el lienzo y el inspector podían recuperar esa página 6 sin aviso. Era una discrepancia con la paginación de efectos y métricas ya corregida en el Frente 2. No implicaba acceso nuevo a ramas futuras, pero era una regresión de orientación y accesibilidad.
+
+- \`choice-selection.ts\` (nuevo): \`choiceSelectionForNode\` asocia selección y página, conserva referencias en una selección idéntica y restablece a página cero cada cambio de nodo; \`selectChoicePage\` valida números enteros no negativos y liga el evento a la selección que lo originó. Solo contiene estado de interfaz, sin leer escenarios.
+- \`decision-tree.tsx\`: cambia un \`choicePage\` suelto por \`choiceSelection\` más la proyección inmediata \`choiceState\`; sincroniza el estado almacenado en \`useEffect([selected])\` después de cada cambio para evitar reactivar páginas históricas en visitas A→B→A. El setter compartido sigue alimentando los paginadores del lienzo, móvil e inspector; \`projectChoicePage\` conserva su protección de tamaño y valores autorizados.
+- \`choice-selection.test.mjs\` (nuevo): **10 pruebas** que cubren estado inicial, página avanzada, navegación al historial, regreso al nodo actual, eventos sobre otra selección, índices inválidos, congelación de datos y visitas rápidas.
+- No se tocó \`canExposeCurrentChoiceLabels\`, los contratos de permisos/RLS, el motor de decisiones, el servidor, las métricas, competencias ni ninguna rama ajena.
+
+### Evidencia ejecutada
+
+- \`node --experimental-strip-types --test ./*.test.mjs\` en \`/mnt/data/orbit-f2-check\`: **132/132 PASS, 0 FAIL**, 122 pruebas anteriores + 10 nuevas, Node v22.16.0.
+- \`tsc --target es2022 --module NodeNext --moduleResolution NodeNext --noEmit --strict --skipLibCheck choice-selection.ts\`: **PASS** para la nueva utilidad aislada (TypeScript global). No es typecheck de Next/TSX.
+- Hashes de archivos realmente ejecutados, mediante \`git hash-object\`, coinciden con los blobs del PR en GitHub:
+  - \`choice-selection.ts\`: \`c2771cc825fb887ad48ef75874832e447a083ec3\`
+  - \`choice-selection.test.mjs\`: \`1197aedd2ca9e9ebdcc497bb05b5f5e3b5682010\`
+- **13/13 verificaciones estáticas PASS**, directamente sobre los archivos GitHub, confirmando setters compartidos, proyección de página sincronizada, respeto del guard de opciones y ausencia de nuevas fuentes de datos.
+- **10 smoke tests ReactDOMServer siguen preparados y SIN ejecutar**: entorno sin dependencias React/ReactDOM/Next y sin registro npm funcional; no afirmar SSR/Chrome/Android ni typecheck de toda la aplicación aprobados.
+- El preflight anterior de cuatro frentes fue de lectura, fijado por SHA y sin solapamientos de archivos F2. No prueba compatibilidad del shell de Diseño/Móvil ni QA.
+
+### Estado
+
+PR #286 DRAFT sin merge, rebase ni despliegue. No se usó GitHub Actions. Se mantienen intactos producción, Stripe, Supabase remoto, PR maestro #284, PR Detroid #262 y el porcentaje maestro.
+
+**Estimación exclusiva F2: 93% (+1 pp desde 92%)**. La parte pendiente sigue concentrada en SSR real, integración Next, navegación/táctil en Android y reconciliación final.
