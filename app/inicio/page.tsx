@@ -31,6 +31,11 @@ import ActivationReturn from '../components/activation-return';
 import {learningDashboardSnapshot,dashboardCompetencySummary} from '../../lib/dashboard-learning';
 import {loadDashboardCourses} from '../../lib/dashboard-courses-server';
 import {LearningMetrics,RecentLearning,PublishedCourseSummary} from './learning-widgets';
+import PeerProgressSection from '../components/experience/peer-progress-section';
+import LeadershipDashboard from '../components/experience/leadership-dashboard';
+import TeamPeerVisibilityControl from '../components/experience/team-peer-visibility-control';
+import {loadLeaderDashboard} from '../../lib/leader-dashboard-server';
+import {controllablePeerTeams} from '../../lib/team-peer-visibility-server';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -99,9 +104,13 @@ export default async function Inicio({searchParams}: PageProps) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
     const insight=team?await loadHomeInsights(orgId,'team',team.people.filter(p=>p.user_id!==user.id).map(p=>({...p,learning_position_key:null})),filters):null;
     const people = team&&insight ? toTeamPeople(team.people.filter(p => p.user_id !== user.id),insight) : [];
+    const [leader,sharing]=team?await Promise.all([
+      insight?optional(()=>loadLeaderDashboard(team,insight,user.id,orgId),null):Promise.resolve(null),
+      optional(()=>controllablePeerTeams(team,orgId),[]),
+    ]):[null,[]];
     // If access or reading fails, show the shared unavailable state, not a fictitious empty team.
     content = team ? (
-      <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/>
+      <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/>
     ) : null;
   } else if (view === 'empresa' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin']), null);
@@ -117,9 +126,13 @@ export default async function Inicio({searchParams}: PageProps) {
       if (!Number.isSafeInteger(seatLimit) || seatLimit < 1) throw new Error('CONTRACT_SEATS_UNAVAILABLE');
       return {state: 'active', contract: {seat_limit: seatLimit, plan_name: data.plan_name ?? null, valid_until: data.valid_until ?? null}};
     }, {state: 'unavailable', contract: null});
+    const [leader,sharing]=team?await Promise.all([
+      insight?optional(()=>loadLeaderDashboard(team,insight,user.id,orgId),null):Promise.resolve(null),
+      optional(()=>controllablePeerTeams(team,orgId),[]),
+    ]):[null,[]];
     // A read failure or revoked role is not an organization with zero employees.
     content = team ? (
-      <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/>
+      <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/>
     ) : null;
   } else if (view === 'admin') {
     const allowed = await optional(async () => {
@@ -156,7 +169,7 @@ async function StudentInsightPanel({insightPromise,data,userId,filters,base,loca
   let insight:HomeInsights;
   try {insight=await insightPromise;}
   catch {return <p className="inicio-empty">El análisis está temporalmente no disponible. Tu ruta y avance siguen accesibles.</p>;}
-  return <><ReadingResume userId={userId}/><EvidencePanel accountKey={userId} data={insight} view="alumno" filters={filters} base={base} locale={locale} extraWidgets={[
+  return <><ReadingResume userId={userId}/><PeerProgressSection organizationId={data.organizationId}/><EvidencePanel accountKey={userId} data={insight} view="alumno" filters={filters} base={base} locale={locale} extraWidgets={[
     ...(data.academic===undefined?[]:[
       {id:'academic',title:WIDGETS.academic,content:<LearningMetrics data={data.academic}/>},
       {id:'recent',title:WIDGETS.recent,content:<RecentLearning data={data.academic} locale={locale}/>},
