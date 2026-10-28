@@ -53,6 +53,12 @@ test('relative bands do not pretend to compare absolute magnitude across periods
 });
 test('strict UTC day sequence and invalid facts fail closed instead of drawing misleading cells',()=>{
  const data=make(daily);
+ assert.equal(organizationActivityHeatmap({...data,period:{...data.period,to:'2026-10-11'}}),null,
+  'a stale ending date must never be rendered with a valid-looking trend');
+ assert.equal(organizationActivityHeatmap({...data,period:{...data.period,from:'2026-10-07'}}),null);
+ assert.equal(organizationActivityHeatmap({...data,period:{...data.period,from:'2026-02-30'}}),null);
+ assert.equal(organizationActivityHeatmap({...data,period:{...data.period,to:'2026-13-10'}}),null);
+ assert.equal(organizationActivityHeatmap({...data,period:{...data.period,from:'0000-10-06'}}),null);
  assert.equal(organizationActivityHeatmap({...data,period:{...data.period,days:181}}),null);
  assert.equal(organizationActivityHeatmap({...data,trend:data.trend.slice(1)}),null);
  assert.equal(organizationActivityHeatmap({...data,trend:[data.trend[1],data.trend[0],...data.trend.slice(2)]}),null);
@@ -72,6 +78,10 @@ test('heatmap remains accessible, translated, responsive and restricted to Trend
  assert.match(component,/<time dateTime=\{cell\.day\}>/);
  assert.match(component,/data-level=\{cell\.level===null\?'missing':cell\.level\}/);
  assert.match(component,/await serverTranslator\(\)/);
+ assert.match(component,/heatmap\.observedDays===0/);
+ assert.match(component,/role="status"/);
+ assert.match(component,/No hay observaciones de actividad para este periodo/);
+
  assert.match(css,/\.organizationHeatmapCell\[data-level='missing'\]/);
  assert.match(css,/@media\(max-width:640px\)\{[\s\S]*?\.organizationHeatmapGrid\{/);
  assert.doesNotMatch(component+projection,/fetch\(|\.rpc\(|createAdminSupabase|service_role|\.observations|teamMembers|decisionNodes/);
@@ -79,7 +89,8 @@ test('heatmap remains accessible, translated, responsive and restricted to Trend
   'Días con observación:','Un día sin observación no se interpreta como cero eventos.',
   'Actividad diaria en el periodo UTC',
   'La escala es relativa al periodo seleccionado; no permite comparar intensidades entre periodos ni medir competencias profesionales.',
-  'Sin observación','Sin eventos','Actividad baja','Actividad moderada','Actividad alta','Actividad máxima'];
+  'Sin observación','Sin eventos','Actividad baja','Actividad moderada','Actividad alta','Actividad máxima',
+  'No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.'];
  for(const locale of ['en','pt','fr']){
   const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
   for(const key of keys)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);
