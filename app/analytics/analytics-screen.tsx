@@ -5,7 +5,8 @@ import {loadHomeInsights} from '../../lib/home-insights-server';
 import {localeContext} from '../../lib/localization/server';
 import {dashboardAvailability} from '../../lib/dashboard-availability';
 import {ANALYTICS_SECTIONS,type AnalyticsSection} from '../../lib/orbit-analytics';
-import {COMPETENCIES} from '../../lib/competency-matrix';
+import {COMPETENCIES,DEFAULT_JOB_PROFILES} from '../../lib/competency-matrix';
+import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
 import {loadBIReport,parseBIQuery,BIRequestError} from '../../lib/business-intelligence/source';
 import {orbitBusinessView,type OrbitBusinessView} from '../../lib/orbit-bi-view';
 import OrbitBusinessPanel from '../components/orbit-business-panel';
@@ -55,6 +56,7 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
  const cells=availability.evidence?(own?.competencies??[]).map(c=>({key:c.key,name:c.name,count:c.count,expected:c.expected,level:c.count>=3?c.level:null})):[];
  const activityCharts=personalActivityCharts(own,availability.progress);
  const mobility=personalMobility(cells,availability.evidence&&!!own);
+ const mobilityDestinations=DEFAULT_JOB_PROFILES.map(profile=>({key:profile.position_key,title:ROLE_WORKFLOWS[profile.position_key as keyof typeof ROLE_WORKFLOWS]?.title??profile.position_key,expected:profile.expected}));
  const safeProgress=availability.progress?own?.percent??null:null;
  const display=(v:number|null|undefined)=>v==null?'—':v.toLocaleString(locale);
  const progressMetrics=[
@@ -91,7 +93,7 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
   {!org&&section==='trends'&&own&&<><p className={styles.notice}>La comparación a 90 días corresponde a evidencias de aprendizaje simulado revisadas por personas. No convierte el resultado numérico de un intento de Prisma en competencia validada ni demuestra impacto laboral real.</p><ReviewedComparison report={own.comparison} locale={locale} unavailable={!availability.evidence}/></>}
   {(section==='heatmap'||section==='competencies')&&(org?<section className={styles.panel}><h2>Mapa de competencias por equipos</h2><p>Acceso restringido: el contrato empresarial actual solo entrega agregados de toda la organización. No se exponen cohortes, grupos pequeños ni datos individuales mediante filtros.</p><p>La matriz de equipos queda pendiente de un contrato autorizado que evite inferencias por comparación.</p></section>:<OrbitHeatmap cells={cells}/>)}
   {section==='participation'&&<section className={styles.panel}><h2>Indicadores observables</h2>{org?<p>Sin fuente autorizada de participación de aprendizaje y alertas por equipo en el contrato actual.</p>:availability.progress&&own?<><p>{own.overdue.length} actividades vencidas registradas.</p><ul>{own?.overdue.slice(0,10).map(p=><li key={p.activity_key}>{p.title} · Fecha límite: {p.due_at?.slice(0,10)}</li>)}</ul><p>Revisa plazos y necesidades de apoyo. Estos indicadores no constituyen diagnósticos sobre personas.</p></>:<p>Sin datos disponibles.</p>}</section>}
-  {section==='mobility'&&(org?<section className={styles.panel}><h2>Movilidad profesional</h2><p>El contrato empresarial no expone perfiles individuales ni permite inferir preparación laboral de personas.</p></section>:<OrbitMobility data={mobility}/>)}
+  {section==='mobility'&&(org?<section className={styles.panel}><h2>Movilidad profesional</h2><p>El contrato empresarial no expone perfiles individuales ni permite inferir preparación laboral de personas.</p></section>:<OrbitMobility data={mobility} cells={cells} destinations={mobilityDestinations}/>)}
   {section==='reports'&&!org&&<section className={styles.panel}><h2>Informes y evidencia</h2><p>Resumen personal y evidencia académica disponible.</p><Link prefetch={false} className={styles.button} href="/pasaporte">Abrir mi pasaporte →</Link>{availability.progress&&availability.evidence&&own?<a className={styles.button} href={"/analytics/export?"+params.toString()}>Descargar informe personal CSV →</a>:<p>La exportación estará disponible cuando haya información personal suficiente y las fuentes puedan consultarse.</p>}</section>}
   {section==='reports'&&personal&&<EvidencePanel data={personal} view="alumno" base={current?'/teams/'+current:''} accountKey={account.user.id} locale={locale} filters={{period,team:team||undefined,program:program||undefined,competency:competency||undefined}}/>}
   {section==='overview'&&<section className={styles.panel}><h2>Profundiza en tu desarrollo</h2><nav className={styles.actions}>{ANALYTICS_SECTIONS.slice(1).map(([key,label])=><Link className={styles.button} prefetch={false} key={key} href={href(key)}>{label} →</Link>)}</nav></section>}
