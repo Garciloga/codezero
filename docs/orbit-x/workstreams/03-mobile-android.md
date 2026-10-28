@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **25% (+25 puntos porcentuales respecto del arranque 0%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **40% (+15 puntos porcentuales desde la entrega anterior de 25%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -24,16 +24,17 @@
 - `app/components/orbit-navigation.tsx` + `.module.css`: al cambiar de sección, centra horizontalmente la pestaña activa si no es visible, sin salto vertical; mejora scroll táctil y foco en navegación compacta.
 - `app/f6-mobile-shell-20261022.css` + `app/mobile-viewport.css`: reserva estándar de 76 px; reserva compacta de 58 px en landscape bajo 500 px de alto; no duplique los safe areas gestionados por el cliente nativo heredado.
 - `scripts/build-orbit-android.sh`: utiliza wrapper local cuando está disponible, o Gradle externo. La variante solo es **review/debug** y no se publica.
-- `tests/orbit-x-f3-mobile-contract.test.mjs`: seis verificaciones de regresión estáticas, sin acceso a la red ni datos empresariales.
+- `tests/orbit-x-f3-mobile-contract.test.mjs`: ocho verificaciones de contrato, incluidas regresiones del botón Atrás y precedencia del teclado. Pendientes de ejecución sobre checkout completo.
+- `tests/orbit-x-f3-viewport.test.mjs`: ocho pruebas unitarias del cálculo real de geometría del viewport, sin red ni datos empresariales.
 
-**Fuera del alcance:** CSS global del Design System, Prisma, Analytics, backend, RLS, Stripe, Supabase, firma de distribución y producción. No se editó el contenedor Kotlin: se localizó en `mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt` y ya trata WebView M136+ y versiones antiguas de forma diferenciada.
+**Fuera del alcance:** CSS global del Design System, Prisma, Analytics, backend, RLS, Stripe, Supabase, firma de distribución y producción. Se editó exclusivamente el control del botón Atrás en el contenedor Kotlin localizado en `mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt`. El botón Atrás ahora cierra primero el menú móvil abierto en el origen autorizado, antes de navegar el historial. La distinción previa entre WebView M136+ y versiones antiguas se conserva.
 
 ## Cómo validar
 
 Desde un checkout actualizado de esta rama:
 
 ```bash
-node --test tests/orbit-x-f3-mobile-contract.test.mjs
+node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs
 node --test tests/mobile-toolkit-contract.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs
 npm run typecheck
 ```
@@ -60,6 +61,25 @@ Artefacto **solo si la compilación termina correctamente**: `mobile/android/app
 ## Evidencia y bloqueos
 
 - **Confirmado por lectura del repositorio:** conflicto cinco/cuatro, ruta del shell, CSS mobile, detección de safe areas del Android nativo, wrapper de Gradle.
-- **Pendiente de ejecución local:** Node test, TypeScript integral y Next build. El entorno de esta ejecución no incluye checkout completo ni dependencias de la app.
+- **Pruebas ejecutadas:** 8/8 PASS de geometría del viewport en Node 22.16.0 con TypeScript, usando una copia local del blob **Git SHA `1e18cbd0e1fa80a33b92591573e454b7828c0102` verificada con `git hash-object`**. Esa fuente coincide exactamente con `lib/mobile-viewport.ts` de la rama; la ejecución es aislada, no del checkout integral.
+- **Pendiente de ejecución completa:** pruebas Node de contrato, TypeScript integral y Next build. El entorno actual no tiene checkout completo ni Android SDK. No declarar PASS de integración.
 - **BLOCKED:** Android SDK/emulador o teléfono real y APK de prueba; sin evidencia de prueba visual/funcional en dispositivo.
 - No se reclamará PASS funcional hasta ejecutar las pruebas. No se modificó el porcentaje global de Orbit X.
+
+## Continuación F3 · safe areas y retorno Android (28 octubre 2026)
+
+- Se corrigieron los selectores de `data-native-insets="true"` que borraban `env(safe-area-inset-*)` incluso en WebView M136+. En Android M136+ el CSS recibe los insets; en motores antiguos el cliente nativo aplica los márgenes y el CSS recibe un valor cero. **El atributo del servidor identifica Android, no una versión de WebView**, por lo que no debe utilizarse para desactivar los safe areas.
+- Se quitó el selector Android específico que podía imponerse al `padding-bottom:0` al abrir el teclado en una pantalla de altura compacta. El viewport visual conserva prioridad sobre landscape.
+- `MainActivity.navigateBack()` comprueba un origen HTTPS de confianza, cierra `details.vivo-mobile-navigation[open]` mediante una evaluación JavaScript **iniciada por Android**, y solo si no había menú abierto utiliza `browser.goBack()` o cierra la Activity. No se registra `addJavascriptInterface`. La prueba nativa en dispositivo sigue **BLOCKED**.
+- No se alteraron API, permisos, módulos de negocio, identidad, Stripe, Supabase ni Android de producción.
+- **Progreso estimado F3: 40% (+15 pp desde 25%)**. Sigue pendiente el rendimiento en dispositivo real, accesibilidad, compilación Android y reconciliación del PR con cambios concurrentes del maestro. Avance global Orbit X sin cambios.
+
+### Validación aislada verificable
+
+```text
+Source lib/mobile-viewport.ts: Git blob SHA-1 1e18cbd0e1fa80a33b92591573e454b7828c0102
+node --test tests/orbit-x-f3-viewport.test.mjs
+8 tests · 8 pass · 0 fail
+```
+
+La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob coincide con GitHub, no como prueba del build Next, CI ni APK. Es necesario repetir la suite dentro de un checkout completo para cerrar el gate.
