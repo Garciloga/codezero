@@ -10,7 +10,8 @@ const require=createRequire(import.meta.url);
 const contracts=[
  'tests/detroid-dba-migration-contract.test.mjs',
  'tests/detroid-dba-preflight-contract.test.mjs',
- 'tests/detroid-dba-upgrade-routing.test.mjs'
+ 'tests/detroid-dba-upgrade-routing.test.mjs',
+ 'tests/detroid-dba-disposable-runner-contract.test.mjs'
 ];
 const databaseTests=[
  'tests/detroid-attempt-store.test.mjs',
