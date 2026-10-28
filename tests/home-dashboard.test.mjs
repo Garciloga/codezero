@@ -99,8 +99,9 @@ test('company and manager share one measured-progress denominator', () => {
 
 test('home does not misreport authorization or data failures as empty enterprises', () => {
   const page = readFileSync('app/inicio/page.tsx', 'utf8');
-  assert.match(page, /content = team \? \(\s*<ManagerHome/);
-  assert.match(page, /content = team \? \(\s*<CompanyHome/);
+  assert.match(page, /content = team \? \(\s*<OrbitTeamHome[\s\S]*?<ManagerHome/);
+  assert.match(page, /content = team \? \(\s*<OrbitTeamHome[\s\S]*?<CompanyHome/);
+  assert.match(page, /unavailable=\{!insight\|\|insight\.errors\.some/);
   assert.doesNotMatch(page, /people: team \? toTeamPeople\(team\.people\) : \[\]/);
 });
 
@@ -361,3 +362,4 @@ test('admin marketing shortcut points to an existing owner-only draft and never 
   assert.doesNotMatch(home, /href="\/admin\/marketing"/);
   assert.match(draft, /await requireOwner\(user\.id\)/);
 });
+

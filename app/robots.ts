@@ -6,8 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/programas", "/companies", "/roadmap", "/help", "/about", "/pricing", "/faq", "/terms", "/privacy", "/refunds", "/contact"],
-      disallow: ["/admin", "/api/", "/checkout", "/dashboard", "/inicio", "/learn/", "/profile", "/tutor", "/certificate", "/login", "/reset-password", "/help/tickets", "/help/suggestions"],
+      disallow: ["/analytics", "/admin", "/api/", "/checkout", "/dashboard", "/inicio", "/learn/", "/profile", "/tutor", "/certificate", "/login", "/reset-password", "/help/tickets", "/help/suggestions"],
     },
     sitemap: `${base}/sitemap.xml`,
   };
 }
+

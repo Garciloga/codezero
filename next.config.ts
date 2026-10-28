@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
       { source: "/admin/:path*", headers: privateHeaders },
       { source: "/dashboard/:path*", headers: privateHeaders },
       { source: "/inicio/:path*", headers: privateHeaders },
+      { source: "/analytics/:path*", headers: privateHeaders },
       { source: "/learn/:path*", headers: privateHeaders },
       { source: "/profile/:path*", headers: privateHeaders },
       { source: "/detroid/:path*", headers: privateHeaders },
@@ -74,4 +75,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
 

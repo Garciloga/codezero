@@ -1,4 +1,6 @@
 import {DASHBOARD_WIDGET_LABELS as WIDGETS} from '../../lib/localization/dashboard-widget-labels';
+import OrbitPlatformHome from './orbit-platform-home';
+import OrbitTeamHome from './orbit-team-home';
 import ReadingResume from "../components/reading-resume";
 import './inicio.css';
 import Link from 'next/link';
@@ -22,7 +24,7 @@ import {HOME_VIEW_LABELS, availableHomeViews, greeting, lessonProgress, resolveH
 import StudentHome, {type StudentHomeData} from './student-home';
 import ManagerHome, {type TeamPerson} from './manager-home';
 import CompanyHome from './company-home';
-import PlatformHome, {type PlatformHomeData} from './platform-home';
+import {type PlatformHomeData} from './platform-home';
 import {loadHomeInsights} from '../../lib/home-insights-server';
 import type {HomeFilters,HomeInsights} from '../../lib/home-insights';
 import EvidencePanel from './evidence-panel';
@@ -91,15 +93,9 @@ export default async function Inicio({searchParams}: PageProps) {
   let content: React.ReactNode = null;
 
   if (view === 'alumno') {
-    // Start heavier insight reads immediately, but stream their UI separately:
-    // today's route and progress do not wait for analytics to finish.
     const insightPromise=loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters);
     const data=await studentData(user.id, orgId, firstName, hello, dateLabel);
-    content=<StudentHome translate={translate} data={data} evidence={
-      <Suspense fallback={<section className="gx-panel" role="status" aria-live="polite"><p>Cargando el análisis de tu progreso…</p></section>}>
-        <StudentInsightPanel insightPromise={insightPromise} data={data} userId={user.id} filters={filters} base={base} locale={pageLocale}/>
-      </Suspense>
-    }/>;
+    content=<StudentHome translate={translate} data={data} evidence={<Suspense fallback={<p role="status">Cargando tus herramientas de desarrollo…</p>}><StudentInsightPanel insightPromise={insightPromise} data={data} userId={user.id} filters={filters} base={base} locale={pageLocale}/></Suspense>}/>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
     const insight=team?await loadHomeInsights(orgId,'team',team.people.filter(p=>p.user_id!==user.id).map(p=>({...p,learning_position_key:null})),filters):null;
@@ -110,7 +106,8 @@ export default async function Inicio({searchParams}: PageProps) {
     ]):[null,[]];
     // If access or reading fails, show the shared unavailable state, not a fictitious empty team.
     content = team ? (
-      <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/>
+      <OrbitTeamHome name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={people} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
+      <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/></OrbitTeamHome>
     ) : null;
   } else if (view === 'empresa' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin']), null);
@@ -132,14 +129,15 @@ export default async function Inicio({searchParams}: PageProps) {
     ]):[null,[]];
     // A read failure or revoked role is not an organization with zero employees.
     content = team ? (
-      <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/>
+      <OrbitTeamHome name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={insight?toTeamPeople(team.people,insight):[]} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
+      <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/></OrbitTeamHome>
     ) : null;
   } else if (view === 'admin') {
     const allowed = await optional(async () => {
       await requireAdmin(user.id);
       return true;
     }, false);
-    content = allowed ? <PlatformHome data={await platformData(firstName, hello, platformRole === 'owner')}/> : null;
+    content = allowed ? <OrbitPlatformHome data={await platformData(firstName, hello, platformRole === 'owner')}/> : null;
   }
 
   return (
@@ -308,4 +306,5 @@ async function platformData(name: string, hello: string, isOwner: boolean): Prom
     roadmap: roadmapItems().map(r => ({key: r.key, label: r.label, audience: r.audience})),
   };
 }
+
 

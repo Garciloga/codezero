@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useId,useRef,useState,type KeyboardEvent} from 'react';
+import {useEffect,useId,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
 import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-projection';
@@ -17,10 +17,23 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
  const viewport=useRef<HTMLDivElement>(null),nodeRefs=useRef(new Map<number,HTMLButtonElement>()),keyboardFocus=useRef(false);
  const [selectedIndex,setSelectedIndex]=useState(()=>Math.max(0,(journey?.nodes.length??1)-1));
  const [zoom,setZoom]=useState(1);
+ const [showChoices,setShowChoices]=useState(true);
+ const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
+ const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
  const window=journey?projectTreeWindow(journey,selected):null;
  const currentNode=journey?.nodes[selected]??null;
  const width=48+(window?.nodes.length??0)*STEP_X,isCurrent=selected===total-1;
+ const knownChoices=isCurrent&&!journey?.finished&&showChoices?journey?.choices??[]:[];
+ const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
+ const boardWidth=width+(knownChoices.length?STEP_X:0);
+ function fit(){const surface=viewport.current;if(!surface)return;setZoom(Math.max(.05,Math.min(1.5,(surface.clientWidth-24)/boardWidth,(surface.clientHeight-24)/boardHeight)));}
+ function startPan(event:PointerEvent<HTMLDivElement>){
+  if(event.pointerType!=='mouse'||event.button!==0||(event.target as Element).closest('button'))return;
+  const surface=event.currentTarget;drag.current={x:event.clientX,y:event.clientY,left:surface.scrollLeft,top:surface.scrollTop};surface.setPointerCapture(event.pointerId);
+ }
+ function pan(event:PointerEvent<HTMLDivElement>){const start=drag.current;if(!start)return;event.currentTarget.scrollLeft=start.left-event.clientX+start.x;event.currentTarget.scrollTop=start.top-event.clientY+start.y;}
+
 
  useEffect(()=>{
   const element=nodeRefs.current.get(selected),surface=viewport.current;
@@ -31,6 +44,12 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
   if(keyboardFocus.current){element.focus({preventScroll:true});keyboardFocus.current=false;}
  },[selected,zoom,window?.start]);
 
+ useEffect(()=>{
+  const surface=viewport.current;if(!surface)return;
+  const update=()=>setVisibleArea({left:surface.scrollLeft/zoom,top:surface.scrollTop/zoom,width:surface.clientWidth/zoom,height:surface.clientHeight/zoom});
+  update();surface.addEventListener('scroll',update,{passive:true});const observer=new ResizeObserver(update);observer.observe(surface);
+  return()=>{surface.removeEventListener('scroll',update);observer.disconnect();};
+ },[zoom,total,window?.start,boardWidth]);
  function navigate(next:number,focus=false){keyboardFocus.current=focus;setSelectedIndex(clampTreeIndex(next,total));}
  function handleKey(event:KeyboardEvent<HTMLButtonElement>,index:number){
   const next=event.key==='ArrowRight'?index+1:event.key==='ArrowLeft'?index-1:
@@ -53,9 +72,12 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
     <button type="button" disabled={selected===0} onClick={()=>navigate(selected-1,true)}>{t.previous}</button>
     <button type="button" disabled={selected>=total-1} onClick={()=>navigate(selected+1,true)}>{t.next}</button>
     <button type="button" disabled={isCurrent} onClick={()=>navigate(total-1,true)}>{t.current}</button>
-    <button type="button" disabled={zoom<=.75} onClick={()=>setZoom(v=>Math.max(.75,v-.25))}>{t.zoomOut}</button>
+    <button type="button" disabled={zoom<=.05} onClick={()=>setZoom(v=>Math.max(.05,v-.25))}>{t.zoomOut}</button>
     <output aria-live="off">{Math.round(zoom*100)}%</output>
     <button type="button" disabled={zoom>=1.5} onClick={()=>setZoom(v=>Math.min(1.5,v+.25))}>{t.zoomIn}</button>
+    <button type="button" onClick={fit}>{t.fit}</button>
+    <button type="button" onClick={()=>{setZoom(1);navigate(total-1,true);}}>{t.center}</button>
+    <button type="button" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</button>
    </div>
    <p className={styles.help}>{t.keyHelp}</p>
    <div className={styles.legend} aria-label={t.path}>
@@ -63,10 +85,13 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
     <span><i className={styles.causalKey} aria-hidden="true"/> {t.causal}</span>
    </div>
    <p className={styles.windowCounter} role="status" aria-live="polite">{t.page}: {window.start+1}–{window.end} {t.of} {window.total}</p>
-   <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.viewport}>
-    <div className={styles.scaledFrame} style={{width:width*zoom,height:BOARD_HEIGHT*zoom}}>
-     <div className={styles.world} style={{width,height:BOARD_HEIGHT,transform:'scale('+zoom+')'}}>
-      <svg className={styles.connections} viewBox={'0 0 '+width+' '+BOARD_HEIGHT} aria-hidden="true" focusable="false">
+   <div className={styles.canvasLayout}>
+   <div className={styles.canvasArea}>
+   <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.viewport}
+    onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
+    <div className={styles.scaledFrame} style={{width:boardWidth*zoom,height:boardHeight*zoom}}>
+     <div className={styles.world} style={{width:boardWidth,height:boardHeight,transform:'scale('+zoom+')'}}>
+      <svg className={styles.connections} viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">
        <defs><marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
         <path d="M 0 0 L 10 5 L 0 10 z" className={styles.arrow}/></marker></defs>
        {window.links.map(link=>{
@@ -77,7 +102,10 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
          'M '+x1+' '+y1+' C '+(x1+24)+' '+y1+', '+(x2-24)+' '+y2+', '+x2+' '+y2;
         return <path key={link.kind+':'+link.from+':'+link.to} className={cause?styles.causalLine:styles.pathLine} d={d} fill="none" markerEnd={'url(#'+markerId+')'}/>;
        })}
+       {knownChoices.map((choice,index)=>{const from=point(total-1-window.start);return <path key={'choice:'+choice.id} className={styles.causalLine}
+        d={'M '+(from.x+NODE_WIDTH)+' '+(from.y+NODE_HEIGHT/2)+' C '+width+' '+(from.y+NODE_HEIGHT/2)+', '+width+' '+(100+index*70)+', '+(width+20)+' '+(100+index*70)} fill="none"/>;})}
       </svg>
+      {knownChoices.map((choice,index)=><div className={styles.availableChoice} key={choice.id} style={{left:width+20,top:74+index*70,width:NODE_WIDTH}}><small>{t.knownOption}</small><strong>{choice.label}</strong></div>)}
       {window.nodes.map(({index,node})=>{
        const p=point(index-window.start);
        return <button type="button" key={index+':'+node.id} className={styles.node}
@@ -95,7 +123,18 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
      </div>
     </div>
    </div>
+   <nav className={styles.minimap} aria-label={t.minimap}>
+    <span>{t.minimap}</span>
+    <svg className={styles.overview} viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">
+     {window.links.filter(l=>l.kind==='path').map(l=>{const a=point(l.from-window.start),b=point(l.to-window.start);return <path key={l.from+':'+l.to} d={'M '+(a.x+NODE_WIDTH/2)+' '+(a.y+NODE_HEIGHT/2)+' L '+(b.x+NODE_WIDTH/2)+' '+(b.y+NODE_HEIGHT/2)} stroke="currentColor" fill="none" strokeWidth="6"/>;})}
+     {window.nodes.map(({index})=>{const p=point(index-window.start);return <rect key={index} x={p.x} y={p.y} width={NODE_WIDTH} height={NODE_HEIGHT} rx="16" fill="currentColor" opacity={index===selected?1:.3}/>;})}
+     <rect x={visibleArea.left} y={visibleArea.top} width={Math.min(boardWidth,visibleArea.width)} height={Math.min(boardHeight,visibleArea.height)} fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="12 6"/>
+    </svg>
+    <div>{window.nodes.map(({index,node})=><button type="button" key={index+':'+node.id} aria-label={(index+1)+': '+node.title} aria-pressed={index===selected} onClick={()=>navigate(index,true)}><span>{index+1}</span></button>)}</div>
+   </nav>
+   </div>
    <section id={detailId} className={styles.details} aria-live="polite" aria-atomic="true">
+    <p className={styles.kicker}>{t.simulation}</p>
     <h3>{t.selected}: {selected+1} · {currentNode?.title}</h3>
     <p>{status(currentNode!.status)}</p>
     {currentNode?.decision?<>
@@ -112,6 +151,7 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
      <h4>{t.choices}</h4>{journey.choices.length?<ul>{journey.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{t.noChoices}</p>}
     </>:null}
    </section>
+   </div>
    <details className={styles.textAlternative}><summary>{t.showText}</summary>
     <p>{t.page}: {window.start+1}–{window.end} {t.of} {total}</p>
     <ol start={window.start+1}>{window.nodes.map(({index,node})=><li key={index+':'+node.id}>
@@ -129,3 +169,4 @@ export default function DetroidDecisionTree({journey,locale}:{journey:Journey|nu
   </>}
  </section>;
 }
+

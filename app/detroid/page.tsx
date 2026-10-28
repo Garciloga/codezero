@@ -1,3 +1,5 @@
+import {prismaAcademyEnabled} from '../../lib/detroid/learning-server';
+import OrbitPrismaPanel from '../components/detroid/orbit-prisma-panel';
 import {notFound,redirect} from 'next/navigation';
 import {detroidEnabled,personalDetroidSession,prismaExperienceEnabled} from '../../lib/detroid/server';
 import {attemptId} from '../../lib/detroid/http';
@@ -24,6 +26,11 @@ export default async function DetroidPage({searchParams}:{searchParams:Promise<R
  }
  const submission=session.plan==='starter'&&initial?.finished?await session.service.submission(session.actor,initial.id):null;
  const dashboard=session.plan==='starter'?personalStarterDashboard(initial,submission):null;
+ const [records,campaign]=await Promise.all([
+  params.attempt?Promise.resolve(null):session.service.attempts(session.actor,null).catch(()=>null),
+  params.attempt?Promise.resolve(null):session.campaign().catch(()=>null),
+ ]);
  if(!await session.revalidate())notFound();
- return <main className="wrap">{dashboard&&<PrismaStarterDashboard locale={locale} {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} chapter={Number(params.chapter??1)} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/></main>;
+ return <main className="wrap">{!params.attempt&&<OrbitPrismaPanel records={records} chapters={campaign?.chapters??null} experienceEnabled={prismaExperienceEnabled()} academyEnabled={prismaAcademyEnabled()}/>}{dashboard&&<PrismaStarterDashboard locale={locale} {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} chapter={Number(params.chapter??1)} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/></main>;
 }
+

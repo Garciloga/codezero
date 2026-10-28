@@ -1,3 +1,5 @@
+import {prismaAcademyEnabled} from "../lib/detroid/learning-server";
+import {detroidEnabled,prismaExperienceEnabled} from "../lib/detroid/server";
 import { translatedMetadata } from '../lib/localization/metadata';
 import "./globals.css";
 import "./motion-quality.css";
@@ -70,6 +72,10 @@ const inter = localFont({
   ],
   variable: "--font-ui", display: "swap", adjustFontFallback: "Arial",
 });
+const orbitHeading=localFont({src:[
+  {path:"../node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2",weight:"500",style:"normal"},
+  {path:"../node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2",weight:"700",style:"normal"},
+],variable:"--font-orbit-heading",display:"swap",adjustFontFallback:"Arial"});
 const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",adjustFontFallback:"Times New Roman"});
 import VivoShell from "./components/vivo-shell";
 import {accountNavigation} from "../lib/organization-server";
@@ -128,7 +134,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const serverMode: "system"|"light"|"dark"|"schedule" =
     preference?.mode==="dark"||preference?.mode==="light"||preference?.mode==="schedule" ? preference.mode : "system";
   return (
-    <html className={inter.variable+" "+editorial.variable} lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
+    <html className={inter.variable+" "+editorial.variable+" "+orbitHeading.variable} lang={LANGUAGE_TAGS[locale]} data-native-insets={nativeInsets?"true":undefined} data-design="vivo" data-appearance={serverMode==="system"||serverMode==="schedule"?undefined:serverMode} data-appearance-key={appearanceStorageKey(user?.id ?? null)} style={VIVO_CSS_VARIABLES as CSSProperties} suppressHydrationWarning>
       <head><style>{VIVO_THEME_CSS}</style>
       {/* Sets the theme before first paint so dark mode never flashes light; colours follow in AppearanceProvider. */}
       <script src="/theme-init.js"/>
@@ -141,7 +147,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
-        <VivoShell operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
+        <VivoShell prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/>
         <MobileViewport/>
         <SupportLauncher contact={supportContact()} authenticated={Boolean(user)}/>
@@ -150,3 +156,4 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     </html>
   );
 }
+

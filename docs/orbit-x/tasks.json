@@ -1,0 +1,309 @@
+{
+  "scope": "Prompt maestro Orbit X 2026-10-28; no representa el porcentaje histórico de Prisma",
+  "definition": "Checkpoint verificado, no estimación de horas ni certificación de producción. Partial y blocked no suman.",
+  "total": 50,
+  "verified": 15,
+  "percentage": 30,
+  "tasks": [
+    {
+      "id": "OX-01",
+      "phase": "Inventario y arquitectura",
+      "title": "main y PR #262 verificados",
+      "status": "done"
+    },
+    {
+      "id": "OX-02",
+      "phase": "Inventario y arquitectura",
+      "title": "Inventario de rutas, componentes, estilos y Android con SHA",
+      "status": "done"
+    },
+    {
+      "id": "OX-03",
+      "phase": "Inventario y arquitectura",
+      "title": "Fuentes reutilizables de navegación, competencias, BI y Prisma identificadas",
+      "status": "done"
+    },
+    {
+      "id": "OX-04",
+      "phase": "Inventario y arquitectura",
+      "title": "Reconciliación completa de PR abiertos",
+      "status": "partial"
+    },
+    {
+      "id": "OX-05",
+      "phase": "Inventario y arquitectura",
+      "title": "Auditoría funcional de todas las rutas y permisos",
+      "status": "partial"
+    },
+    {
+      "id": "OX-06",
+      "phase": "Inventario y arquitectura",
+      "title": "Consolidación del CSS histórico duplicado",
+      "status": "open"
+    },
+    {
+      "id": "OX-07",
+      "phase": "Orbit X Design System",
+      "title": "Tokens oficiales reutilizados sin cambiar logotipo",
+      "status": "done"
+    },
+    {
+      "id": "OX-08",
+      "phase": "Orbit X Design System",
+      "title": "Superficies nuevas aisladas en CSS Modules",
+      "status": "done"
+    },
+    {
+      "id": "OX-09",
+      "phase": "Orbit X Design System",
+      "title": "Tipografía global y jerarquía completa",
+      "status": "partial"
+    },
+    {
+      "id": "OX-10",
+      "phase": "Orbit X Design System",
+      "title": "Accesibilidad integral y auditoría de contraste",
+      "status": "partial"
+    },
+    {
+      "id": "OX-11",
+      "phase": "Orbit X Design System",
+      "title": "Verificación visual de ambos temas",
+      "status": "blocked"
+    },
+    {
+      "id": "OX-12",
+      "phase": "Orbit X Design System",
+      "title": "Sistema completo de animación entre módulos",
+      "status": "partial"
+    },
+    {
+      "id": "OX-13",
+      "phase": "Navegación",
+      "title": "Clasificación modular de destinos existentes",
+      "status": "done"
+    },
+    {
+      "id": "OX-14",
+      "phase": "Navegación",
+      "title": "Conservación de enlaces históricos y condiciones de visibilidad",
+      "status": "done"
+    },
+    {
+      "id": "OX-15",
+      "phase": "Navegación",
+      "title": "Selección activa con query/hash y ruta más específica",
+      "status": "done"
+    },
+    {
+      "id": "OX-16",
+      "phase": "Navegación",
+      "title": "Búsqueda existente reutilizada con grupos autorizados",
+      "status": "done"
+    },
+    {
+      "id": "OX-17",
+      "phase": "Navegación",
+      "title": "Persistencia e hidratación de menús en navegador",
+      "status": "partial"
+    },
+    {
+      "id": "OX-18",
+      "phase": "Navegación",
+      "title": "Breadcrumbs y navegación contextual en ejecución integrada",
+      "status": "partial"
+    },
+    {
+      "id": "OX-19",
+      "phase": "Navegación",
+      "title": "Drawer, sidebar compacto y teclado en dispositivos",
+      "status": "partial"
+    },
+    {
+      "id": "OX-20",
+      "phase": "Inicio",
+      "title": "Portada personal compacta",
+      "status": "partial"
+    },
+    {
+      "id": "OX-21",
+      "phase": "Inicio",
+      "title": "Portada de líder y empresa compacta",
+      "status": "partial"
+    },
+    {
+      "id": "OX-22",
+      "phase": "Inicio",
+      "title": "Portada operativa de plataforma compacta",
+      "status": "partial"
+    },
+    {
+      "id": "OX-23",
+      "phase": "Inicio",
+      "title": "Herramientas históricas conservadas mediante disclosures",
+      "status": "done"
+    },
+    {
+      "id": "OX-24",
+      "phase": "Inicio",
+      "title": "Continuidad, pendientes y actividad móvil integrada",
+      "status": "partial"
+    },
+    {
+      "id": "OX-25",
+      "phase": "Analítica",
+      "title": "Siete secciones conectadas y compiladas en Next",
+      "status": "partial"
+    },
+    {
+      "id": "OX-26",
+      "phase": "Analítica",
+      "title": "Lecturas personales canónicas verificadas con sesiones",
+      "status": "partial"
+    },
+    {
+      "id": "OX-27",
+      "phase": "Analítica",
+      "title": "BI empresarial real integrado y verificado",
+      "status": "partial"
+    },
+    {
+      "id": "OX-28",
+      "phase": "Analítica",
+      "title": "Ausencias de datos no convertidas en cero",
+      "status": "done"
+    },
+    {
+      "id": "OX-29",
+      "phase": "Analítica",
+      "title": "Validación de secciones y periodos",
+      "status": "done"
+    },
+    {
+      "id": "OX-30",
+      "phase": "Analítica",
+      "title": "Mapa de calor corporativo con protección contra inferencias",
+      "status": "open"
+    },
+    {
+      "id": "OX-31",
+      "phase": "Analítica",
+      "title": "Filtros autorizados por equipo, programa y posición",
+      "status": "open"
+    },
+    {
+      "id": "OX-32",
+      "phase": "Analítica",
+      "title": "Tendencias comparables, barras, apiladas y circular",
+      "status": "open"
+    },
+    {
+      "id": "OX-33",
+      "phase": "Analítica",
+      "title": "Informes y exportación completa",
+      "status": "partial"
+    },
+    {
+      "id": "OX-34",
+      "phase": "Prisma",
+      "title": "Panel con capítulos e intentos reales",
+      "status": "partial"
+    },
+    {
+      "id": "OX-35",
+      "phase": "Prisma",
+      "title": "Reutilización de proyección autorizada acotada",
+      "status": "done"
+    },
+    {
+      "id": "OX-36",
+      "phase": "Prisma",
+      "title": "Lienzo, zoom, minimapa y arrastre con interacción validada",
+      "status": "partial"
+    },
+    {
+      "id": "OX-37",
+      "phase": "Prisma",
+      "title": "Inspector y opciones conocidas plegables",
+      "status": "partial"
+    },
+    {
+      "id": "OX-38",
+      "phase": "Prisma",
+      "title": "Rediseño completo del comparador existente",
+      "status": "open"
+    },
+    {
+      "id": "OX-39",
+      "phase": "Prisma",
+      "title": "Rediseño completo del laboratorio corporativo",
+      "status": "open"
+    },
+    {
+      "id": "OX-40",
+      "phase": "Prisma",
+      "title": "Experiencia táctil por etapas en dispositivos",
+      "status": "partial"
+    },
+    {
+      "id": "OX-41",
+      "phase": "Equipos",
+      "title": "Roles simultáneos y lectores actuales preservados",
+      "status": "done"
+    },
+    {
+      "id": "OX-42",
+      "phase": "Equipos",
+      "title": "Visibilidad de pares y controles en nueva experiencia",
+      "status": "partial"
+    },
+    {
+      "id": "OX-43",
+      "phase": "Equipos",
+      "title": "Dashboards jerárquicos completos Orbit X",
+      "status": "partial"
+    },
+    {
+      "id": "OX-44",
+      "phase": "Equipos",
+      "title": "Comparativas autorizadas sin inferencia",
+      "status": "open"
+    },
+    {
+      "id": "OX-45",
+      "phase": "Android",
+      "title": "Superficies y navegación web adaptadas a móvil",
+      "status": "partial"
+    },
+    {
+      "id": "OX-46",
+      "phase": "Android",
+      "title": "APK candidata compilada sin sustituir la oficial",
+      "status": "blocked"
+    },
+    {
+      "id": "OX-47",
+      "phase": "Android",
+      "title": "Validación nativa y táctil en dispositivos",
+      "status": "blocked"
+    },
+    {
+      "id": "OX-48",
+      "phase": "Integración",
+      "title": "54 pruebas dirigidas PASS y comprobación sintáctica",
+      "status": "done"
+    },
+    {
+      "id": "OX-49",
+      "phase": "Integración",
+      "title": "Capturas y QA visual integrada",
+      "status": "blocked"
+    },
+    {
+      "id": "OX-50",
+      "phase": "Integración",
+      "title": "Build, TypeScript integral y reconciliación final",
+      "status": "partial"
+    }
+  ]
+}
