@@ -13,8 +13,16 @@ export function organizationActivityHeatmap(data:OrbitBusinessView):
  const period=data?.period;
  if(!period||!Array.isArray(trend)||!Number.isSafeInteger(period.days)||
   period.days<1||period.days>180||trend.length!==period.days)return null;
- const start=Date.parse(period.from+'T00:00:00.000Z');
- if(!Number.isFinite(start))return null;
+ // The date range is part of the security-reduced read model contract.
+ // Reject malformed/rolled-over dates and mismatched end dates rather than
+ // rendering a plausible-looking heatmap for the wrong UTC window.
+ const strictDay=(value:string)=>{
+  if(typeof value!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)||value.startsWith('0000-'))return null;
+  const ms=Date.parse(value+'T00:00:00.000Z');
+  return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms:null;
+ };
+ const start=strictDay(period.from),end=strictDay(period.to);
+ if(start===null||end===null||end-start!==(period.days-1)*86400000)return null;
  const values:(number|null)[]=[];
  for(const [index,point] of trend.entries()){
   const expected=new Date(start+index*86400000).toISOString().slice(0,10);
