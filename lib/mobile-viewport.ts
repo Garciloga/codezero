@@ -34,3 +34,20 @@ export function nextMobileViewportBaseline(input:ViewportBaselineInput){
  if(visibleHeight>=baselineHeight-24)return {height:layoutHeight,width};
  return {height:Math.max(baselineHeight,layoutHeight),width};
 }
+
+/** The keyboard can remain visibly open for one or more frames after a blur.
+ * Keep the dock hidden until the visual viewport expands again, rather than
+ * flashing it between focusout/focusin events. Never infer IME from blur alone.
+ */
+export type MobileDockVisibility={
+ keyboard:boolean;previousKeyboard:boolean;editing:boolean;
+ baselineHeight:number;visibleHeight:number;width:number
+};
+export function shouldHideMobileDock(state:MobileDockVisibility){
+ const {keyboard,previousKeyboard,editing,baselineHeight,visibleHeight,width}=state;
+ if(![baselineHeight,visibleHeight,width].every(Number.isFinite)||
+    baselineHeight<=0||visibleHeight<=0||width<=0||width>900)return false;
+ if(keyboard)return true;
+ if(editing||!previousKeyboard)return false;
+ return baselineHeight-visibleHeight>Math.max(120,baselineHeight*.2);
+}
