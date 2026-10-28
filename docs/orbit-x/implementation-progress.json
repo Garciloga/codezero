@@ -435,9 +435,12 @@
       "implementation": "partial",
       "evidence": [
         "app/components/mobile-tabs.tsx",
-        "app/components/detroid/experience/decision-stages.tsx"
+        "app/components/detroid/experience/decision-stages.tsx",
+        "app/components/orbit-heatmap.tsx",
+        "app/components/orbit-mobility.tsx",
+        "app/components/orbit-surface.module.css"
       ],
-      "note": "Nuevas superficies y pestañas móviles conectadas; queda consolidar el resto de la experiencia móvil."
+      "note": "Navegación y superficies móviles compartidas, ahora con tarjetas responsivas personales para mapa de calor y movilidad, selección ligada al alcance actual y filtros compactos. La adaptación integral de otras pantallas, el navegador nativo y Android siguen pendientes; sin cambio de implementación parcial."
     }
   ],
   "codeSha": "3a377caeb6e9f4a1e3e5a1920b7e9225b8ac2079",
