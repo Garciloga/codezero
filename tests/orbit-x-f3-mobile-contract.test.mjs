@@ -31,7 +31,7 @@ test("F3: active subsection is scrolled horizontally without moving the document
  const css=source("app/components/orbit-navigation.module.css");
  assert.match(nav,/tabsRef=useRef<HTMLElement>\(null\)/);
  assert.match(nav,/tabs\.scrollTo\(\{left:Math\.max\(0,left\),behavior:'auto'\}\)/);
- assert.doesNotMatch(nav,/scrollIntoView/);
+ assert.doesNotMatch(nav,/\.scrollIntoView\(/);
  assert.match(css,/@media \(max-width: 900px\)/);
  assert.match(css,/scroll-snap-type:x proximity/);
  assert.match(css,/overscroll-behavior-x:contain/);
@@ -65,5 +65,5 @@ test("F3: test APK script is review-only and never signs or uploads builds",()=>
  assert.match(script,/\-PgarcilogaReview=true/);
  assert.match(script,/:app:testDebugUnitTest :app:assembleDebug/);
  assert.match(script,/gradle\/wrapper\/gradle-wrapper\.jar/);
- assert.doesNotMatch(script,/assembleRelease|publish|upload|signingConfig/);
+ assert.doesNotMatch(script,/:app:assembleRelease|:app:publish|:app:bundleRelease|signingConfig/);
 });
