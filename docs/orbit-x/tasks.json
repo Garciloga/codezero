@@ -269,7 +269,8 @@
       "phase": "Prisma",
       "title": "Inspector y opciones conocidas plegables",
       "status": "partial",
-      "implementation": "partial"
+      "implementation": "partial",
+      "evidence": "Inspector extraído, estados observados, tabla, comparación visual por indicador, contexto, opciones actuales y navegación causal implementados. Sin inferencia de competencias/etapas. Fuente por decisión aún pendiente; mantiene implementation=partial."
     },
     {
       "id": "OX-38",
@@ -352,7 +353,7 @@
       "phase": "Integración",
       "title": "Pruebas dirigidas PASS y comprobación sintáctica",
       "status": "done",
-      "evidence": "163 Node PASS; 11 nuevas comprobaciones SSR/ReactDOM aisladas del módulo Equipos PASS; sintaxis/imports PASS. No es build ni navegador nativo.",
+      "evidence": "178 Node PASS; 11 comprobaciones nuevas de inspector (7 SSR + 4 ReactDOM) PASS; 14 ReactDOM previas repetidas PASS; sintaxis/imports PASS. No es build ni QA nativa.",
       "implementation": "review_documentation_or_validation"
     },
     {
@@ -371,7 +372,7 @@
     }
   ],
   "previousCut": {
-    "sha": "9e78ad3fdc4f97dec3762e845fea33e902c14473",
+    "sha": "98cffbb4a3f868e273a7fa322465fd434b7ee2a5",
     "verified": 19,
     "percentage": 38
   },

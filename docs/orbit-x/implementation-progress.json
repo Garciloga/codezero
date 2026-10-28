@@ -2,9 +2,9 @@
   "catalogVersion": 1,
   "date": "2026-10-28",
   "definition": "Cobertura por conteo de los checkpoints con trabajo de código; no pondera complejidad, esfuerzo, calidad visual ni horas. implemented requiere código conectado, no acredita ejecución Next ni aceptación integral. partial no suma. No sustituye criterios de aceptación.",
-  "baselineExplanation": "Inventario retrospectivo establecido en este corte. La diferencia frente al antiguo 38% es principalmente de indicador, no desarrollo instantáneo. En el padre había 28/38 checkpoints de código implementados según esta misma clasificación; este corte conecta OX-42 en el módulo Equipos y corrige el cambio de alcance.",
-  "parent": "9e78ad3fdc4f97dec3762e845fea33e902c14473",
-  "previousCodeImplemented": 28,
+  "baselineExplanation": "Catálogo v1 establecido en el corte anterior. Este corte mejora OX-37 dentro de sus parciales; no cambia el denominador ni cuenta como completada una asociación por decisión sin fuente autorizada.",
+  "parent": "98cffbb4a3f868e273a7fa322465fd434b7ee2a5",
+  "previousCodeImplemented": 29,
   "totalCodeDeliverables": 38,
   "counts": {
     "implemented": 29,
@@ -336,9 +336,26 @@
       "deliverable": "Inspector y opciones conocidas plegables",
       "implementation": "partial",
       "evidence": [
-        "app/components/detroid/experience/decision-tree.tsx"
+        "app/components/detroid/experience/decision-inspector.tsx",
+        "app/components/detroid/experience/decision-inspector-model.ts",
+        "app/components/detroid/experience/experience-surface.tsx"
       ],
-      "note": "Inspector de decisiones conocidas implementado; falta completar todos los campos solicitados con fuentes autorizadas."
+      "note": "Inspector conectado con contexto conocido, justificación, confianza declarada, estados simulados antes/después, comparación visual, efectos observados, riesgo narrativo y opciones actuales. Sigue pendiente una fuente autorizada de competencias por decisión. La etapa solo se muestra cuando el contrato la suministra.",
+      "implementedFields": [
+        "known_context",
+        "recorded_reason",
+        "declared_confidence",
+        "observed_snapshots_and_change",
+        "zero_centered_visual_comparison",
+        "observed_causal_effects_and_navigation",
+        "fictional_risk",
+        "current_known_options",
+        "optional_authorized_stage_display"
+      ],
+      "remainingContractFields": [
+        "per_decision_canonical_competency_links",
+        "authorized_stage_when_personal_reader_does_not_supply_it"
+      ]
     },
     {
       "id": "OX-38",
@@ -423,5 +440,6 @@
       "note": "Nuevas superficies y pestañas móviles conectadas; queda consolidar el resto de la experiencia móvil."
     }
   ],
-  "codeSha": "ea179d941cb653057e4845f772097eabb3dc9742"
+  "codeSha": "3a377caeb6e9f4a1e3e5a1920b7e9225b8ac2079",
+  "baselineEstablishedAt": "98cffbb4a3f868e273a7fa322465fd434b7ee2a5"
 }

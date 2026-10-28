@@ -1,0 +1,49 @@
+{
+  "scope": "Actual React SSR and ReactDOM in LinkeDOM with synthetic authorized DTO fixtures, media/resize/focus/scroll substituted. No real sessions, RLS, Next hydration, native browser layout or Android.",
+  "checks": [
+    {
+      "name": "SSR: observed signed snapshots and changes are labeled as fictional units",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: historic selection does not disclose current alternatives or future transitions",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: current selection shows only known labels and no invented impact",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: missing competency association is explicit, separate from canonical levels",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: current attempt stage is not falsely assigned to a past decision",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: missing observation remains unknown rather than zero",
+      "status": "PASS"
+    },
+    {
+      "name": "SSR: all four locales render the inspector and fictional-metric disclaimer",
+      "status": "PASS"
+    },
+    {
+      "name": "ReactDOM: step navigation updates inspector facts with the shared selection",
+      "status": "PASS"
+    },
+    {
+      "name": "ReactDOM: causal control navigates and focuses the authorized source step",
+      "status": "PASS"
+    },
+    {
+      "name": "ReactDOM: a cause on the already-selected step still restores node focus",
+      "status": "PASS"
+    },
+    {
+      "name": "ReactDOM: revocation clears all previous inspection content",
+      "status": "PASS"
+    }
+  ]
+}

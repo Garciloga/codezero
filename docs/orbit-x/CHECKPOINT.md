@@ -1,6 +1,6 @@
 # Garciloga Orbit X — Zona de abordaje
 
-**Implementación por conteo: 76,3% (29/38 entregables de código conectados); seis parciales y tres pendientes.** Verificación histórica: 38% (19/50 checkpoints originales). Son indicadores distintos, sin ponderación por tamaño y sin equivalencia a horas o preparación para producción. Ver [panel Equipos y nuevo seguimiento](TEAMS-20261028.md) e [inventario de implementación](implementation-progress.json). Código: `ea179d941cb653057e4845f772097eabb3dc9742`. PR #284 DRAFT, sin merge/deploy.
+**Implementación por conteo: 76,3% (29/38 entregables de código conectados); seis parciales y tres pendientes.** Verificación histórica: 38% (19/50). El inspector avanza dentro de OX-37 parcial; no se cierra la asociación de competencias sin una fuente autorizada. Ver [inspector contextual](INSPECTOR-20261028.md) e [inventario de implementación](implementation-progress.json). Código: `3a377caeb6e9f4a1e3e5a1920b7e9225b8ac2079`. PR #284 DRAFT, sin merge/deploy.
 
 ## Corte inicial histórico — 30%
 
