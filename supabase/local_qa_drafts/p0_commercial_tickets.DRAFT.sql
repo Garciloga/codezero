@@ -85,7 +85,7 @@ create or replace function public.p0_discount_grant_create(
  p_percent integer,p_coupon text,p_start timestamptz,p_end timestamptz,p_max integer
 ) returns uuid
 language plpgsql security invoker set search_path=''
-as $
+as $$
 declare changed integer;
 begin
  if not exists (select 1 from public.profiles p where p.id=p_actor and p.role='owner' and p.status='active' and p.deleted_at is null)
@@ -126,14 +126,14 @@ begin
  values (p_grant_id,p_actor,'created');
  return p_grant_id;
 end;
-$;
+$$;
 revoke all on function public.p0_discount_grant_create(uuid,uuid,text,uuid,uuid,text,integer,text,timestamptz,timestamptz,integer) from public, anon, authenticated;
 grant execute on function public.p0_discount_grant_create(uuid,uuid,text,uuid,uuid,text,integer,text,timestamptz,timestamptz,integer) to service_role;
 
 create or replace function public.p0_discount_grant_revoke(p_actor uuid,p_grant_id uuid)
 returns boolean
 language plpgsql security invoker set search_path=''
-as $
+as $$
 declare changed integer;
 begin
  if not exists(select 1 from public.profiles where id=p_actor and role='owner' and status='active' and deleted_at is null)
@@ -149,7 +149,7 @@ begin
  values (p_grant_id,p_actor,'revoked');
  return true;
 end;
-$;
+$$;
 revoke all on function public.p0_discount_grant_revoke(uuid,uuid) from public, anon, authenticated;
 grant execute on function public.p0_discount_grant_revoke(uuid,uuid) to service_role;
 
