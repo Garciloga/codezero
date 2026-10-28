@@ -98,5 +98,6 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
   arrivalEligible:false
  };
  if(evidence.results.some(r=>r.status==='FAIL'))process.exitCode=1;
+ else if(evidence.results.some(r=>r.status==='BLOCKED')||evidence.pendingExternalGates.length)process.exitCode=2;
  console.log(JSON.stringify(evidence,null,2));
 }
