@@ -48,3 +48,17 @@ El cuerpo de `public.detroid_attempt_store` coincide con MD5 `4f2611ad6bd3459f30
 5. Verificar inmediatamente después la nueva MD5 de `pg_proc.prosrc` `d84a4900c9e0caa68b070a4221a46db1`, OID de función, grants, RLS, datos históricos y nueva entrada de migración **de upgrade** (no de fresh install).
 
 **Estado al cierre de esta conciliación:** identidad y contenido de las tres migraciones QA **reconciliados mediante lecturas reales**; rutas separadas y verificables. El DDL incremental, la aprobación DBA y la nueva prueba regresiva posterior a esta conciliación siguen pendientes. PR #276 en DRAFT, sin fusionar ni desplegar.
+
+## Actualización QA aplicada y verificada (28/10/2026)
+
+Esta sección **reemplaza operativamente** el estado anterior de «pendiente de aplicar» del plan histórico anterior; se mantiene el texto previo como evidencia de las puertas de seguridad.
+
+- Migración realmente aplicada **solo** a `garciloga-qa` mediante `apply_migration`: `20261028063750` / `detroid_existing_qa_request_id_guard_20261028`.
+- Se utilizó exclusivamente el SQL incremental protegido. Las migraciones `fresh-install` `20261028045100` y `20261028045101` **no** se ejecutaron ni se marcaron como aplicadas en QA.
+- El SQL aplicado se archivó sin cambios en `supabase/qa/applied_history/20261028063750_detroid_existing_qa_request_id_guard_20261028.sql`, MD5 `52c01299c7c54c1c77adf4585b28a7a4`.
+- Estado de la función `detroid_attempt_store`: OID antes/después `26439`, nuevo cuerpo MD5 `d84a4900c9e0caa68b070a4221a46db1`. Las tres entradas históricas intactas.
+- `supabase/qa/detroid_post_upgrade_verification_readonly.sql` se ejecutó con `qa_incremental_upgrade_verified=true`, permisos/RLS intactos y cero filas de prueba residual.
+- Smoke QA: inserción y CAS válidos, rechazo `INVALID_REQUEST_ID` confirmado, borrado de fixture realizado; cero filas en intentos y evidencias al terminar.
+- **No desplegado a producción**, no merge y no reparación ficticia del historial. El rollback sigue siendo manual, de uso exclusivo ante regresión verificada y tras revisión.
+
+**Estado actual:** puerta de migración QA **PASS**. Para certificar producción deberán revalidarse la ruta de migraciones de producción, el baseline, autorización y QA funcional de toda la aplicación. PR #276 sigue DRAFT y el padre #262 sigue DRAFT.
