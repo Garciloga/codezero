@@ -296,9 +296,14 @@
       "implementation": "partial",
       "evidence": [
         "lib/orbit-report-server.ts",
-        "app/components/orbit-business-panel.tsx"
+        "app/components/orbit-business-panel.tsx",
+        "lib/orbit-analytics-view.ts",
+        "lib/orbit-report.ts",
+        "lib/business-intelligence/export.mjs",
+        "app/analytics/export/route.ts",
+        "tests/orbit-x-personal-xlsx.test.mjs"
       ],
-      "note": "Personal CSV y BI CSV/Excel conectados; faltan informes avanzados por equipo."
+      "note": "CSV y Excel personal (.xlsx) comparten proyección de datos y autorización de sesión; BI empresarial conserva cuatro exportaciones CSV/XLSX. Nuevas pruebas de tipos, ZIP, fórmulas y rechazo de scopes. Informes avanzados autorizados por equipo y validación end-to-end siguen pendientes; estado parcial."
     },
     {
       "id": "OX-34",
