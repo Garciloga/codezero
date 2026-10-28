@@ -35,3 +35,11 @@ test('owner authoring requires complete canonical 36-character UUID for request 
  assert.throws(()=>parseDiscountAuthoringInput({...grant,requestId:truncated},now),/INVALID_REQUEST_ID/);
  assert.throws(()=>parseDiscountAuthoringInput({...grant,userId:truncated},now),/INVALID_RECIPIENT/);
 });
+
+test('owner cannot issue a discount whose allowed window has already ended',()=>{
+ const start='2026-10-27T20:58:00Z',end='2026-10-27T20:59:00Z';
+ assert.throws(()=>parseDiscountAuthoringInput({...grant,startsAt:start,expiresAt:end},now),
+  /DISCOUNT_ALREADY_EXPIRED/);
+ const future='2026-10-27T21:00:01Z';
+ assert.equal(parseDiscountAuthoringInput({...grant,startsAt:start,expiresAt:future},now).expiresAt,future);
+});
