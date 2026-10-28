@@ -96,12 +96,15 @@
   },
   "filesInConflict": [],
   "semanticSmokeReviewRequired": [
+    "CSS_CASCADE_REVIEW",
+    "ANALYTICS_NAVIGATION_SMOKE",
     "PRISMA_MOBILE_INTERACTION"
   ],
   "checks": {
     "fourOpenDraftPRs": true,
     "allBasedOnSharedSHA": true,
-    "filenameDisjoint": true
+    "filenameDisjoint": true,
+    "semanticReviewPending": 3
   },
   "releaseStatus": "DRAFT_NO_MERGE_NO_DEPLOY",
   "limitations": [
