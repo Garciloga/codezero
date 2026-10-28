@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,mkdirSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+
+const buildScript=readFileSync(new URL('../scripts/build-orbit-android.sh',import.meta.url),'utf8');
+const gradlew=readFileSync(new URL('../mobile/android/gradlew',import.meta.url),'utf8');
+
+function scenario(callback) {
+ const root=mkdtempSync(join(tmpdir(),'garciloga-f3-gradle-'));
+ const scriptDir=join(root,'scripts'),android=join(root,'mobile','android');
+ mkdirSync(scriptDir,{recursive:true});mkdirSync(android,{recursive:true});
+ writeFileSync(join(scriptDir,'build-orbit-android.sh'),buildScript);
+ const sdk=join(root,'sdk');mkdirSync(sdk);
+ const call=(extra={})=>spawnSync('bash',[join(scriptDir,'build-orbit-android.sh')],{
+   encoding:'utf8',timeout:4000,env:{...process.env,ANDROID_HOME:sdk,ANDROID_SDK_ROOT:'',...extra}
+ });
+ try { callback({root,android,sdk,call});}
+ finally {rmSync(root,{recursive:true,force:true});}
+}
+
+test('F3 Gradle: build script parses before running any tool',()=>{
+ const parsed=spawnSync('bash',['-n'],{input:buildScript,encoding:'utf8',timeout:2000});
+ assert.equal(parsed.status,0,parsed.stderr);
+});
+
+test('F3 Gradle: expected wrapper SHA is the exact pinned value in gradlew',()=>{
+ const expected=buildScript.match(/expected_wrapper_sha='([0-9a-f]{64})'/)?.[1];
+ assert.ok(expected);
+ assert.ok(gradlew.includes(expected),'Build and wrapper must pin the same official JAR');
+});
+
+test('F3 Gradle: missing SDK is a hard block',()=>{
+ scenario(({call})=>{
+  const result=call({ANDROID_HOME:'',ANDROID_SDK_ROOT:''});
+  assert.equal(result.status,2);
+  assert.match(result.stderr,/BLOCKED: Android SDK 36/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: an invalid wrapper JAR fails before executing a build',()=>{
+ scenario(({root,android,call})=>{
+  const wrapper=join(android,'gradle','wrapper');mkdirSync(wrapper,{recursive:true});
+  writeFileSync(join(wrapper,'gradle-wrapper.jar'),'not-the-official-wrapper');
+  const touched=join(root,'gradle-was-executed');
+  writeFileSync(join(android,'gradlew'),'#!/bin/sh\ntouch "'+touched+'"\n');
+  const result=call();
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/BLOCKED: Gradle Wrapper JAR checksum/);
+  assert.equal(existsSync(touched),false);
+ });
+});
+
+test('F3 Gradle: a non-8.13 system Gradle cannot build Android',()=>{
+ scenario(({root,call})=>{
+  const bin=join(root,'bin');mkdirSync(bin);
+  writeFileSync(join(bin,'gradle'),'#!/bin/sh\necho "Gradle 8.12"\n',{mode:0o755});
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/BLOCKED: installed Gradle must be 8.13/);
+ });
+});
+
+test('F3 Gradle: a successful fake command without an APK is still BLOCKED',()=>{
+ scenario(({root,call})=>{
+  const bin=join(root,'bin');mkdirSync(bin);
+  writeFileSync(join(bin,'gradle'),
+   '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "Gradle 8.13"; exit 0; fi\nexit 0\n',{mode:0o755});
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/BLOCKED: debug APK is missing or empty/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: only review/debug tasks are forwarded and a nonempty APK is required',()=>{
+ scenario(({root,android,call})=>{
+  const bin=join(root,'bin');mkdirSync(bin);
+  const args=join(root,'actual-args');
+  writeFileSync(join(bin,'gradle'),
+    '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "Gradle 8.13"; exit 0; fi\n'+
+    'printf "%s\\n" "$@" > "'+args+'"\n'+
+    'mkdir -p app/build/outputs/apk/debug\nprintf "synthetic-not-a-real-apk" > app/build/outputs/apk/debug/app-debug.apk\n',
+    {mode:0o755});
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,0,result.stderr);
+  const received=readFileSync(args,'utf8');
+  assert.match(received,/-PgarcilogaReview=true/);
+  assert.match(received,/:app:testDebugUnitTest/);
+  assert.match(received,/:app:assembleDebug/);
+  assert.doesNotMatch(received,/:app:assembleRelease|:app:publish/);
+  assert.match(result.stdout,/Candidate:/);
+  assert.ok(existsSync(join(android,'app/build/outputs/apk/debug/app-debug.apk')));
+ });
+});
