@@ -15,7 +15,7 @@ const session={user:{id:'account'},supabase:{from:query},profile:{}};
 globalThis.__bundle={positionProgram,downloadableLessons,contentRevision,unmetPrerequisites,hasCustomerSuccessCourse:()=>true,publishedCoursesEnabled:()=>true,
  positionState:async organizationId=>({session,position:POSITION_PROGRAMS.customer_success.key,submissions:[],completed:new Set(),progress:{customer_success:{passed:new Set(),projects:new Set()}}}),
  listPublishedCourses:async()=>[{courseId:'course',versionId:version,slug:'demo',content:{summary:'Summary',prerequisites:[{module:0,lesson:1,requires:[{module:0,lesson:0}]}],modules:[{lessons:[{title:'First',body:'Lesson one'},{title:'Second',body:'Lesson two'}]}]}}]};
-const source=readFileSync(new URL('../lib/android-engagement-server.ts',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
+const source=readFileSync(new URL('../lib/android-engagement-server.ts',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 const js=ts.transpile(`const {${Object.keys(globalThis.__bundle).join(',')}}=globalThis.__bundle;\n`+source,{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022});
 const {engagementBundle}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 test('bundle includes personal and active enterprise scopes, preserves gates and removes revoked scopes',async()=>{

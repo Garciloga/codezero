@@ -33,7 +33,7 @@ function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'GA';
 }
 
-export default function ManagerHome({data,evidence,unavailable=false,translate=(s:string)=>s}: {data: ManagerHomeData;evidence?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
+export default function ManagerHome({data,evidence,management,unavailable=false,translate=(s:string)=>s}: {data: ManagerHomeData;evidence?:React.ReactNode;management?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
   if(unavailable)return <LocalizedContent><section className="inicio-hero"><h1>Mi equipo</h1><p>No pudimos cargar todas las métricas del equipo.</p></section>{evidence}</LocalizedContent>;
   const people = sortByAttention(data.people);
   const counts = statusCounts(people);
@@ -69,6 +69,7 @@ export default function ManagerHome({data,evidence,unavailable=false,translate=(
         </div>
       </section>
 
+      {management}
       {evidence}
       <section className="inicio-card" aria-labelledby="semaforo-title">
         <div className="inicio-card-head">

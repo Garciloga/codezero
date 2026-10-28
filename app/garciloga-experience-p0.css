@@ -1,0 +1,156 @@
+/* Garciloga Experience P0 / Bloque 01.
+   Una sola capa opt-in de superficie para /inicio, Prisma y Centro móvil.
+   Respeta los tokens existentes y nunca sustituye permisos/estado del servidor. */
+:where(.gx-home,.detroid-player,.mobile-lab-page){
+  --ge-surface:var(--vivo-surface,var(--user-surface,#fff));
+  --ge-text:var(--vivo-text,var(--user-text,#143027));
+  --ge-muted:var(--vivo-muted,var(--user-muted,#4c625a));
+  --ge-border:var(--vivo-border,var(--user-border,#c9d9d0));
+  --ge-soft:var(--vivo-soft,var(--user-tint,#edf6f0));
+  --ge-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --ge-radius:clamp(1rem,1.2vw + .75rem,1.5rem);
+  --ge-shadow:0 12px 36px rgb(10 38 29 / 7%);
+  color:var(--ge-text);
+}
+.gx-home .gx-experience{display:grid;gap:clamp(.9rem,2vw,1.35rem);min-width:0;margin-block:clamp(.8rem,2vw,1.5rem)}
+.gx-home .gx-experience-intro{max-width:72ch;display:grid;gap:.4rem}
+.gx-home .gx-experience-intro :is(h2,p){margin:0}
+.gx-home .gx-experience-intro h2{font-family:var(--fuente-titulo,inherit);font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.2;letter-spacing:-.025em}
+.gx-home .gx-experience-intro p:last-child{color:var(--ge-muted);line-height:1.55}
+.gx-home .gx-experience-label{font-size:.75rem;font-weight:750;letter-spacing:.095em;text-transform:uppercase;color:var(--ge-accent)}
+.gx-home .gx-experience-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.75rem,1.5vw,1.1rem);min-width:0}
+.gx-home .gx-function-card{
+  min-width:0;display:grid;grid-template-rows:auto auto 1fr auto;gap:.75rem;
+  padding:clamp(1.1rem,2vw,1.65rem);border:1px solid var(--ge-border);
+  border-radius:var(--ge-radius);background:var(--ge-surface);
+  box-shadow:var(--ge-shadow);isolation:isolate;
+}
+.gx-home .gx-function-card--prisma{
+  background:linear-gradient(138deg,color-mix(in srgb,var(--ge-accent) 9%,var(--ge-surface)),var(--ge-surface) 65%);
+  border-color:color-mix(in srgb,var(--ge-accent) 34%,var(--ge-border));
+}
+.gx-home .gx-function-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.gx-home .gx-function-card-eyebrow{font-size:.72rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ge-muted)}
+.gx-home .gx-function-card-metric{display:inline-flex;align-items:center;gap:.4rem;min-width:0;padding:.35rem .65rem;background:var(--ge-soft);border:1px solid var(--ge-border);border-radius:999px;font-size:.76rem;color:var(--ge-text);font-variant-numeric:tabular-nums}
+.gx-home .gx-function-card h3{font-family:var(--fuente-titulo,inherit);margin:0;font-size:clamp(1.13rem,1.4vw,1.45rem);line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.gx-home .gx-function-card p{margin:0;color:var(--ge-muted);line-height:1.6;overflow-wrap:anywhere}
+.gx-home .gx-function-card-link{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:.7rem;
+  width:fit-content;max-width:100%;min-height:44px;padding:.6rem .85rem;
+  border-radius:.8rem;border:1px solid var(--ge-border);
+  background:var(--ge-soft);color:var(--ge-text);text-decoration:none;font-weight:750;
+}
+.gx-home .gx-function-card-link>span:last-child{font-size:1.1rem}
+.gx-home .gx-function-card--prisma .gx-function-card-link{background:var(--ge-accent);color:var(--user-accent-foreground,#fff);border-color:transparent}
+.gx-home .gx-function-card-link:focus-visible{
+  outline:3px solid var(--ge-accent);outline-offset:3px;
+}
+.gx-home :is(.gx-kpi,.gx-mission,.gx-progress,.gx-destinations>a,.gx-executive-links>a){
+  border-radius:var(--ge-radius);min-width:0;
+}
+.gx-home :is(.gx-kpi,.gx-progress){font-variant-numeric:tabular-nums}
+.gx-home :is(.gx-kpi,.gx-mission,.gx-progress,.gx-function-card) h2,
+.gx-home :is(.gx-kpi,.gx-mission,.gx-progress,.gx-function-card) h3{overflow-wrap:anywhere}
+.gx-home :is(.gx-function-card,.gx-kpi) :is(a,button){touch-action:manipulation}
+/* Prisma mantiene las jerarquías y contratos de Detroid, pero usa la misma superficie
+   y el mismo ritmo de interacción que Inicio; no cambia las decisiones ni sus datos. */
+.detroid-player{--detroid-link:var(--ge-accent)}
+.detroid-player fieldset,.detroid-journey,.detroid-detail{
+  border-color:var(--ge-border);border-radius:var(--ge-radius);
+}
+.detroid-player :is(input:not([type=radio]),textarea,select,.detroid-option),
+.detroid-journey :is(.detroid-viewport,button){
+  border-color:var(--ge-border);border-radius:.75rem;
+}
+.detroid-player :is(button,.detroid-option){min-height:44px;touch-action:manipulation}
+.detroid-player :is(button,.detroid-option):focus-visible,
+.detroid-journey :is(button,summary):focus-visible{outline:3px solid var(--ge-accent);outline-offset:3px}
+.detroid-journey .detroid-path button[aria-current=step]{border-color:var(--ge-accent)}
+.detroid-journey .detroid-controls{gap:.65rem}
+.detroid-journey .detroid-controls button{padding:.7rem .9rem}
+.detroid-journey .detroid-viewport{overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.detroid-journey .detroid-detail{border-inline-start:4px solid var(--ge-accent);border-radius:0 .6rem .6rem 0}
+/* Centro móvil: misma tipografía y superficie; acciones grandes, sin exceso de efectos. */
+.mobile-lab-page :is(.mobile-lab-card,.mobile-lab-status){border-radius:var(--ge-radius);border-color:var(--ge-border);background:var(--ge-surface);min-width:0}
+.mobile-lab-page .mobile-lab-card :is(h2,p){overflow-wrap:anywhere}
+.mobile-lab-page .mobile-lab-card :is(a,button,summary){min-height:44px;touch-action:manipulation}
+.mobile-lab-page :is(.mobile-lab-card,.mobile-lab-status) :focus-visible{outline:3px solid var(--ge-accent);outline-offset:3px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .gx-home .gx-function-card{transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease}
+  .gx-home .gx-function-card:hover{box-shadow:0 18px 42px rgb(10 38 29 / 11%);transform:translateY(-2px)}
+  .gx-home .gx-function-card-link{transition:filter .16s ease,transform .16s ease}
+  .gx-home .gx-function-card-link:hover{filter:brightness(.97)}
+  .gx-home .gx-function-card-link:active{transform:scale(.99)}
+}
+@media (max-width:760px){
+  .gx-home .gx-experience-grid{grid-template-columns:minmax(0,1fr)}
+  .gx-home .gx-function-card{gap:.6rem;padding:1rem}
+  .gx-home .gx-function-card-link{width:100%}
+  .detroid-journey .detroid-controls button{flex:1 1 auto}
+}
+@media (max-width:420px){
+  .gx-home .gx-function-card-head{align-items:flex-start}
+  .gx-home .gx-function-card-metric{max-width:100%;white-space:normal}
+  .mobile-lab-page{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .gx-home .gx-function-card,.gx-home .gx-function-card-link{
+    transition:none!important;animation:none!important;transform:none!important;
+  }
+}
+
+
+/* Hierarchical leadership dashboard: same language as functional cards. */
+.gx-leadership-dashboard,.gx-peer-section,.gx-sharing-admin{
+  --ge-surface:var(--vivo-surface,var(--user-surface,#fff));
+  --ge-text:var(--vivo-text,var(--user-text,#143027));
+  --ge-muted:var(--vivo-muted,var(--user-muted,#4c625a));
+  --ge-border:var(--vivo-border,var(--user-border,#c9d9d0));
+  --ge-soft:var(--vivo-soft,var(--user-tint,#edf6f0));
+  --ge-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  display:grid;gap:1rem;min-width:0;color:var(--ge-text);
+}
+.gx-leadership-head,.gx-peer-section>header{display:grid;gap:.4rem;max-width:80ch}
+.gx-leadership-head :is(h2,p),.gx-peer-section>header :is(h2,p){margin:0}
+.gx-leadership-head h2,.gx-peer-section h2,.gx-sharing-admin h2{
+  font-family:var(--fuente-titulo,inherit);font-size:clamp(1.3rem,2.2vw,1.85rem);line-height:1.2;
+}
+.gx-leadership-head>p:last-child,.gx-peer-section>header>p:last-child{color:var(--ge-muted);line-height:1.55}
+.gx-leadership-stats,.gx-leadership-team-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem;
+}
+.gx-leadership-card,.gx-peer-team,.gx-sharing-admin{
+  min-width:0;border:1px solid var(--ge-border);border-radius:var(--ge-radius,1.3rem);
+  padding:clamp(1rem,2vw,1.4rem);background:var(--ge-surface);
+}
+.gx-leadership-card{display:grid;gap:.65rem;align-content:start}
+.gx-leadership-card :is(h4,p){margin:0}
+.gx-leadership-card>small{font-size:.75rem;font-weight:750;letter-spacing:.05em;color:var(--ge-muted)}
+.gx-leadership-card>strong{font-family:var(--fuente-titulo,inherit);font-size:clamp(1.8rem,3vw,2.6rem);font-variant-numeric:tabular-nums}
+.gx-leadership-card a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:var(--ge-accent)}
+.gx-leadership-note{font-size:.83rem;color:var(--ge-muted)}
+.gx-leadership-teams{display:grid;gap:.85rem}
+.gx-leadership-teams h3{margin:0}
+.gx-peer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),1fr));gap:.85rem}
+.gx-peer-card{display:flex;flex-direction:column;align-items:center;gap:.65rem;justify-content:center;
+  border-radius:1rem;border:1px solid var(--ge-border);padding:1rem .65rem;min-width:0;background:var(--ge-soft)}
+.gx-peer-card :is(img,.gx-peer-photo-placeholder){
+  display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;background:var(--ge-border);
+}
+.gx-peer-card strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.gx-peer-team{display:grid;gap:1rem}
+.gx-peer-team h3{margin:0;font-size:1rem}
+.gx-sharing-admin{gap:1rem}
+.gx-sharing-admin p{margin:0;color:var(--ge-muted)}
+.gx-sharing-admin ul{display:grid;gap:.7rem;list-style:none;padding:0;margin:0}
+.gx-sharing-admin li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;
+  padding:.9rem;border:1px solid var(--ge-border);border-radius:.8rem}
+.gx-sharing-admin li>span{flex:1 1 180px;font-weight:700}
+.gx-sharing-admin button{min-height:44px;min-width:110px;padding:.6rem .85rem;background:var(--ge-accent);
+  color:var(--user-accent-foreground,#fff);font:inherit;font-weight:700;border:0;border-radius:.7rem;cursor:pointer}
+.gx-sharing-admin button[aria-pressed=true]{background:var(--ge-soft);color:var(--ge-text);border:1px solid var(--ge-border)}
+.gx-sharing-admin button:disabled{opacity:.6;cursor:wait}
+.gx-sharing-admin li>small{width:100%;color:var(--ge-muted)}
+.gx-sharing-admin button:focus-visible,.gx-leadership-dashboard a:focus-visible{outline:3px solid var(--ge-accent);outline-offset:3px}
+@media(max-width:420px){.gx-leadership-stats,.gx-leadership-team-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.gx-peer-card,.gx-leadership-card{animation:none!important;transition:none!important}}
