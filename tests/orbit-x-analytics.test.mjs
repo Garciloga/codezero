@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {personalActivityCharts,personalMobility,parseOrbitAnalyticsQuery,csvCell,personalAnalyticsCsv} from '../lib/orbit-analytics-view.ts';
+import {personalActivityCharts,personalMobility,destinationMobility,parseOrbitAnalyticsQuery,csvCell,personalAnalyticsCsv} from '../lib/orbit-analytics-view.ts';
 import {personalReportResponse,OrbitReportError} from '../lib/orbit-report.ts';
 
 const row=()=>({total:3,completed:1,percent:33,tasks:[{activity_key:'a',competency:'communication'},{activity_key:'b',competency:'communication'},{activity_key:'c',competency:'custom'}],pending:[{activity_key:'b'},{activity_key:'c'}],competencies:[{key:'communication',name:'Comunicación',level:3,count:3,expected:3}]});
@@ -47,4 +47,30 @@ test('export uses private headers, reports auth/read failures and returns only t
  for(const status of [401,403,503]){const response=await personalReportResponse(url,async()=>{throw new OrbitReportError(status);});assert.equal(response.status,status);assert.equal(response.headers.get('cache-control'),'private, no-store, max-age=0');}
  const response=await personalReportResponse(url,async filters=>{assert.equal(filters.period,'90');assert.ok(!('user_id' in filters));return {readAt:'2026-10-28',progressAvailable:true,evidenceAvailable:true,row:row()};});
  assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/text\/csv/);assert.match(response.headers.get('content-disposition'),/attachment/);assert.ok((await response.text()).includes('Comunicación'));
+});
+
+test('destination explorer compares only existing personal evidence against editorial targets',()=>{
+ const cells=[
+  {key:'communication',name:'Comunicación',expected:2,level:3,count:3},
+  {key:'diagnosis',name:'Diagnóstico',expected:2,level:1,count:4},
+  {key:'data',name:'Datos',expected:2,level:0,count:0},
+ ];
+ const editorial={communication:4,diagnosis:3,data:0};
+ const baseline=destinationMobility(cells,null,true);
+ const target=destinationMobility(cells,editorial,true);
+ assert.deepEqual([baseline.met,baseline.gaps,baseline.unknown],[1,1,1]);
+ assert.deepEqual([target.met,target.gaps,target.unknown],[0,2,1]);
+ assert.deepEqual(target.targets.map(c=>c.gap),[1,2,null]);
+ assert.equal(cells[0].expected,2,'comparison must never mutate the assigned targets');
+ assert.equal(cells[0].level,3,'personal observations must not be recalculated');
+ assert.equal(destinationMobility(cells,editorial,false),null,'unavailable evidence never becomes a zero');
+});
+test('destination comparison does not fabricate targets for unknown or filtered competencies',()=>{
+ const cells=[{key:'custom',name:'No catalogada',expected:3,level:3,count:3},{key:'communication',name:'Comunicación',expected:2,level:2,count:3}];
+ const target=destinationMobility(cells,{communication:3},true);
+ assert.equal(target.targets.length,1);
+ assert.equal(target.targets[0].key,'communication');
+ assert.equal(target.targets[0].gap,1);
+ assert.equal(destinationMobility([], {communication:3},true).targets.length,0);
+ assert.equal(destinationMobility([{key:'communication',name:'Comunicación',expected:2,level:0,count:1}],{communication:0},true).unknown,1);
 });
