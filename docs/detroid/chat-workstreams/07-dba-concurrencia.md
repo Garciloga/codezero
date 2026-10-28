@@ -12,7 +12,7 @@
 - Refuerzo en esta migración: al anexar un comando, el último requestId debe ser texto no vacío (máx. 100 caracteres); antes, un requestId nulo evadía el cotejo de duplicados.
 - Evidencias: tabla de enlace privado con `attempt_id UNIQUE` y `submission_id PK`; `submit_detroid_case_evidence` bloquea intento, serializa p_request mediante advisory transaction lock, requiere intento terminado y envía solo al flujo académico existente (sin otorgar competencias automáticamente).
 - El API no debe aceptar `p_actor` del cliente: service_role puede representar cualquier actor. Derivarlo únicamente de sesión confiable. No exponer service_role ni código SQL privado al cliente.
-- RLS sin policies en tablas privadas es intencional: ningún acceso directo anon/authenticated; verificar con tests bajo ambos roles, sin crear políticas permisivas.
+- RLS sin policies en tablas privadas es intencional. En QA se confirmó mediante `has_function_privilege` y `has_table_privilege`: anon/authenticated **sin** EXECUTE sobre RPC ni SELECT sobre tabla; service_role **con** EXECUTE; RLS habilitado. Pendiente repetir en una base reinstalada desde migraciones, sin crear políticas permisivas.
 - No se realizaron escrituras ni pruebas en producción.
 
 ## Prueba real ejecutada en Supabase QA
@@ -20,7 +20,7 @@
 - Insert de un intento sintético `dba_20261027_cas_a`: `applied=true`.
 - Dos conexiones/consultas solicitadas concurrentemente sobre el mismo `id` y la misma revisión esperada 0. La primera retuvo la sentencia durante ~3 s después de efectuar CAS. Resultado **1 applied=true + 1 applied=false**; la revisión ganadora es 1. Esto comprueba el rechazo del perdedor, no throughput ni carga sostenida.
 - La prueba compara el SQL existente en QA; el endurecimiento `INVALID_REQUEST_ID` de la migración todavía requiere re-ejecutar el test en PostgreSQL nuevo cuando el esquema se reinstale.
-- Limpieza: eliminar el intento sintético tras verificar resultado; conservar evidencia de salida fuera de la DB de QA.
+- Limpieza **PASS**: eliminado el intento sintético tras verificar la revisión y el comando ganador; consulta posterior a QA confirma **0 filas** residuales.
 
 ## Gates pendientes para firma DBA
 1. Confirmar con DBA dependencias y datos existentes (perfiles, tablas académicas, versionado y registros de migraciones) antes de aplicar.
@@ -30,4 +30,4 @@
 5. RLS (anon/authenticated/service_role), ownership, aislamiento corporativo, revocación de perfil concurrente, `EXPLAIN ANALYZE` y advisors en DB de pruebas antes de aprobar.
 6. Verificar CI y revisión del PR independiente. No fusionar hasta evidencia suficiente.
 
-**Estado:** Migraciones versionadas preparadas, concurrencia CAS básica en PostgreSQL QA PASS; homologación DBA, concurrencia académica y despliegue siguen BLOQUEADOS.
+**Estado:** Migraciones versionadas preparadas, concurrencia CAS básica en PostgreSQL QA PASS, limpieza PASS, verificación de privilegios PASS; homologación DBA, concurrencia académica y despliegue siguen BLOQUEADOS.
