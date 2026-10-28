@@ -23,6 +23,7 @@ test("F3: organization membership alone cannot expose the Teams dock tab",()=>{
  assert.match(tabs,/href:showTeams\?"/);
  assert.match(tabs,/label:showTeams\?/);
  assert.match(shell,/teamTabAllowed=\{Boolean\(team\)\}/);
+ assert.match(shell,/\.\.\.\(team\?\[\["Panel de equipos"/);
  assert.match(shell,/const team = role && \(role !== "learner" \|\| org\?\.can_view_teams\)/);
 });
 
