@@ -24,7 +24,7 @@ if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
   runner=(sh ./gradlew)
 elif command -v gradle >/dev/null 2>&1; then
   # Do not use an arbitrary external Gradle version for Android binaries.
-  if ! gradle --version | grep -qE '^Gradle 8\\.13$'; then
+  if ! gradle --version | grep -qE '^Gradle 8\.13$'; then
     echo 'BLOCKED: installed Gradle must be 8.13 without verified wrapper.' >&2
     exit 2
   fi
