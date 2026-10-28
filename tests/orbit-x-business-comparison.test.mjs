@@ -124,3 +124,28 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
   for(const key of newLabels)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);
  }
 });
+
+test('company comparison is readable on mobile without creating a new tenant-data scope',()=>{
+ const component=readFileSync('app/components/orbit-business-comparison.tsx','utf8');
+ const css=readFileSync('app/components/orbit-surface.module.css','utf8');
+ assert.equal((component.match(/organizationComparisonRows\(data\)/g)??[]).length,1,
+  'desktop and mobile must reuse one authorized aggregate projection');
+ assert.equal((component.match(/rows\.map\(row=>/g)??[]).length,2,
+  'render the same four canonical rows once per visual layout');
+ assert.match(component,/styles\.comparisonDesktop/);
+ assert.match(component,/styles\.comparisonMobileCards/);
+ assert.match(component,/styles\.comparisonMobilePeriod/);
+ assert.match(component,/<ul className=\{styles\.comparisonMobileCards\}/);
+ assert.match(component,/<dl className=\{styles\.comparisonCardMetrics\}>/);
+ assert.match(component,/<dt>\{t\('Periodo actual'\)\}<\/dt>/);
+ assert.match(component,/<dt>\{t\('Periodo anterior'\)\}<\/dt>/);
+ assert.match(component,/data-available=\{row\.changePct!==null\}/);
+ assert.match(component,/t\(BI_COMPARISON_REASONS\[row\.comparisonStatus\]\)/);
+ assert.match(component,/coverage\(row\.currentCoverage\)/);
+ assert.match(component,/coverage\(row\.previousCoverage\)/);
+ assert.match(css,/@media\(max-width:640px\)\{[\s\S]*?\.comparisonDesktop\{display:none\}/);
+ assert.match(css,/\.comparisonMobileCards\{display:grid/);
+ assert.match(css,/@media print\{[\s\S]*?\.comparisonDesktop\{display:block!important\}/);
+ assert.doesNotMatch(component,/use client|fetch\(|createAdminSupabase|service_role|dangerouslySetInnerHTML/);
+ assert.doesNotMatch(component,/team_id|user_id|decisionNodes|\.observations/);
+});
