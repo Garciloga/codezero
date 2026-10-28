@@ -68,6 +68,31 @@ test('whole-organization comparison refuses unauthorized source and tenant and n
  assert.deepEqual(organizationComparisonRows({...data,measures:data.measures.slice(0,3)}),[]);
  assert.deepEqual(organizationComparisonRows({...data,measures:[...data.measures.slice(0,3),data.measures[0]]}),[]);
 });
+test('overview and trends share honest BI comparison reasons on invalid upstream data',()=>{
+ const original=generateReport(samples(),{organizationId:org,from:'2026-10-02',to:'2026-10-02',source:'live'});
+ const variants=[
+  [{previous:0,changePct:100,comparisonStatus:'valid'},'zero_baseline'],
+  [{previous:3,changePct:-150,comparisonStatus:'valid'},'unsafe_ratio'],
+  [{previous:3,changePct:Infinity,comparisonStatus:'valid'},'unsafe_ratio'],
+  [{previous:null,changePct:40,comparisonStatus:'valid'},'missing_previous'],
+  [{value:null,changePct:40,comparisonStatus:'valid'},'missing_current'],
+ ];
+ for(const [edit,expected] of variants){
+  const tampered={...original,measures:original.measures.map(m=>m.key==='activity_events'
+   ?{...m,...edit}:m)};
+  const safe=orbitBusinessView(tampered,org);
+  assert.ok(safe);
+  assert.equal(safe.measures[2].status,expected);
+  assert.equal(safe.measures[2].change,null);
+  const compared=organizationComparisonRows(safe)[2];
+  assert.equal(compared.comparisonStatus,expected);
+  assert.equal(compared.changePct,null);
+ }
+ const valid=orbitBusinessView(original,org);
+ assert.equal(valid.measures[2].status,'valid');
+ assert.equal(valid.measures[2].change,40);
+});
+
 test('corporate comparisons remain presentation only and are shown on Trends',()=>{
  const table=readFileSync('app/components/orbit-business-comparison.tsx','utf8');
  const panel=readFileSync('app/components/orbit-business-panel.tsx','utf8');
