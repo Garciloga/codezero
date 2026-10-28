@@ -1,4 +1,5 @@
 import type {HomeInsights} from './home-insights';
+import type {CompetencyKey} from './competency-matrix';
 
 export type DistributionPart={key:string;label:string;value:number};
 export type ActivityGroup={key:string;label:string;completed:number;pending:number};
@@ -41,11 +42,11 @@ export function personalMobility(cells:readonly CompetencyCell[],available:boole
  * Unknown observations stay unknown; no Prisma decisions are promoted to evidence. */
 export function destinationMobility(
  cells:readonly CompetencyCell[],
- expected:Readonly<Record<string,number>>|null,
+ expected:Readonly<Partial<Record<CompetencyKey,number>>>|null,
  available:boolean
 ){
  return personalMobility(expected===null?cells:cells.map(c=>({
-  ...c,expected:Object.hasOwn(expected,c.key)?expected[c.key]:null
+  ...c,expected:Object.hasOwn(expected,c.key)?expected[c.key as CompetencyKey]:null
  })),available);
 }
 
