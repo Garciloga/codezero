@@ -201,3 +201,10 @@ test('G-cohort-22: forged truthy aggregate authorization is not permission',()=>
  f.viewer.canReadAggregateLearningCoverage=1;
  assert.throws(()=>run(f),/FORBIDDEN/);
 });
+
+test('G-cohort-23: review one microsecond beyond cohort cut-off is rejected',()=>{
+ const f=fixture();
+ f.snapshot.members[0].view.competencies.find(row=>row.key==='diagnosis').lastReviewedAt=
+  '2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+});
