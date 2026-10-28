@@ -54,6 +54,29 @@ test('lost response retry is idempotent and changed bodies or request IDs confli
   assert.equal((await db.query('select count(*)::int n from public.learning_practice_submissions')).rows[0].n,1);
  }finally{await db.close();}
 });
+test('12 application-level duplicate academic requests return one academic submission',async()=>{
+ const db=await academicDatabase();try{
+  await finished(db);
+  // PGlite serializes calls internally; this checks idempotency at the adapter
+  // boundary, NOT multiple independent server connections.
+  const results=await Promise.allSettled(Array.from({length:12},()=>submit(db)));
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,12);
+  assert.equal(new Set(results.map(r=>r.value.submissionId)).size,1);
+  assert.equal((await db.query('select count(*)::int n from public.learning_practice_submissions')).rows[0].n,1);
+  assert.equal((await db.query('select count(*)::int n from codezero_private.detroid_academic_submissions')).rows[0].n,1);
+ }finally{await db.close();}
+});
+test('distinct application-level requests for one completed attempt create at most one submission',async()=>{
+ const db=await academicDatabase();try{
+  await finished(db);
+  const ids=Array.from({length:12},(_,i)=>'55555555-5555-4555-8555-'+String(i+1).padStart(12,'0'));
+  const results=await Promise.allSettled(ids.map(id=>submit(db,{body:{...input,requestId:id}})));
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(results.filter(r=>r.status==='rejected'&&/DETROID_ALREADY_SUBMITTED/.test(String(r.reason))).length,11);
+  assert.equal((await db.query('select count(*)::int n from public.learning_practice_submissions')).rows[0].n,1);
+  assert.equal((await db.query('select count(*)::int n from codezero_private.detroid_academic_submissions')).rows[0].n,1);
+ }finally{await db.close();}
+});
 test('existing human review rejects self review, retains corrections and exposes live review state on retry',async()=>{
  const db=await academicDatabase();try{
   await finished(db);await submit(db);await assert.rejects(()=>review(db,null,3,owner),/SELF_REVIEW_FORBIDDEN/);

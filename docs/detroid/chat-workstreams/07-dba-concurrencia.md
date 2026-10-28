@@ -31,3 +31,10 @@
 6. Verificar CI y revisión del PR independiente. No fusionar hasta evidencia suficiente.
 
 **Estado:** Migraciones versionadas preparadas, concurrencia CAS básica en PostgreSQL QA PASS, limpieza PASS, verificación de privilegios PASS; homologación DBA, concurrencia académica y despliegue siguen BLOQUEADOS.
+
+## Ampliación de pruebas · 27 octubre, posterior al corte inicial
+- PostgreSQL QA: **12 solicitudes de inserción** del mismo identificador sintético → una aplicada y once rechazadas; **12 solicitudes CAS** con revisión 0 → una aplicada y once rechazadas. Estado final revisión 1, 1 comando. Nota: llamadas concurrentes a través de un conector; la simultaneidad efectiva y los sockets independientes no se pueden demostrar con esos resultados.
+- Limpieza verificada en una lectura posterior: **0 filas** con el ID sintético.
+- Fortalecimiento SQL: `requestId` de nuevo comando debe coincidir con `^[a-zA-Z0-9_-]{1,100}$`, consistente con `lib/detroid/engine.ts`; se añadieron casos nulo, vacío, espacios, barra, longitud 101 y numérico.
+- Dos casos PGlite preparados para competir con 12 llamadas académicas de igual UUID y 12 UUID distintos, exigiendo un único registro académico. PGlite usa una conexión virtual y **no constituye validación de concurrencia entre sesiones independientes**.
+- Todas las nuevas pruebas de código y la migración modificada permanecen **NOT RUN** hasta contar con runner y una base desechable. No se desplegó el nuevo SQL en QA.

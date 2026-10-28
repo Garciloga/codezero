@@ -63,6 +63,9 @@ test('database forbids history rewrite, scenario changes and repeated request ID
   await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,scenarioVersion:2},1),/IMMUTABLE_ATTEMPT/);
   await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,commands:[command,command]},1),/IDEMPOTENCY_CONFLICT/);
   await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,commands:[command,{...command,requestId:null}]},1),/INVALID_REQUEST_ID/);
+  for(const bad of ['', 'contains spaces', 'bad/char', 'a'.repeat(101), 42]){
+    await assert.rejects(store(db,owner,'compare_and_swap',{...first,revision:2,commands:[command,{...command,requestId:bad}]},1),/INVALID_REQUEST_ID/);
+  }
   const renamed=await store(db,owner,'compare_and_swap',{...first,revision:2,company:'Compañía Nueva'},1);
   assert.equal(renamed.attempt.commands.length,1);assert.equal(renamed.attempt.company,'Compañía Nueva');
  }finally{await db.close();}

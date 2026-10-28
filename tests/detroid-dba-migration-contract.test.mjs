@@ -8,6 +8,7 @@ test('Detroid migrated SQL preserves safety boundaries and atomic write semantic
   assert.match(attempt,/for update/);
   assert.match(attempt,/saved\.revision is distinct from p_expected/);
   assert.match(attempt,/INVALID_REQUEST_ID/);
+  assert.match(attempt,/\^\[a-zA-Z0-9_-\]\{1,100\}\$/);
   assert.match(attempt,/revoke all on function public\.detroid_attempt_store/);
   assert.match(academic,/create table if not exists codezero_private\.detroid_academic_submissions/i);
   assert.match(academic,/attempt_id text not null unique/);
