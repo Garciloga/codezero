@@ -464,5 +464,26 @@
       "sha256": "4393e6099009f39b21a4e0a18fbec24bd1bff7a384aa5a87c19498bb1b072da2"
     }
   ],
-  "artifactDirectory": "/workspace/prisma-resolution"
+  "artifactDirectory": "/workspace/prisma-resolution",
+  "qaAccountPreparation": {
+    "accounts": 2,
+    "emailConfirmed": true,
+    "activeProfiles": true,
+    "globalRole": "user (unchanged)",
+    "syntheticCompanies": [
+      "Prisma QA A",
+      "Prisma QA B"
+    ],
+    "membershipRole": "owner of own isolated QA company only",
+    "crossUserAccessRows": 0,
+    "databaseRlsProbes": {
+      "passed": 2,
+      "realJwtLogin": false
+    },
+    "dataWrites": "Two synthetic organizations and memberships; existing access rebuilder",
+    "schemaWrites": false,
+    "firstTransaction": "Rolled back on LAST_ACTIVE_OWNER; no partial setup",
+    "credentialValuesStored": false,
+    "realAuthenticatedE2E": "BLOCKED pending runtime secrets"
+  }
 }

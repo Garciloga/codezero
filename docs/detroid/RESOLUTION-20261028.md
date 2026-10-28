@@ -68,3 +68,13 @@ El progreso global histórico sigue en 27%; alcance ampliado N/D. Ningún porcen
 SHA `e06d2c6937411223061fb7659f3700cc38fde53e`: **1444/1444 pruebas PASS**, cero omitidas/canceladas; TypeScript PASS y Next build PASS, 225/225 páginas estáticas. El runner integra 124 archivos de prueba y conserva browser/remoteRls en false porque no ejecuta esas capas; no se le atribuyen los probes remotos independientes ni el APK. Las pruebas focales SQL (23), laboratorio local (36) y móviles (8) se solapan con otras coberturas y no se suman para inventar un total. Todos los cambios posteriores son documentación.
 
 Evidencias y hashes: `RESOLUTION-20261028.json`; logs y APK locales en `/workspace/prisma-resolution`. La preparación está reconciliada y es revisable; CI de GitHub sigue bloqueado por facturación y E2E de usuario real espera las variables solicitadas. No se declara certificación ni aprobación de fusión.
+
+## Preparación de las dos cuentas QA proporcionadas
+
+Se verificaron las dos cuentas indicadas por el usuario: correo confirmado, perfil activo/no eliminado y rol global user. No se leyeron ni almacenaron contraseñas. Se crearon dos organizaciones sintéticas separadas, Prisma QA A y Prisma QA B, y una membresía owner en cada organización para su cuenta correspondiente. No se modificó el rol global ni se añadieron administradores de plataforma.
+
+La primera transacción intentó usar membresías learner, encontró la invariante LAST_ACTIVE_OWNER y se revirtió completa. La preparación definitiva respeta la obligación de un propietario activo por empresa y reconstruye sus accesos mediante la función existente. No hubo DDL, migración, cambio de políticas ni correos.
+
+Verificación remota: dos perfiles confirmados/activos/global user, cero filas de acceso entre usuarios. Probes de RLS bajo rol authenticated y claims de cada cuenta: ambas ven sólo su empresa y no la organización ni membresías de la otra (2/2 PASS). Son pruebas de base de datos con contexto de rol, no login/JWT real.
+
+Estado: fixtures de QA listas. Login y recorrido autenticado aún BLOCKED hasta configurar SUPABASE_SECRET_KEY y las cuatro variables PRISMA_QA_* del entorno. No se aumenta el 27% histórico ni se certifica el producto por esta preparación.
