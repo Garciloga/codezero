@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useId,useLayoutEffect,useRef,useState,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
 import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-projection';
@@ -10,6 +10,7 @@ import {clampTreeZoom,fitTreeZoom,zoomAroundPointer,type ZoomAnchor} from './tre
 import {projectCausalPresentation,type CausalPresentation} from './causal-visual';
 import {projectChoicePage} from './choice-page';
 import {canExposeCurrentChoiceLabels} from './choice-visibility';
+import {recordedTreeJump} from './tree-jump';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -20,7 +21,7 @@ const point=(slot:number)=>({x:24+slot*STEP_X,y:74+(slot%2)*136});
 /** Rendering-only: pass authorized Journey; clear or remount on access/revision changes.
  * Do not pass Scenario or unrevealed branches to the browser. */
 export default function DetroidDecisionTree({journey,locale,stageTitle,metricNames}:{journey:Journey|null;locale:Locale;stageTitle?:string;metricNames?:Readonly<Record<string,string>>}){
- const t=copyForTree(locale), heading=useId(),detailId=useId(),markerId=useId();
+ const t=copyForTree(locale), heading=useId(),detailId=useId(),markerId=useId(),jumpId=useId();
  const viewport=useRef<HTMLDivElement>(null),nodeRefs=useRef(new Map<number,HTMLButtonElement>()),keyboardFocus=useRef(false);
  const [selectedIndex,setSelectedIndex]=useState(()=>Math.max(0,(journey?.nodes.length??1)-1));
  const [zoom,setZoom]=useState(1);
@@ -42,6 +43,8 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  },[]);
  const [showChoices,setShowChoices]=useState(true);
  const [choicePage,setChoicePage]=useState(0);
+ const [jumpValue,setJumpValue]=useState('');
+ const [jumpInvalid,setJumpInvalid]=useState(false);
  const [causalMode,setCausalMode]=useState<CausalPresentation>('all');
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
  const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
@@ -131,6 +134,12 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   observer?.observe(surface);globalThis.addEventListener('resize',update);
   return()=>{surface.removeEventListener('scroll',update);observer?.disconnect();globalThis.removeEventListener('resize',update);};
  },[zoom,total,window?.start,boardWidth,presentation]);
+ function submitJump(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  const destination=recordedTreeJump(jumpValue,total);
+  if(destination===null){setJumpInvalid(true);return;}
+  setJumpInvalid(false);setJumpValue('');navigate(destination,true);
+ }
  function navigate(next:number,focus=false){
   const target=clampTreeIndex(next,total);
   if(focus&&target===selected){
@@ -190,6 +199,14 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <button type="button" disabled={selected===0} onClick={()=>navigate(selected-1,true)}>{t.previous}</button>
     <button type="button" disabled={selected>=total-1} onClick={()=>navigate(selected+1,true)}>{t.next}</button>
     <button type="button" disabled={isCurrent} onClick={()=>navigate(total-1,true)}>{t.current}</button>
+    <form className={styles.jumpForm} onSubmit={submitJump} noValidate>
+     <label htmlFor={jumpId}>{t.jumpTo}</label>
+     <input id={jumpId} name="recorded-decision" type="text" inputMode="numeric" autoComplete="off" maxLength={8}
+      value={jumpValue} placeholder={'1–'+total} aria-invalid={jumpInvalid}
+      onChange={event=>{setJumpValue(event.currentTarget.value);setJumpInvalid(false);}}/>
+     <button type="submit" disabled={!jumpValue.trim()}>{t.jumpGo}</button>
+     {jumpInvalid&&<span role="alert" className={styles.jumpError}>{t.jumpError}</span>}
+    </form>
     {presentation==='canvas'&&<>
     <button type="button" disabled={zoom<=.05} onClick={()=>requestZoom(zoom-.25)}>{t.zoomOut}</button>
     <output aria-live="off">{Math.round(zoom*100)}%</output>
