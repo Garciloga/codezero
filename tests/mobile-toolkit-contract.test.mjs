@@ -71,11 +71,11 @@ test("Authenticated Inicio links to mobile toolkit while five tabs retain course
   assert.equal((html.match(/<a /g)??[]).length,5);
   assert.match(html,/href="\/courses"/);
   // Organization accounts use the Orbit X Teams tab; individual routes remain available.
-  assert.match(html,/href="\\/teams\\/00000000-0000-4000-8000-000000000001"/);
+  assert.ok(html.includes('href="/teams/00000000-0000-4000-8000-000000000001"'));
   assert.match(html,/aria-label="Equipos"/);
   const individual=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,orgId:null});
-  assert.match(individual,/href="\\/positions"/);
-  assert.doesNotMatch(individual,/href="\\/teams\\//);
+  assert.ok(individual.includes('href="/positions'));
+  assert.ok(!individual.includes('href="/teams/'));
   assert.match(html,/href="\/community"/);
 });
 
