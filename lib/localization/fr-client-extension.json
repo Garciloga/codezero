@@ -753,5 +753,17 @@
   "Base anterior igual a cero": "Référence précédente égale à zéro",
   "Indicadores con variación comparable:": "Indicateurs avec variation comparable :",
   "Las comparaciones no disponibles muestran su motivo; nunca se sustituyen por cero.": "Les comparaisons indisponibles indiquent la raison ; les valeurs manquantes ne sont jamais remplacées par zéro.",
-  "Sin cobertura disponible": "Aucune donnée de couverture disponible"
+  "Sin cobertura disponible": "Aucune donnée de couverture disponible",
+  "Mapa de calor de actividad empresarial": "Carte thermique de l’activité de l’entreprise",
+  "Intensidad relativa de eventos diarios de toda la organización, sin desglose por equipos ni personas.": "Intensité relative des événements quotidiens de l’organisation entière, sans détail par équipe ni par personne.",
+  "Días con observación:": "Jours avec observations :",
+  "Un día sin observación no se interpreta como cero eventos.": "Un jour sans observations ne signifie pas zéro événement.",
+  "Actividad diaria en el periodo UTC": "Activité quotidienne pendant la période UTC",
+  "La escala es relativa al periodo seleccionado; no permite comparar intensidades entre periodos ni medir competencias profesionales.": "L’échelle est relative à la période choisie ; elle ne permet ni de comparer l’intensité entre périodes ni de mesurer les compétences professionnelles.",
+  "Sin observación": "Aucune observation",
+  "Sin eventos": "Aucun événement",
+  "Actividad baja": "Activité faible",
+  "Actividad moderada": "Activité modérée",
+  "Actividad alta": "Activité élevée",
+  "Actividad máxima": "Activité maximale"
 }
