@@ -143,3 +143,13 @@ test("F3: Chromium smoke distinguishes unavailable browser from layout failure",
  assert.match(runner,/--user-data-dir=/);
  assert.match(runner,/--disable-background-networking/);
 });
+
+
+test("F3: mobile SSR menu stays hidden until the viewport hydration gate is ready",()=>{
+ const shell=source("app/components/vivo-shell.tsx");
+ const mobile=source("app/f6-mobile-shell-20261022.css");
+ assert.match(shell,/<details\s+ref=\{menu\}\s+open\s+className="vivo-mobile-navigation"/);
+ assert.match(shell,/menu\.current\.dataset\.navigationReady = "true"/);
+ assert.match(mobile,/\.vivo-mobile-navigation:not\(\[data-navigation-ready="true"\]\) > nav\s*\{\s*display:none!important;/);
+ assert.match(mobile,/@media \(max-width:900px\)/);
+});
