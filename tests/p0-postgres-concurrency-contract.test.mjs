@@ -15,6 +15,9 @@ test('Postgres concurrency runner rejects remote access and existing DB state',(
  assert.match(runner,/disposablePostgresTarget\(process\.env\.GARCILOGA_P0_LOCAL_PG_URL/);
  assert.match(runner,/DISPOSABLE_DATABASE_NOT_EMPTY/);
  assert.match(runner,/DISPOSABLE_DATABASE_IDENTITY_MISMATCH/);
+ assert.match(runner,/DISPOSABLE_POSTGRES_CLUSTER_NOT_FRESH/);
+ assert.match(runner,/DISPOSABLE_POSTGRES_SUPERUSER_REQUIRED/);
+ assert.match(runner,/No existing user tables/);
  assert.doesNotMatch(runner,/\bdrop\s+database\b/i);
  assert.doesNotMatch(runner,/supabase\.co|stripe\.com/i);
 });
