@@ -603,3 +603,10 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 **Pruebas en árbol integrado:** `tests/detroid-integration-team-recommendations-v2.test.mjs` **6/6 PASS**. Suites Detroid combinadas **644/644 PASS** (los archivos compartidos cuentan una vez). `tsc` 0 errores.
 
 **Pendiente para fusionar de verdad:** decidir la estrategia (merge de 03 en 04, o ambas hacia una rama de integración en remoto) y correr CI. **BLOCKED:** lectores SQL/RLS de revisiones selladas y catálogo por organización, y la prueba de revocación concurrente. Sin migraciones remotas.
+## Maestro 3 · 27 oct 2026 — índice de contratos para el maestro 4 (punto 10)
+
+**Nuevo:** `lib/detroid/presentation-contracts.ts` (`COMPETENCY_PRESENTATION_CONTRACTS`), con 10 salidas: vista canónica, cobertura, pasaporte, gemelo, gemelo de cohorte, plan adaptativo, puerto de catálogo, recomendaciones, señales de decisión y vínculos revisados. Cada una con productor, tipo, versionado, audiencia, privacidad y cómo presentar estados delicados (p. ej. "nivel 0 = sin evidencia suficiente, no incapaz"; señales candidatas nunca como competencia verificada).
+
+**Versionado:** 6 con `contractVersion` (dos con discriminador `kind`), 1 con `contract` (puerto de catálogo) y 3 sin versión marcados como hueco explícito (recomendaciones, señales, vínculos revisados). No se cambió la forma de ninguna salida.
+
+**Pruebas:** `tests/detroid-presentation-contracts.test.mjs` **4/4**; fallan si una entrada apunta a un export inexistente, si `contractVersion` o el discriminador no aparecen en el productor, si el contrato del puerto difiere del valor real o si aparece una salida sin versión no declarada. Suite Detroid **377/377**, `tsc` 0 errores.
