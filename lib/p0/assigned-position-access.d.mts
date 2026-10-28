@@ -1,0 +1,2 @@
+export type TeamPositionMembership = {user_id:string;organization_id:string;active:boolean;learning_position_key:string|null};
+export function assignedPositionAccess(args:{organizationId:string|null;userId:string;membership:TeamPositionMembership|null;positionKey:string|null}): Readonly<{authorized:boolean;positionKey:string|null}>;
