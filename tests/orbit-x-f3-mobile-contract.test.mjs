@@ -72,7 +72,9 @@ test("F3: test APK script is review-only and never signs or uploads builds",()=>
  assert.match(script,/unzip -tqq "\$apk_path"/);
  assert.match(script,/aapt_bin/);
  assert.match(script,/dump badging "\$apk_path"/);
- assert.match(script,/package: name='com\.garciloga\.android\.review'/);
+ assert.match(script,/name='com\.garciloga\.android\.review'/);
+ assert.match(script,/versionName='1\.3\.0-review-orbit-f3'/);
+ assert.match(script,/application-debuggable/);
 });
 
 
@@ -110,7 +112,8 @@ test("F3: dock keeps readable labels and visible keyboard focus on narrow phones
 
 test("F3: the opened module menu is bounded by the visual viewport when IME appears",()=>{
  const viewport=source("app/mobile-viewport.css");
- assert.match(viewport,/\[data-mobile-keyboard="true"\] \.vivo-shell \.vivo-mobile-navigation\[open\]>nav\{max-height:max\(112px,min\(68dvh/);
+ assert.match(viewport,/\[data-mobile-keyboard="true"\] \.vivo-shell \.vivo-mobile-navigation\[open\]>nav\{max-height:max\(0px,min\(580px,68dvh/);
+ assert.doesNotMatch(viewport,/max-height:max\(112px/);
  assert.match(viewport,/var\(--gx-visible-height,100dvh\) - 116px/);
 });
 
