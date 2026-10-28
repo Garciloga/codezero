@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **70% (+3 puntos porcentuales desde la entrega anterior de 67%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **73% (+3 puntos porcentuales desde la entrega anterior de 70%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -160,3 +160,14 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Pendiente/BLOCKED:** compilación Android/Kotlin real y verificación de retorno bajo carga, dispositivo con gestos, Android WebView real, VoiceOver/TalkBack, Next.js typecheck/build y Chromium visual. El riesgo de la lógica de token queda reducido por revisión y contratos, pero **no certificado en una APK**.
 
 **Progreso F3 estimado: 70% (+3 pp desde 67%)**; avance global Orbit X sin cambios. PR #287 DRAFT, sin merge, despliegue, firma ni distribución.
+
+## Continuación F3 · validación del artefacto APK debug (28/10/2026)
+
+- **Defecto corregido:** el script anterior aceptaba como candidato cualquier archivo no vacío en la ubicación de `app-debug.apk`. Esto podía etiquetar como APK una salida corrupta o perteneciente a un paquete diferente.
+- **Gate nuevo en `scripts/build-orbit-android.sh`:** antes de comunicar un APK candidato, exige que `unzip -tqq` valide el ZIP y que `aapt dump badging`, proveniente del Android SDK configurado, reconozca explícitamente `com.garciloga.android.review`. Si falta `unzip`, `aapt`, el archivo ZIP es inválido o el paquete no corresponde a QA, informa `BLOCKED` y sale con código 2. Conserva las restricciones de SDK API 36, Gradle 8.13, checksum de Wrapper y tareas exclusivamente debug; no publica nada.
+- **Pruebas reales ejecutadas, sin checkout completo:** `node --test tests/orbit-x-f3-gradle-safety.test.mjs tests/orbit-x-f3-viewport.test.mjs` en una reproducción local de fuentes **con hashes Git idénticos** al repositorio: `scripts/build-orbit-android.sh` (`c89d3699fe0664c773044b9a611aaecabec99e85`), `tests/orbit-x-f3-gradle-safety.test.mjs` (`d6ec96bcbc282f0286c9714e20a52d4efb5781bb`), `lib/mobile-viewport.ts` (`1e18cbd0e1fa80a33b92591573e454b7828c0102`) y `tests/orbit-x-f3-viewport.test.mjs` (`afd6fac3fded6e7917322201f2fa55fdb7e802e6`). **19/19 PASS, 0 FAIL**; 11 del gate de compilación simulado y 8 de geometría.
+- **Alcance de la simulación:** la prueba positiva usa un ZIP sintético y un ejecutable `aapt` simulado, únicamente para verificar las ramas del gate. No acredita que se haya compilado, firmado, instalado o validado un APK Android real.
+- **Contrato estático reforzado:** `tests/orbit-x-f3-mobile-contract.test.mjs` ahora exige controles de ZIP e identidad QA. No se contabiliza como ejecución completa de Node sobre checkout.
+- **Pendientes:** `node --test` en checkout completo, `npm run typecheck`, Next build, Chromium visual funcional, Android Gradle/SDK completo, TalkBack, pruebas de gestos y APK en teléfono. No usar GitHub Actions pagadas.
+
+**Progreso estimado F3: 73% (+3 pp desde 70%)**. Sin cambios al avance global Orbit X. PR #287 permanece DRAFT, sin merge, despliegue ni distribución.
