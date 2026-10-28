@@ -70,13 +70,72 @@ export function auditExecutiveContrast({colors, lightFocus, darkFocus}) {
     failed: checks.filter((c) => !c.pass).length, checks};
 }
 
+/**
+ * Accept a *resolved* palette (all values after the app's defaults and custom
+ * overrides have been combined). Partial appearance preferences cannot be
+ * audited accurately in isolation.
+ */
+export function auditResolvedPalette(palette) {
+  const modes = ["light", "dark"];
+  const pairs = [
+    ["main / canvas", "text", "bg", 4.5],
+    ["main / card", "text", "surface", 4.5],
+    ["muted / canvas", "muted", "bg", 4.5],
+    ["muted / card", "muted", "surface", 4.5],
+    ["sidebar text / sidebar", "sidebar-text", "sidebar", 4.5],
+    ["sidebar muted / sidebar", "sidebar-muted", "sidebar", 4.5],
+    ["button text / action", "button-text", "primary", 4.5],
+    ["selected text / accent", "selected-text", "accent", 4.5],
+    ["selected text / selection", "selection-text", "selection", 4.5],
+    ["alert text / alert", "alert-text", "alert-bg", 4.5],
+    ["focus / card", "focus", "surface", 3]
+  ];
+  if (!palette || typeof palette !== "object" || Array.isArray(palette)) {
+    throw new TypeError("Expected resolved {light, dark} palette");
+  }
+  const checks = [];
+  for (const mode of modes) {
+    const colors = palette[mode];
+    if (!colors || typeof colors !== "object" || Array.isArray(colors)) {
+      throw new TypeError("Missing resolved palette mode: " + mode);
+    }
+    for (const [name, fgKey, bgKey, minimum] of pairs) {
+      const fg = colors[fgKey], bg = colors[bgKey];
+      const ratio = contrastRatio(fg, bg);
+      checks.push({
+        label: mode + " " + name,
+        foreground: fg, background: bg, minimum,
+        ratio: Number(ratio.toFixed(2)), pass: ratio >= minimum
+      });
+    }
+  }
+  return {
+    total: checks.length,
+    passed: checks.filter((check) => check.pass).length,
+    failed: checks.filter((check) => !check.pass).length,
+    checks
+  };
+}
+
 const isCli = process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isCli) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const report = auditExecutiveContrast(loadExecutivePalette(root));
+  const customIndex = process.argv.indexOf("--palette-file");
+  if (customIndex >= 0) {
+    const filename = process.argv[customIndex + 1];
+    if (!filename || filename.startsWith("--")) {
+      throw new Error("--palette-file requires a JSON path containing resolved light and dark palettes");
+    }
+    const palette = JSON.parse(readFileSync(resolve(process.cwd(), filename), "utf8"));
+    report.customPalette = auditResolvedPalette(palette);
+  }
   if (process.argv.includes("--json")) console.log(JSON.stringify(report, null, 2));
   else console.log("Orbit X contrast: " + report.passed + "/" + report.total +
-    " approved palette pairs PASS");
-  if (report.failed > 0) process.exitCode = 1;
+    " approved pairs; custom " + (report.customPalette ?
+      report.customPalette.passed + "/" + report.customPalette.total : "not requested"));
+  if (report.failed > 0 || (report.customPalette && report.customPalette.failed > 0)) {
+    process.exitCode = 1;
+  }
 }

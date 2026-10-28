@@ -80,3 +80,14 @@
 - Ejecución en checkout: `node scripts/orbit-x-contrast-audit.mjs --json` y `node --test tests/orbit-x-design-system.test.mjs`.
 - Avance operativo estimado exclusivo F1: **55 % (+10 pp vs. 45 %)**. No cambia el avance global del PR #284.
 - Bloqueos: ejecución de Node sobre checkout completo, CSS calculado en browser, custom palette, Android WebView y reconciliación con avances concurrentes del maestro.
+
+## Continuación 5 — paletas personalizadas, foco y modos de accesibilidad
+
+- Nuevo comando de solo lectura: `node scripts/orbit-x-contrast-audit.mjs --palette-file ruta/a/colores-resueltos.json --json`. El archivo debe contener **paletas completas resueltas**, `{light:{...},dark:{...}}`, después de combinar valores predeterminados con personalización. No acepta preferencias parciales aisladas.
+- `auditResolvedPalette` evalúa 22 pares en los modos claro y oscuro (20 de texto ≥4.5:1, 2 focos ≥3:1) siguiendo las claves reales de `PALETTE_FIELDS`; errores de formato también fallan.
+- La capa F1 usa `--vivo-focus` para el anillo de foco antes de `--ds-focus`, respetando el color de foco configurado por el usuario y sus reglas previas.
+- Preferencia `prefers-contrast: more`: bordes de tarjetas más distinguibles; `@media print`: sin sombras ni movimientos en tarjetas; colores forzados: foco del sistema `Highlight`.
+- Cuatro contratos Node añadidos para paleta completa, fallo controlado, foco custom y accesibilidad de impresión; total actual de casos F1: **21** preparados.
+- Las preferencias personalizadas pueden ser inseguras: este auditor las **reporta**, no fuerza colores sin autorización. No se modifica la lógica de cuentas, el editor de paletas ni datos de usuarios.
+- Avance F1 estimado: **65% (+10 pp sobre 55%)**, sin modificar la métrica global Orbit X.
+- Pendiente ejecutar suite completa y revisar CSS calculado en PC/Android, y reconciliar rama del PR #285 con #284.

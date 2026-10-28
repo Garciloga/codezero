@@ -60,7 +60,7 @@ html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi, .orbit-panel) :
 
 /* Keyboard focus remains visible independent of hover and animation. */
 html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a):focus-visible {
-  outline: 3px solid var(--ds-focus, var(--vivo-primary));
+  outline: 3px solid var(--vivo-focus, var(--ds-focus, var(--vivo-primary)));
   outline-offset: 3px;
 }
 
@@ -91,5 +91,30 @@ html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinatio
   html[data-design="vivo"] .vivo-content :is(.card, .gx-kpi, .inicio-kpi, .gx-panel, .inicio-card, .gx-dashboard-widget, .orbit-panel) {
     border: 1px solid CanvasText;
     box-shadow: none;
+  }
+}
+
+
+/* Higher-contrast preferences strengthen card edges without changing palette. */
+@media (prefers-contrast: more) {
+  html[data-design="vivo"] .vivo-content {
+    --ox-line: color-mix(in srgb, var(--ox-ink) 42%, var(--ox-surface));
+  }
+}
+
+/* Print loses unnecessary elevations and animation without altering brand assets. */
+@media print {
+  html[data-design="vivo"] .vivo-content :is(.card, .gx-kpi, .inicio-kpi, .gx-panel, .inicio-card, .gx-dashboard-widget, .orbit-panel) {
+    box-shadow: none;
+  }
+  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a) {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a):focus-visible {
+    outline-color: Highlight;
   }
 }

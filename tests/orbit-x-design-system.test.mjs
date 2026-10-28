@@ -64,7 +64,7 @@ test("F1 semantic headings retain special colors and muted styles stay scoped", 
 test("F1 cards expose keyboard focus regardless of animation setting", () => {
   const css = read("app/orbit-x-design-system.css");
   assert.ok(css.indexOf("):focus-visible {") < css.indexOf("@media (prefers-reduced-motion: no-preference)"));
-  assert.match(css, /outline:\s*3px solid var\(--ds-focus/);
+  assert.match(css, /outline:\s*3px solid var\(--vivo-focus/);
 });
 
 test("F1 read-only auditor detects only cross-file differing declarations", async () => {
@@ -189,4 +189,53 @@ test("F1 contrast audit catches regressions instead of always reporting PASS", a
   });
   assert.ok(broken.failed >= 1);
   assert.ok(broken.checks.some((item) => item.label === "light muted / card" && !item.pass));
+});
+
+
+test("F1 keyboard focus respects custom palette token before default focus color", () => {
+  const css = read("app/orbit-x-design-system.css");
+  assert.match(css, /outline:\s*3px solid var\(--vivo-focus,\s*var\(--ds-focus/);
+  assert.match(read("lib/vivo-design.ts"), /"--vivo-focus"/);
+  assert.match(read("app/custom-appearance.css"), /--vivo-focus,var\(--user-accent\)/);
+});
+
+test("F1 resolved custom palette validates 22 light/dark contrast relationships", async () => {
+  const {auditResolvedPalette} = await import("../scripts/orbit-x-contrast-audit.mjs");
+  const mode = {
+    bg: "#ffffff", surface: "#ffffff", text: "#000000", muted: "#000000",
+    sidebar: "#000000", "sidebar-text": "#ffffff", "sidebar-muted": "#ffffff",
+    primary: "#000000", "button-text": "#ffffff", accent: "#000000",
+    "selected-text": "#ffffff", selection: "#000000",
+    "selection-text": "#ffffff", "alert-bg": "#ffffff", "alert-text": "#000000",
+    focus: "#000000"
+  };
+  const report = auditResolvedPalette({light: mode, dark: mode});
+  assert.equal(report.total, 22);
+  assert.equal(report.passed, 22);
+  assert.equal(report.failed, 0);
+});
+
+test("F1 custom palette audit reports weak colors and rejects unresolved overrides", async () => {
+  const {auditResolvedPalette} = await import("../scripts/orbit-x-contrast-audit.mjs");
+  const good = {
+    bg: "#ffffff", surface: "#ffffff", text: "#000000", muted: "#000000",
+    sidebar: "#000000", "sidebar-text": "#ffffff", "sidebar-muted": "#ffffff",
+    primary: "#000000", "button-text": "#ffffff", accent: "#000000",
+    "selected-text": "#ffffff", selection: "#000000",
+    "selection-text": "#ffffff", "alert-bg": "#ffffff", "alert-text": "#000000",
+    focus: "#000000"
+  };
+  const result = auditResolvedPalette({light: good, dark: {...good, muted: "#ffffff"}});
+  assert.equal(result.failed, 2);
+  assert.ok(result.checks.some((check) => check.label === "dark muted / card" && !check.pass));
+  assert.throws(() => auditResolvedPalette({light: {text: "#000000"}, dark: good}), TypeError);
+});
+
+test("F1 print and user high contrast remove elevation without hiding content", () => {
+  const css = read("app/orbit-x-design-system.css");
+  assert.match(css, /@media \(prefers-contrast: more\)/);
+  assert.match(css, /--ox-line:\s*color-mix\(in srgb, var\(--ox-ink\) 42%/);
+  assert.match(css, /@media print\s*\{[\s\S]*?box-shadow:\s*none/);
+  assert.match(css, /@media \(forced-colors: active\)\s*\{[\s\S]*?outline-color:\s*Highlight/);
+  assert.doesNotMatch(css, /!important/);
 });
