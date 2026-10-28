@@ -69,7 +69,7 @@ test('preflight uses fetched remote commits, detects conflicts, and never edits 
   const first=workstreamPreflight(base,refs);
   assert.equal(first.status,'FILE_DISJOINT');
   assert.deepEqual(first.warnings,[],'non-overlapping temporary fixtures do not introduce cross-file semantics');
-  assert.equal(first.changed.design,1,'must use remote SHA, not stale local branch');
+  assert.equal(first.changed.design,1,'must use fetched remote SHA, not stale local branch');
   assert.ok(first.resolvedHeads.design.source.startsWith('refs/remotes/origin/'));
   assert.notEqual(first.resolvedHeads.design.sha,base);
   assert.equal(git('show-ref'),before,'read-only: never move any refs');
@@ -85,6 +85,19 @@ test('preflight uses fetched remote commits, detects conflicts, and never edits 
   const missing=workstreamPreflight(base,{...refs,mobile:'unfetched-branch'});
   assert.equal(missing.status,'BLOCKED');
   assert.equal(missing.missing[0].front,'mobile');
+  // Even when an unpublished branch is present locally, it cannot stand in
+  // for evidence fetched from origin during a four-agent reconciliation.
+  git('checkout','-b','local-only',base);
+  writeFileSync(join(dir,'local-only.txt'),'unpublished');
+  git('add','.');git('commit','-m','unpublished');
+  git('checkout','main');
+  const localOnly=workstreamPreflight(base,{...refs,mobile:'local-only'});
+  assert.equal(localOnly.status,'BLOCKED');
+  assert.equal(localOnly.missing[0].front,'mobile');
+  // A discovered conflict never masks the missing fourth branch.
+  const incompleteConflict=workstreamPreflight(base,{...refs,design:'orbit-conflict',mobile:'local-only'});
+  assert.equal(incompleteConflict.status,'BLOCKED');
+  assert.ok(incompleteConflict.conflicts.some(item=>item.file==='master.txt'));
  }finally{process.chdir(original);rmSync(dir,{recursive:true,force:true});}
 });
 
