@@ -64,3 +64,9 @@
 - Dependencias F3: diferencias de fuentes en tabs móviles quedan documentadas, sin edición de sus archivos.
 - Avance Frente 1 estimado: **45 % (+10 pp desde 35 %)**. No modifica porcentaje global de Orbit X.
 - Bloqueado: ejecución de Node en checkout íntegro, compilación Next y QA visual de navegador/WebView.
+### Consolidación conservadora del legado Executive
+
+- Se elimina exclusivamente el bloque duplicado `.card, .gx-panel` de `app/executive-design-20261022.css` (fondo/borde/sombra). La capa Unified ya mantiene esos fondos y bordes, y el CSS final Orbit X aplica bordes y elevación semántica.
+- Permanecen intactos los tokens Executive claro/oscuro, la personalización, botones y los estilos de foco. Se incorpora regresión de presencia del reemplazo y ausencia del bloque anterior.
+- No se modifica `app/design-system-20261022.css`: sus reglas existentes sirven de fallback y requieren pruebas de cascada antes de su consolidación.
+- El ajuste no modifica estilos ni componentes de Prisma, Analytics, navegación móvil o Android.

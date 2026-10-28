@@ -133,3 +133,17 @@ test("F1 audit counts only real !important declarations", async () => {
   assert.equal(result.collisionCandidates,1);
   assert.equal(result.hotspots[0].important,true);
 });
+
+
+test("F1 removes only the shadow/border duplicate from Executive legacy layer", () => {
+  const old = read("app/executive-design-20261022.css");
+  const unified = read("app/garciloga-unified-experience-20261024.css");
+  const orbit = read("app/orbit-x-design-system.css");
+  assert.doesNotMatch(old, /\.vivo-content \.card,\s*html\[data-design="vivo"\] \.vivo-content \.gx-panel\s*\{/);
+  assert.match(old, /--vivo-theme-bg:\s*#F6F5F0/);
+  assert.match(old, /--vivo-theme-bg:\s*#0B1512/);
+  assert.match(old, /data-custom-palette="true"/);
+  assert.match(unified, /:is\(\.card,\.gx-kpi,\.inicio-kpi,\.gx-panel/);
+  assert.match(orbit, /border-color:\s*var\(--ox-line\)/);
+  assert.match(orbit, /box-shadow:\s*var\(--ox-shadow-card\)/);
+});
