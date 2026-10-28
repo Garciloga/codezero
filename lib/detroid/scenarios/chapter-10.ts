@@ -189,7 +189,8 @@ export const CHAPTER_10: Scenario = {
             "capacity": -6,
             "evidence": 9,
             "risk": 1
-          }
+          },
+          "later": [{"at": "test-lab", "delta": {"risk": 8, "capacity": -6}}]
         }
       ]
     },
@@ -216,7 +217,8 @@ export const CHAPTER_10: Scenario = {
             "budget": -4,
             "evidence": 7,
             "risk": 4
-          }
+          },
+          "later": [{"at": "failure", "delta": {"capacity": -7, "risk": 6}}]
         }
       ]
     },
@@ -233,7 +235,8 @@ export const CHAPTER_10: Scenario = {
             "budget": -8,
             "evidence": 13,
             "risk": -6
-          }
+          },
+          "later": [{"at": "failure", "delta": {"risk": -6, "trust": 4}}]
         },
         {
           "id": "restricted",

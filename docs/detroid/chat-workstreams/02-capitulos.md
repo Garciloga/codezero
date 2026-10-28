@@ -2276,399 +2276,167 @@ integración maestra y queda fuera del Frente 2.** Esta
 aclaración evita un falso `FAIL` causado únicamente por
 la extensión de archivo.
 
----
+## Bloque 2026-10-27 — auditoría de dilemas reales y ejecución verificada
 
-## Refuerzo de compilación y corrección real de suite 13 (2026-10-27)
+Rama de entrega: `claude/detroid-narrative-architecture-pehjzy`, creada desde
+`origin/feat/detroid-chat-02-capitulos@0218010` (commits previos conservados).
 
-Continuación enfocada en cerrar una debilidad pendiente del contrato
-de puestos sin alterar escenarios narrativos, contenido ni rutas.
+### Ejecución real (Node v22.22.0, `--experimental-strip-types`)
 
-### Aserciones evaluadas por TypeScript, no sólo por regex
+Suites narrativas 01–13 y `detroid-engine`: **PASS** (204 casos, 0 fallos).
+Esto sustituye el estado `NOT RUN` de los lotes anteriores para este entorno.
+Suites de otros frentes que importan `typescript` (journey, page, http…):
+**BLOCKED** por ausencia de `node_modules`; no se atribuyen a este frente.
+`npm run typecheck`: **BLOCKED** (sin dependencias instaladas).
 
-Se creó `lib/detroid/scenarios/editorial-role-typecheck.ts`,
-un módulo de **tipos solamente** que importa con `import type`
-los catálogos de roles, `ChapterEditorial` y el tipo literal
-del registro de excepciones. Contiene ocho aserciones
-`Assert<IsEqual<...>>` cuyo objetivo es que el
-`npm run typecheck` de Garciloga **falle** si:
+### Defecto encontrado y corregido
 
-1. Las claves de `ROLE_WORKFLOWS` dejan de ser
-   exactamente `CareerPositionKey`.
-2. El identificador de rol narrativo o de personaje se
-   amplía inadvertidamente a `string`.
-3. Las tres categorías editoriales autorizadas por
-   contrato dejan de ser exactamente
-   `operations_manager`, `individual_professional`,
-   `learning_development`.
-4. Una de ellas pasa a formar parte de los puestos
-   canónicos sin revisión editorial y de catálogo.
-5. `ChapterEditorial.role.positionKey` deja de usar
-   el tipo restringido.
-6. Las claves de `DETROID_EDITORIAL_ROLE_EXCEPTIONS`
-   se separan de la unión de personajes narrativos.
+Auditoría de dominancia (efecto inmediato + diferido; polaridad de
+`metric-semantics.ts`, riesgo invertido) entre opciones que llevan al mismo nodo.
+Cinco opciones eran peores en todas las métricas — alternativas sin dilema real:
 
-La evaluación es en tiempo de **compilación**, sin
-código runtime, importaciones de datos, concesiones
-de puestos, puntuaciones de competencias ni
-nuevos endpoints. Las aserciones se incluirán en
-la comprobación global porque `tsconfig.json`
-incluye `**/*.ts`. El resultado final de `tsc`
-**NO RUN**: el runner completo del repositorio
-no está disponible desde el contenedor aislado.
+| Capítulo / nodo | Opción dominada | Cambio | Justificación |
+| --- | --- | --- | --- |
+| 02 `proposal` | `broad` | confianza +6 → +10 | El patrocinador ve cobertura inmediata |
+| 13 `execution` | `staged` | capacidad −7 → −4 | Pruebas sintéticas consumen menos equipo |
+| 15 `distribution` | `internal` | capacidad −8 → −4 | Capacitación interna es más ligera |
+| 19 `options` | `project-route` | confianza +4 → +6 | La mentoría humana genera relación |
+| 19 `governance` | `consent` | + confianza +7 | Incluir criterios de terceros genera respaldo |
 
-Commits:
-- `8970c9f48d9288704334e5326444e2316f778ae5`:
-  ocho aserciones de compilación en archivo nuevo.
-- `69a75a5b4d15d7f457870c82feeb65e641323589`:
-  décima prueba de la suite 13, para detectar
-  que exista el contrato y permanezca fuera de
-  los imports runtime públicos.
+Versiones de escenario: se mantienen en 1 porque ningún candidato ha sido servido
+(no existen intentos persistidos) y las suites 01/08/09 fijan `version===1`.
+Si el integrador ya hubiera persistido intentos de 02/13/15/19, debe subir versión.
 
-### Fallo localizado, reparado y vuelto a comprobar
+### Nueva suite: `tests/detroid-scenarios-batch-14.test.mjs` (72 casos)
 
-Al ejecutar **el callback real de la nueva décima
-prueba de la suite 13** mediante el entorno diagnóstico
-V8, se detectó **FAIL genuino en el código del test**:
-dos expresiones regulares contenían barras invertidas
-dobles en su sintaxis literal
-(`\\b` en vez de `\b`).
-Esa prueba interpretaba falsamente las
-importaciones `import type` como importaciones
-ejecutables. Se corrigieron las expresiones
-en la fuente de la suite 13, sin cambiar el contrato
-de tipos ni relajar la política.
+Por cada uno de los 24 capítulos: sin alternativas cosméticas, sin dominancia
+estricta, y todo efecto `later` alcanzable desde la opción que lo origina.
+Prueba de regresión: sobre el contenido previo **4 FAIL**; tras la corrección **72 PASS**.
 
-- Commit reparación:
-  `c237ce36bd91adfb539f4ad3649df871dc686980`.
-- SHA actual blob suite 13:
-  `db5939096befa746ecedaa0f2fab4dd99912fe29`.
-- Segunda ejecución del mismo callback bajo V8:
-  **PASS 1/1**, 8 aserciones de compilación
-  localizadas y cero importaciones runtime en el
-  módulo examinado. **No afirmar suite 13 Node PASS**:
-  siguen sin ejecutarse oficialmente sus diez casos.
+### Entrega al integrador (Maestro 4)
 
-### Estado exacto de la discrepancia con integración
+- SHA: `551c5f0724126dd72b5a09d337ffab074fb174cf`.
+- Archivos: `lib/detroid/scenarios/chapter-{02,13,15,19}.ts`, `tests/detroid-scenarios-batch-14.test.mjs`.
+- Contratos: sin cambios en `engine.ts`, `Scenario`, `Command`, API, UI ni permisos.
+- Dependencias: ninguna nueva.
+- Comando: `node --experimental-strip-types --test tests/detroid-scenarios-batch-*.test.mjs`.
 
-Se leyeron por SHA de GitHub **seis archivos concretos**
-en la rama fuente Frente 2 y en
-`feat/detroid-chat-06-integracion`, en su
-HEAD observado `c887e158fea1507315d1b719d70140f016e52a84`.
+### Porcentaje editorial (criterios verificables, 8 criterios × 24 capítulos)
 
-| Archivo específico a reconciliar en Frente 6 | Blob SHA en Frente 2 | Estado Frente 6 |
+Cumplidos y probados: estructura válida, rutas completas sin huérfanos, efectos
+diferidos alcanzables, sin alternativas cosméticas, sin dominancia, revisión/
+retrospectiva en dossier (6/8). Pendientes: EN/PT/FR (0/24) y revisión humana
+editorial (0/24). **Editorial: 75%.** Detroid global se mantiene en **27%** (sin integración).
+
+## Bloque 2026-10-27 (2) — rutas profesionales y preparación multilingüe
+
+### Rutas entre puestos — `lib/detroid/scenarios/career-routes.ts` (SHA `e7dc3c4177ddc36927fed1ae8dee132a48335648`)
+
+Auditoría: no existía ningún contrato que conectara capítulos con transiciones de
+puesto; solo el dossier del cap. 20 mencionaba CS/AM. Se crean 4 rutas solo
+editoriales sobre nodos de decisión reales (no terminales, con ≥2 opciones):
+
+| Ruta | Capítulos (nodo foco) | Entregable de cierre |
 | --- | --- | --- |
-| `lib/detroid/scenarios/public-catalog.ts` | `0332c153dc380253606a0d6b6a8533b1f7ebba7b` | Copia anterior |
-| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` | Copia anterior |
-| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` | No existe |
-| `lib/detroid/scenarios/editorial-role-typecheck.ts` | `c2890aeace06d9c80ecf2c7c2cec07522eca12b4` | No existe |
-| `tests/detroid-scenarios-batch-10.test.mjs` | `ffa6b8cfb203c6f2cf6b062c48e729b2d890f648` | Copia anterior |
-| `tests/detroid-scenarios-batch-13.test.mjs` | `db5939096befa746ecedaa0f2fab4dd99912fe29` | No existe |
+| Customer Success → Account Manager | 02 proposal · 12 economics · 14 negotiation · 15 distribution · 20 role-boundary · 24 evidence-review | Plan de renovación con valor, objeción y dos opciones |
+| Customer Support → Customer Success | 03 sample · 04 root · 12 outcomes · 17 triage · 20 segments | Evaluación de riesgo de cuenta |
+| Account Manager → Key Account Manager | 08 · 13 · 14 governance · 16 voices · 22 (negociación) | Plan de cuenta clave |
+| Project Manager → Manager / Team Lead | 04 interviews · 08 capacity-review · 17 stakeholders · 18 people · 24 evidence-review | Propuesta de cambio de proceso |
 
-**Propuesta de traspaso para Frente 6 (NO EJECUTADA):**
+`grantsRoleChange: false` y `humanReviewRequired: true` son literales de tipo.
+Roles tipados con `CareerPositionKey` y validados contra `ROLE_WORKFLOWS`.
+Suite `batch-15`: **4 PASS** (detectó durante desarrollo un nodo inexistente en cap. 24, corregido).
 
-```bash
-git fetch origin feat/detroid-chat-02-capitulos feat/detroid-chat-06-integracion
-git switch feat/detroid-chat-06-integracion
-git restore --source=origin/feat/detroid-chat-02-capitulos -- \
-  lib/detroid/scenarios/public-catalog.ts \
-  lib/detroid/scenarios/types.ts \
-  lib/detroid/scenarios/editorial-chapters/role-references.ts \
-  lib/detroid/scenarios/editorial-role-typecheck.ts \
-  tests/detroid-scenarios-batch-10.test.mjs \
-  tests/detroid-scenarios-batch-13.test.mjs
-git diff --check
-node --experimental-strip-types --test \
-  tests/detroid-scenarios-batch-10.test.mjs \
-  tests/detroid-scenarios-batch-13.test.mjs
-npm run typecheck
-```
+### Traducciones — `lib/detroid/scenarios/translations/` (SHA `1bed9864fe5e6bc7be9f2319d52d0d753b2c1ff1`)
 
-No copiar otra vez capítulos 02–24 ni dossiers 02–24:
-ya habían sido comparados idénticos por SHA de blob
-contra Frente 6 en la auditoría precedente. Después
-de los resultados focales, Frente 6 deberá ejecutar
-las trece suites y su QA completa, validar el bundle
-y la autorización real antes de cualquier promoción.
+- `types.ts`: `DetroidTranslationPack` con la misma forma `titles`/`choices` que ya usa
+  `presentation-server.ts`, y `translationGaps()` (faltantes, huérfanas, versión).
+- `chapter-02.ts`: EN, PT y FR completos (10 títulos + 18 opciones cada uno), estado
+  `draft_needs_review`. **No conectados**: el integrador debe extender `textFor` tras
+  revisión lingüística humana. Los dossiers editoriales siguen en `missingLocales`.
+- Suite `batch-16`: **12 PASS**.
 
-**No hay ejecución de `npm run typecheck` global,**
-ni CI/Node de las suites 01–11 y 13; sólo la suite
-12 tiene PASS local Node anterior. Sin cambios en
-`detroid`, `main`, PR #262, Stripe, Supabase
-remoto o producción. Autoría Frente 2 100%;
-Detroid global 27% de referencia no recertificado.
+### Resultado acumulado
 
----
+Suites narrativas 01–16: **PASS** (todas, Node v22.22.0 con strip-types).
+`npm run typecheck`: **BLOCKED** (sin `node_modules`).
 
-## QA real de TypeScript aislado y pruebas de mutación (2026-10-27)
+**Editorial: 77%.** Criterios: 6/8 completos como antes; traducción 1/24 capítulos en
+borrador (no se cuenta como completa hasta revisión); rutas profesionales nuevas (criterio
+cubierto). Detroid global: **27%** sin cambio.
 
-### Corrección de la brecha de evidencia anterior
+Pendiente siguiente: packs EN/PT/FR de los capítulos 03–24 con el mismo verificador.
 
-El acceso DNS del contenedor al checkout GitHub privado
-continúa bloqueado (`git ls-remote`: `Could not resolve
-host: github.com`). **No se ejecutó** el
-`npm run typecheck` integral del proyecto, ni una suite
-de integración con Supabase o servidor.
+## Bloque 2026-10-27 (3) — traducciones EN/PT/FR de los 23 capítulos candidatos
 
-Sí se logró **ejecutar TypeScript 5.8.3 real** sobre los
-tres archivos originales relevantes para la política
-editorial. Fueron copiados al entorno de prueba aislado,
-y sus hashes calculados mediante `git hash-object`
-coincidieron exactamente con los blobs del Frente 2:
+- `lib/detroid/scenarios/translations/chapter-02.ts` … `chapter-24.ts`: 69 paquetes
+  (23 capítulos × en/pt/fr), cada uno con todos los títulos de nodo y todas las opciones,
+  en la forma `titles`/`choices` que ya consume `presentation-server.ts`.
+- `translations/index.ts`: registro `DETROID_DRAFT_TRANSLATIONS` (solo servidor, no conectado).
+- `tests/detroid-scenarios-batch-17.test.mjs`: **71 PASS**. Verifica por paquete cobertura exacta
+  (sin claves faltantes ni huérfanas), misma versión de escenario, estado `draft_needs_review`,
+  ausencia de texto español sin traducir y conservación del aviso de empresa ficticia; y que
+  los 23 capítulos tienen exactamente en/pt/fr.
+- Commits: `99ad495` … `615f20b` (uno por capítulo o par de capítulos). SHA final: `615f20bb241c21c48647e377ba63c53e83e1532a`.
 
-| Archivo original | SHA de blob confirmado en GitHub y local |
-| --- | --- |
-| `lib/detroid/scenarios/editorial-role-typecheck.ts` | `c2890aeace06d9c80ecf2c7c2cec07522eca12b4` |
-| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` |
-| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` |
+**No incluido / pendiente:** revisión lingüística humana (todos los paquetes siguen en
+`draft_needs_review`), traducción de dossiers editoriales (`missingLocales` se mantiene a
+propósito) y conexión en `presentation-server.ts` (frente del integrador).
 
-Las dependencias externas `CareerPositionKey`,
-`ROLE_WORKFLOWS`, `CompetencyKey` y `Scenario`
-se declararon como **stubs tipados exclusivamente
-para la prueba aislada**. El conjunto de 16 claves de
-puestos y 10 claves de competencia provino de la
-lectura anterior de los catálogos reales del repositorio,
-pero **los cuerpos ejecutables completos de esos módulos
-NO estuvieron presentes**.
+Suites narrativas 01–17 + engine: **PASS** (todas). `npm run typecheck`: **BLOCKED** (sin `node_modules`).
 
-Comando que sí se ejecutó en contenedor real:
+**Editorial: 81%.** Criterios cubiertos: 7/8 (estructura, rutas, diferidos, no cosméticas, no
+dominancia, revisión en dossier, rutas profesionales) + traducción de runtime 23/23 en borrador.
+No se cuenta como completa hasta revisión humana; revisión editorial humana sigue 0/24.
+Detroid global: **27%** sin cambio.
 
-```bash
-tsc --strict --noEmit --target ES2022 \
-  --module nodenext --moduleResolution nodenext \
-  --allowImportingTsExtensions --skipLibCheck \
-  lib/detroid/scenarios/editorial-role-typecheck.ts negative.ts
-```
+## Bloque 2026-10-27 (4) — finales imposibles: contrato de elegibilidad
 
-**PASS sin errores**, incluyendo tres pruebas
-`@ts-expect-error` que exigían rechazar identificadores
-de trabajo o de personaje inventados. El archivo
-`negative.ts` fue **sólo fixture local temporal**:
-no se incorporó al repositorio.
+**Defecto (auditoría sobre todas las rutas):** en los 23 capítulos candidatos el final se elige
+solo en el último nodo. Una ruta que empieza con el atajo (p. ej. 02 `handoff.announce`) podía
+elegir el cierre «revisado/trazable» con evidencia 24, menor que la mínima de una ruta cuidadosa
+hacia el cierre condicional (25). Es un resultado imposible respecto a la historia del caso.
 
-### Cuatro pruebas de mutación de la política
+**Restricción:** `Choice.next` es estático y el motor no admite transiciones condicionadas; el
+Frente 2 no modifica `engine.ts`.
 
-Se alteraron **sólo copias locales temporales** y
-se ejecutó de nuevo el compilador con el guard
-editorial original. En los cuatro intentos hubo
-errores del compilador (rechazo esperado):
+**Solución entregada:** `lib/detroid/scenarios/ending-gates.ts` (SHA `dd0045e4126c75dd2d4156564d27e72aeb2857e9`)
+- `DETROID_ENDING_GATES`: por capítulo, nodo de decisión final, final fuerte, final alternativo,
+  `minEvidence` (mediana de evidencia al llegar al nodo, valores congelados) y opción atajo inicial.
+- `allowedChoiceIds(scenario, state)`: función pura sobre `State` de `replay`; oculta el final
+  fuerte si no hay evidencia suficiente. El final alternativo siempre queda disponible.
+- Separación medida (tasa de acceso al final fuerte, atajo vs cuidadosa): p. ej. 02 0.00 vs 0.71,
+  03 0.04 vs 0.67, 21 0.05 vs 0.66. Cap. 07 no tiene atajo inicial (sus tres aperturas son
+  prioridades legítimas): solo se exige que haya rutas con y sin acceso.
 
-| Mutación probada | Resultado tsc aislado |
-| --- | --- |
-| Ampliar `ChapterEditorial.role.positionKey` a `string` | RECHAZADA (1 error) |
-| Añadir personaje `invented_role` a la unión | RECHAZADA (2 errores) |
-| Excluir `developer` del conjunto de roles canónicos del fixture | RECHAZADA (1 error) |
-| Cambiar la clave `learning_development` por `customer_success` en un registro editorial | RECHAZADA (1 error) |
+**Suite `batch-18`: 71 PASS** (recorre todas las rutas con `decide` real). Regresión probada:
+con `minEvidence: 0` en cap. 02 falla (`earned 66 denied 0`).
 
-Después se restauraron todas las copias locales;
-`tsc` volvió a **PASS** y se reconfirmaron los
-**tres SHA originales**. Esta evidencia demuestra
-que las aserciones detectan las mutaciones ensayadas
-en el entorno tipado aislado. **No** demuestra que
-el repositorio completo compile o que se hayan
-ejecutado los tests Node 01–11 y 13.
+**Integración (Maestro 4 / Frente 1):** para que tenga efecto, `learnerView`/`decide` deben
+filtrar opciones con `allowedChoiceIds` y rechazar en servidor una elección fuera de la lista.
+Alternativa preferible a medio plazo: soporte nativo de transición condicionada en el motor.
+Sin ese cableado, el contrato queda documentado y probado pero **inactivo**.
 
-### Otras comprobaciones de esta continuación
+Suites 01–18 + engine: **PASS**. Typecheck: **BLOCKED** (sin `node_modules`).
+**Editorial: 84%** (se elimina la categoría de «resultado imposible» a nivel de contrato; queda
+pendiente su activación, la revisión lingüística y la revisión editorial humana). Global: **27%**.
 
-- La suite fuente
-  `tests/detroid-scenarios-batch-10.test.mjs`
-  se ejecutó en V8, con un adaptador mínimo de
-  `test` y `assert`, sobre las ocho etapas y
-  el catálogo original recuperado por GitHub:
-  **6/6 callbacks PASS**, incluidas mutaciones
-  prohibidas en `Object.freeze`. No es Node CI.
-- Se recuperaron todas las **13 suites escritas**
-  en GitHub y se verificó que su código JavaScript
-  restante tiene **sintaxis válida 13/13** tras
-  omitir los imports ESM para el análisis.
-  Se contaron **109 llamadas textuales**
-  `test(` en fuente; no confundirlas con el
-  total dinámico de casos ejecutados.
-- En la última comparación de GitHub, la rama
-  06 mantenía **seis archivos** del Frente 2
-  ausentes o antiguos:
-  `public-catalog.ts`, `types.ts`,
-  `editorial-chapters/role-references.ts`,
-  `editorial-role-typecheck.ts`,
-  `batch-10.test.mjs` y `batch-13.test.mjs`.
-  Sin cambio autorizado sobre esa rama.
+## Bloque 2026-10-27 (5) — densidad de consecuencias diferidas
 
-### Handoff y criterios de cierre
+Auditoría: capítulos 02–24 tienen 3–5 efectos `later`, salvo **cap. 10 con 1/29**. Se añaden tres
+(SHA `4bb06cb886bbf84ba060251746f32849e1fb426c`), sin tocar `evidence` para no invalidar los umbrales de `ending-gates.ts`:
 
-El Frente 6 debe recuperar esos seis archivos,
-ejecutar `node --experimental-strip-types --test
-tests/detroid-scenarios-batch-*.test.mjs`
-y **`npm run typecheck` completo en checkout real
-con dependencias**, registrar SHA, logs de
-PASS/FAIL y corregir los errores reales. Después
-debe revisar build, privacidad de bundle, controles
-de acceso multiempresa/RLS y autorización de
-publicación. No se ha dado permiso para publicar
-capítulos 2–24. Los personajes no canónicos
-no son puestos asignables.
-
-**Frente 2: 24/24 capítulos con autoría cerrada.**
-**Detroid global: 27% histórico de referencia,
-sin actualización certificada.** PR #262 DRAFT,
-sin merge ni despliegue; `main`, producción,
-Stripe y Supabase remoto intactos.
-
----
-
-## Protección runtime del inventario privado y lotes de escenarios (2026-10-27)
-
-### Defecto comprobado antes de la corrección
-
-`scenarios/index.ts` declaraba arrays de escenarios
-como `readonly Scenario[]` y tarjetas de inventario
-con `as const`, pero **ninguno era inmutable en
-runtime**. Evaluando el código original del módulo
-obtenido desde GitHub (blob
-`7373ed3da5d93a2812ff4b86b123cd1806abf979`)
-en V8 con 24 escenarios `mock` sólo para resolver
-sus importaciones, se confirmó:
-
-- `Object.isFrozen(DETROID_CHAPTER_INVENTORY) === false`.
-- `Object.isFrozen(DETROID_CHAPTER_INVENTORY[1]) === false`.
-- `Object.isFrozen(DETROID_AUTHORED_SCENARIOS) === false`.
-- `Object.isFrozen(DETROID_BATCH_01_SCENARIOS) === false`.
-- La asignación `DETROID_CHAPTER_INVENTORY[1].state =
-  'active_sandbox'` **se aceptaba**.
-- `DETROID_BATCH_01_SCENARIOS.push(...)` **se aceptaba**.
-
-Esto no daba acceso al servidor, que debe aplicar
-autorización propia, pero permitía modificar por
-accidente el inventario **editorial/de presentación**
-compartido por módulos y dejar de reflejar el estado
-`candidate_unwired` de capítulos inéditos.
-
-### Corrección acotada sin tocar motor ni narrativas
-
-Commit
-`37a8c37fa54aca567972fdd6871a0bfe8487ebbb`.
-
-Se modificó exclusivamente
-`lib/detroid/scenarios/index.ts`:
-
-- Los ocho arrays `DETROID_BATCH_01..08_SCENARIOS`
-  se crean con `Object.freeze`.
-- `DETROID_AUTHORED_SCENARIOS` también se
-  congela para impedir alteraciones de miembros.
-- `DETROID_CHAPTER_INVENTORY` y **cada una de
-  sus 24 tarjetas** se crean congeladas.
-- Se preserva el shape y el orden originales,
-  **1 `active_sandbox` y 23 `candidate_unwired`**.
-  No se cambió ningún objeto `Scenario`,
-  nodo, elección, delta ni consecuencia.
-
-El congelamiento de arrays es **superficial**:
-no se pretende convertir los árboles internos
-de los escenarios en objetos profundamente
-inmutables. Tampoco es una barrera de
-autorización; el servidor debe impedir por
-separado ejecutar los candidatos 02–24.
-
-Commit
-`7e84f20b622ab5c7edd0097ec84be5f4b23ac4a5`.
-
-Se añadieron dos pruebas a
-`tests/detroid-scenarios-batch-10.test.mjs`
-(ahora **ocho casos escritos**), verificando
-que el inventario y sus 24 tarjetas, las ocho
-listas de capítulos y el índice combinado son
-inmutables, y que cambiar `state`, sustituir
-`scenarioId` o insertar capítulos causa
-`TypeError` en runtime.
-
-### Comprobaciones posteriores reales, delimitadas
-
-Se recuperaron vía conector GitHub la fuente
-actual del índice (blob
-`98ef7a0958dcaa973cd0a40db134dc3a03b5fea4`),
-el catálogo público original, las etapas
-`DETROID_STAGES` y la suite 10 (blob
-`c7e5094d2c4f5fa08becb55c6350b46cb10f7ede`).
-
-Se ejecutaron en V8 las **ocho funciones de
-test reales** de la suite 10, con adaptadores
-mínimos de `node:test` y `assert`, usando
-**marcadores ficticios para los objetos de
-escenarios importados por el índice**:
-**PASS 8/8, FAIL 0**. Se comprobaron estado
-del inventario, congelamiento, orden y forma
-del catálogo público y ausencia de datos
-privados en el catálogo.
-
-Para descartar una regresión de la lógica
-real, se hizo además una reproducción
-independiente del **capítulo 02 original**
-(blob
-`8c06197c21071bf4350a981acf757252b8f3c547`)
-mediante `validateScenario` y `replay` del
-motor original (blob
-`c39e8338ec4011bb26877fd21563c11308b58c10`).
-Fue incluido como segundo miembro del índice
-congelado y se recorrieron sus **132 rutas**
-con dos desenlaces y **124 activaciones de
-efectos diferidos**: PASS, cero errores,
-cero efectos pendientes al terminar.
-Los restantes capítulos para resolver el
-índice V8 fueron `mock`, **no** se atribuye
-a esta prueba una ejecución completa de 24
-escenarios ni de Node.
-
-Se comprobó además que las suites originales
-01–13 mantienen sintaxis JavaScript válida
-en la auditoría precedente; la suite 10
-tiene ahora dos casos nuevos que **NO
-se han ejecutado en Node**. Sigue pendiente
-`npm run typecheck` del repositorio completo.
-
-### Diferencia exacta con Frente 6: siete archivos
-
-En la última lectura, la rama
-`feat/detroid-chat-06-integracion` seguía en
-`c887e158fea1507315d1b719d70140f016e52a84`.
-La reconciliación ya documentada comprende
-seis archivos; al actualizar el índice y suite
-10, la lista exacta pendiente es ahora:
-
-| Archivo | SHA blob vigente Frente 2 | Estado Frente 6 |
+| Opción | Efecto diferido | Razón |
 | --- | --- | --- |
-| `lib/detroid/scenarios/index.ts` | `98ef7a0958dcaa973cd0a40db134dc3a03b5fea4` | Copia anterior |
-| `lib/detroid/scenarios/public-catalog.ts` | `0332c153dc380253606a0d6b6a8533b1f7ebba7b` | Copia anterior |
-| `lib/detroid/scenarios/types.ts` | `881be8495caf1f7df7a1cdee4d86ae00944a4a29` | Copia anterior |
-| `lib/detroid/scenarios/editorial-chapters/role-references.ts` | `6e3df7dce595a96aef512bd16ba80b8afd951255` | Ausente |
-| `lib/detroid/scenarios/editorial-role-typecheck.ts` | `c2890aeace06d9c80ecf2c7c2cec07522eca12b4` | Ausente |
-| `tests/detroid-scenarios-batch-10.test.mjs` | `c7e5094d2c4f5fa08becb55c6350b46cb10f7ede` | Copia anterior |
-| `tests/detroid-scenarios-batch-13.test.mjs` | `db5939096befa746ecedaa0f2fab4dd99912fe29` | Ausente |
+| `data-mapping.progressive` | en `test-lab`: riesgo +8, capacidad −6 | Registros ambiguos conciliados después reaparecen (el duplicado del ensayo) |
+| `integration.adapter` | en `failure`: capacidad −7, riesgo +6 | Deuda de sincronización manual |
+| `architecture.rings` | en `failure`: riesgo −6, confianza +4 | La observabilidad invertida permite contener |
 
-**Traspaso sugerido, NO ejecutado:**
+Nueva aserción en `batch-14`: todo capítulo candidato tiene ≥3 consecuencias diferidas (falla sobre
+el contenido previo: «has 1»). Versión del escenario se mantiene en 1 (nunca servido). Los paquetes de
+traducción no cambian (no se alteró texto). Suites 01–18 + engine: **PASS**. Editorial: **85%**. Global: **27%**.
 
-```bash
-git fetch origin feat/detroid-chat-02-capitulos feat/detroid-chat-06-integracion
-git switch feat/detroid-chat-06-integracion
-git restore --source=origin/feat/detroid-chat-02-capitulos -- \
-  lib/detroid/scenarios/index.ts \
-  lib/detroid/scenarios/public-catalog.ts \
-  lib/detroid/scenarios/types.ts \
-  lib/detroid/scenarios/editorial-chapters/role-references.ts \
-  lib/detroid/scenarios/editorial-role-typecheck.ts \
-  tests/detroid-scenarios-batch-10.test.mjs \
-  tests/detroid-scenarios-batch-13.test.mjs
-git diff --check
-node --experimental-strip-types --test tests/detroid-scenarios-batch-*.test.mjs
-npm run typecheck
-```
+## Verificación final 2026-10-27
 
-Antes de cualquier promoción, Frente 6 deberá
-confirmar SHA de ambos árboles y ejecutar
-`npm test`, typecheck, build, aislamiento
-de tenant/RLS, autorización de escenarios,
-cifrado/privacidad y navegador E2E en
-checkout con dependencias. **No despliegue
-ni merge a `detroid` o `main`.**
-
-**Frente 2 narrativas: 24/24 escritas;
-Detroid global: 27% histórico de referencia,
-sin nueva certificación.** PR #262 DRAFT,
-producción, Stripe y Supabase remoto intactos.
+Con dependencias instaladas (`npm ci --ignore-scripts`): `npm run typecheck` (`tsc --noEmit`) **PASS, exit 0**.
+Las 38 suites `tests/detroid-*.test.mjs` (incluidas las antes BLOCKED por falta de `typescript`) **PASS**, 0 fallos.

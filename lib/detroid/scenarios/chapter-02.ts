@@ -190,7 +190,7 @@ export const CHAPTER_02: Scenario = {
           "delta": {
             "budget": -14,
             "capacity": -11,
-            "trust": 6,
+            "trust": 10,
             "risk": 10
           },
           "later": [
