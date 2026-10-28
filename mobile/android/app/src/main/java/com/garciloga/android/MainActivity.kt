@@ -78,6 +78,8 @@ class MainActivity : Activity() {
     private var pendingReminderAt: Long? = null
     private var engagementNetwork: android.net.ConnectivityManager.NetworkCallback? = null
     private var systemBack: OnBackInvokedCallback? = null
+    // Ignore duplicate Back gestures while evaluating the trusted WebView menu state.
+    private var backDecisionPending = false
     private var topScrim: View? = null
     private var bottomScrim: View? = null
     private var firstPageShown = false
@@ -904,8 +906,10 @@ class MainActivity : Activity() {
             finish()
             return
         }
+        if (backDecisionPending) return
         val currentUrl = browser.url
         if (currentUrl != null && isTrustedOrigin(Uri.parse(currentUrl))) {
+            backDecisionPending = true
             val closeMenu = "(function() {" +
                 "if (window.innerWidth > 900) return false;" +
                 "var menu = document.querySelector('details.vivo-mobile-navigation[open]');" +
@@ -916,6 +920,7 @@ class MainActivity : Activity() {
                 "return true;" +
                 "})()"
             browser.evaluateJavascript(closeMenu) { result ->
+                backDecisionPending = false
                 if (isFinishing || isDestroyed) return@evaluateJavascript
                 if (result?.trim() == "true") return@evaluateJavascript
                 // Ignore an outdated callback if the user navigated while JS evaluated.
