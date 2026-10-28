@@ -50,3 +50,33 @@ test("F1 has reduced-motion and high-contrast handling", () => {
   assert.match(css, /forced-colors:\s*active/);
   assert.match(css, /CanvasText/);
 });
+
+
+test("F1 semantic headings retain special colors and muted styles stay scoped", () => {
+  const css = read("app/orbit-x-design-system.css");
+  const heading = css.match(/\.vivo-content :is\(h1, h2, h3, h4\)\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(heading, /font-family:\s*var\(--ox-font-heading\)/);
+  assert.doesNotMatch(heading, /color\s*:/);
+  assert.doesNotMatch(css, /\.vivo-content :is\(\.muted,/);
+  assert.match(css, /\.vivo-content :is\(\.gx-kpi, \.inicio-kpi, \.orbit-panel\) :is\(/);
+});
+
+test("F1 cards expose keyboard focus regardless of animation setting", () => {
+  const css = read("app/orbit-x-design-system.css");
+  assert.ok(css.indexOf("):focus-visible {") < css.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  assert.match(css, /outline:\s*3px solid var\(--ds-focus/);
+});
+
+test("F1 read-only auditor detects only cross-file differing declarations", async () => {
+  const {scanDeclarations, analyzeSources, auditRepository} = await import("../scripts/orbit-x-style-audit.mjs");
+  const a = ".card {color:#111; border-radius:12px}";
+  const b = ".card {color:#fff; border-radius:12px !important}";
+  assert.equal(scanDeclarations(a,"old.css").length,2);
+  const data = analyzeSources([{filename:"old.css",content:a},{filename:"new.css",content:b}]);
+  assert.equal(data.important,1);
+  assert.equal(data.collisionCandidates,1);
+  assert.equal(data.hotspots[0].property,"color");
+  const graph = auditRepository(new URL("..",import.meta.url).pathname);
+  assert.ok(graph.directLayoutImports>=44);
+  assert.ok(graph.cssImports>=24);
+});

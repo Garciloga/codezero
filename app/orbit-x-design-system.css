@@ -41,7 +41,7 @@ html[data-design="vivo"][data-appearance="dark"] .vivo-content {
 /* Outfit is already self-hosted in layout; the brand mark is outside this scope. */
 html[data-design="vivo"] .vivo-content :is(h1, h2, h3, h4) {
   font-family: var(--ox-font-heading);
-  color: inherit;
+  /* Preserve semantic colors of headings in warning, status and hero panels. */
   text-wrap: balance;
 }
 
@@ -53,9 +53,15 @@ html[data-design="vivo"] .vivo-content :is(.card, .gx-kpi, .inicio-kpi, .gx-pane
 }
 
 /* Preserve badges and explicit chart colors; normalize only shared muted copy. */
-html[data-design="vivo"] .vivo-content :is(.muted, .gx-kpi-label, .gx-kpi-note, .orbit-panel-note) {
+html[data-design="vivo"] .vivo-content :is(.gx-kpi, .inicio-kpi, .orbit-panel) :is(.gx-kpi-label, .gx-kpi-note, .inicio-kpi-label, .inicio-kpi-note, .orbit-panel-note) {
   color: var(--ox-ink-secondary);
   opacity: 1;
+}
+
+/* Keyboard focus remains visible independent of hover and animation. */
+html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a):focus-visible {
+  outline: 3px solid var(--ds-focus, var(--vivo-primary));
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

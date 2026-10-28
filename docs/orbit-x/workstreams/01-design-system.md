@@ -34,3 +34,18 @@
 
 - Primera entrega: **20 %**, variación **+20 puntos porcentuales** desde una línea base operativa de 0 % para el Frente 1. Estimación de tareas, no certificación ni porcentaje global de Orbit X.
 - Siguen pendientes: consolidación selectiva de overrides, QA visual de contrastes con navegador y revisión de estilos globales remanentes.
+
+## Continuación 2 — alcance, auditor y refuerzo de accesibilidad
+
+- Se mantiene la base original y el PR #285 DRAFT; el PR #284 avanzó diez commits al iniciar esta continuación.
+- Eliminada la asignación indiscriminada `color: inherit` de los encabezados, que podía tapar colores semánticos de paneles especiales.
+- Texto secundario limitado a KPI y paneles Orbit; no se reescribe globalmente `.muted`.
+- Incorporado foco de teclado visible sin depender de hover ni de animaciones.
+- Nuevo `scripts/orbit-x-style-audit.mjs` de solo lectura. Inventaría importaciones desde `app/layout.tsx`, sigue CSS `@import`, cuenta `!important` y detecta duplicaciones exactas de selector/propiedad con valores diferentes entre archivos.
+- Los resultados del auditor son candidatos, no sustituyen un navegador: no modela especificidad, condiciones media ni DOM.
+- Ejecutar en un checkout: `node scripts/orbit-x-style-audit.mjs --json` y `node --test tests/orbit-x-design-system.test.mjs`.
+
+### Avance propio (corte 2)
+
+- Estimación Frente 1: **35 %**; incremento **+15 pp** sobre el corte anterior de 20 %. Sin cambios al avance global de Orbit X.
+- Pendientes: validar CSS calculado en navegador, retirar redundancias verificadas y realizar pruebas en modo programado, temas personalizados y WebView.
