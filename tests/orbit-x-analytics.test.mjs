@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {personalActivityCharts,personalMobility,destinationMobility,parseOrbitAnalyticsQuery,csvCell,personalAnalyticsCsv} from '../lib/orbit-analytics-view.ts';
+import {chartObservations,chartPath} from '../lib/orbit-analytics.ts';
 import {personalReportResponse,OrbitReportError} from '../lib/orbit-report.ts';
 
 const row=()=>({total:3,completed:1,percent:33,tasks:[{activity_key:'a',competency:'communication'},{activity_key:'b',competency:'communication'},{activity_key:'c',competency:'custom'}],pending:[{activity_key:'b'},{activity_key:'c'}],competencies:[{key:'communication',name:'Comunicación',level:3,count:3,expected:3}]});
@@ -73,4 +74,23 @@ test('destination comparison does not fabricate targets for unknown or filtered 
  assert.equal(target.targets[0].gap,1);
  assert.equal(destinationMobility([], {communication:3},true).targets.length,0);
  assert.equal(destinationMobility([{key:'communication',name:'Comunicación',expected:2,level:0,count:1}],{communication:0},true).unknown,1);
+});
+
+test('chart projections keep valid zeros but never plot invalid or negative observations',()=>{
+ const source=[
+  {label:'valid-zero',value:0},{label:'valid-high',value:4},
+  {label:'missing',value:null},{label:'not-a-number',value:NaN},
+  {label:'positive-infinity',value:Infinity},{label:'negative-infinity',value:-Infinity},
+  {label:'negative',value:-2},{label:'valid-after-gap',value:2},
+ ];
+ const before=source.map(p=>p.value);
+ const projected=chartObservations(source);
+ assert.deepEqual(projected.map(p=>p.value),[0,4,null,null,null,null,null,2]);
+ assert.ok(Number.isNaN(source[3].value),'source observations must not be mutated');
+ assert.deepEqual(source.map(p=>p.value),before);
+ const path=chartPath(projected.map(p=>p.value),4);
+ assert.ok(!/NaN|Infinity/.test(path));
+ assert.equal((path.match(/M /g)??[]).length,2,'missing observations must break the line');
+ assert.equal((path.match(/L /g)??[]).length,1,'only adjacent valid readings connect');
+ assert.deepEqual(chartObservations([{label:'negative',value:-1}]),[{label:'negative',value:null}]);
 });
