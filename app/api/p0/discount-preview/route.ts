@@ -27,7 +27,13 @@ export async function GET(req:Request){
  ]);
  if(profile.error||!profile.data||profile.data.status!=='active'||profile.data.deleted_at)return error('ACCOUNT_INACTIVE',403);
  if(memberships.error||!memberships.data||memberships.data.length>100)return error('MEMBERSHIP_UNAVAILABLE',503);
- const orgs=[...new Set(memberships.data.map(m=>m.organization_id).filter(Boolean))];
+ const candidateOrgs=[...new Set(memberships.data.map(m=>m.organization_id).filter(Boolean))];
+ // Membership alone must never permit a discount for a suspended company.
+ const {data:activeOrgs,error:orgError}=candidateOrgs.length
+  ?await admin.from('organizations').select('id').in('id',candidateOrgs).eq('active',true).limit(101)
+  :{data:[],error:null};
+ if(orgError)return error('ORGANIZATION_STATUS_UNAVAILABLE',503);
+ const orgs=(activeOrgs??[]).map(o=>o.id);
  const columns='id,scope,target_user_id,organization_id,plan_name,percent_off,active,starts_at,expires_at,redemptions,max_redemptions,stripe_coupon_id';
  const queries=[
   admin.from('p0_discount_grants').select(columns).eq('target_user_id',user.id).eq('plan_name',plan).eq('active',true).limit(101)
