@@ -33,7 +33,7 @@ for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home
   // Include even short keys that Spanish-word heuristics cannot recognize.
   for(const file of roots){
    const src=fs.readFileSync(file,'utf8');
-   for(const match of src.matchAll(/\\bt\\(\\s*(['"])([^'"]+)\\1\\s*\\)/g))keys.add(match[2]);
+   for(const match of src.matchAll(/\bt\(\s*(['"])([^'"]+)\1\s*\)/g))keys.add(match[2]);
   }
  }
  if(group==='learning')for(const label of Object.values(DASHBOARD_WIDGET_LABELS))keys.add(label);for(const item of PRODUCT_ROADMAP)for(const field of ['label','audience','detail','gate'])keys.add(item[field]);for(const k of common)keys.add(k);const dict=Object.fromEntries(Object.entries(full).filter(([k])=>keys.has(k)));const bytes=Buffer.byteLength(JSON.stringify(dict));summaries[locale][group]=bytes;if(group==='public'&&bytes>=summaries[locale].before/2)throw Error('PUBLIC_CATALOG_BUDGET');if(bytes>230000)throw Error('SECTION_CATALOG_BUDGET '+locale+' '+group+' '+bytes);fs.mkdirSync('lib/localization/sections',{recursive:true});fs.writeFileSync(`lib/localization/sections/${locale}-${group}.json`,JSON.stringify(dict)+'\n');}}
