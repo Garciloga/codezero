@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **80% (+3 puntos porcentuales desde la entrega anterior de 77%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **83% (+3 puntos porcentuales desde la entrega anterior de 80%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -195,3 +195,14 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Diagnóstico visual:** Chromium headless continúa agotando su tiempo incluso con una página `data:` mínima en este contenedor, sin devolver DOM. `BLOCKED` por entorno, no fallo confirmado de UI.
 
 **Progreso estimado F3: 80% (+3 pp desde 77%)**. La implementación de UI continúa; validación de integración y dispositivo siguen pendientes. PR #287 DRAFT, sin merge, despliegue, firma ni distribución. El porcentaje global Orbit X permanece sin modificaciones.
+
+## Continuación F3 · compatibilidad WebView Atrás y atajos de navegación (28/10/2026)
+
+- **Android WebView antiguo:** el JavaScript enviado por `MainActivity.navigateBack()` ya no permite que un `trigger.focus({preventScroll:true})` no compatible haga fallar toda la consulta y provoque un retroceso de historial no deseado. Intenta `focus()` sin argumentos, y no condiciona la respuesta `true` a que el foco sea posible.
+- **SSR/hidratación:** el `<details open>` del render de escritorio está oculto en móviles hasta que React establece `data-navigation-ready="true"`. El botón Atrás de Android ahora **ignora ese menú invisible** y únicamente lo cierra cuando está realmente listo y abierto. Conserva origen HTTPS autorizado, token de solicitudes y timeout de 1.5 s.
+- **Navegación móvil y accesibilidad:** los enlaces abiertos con Ctrl/Cmd, Shift, Alt, botón secundario o evento previamente cancelado **no cierran el menú ni trasladan el foco** a la página actual. La navegación normal mediante clic o Enter sigue cerrando el menú y enfocando `#main-content`. Se protegió también el caso de `event.target` que no sea un elemento DOM.
+- **Pruebas incorporadas:** `tests/orbit-x-f3-android-back-js.test.mjs` reconstruye y evalúa la cadena JavaScript **real de Kotlin**, sin copiar su lógica, mediante `node:vm` y agrega un contrato de seguridad para el origen y callbacks obsoletos. `tests/orbit-x-f3-menu-click.test.mjs` extrae y ejecuta el manejador real del menú. Ambos requieren ejecución formal sobre checkout completo.
+- **Evidencia ejecutada en esta sesión:** se volvieron a ejecutar con Node **37/37 PASS** de las suites aisladas disponibles (viewport, efecto React, gate Gradle simulado; blobs originales verificados). Con JavaScript extraído del blob actual de Kotlin se ejecutaron **7/7 PASS** (menú visible, SSR, WebView antiguo, foco bloqueado, escritorio). El manejador extraído del TSX pasó **10/10 PASS** (clic/Enter, modificadores, destino, escritorio). También se ejecutaron **23/23 aserciones de contrato de fuente** sobre archivos reales de GitHub, con lectura simulada en memoria. Estas 23 aserciones no son ejecución del `node --test` integral.
+- **Bloqueos:** no existe evidencia nueva de `npm run typecheck` ni build de Next completo; Chromium sigue sin devolver un DOM en el contenedor; sin compilación Gradle/Android, APK nueva, emulador, teléfono físico o pruebas TalkBack. **No declarar certificación funcional Android ni compatibilidad visual definitiva**.
+
+**Progreso F3 estimado: 83% (+3 pp desde 80%)**. Este indicador corresponde exclusivamente al Frente 3 y no al Orbit X global. El PR #287 continúa DRAFT; no se modificó `main`, Stripe, Supabase, producción, firma comercial ni APK pública.
